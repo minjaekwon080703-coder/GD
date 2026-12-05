@@ -8,16 +8,16 @@ export const REAL_SECONDS_PER_GAME_MINUTE = 1; // ~1 real minute per game hour (
 export const STEPS = ['base', 'sauce', 'topping'];
 export const STEP_LABEL = { base: '베이스', sauce: '국물 · 양념', topping: '토핑' };
 
-// cost = price per serving at prep (DRAFT)
+// cost = price per serving at prep (DRAFT); short = label on the small counter tiles
 export const INGREDIENTS = {
   tteok:     { name: '떡',         step: 'base',    cost: 400 },
   eomuk:     { name: '어묵',       step: 'base',    cost: 400 },
   myeon:     { name: '면',         step: 'base',    cost: 300 },
   banjuk:    { name: '반죽',       step: 'base',    cost: 0, secret: true },
-  gochujang: { name: '고추장 양념', step: 'sauce',   cost: 200 },
-  myeolchi:  { name: '멸치 육수',   step: 'sauce',   cost: 200, broth: true },
-  ramyeon:   { name: '라면 국물',   step: 'sauce',   cost: 200, broth: true },
-  ganjang:   { name: '간장 양념',   step: 'sauce',   cost: 200 },
+  gochujang: { name: '고추장 양념', short: '고추장', step: 'sauce',   cost: 200 },
+  myeolchi:  { name: '멸치 육수',   short: '멸치육수', step: 'sauce',   cost: 200, broth: true },
+  ramyeon:   { name: '라면 국물',   short: '라면국물', step: 'sauce',   cost: 200, broth: true },
+  ganjang:   { name: '간장 양념',   short: '간장양념', step: 'sauce',   cost: 200 },
   egg:       { name: '달걀',       step: 'topping', cost: 200 },
   pa:        { name: '대파',       step: 'topping', cost: 100 },
   hobak:     { name: '애호박',     step: 'topping', cost: 150 },

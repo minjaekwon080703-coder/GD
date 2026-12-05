@@ -249,7 +249,7 @@ export function serveBurner(game, slot) {
   s.served += 1;
   if (c.fits) s.fitCount += 1;
   game.money += price + tip;
-  emit(s, { type: 'served', id: c.id, dish: b.dish, price, tip, fits: c.fits, nurse: !!c.nurse });
+  emit(s, { type: 'served', id: c.id, crowd: c.crowd, variant: c.variant, dish: b.dish, price, tip, fits: c.fits, nurse: !!c.nurse });
   if (c.nurse) nurseServed(game);
   return { ok: true, customer: c, price, tip };
 }

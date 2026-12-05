@@ -5,11 +5,13 @@ import { memoryActive, memoryAdvance, memoryPick, memoryServe } from '../src/cor
 import { startShift, finishShift, nextNight, shopItems, buyShopItem } from '../src/core/game.js';
 import { DISHES, MEMORY_ANSWER, INGREDIENTS } from '../src/core/data.js';
 
-export function playShift(game, { handSpeed = 2.5, dt = 0.25, memoryPicks = MEMORY_ANSWER, maxMinutes = 2000 } = {}) {
+// Plays until the shift closes (then returns the dawn summary), or until `until(game)` is true.
+export function playShift(game, { handSpeed = 2.5, dt = 0.25, memoryPicks = MEMORY_ANSWER, maxMinutes = 2000, until = null } = {}) {
   const s = game.shift;
   let busy = 0;
   let t = 0;
   while (!s.closed && t < maxMinutes) {
+    if (until?.(game)) return null;
     t += dt;
     if (memoryActive(game)) {
       const m = s.memory;
