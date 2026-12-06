@@ -373,23 +373,24 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 @keyframes wk-okneeB { 10% { rotate: 0deg; } 32% { rotate: -22deg; } 55% { rotate: 0deg; } }
 
 /* ---------------------------------------------------------------- the matches: one per Nerve */
-.matchrow { left: 168px; top: 548px; width: 130px; height: 146px; background: none; border: 0; padding: 0; cursor: help; }
-/* a match: a strip of pale card with a dark head, cut out with a white edge like the other kit */
-.mt { position: absolute; top: 8px; width: 13px; height: 132px; transform-origin: 50% 100%; filter: drop-shadow(0 0 1px #d8d8d8) drop-shadow(0 5px 5px rgba(0,0,0,.85)); }
-.mt::before { content: ''; position: absolute; inset: 14px 2px 0; background: #b9b9b9 url(art/cards/paper-newsprint.webp) center / 120px; clip-path: polygon(8% 0, 92% 1%, 100% 40%, 90% 100%, 6% 99%, 0 55%); }
-.mt b { position: absolute; left: -2px; top: 0; width: 17px; height: 25px; background: #161616; border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%; box-shadow: inset 3px 3px 0 rgba(255,255,255,.14); }
-/* burnt out: short, black, bent */
-.mt.spent { translate: 0 10px; filter: drop-shadow(0 0 1px #6a6a6a) drop-shadow(0 4px 4px rgba(0,0,0,.85)); }
-.mt.spent::before { inset: 52px 3px 0; background: #1b1b1b; clip-path: polygon(30% 0, 78% 6%, 100% 42%, 86% 100%, 10% 99%, 0 50%); }
-.mt.spent b { top: 40px; left: 1px; width: 10px; height: 14px; background: #0c0c0c; box-shadow: none; rotate: 18deg; }
-.mt.flare b { animation: mflare .75s ease-out backwards; }
-.mt.flare::before { animation: mchar .75s ease-out backwards; }
+/* Each match is one column of the matchbook picture (art/kit/matches.webp), side by side like a comb. */
+.matchrow { left: 174px; top: 538px; width: 120px; height: 156px; background: none; border: 0; padding: 0; cursor: help; rotate: 4deg;
+  filter: drop-shadow(0 0 1px #cfcfcf) drop-shadow(0 6px 6px rgba(0,0,0,.85)); }
+.mt { position: absolute; width: 20px; height: 150px; }
+.mt b { position: absolute; left: 0; width: 20px; background: url(art/kit/matches.webp) -21px 0 / 97px auto no-repeat; }
+.mt .top { top: 0; height: 62px; clip-path: polygon(0 0, 100% 0, 100% 92%, 72% 100%, 48% 90%, 22% 99%, 0 91%); z-index: 1; }
+.mt .bot { top: 54px; height: 96px; background-position: -21px -54px; clip-path: polygon(0 3%, 22% 10%, 48% 1%, 72% 9%, 100% 2%, 100% 100%, 0 100%); }
+/* spent: the match is torn out of the book, only the stub is left */
+.mt.spent .top { opacity: 0; }
+.mt.spent .bot { filter: brightness(.5) contrast(1.2); }
+.mt.flare .top { animation: mflare .8s ease-out backwards; }
+.mt.flare .bot { animation: mstub .8s ease-out backwards; }
 @keyframes mflare {
-  0% { top: 0; left: -2px; width: 17px; height: 25px; background: #f0d9c2; box-shadow: 0 -10px 18px 8px #c0605b, 0 -26px 26px 6px rgba(192,96,91,.6); rotate: 0deg; }
-  45% { top: 16px; left: -1px; width: 15px; height: 22px; background: #c0605b; box-shadow: 0 -8px 14px 6px #a04743; }
-  100% { top: 40px; left: 1px; width: 10px; height: 14px; background: #0c0c0c; box-shadow: 0 0 0 0 rgba(0,0,0,0); rotate: 18deg; }
+  0% { opacity: 1; transform: none; filter: brightness(1); }
+  25% { opacity: 1; transform: translateY(-10px) rotate(-6deg); filter: brightness(1.9) drop-shadow(0 0 6px #c0605b) drop-shadow(0 -8px 14px #a04743); }
+  100% { opacity: 0; transform: translate(-14px, -70px) rotate(-38deg); filter: brightness(.4) drop-shadow(0 0 0 rgba(0,0,0,0)); }
 }
-@keyframes mchar { 0% { inset: 14px 2px 0; background-color: #b9b9b9; } 100% { inset: 52px 3px 0; background-color: #1b1b1b; } }
+@keyframes mstub { 0%, 30% { filter: none; } 100% { filter: brightness(.5) contrast(1.2); } }
 .nerve > i small { display: block; font-family: var(--label); font-size: 10px; line-height: 10px; letter-spacing: 1px; margin-bottom: 1px; }
 .nerve > i { width: 62px; height: 42px; line-height: 20px; }
 
@@ -403,7 +404,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .coach .ring { position: absolute; border: 2px dashed #b4b4b4; box-shadow: 0 0 0 2000px rgba(0,0,0,.66); pointer-events: none; }
 .tutnote { width: 380px; z-index: 2; rotate: -.6deg; }
 .tutnote .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--label); font-size: 12px; letter-spacing: 1px; color: var(--ink-soft); }
-@media (prefers-reduced-motion: reduce) { #rig-k.walkin, #rig-o.walkin, .mt.flare b, .mt.flare::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #rig-k.walkin, #rig-o.walkin, .mt.flare b { animation: none; } }
 
 /* ---------------------------------------------------------------- the lighter's fire */
 .f-fire { position: absolute; left: 520px; top: 160px; width: 240px; height: 330px; pointer-events: none; z-index: 5; animation: firelife 2.2s ease-in-out forwards; transform-origin: 50% 100%; }
