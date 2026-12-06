@@ -16,10 +16,10 @@ var DARKROOM_DATA = {
 
   // ------------------------------------------------------------ core numbers
   rules: {
-    nervePerTurn: 3,          // Nerve you get each turn
-    nerveOptions: [3, 4],     // the choices on the test panel
+    nervePerTurn: 4,          // Nerve you get each turn
+    nerveOptions: [4],        // choices on the test panel (two or more numbers bring the switch back)
     cardsDrawn: 5,            // cards drawn at the start of each turn
-    drawOptions: [5, 6],      // the choices on the test panel
+    drawOptions: [5],         // choices on the test panel (two or more numbers bring the switch back)
     handLimit: 10,            // cards drawn past this are skipped
     knockoutMinutes: 60,      // minutes lost in ONE fight that knock you out
     minutesPerTurn: 3,        // the night clock moves this much at the end of every turn

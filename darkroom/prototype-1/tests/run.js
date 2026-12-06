@@ -84,7 +84,7 @@ test('data.js passes its own checks, and a run starts as the brief says', () => 
   assert.strictEqual(E.clockText(run.clock), '11:00 pm');
   assert.strictEqual(run.fight.kind, 'street');
   assert.strictEqual(run.fight.enemy.hp, 40);
-  assert.strictEqual(run.fight.nerve, 3);
+  assert.strictEqual(run.fight.nerve, 4);
   assert.strictEqual(run.fight.hand.length, 5);
   assert.ok(E.moveView(run, 0), 'his first move is shown before you play');
   assert.ok(logHas(run, /^Seed 1 /), 'the seed is in the log');
@@ -194,7 +194,7 @@ test('when a card could cancel OR tear down, the player must choose', () => {
   assert.strictEqual(r.ok, false);
   assert.strictEqual(r.needChoice, true);
   assert.deepStrictEqual([r.choice.cancelBonus, r.choice.tearBonus], [8, 4]);
-  assert.strictEqual(run.fight.nerve, 3, 'nothing is spent until you choose');
+  assert.strictEqual(run.fight.nerve, 4, 'nothing is spent until you choose');
   // Tear down: the told alibi goes; the shown Small lie is still coming.
   assert.ok(E.playCard(run, c.uid, 'tear').ok);
   assert.strictEqual(run.fight.enemy.told.length, 0);
@@ -235,7 +235,7 @@ test('an echo is a ghost copy: the card is discarded as usual and replays free a
   assert.ok(run.fight.discard.includes(real), 'the real card is in the discard pile');
   E.endTurn(run);
   assert.strictEqual(run.fight.enemy.hp, 30, 'the ghost hit again');
-  assert.strictEqual(run.fight.nerve, 3, 'for free');
+  assert.strictEqual(run.fight.nerve, 4, 'for free');
   assert.strictEqual(run.fight.hand.length, 5, 'after the draw');
   assert.strictEqual(run.fight.strikes, 1, 'an echoed Strike counts toward this turn\'s Strikes');
   const all = [...run.fight.hand, ...run.fight.draw, ...run.fight.discard];

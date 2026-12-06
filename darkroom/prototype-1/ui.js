@@ -34,7 +34,7 @@
 
   // ------------------------------------------------------------ test panel settings
   // Remembered between visits if the browser allows it.
-  var settings = { nerve: null, draw: null, showGuilt: false, motion: true };
+  var settings = { nerve: null, draw: null, showGuilt: false, motion: true, music: true, sfx: true, tips: true, seen: {} };
   function loadSettings() {
     try {
       var saved = JSON.parse(window.localStorage.getItem('darkroom-p1-test-panel') || '{}');
@@ -43,6 +43,10 @@
         settings.draw = saved.draw || null;
         settings.showGuilt = !!saved.showGuilt;
         settings.motion = saved.motion !== false;
+        settings.music = saved.music !== false;
+        settings.sfx = saved.sfx !== false;
+        settings.tips = saved.tips !== false;
+        settings.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
       }
     } catch (err) { /* no storage: the panel still works for this visit */ }
     if (DATA.rules.nerveOptions.indexOf(settings.nerve) < 0) settings.nerve = DATA.rules.nervePerTurn;
@@ -65,6 +69,9 @@
     line: null,         // the timeline that is running
     flying: {},         // cards on their way to the spike (uid: true)
     dealNext: false,    // deal the hand in with the next draw of the screen
+    tut: null,          // the tutorial while it is up: { kind: 'street' | 'interrogation', i: step }
+    helpTab: 0,         // which page of HOW TO PLAY is open
+    nerveShown: null,   // the Nerve the matches last showed (so only a fresh one flares)
   };
 
   function seedFromAddress() {
@@ -230,6 +237,24 @@
         '</div>';
     }
     setEl.innerHTML = h;
+    if (settings.motion) walkIn(key);
+  }
+  // The start of a fight: both of them walk on from the sides.
+  var WALK_MS = 1500;
+  function walkIn(key) {
+    var k = setEl.querySelector('#rig-k'), o = setEl.querySelector('#rig-o');
+    var kp = k && k.querySelector('.pz'), op = o && o.querySelector('.o-pz');
+    if (k) k.classList.add('walkin');
+    if (o) o.classList.add('walkin');
+    if (kp) kp.classList.add('walk');
+    if (op) op.classList.add('o-walk');
+    setTimeout(function () {
+      if (ui.setKey !== key) return;
+      if (k) k.classList.remove('walkin');
+      if (o) o.classList.remove('walkin');
+      if (kp) kp.classList.remove('walk');
+      if (op) op.classList.remove('o-walk');
+    }, WALK_MS + 60);
   }
 
   // The grey wedge on the clock face: the minutes Calm will cover (from the mockup).
@@ -303,7 +328,8 @@
       '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole night, every odds roll included.">' +
       '<img src="art/kit/notebook.webp" alt=""><span class="nb-s">' +
       last.map(function (l) { return '<span class="l-' + l.kind + '">' + esc(l.text) + '</span>'; }).join('') + '</span><span class="pin"></span></button>' +
-      '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">TEST PANEL</button></div>' +
+      '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
+      '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
       (settings.showGuilt ? sc('note lie', 414, 44, -2, 'GUILT [' + run.guilt + ']', ' title="Hidden from players. Shown because the test panel says so."') : '') +
       sc('f-28', 1280 - 24 - Math.max(248, plain(def.place).length * 17 + 30), 14, 1.5, '<span style="font-size:22px;line-height:26px">' + label(def.place) + '</span>');
   }
@@ -370,12 +396,25 @@
     return h;
   }
 
+  // One match per Nerve. A spent match is burnt down; the one just spent flares first.
+  function matchesHtml(run) {
+    var f = run.fight, total = Math.max(run.nervePerTurn, f.nerve);
+    var was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+    var h = '<button class="pile matchrow" data-act="matches" aria-label="Nerve: ' + f.nerve + ' of ' + total + ' left" title="Your Nerve. Each match pays for 1 point of a card\'s cost. They all come back next turn.">';
+    for (var i = 0; i < total; i++) {
+      var spent = i >= f.nerve;
+      h += '<i class="mt' + (spent ? ' spent' : '') + (spent && i < was ? ' flare' : '') + '" style="left:' + (8 + i * 25) + 'px;rotate:' + [4, -3, 6, -1, 3][i % 5] + 'deg"><b></b></i>';
+    }
+    ui.nerveShown = f.nerve;
+    return h + '</button>';
+  }
+
   function pilesHtml(run) {
     var f = run.fight;
     var landed = f.discard.filter(function (c) { return !ui.flying[c.uid]; });
     var h = '<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="art/kit/envelope.webp" alt=""><span class="n">[' + f.draw.length + ']</span></button>' +
-      '<img class="matches' + (f.nerve ? '' : ' out') + '" src="art/kit/matches.webp" alt="">' +
-      sc('nerve e3', 230, 656, -8, '[' + f.nerve + ']', ' title="Nerve: what you spend to play cards. ' + run.nervePerTurn + ' each turn."');
+      matchesHtml(run) +
+      sc('nerve e3', 236, 652, -8, '<small>NERVE</small>[' + f.nerve + ']', ' title="Nerve: what you spend to play cards. ' + run.nervePerTurn + ' each turn."');
     if (f.burned.length) {
       h += '<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[' + f.burned.length + ']</b></i></button>';
     }
@@ -413,10 +452,10 @@
     put('screen', '');
   }
   // The hand slides in from the envelope.
-  function dealIn() {
+  function dealIn(wait) {
     var slots = parts.hand ? parts.hand.el.querySelectorAll('.f-slot') : [];
     for (var i = 0; i < slots.length; i++) {
-      slots[i].style.setProperty('--d', (i * 45) + 'ms');
+      slots[i].style.setProperty('--d', ((wait || 0) + i * 45) + 'ms');
       slots[i].classList.add('deal');
     }
   }
@@ -429,13 +468,113 @@
   }
   function panelHtml(midRun) {
     return '<h3>TEST PANEL</h3>' +
-      '<div class="row"><span class="what">Nerve each turn</span>' + optionButtons('set-nerve', DATA.rules.nerveOptions, settings.nerve) + '</div>' +
-      '<div class="row"><span class="what">Cards drawn each turn</span>' + optionButtons('set-draw', DATA.rules.drawOptions, settings.draw) + '</div>' +
+      (DATA.rules.nerveOptions.length > 1 ? '<div class="row"><span class="what">Nerve each turn</span>' + optionButtons('set-nerve', DATA.rules.nerveOptions, settings.nerve) + '</div>' : '') +
+      (DATA.rules.drawOptions.length > 1 ? '<div class="row"><span class="what">Cards drawn each turn</span>' + optionButtons('set-draw', DATA.rules.drawOptions, settings.draw) + '</div>' : '') +
       '<div class="row"><span class="what">Show Guilt</span>' + optionButtons('set-guilt', [0, 1], settings.showGuilt ? 1 : 0, ['OFF', 'ON']) + '</div>' +
-      '<div class="row"><span class="what">Animations</span>' + optionButtons('set-motion', [0, 1], settings.motion ? 1 : 0, ['OFF', 'ON']) + '</div>' +
-      '<div class="fine">' + (midRun
-        ? 'Nerve and cards drawn are set between runs: a change here starts with your next run. The other two switch right away.'
-        : 'These are for testing. The game is tuned for 3 Nerve and 5 cards.') + '</div>';
+      '<div class="fine">For testing. Guilt is hidden from players. The game is set to ' + DATA.rules.nervePerTurn + ' Nerve and ' + DATA.rules.cardsDrawn + ' cards a turn (change them in data.js).</div>';
+  }
+
+  function onOff(act, value) { return optionButtons(act, [0, 1], value ? 1 : 0, ['OFF', 'ON']); }
+  function fullScreenOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function settingsHtml(run) {
+    return '<div class="pop" style="width:470px"><h3>SETTINGS</h3><div class="body">' +
+      '<h4>SOUND</h4>' +
+      '<div class="row"><span class="what">Music</span>' + onOff('set-music', settings.music) + '</div>' +
+      '<div class="row"><span class="what">Sound effects</span>' + onOff('set-sfx', settings.sfx) + '</div>' +
+      '<div class="fine">There is no music or sound in the game yet. These two are remembered for when there is.</div>' +
+      '<h4>SCREEN</h4>' +
+      '<div class="row"><span class="what">Animations</span>' + onOff('set-motion', settings.motion) + '</div>' +
+      '<div class="row"><span class="what">Tutorial tips</span>' + onOff('set-tips', settings.tips) + '</div>' +
+      '<div class="row"><span class="what">Full screen</span>' + onOff('set-full', fullScreenOn()) + '</div>' +
+      (run ? '' : '<h4>THE NIGHT</h4><div class="row"><span class="what">Seed (empty = a random night)</span>' +
+        '<input class="seedbox" id="seedbox" type="text" inputmode="numeric" maxlength="10" value="' + esc(ui.seedText) + '" placeholder="random"></div>' +
+        '<div class="fine">The same seed deals the same night. It is used when you press NEW NIGHT.</div>') +
+      panelHtml(!!run).replace('<h3>TEST PANEL</h3>', '<h4>TEST PANEL</h4>') +
+      '</div><div class="foot"><span></span>' + closeButton() + '</div></div>';
+  }
+
+  // ------------------------------------------------------------ how to play
+  var HELP = [
+    ['THE BASICS', [
+      ['Your health is time.', 'The clock starts at 11:00 pm. Every hit costs you minutes. Lose ' + DATA.rules.knockoutMinutes + ' minutes in one fight and you are knocked out.'],
+      ['His next move', 'is on the slip above his head. The red stamp by the clock is how many minutes it will cost you.'],
+      ['Nerve.', 'Each match is 1 Nerve. A card costs the number in its top corner. Spent matches burn down; they all come back next turn.'],
+      ['Your turn.', 'Click a card to play it. Point at a card to read it. Press END TURN when you are done: the cards you did not play go to the spike, the clock moves ' + DATA.rules.minutesPerTurn + ' minutes, then he makes his move.'],
+      ['Calm', 'cards stop the minutes of his next move, this turn only.'],
+    ]],
+    ['STREET FIGHT', [
+      ['Win', 'by bringing his Grit to 0. You then pick 1 of 3 cards to keep for the night.'],
+      ['Knocked out?', 'No reward, the clock jumps ' + DATA.rules.streetKnockoutJump + ' minutes, and the night goes on.'],
+      ['Wounds', 'are junk cards a heavy hit puts in your deck. They can not be played.'],
+      ['A grab', 'locks one card in your next hand.'],
+      ['Torn cards', 'are street cards. In an interrogation they go dark and can not be played.'],
+    ]],
+    ['INTERROGATION', [
+      ['Win', 'by bringing his Composure to 0, or by catching him in ' + DATA.enemies.felix_moreau.crackAt + ' lies.'],
+      ['A red slip is a lie', 'he is about to tell. If you end the turn, it is told: it becomes a red bubble that blocks your damage, oldest bubble first.'],
+      ['Evidence', 'cards with the same clue tag as the lie (like MEANS) cancel a shown lie for full bonus damage, or tear down a told one for half.'],
+      ['A lawyer.', 'If he asks for one, a countdown starts. When it runs out he walks and the night is over.'],
+      ['Cut cards', 'with straight edges are interrogation cards. In a street fight they go dark.'],
+    ]],
+    ['CARDS AND KIT', [
+      ['Strike / Pressure', 'deal damage, in the street / in an interrogation.'],
+      ['Echo', 'cards make another card play again by itself, free, at the start of your next turn.'],
+      ['Habit', 'cards stay in play for the rest of the fight.'],
+      ['Dirty', 'cards (red stain) are cheap and strong. They have a price you can not see yet.'],
+      ['The lighter', '(top left): once per fight, click it, then a card in your hand, to burn that card until the fight ends.'],
+      ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
+      ['Skip.', 'Click anywhere to skip an animation.'],
+    ]],
+  ];
+  function helpHtml() {
+    var page = HELP[ui.helpTab] || HELP[0];
+    return '<div class="pop" style="width:640px"><h3>HOW TO PLAY</h3>' +
+      '<div class="tabs">' + HELP.map(function (p, i) {
+        return '<span class="btnwrap"><button class="pbtn tiny ' + (i === ui.helpTab ? 'on' : 'off') + '" data-act="help-tab" data-n="' + i + '">' + p[0] + '</button></span>';
+      }).join('') + '</div>' +
+      '<div class="body helppage">' + page[1].map(function (l) { return '<p><b>' + esc(l[0]) + '</b> ' + esc(l[1]) + '</p>'; }).join('') + '</div>' +
+      '<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span>' + closeButton() + '</div></div>';
+  }
+
+  // ------------------------------------------------------------ the tutorial
+  // Shown once at the start of your first street fight and first interrogation.
+  // Each step: the part of the screen it rings [left, top, width, height], where the note sits [left, top], the words.
+  function tutSteps(run, kind) {
+    var art = ART.enemies[run.fight.enemyId], def = DATA.enemies[run.fight.enemyId];
+    var slip = [art.slip[0] - 12, art.slip[1] - 14, 300, 96], foe = [art.name[0] - 14, art.name[1] - 12, 214, 118];
+    if (kind === 'street') return [
+      [[566, 0, 300, 216], [420, 236], 'YOUR HEALTH IS TIME', 'This is the night clock. Every hit costs you minutes. Lose ' + DATA.rules.knockoutMinutes + ' minutes in one fight and you are knocked out.'],
+      [slip, [600, 170], 'HIS NEXT MOVE', 'This slip says what he will do when you end your turn. The red stamp by the clock is how many minutes it will cost you.'],
+      [[160, 530, 160, 180], [330, 330], 'NERVE', 'Each match is 1 Nerve. Playing a card burns as many matches as the number in its top corner. They all come back next turn.'],
+      [[290, 404, 700, 316], [400, 150], 'YOUR HAND', 'Click a card to play it. Point at a card to read it. A dark card belongs to the other kind of fight and can not be played here.'],
+      [foe, [640, 250], 'HOW TO WIN', 'Bring his ' + (def.kind === 'street' ? 'Grit' : 'Composure') + ' to 0. Strike cards do that. Calm cards stop the minutes of his next move.'],
+      [[996, 584, 150, 66], [640, 400], 'END TURN', 'Press this when you are done. Cards you did not play go to the spike, the clock moves ' + DATA.rules.minutesPerTurn + ' minutes, then he makes his move.'],
+      [[8, 0, 396, 142], [300, 170], 'LIGHTER AND NOTEBOOK', 'The lighter burns one card per fight: click it, then the card. The notebook keeps everything that happened. HELP has all of this again.'],
+    ];
+    return [
+      [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in ' + (def.crackAt || 3) + ' lies.'],
+      [slip, [560, 170], 'LIES', 'A red slip is a lie he is about to tell. If you end the turn it is told, and becomes a red bubble that blocks your damage.'],
+      [[290, 404, 700, 316], [400, 150], 'EVIDENCE', 'An Evidence card with the same clue tag as the lie (like MEANS) cancels a shown lie for bonus damage, or tears down one he already told.'],
+      [[566, 0, 300, 150], [420, 190], 'THE CLOCK STILL RUNS', 'His stalling costs you minutes. If he asks for a lawyer, a countdown starts: break him before it runs out.'],
+    ];
+  }
+  function tutorialMaybe(run) {
+    var kind = DATA.enemies[run.fight.enemyId].kind;
+    if (!settings.tips || settings.seen[kind]) return;
+    settings.seen[kind] = true; saveSettings();
+    var key = ui.setKey;
+    setTimeout(function () {
+      if (ui.run !== run || ui.setKey !== key || run.screen !== 'fight' || ui.overlay) return;
+      ui.tut = { kind: kind, i: 0 }; render();
+    }, settings.motion ? WALK_MS + 500 : 150);
+  }
+  function tutHtml(run) {
+    var steps = tutSteps(run, ui.tut.kind), st = steps[ui.tut.i], r = st[0], last = ui.tut.i === steps.length - 1;
+    return '<div class="coach"><div class="ring" style="left:' + r[0] + 'px;top:' + r[1] + 'px;width:' + r[2] + 'px;height:' + r[3] + 'px"></div>' +
+      '<div class="sheet tutnote" style="left:' + st[1][0] + 'px;top:' + st[1][1] + 'px"><h3>' + st[2] + '</h3><p>' + esc(st[3]) + '</p>' +
+      '<div class="foot"><span>' + (ui.tut.i + 1) + ' OF ' + steps.length + '</span><span>' +
+      (last ? '' : '<span class="btnwrap"><button class="pbtn tiny off" data-act="tut-skip">SKIP</button></span> ') +
+      '<span class="btnwrap"><button class="pbtn" data-act="tut-next">' + (last ? 'GOT IT' : 'NEXT') + '</button></span></span></div></div></div>';
   }
 
   // ------------------------------------------------------------ title, reward, knockout notice, summary
@@ -443,7 +582,9 @@
   // Its only words are the title and the menu. NEW NIGHT starts a run; SETTINGS opens
   // the seed box and the test panel; the other strips are for later prototypes.
   function titleHtml() {
-    return '<div class="screen ttl' + (settings.motion ? '' : ' still') + '" id="ttl">' + SET.title + '</div>';
+    var how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
+      '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
+    return '<div class="screen ttl' + (settings.motion ? '' : ' still') + '" id="ttl">' + SET.title.replace('</nav>', how + '</nav>') + '</div>';
   }
   // The layers drift a little with the mouse, as in the mockup.
   function titleDrift(ev) {
@@ -525,14 +666,10 @@
     var o = ui.overlay;
     if (!o) return '';
     var inner = '';
-    if (o === 'panel' && !run) {
-      inner = '<div class="pop" style="width:440px"><h3>SETTINGS</h3>' +
-        '<div class="row"><span class="what">Seed (empty = a random night)</span>' +
-        '<input class="seedbox" id="seedbox" type="text" inputmode="numeric" maxlength="10" value="' + esc(ui.seedText) + '" placeholder="random"></div>' +
-        '<div class="fine" style="margin:2px 0 14px">The same seed deals the same night. It is used when you press NEW NIGHT.</div>' +
-        panelHtml(false) + '<div class="foot"><span></span>' + closeButton() + '</div></div>';
-    } else if (o === 'panel') {
-      inner = '<div class="pop" style="width:420px">' + panelHtml(true).replace('<div class="fine">', '<div class="fine" style="font-size:11.5px;margin-top:8px">') + '<div class="foot"><span></span>' + closeButton() + '</div></div>';
+    if (o === 'panel') {
+      inner = settingsHtml(run);
+    } else if (o === 'help') {
+      inner = helpHtml();
     } else if (o === 'log') {
       inner = '<div class="pop nbk"><h3>NOTEBOOK  THE WHOLE NIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
         run.log.map(function (l) { return '<div class="l-' + l.kind + '"><span>' + esc(l.text) + '</span></div>'; }).join('') + '</div>' +
@@ -565,7 +702,11 @@
       buildSet(fightKey(run), run.fight.enemyId);
       setEl.className = '';
       renderFight(run);
-      if (ui.dealNext) { ui.dealNext = false; if (settings.motion) dealIn(); }
+      if (ui.dealNext) {
+        ui.dealNext = false;
+        if (settings.motion) dealIn(WALK_MS - 250);   // the hand comes once they are in place
+        tutorialMaybe(run);
+      }
     } else {
       if (screen === 'title') buildSet('title', null);
       setEl.className = 'dim';
@@ -574,7 +715,8 @@
       put('screen', screen === 'title' ? titleHtml() : screen === 'reward' ? rewardHtml(run) : screen === 'between' ? betweenHtml(run) : summaryHtml(run));
       hideToast();   // the notice only belongs to a fight
     }
-    var over = run || ui.overlay === 'panel' ? overlayHtml(run) : '';
+    if (ui.tut && (screen !== 'fight' || !run)) ui.tut = null;
+    var over = ui.overlay ? overlayHtml(run) : ui.tut ? tutHtml(run) : '';
     if (over !== veilHtml) {
       veilEl.innerHTML = veilHtml = over;
       var book = document.getElementById('logbook');
@@ -629,6 +771,16 @@
     }
     fxAdd(h, 'f-ash', '', 1900);
   }
+  // The lighter's fire: cut-paper flames that climb the card as it burns.
+  function fire() {
+    var h = '<div class="glow"></div>', tones = ['#6a1d1b', '#a04743', '#c0605b', '#e2b9a0'];
+    for (var i = 0; i < 16; i++) {
+      var layer = i % 4, w = Math.round(rnd(46, 92) - layer * 9), tall = Math.round(rnd(150, 300) - layer * 42);
+      h += '<span style="left:' + Math.round(rnd(0, 200) - w / 2 + 20) + 'px;width:' + w + 'px;height:' + tall + 'px;background:' + tones[layer] +
+        ';z-index:' + layer + ';--d:' + Math.round(rnd(0, 260)) + 'ms;--f:' + Math.round(rnd(170, 320)) + 'ms;--lean:' + Math.round(rnd(-9, 9)) + 'deg"></span>';
+    }
+    fxAdd(h, 'f-fire', '', 2300);
+  }
   // Remember where a card sits in the hand, so a copy of it can fly from there.
   function grabSlot(uid) {
     var el = parts.hand ? parts.hand.el.querySelector('.f-slot[data-uid="' + uid + '"]') : null;
@@ -640,8 +792,9 @@
     if (!slot || !settings.motion) return;
     var style = 'left:' + slot.left + 'px;top:412px;--r:' + slot.r + ';--y:' + slot.y + ';--mx:' + (540 - slot.left) + 'px;--my:-232px;';
     if (to === 'burn') {
-      fxAdd(slot.html, 'f-slot burn', style, 1950);
-      setTimeout(ash, 1150);
+      fxAdd(slot.html, 'f-slot burn', style, 2250);
+      fire();
+      setTimeout(ash, 1450);
       return;
     }
     if (to === 'habit') style += '--sx:' + (-20 - slot.left) + 'px;--sy:-390px;--sr:-8deg';
@@ -821,6 +974,15 @@
     }
   }
 
+  function fullScreen(on) {
+    try {
+      var p = on ? (stage.parentNode.requestFullscreen ? document.documentElement.requestFullscreen() : null)
+                 : (document.exitFullscreen && fullScreenOn() ? document.exitFullscreen() : null);
+      if (on && !p) throw new Error('none');
+      if (p && p.catch) p.catch(function () { toast('Full screen is not available here.', 2400); });
+    } catch (err) { toast('Full screen is not available here.', 2400); }
+  }
+
   function onClick(ev) {
     var el = ev.target.closest ? ev.target.closest('[data-act]') : null;
     if (!el || !stage.contains(el)) {
@@ -849,6 +1011,23 @@
     else if (act === 'set-draw') { settings.draw = n; saveSettings(); }
     else if (act === 'set-guilt') { settings.showGuilt = n === 1; saveSettings(); }
     else if (act === 'set-motion') { settings.motion = n === 1; saveSettings(); }
+    else if (act === 'set-music') { settings.music = n === 1; saveSettings(); }
+    else if (act === 'set-sfx') { settings.sfx = n === 1; saveSettings(); }
+    else if (act === 'set-tips') { settings.tips = n === 1; if (n === 1) settings.seen = {}; saveSettings(); }
+    else if (act === 'set-full') { fullScreen(n === 1); }
+    else if (act === 'help-tab') { ui.helpTab = n; }
+    else if (act === 'tut-next') { if (ui.tut && ++ui.tut.i >= tutSteps(run, ui.tut.kind).length) ui.tut = null; }
+    else if (act === 'tut-skip') { ui.tut = null; }
+    else if (act === 'tut-again') {
+      settings.tips = true; settings.seen = {}; ui.overlay = null;
+      if (run && run.screen === 'fight' && run.fight) {
+        var kind = DATA.enemies[run.fight.enemyId].kind;
+        settings.seen[kind] = true; ui.tut = { kind: kind, i: 0 };
+      }
+      saveSettings();
+      if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
+    }
+    else if (act === 'matches') { render(); toast('The matches are your Nerve: ' + run.fight.nerve + ' left this turn. A card costs the number in its top corner.', 2800); return; }
     else if (act === 'open') { ui.overlay = el.getAttribute('data-what'); ui.burning = false; }
     else if (act === 'close') { ui.overlay = null; ui.choice = null; }
     else if (act === 'card') clickCard(Number(el.getAttribute('data-uid')));
@@ -892,8 +1071,12 @@
     stage.addEventListener('mousemove', titleDrift);
     stage.addEventListener('mouseleave', function () { titleDrift(null); });
     window.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape' && ui.overlay) { ui.overlay = null; ui.choice = null; ui.burning = false; render(); }
+      if (ev.key === 'Escape' && (ui.overlay || ui.tut)) {
+        if (ui.overlay) { ui.overlay = null; ui.choice = null; ui.burning = false; } else ui.tut = null;
+        render();
+      }
     });
+    document.addEventListener('fullscreenchange', function () { fitStage(); render(); });
     fitStage();
     render();
   } catch (err) {

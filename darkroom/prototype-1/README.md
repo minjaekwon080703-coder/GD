@@ -13,7 +13,7 @@ Double-click `index.html`. It opens in your browser and runs from the folder: no
 
 - The **clock** (top centre) starts at 11:00 pm. By it is a scrap reading **LOST n OF 60**: lose 60 minutes in one fight and you are knocked out. The clock also moves 3 minutes at the end of every turn, but those 3 do not count toward the 60.
 - The **slip above the opponent's head** is what he will do when you end your turn. The red stamp by the clock, like `[-6]`, is how many minutes that will cost you after your **Calm**.
-- Each turn you get **Nerve** (the matches) and draw 5 cards. Click a card to play it. Point at a card to enlarge it. Click **END TURN** when you are done; unplayed cards are discarded.
+- Each turn you get 4 **Nerve** and draw 5 cards. Each match is 1 Nerve; a spent match burns down. Click a card to play it. Point at a card to enlarge it. Click **END TURN** when you are done; unplayed cards are discarded.
 - Greyed-out cards belong to the other kind of fight: street cards are dead weight in the interrogation and the other way round.
 - **The lighter** (top left): once per fight, click it, then click a card in your hand to burn it (gone until the fight ends). Good for getting rid of a Wound.
 - Moves play out as paper-puppet animation. **Click anywhere to skip** to the result. You can switch animations off in the test panel.
@@ -34,17 +34,16 @@ Double-click `index.html`. It opens in your browser and runs from the folder: no
 
 The seed is the first line of the notebook and is on the summary screen. To replay a run exactly, either type the seed in the box behind **Settings** on the title screen and press **New night**, press **Replay this seed** on the summary, or add it to the address: `index.html?seed=123`.
 
-## Test panel
+## Settings, help and the tutorial
 
-Behind **Settings** on the title screen, on the summary screen, and behind the **Test panel** button in a fight:
-
-- **Nerve each turn** 3 or 4, **Cards drawn each turn** 5 or 6: these take effect from the next run.
-- **Show Guilt**: shows the hidden Guilt count in fights and on the summary. It switches right away.
-- **Animations** on or off. Off: no puppet moves, no parallax on the title screen; a short notice says what the opponent did.
+- **Settings** (title menu, or the button at the top of a fight): Music and Sound effects (remembered, but there is no sound yet), Animations, Tutorial tips, Full screen, the seed box (title only), and the test panel's **Show Guilt**.
+- **How to play** (title menu) / **Help** (in a fight): the rules on four short pages.
+- **The tutorial** points at each part of the screen at the start of your first street fight and first interrogation. Skip it any time; **Show the tutorial again** is at the bottom of the help pages.
+- Nerve (4) and cards drawn (5) are fixed. To try other numbers, change `nervePerTurn` and `cardsDrawn` in `data.js`.
 
 ## The title screen
 
-It is the Title screen board from the Design canvas. **New night** starts a run and **Settings** opens the seed box and the test panel. **Continue**, **Case board** and **Endings** are on the menu because the design has them, but Prototype 1 has nothing behind them yet: they only say so.
+It is the Title screen board from the Design canvas. **New night** starts a run, **Settings** opens the settings, and **How to play** (a sixth strip added for this prototype) opens the rules. **Continue**, **Case board** and **Endings** are on the menu because the design has them, but Prototype 1 has nothing behind them yet: they only say so.
 
 ## Changing the numbers
 
