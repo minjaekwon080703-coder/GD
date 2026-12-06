@@ -1,0 +1,50 @@
+# Darkroom: the game
+
+The real game's code. The first milestone is **Prototype 1, one full loop** (a whole night, 10:00 pm to 6:00 am, then dawn into the next loop). The spec is `../docs/Prototype 1 brief.md`.
+
+## How to run it
+
+You need [Node.js](https://nodejs.org) 20 or newer. In a terminal, from this folder (`darkroom/game/`):
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173). To run the rule tests:
+
+```bash
+npm test
+```
+
+`npm run build` checks the code and writes a ready-to-host copy into `dist/`.
+
+## Fonts
+
+Top Secret is in `../art/fonts/`, and Courier Prime ships in `src/ui/fonts/`. **Boston Traffic** and **28 Days Later** have no licence file, so they are not in the repo: put your own copies in `../art/fonts/` under the names in `../art/README.md`. Without them the game falls back to a monospace font.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `src/engine/` | The rules only: no screen code, no timers. The game state is plain data, and every action turns a state into a new state plus a list of events. The seeded random numbers live in the state, so a night can be replayed. |
+| `src/data/` | Content as data: cards, enemies, Moreau, stops, keepsakes, items, the map layout, every tunable number. |
+| `src/ui/` | Draws the state on screen and reads the events to animate. It never changes the state itself. |
+| `src/dev/` | The developer test panel, the seed field and "replay this night". |
+| `tests/` | The rule tests. |
+| `tools/` | Helper scripts (for example, lifting the art boards into game screens). |
+
+The art is not copied: the game reads images and fonts straight from `../art/`.
+
+## Milestones
+
+- [x] **M0 setup:** project scaffold, fonts and art folder wired in.
+- [ ] **M1 fight engine**
+- [ ] **M2 fight screen**
+- [ ] **M3 the night**
+- [ ] **M4 stops**
+- [ ] **M5 the loop**
+- [ ] **M6 playtest notes**
