@@ -22,7 +22,7 @@
     screen: 'title',   // 'title' until Start is pressed, then follows the run
     pileView: null,    // 'draw' | 'discard' | 'deck' | null
     busy: false,       // true while the enemy's turn is animating
-    dev: localStorage.getItem('noirDeckDev') === '1',
+    dev: (() => { try { return localStorage.getItem('noirDeckDev') === '1'; } catch { return false; } })(),
     lastLog: 0,
   };
 
@@ -369,7 +369,7 @@
     else if (act === 'close') { if (ev.target === actEl) { ui.pileView = null; render(); } }
     else if (act === 'dev') {
       ui.dev = !ui.dev;
-      localStorage.setItem('noirDeckDev', ui.dev ? '1' : '0');
+      try { localStorage.setItem('noirDeckDev', ui.dev ? '1' : '0'); } catch { /* storage blocked: the toggle still works this session */ }
       document.body.classList.toggle('dev', ui.dev);
     }
   });
