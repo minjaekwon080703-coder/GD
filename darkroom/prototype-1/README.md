@@ -1,7 +1,7 @@
 # Darkroom — Prototype 1
 
 One street fight (a dock thug), a pick-1-of-3 reward, then one interrogation (Felix Moreau).
-Everything on screen is a placeholder box with text: no images, no sound.
+The screens use the collage art from the Design canvas mockups: your title screen, the paper puppets and their moves, the two backdrops, the paper kit and the card template. No sound yet.
 
 ## How to open it
 
@@ -11,13 +11,14 @@ Double-click `index.html`. It opens in your browser and runs from the folder: no
 
 **Your health is time.** Every hit costs minutes off the night.
 
-- The **clock** (top centre) starts at 11:00 pm. Under it is **LOST THIS FIGHT n / 60**: lose 60 minutes in one fight and you are knocked out. The clock also moves 3 minutes at the end of every turn, but those 3 do not count toward the 60.
+- The **clock** (top centre) starts at 11:00 pm. By it is a scrap reading **LOST n OF 60**: lose 60 minutes in one fight and you are knocked out. The clock also moves 3 minutes at the end of every turn, but those 3 do not count toward the 60.
 - The **slip above the opponent's head** is what he will do when you end your turn. The red stamp by the clock, like `[-6]`, is how many minutes that will cost you after your **Calm**.
 - Each turn you get **Nerve** (the matches) and draw 5 cards. Click a card to play it. Point at a card to enlarge it. Click **END TURN** when you are done; unplayed cards are discarded.
 - Greyed-out cards belong to the other kind of fight: street cards are dead weight in the interrogation and the other way round.
 - **The lighter** (top left): once per fight, click it, then click a card in your hand to burn it (gone until the fight ends). Good for getting rid of a Wound.
+- Moves play out as paper-puppet animation. **Click anywhere to skip** to the result. You can switch animations off in the test panel.
 - **The notebook** (top left) shows the last three things that happened. Click it for the whole night, including the seed and every odds roll.
-- Click the draw pile, discard pile or burned pile to see what is in it.
+- Click the envelope (draw pile) or the spike (discard pile) to see what is in it.
 
 **Street fight.** Bring his Grit to 0. If you are knocked out instead: no reward, the clock jumps 30 minutes, and the night goes on to the interrogation.
 
@@ -27,18 +28,23 @@ Double-click `index.html`. It opens in your browser and runs from the folder: no
 - An Evidence card with the matching clue tag (Matchbook, Old photo: Means) can **cancel** a shown lie (full bonus damage) or **tear down** a told one (half the bonus, rounded down). If both are possible you are asked which.
 - If he asks for a lawyer, a countdown appears. When it runs out he walks, and the run is over. Being knocked out here also ends the run.
 
-**Echoes.** A card that echoes plays again by itself, for free, at the start of your next turn (after you draw). Waiting echoes are listed beside Kessler in a light box.
+**Echoes.** A card that echoes plays again by itself, for free, at the start of your next turn (after you draw). Waiting echoes are listed on a scrap beside Kessler.
 
 ## Replaying a run
 
-The seed is the first line of the notebook and is on the summary screen. To replay a run exactly, either type the seed in the box on the title screen, press **Replay this seed** on the summary, or add it to the address: `index.html?seed=123`.
+The seed is the first line of the notebook and is on the summary screen. To replay a run exactly, either type the seed in the box behind **Settings** on the title screen and press **New night**, press **Replay this seed** on the summary, or add it to the address: `index.html?seed=123`.
 
 ## Test panel
 
-On the title screen, on the summary screen, and behind the **Test panel** button in a fight:
+Behind **Settings** on the title screen, on the summary screen, and behind the **Test panel** button in a fight:
 
 - **Nerve each turn** 3 or 4, **Cards drawn each turn** 5 or 6: these take effect from the next run.
 - **Show Guilt**: shows the hidden Guilt count in fights and on the summary. It switches right away.
+- **Animations** on or off. Off: no puppet moves, no parallax on the title screen; a short notice says what the opponent did.
+
+## The title screen
+
+It is the Title screen board from the Design canvas. **New night** starts a run and **Settings** opens the seed box and the test panel. **Continue**, **Case board** and **Endings** are on the menu because the design has them, but Prototype 1 has nothing behind them yet: they only say so.
 
 ## Changing the numbers
 
@@ -60,12 +66,26 @@ The top of each section in `data.js` explains what every field means. If you mak
 | File | What it is |
 |---|---|
 | `index.html` | the page |
-| `style.css` | the look |
 | `data.js` | every card, enemy and number |
+| `art.js` | which picture each card uses, which puppet move goes with which card type or enemy move, and where the scraps sit |
 | `engine.js` | all the rules; nothing in it touches the page |
-| `ui.js` | drawing the screen and handling clicks |
+| `ui.js` | drawing the screen, playing the animations and handling clicks |
+| `style.css` | the look of everything except the puppets and the title scene |
+| `art/` | every image and font |
+| `puppets.css`, `set.js` | **generated**: the puppets, their moves, the backdrops and the title scene, lifted from the mockups. Don't edit by hand |
+| `tools/port_mockups.py` | the script that generates those two files and fills `art/`. Only needed again if the mockups change |
 | `tests/run.js` | the tests |
 | `package.json` | not a package list: one line that tells Node to read these files as plain scripts |
+
+## The art
+
+- **From the mockups, as designed:** the title screen, Kessler, the dock thug and Felix Moreau with all their moves, the waterfront and photo-studio backdrops, the clock, lighter, notebook, envelope, matches and spike, the three card papers and the card shapes (torn = street, cut = interrogation, half and half = both).
+- **Card pictures that are final:** Jab, Lean in, Keep cool, Matchbook, Lean on him, Old photo.
+- **Card pictures that are stand-ins** (borrowed from other cards on the template until each gets its own): Déjà vu, Uppercut, One two, Follow through, Pay in blood, Cheap shot, Guard up, Haymaker, Brace, Twice told, Get mean, Cold stare, Press pass. To swap one in, see the top of `art.js`.
+- **The Wound card** is a flat torn scrap with a rip across it (not crumpled).
+- **Lie bubbles** show the lie's name, because no lie sentences are written yet.
+- **Fonts:** Top Secret (stamps and numbers), 28 Days Later (names and headlines), Boston Traffic (buttons and labels), and Courier Prime for anything you read. Courier Prime is under the SIL Open Font License.
+- **Before any public release**, check the licences of the three display fonts and of the stock and generated images: they are fine for a private prototype, but a public game needs them cleared.
 
 ## Running the tests
 

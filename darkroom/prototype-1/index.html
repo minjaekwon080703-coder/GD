@@ -4,18 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Darkroom — Prototype 1</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="puppets.css">   <!-- the three paper puppets and their moves (generated) -->
+  <link rel="stylesheet" href="style.css">     <!-- everything else you see -->
 </head>
 <body>
-  <!-- The whole game draws itself inside #stage (see ui.js). -->
+  <!-- The whole game draws itself inside #stage (see ui.js). 1280 x 720, scaled to the window. -->
   <div id="stage">
-    <div id="scene"></div>
-    <div id="toast"></div>   <!-- the short notice of what the opponent just did -->
+    <div id="set"></div>     <!-- backdrop, puppets, clock -->
+    <div id="hud"></div>     <!-- cards, piles, notebook, and the non-fight screens -->
+    <div id="fx"></div>      <!-- cards in flight, damage stamps, ash -->
+    <div id="grain">         <!-- dark corners and print grain over everything -->
+      <div class="vig"></div>
+      <svg width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true"><filter id="fgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1280" height="720" filter="url(#fgrain)"></rect></svg>
+    </div>
+    <div id="veil"></div>    <!-- pop-ups -->
+    <div id="toast"></div>   <!-- short notices -->
   </div>
 
   <!-- Plain scripts (not modules), so this page works when opened straight from the folder. -->
-  <script src="data.js"></script>
-  <script src="engine.js"></script>
-  <script src="ui.js"></script>
+  <script src="data.js"></script>     <!-- every card, enemy and number -->
+  <script src="art.js"></script>      <!-- which picture goes where -->
+  <script src="set.js"></script>      <!-- backdrop and puppet markup (generated) -->
+  <script src="engine.js"></script>   <!-- the rules -->
+  <script src="ui.js"></script>       <!-- the screen -->
 </body>
 </html>

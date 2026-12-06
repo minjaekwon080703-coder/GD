@@ -58,6 +58,13 @@
 
   // ------------------------------------------------------------ small helpers
   function log(run, text, kind) { run.log.push({ text: text, kind: kind || '' }); }
+  // Cues: a plain list of "what just happened" notes (who hit whom, for how much).
+  // The rules never read it. The screen empties it after every click and uses it
+  // to time the puppets, stamps and flying cards. Each cue is { t: 'name', ... }.
+  function cue(run, c) { run.cues.push(c); }
+  function toldCopy(en) {
+    return en.told.map(function (l) { return { name: l.name, tag: l.tag, block: l.block, left: l.left }; });
+  }
   function cardDef(run, id) { return run.data.cards[id]; }
   function enemyDef(run) { return run.data.enemies[run.fight.enemyId]; }
   function fightOn(run) { return run.screen === 'fight' && run.fight && !run.fight.over; }
@@ -180,6 +187,7 @@
       woundsTaken: 0,
       outcome: null,       // 'won' | 'lost'
       log: [],
+      cues: [],            // see cue() above: for the screen only
     };
     log(run, 'Seed ' + seed + ' · Nerve ' + run.nervePerTurn + ' · draw ' + run.cardsDrawn + '. Add ?seed=' + seed + ' to the address to replay this run.', 'seed');
     data.startingDeck.forEach(function (row) {
@@ -293,6 +301,7 @@
       over: false, result: null,
     };
     log(run, (e.kind === 'street' ? 'Street fight: ' : 'Interrogation: ') + e.name + ' · ' + e.place + ' · ' + clockText(run.clock) + '.', 'head');
+    cue(run, { t: 'fight', enemyId: enemyId });
     rollMove(run);
     startTurn(run);
   }
@@ -373,6 +382,7 @@
     log(run, 'Turn ' + f.turn + ' · ' + clockText(run.clock), 'turn');
 
     drawCards(run, run.cardsDrawn);
+    cue(run, { t: 'turn', n: f.turn });
 
     if (f.grabPending) {
       f.grabPending = false;
@@ -380,6 +390,7 @@
       if (options.length) {
         const c = options[Math.floor(run.rng() * options.length)];
         f.lockedUid = c.uid;
+        cue(run, { t: 'locked', uid: c.uid });
         log(run, 'Grabbed: ' + cardDef(run, c.id).name + " can't be played this turn.", 'bad');
       } else {
         log(run, 'He grabs at you, but nothing in your hand could be played anyway.', 'dim');
@@ -393,6 +404,7 @@
       if (f.over) return;
       const g = ghosts[i];
       log(run, 'Echo: ' + cardDef(run, g.id).name + ' replays.', 'echo');
+      cue(run, { t: 'echo', id: g.id });
       const entry = { id: g.id, ghost: true };
       f.played.push(entry);
       resolve(run, g.id, { entry: entry, source: g.source === 'self' ? 'selfEcho' : 'echo', depth: 0 });
@@ -452,11 +464,13 @@
     log(run, 'You play ' + d.name + '.', 'you');
     const entry = { id: card.id, ghost: false };
     f.played.push(entry);
+    const played = { t: 'play', uid: card.uid, id: card.id, to: 'discard' };
+    cue(run, played);
     resolve(run, card.id, { entry: entry, source: 'hand', choice: choice, depth: 0 });
 
     // Where the real card goes afterwards.
-    if (d.type === 'Habit') f.habits.push(card);
-    else if (hasKeyword(d, 'burn')) { f.burned.push(card); log(run, d.name + ' burns: gone until the fight ends.', 'dim'); }
+    if (d.type === 'Habit') { f.habits.push(card); played.to = 'habit'; }
+    else if (hasKeyword(d, 'burn')) { f.burned.push(card); played.to = 'burn'; log(run, d.name + ' burns: gone until the fight ends.', 'dim'); }
     else f.discard.push(card);
 
     settle(run);
@@ -470,11 +484,13 @@
     const d = cardDef(run, cardId);
     if (ctx.depth > 20) return;
     const stopped = function () { return f.over || f.koPending || f.cracked || en.hp <= 0; };
+    cue(run, { t: 'act', id: cardId, type: d.type, source: ctx.source });
 
     if (d.type === 'Strike') {
       f.strikes++;
       if (f.whenStrikeCalm > 0) {
         f.calm += f.whenStrikeCalm;
+        cue(run, { t: 'calm', calm: f.calm });
         log(run, 'Guard up: +' + f.whenStrikeCalm + ' Calm (' + f.calm + ').', 'good');
       }
     }
@@ -496,6 +512,7 @@
         }
         case 'calm':
           f.calm += e.amount;
+          cue(run, { t: 'calm', calm: f.calm });
           log(run, '+' + e.amount + ' Calm (' + f.calm + ' minutes covered this turn).', 'good');
           break;
         case 'draw': drawCards(run, e.amount); break;
@@ -525,6 +542,7 @@
             bonus = Math.floor(e.bonus / 2);
             log(run, 'Torn down: his told ' + lie.name + ' (' + lie.left + ' block left) is gone: +' + bonus + ' damage. (Lies caught: ' + en.caught + ')', 'good');
           }
+          if (pick) cue(run, { t: 'caught', how: pick, caught: en.caught, told: toldCopy(en) });
           const crackAt = enemyDef(run).crackAt;
           if (pick && crackAt && en.caught >= crackAt) {
             f.cracked = true;
@@ -590,6 +608,7 @@
       en.hp = Math.max(0, en.hp - left);
       log(run, left + ' damage to his ' + stat + ' (' + en.hp + '/' + en.max + ').', 'hit');
     }
+    cue(run, { t: 'hit', amount: left, blocked: amount - left, hp: en.hp, told: toldCopy(en) });
   }
 
   // Minutes lost. from: 'enemy' (Calm prevents them) or 'own' (a card's cost: always paid).
@@ -607,6 +626,7 @@
     }
     f.minutesLost += lost;
     run.clock += lost;
+    cue(run, { t: 'minutes', from: from, lost: lost, saved: amount - lost, clock: run.clock, minutesLost: f.minutesLost, calm: f.calm });
     if (f.minutesLost >= run.data.rules.knockoutMinutes) f.koPending = true;
   }
 
@@ -624,6 +644,7 @@
     const e = enemyDef(run);
     f.over = true;
     f.result = result;
+    cue(run, { t: 'end', result: result, kind: f.kind });
     run.results.push({
       enemyId: f.enemyId, name: e.name, kind: f.kind, result: result,
       minutesLost: f.minutesLost, turns: f.turn, liesCaught: f.enemy.caught, wounds: f.woundsTaken,
@@ -666,6 +687,7 @@
     f.burned.push(card);
     f.lighterUsed++;
     if (f.lockedUid === uid) f.lockedUid = null;
+    cue(run, { t: 'burn', uid: uid, id: card.id });
     log(run, 'The lighter: ' + cardDef(run, card.id).name + ' burns. Gone until the fight ends.', 'you');
     return { ok: true };
   }
@@ -702,6 +724,7 @@
 
     // 3. The night clock ticks. This doesn't count toward the knockout.
     run.clock += rules.minutesPerTurn;
+    cue(run, { t: 'tick', clock: run.clock });
     log(run, 'End of turn: the clock moves ' + rules.minutesPerTurn + ' minutes, to ' + clockText(run.clock) + '.', 'dim');
 
     // 4. The lawyer gets closer.
@@ -713,6 +736,7 @@
     // 5. The opponent does the move that was showing.
     const moveId = en.queue[0];
     const move = e.moves[moveId];
+    cue(run, { t: 'move', id: moveId, cancelled: en.cancelled, lie: !!move.lie, stall: !!move.stall });
     if (en.cancelled) {
       log(run, e.name + ' opens his mouth for his ' + move.name + ', and thinks better of it.', 'good');
     } else {
@@ -725,18 +749,22 @@
           f.discard.push(c);
           f.woundsTaken++;
           run.woundsTaken++;
+          cue(run, { t: 'wound' });
           log(run, 'A Wound goes into your discard pile.', 'bad');
         }
         if (fx.do === 'grab') {
           f.grabPending = true;
+          cue(run, { t: 'grab' });
           log(run, 'He has hold of your coat: one card in your next hand will be locked.', 'bad');
         }
         if (fx.do === 'block') {
           en.told.push({ moveId: moveId, name: move.name, tag: move.lie || null, block: fx.amount, left: fx.amount });
+          cue(run, { t: 'lie', told: toldCopy(en) });
           log(run, 'The lie is told. It will block the next ' + fx.amount + ' damage.', 'lie');
         }
         if (fx.do === 'lawyer') {
           en.countdown = fx.turns;
+          cue(run, { t: 'lawyer', turns: fx.turns });
           log(run, 'He walks out in ' + plural(fx.turns, 'turn') + ' unless you break him first.', 'bad');
         }
       });
