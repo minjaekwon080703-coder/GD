@@ -1,6 +1,6 @@
 # Darkroom: gameplay
 
-How Darkroom plays: the deck, keepsakes, cards, fights, enemies, the night map, the clock, Heat, items and the loop. **Moved out of Concept v1.md on December 6, 2026.** The story, the case and the look stay in **Concept v1.md**. The full card list is in **Card pool.md**, and the first build is in **Prototype 1 brief.md**. **Reference games:** Slay the Spire, and Inscryption (added December 6, 2026).
+How Darkroom plays: the deck, keepsakes, cards, fights, enemies, the night map, the clock, Heat, items and the loop. **Moved out of Concept v1.md on December 6, 2026.** The story, the case and the look stay in **Concept v1.md**. The full card list is in **Card pool.md**, and the first build is in **Prototype 1 brief.md**. **Reference games:** Slay the Spire, and Inscryption (added December 6, 2026); a few gimmicks also come from Return of the Obra Dinn, Disco Elysium, Hades, Balatro and Darkest Dungeon (see Drafts).
 
 ## Decided
 
@@ -472,15 +472,25 @@ Prices are decided (see Cash and shops), and so is the .38's effect; the other e
 
 **Keepsakes:** see Decided. Three keepsake ideas moved elsewhere (decided): the **.38** became the item above, and the **press pass** and **trench coat** became cards (see Card pool.md).
 
-### Ideas from Inscryption (parked until the essentials are done)
-Not decided; to talk about later.
-- **A talking card** (Inscryption's talking Stoat): Lean on him talks in Kessler's old voice, its lines crueler as Guilt rises, giving hidden Guilt a voice you can read.
-- **Sacrifice costs** (Inscryption's blood): a Dirty-work keyword, **Sell out**: to play the card, burn another card from your hand.
-- **Push your luck** (the survivors' campfire): push an upgraded card one step further at the gym or darkroom, with a 1 in 3 chance the print is ruined.
+### Gimmicks from other games (picked December 6, 2026; built after the planned work)
+Picked to keep, but **not a priority**: they wait until the planned work (Prototype 1, the puppets, the ending photos, the card art) is done, and stay drafts until then.
+
+**From Inscryption**
+- **A talking card** (the talking Stoat): Lean on him talks in Kessler's old voice, its lines crueler as Guilt rises, giving hidden Guilt a voice you can read.
+- **Sell out** (sacrifice costs, Inscryption's blood): a Dirty-work keyword: to play the card, burn another card from your hand.
+- **Push your luck** (the survivors' campfire): push an upgraded card one step further at the gym or darkroom, with a 1 in 3 chance the print is ruined (over-developed).
 - **Double exposure** (the Mycologists): fuse two copies of the same card at the darkroom into one that does its effect twice.
-- **A card from a dead run** (death cards): pick one card at dawn to be offered in your first reward next night.
-- **Kessler's office between loops** (the cabin): a small puzzle room that unlocks hints or keepsakes.
-- **The voice as game master** (Leshy): one condition each loop for the night, such as rain making walks longer.
+- **A card from a dead night** (death cards): at dawn, pick one card to be offered in your first reward next night.
+- **Kessler's office between loops** (the cabin): a small puzzle room that unlocks hints or keepsakes. The biggest to build of the set.
+- **The voice as game master** (Leshy): one rule for each night, such as rain making walks longer.
+
+**From other games**
+- **The case board is the accusation** (*Return of the Obra Dinn*): you accuse by pinning photos into who, how and where slots and tying them with white string, not with a button. A wrong board only gets "something's wrong" (the warning).
+- **His old self cuts in** (*Disco Elysium*'s inner voices): during interrogations his old self suggests something cruel, as a free Dirty card offered for one turn. **It's drawn even when your hand is full** (past the 10-card limit), so the temptation always gets through. Ties into the final boss.
+- **People remember failure** (*Hades*): suspects and Shaw react to how earlier loops went ("you look like you've done this before"). Mostly writing.
+- **Print finishes** (*Balatro*'s editions): an upgrade can leave a print **double-exposed** (its effect repeats once a fight), **solarized** (a bonus when you're low on time) or **fogged** (cheaper, but Fades). Variety without new cards.
+- **A blessing at dusk** (*Slay the Spire*'s Neow): each night opens on the voice's phone call, with 1 of 3 small boons (a free upgrade, a removed card, a little cash).
+- **Bad habits** (*Darkest Dungeon*'s afflictions): at high Guilt, Kessler picks up a bad habit for the night, such as starting each fight with a Dirty card in hand, so Guilt shows through play rather than a meter.
 
 ### Other playable characters (unlock after the first solve)
 | Character | Combo advantage | Weakness | Twist |
@@ -571,11 +581,12 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- Which ideas to borrow from Inscryption (parked until the essentials are done; see Drafts)
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
 
 ## Superseded
+- "Ideas from Inscryption (parked)" → **Gimmicks from other games** (December 6, 2026): all seven Inscryption ideas kept, plus the case board as the accusation, his old self cutting in (always drawn, even with a full hand), people remembering failure, print finishes, a blessing at dusk and bad habits at high Guilt. All drafts, after the planned work. Options not picked: notes on his hand (*Memento*), a time-slowing keepsake (*Majora's Mask*), spotting the forgery in the darkroom (*Papers, Please*); putting the picks straight into the decided rules.
 - "Gameplay inside Concept v1.md" → moved to **Gameplay.md** (December 6, 2026). Options not picked: keeping everything in Concept v1.md; putting only new gameplay work here.
 - "About 5 in-game minutes per fight turn (draft)" → **3 minutes per fight turn.** Options not picked: 5 minutes (a clean night only fits about 14 stops); no clock between turns.
 - Knockout options not picked: no knockouts; a knockout at 45 minutes.
