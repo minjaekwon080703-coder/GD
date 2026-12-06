@@ -537,3 +537,31 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 /* a stronger grain on the strip so it reads as torn paper at a glance */
 #np-strip .left { background-size: auto, 260px 390px !important; filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)) contrast(1.25); }
 .sheet .pbtn.on { --tint: rgba(255,255,255,.45); }
+
+/* ================================================================ nothing left drawn by code
+   Pins, the minute stamp, the tutorial frame, the match flame, the dimmers and the film grain all come from the art. */
+/* pins: the round fastener cut from the envelope photo */
+.pin { background: url(/game/kit/envelope.webp) -30px -1px / 71px 100px no-repeat !important; filter: brightness(1.7) contrast(1.1); }
+/* minutes on a card: a tiny cut-out of the clock itself */
+.cd-clock { border: 0 !important; width: 27px; height: 27px; background: url(/game/kit/clock-face.webp) center / 100% 100% no-repeat !important; }
+.cd-clock b { background: url(/game/cards/paper-casefile.webp) 40% 30% / 200px 300px; padding: 2px 3px 0; font-size: 13px; color: #151515 !important; clip-path: polygon(4% 8%, 96% 0, 100% 92%, 0 100%); }
+.cd-clock.later { clip-path: polygon(0 0, 100% 0, 100% 46%, 88% 58%, 74% 49%, 60% 61%, 46% 50%, 30% 60%, 16% 50%, 0 58%); }   /* torn in half: time you owe next turn */
+.cd-clock.later b { translate: 0 -6px; }
+/* the match flame: red and pale paper */
+.mt .fl, .mt .fl::after {
+  background-image: linear-gradient(var(--tint), var(--tint)), url(/game/cards/paper-casefile.webp) !important;
+  background-size: auto, 200px 300px !important; background-position: 0 0, 30% 60% !important; }
+.mt .fl { --tint: rgba(192,96,91,.82); } .mt .fl::after { --tint: rgba(226,150,110,.5); }
+/* the tutorial frame: four strips of torn newsprint; everything else lies under a sheet of dark photo paper */
+.coach .ring { border: 6px solid transparent; margin: -6px; box-shadow: none; border-image: url(/game/cards/paper-newsprint.webp) 40 round; filter: brightness(1.35) drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
+.coach::before { content: ''; position: absolute; inset: 0; opacity: .78; background: url(/game/cards/paper-photo.webp) 0 0 / 400px 600px; filter: brightness(.35);
+  -webkit-mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--x) var(--y) / var(--w) var(--h) no-repeat; mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--x) var(--y) / var(--w) var(--h) no-repeat;
+  -webkit-mask-composite: xor; mask-composite: exclude; }
+/* behind a pop-up: the same dark photo paper */
+.shade { background: none; isolation: isolate; }
+.shade::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .8; background: url(/game/cards/paper-photo.webp) 0 0 / 400px 600px; filter: brightness(.3); }
+/* dark corners and film grain */
+#grain .vig { background: url(/game/cards/paper-photo.webp) 0 0 / 400px 600px; filter: brightness(.2); opacity: .75;
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, rgba(0,0,0,0) 55%, #000 100%); mask-image: radial-gradient(ellipse 80% 75% at 50% 42%, rgba(0,0,0,0) 55%, #000 100%); }
+#grain svg { display: none; }
+#grain::after { content: ''; position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; background: url(/game/cards/paper-newsprint.webp) 0 0 / 400px 600px; }

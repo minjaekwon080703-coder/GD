@@ -539,7 +539,7 @@ function tutorialMaybe(s: Session): void {
 }
 function tutHtml(f: Fight): string {
   const steps = tutSteps(f, ui.tut!.kind), st = steps[ui.tut!.i]!, r = st[0], last = ui.tut!.i === steps.length - 1;
-  return `<div class="coach"><div class="ring" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>` +
+  return `<div class="coach" style="--x:${r[0]}px;--y:${r[1]}px;--w:${r[2]}px;--h:${r[3]}px"><div class="ring" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>` +
     `<div class="sheet tutnote" style="left:${st[1][0]}px;top:${st[1][1]}px"><h3>${st[2]}</h3><p>${esc(st[3])}</p>` +
     `<div class="foot"><span>${ui.tut!.i + 1} OF ${steps.length}</span><span>` +
     (last ? '' : '<span class="btnwrap"><button class="pbtn tiny off" data-act="tut-skip">SKIP</button></span> ') +
