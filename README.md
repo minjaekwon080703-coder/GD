@@ -1,5 +1,7 @@
 # 밤포차 — Night Stall (three-night demo)
 
+> **New:** `noir-deck/` holds a separate project, a noir detective deckbuilder (Prototype 1: the card fight). See [`noir-deck/README.md`](noir-deck/README.md). Everything below is about Night Stall.
+
 A cozy pixel-art game: you run a pojangmacha cart on one street, 10pm–4am, for three nights.
 Each night has three parts: prep (menu + shopping), a calm ~6-minute shift where you build every bowl by hand, and dawn (earnings + one purchase).
 On night 3, the night nurse asks for the dish her grandma made on rainy days.
