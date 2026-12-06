@@ -1,0 +1,194 @@
+# Darkroom: card pool (draft)
+
+Kessler's reward cards: 77 cards you can win or buy during a night, on top of the starting deck. Built on the decisions under **Reward card pool** in **Gameplay.md**. **Every card here is a draft:** cut, rename or retune any of them.
+
+## Rules the cards use
+
+### Decided
+- **3 Nerve and 5 cards drawn per turn.** Calm resets every turn.
+- **Where a card works is set per card, not by its type.** Most Calm cards work in both kinds of fight, but a few are street-only or interrogation-only.
+- **Every reward card upgrades** (see the Upgraded column; memory cards never do): the gym upgrades street cards, the darkroom upgrades interrogation cards, "Both" cards go to either, and Dirty cards upgrade only at the pawn shop, for +1 hidden Guilt.
+- **Keywords:**
+
+  | Keyword | Effect | Spire equivalent |
+  |---|---|---|
+  | **Burn** | Once played, it's gone until the fight ends (the same word as the lighter's effect) | Exhaust |
+  | **Hold** | Stays in your hand at the end of the turn | Retain |
+  | **Opener** | Always in your first hand of a fight | Innate |
+  | **Fades** | Burned if it's still in your hand at the end of the turn | Ethereal |
+
+- **Kessler's buffs** (both last the fight):
+  - **Edge:** +1 damage per point on every hit, to Grit or Composure.
+  - **Cool:** +1 minute prevented per point on every Calm card.
+- **Echoes:** an echoed card replays at the start of your next turn for free. Echoes of echoes stack, and endless combos are allowed. **An echoed Dirty card adds Guilt again.**
+- **An echo is a ghost copy:** the original card goes to the discard pile (or Burns) as usual, and the echo replays without it, so a card is never in two places.
+- **Echoed Strikes count toward next turn's Strike chain,** so Follow through feeds One-two.
+- **Hand limit: 10 cards.** Anything drawn past 10 is skipped.
+- **Tearing down told lies:** a lie the suspect has already told stays up as a shield (see Gameplay.md). Any card or keepsake that cancels a matching shown lie can instead **tear down a told lie with that tag, for half the bonus** (rounded down). Torn-down lies count as caught for every card that counts cancelled lies (Pattern, Caught you).
+- **The suspect's usual clue tag** (Let him talk and Polygraph turn moves into lies with it): Vivian **Motive**, Moreau **Means**, Whitcomb **Opportunity**, the random nobody **Opportunity**. The Deacon has none: his lies cycle Motive → Means → Opportunity, so these cards use the next tag in his cycle.
+- **Statuses:** a separate pair for each kind of fight.
+
+  | Status | Fight | Effect | Spire equivalent |
+  |---|---|---|---|
+  | **Dazed** | Street | Takes 50% more Grit damage | Vulnerable |
+  | **Winded** | Street | Their Swings cost you 25% fewer minutes | Weak |
+  | **Sweating** | Interrogation | Takes 50% more Composure damage | Vulnerable |
+  | **Flustered** | Interrogation | Their lies block 25% less, and their Stalls cost you 25% fewer minutes | Weak |
+
+  - The number after a status is how many turns it lasts. It counts down after the opponent acts, and adding more adds turns.
+- **Counters the cards read:**
+  - **Strikes played this turn** (One-two).
+  - **Minutes lost this fight** (Against the clock): every minute you lose in the fight, from hits, Stalls and your own costs (Pay in blood, Borrowed time, No sleep tonight), but not the clock ticking between turns.
+  - **Lies cancelled this fight** (Contradictions; torn-down lies count too).
+- **No utility card type:** draw and discard effects ride on cheap Calm cards (Take a breath, Shake it off, Wrong crowd) instead of a new type.
+
+### Rewards (decided)
+- Pick 1 of 3, no skipping. **2 of the 3 come from the source's side** ("Both" cards count for either side), and 1 can be anything.
+- **Odds** (newsprint / case-file / photo paper): street fights **50 / 40 / 10**, interrogations **30 / 50 / 20**. The mini bosses always give one photo-paper card.
+- **The evidence room** offers mostly interrogation cards, especially Evidence.
+
+## Summary
+| Side | Newsprint (common) | Case-file (uncommon) | Photo paper (rare) | Total |
+|---|---|---|---|---|
+| Street | 17 | 9 | 5 | **31** |
+| Interrogation | 12 | 9 | 5 | **26** |
+| Both | 7 | 8 | 5 | **20** |
+| **Total** | **36** | **26** | **15** | **77** |
+
+| Family | Cards | Mostly in |
+|---|---|---|
+| Contradictions | 14 | Interrogation |
+| Dirty work | 13 (the 12 Dirty cards plus Bad company, a payoff) | All three sides |
+| Echoes | 10 | Both |
+| One-two | 9 | Street |
+| Against the clock | 9 | Street and Both |
+| Plain (basic damage, Calm, draw, Edge and Cool) | 22 | All three sides |
+
+## Street cards (31)
+| # | Card | Paper | Type | Cost | Effect | Upgraded | Family |
+|---|---|---|---|---|---|---|---|
+| 1 | Hook | Newsprint | Strike | 1 | 5 damage. Dazed 1 | 7 damage. Dazed 2 | Plain |
+| 2 | Body shot | Newsprint | Strike | 1 | 6 damage. Winded 1 | 8 damage. Winded 2 | Plain |
+| 3 | Uppercut | Newsprint | Strike | 2 | 14 damage | 18 damage | Plain |
+| 4 | Bar brawl | Newsprint | Strike | 1 | 5 damage to every enemy | 7 to every enemy | Plain |
+| 5 | Chase him down | Newsprint | Strike | 1 | 7 damage. If the shown move is Run, cancel it | 10 damage | Plain |
+| 6 | Slip the punch | Newsprint | Calm | 1 | Prevent 8 minutes. If the shown move is a Swing, Winded 1 | Prevent 11 | Plain |
+| 7 | Clinch | Newsprint | Calm | 1 | Prevent 6 minutes. If the shown move is Run or Call backup, cancel it | Prevent 9 | Plain |
+| 8 | One two | Newsprint | Strike | 1 | 4 damage twice | 5 damage twice | One-two |
+| 9 | Combination | Newsprint | Strike | 1 | 3 damage, +3 for each other Strike you've played this turn | +4 each | One-two |
+| 10 | Double up | Newsprint | Strike | 1 | 4 damage. Add a Jab to your hand; it Fades | Add 2 Jabs | One-two |
+| 11 | Flurry | Newsprint | Strike | 0 | 3 damage. If you've played 2 or more other Strikes this turn, draw 1 | 5 damage | One-two |
+| 12 | Follow through | Newsprint | Strike | 1 | 5 damage. It echoes next turn | 7 damage | Echoes |
+| 13 | Last call | Newsprint | Strike | 1 | 4 damage, +1 for every 5 minutes lost this fight | 6 damage, +1 per 5 | Against the clock |
+| 14 | Pay in blood | Newsprint | Strike | 0 | Lose 6 minutes. 12 damage | 16 damage | Against the clock |
+| 15 | Cheap shot | Newsprint | Dirty | 0 | 6 damage. Draw 1. +1 Guilt | 9 damage | Dirty work |
+| 16 | Broken bottle | Newsprint | Dirty | 1 | 12 damage. Dazed 2. Burn. +1 Guilt | 16 damage. Dazed 3 | Dirty work |
+| 17 | Rhythm | Photo | Habit | 1 | The third Strike you play each turn deals double damage | Costs 0 | One-two |
+| 18 | Guard up | Case-file | Habit | 1 | Whenever you play a Strike, prevent 2 minutes this turn | Prevent 3 | One-two |
+| 19 | Pound away | Case-file | Strike | X | 6 damage, X times (X is the Nerve you spend) | 8 damage, X times | One-two |
+| 20 | Clear the room | Case-file | Strike | 2 | 9 damage to every enemy. Dazed 1 to all | 12 to every enemy | Plain |
+| 21 | Spite | Case-file | Strike | 1 | Hold. Damage equal to the minutes the opponent's last move tried to cost you (before Calm) | +5 damage | Against the clock |
+| 22 | Grudge | Case-file | Strike | 3 | Hold. 16 damage. Costs 1 less for every 15 minutes lost this fight | 20 damage | Against the clock |
+| 23 | Play possum | Case-file | Calm | 2 | Prevent 12 minutes. Next turn, your first Strike deals +10 | Prevent 15; +14 | Against the clock |
+| 24 | Corner man | Case-file | Habit | 1 | At the start of each turn, prevent 3 minutes that turn | Prevent 4 | Plain |
+| 25 | Brass knuckles | Case-file | Dirty (lasts the fight) | 1 | Your Strikes deal +3 damage. +1 Guilt | Costs 0 | Dirty work |
+| 26 | Boot to the ribs | Case-file | Dirty | 0 | 8 damage, doubled if the opponent is Dazed. +1 Guilt | 11 damage | Dirty work |
+| 27 | Killer instinct | Photo | Habit | 2 | Each Strike you play gives the next Strike this turn +2 damage (stacks) | Costs 1 | One-two |
+| 28 | Haymaker | Photo | Strike | 3 | 30 damage. Costs 1 less for each Strike you've played this turn | 38 damage | One-two |
+| 29 | Scar tissue | Photo | Habit | 1 | Wounds can be played for 0: they deal 8 damage, then Burn | 12 damage | Against the clock |
+| 30 | Tire iron | Photo | Dirty | 2 | 24 damage. Dazed 2. +1 Guilt | 32 damage | Dirty work |
+| 31 | Trench coat | Newsprint | Calm | 1 | Hold. Prevent 6 minutes | Prevent 9 | Plain |
+
+## Interrogation cards (26)
+| # | Card | Paper | Type | Cost | Effect | Upgraded | Family |
+|---|---|---|---|---|---|---|---|
+| 1 | Cold stare | Newsprint | Pressure | 1 | 4 damage. Draw 1 | 6 damage | Plain |
+| 2 | Old photo | Newsprint | Evidence (Means) | 1 | 6 damage. If the shown move is a Means lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
+| 3 | Hotel register | Newsprint | Evidence (Opportunity) | 1 | 6 damage. If the shown move is an Opportunity lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
+| 4 | Love letter | Newsprint | Evidence (Motive) | 1 | 6 damage. If the shown move is a Motive lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
+| 5 | Bright lamp | Newsprint | Pressure | 1 | 4 damage. Sweating 1 | 6 damage. Sweating 2 | Plain |
+| 6 | Press him | Newsprint | Pressure | 2 | 13 damage | 17 damage | Plain |
+| 7 | Read him | Newsprint | Pressure | 0 | See the suspect's move after the shown one. Draw 1 | Draw 2 | Contradictions |
+| 8 | Spot the lie | Newsprint | Pressure | 1 | 5 damage, +5 if the shown move is a lie | 7 damage, +7 | Contradictions |
+| 9 | Loose thread | Newsprint | Evidence (no tag) | 0 | 3 damage. If the shown move is a lie, draw an Evidence card with its tag from your draw pile | 5 damage | Contradictions |
+| 10 | Let it sink in | Newsprint | Pressure | 1 | 4 damage. It echoes next turn | 6 damage | Echoes |
+| 11 | Off the record | Newsprint | Calm | 1 | Prevent 7 minutes. Flustered 1 | Prevent 10. Flustered 2 | Plain |
+| 12 | Threaten | Newsprint | Dirty | 0 | 9 damage. Sweating 1. +1 Guilt | 12 damage. Sweating 2 | Dirty work |
+| 13 | Let him talk | Case-file | Pressure | 1 | The shown move becomes a lie with the suspect's usual clue tag | Also draw 1 | Contradictions |
+| 14 | Plant evidence | Case-file | Dirty (counts as Evidence) | 1 | Cancel the shown lie, whatever its tag. 8 damage. Burn. +1 Guilt | Costs 0 | Dirty work |
+| 15 | Pattern | Photo | Habit | 1 | Whenever you cancel a lie, draw 1 and gain 1 Nerve | Costs 0 | Contradictions |
+| 16 | Caught you | Case-file | Pressure | 2 | 8 damage, +4 for each lie you've cancelled this fight | +6 each | Contradictions |
+| 17 | Cross examine | Case-file | Pressure | 1 | 3 damage, 3 times | 4 damage, 3 times | Plain |
+| 18 | Bribe | Case-file | Dirty | 1 | The shown move doesn't happen. Fades. Burn. +1 Guilt | Costs 0 | Dirty work |
+| 19 | Contact sheet | Case-file | Evidence (every tag) | 2 | Cancel the shown lie, whatever its tag. 8 damage. Burn | 12 damage | Contradictions |
+| 20 | Dossier | Case-file | Habit | 2 | At the start of each turn, draw an Evidence card from your draw pile (if there is one) | Opener | Contradictions |
+| 21 | Say that again | Case-file | Echo | 1 | The next Evidence card you play this turn echoes next turn | Costs 0 | Echoes |
+| 22 | Breaking point | Photo | Pressure | 3 | Damage equal to the Composure the suspect has already lost this fight. Burn | Costs 2 | Plain |
+| 23 | Airtight case | Photo | Habit | 3 | Your Evidence cards cancel any lie, whatever its tag | Costs 2 | Contradictions |
+| 24 | Polygraph | Photo | Habit | 2 | Every move the suspect shows is also a lie with their usual clue tag, so matching Evidence cancels it | Costs 1 | Contradictions |
+| 25 | Frame him | Photo | Dirty | 2 | The suspect loses half their remaining Composure. Burn. +2 Guilt | Costs 1 | Dirty work |
+| 26 | Press pass | Case-file | Pressure | 1 | 4 damage. See the suspect's next two moves after the shown one | Costs 0 | Contradictions |
+
+## Cards that work in both (20)
+| # | Card | Paper | Type | Cost | Effect | Upgraded | Family |
+|---|---|---|---|---|---|---|---|
+| 1 | Brace | Newsprint | Calm | 1 | Prevent 10 minutes | Prevent 14 | Plain |
+| 2 | Shake it off | Newsprint | Calm | 1 | Prevent 5 minutes. Discard any number of cards, then draw that many | Prevent 8 | Plain |
+| 3 | Take a breath | Newsprint | Calm | 0 | Prevent 3 minutes. Draw 1 | Draw 2 | Plain |
+| 4 | Wrong crowd | Newsprint | Calm | 1 | Prevent 6 minutes. Burn a card in your hand that can't be played in this fight (a Wound or Doubt counts), then draw 2 | Prevent 9 | Plain |
+| 5 | Old news | Newsprint | Echo | 1 | Prevent 5 minutes. At the start of next turn, replay the most expensive card you played this turn | Prevent 8 | Echoes |
+| 6 | Borrowed time | Newsprint | Calm | 0 | Prevent 12 minutes now. Lose 4 minutes next turn | Prevent 15 | Against the clock |
+| 7 | Rough him up | Newsprint | Dirty | 1 | 18 damage (Grit or Composure). +1 Guilt | 24 damage | Dirty work |
+| 8 | Twice told | Case-file | Echo | 0 | Replay the last card you played this turn. Burn | Also draw 1 | Echoes |
+| 9 | Haunted | Photo | Habit | 1 | Whenever a card echoes, draw 1 | Costs 0 | Echoes |
+| 10 | Memory lane | Case-file | Echo | 1 | Fades. At the start of next turn, replay the last card you played this turn twice | Costs 0 | Echoes |
+| 11 | Nothing to lose | Case-file | Habit | 1 | Whenever a move costs you 10 or more minutes, gain 1 Edge | Costs 0 | Against the clock |
+| 12 | No sleep tonight | Case-file | Habit | 1 | Opener. +1 Nerve every turn. At the end of each turn, lose 5 minutes | Lose 3 | Against the clock |
+| 13 | No witnesses | Photo | Dirty (lasts the fight) | 1 | Dirty cards cost 0 this fight. +1 Guilt | Opener | Dirty work |
+| 14 | Bad company | Case-file | Habit | 1 | Whenever you play a Dirty card, gain 1 Edge | Costs 0 | Dirty work |
+| 15 | Look the other way | Case-file | Dirty | 0 | Fades. Gain 2 Nerve and draw 2. +1 Guilt | Draw 3 | Dirty work |
+| 16 | Steel nerves | Case-file | Habit | 1 | Gain 2 Cool | Gain 3 | Plain |
+| 17 | Get mean | Case-file | Habit | 1 | Gain 2 Edge | Gain 3 | Plain |
+| 18 | Same old song | Photo | Echo | 1 | Next turn, replay every 1-Nerve card you played this turn | Also 0-Nerve cards | Echoes |
+| 19 | Second take | Photo | Habit | 2 | The first card you play each turn echoes next turn | Costs 1 | Echoes |
+| 20 | Round and round | Photo | Echo | 2 | Every card you play this turn echoes next turn. Burn | Costs 1 | Echoes |
+
+## Memory cards (not in the reward pool)
+What Kessler carries from loop to loop. The rules are under **Memory cards** in **Gameplay.md**: they join only their own fights, and only honest catches make them. All printed on **bone paper**, the color of the past. Their type is **Memory**: no other card reads them (Airtight case, Dossier and Say that again skip them), and they **never upgrade**. Names and numbers are drafts.
+
+### Lie memories (8)
+0 Nerve, Opener, Hold and Burn (decided), so a memory waits in your hand until its lie shows up or gets told. A tear-down gives half the damage (6) by the usual rule.
+
+| # | Card | From | Effect | Works in |
+|---|---|---|---|---|
+| M1 | Not so small | Moreau's Small lie (Means) | Opener. Hold. Cancel his Small lie, or tear it down once told. 12 damage. Burn | Moreau's interrogation |
+| M2 | Alibi in pieces | Moreau's Fake alibi (Means) | Opener. Hold. Cancel his Fake alibi, or tear it down once told. 12 damage. Burn | Moreau's interrogation |
+| M3 | Not a good man | Vivian's He was a good man (Motive) | Opener. Hold. Cancel her He was a good man, or tear it down once told. 12 damage. Burn | Vivian's interrogation |
+| M4 | Too smooth | Whitcomb's Smooth lie (Opportunity) | Opener. Hold. Cancel his Smooth lie, or tear it down once told. 12 damage. Burn | Whitcomb's interrogation |
+| M5 | Sermon on motive | The Deacon's Sermon (Motive) | Opener. Hold. Cancel his Motive Sermon, or tear it down once told. 12 damage. Burn | The Deacon's interrogation |
+| M6 | Sermon on means | The Deacon's Sermon (Means) | Opener. Hold. Cancel his Means Sermon, or tear it down once told. 12 damage. Burn | The Deacon's interrogation |
+| M7 | Sermon on opportunity | The Deacon's Sermon (Opportunity) | Opener. Hold. Cancel his Opportunity Sermon, or tear it down once told. 12 damage. Burn | The Deacon's interrogation |
+| M8 | Nobody home | The nobody's I was home all night (Opportunity) | Opener. Hold. Cancel his I was home all night, or tear it down once told. 12 damage. Burn. Lost after a warning | The nobody's interrogation |
+
+### Clue memories (3) and the Negative
+Kessler's own Motive, Means and Opportunity. On the case board they count toward accusing (2 of 3); as cards they work only in the final fight, against his denials in phase 1.
+
+| # | Card | From | Effect (draft numbers) | Works in |
+|---|---|---|---|---|
+| C1 | Why I did it | Breaking Vivian (Motive) | Hold. Cancel or tear down one of his Motive denials. 15 damage. Burn | Final fight |
+| C2 | How I did it | Breaking Moreau (Means) | Hold. Cancel or tear down one of his Means denials. 15 damage. Burn | Final fight |
+| C3 | Where I was | Breaking Whitcomb (Opportunity) | Hold. Cancel or tear down one of his Opportunity denials. 15 damage. Burn | Final fight |
+| — | **Accusation** | Playing C1, C2 and C3 in one turn | Kessler's one Deduction: a huge hit to his Composure in phase 1 (draft: **+40 damage**, sized once the final fight has numbers) | Final fight |
+| — | The Negative | Taken from the Deacon (instead of burning it) | A huge card; its numbers are set with the final fight | Final fight |
+
+- **Clue memories are drawn normally (not Openers) and Hold** (decided), so you can collect all three for the Accusation, or spend one early on a denial. Each one Burns, so spending one gives up the Accusation that fight.
+
+## Notes
+- **Reviewed (decided):** the four statuses as drafted; no utility type; the minutes-lost counter; echoed Strikes counting toward chains; 6 Evidence cards are enough (memory cards add more); **Frame him stays as drafted**; and **Pattern, Haunted, Rhythm and No witnesses moved up to photo paper**, for 15 rares. Rows keep their numbers, so a photo-paper card can sit among case-file rows.
+- **Card names use only letters, digits and spaces,** because card names are set in 28 Days Later. That's why the example "Nobody's watching" became **No witnesses**, Twice-told lost its hyphen, and the card is "One two" while the family stays One-two. The starting deck's **Déjà vu keeps its accents if the font has é and à; otherwise it's printed "Deja vu"** (decided).
+- **Names avoid words the game already uses:** Case file became **Dossier** (case-file paper is a rarity), Bad habits became **Bad company** (Habit is a card type), and no card says Heat. Rope-a-dope, a 1970s term, became **Play possum**.
+- **From earlier drafts:** all five cards in Prototype 1's draft reward pool are here (Uppercut, Old photo, Cold stare, Brace, Twice told). Twice told now Burns, so it can't loop on its own. The eight example cards are all kept, with Nobody's watching renamed No witnesses.
+- **Moved over from the keepsake ideas (December 6):** **Trench coat** (Street 31) and **Press pass** (Interrogation 26), drafted here as cards when they were left out of the keepsakes. Hold on the trench coat lets you keep it for a big hit; the press pass is a stronger, pricier Read him.
+- **Evidence in the pool:** 6 cards (Old photo, Hotel register, Love letter, Loose thread, Contact sheet, Plant evidence). Memory cards add more against their own suspects (see Memory cards).
+- **Memory card names** keep to letters, digits and spaces too. The three clue memories are in Kessler's own voice (Why I did it, How I did it, Where I was), since they're his own Motive, Means and Opportunity.
+- **Built to break fights (watch in playtests):** Frame him, Polygraph, Airtight case, Round and round, Breaking point late in a long fight, and No witnesses with Look the other way (a free Dirty turn).
