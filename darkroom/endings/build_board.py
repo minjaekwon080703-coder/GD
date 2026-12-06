@@ -1,13 +1,12 @@
 """Builds the Endings board (project/Endings.dc.html) for the Darkroom canvas."""
 import random, sys
-B = {"confession": "73c1a6307a34a03eea8b32f7ba3caa03", "too_late": "3185e8279c0fe3ea03d4040e3464346b",
-     "burned": "9aa449a71fbe9a01a34d411872647e3a", "fixer": "afe374185daeb5bed8d095dbaf72fbad",
-     "dawn": "05e422ec9e67a6de5f27df0cca5dea9e", "silenced": "0a84fc2b55b2fc344fd01f4ee69e710a",
-     "half_truth": "a1184babc5ac08138da09e9e6ff60244", "loops": "2442ec599ffd2f026d7a575ce486a33e",
-     "erased": "cf874cf1ffd60209610dc7c68e2fce1c"}
-SIZE = {"confession": (812, 1002), "too_late": (812, 1002), "burned": (812, 1002), "fixer": (812, 1002),
-        "dawn": (812, 1002), "silenced": (812, 1002), "half_truth": (828, 982), "loops": (1340, 1078),
-        "erased": (812, 1002)}
+B = {"confession": "eda24950da0517cdd2bfe0bcabee86b9", "too_late": "84783f097830b403218272ba5017caf2",
+     "burned": "67c7a3e66d39f719e073000199926b28", "fixer": "52fcf965fbe1fdd7a9ef45f7df06a33a",
+     "dawn": "83f11ec595a05693989e890e4a089f24", "silenced": "99498d1433db5ce61e2a02f86b2896db",
+     "half_truth": "2ea94a90b8ca096abdbb044c0682835b", "loops": "de28550cf96bce341fe9a4b265fd1b1c",
+     "erased": "0ae69f67f01cc51806a0e0af124deab3"}
+SIZE = {k: (760, 960) for k in B}
+SIZE["loops"] = (1028, 978)
 # key, name, line, x, y, display width, rotation
 ITEMS = [
  ("confession", "CONFESSION", "Booking photo. The only white light in the game.", 90, 150, 380, -2.0),
@@ -16,9 +15,9 @@ ITEMS = [
  ("fixer", "THE NEW FIXER", "Red safelight in his eyes.", 90, 810, 380, 1.4),
  ("dawn", "SILENT DAWN", "Looking up into a grey dawn.", 610, 790, 380, -1.8),
  ("silenced", "SILENCED", "His reflection under the pier. The print rippled.", 1130, 820, 380, 2.2),
- ("half_truth", "HALF TRUTH", "The only face in the crowd looking back.", 90, 1470, 380, -1.5),
- ("loops", "TOO MANY LOOPS", "One photo, emptier eyes each frame. Shaw's X.", 560, 1520, 560, 1.0),
- ("erased", "ERASED", "A torn hole where he stood.", 1170, 1480, 360, -2.4),
+ ("half_truth", "HALF TRUTH", "A paste-up: the only face in the crowd looking back.", 90, 1470, 380, -1.5),
+ ("loops", "TOO MANY LOOPS", "One photo, emptier eyes each frame. Shaw's X.", 560, 1500, 540, 1.0),
+ ("erased", "ERASED", "A torn hole where he stood.", 1170, 1480, 380, -2.4),
 ]
 rnd = random.Random(7)
 def torn(n=40, j=3.0):
@@ -65,7 +64,7 @@ body{{margin:0;background:#0c0c0c}}
 </helmet>
 <div style="position:relative;width:1640px;height:{H}px;overflow:hidden;background:#0e0e0e">
 <div style="position:absolute;left:90px;top:40px;transform:rotate(-1.5deg);filter:drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin:0;padding:10px 20px 8px;background:#bcbcbc;color:#202020;font-family:'Top Secret','Courier New',monospace;font-weight:400;font-size:44px;line-height:1;letter-spacing:2px;clip-path:{torn(20,6)}">[ENDINGS]</h1></div>
-<div style="position:absolute;left:400px;top:58px;padding:6px 12px;background:#8e8e8e;color:#1c1c1c;font-family:'Courier Prime','Courier New',monospace;font-size:16px;transform:rotate(1deg)">Every ending closes on a photo of Kessler with his eyes showing. Erased has none.</div>
+<div style="position:absolute;left:400px;top:58px;padding:6px 12px;background:#8e8e8e;color:#1c1c1c;font-family:'Courier Prime','Courier New',monospace;font-size:16px;transform:rotate(1deg)">Every ending closes on a collage of Kessler, his eyes on a torn strip pasted over the top. Erased has none.</div>
 {chr(10).join(parts)}
 <svg aria-hidden="true" width="1640" height="{H}" style="position:absolute;left:0;top:0;pointer-events:none;opacity:0.12;mix-blend-mode:overlay"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1640" height="{H}" filter="url(#g)"></rect></svg>
 </div>
