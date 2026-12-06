@@ -11,6 +11,7 @@ You're building **Darkroom**, a time-loop noir deckbuilder (Slay the Spire–sty
 ## Read first
 - `darkroom/docs/Prototype 1 brief.md`: **the spec for this milestone.** Follow its scope, rules, numbers and test panel exactly. It points into the other docs for tables.
 - `darkroom/docs/Gameplay.md`: the rules and numbers (starting deck, keepsakes, rewards, Nerve growth, enemies, the night map, time, Heat, cash, shops, items, memory cards, Moreau's moves and schedule). Build what the brief puts in scope; leave clean hooks for the rest.
+- `darkroom/docs/Night map layout.md`: the night map's shape rules, stop weights, enemy odds by lane and the reserved-row table, written to become a data file.
 - `darkroom/docs/Card pool.md`: all 81 reward cards and the memory cards, with their current numbers.
 - `darkroom/docs/Look.md` and `darkroom/art/README.md`: the look, and the finished art to reuse.
 
