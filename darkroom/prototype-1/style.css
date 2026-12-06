@@ -373,24 +373,34 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 @keyframes wk-okneeB { 10% { rotate: 0deg; } 32% { rotate: -22deg; } 55% { rotate: 0deg; } }
 
 /* ---------------------------------------------------------------- the matches: one per Nerve */
-/* Each match is one column of the matchbook picture (art/kit/matches.webp), side by side like a comb. */
-.matchrow { left: 174px; top: 538px; width: 120px; height: 156px; background: none; border: 0; padding: 0; cursor: help; rotate: 4deg;
-  filter: drop-shadow(0 0 1px #cfcfcf) drop-shadow(0 6px 6px rgba(0,0,0,.85)); }
-.mt { position: absolute; width: 20px; height: 150px; }
+/* Each match is one column of the matchbook picture (art/kit/matches.webp), each a little crooked. */
+.matchrow { left: 170px; top: 536px; width: 130px; height: 160px; background: none; border: 0; padding: 0; cursor: help; rotate: 3deg; }
+.mt { position: absolute; width: 20px; height: 150px; rotate: var(--tilt); transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 1px #cfcfcf) drop-shadow(0 5px 5px rgba(0,0,0,.85)); }
 .mt b { position: absolute; left: 0; width: 20px; background: url(art/kit/matches.webp) -21px 0 / 97px auto no-repeat; }
-.mt .top { top: 0; height: 62px; clip-path: polygon(0 0, 100% 0, 100% 92%, 72% 100%, 48% 90%, 22% 99%, 0 91%); z-index: 1; }
-.mt .bot { top: 54px; height: 96px; background-position: -21px -54px; clip-path: polygon(0 3%, 22% 10%, 48% 1%, 72% 9%, 100% 2%, 100% 100%, 0 100%); }
-/* spent: the match is torn out of the book, only the stub is left */
-.mt.spent .top { opacity: 0; }
-.mt.spent .bot { filter: brightness(.5) contrast(1.2); }
-.mt.flare .top { animation: mflare .8s ease-out backwards; }
-.mt.flare .bot { animation: mstub .8s ease-out backwards; }
-@keyframes mflare {
-  0% { opacity: 1; transform: none; filter: brightness(1); }
-  25% { opacity: 1; transform: translateY(-10px) rotate(-6deg); filter: brightness(1.9) drop-shadow(0 0 6px #c0605b) drop-shadow(0 -8px 14px #a04743); }
-  100% { opacity: 0; transform: translate(-14px, -70px) rotate(-38deg); filter: brightness(.4) drop-shadow(0 0 0 rgba(0,0,0,0)); }
+.mt .top { top: 0; height: 62px; }
+.mt .bot { top: 56px; height: 94px; background-position: -21px -56px; }
+/* spent: burnt down to a black, bent stick */
+.mt.spent { rotate: calc(var(--tilt) * 2.2 + 4deg); translate: 0 9px; filter: drop-shadow(0 0 1px #5c5c5c) drop-shadow(0 5px 5px rgba(0,0,0,.85)); }
+.mt.spent .top { filter: brightness(.14) contrast(1.5); clip-path: polygon(30% 44%, 58% 36%, 84% 47%, 78% 100%, 22% 100%); }
+.mt.spent .bot { filter: brightness(.36) contrast(1.3); clip-path: polygon(22% 0, 78% 0, 92% 100%, 8% 100%); }
+.mt.flare { animation: mbend .95s ease-in backwards; }
+.mt.flare .top { animation: mhead .95s ease-in backwards; }
+.mt.flare .bot { animation: mstick .95s ease-in backwards; }
+@keyframes mbend { 0%, 35% { rotate: var(--tilt); translate: 0 0; } }
+@keyframes mhead { 0%, 20% { filter: none; clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 0 100%); } 45% { filter: brightness(.6) contrast(1.3); } }
+@keyframes mstick { 0%, 30% { filter: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
+/* the flame: cut paper, like the lighter's */
+.mt .fl { left: -8px; top: -40px; width: 36px; height: 58px; background: #c0605b; transform-origin: 50% 100%; opacity: 0;
+  clip-path: polygon(50% 0, 61% 20%, 78% 42%, 90% 68%, 76% 100%, 24% 100%, 10% 68%, 22% 46%, 37% 26%); animation: mfire .95s ease-out forwards; }
+.mt .fl::after { content: ''; position: absolute; left: 9px; bottom: 0; width: 18px; height: 32px; background: #e2b9a0;
+  clip-path: polygon(50% 0, 66% 30%, 90% 66%, 74% 100%, 26% 100%, 10% 66%, 34% 34%); }
+@keyframes mfire {
+  0% { opacity: 1; transform: scale(.3, .2); } 15% { opacity: 1; transform: scale(1, 1) skewX(-6deg); }
+  30% { transform: scale(.9, 1.15) skewX(5deg) translateY(8px); } 45% { transform: scale(1.05, .95) skewX(-4deg) translateY(20px); }
+  60% { opacity: 1; transform: scale(.85, 1.05) skewX(4deg) translateY(34px); } 80% { opacity: 1; transform: scale(.6, .7) skewX(-3deg) translateY(46px); }
+  100% { opacity: 0; transform: scale(.2, .2) translateY(52px); }
 }
-@keyframes mstub { 0%, 30% { filter: none; } 100% { filter: brightness(.5) contrast(1.2); } }
 .nerve > i small { display: block; font-family: var(--label); font-size: 10px; line-height: 10px; letter-spacing: 1px; margin-bottom: 1px; }
 .nerve > i { width: 62px; height: 42px; line-height: 20px; }
 
@@ -404,7 +414,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .coach .ring { position: absolute; border: 2px dashed #b4b4b4; box-shadow: 0 0 0 2000px rgba(0,0,0,.66); pointer-events: none; }
 .tutnote { width: 380px; z-index: 2; rotate: -.6deg; }
 .tutnote .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--label); font-size: 12px; letter-spacing: 1px; color: var(--ink-soft); }
-@media (prefers-reduced-motion: reduce) { #rig-k.walkin, #rig-o.walkin, .mt.flare b { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #rig-k.walkin, #rig-o.walkin, .mt.flare, .mt.flare b { animation: none; } }
 
 /* ---------------------------------------------------------------- the lighter's fire */
 .f-fire { position: absolute; left: 520px; top: 160px; width: 240px; height: 330px; pointer-events: none; z-index: 5; animation: firelife 2.2s ease-in-out forwards; transform-origin: 50% 100%; }

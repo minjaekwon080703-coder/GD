@@ -396,14 +396,16 @@
     return h;
   }
 
-  // One match per Nerve, cut from the matchbook art. A spent match is torn off; the one just spent flares as it goes.
+  // One match per Nerve, cut from the matchbook art. They sit a little crooked. A spent match is burnt black; the one just spent burns down first.
   function matchesHtml(run) {
     var f = run.fight, total = Math.max(run.nervePerTurn, f.nerve);
     var was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
     var h = '<button class="pile matchrow" data-act="matches" aria-label="Nerve: ' + f.nerve + ' of ' + total + ' left" title="Your Nerve. Each match pays for 1 point of a card\'s cost. They all come back next turn.">';
     for (var i = 0; i < total; i++) {
       var spent = i >= f.nerve;
-      h += '<i class="mt' + (spent ? ' spent' : '') + (spent && i < was ? ' flare' : '') + '" style="left:' + (i * 20) + 'px;top:' + [0, 3, 1, 4, 2][i % 5] + 'px"><b class="top"></b><b class="bot"></b></i>';
+      var fresh = spent && i < was;
+      h += '<i class="mt' + (spent ? ' spent' : '') + (fresh ? ' flare' : '') + '" style="left:' + (i * 23 + [0, 3, -2, 4, 1][i % 5]) + 'px;top:' + [2, 9, 0, 12, 5][i % 5] +
+        'px;--tilt:' + [-5, 3, -1, 7, -3][i % 5] + 'deg"><b class="top"></b><b class="bot"></b>' + (fresh ? '<b class="fl"></b>' : '') + '</i>';
     }
     ui.nerveShown = f.nerve;
     return h + '</button>';
