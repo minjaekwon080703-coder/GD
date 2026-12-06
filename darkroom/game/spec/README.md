@@ -1,0 +1,48 @@
+# Spec notes for the build
+
+The game follows the design docs in `../docs/` (Prototype 1 brief, Gameplay, Card pool, Look) **as updated later on December 6, 2026**. That update was pasted into the build chat before it reached the repo, so the parts that changed are written down here until the docs branch has them. If `../docs/` disagrees with this file, the newer one wins.
+
+## What the update changed
+
+- **Night map** (new doc, Night map layout.md): 40 rows; the shape is rolled every night from the seed.
+  - Lanes left to right: Docks, Downtown, (Market), Hills. Own lane 5 min, 20 min per lane crossed, cab fare crosses for free.
+  - The split: Downtown splits off the Market (random stops only) on a row rolled in 4–8, for 5 rows, then rejoins Downtown.
+  - The swing bridge: Docks and Hills only (Downtown merges into the Docks; an open Market rejoins the Hills), starting on a row rolled in 9–14 after the split has ended, for 2 rows.
+  - Chokepoints: 3 single one-lane rows a night, one in each band 3–8, 9–16, 17–24, never on a split or bridge row (reroll a band with no free row). Generation order: split, bridge, chokepoints.
+  - Following a split, merge or chokepoint counts as your own lane (5 min, one ambush roll), so a chokepoint is a free lane change.
+  - Chokepoints are face-up. One (random) is the Flashback; the other two draw a random stop, face-up.
+  - Studio (Hills only) and pub (Docks only): face-up, first on a row rolled in 1–3, then one every 3–5 rows (each gap rolled) up to row 40, never on a chokepoint row. Outside Moreau's window the studio is an empty pin (5 min walk, nothing happens). The pub always works as a pub.
+  - Reserved rows (random stops in the prototype; the studio or pub wins a clash; skipped if the lane is missing that row): waterfront Docks 3, 9, 15, 21, 27, 33, 39 · hotel bar Downtown 1, 7, 13, 19, 25, 31, 37 · Courier building Downtown 3, 9, 15, 21, 27, 33, 39 · jazz club Downtown 5, 11, 17, 23, 29, 35 · precinct Downtown 14, 20, 26, 32, 38 · chapel Hills 5, 11, 17, 23, 29, 35.
+  - Random stop weights: street fight 45, pawn shop 7, diner 7, chapel 7, doctor 6, gym 7, darkroom 7, evidence room 7, quiet booth 7. The Flashback is no longer a random stop.
+- **Street fight odds by lane** (dock thug / hired muscle / pickpocket / knife man / crooked cop / corner boys), before 1:00 → after 1:00 (dock thug −10, hired muscle +10):
+  - Docks 40/20/10/10/5/15 → 30/30/10/10/5/15
+  - Downtown 15/10/25/15/25/10 → 5/20/25/15/25/10
+  - Market 15/10/30/15/15/15 → 5/20/30/15/15/15
+  - Hills 20/10/15/25/5/25 → 10/20/15/25/5/25
+  - Chokepoint 30/15/15/15/10/15 → 20/25/15/15/10/15
+  - The pub's bar fight is always a dock thug. Ambushes go by Heat, not lane.
+- **Loop 3 and loop 5 moves** (they join from that loop on):
+
+  | Enemy | Loop 3 | Loop 5 |
+  |---|---|---|
+  | Dock thug | Bottle joins the mix (15%): 8 minutes and a Wound | Knows your hook: your first Strike each turn deals half damage |
+  | Hired muscle | Shrug it off: half damage on his Wind up turns | Charge joins the cycle after Swing: 14 minutes, Calm stops only half |
+  | Pickpocket | Quick hands: Lift takes $8 | Knows the alleys: cycle becomes Lift → Run |
+  | Knife man | Open the old cut: Cut +2 minutes per Wound in your deck | Bleed: each Wound in your hand at the end of your turn costs 2 minutes |
+  | Crooked cop | Write you up: Flash the badge is +2 Heat | Call it in: Call backup can happen twice a fight |
+  | Corner boys | Another one: a fourth joins on turn 2 | Mouth off also makes one card in your next hand unplayable |
+  | The Deacon's men | Hold him also adds a Wound | Message from the Deacon is +2 Heat |
+  | Felix Moreau | Burn the negatives joins the mix (15%, a Stall): 8 minutes, Evidence costs 1 more next turn (his other odds shrink to fit) | He opens every interrogation with his first lie already told |
+
+- **Stops:** the chapel removes 1 card and no longer lowers Guilt · the doctor removes every Wound · gym and darkroom: a second upgrade for 10 more minutes (20 in all) · both tips flip the next 3 rows · the pub's silver print replaces one of the three 10% of the time · the Flashback takes 20 minutes only if you relive it.
+- **Items:** coffee +1 Nerve on the first turn of your next 2 fights · the late edition flips the next 5 rows · the bandage removes 1 Wound on the spot, mid-fight too.
+- **Dawn** also resets the map's shape (split, bridge, chokepoints, studio and pub rows). The remembered schedule follows the place, not the row.
+- **Unchanged:** Nerve 3 and draw 5 with test panel switches 3/4 and 5/6.
+
+## Look update (pasted the same day)
+
+- **Card art:** the art window only, 352×248, as `card-<card id>.webp` in `../art/cards/` (22 so far: the starting deck and 16 newsprint street cards). The game builds the frame itself. Cards without art show the frame with an empty window and the name.
+- **Silver print:** toned silver gelatin: mid-grey metallic stock (#535353 to #a3a3a3), a broad brushed-silver border with a raised mount line, dark type, a small blind stamp in the bottom corner; never lighter than light grey.
+- **Clock stamp (time cost):** a round dark-ink stamp right of the Nerve stamp, four ticks, the minutes inside; a dashed ring when the minutes are paid next turn (Borrowed time). Never red.
+- **Upgrades:** improved numbers are struck through with the new number stamped beside them, plus a "[+]" stamp by the name.
+- **Nerve:** one match per point of max Nerve, up to six.

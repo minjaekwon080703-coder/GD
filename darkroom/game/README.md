@@ -42,7 +42,7 @@ The art is not copied: the game reads images and fonts straight from `../art/`.
 ## Milestones
 
 - [x] **M0 setup:** project scaffold, fonts and art folder wired in.
-- [ ] **M1 fight engine**
+- [x] **M1 fight engine:** all cards, enemies and Moreau as data; fight rules with 92 tests. Nothing new on screen yet.
 - [ ] **M2 fight screen**
 - [ ] **M3 the night**
 - [ ] **M4 stops**

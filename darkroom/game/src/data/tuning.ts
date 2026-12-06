@@ -1,0 +1,23 @@
+// Every tunable number for fights in one place. (Night, shop and map numbers join in M3 and M4.)
+
+export const FIGHT = {
+  nerve: 3, // Nerve per turn (the test panel can switch it to 4)
+  draw: 5, // cards drawn per turn (the test panel can switch it to 6)
+  maxNerveCap: 6,
+  handLimit: 10,
+  turnMinutes: 3, // the clock moves this much every fight turn
+  knockoutAt: 60, // minutes lost in one fight
+  knockoutSleep: 30, // street knockout: you wake up this much later
+  dazedMult: 1.5, // Dazed / Sweating: takes 50% more damage
+  windedMult: 0.75, // Winded / Flustered: 25% fewer minutes, lies block 25% less
+  loopScale: 0.1, // +10% Grit and Composure each loop after the first
+  warnedScale: 0.25, // a warned suspect has +25% Composure
+  lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"
+  bleedMinutes: 2,
+  mouthOffMinutes: 2,
+} as const;
+
+/** Round the way the game always rounds: halves go down, in the player's favour for costs. */
+export const scale = (n: number, mult: number): number => Math.floor(n * mult + 1e-9);
+/** Grit and Composure growth rounds to the nearest whole number. */
+export const grow = (n: number, mult: number): number => Math.round(n * mult);
