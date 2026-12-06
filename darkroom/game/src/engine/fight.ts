@@ -138,6 +138,40 @@ export function evidenceOptions(f: Fight, e: Enemy, tag: Tag): { cancel: boolean
   return { cancel: !!lie && tagMatches(f, tag, lie.tag), tear: e.told.findIndex((t) => tagMatches(f, tag, t.tag)) };
 }
 
+/** What each opponent's shown move will cost you if you end the turn now, in the order they act. */
+export interface Incoming { enemy: number; minutes: number; lost: number; wound: boolean; noCalm: boolean }
+export function incoming(f: Fight): Incoming[] {
+  let calm = f.calm;
+  const out: Incoming[] = [];
+  for (const e of alive(f)) {
+    const m = shownMove(e);
+    const row: Incoming = { enemy: e.key, minutes: 0, lost: 0, wound: false, noCalm: false };
+    out.push(row);
+    if (e.cancelled) continue;
+    for (const x of m.fx) {
+      if (x.k === 'hit') {
+        let n = x.n + (x.perWound ?? 0) * woundsInDeck(f);
+        let noCalm = !!x.noCalm;
+        if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; row.wound = true; }
+        if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
+        if (m.id === 'cut' && e.feint) noCalm = true;
+        if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
+        if (x.wound) row.wound = true;
+        if (noCalm) row.noCalm = true;
+        for (let i = 0; i < (x.times ?? 1); i++) {
+          const stop = noCalm ? 0 : Math.min(calm, x.halfCalm ? Math.floor(n / 2) : n);
+          calm -= stop; row.minutes += n; row.lost += n - stop;
+        }
+      } else if (x.k === 'stall') {
+        const n = e.statuses.flustered > 0 ? scale(x.n, FIGHT.windedMult) : x.n;
+        const stop = Math.min(calm, n);
+        calm -= stop; row.minutes += n; row.lost += n - stop;
+      } else if (x.k === 'wound') row.wound = true;
+    }
+  }
+  return out;
+}
+
 /** Why this copy can't be played right now, or null if it can. */
 export function whyNot(f: Fight, c: CardInst): string | null {
   if (f.phase !== 'player') return 'The fight is over';

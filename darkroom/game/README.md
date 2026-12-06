@@ -37,13 +37,13 @@ Top Secret is in `../art/fonts/`, and Courier Prime ships in `src/ui/fonts/`. **
 | `tests/` | The rule tests. |
 | `tools/` | Helper scripts (for example, lifting the art boards into game screens). |
 
-The art is not copied: the game reads images and fonts straight from `../art/`.
+The art is not copied: the game reads images and fonts straight from `../art/` (`../art/game/` holds the puppet pieces, backdrops and paper kit under readable names; `../art/cards/card-<card id>.webp` is each card's art window).
 
 ## Milestones
 
 - [x] **M0 setup:** project scaffold, fonts and art folder wired in.
 - [x] **M1 fight engine:** all cards, enemies and Moreau as data; fight rules with 92 tests. Nothing new on screen yet.
-- [ ] **M2 fight screen**
+- [x] **M2 fight screen:** the title screen, then a test menu (NEW NIGHT) to fight any street enemy or Moreau, at any hour and loop, with any deck. Real boards, puppets and card art; tutorial, help and settings.
 - [ ] **M3 the night**
 - [ ] **M4 stops**
 - [ ] **M5 the loop**

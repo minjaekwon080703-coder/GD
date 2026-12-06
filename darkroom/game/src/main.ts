@@ -1,6 +1,6 @@
 import './ui/fonts.css';
-import './ui/base.css';
-import { mountStage } from './ui/stage';
-import { showSetupCheck } from './ui/setup-check';
+import './ui/puppets.css';
+import './ui/game.css';
+import { startApp } from './ui/app';
 
-showSetupCheck(mountStage());
+startApp();
