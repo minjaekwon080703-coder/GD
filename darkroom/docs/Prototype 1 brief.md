@@ -1,131 +1,110 @@
-# Darkroom: Prototype 1 brief (one street fight + one interrogation)
+# Darkroom: Prototype 1 brief (one full loop)
 
-Part of **Darkroom**, the time-loop noir deckbuilder (design in **Concept v1.md**, **Gameplay.md** and **Card pool.md**). Hobby project, built in **Claude Code** in its own project folder. **Rewritten on December 6, 2026** to match the decided design. This brief is self-contained: everything the build needs is here.
+Part of **Darkroom**, the time-loop noir deckbuilder (design in **Concept v1.md**, **Gameplay.md**, **Card pool.md** and **Look.md**). Hobby project, built in **Claude Code**. **Rewritten on December 6, 2026: Prototype 1 is now one full loop** (a whole night, 10:00 pm to 6:00 am, then dawn and the next loop), replacing the two-fight version.
 
 ## Goal
-Find out whether the core card fight is fun before building anything else. Nothing more.
+Find out whether **a whole night** is fun: the card fights, the route on the night map against the clock, the stops between fights, Heat, cash, and dawn resetting the night while some things carry over.
 
 ## Scope
-- **In:** one street fight (a dock thug), then a pick-1-of-3 card reward, then one interrogation (Felix Moreau). Back to back, in the browser. Kessler's starting keepsake, **the lighter**.
-- **Look:** plain placeholder boxes and text only. No photos, no collage, no sound.
-- **Out (later prototypes):** the night map, walking, Heat, cash, shops, items, other keepsakes, memory cards, loops, story, upgrades, real art.
+- **In:** the night map (three lanes, walking time, cab fare), **street fights and ambushes** (the six regular enemy types and the Deacon's men), **interrogations of Felix Moreau** on his schedule, Heat, cash, the reward pool, keepsakes, items, and these stops: **pub, chapel, doctor's back room, boxing gym, darkroom, Flashback, evidence room, quiet booth, pawn shop, all-night diner**. At **6:00 am** the night ends and **the next loop starts**.
+- **Out (later):**
+  - **The mini bosses** (Iron Mike Coyle, the Choirboy), **Mickey Shaw**, and **the main suspects other than Moreau** (Vivian, Whitcomb, the Deacon, the random nobody): not designed as puppets yet. So no Crane at 3:15, no precinct, no case board accusation.
+  - **All dialogue and story:** no voice calls, no phone booth, no witness events, no Kessler narration. Stops and fights are pure play.
+  - The final fight, accusing, and all nine endings.
+  - The picked gimmicks (Gameplay.md, Drafts).
+- **Reading of the scope (your call to change):** Moreau stays in because he's the one suspect with a finished puppet and an interrogation board; without him the loop would carry nothing over. If you want street fights only, cut him and the memory cards.
 
-## Core rules
-| Rule | Prototype 1 |
-|---|---|
-| Health | **Time.** Each fight has a **knockout count of 60 minutes**: the minutes you lose in that fight from hits, Stalls and your own card costs. At 60 you're knocked out |
-| Night clock | Always on screen, starting at **11:00 pm**. It moves **3 minutes at the end of every turn**, plus every minute you lose. The 3-minute ticks **don't** count toward the knockout |
-| Nerve | **3** per turn (the test panel can switch it to 4) |
-| Hand | Draw **5** each turn (the test panel can switch it to 6). Unplayed cards are discarded at the end of the turn, except Hold cards. **Hand limit 10:** anything drawn past 10 is skipped. When the draw pile runs out, shuffle the discard pile into it |
-| Calm | Prevents minutes lost this turn; resets every turn |
-| Opponent's next move | Always shown before you play: what it will do and how much |
-| Mixed deck | Street cards can't be played in interrogations and the other way round (show them greyed out) |
-| Damage | Hits Grit in the street fight and Composure in the interrogation |
-| Hidden Guilt | Dirty cards add Guilt. **Not shown to the player**; a developer toggle shows it |
-| Wound | Junk card from big hits; can't be played; clogs your hand. Wounds from the street fight stay in the deck for the interrogation |
+## The night
+- **Clock:** 10:00 pm to 6:00 am (480 minutes). Always on screen. **6:00 ends the night wherever you are**, mid-fight included.
+- **Walking:** **5 minutes** to the next row in your own lane, **20 minutes per lane crossed**. A **cab fare** item crosses lanes with no walking time.
+- **Service stops** (pub, chapel, doctor, gym, darkroom, Flashback, evidence room, quiet booth, pawn shop, diner) take **10 minutes**.
+- **Fights:** **3 minutes per fight turn** on the clock, plus every minute you lose. A fight's **knockout count is 60 minutes** lost (hits, Stalls, your own costs; not the 3-minute ticks). Knocked out in a street fight: no reward, and **you wake up 30 minutes later** in the same spot. Knocked out in an interrogation: **Moreau walks** (a failed interrogation).
+- **After 1:00 am,** street enemies are the tougher versions (more Grit and an extra move; see Gameplay.md, Street enemy move lists).
 
-### Keywords and card rules
-- **Burn:** once played, it's gone until the fight ends.
-- **Hold:** stays in your hand at the end of the turn.
-- **Habit:** lasts the rest of the fight once played.
-- **Edge:** +1 damage per point on every hit, for the rest of the fight.
-- **Echoes:** an echoed card replays **at the start of your next turn, after you draw, for free**. The echo is a **ghost copy**: the original card goes to the discard pile (or Burns) as usual, and the echo replays without it. Echoes of echoes are allowed. **An echoed Dirty card adds Guilt again.** An echoed Strike counts toward that turn's Strike count. Echoes don't carry over from one fight to the next.
-- **Counters some cards read:** **Strikes played this turn** (echoed Strikes count), and **minutes lost this fight** (hits, Stalls and your own costs such as Pay in blood, but not the 3-minute ticks).
+## Night map
+- **Branching, forward only, like Slay the Spire:** rows from bottom to top, three lanes (**Docks, Downtown, Hills**). From a stop you can move to the next row in your lane or a neighboring lane.
+- **More rows than anyone can reach** (draft: 28), so the clock, not the map, ends the night.
+- **The layout is fixed for the whole game** (same seed every loop); **which random stops appear where reshuffles every night.** Keep the layout in a data file: another chat is drafting the real row-by-row layout and will hand it over.
+- **Draft layout rules until then:**
+  - **Moreau's photo studio** appears in the **Hills** lane every 4 rows; the **pub** in the **Docks** lane every 4 rows (offset by 2). They're always visible.
+  - Every other stop is random, drawn per night with these draft weights: street fight 40%, pawn shop 7%, diner 6%, chapel 6%, doctor 6%, gym 7%, darkroom 7%, evidence room 7%, quiet booth 7%, Flashback 7%.
+  - **Random stops are face-down pins** until you're on a stop next to them (or the late edition flips them).
+- **Ambushes:** each walk between stops rolls **2% per Heat point**; **a lane crossing rolls twice**. Ambushers depend on Heat and **act first** (Gameplay.md, Who ambushes you).
 
-### The lighter (keepsake)
-**Burn it:** once per fight, burn a card from your hand; it's gone until the fight ends. It clears a Wound, or a Dirty card you don't want to be tempted by.
+## Moreau
+- **Schedule (the same every loop):** his photo studio (Hills) **10:00 pm–1:00 am**, the **pub** (Docks) **1:30–3:00 am**, the studio again **3:45–6:00 am**. Between places he can't be found.
+- **His interrogation:** Composure 36 and his move list as in **Gameplay.md (Suspect move lists)**, including **cracks after 3 caught lies**, told lies that stay up, tearing down, and Ask for a lawyer.
+- **Win:** pick 1 of 3 cards at the interrogation odds, and **every lie you caught honestly becomes a memory card** (his two: Not so small, Alibi in pieces) if you don't have it yet. **Breaking him also earns the Means clue memory** (How I did it), kept for later (it does nothing in this prototype except show on the loop summary).
+- **Fail** (knockout or the lawyer): +3 Heat, he's **warned**: he leaves for his next place at once (or goes home if it was his last), with +25% Composure and a lie already told. Lies you exposed still become memories.
+- **Once broken, he's done for the night** (his pin shows it).
+- **At the pub while he's there,** the pub stop offers interrogating him as a fourth choice (instead of gossip, the card game or a bar fight).
 
-## Starting deck (12 cards)
-| Card | Copies | Type | Cost | Effect | Works in |
-|---|---|---|---|---|---|
-| Jab | 4 | Strike | 1 | 6 damage | Street |
-| Lean in | 2 | Pressure | 1 | 6 damage | Interrogation |
-| Keep cool | 3 | Calm | 1 | Prevent 6 minutes | Both |
-| Matchbook | 1 | Evidence (**Means** tag) | 1 | 4 damage. If the shown move is a Means lie, cancel it and deal +8. Or tear down a told Means lie for +4 | Interrogation |
-| Déjà vu | 1 | Echo | 1 | At the start of next turn, replay the last **other** card you played this turn (checked at the end of the turn; if there's none, nothing happens) | Both |
-| Lean on him | 1 | Dirty | 0 | 10 damage. +1 Guilt | Both |
+## Fights
+- **Card rules:** everything in **Gameplay.md** and **Card pool.md** (keywords Burn, Hold, Opener, Fades; Edge and Cool; statuses; echoes as ghost copies; hand limit 10; Dirty as a flag with real types; hidden Guilt; Wounds; mixed deck with cards greyed out where they don't work; told lies; tearing down).
+- **Nerve 3 and draw 5** (the test panel switches 3/4 and 5/6). **Max Nerve +1 from the Flashback stop**, once per loop, kept across loops, up to 6.
+- **Card costs and numbers are Card pool.md's current ones** (Haymaker at 5 Nerve and 45 damage, and so on).
+- **Starting deck:** the 12 cards in Gameplay.md. **Starting keepsake:** the lighter.
+- **Street fights:** pick the enemy group at random from the six regular types (draft weights: dock thug 30%, hired muscle 15%, pickpocket 15%, knife man 15%, crooked cop 10%, corner boys 15%). Their numbers are in Gameplay.md (Street enemy move lists).
+- **Multiple enemies** (corner boys, the cop's backup, the Deacon's men): the player picks a target; cards that hit every enemy do.
 
-## Fight 1: street fight (dock thug)
-- **Grit 40.** Reduce it to 0 to win.
-- He picks his shown move at random with these odds, and **never shows the same move three turns running**:
+## Rewards, cash, Heat, shops
+All numbers are in **Gameplay.md**: Reward card pool, Cash and shops, Heat. In short:
+- **Rewards:** pick 1 of 3, no skipping; 2 from the source's side, 1 from anywhere; paper odds street 50 / 40 / 9 / 1, interrogation 30 / 50 / 17 / 3; reroll a paper with nothing left on that side. Use the **whole 81-card pool**.
+- **Cash:** $2–5 per street fight, $5 for the pub's bar fight. Interrogations pay no cash.
+- **Heat** (0–10): +1 per street fight you choose, +0 ambush, +3 failed interrogation, +1 Flash the badge, +1 Message from the Deacon. Quiet booth −3 (a tip at Heat 0: flips the face-down pins in the next 3 rows), paying off the informant −2 for $6. At Heat 7+, shop prices +$2 (not the payoff).
+- **Pawn shop:** 2 keepsakes for sale ($30, $15 off if you trade one in; carry up to 4), cards ($6 / $9 / $18 by paper; never silver), the items, a tip ($4: flips the face-down pins in the next 3 rows), paying off the informant, and **upgrading a Dirty card for +1 hidden Guilt**.
+- **Diner:** coffee ($5).
+- **Pub** (pick one): **gossip** (free: the next time you face Moreau, his first two moves are shown, not just one), **the card game** (bet $9: 50% to pick 1 of 3 photo-paper cards; a silver print can replace one of the three, draft 10%), or **a bar fight** (a street fight against a dock thug, $5 if you win, +1 Heat).
+- **Chapel:** remove 1 card from your deck, and lower hidden Guilt by 1 (draft).
+- **Doctor's back room:** remove every Wound (draft).
+- **Gym:** upgrade 1 card that works in street fights. **Darkroom:** upgrade 1 card that works in interrogations. "Both" cards at either. Dirty cards only at the pawn shop.
+- **Evidence room:** pick 1 of 3 cards, at least 2 of them interrogation cards and at least 1 Evidence.
+- **Flashback:** +1 max Nerve (once per loop, kept across loops, max 6), for **20 minutes and +1 hidden Guilt** (drafts). Later Flashbacks that loop do nothing.
+- **Keepsakes in this prototype:** the 10 not tied to mini bosses (Gameplay.md, Keepsakes): the lighter, pocket watch, notebook, hip flask, cigarette case, old badge, lucky silver dollar, ferry timetable, rosary, the clipping. (Cargo hook and hymnal come later with the mini bosses.)
+- **Items** (3 pocket slots): coffee, cab fare, the late edition, bandage, snub-nose .38 (Gameplay.md, Items).
 
-  | Move | Odds | Effect |
-  |---|---|---|
-  | Swing | 50% | 6 minutes |
-  | Heavy swing | 20% | 11 minutes, and a Wound goes into your deck |
-  | Grab | 30% | One random card in your next hand can't be played |
+## Dawn and the next loop
+- **At 6:00 am** the night ends: a **loop summary** screen (stops visited, fights won and lost, Moreau's result, cash earned, Heat at the end, cards added, memories earned; Guilt only with the developer toggle), then **the next loop starts at 10:00 pm**.
+- **Resets:** the clock, Heat, cash, items, keepsakes (back to the lighter), Wounds, the deck (back to the starting deck), random stops, Moreau's warning.
+- **Stays:** the map layout, **memory cards** (they join only Moreau's interrogations: shuffled in at the start, gone after), **max Nerve from Flashbacks**, the **remembered schedule** (once you've seen Moreau at a place, its pin shows his window in later loops), the loop count, and **hidden Guilt** (it carries over; endings aren't in yet, so it only shows on the developer toggle and in the darkening card art if built).
+- **Enemies and Moreau get +10% Grit and Composure each loop** after the first. (The new moves at loops 3 and 5 aren't designed yet; leave a data hook for them.)
+- **No limit on loops** in this prototype; show the loop number.
 
-- **Knockout** (60 minutes lost): you lose this fight and get no reward. The clock jumps **30 minutes** (you wake up later), and you go on to the interrogation.
-
-## Reward (after winning the street fight)
-- **Pick 1 of 3, no skipping.**
-- **Two offers come from the street side** (Street or Both cards), and **one can be anything** in the slice below.
-- For each offer, roll its paper first: **newsprint 50%, case-file 40%, photo 10%**. If the slice has no card of that paper on that side (or only one already offered), roll again. No duplicates in one reward.
-
-**Reward slice (13 cards, at least one from each card family):**
-
-| Card | Paper | Type | Cost | Effect | Works in | Family |
-|---|---|---|---|---|---|---|
-| Uppercut | Newsprint | Strike | 2 | 14 damage | Street | Plain |
-| One two | Newsprint | Strike | 1 | 4 damage twice | Street | One-two |
-| Follow through | Newsprint | Strike | 1 | 5 damage. It echoes next turn | Street | Echoes |
-| Pay in blood | Newsprint | Strike | 0 | Lose 6 minutes. 12 damage | Street | Against the clock |
-| Cheap shot | Newsprint | Dirty | 0 | 6 damage. Draw 1. +1 Guilt | Street | Dirty work |
-| Guard up | Case-file | Habit | 1 | Whenever you play a Strike, prevent 2 minutes this turn | Street | One-two |
-| Haymaker | Photo | Strike | 3 | 30 damage. Costs 1 less for each Strike you've played this turn | Street | One-two |
-| Brace | Newsprint | Calm | 1 | Prevent 10 minutes | Both | Plain |
-| Twice told | Case-file | Echo | 0 | Replay the last card you played this turn. Burn | Both | Echoes |
-| Get mean | Case-file | Habit | 1 | Gain 2 Edge | Both | Plain |
-| Old photo | Newsprint | Evidence (**Means** tag) | 1 | 6 damage. If the shown move is a Means lie, cancel it and deal +10. Or tear down a told Means lie for +5 | Interrogation | Contradictions |
-| Cold stare | Newsprint | Pressure | 1 | 4 damage. Draw 1 | Interrogation | Plain |
-| Press pass | Case-file | Pressure | 1 | 4 damage. See the suspect's next two moves after the shown one | Interrogation | Contradictions |
-
-## Fight 2: interrogation (Felix Moreau)
-- **Composure 36.** Reduce it to 0 and he talks: you win. His usual clue tag is **Means**.
-- He picks his shown move at random with these odds, and never shows the same move three turns running:
-
-  | Move | Odds | Effect |
-  |---|---|---|
-  | Small lie (a Means lie) | 45% | Once told, blocks the next 4 Composure damage |
-  | Fake alibi (a Means lie) | 20% | Once told, blocks the next 8 Composure damage |
-  | Fuss with the trays (a Stall) | 20% | 6 minutes |
-  | Ask for a lawyer | 15%, once per fight | He walks out in 5 turns unless you break him first (show the countdown) |
-
-- **Told lies stay up:** a lie you don't cancel while it's shown gets **told** when he acts. It then sits around him as a red bubble and **blocks the next X Composure damage, however long that takes**. Told lies stack; damage uses them up **oldest first** before it reaches Composure.
-- **Cancelling:** a matching Evidence card (Means) played while the lie is shown cancels it, so it's never told, and deals the card's bonus.
-- **Tearing down:** a matching Evidence card can instead **tear down a told lie** with its tag, removing whatever block it has left, for **half the bonus** (rounded down). If both are possible, the player picks which, with buttons (never a dropdown).
-- **Moreau cracks:** catch him in **3 lies in one interrogation** (cancelled or torn down) and he breaks on the spot, whatever his Composure.
-- **Failing:** a **knockout** (60 minutes lost) means he walks, and so does the lawyer's countdown reaching 0. Either way the run ends.
-
-## End of the run
-A summary screen: each fight's result, minutes lost in each, the clock time at the end, the card you picked, lies caught, Wounds taken, and Guilt (only with the developer toggle on). A **play again** button.
+## Art: real where it exists
+The finished mockups and every image they use are in **`darkroom/art/`** (see its README). Use them as the look, and placeholder boxes and text everywhere else.
+- **Puppets:** Kessler (`Kessler-mix`), the dock heavy (`Puppet-dock-heavy`) and Felix Moreau (`Puppet-moreau`), with their idle and move animations. The puppet scripts and rig data are in `darkroom/puppets/`.
+  - **The other street enemies have no puppet yet:** use the dock heavy for the dock thug and the dockhand-like types, and a labeled placeholder silhouette for the rest.
+- **Fight screen:** `Fight-street` and `Fight-interrogation` (clock as health with the red next-hit stamp, Calm wedge, matches for Nerve, envelope draw pile, spike discards, notebook log, keepsakes on a thread, pocket strip, lie bubbles, Grit/Composure strip). Make Grit and Composure count down (the mockups don't yet).
+- **Night map:** `Night-map` (cork board, torn map lanes, pinned prints, red string to the next stops, white thread for the road walked, fedora on the current stop, undeveloped prints for hidden stops, clock and loop number, the police notice for Heat, cab stubs).
+- **Cards:** `Cards-template` (paper by rarity, edge by side, cost stamp, keyword stamps, restamped upgrade numbers, the Dirty stain spreading with Guilt). **Most cards have no art yet:** use the card frame with an empty photo window and the name. The silver-print paper and the time-cost clock stamp aren't designed yet: use plain placeholders (another chat is designing them).
+- **Title screen:** `Main` (New night starts the loop; the other menu items can be stubs).
+- **Fonts:** Top Secret is in `darkroom/art/fonts/`. Boston Traffic and 28 Days Later aren't in the repo (no license file); the designer adds them locally under the names in the art README. Courier Prime from Google Fonts. Fall back to a monospace font if a file is missing.
+- **Look rules:** Look.md (black base, red only for corruption, white only for clues and the white thread, no character's eyes ever shown, light-grey UI highlights, one font per kind of text).
 
 ## Test panel (developer)
-- **Show Guilt** (a toggle).
-- **Nerve per turn: 3 or 4**, and **cards drawn: 5 or 6**, set between runs with buttons, never a dropdown.
+- **Show Guilt** (a toggle), **Nerve 3 or 4**, **draw 5 or 6**, **seed** (night layout and all rolls), **jump the clock** (+30 minutes), **add cash**, **set Heat**, **skip to dawn**. Buttons only, never a dropdown.
 
 ## Build notes
-- Keep every card and enemy as **data** (one easy-to-edit file), so numbers can be tweaked without touching code. This also matches the plan to build suspects from reusable parts.
-- A short text log of what happened each turn, including the odds rolls.
-- Clear win/lose screens and a "play again" button.
-- **No native dropdown menus anywhere**; use buttons.
-- Don't put the designer's name in the game or the code.
-- Plan first and ask before big choices (for example, the tech setup).
-- **Rule calls made for this prototype** (easy to change later): told lies are used up oldest first; Déjà vu skips itself; echoes replay after the draw.
+- Keep every card, enemy, stop, keepsake, item and the map layout as **data**, so numbers can be tuned without code changes.
+- A short **turn log** in fights and a **night log** (where you walked, what each stop did, the odds rolls).
+- **No native dropdown menus anywhere.** Don't put the designer's name in the game or the code.
+- **Plan first and ask before big choices.**
+- **Rule calls carried over** (easy to change): told lies are used up oldest first; Déjà vu skips itself; echoes replay after the draw.
 
 ## What to judge after playing
-1. Is a fight fun for several turns, or does it feel solved?
-2. Is "time as health" easy to read, with both the knockout count and the clock?
-3. Does the mixed deck feel tense, or just unfair (dead hands)?
-4. Does cancelling a lie with the right Evidence card feel satisfying? Do told lies piling up, and tearing them down, read clearly?
-5. Are the Dirty cards and the Echo cards tempting?
-6. Do 3 Nerve and 5 cards feel right, or better with 4 Nerve or 6 cards?
-7. Does the lighter make dead hands feel fair, or too easy?
-8. Is the 60-minute knockout ever close, or never a threat?
+1. Is a whole night fun, or does it drag in the middle?
+2. Does the clock make routing tense (reaching Moreau in time, the studio vs the pub), or just stressful?
+3. How many stops fit in a night (target about 18 clean, 14 rough)? Do fights average about 5 turns and about 9 minutes lost?
+4. Do Heat and ambushes feel fair? Does a hot night spiral?
+5. Are cash and shops worth the walk? Do you get about one big buy a night?
+6. Does the deck drift street-heavy, and do interrogations with Moreau feel thin?
+7. Does dawn feel like progress (memories, Flashback Nerve, remembered schedule) or like losing everything?
+8. Do 3 Nerve and 5 cards feel right, or better with 4 Nerve or 6 cards?
+9. Is the 60-minute knockout ever close?
+10. Do the Dirty cards tempt you, and does hidden Guilt read through the art?
 
-## Changes from the first draft
-- **Time:** one 90-minute pool → a 60-minute knockout count per fight, plus a night clock that ticks 3 minutes a turn.
-- **Deck:** the test deck (3 Jab, 3 Lean in) → the real starting deck (4 Jab, 2 Lean in).
-- **Enemies:** the decided move lists. The dock thug's hits are 6 and 11 (were 8 and 14). Moreau has Composure 36 (was 45), two kinds of Means lie that stay up once told, a 6-minute Stall (was 10), a 5-turn lawyer (was 4), no Push back (so no Doubt cards), and he cracks after 3 caught lies.
-- **Reward:** the old 5-card pool → a 13-card slice of Card pool.md with the real reward rules.
-- **Added:** the lighter, the hand limit, echoes as ghost copies, a knockout that doesn't end the run in the street fight, and the test panel.
+## Changes from the previous version (two fights)
+- **Scope:** one street fight + reward + one Moreau interrogation → **one full loop**: the night map, every regular street enemy and ambushes, Moreau on his schedule, ten kinds of service stop, cash, Heat, keepsakes, items, Flashback Nerve, and dawn into the next loop.
+- **Cards:** the 13-card reward slice → **the whole 81-card pool** at Card pool.md's current numbers (Haymaker 5 Nerve, 45 damage).
+- **Art:** placeholder boxes → **the real art where it exists** (`darkroom/art/`).
+- **Out, as before:** dialogue and story; and now explicitly the mini bosses, Shaw and the main suspects other than Moreau.

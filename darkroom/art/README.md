@@ -1,0 +1,10 @@
+# Darkroom art (exported from the Design canvas "Darkroom")
+
+The finished mockup boards and every image they use, so the game can reuse the real art.
+
+- `boards/` the boards as they are on the canvas (`.dc.html`, the canvas's HTML format: markup inside `<x-dc>`, styles in `<helmet><style>`, a small script class at the end). Image paths point to `../blobs/`.
+  - `Main` title screen · `Kessler-mix` Kessler's puppet (idle and moves) · `Puppet-dock-heavy`, `Puppet-moreau` the two opponents · `Fight-street`, `Fight-interrogation` the fight screen · `Night-map` the case-board map · `Cards-template` the card template
+- `blobs/` the images (printed cut-outs, puppet pieces, backdrops, paper textures), named by their canvas id.
+- `fonts/` only Top Secret (its license allows it). **Boston Traffic** (`ce5ef62ca2fe6f88d771be8429a4dbf5.ttf`) and **28 Days Later** (`51be6e4f21e6ecefb34df48805c5ee32.ttf`) came with no license file, so they aren't committed: put your own copies here under those names.
+- Courier Prime is a free Google font.
+- The look rules are in `../docs/Look.md`. Puppet scripts and rig data are in `../puppets/`; the ending collages in `../endings/out/`.
