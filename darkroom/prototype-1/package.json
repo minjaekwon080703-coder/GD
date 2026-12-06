@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "No packages here. This file only tells Node to read the .js files in this folder as plain scripts, so `node tests/run.js` works.",
+  "type": "commonjs"
+}

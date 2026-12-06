@@ -2,7 +2,7 @@
 
 A time-loop noir deckbuilder (hobby project): Slay the Spire–style turn fights, a detective reliving the night of a murder in 1940s San Francisco, and a look made entirely of printed paper collage.
 
-This folder holds a snapshot of the design docs and the paper-puppet pipeline, as of December 6, 2026. The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
+This folder holds a snapshot of the design docs and the paper-puppet pipeline, as of December 6, 2026, plus the first playable build in `prototype-1/`. The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
 
 ## Layout
 ```
@@ -13,6 +13,7 @@ docs/
   Card pool.md            Kessler's 77 reward cards and the memory cards
   Prototype 1 brief.md    the first playable build: one street fight + one interrogation
   puppets/                each puppet's rig and cut list (Kessler, the dock heavy, Felix Moreau)
+prototype-1/              the playable Prototype 1 (open index.html; see its README.md)
 puppets/
   kessler/                the kit that built "Kessler: noir collage" (see its README.md)
   opponents/              the dock heavy and Felix Moreau, in the handled-paper finish
