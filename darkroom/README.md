@@ -45,3 +45,8 @@ Characters are patchwork paper puppets: each body part is cut from a different p
 
 ## Image licences
 The photos in `puppets/*/src` and `puppets/kessler/sources` are Adobe Stock assets (free assets, licensed to this account in December 2026), plus one AI-generated photo made in Figma. The printed pieces in `out*/` are made from them. They're here so the pipeline can be rerun; they aren't licensed for reuse by anyone else. Check Adobe Stock's licence terms before any public release of the game.
+
+## Branches
+- **`darkroom`**: the design docs (`docs/`, synced with the claude.ai project "GD"), the exported art (`art/`), the puppet and ending scripts, and small tools (`tools/card-list/`, the card reference page).
+- **`darkroom-game`**: the real game (`darkroom/game/`, TypeScript + Vite), built by Claude Code from `docs/Build prompt - Claude Code.md`, milestone by milestone.
+- **`claude/jolly-tesla-dpgskz`**: the first, two-fight Prototype 1 (plain JS), kept for reference.

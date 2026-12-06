@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Darkroom card list</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain reference for a designer: clear, quiet, exact.
+   IDEA: a card index drawer: every card as a filed slip you can sort and pull.
+   PICTURE: the grid of cards itself, under the filters, from the first screen.
+   COLOUR and TYPE: newsprint grey ground, black ink, red only for Dirty and Guilt; paper swatches for rarity. Libre Franklin.
+   LAYOUT: title, filters, card grid, then a short glossary. */
+:root{color-scheme:light dark;--bg:light-dark(#eeede8,#131315);--card:light-dark(#fbfaf6,#1c1c1f);--ink:light-dark(#18181a,#ebe9e4);--mute:light-dark(#5d5c58,#a3a19b);--line:light-dark(#d4d2ca,#333337);--chip:light-dark(#e2e0d9,#26262a);--red:light-dark(#b3241d,#ff6257);--news:#d9d7cf;--file:#d6bf86;--bone:#a89e89}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,48px) max(4vw,16px)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-Strike" viewBox="0 0 24 24"><path d="M12 2.5l2.1 5.2 5.4-1.4-3.1 4.6 4.8 3-5.6.6.2 5.6-3.8-4.1-3.8 4.1.2-5.6-5.6-.6 4.8-3-3.1-4.6 5.4 1.4z"/></symbol>
+  <symbol id="i-Pressure" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M4 20h16"/></symbol>
+  <symbol id="i-Evidence" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></symbol>
+  <symbol id="i-Calm" viewBox="0 0 24 24"><path d="M12 3l7 2.8V11c0 4.6-3 8-7 10-4-2-7-5.4-7-10V5.8z"/></symbol>
+  <symbol id="i-Echo" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13.2-4.6L20 8.5M20 4v4.5h-4.5M19.5 13a7.5 7.5 0 0 1-13.2 4.6L4 15.5M4 20v-4.5h4.5"/></symbol>
+  <symbol id="i-Habit" viewBox="0 0 24 24"><path d="M7.5 8.5C5.5 8.5 4 10 4 12s1.5 3.5 3.5 3.5c3.8 0 5.2-7 9-7 2 0 3.5 1.5 3.5 3.5s-1.5 3.5-3.5 3.5c-3.8 0-5.2-7-9-7z"/></symbol>
+  <symbol id="i-Dirty" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7.4 6 11a6 6 0 0 1-12 0c0-3.6 3-7 6-11z"/></symbol>
+  <symbol id="i-Memory" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M3.5 16.5l5-4.5 4 3.5 3-2.5 5 4"/></symbol>
+  <symbol id="i-Junk" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-Special" viewBox="0 0 24 24"><path d="M12 3l2.6 5.5 6 .8-4.4 4.1 1.1 6L12 16.5l-5.3 2.9 1.1-6-4.4-4.1 6-.8z"/></symbol>
+  <symbol id="i-S" viewBox="0 0 24 24"><path d="M9 21h6M12 21V8.5M12 8.5c0-3 2-5 5-5M14.5 7h5l-1 2.6h-3z"/></symbol>
+  <symbol id="i-I" viewBox="0 0 24 24"><path d="M12 2v4M6.5 11.5a5.5 5.5 0 0 1 11 0zM9 14.5l-2 5M15 14.5l2 5M12 14.5v5.5"/></symbol>
+  <symbol id="i-F" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+</svg>
+
+<style>
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--mute)}
+.legend li{display:flex;align-items:center;gap:6px}
+</style>
+<header class="wrap" style="padding-bottom:8px">
+  <h1>Darkroom cards</h1>
+  <p class="lede">Every card drafted so far: its <b>Nerve cost</b>, type, where it works and what it does, with its upgrade. All numbers are drafts from <b>Card pool.md</b> and <b>Gameplay.md</b> (December 6, 2026).</p>
+  <ul class="legend" aria-label="Where a card works">
+    <li><svg class="i"><use href="#i-S"/></svg>Street fights</li>
+    <li><svg class="i"><use href="#i-I"/></svg>Interrogations</li>
+    <li><svg class="i"><use href="#i-F"/></svg>Final fight</li>
+    <li><span class="sw n"></span>Newsprint (common)</li>
+    <li><span class="sw c"></span>Case-file (uncommon)</li>
+    <li><span class="sw p"></span>Photo paper (rare)</li>
+    <li><span class="sw b"></span>Bone (memory)</li>
+  </ul>
+</header>
+
+<style>
+.controls{position:relative;display:grid;gap:10px;padding-top:12px;padding-bottom:12px}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lab{font-size:13px;color:var(--mute);width:5.5em;flex:none}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:15px;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,.search input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chip small{opacity:.7;font-size:13px}
+.tabs .chip{font-weight:600}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search svg{position:absolute;left:14px;top:13px;color:var(--mute)}
+.search input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:0 14px 0 40px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.count{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.row{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}.lab{width:auto}}
+</style>
+<section class="wrap controls" aria-label="Filters">
+  <div class="row tabs" id="fg"></div>
+  <div class="bar">
+    <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search names and effects" autocomplete="off"></label>
+    <div class="row" id="fs"></div>
+  </div>
+  <div class="row" id="fw"></div>
+  <div class="row" id="ft"></div>
+  <div class="row" id="fc"></div>
+  <div class="row" id="fp"></div>
+  <div class="row" id="ff"></div>
+  <div class="bar"><span class="count" id="count" aria-live="polite"></span><button class="chip" id="clear" type="button">Clear filters</button></div>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:12px;padding-top:4px}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:10px}
+.cost{width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.cost.na{border-style:dashed;color:var(--mute)}
+.top h3{font-size:17px;line-height:1.2;margin:0;font-weight:700;flex:1}
+.x{font-size:13px;color:var(--mute);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:5px}
+.meta .ty{color:var(--ink);font-weight:600}
+.dirty .ty,.dirty .ty svg{color:var(--red)}
+.fx{margin:0;font-size:15px}
+.up{margin:0;font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:7px}
+.up b{font-weight:600;color:var(--ink)}
+.foot{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-top:auto;padding-top:2px}
+.foot .ref{margin-left:auto}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.25);flex:none}
+.sw.n{background:var(--news)}.sw.c{background:var(--file)}.sw.b{background:var(--bone)}
+.sw.p{background:linear-gradient(135deg,#25272c 0,#757a84 55%,#25272c 100%)}
+.sw.t{background:transparent;border:1.5px solid var(--mute)}
+.kw{font-weight:600;text-decoration:underline dotted var(--mute);text-underline-offset:3px;cursor:help}
+.kw.g{color:var(--red)}
+.empty{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--mute)}
+</style>
+<main class="wrap" style="padding-top:0"><div class="grid" id="grid"></div></main>
+
+<style>
+.gloss h2{font-size:24px;margin:0 0 14px}
+.gloss dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px 28px;margin:0}
+.gloss div{border-top:1px solid var(--line);padding-top:8px}
+.gloss dt{font-weight:700}
+.gloss dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+</style>
+<section class="wrap gloss" aria-labelledby="gh">
+  <h2 id="gh">Glossary</h2>
+  <dl id="gl"></dl>
+</section>
+
+<script>
+{
+const START=`S|Jab|1|Strike||T||6 damage||4
+I|Lean in|1|Pressure||T||6 damage||2
+B|Keep cool|1|Calm||T||Prevent 6 minutes||3
+I|Matchbook|1|Evidence|Means|T||4 damage. If the shown move is a Means lie, cancel it and deal +8 more||1
+B|Déjà vu|1|Echo||T||At the start of next turn, replay the last card you played this turn||1
+B|Lean on him|0|Dirty||T||10 damage (Grit or Composure). +1 Guilt||1`;
+const POOL=`S|Hook|1|Strike||N|Plain|5 damage. Dazed 1|7 damage. Dazed 2
+S|Body shot|1|Strike||N|Plain|6 damage. Winded 1|8 damage. Winded 2
+S|Uppercut|2|Strike||N|Plain|14 damage|18 damage
+S|Bar brawl|1|Strike||N|Plain|5 damage to every enemy|7 to every enemy
+S|Chase him down|1|Strike||N|Plain|7 damage. If the shown move is Run, cancel it|10 damage
+S|Slip the punch|1|Calm||N|Plain|Prevent 8 minutes. If the shown move is a Swing, Winded 1|Prevent 11
+S|Clinch|1|Calm||N|Plain|Prevent 6 minutes. If the shown move is Run or Call backup, cancel it|Prevent 9
+S|One two|1|Strike||N|One-two|4 damage twice|5 damage twice
+S|Combination|1|Strike||N|One-two|3 damage, +3 for each other Strike you've played this turn|+4 each
+S|Double up|1|Strike||N|One-two|4 damage. Add a Jab to your hand; it Fades|Add 2 Jabs
+S|Flurry|0|Strike||N|One-two|3 damage. If you've played 2 or more other Strikes this turn, draw 1|5 damage
+S|Follow through|1|Strike||N|Echoes|5 damage. It echoes next turn|7 damage
+S|Last call|1|Strike||N|Against the clock|4 damage, +1 for every 5 minutes lost this fight|6 damage, +1 per 5
+S|Pay in blood|0|Strike||N|Against the clock|Lose 6 minutes. 12 damage|16 damage
+S|Cheap shot|0|Dirty||N|Dirty work|6 damage. Draw 1. +1 Guilt|9 damage
+S|Broken bottle|1|Dirty||N|Dirty work|12 damage. Dazed 2. Burn. +1 Guilt|16 damage. Dazed 3
+S|Rhythm|1|Habit||P|One-two|The third Strike you play each turn deals double damage|Costs 0
+S|Guard up|1|Habit||C|One-two|Whenever you play a Strike, prevent 2 minutes this turn|Prevent 3
+S|Pound away|X|Strike||C|One-two|6 damage, X times (X is the Nerve you spend)|8 damage, X times
+S|Clear the room|2|Strike||C|Plain|9 damage to every enemy. Dazed 1 to all|12 to every enemy
+S|Spite|1|Strike||C|Against the clock|Hold. Damage equal to the minutes the opponent's last move tried to cost you (before Calm)|+5 damage
+S|Grudge|3|Strike||C|Against the clock|Hold. 16 damage. Costs 1 less for every 15 minutes lost this fight|20 damage
+S|Play possum|2|Calm||C|Against the clock|Prevent 12 minutes. Next turn, your first Strike deals +10|Prevent 15; +14
+S|Corner man|1|Habit||C|Plain|At the start of each turn, prevent 3 minutes that turn|Prevent 4
+S|Brass knuckles|1|Dirty|lasts the fight|C|Dirty work|Your Strikes deal +3 damage. +1 Guilt|Costs 0
+S|Boot to the ribs|0|Dirty||C|Dirty work|8 damage, doubled if the opponent is Dazed. +1 Guilt|11 damage
+S|Killer instinct|2|Habit||P|One-two|Each Strike you play gives the next Strike this turn +2 damage (stacks)|Costs 1
+S|Haymaker|3|Strike||P|One-two|30 damage. Costs 1 less for each Strike you've played this turn|38 damage
+S|Scar tissue|1|Habit||P|Against the clock|Wounds can be played for 0: they deal 8 damage, then Burn|12 damage
+S|Tire iron|2|Dirty||P|Dirty work|24 damage. Dazed 2. +1 Guilt|32 damage
+S|Trench coat|1|Calm||N|Plain|Hold. Prevent 6 minutes|Prevent 9
+I|Cold stare|1|Pressure||N|Plain|4 damage. Draw 1|6 damage
+I|Old photo|1|Evidence|Means|N|Contradictions|6 damage. If the shown move is a Means lie, cancel it and deal +10|8 damage; +12
+I|Hotel register|1|Evidence|Opportunity|N|Contradictions|6 damage. If the shown move is an Opportunity lie, cancel it and deal +10|8 damage; +12
+I|Love letter|1|Evidence|Motive|N|Contradictions|6 damage. If the shown move is a Motive lie, cancel it and deal +10|8 damage; +12
+I|Bright lamp|1|Pressure||N|Plain|4 damage. Sweating 1|6 damage. Sweating 2
+I|Press him|2|Pressure||N|Plain|13 damage|17 damage
+I|Read him|0|Pressure||N|Contradictions|See the suspect's move after the shown one. Draw 1|Draw 2
+I|Spot the lie|1|Pressure||N|Contradictions|5 damage, +5 if the shown move is a lie|7 damage, +7
+I|Loose thread|0|Evidence|no tag|N|Contradictions|3 damage. If the shown move is a lie, draw an Evidence card with its tag from your draw pile|5 damage
+I|Let it sink in|1|Pressure||N|Echoes|4 damage. It echoes next turn|6 damage
+I|Off the record|1|Calm||N|Plain|Prevent 7 minutes. Flustered 1|Prevent 10. Flustered 2
+I|Threaten|0|Dirty||N|Dirty work|9 damage. Sweating 1. +1 Guilt|12 damage. Sweating 2
+I|Let him talk|1|Pressure||C|Contradictions|The shown move becomes a lie with the suspect's usual clue tag|Also draw 1
+I|Plant evidence|1|Dirty|counts as Evidence|C|Dirty work|Cancel the shown lie, whatever its tag. 8 damage. Burn. +1 Guilt|Costs 0
+I|Pattern|1|Habit||P|Contradictions|Whenever you cancel a lie, draw 1 and gain 1 Nerve|Costs 0
+I|Caught you|2|Pressure||C|Contradictions|8 damage, +4 for each lie you've cancelled this fight|+6 each
+I|Cross examine|1|Pressure||C|Plain|3 damage, 3 times|4 damage, 3 times
+I|Bribe|1|Dirty||C|Dirty work|The shown move doesn't happen. Fades. Burn. +1 Guilt|Costs 0
+I|Contact sheet|2|Evidence|every tag|C|Contradictions|Cancel the shown lie, whatever its tag. 8 damage. Burn|12 damage
+I|Dossier|2|Habit||C|Contradictions|At the start of each turn, draw an Evidence card from your draw pile (if there is one)|Opener
+I|Say that again|1|Echo||C|Echoes|The next Evidence card you play this turn echoes next turn|Costs 0
+I|Breaking point|3|Pressure||P|Plain|Damage equal to the Composure the suspect has already lost this fight. Burn|Costs 2
+I|Airtight case|3|Habit||P|Contradictions|Your Evidence cards cancel any lie, whatever its tag|Costs 2
+I|Polygraph|2|Habit||P|Contradictions|Every move the suspect shows is also a lie with their usual clue tag, so matching Evidence cancels it|Costs 1
+I|Frame him|2|Dirty||P|Dirty work|The suspect loses half their remaining Composure. Burn. +2 Guilt|Costs 1
+I|Press pass|1|Pressure||C|Contradictions|4 damage. See the suspect's next two moves after the shown one|Costs 0
+B|Brace|1|Calm||N|Plain|Prevent 10 minutes|Prevent 14
+B|Shake it off|1|Calm||N|Plain|Prevent 5 minutes. Discard any number of cards, then draw that many|Prevent 8
+B|Take a breath|0|Calm||N|Plain|Prevent 3 minutes. Draw 1|Draw 2
+B|Wrong crowd|1|Calm||N|Plain|Prevent 6 minutes. Burn a card in your hand that can't be played in this fight (a Wound or Doubt counts), then draw 2|Prevent 9
+B|Old news|1|Echo||N|Echoes|Prevent 5 minutes. At the start of next turn, replay the most expensive card you played this turn|Prevent 8
+B|Borrowed time|0|Calm||N|Against the clock|Prevent 12 minutes now. Lose 4 minutes next turn|Prevent 15
+B|Rough him up|1|Dirty||N|Dirty work|18 damage (Grit or Composure). +1 Guilt|24 damage
+B|Twice told|0|Echo||C|Echoes|Replay the last card you played this turn. Burn|Also draw 1
+B|Haunted|1|Habit||P|Echoes|Whenever a card echoes, draw 1|Costs 0
+B|Memory lane|1|Echo||C|Echoes|Fades. At the start of next turn, replay the last card you played this turn twice|Costs 0
+B|Nothing to lose|1|Habit||C|Against the clock|Whenever a move costs you 10 or more minutes, gain 1 Edge|Costs 0
+B|No sleep tonight|1|Habit||C|Against the clock|Opener. +1 Nerve every turn. At the end of each turn, lose 5 minutes|Lose 3
+B|No witnesses|1|Dirty|lasts the fight|P|Dirty work|Dirty cards cost 0 this fight. +1 Guilt|Opener
+B|Bad company|1|Habit||C|Dirty work|Whenever you play a Dirty card, gain 1 Edge|Costs 0
+B|Look the other way|0|Dirty||C|Dirty work|Fades. Gain 2 Nerve and draw 2. +1 Guilt|Draw 3
+B|Steel nerves|1|Habit||C|Plain|Gain 2 Cool|Gain 3
+B|Get mean|1|Habit||C|Plain|Gain 2 Edge|Gain 3
+B|Same old song|1|Echo||P|Echoes|Next turn, replay every 1-Nerve card you played this turn|Also 0-Nerve cards
+B|Second take|2|Habit||P|Echoes|The first card you play each turn echoes next turn|Costs 1
+B|Round and round|2|Echo||P|Echoes|Every card you play this turn echoes next turn. Burn|Costs 1`;
+const MEM=`I|Not so small|0|Memory|Means|B||Opener. Hold. Cancel his Small lie, or tear it down once told. 12 damage. Burn||Moreau's interrogation
+I|Alibi in pieces|0|Memory|Means|B||Opener. Hold. Cancel his Fake alibi, or tear it down once told. 12 damage. Burn||Moreau's interrogation
+I|Not a good man|0|Memory|Motive|B||Opener. Hold. Cancel her He was a good man, or tear it down once told. 12 damage. Burn||Vivian's interrogation
+I|Too smooth|0|Memory|Opportunity|B||Opener. Hold. Cancel his Smooth lie, or tear it down once told. 12 damage. Burn||Whitcomb's interrogation
+I|Sermon on motive|0|Memory|Motive|B||Opener. Hold. Cancel his Motive Sermon, or tear it down once told. 12 damage. Burn||The Deacon's interrogation
+I|Sermon on means|0|Memory|Means|B||Opener. Hold. Cancel his Means Sermon, or tear it down once told. 12 damage. Burn||The Deacon's interrogation
+I|Sermon on opportunity|0|Memory|Opportunity|B||Opener. Hold. Cancel his Opportunity Sermon, or tear it down once told. 12 damage. Burn||The Deacon's interrogation
+I|Nobody home|0|Memory|Opportunity|B||Opener. Hold. Cancel his I was home all night, or tear it down once told. 12 damage. Burn. Lost after a warning||The nobody's interrogation
+F|Why I did it|?|Memory|Motive|B||Hold. Cancel or tear down one of his Motive denials. 15 damage. Burn||Final fight · from breaking Vivian
+F|How I did it|?|Memory|Means|B||Hold. Cancel or tear down one of his Means denials. 15 damage. Burn||Final fight · from breaking Moreau
+F|Where I was|?|Memory|Opportunity|B||Hold. Cancel or tear down one of his Opportunity denials. 15 damage. Burn||Final fight · from breaking Whitcomb
+F|Accusation|—|Special|Deduction|B||Play Why I did it, How I did it and Where I was in one turn: a huge hit to his Composure in phase 1 (draft: +40 damage)||Final fight · Kessler's one Deduction
+F|The Negative|?|Memory||B||A huge card; its numbers are set with the final fight||Final fight · taken from the Deacon`;
+const OTHER=`B|Wound|—|Junk||||Can't be played; clogs your hand||Added by big hits
+I|Doubt|—|Junk||||Can't be played; clogs your hand||Added by a suspect's Push back
+I|Regret|—|Junk||||Can't be played. Lose 2 minutes each time you draw it||Added by Vivian's Hard look
+I|Envelope|0|Dirty||||Fades. End the interrogation as a win with $20, but no clue, no memory and +2 Guilt||Whitcomb's interrogation · he slides it into your hand
+B|Smoke|0|Calm||||Prevent 4 minutes. Fades||From the cigarette case, at the start of each fight
+F|Confess|—|Special||||Appears when your old self is broken. Playing it is your choice; not playing it means walking away||Final fight only`;
+
+const cards=[];
+const add=(g,txt)=>{const side={S:0,I:0,B:0};let m=0,c=0;
+  txt.trim().split('\n').forEach((l,i)=>{const [w,n,cost,t,tag,p,f,e,u,x]=l.split('|');
+    let ref='';
+    if(g==='pool'){side[w]++;ref=w+side[w]}
+    if(g==='mem'){ref=w==='I'?'M'+(++m):(t==='Memory'&&tag?'C'+(++c):'')}
+    cards.push({g,i,w,n,c:cost,t,tag,p,f,e,u:u||'',ref,copies:g==='start'?+x:1,note:g==='start'?'':(x||'')});
+  })};
+add('start',START);add('pool',POOL);add('mem',MEM);add('oth',OTHER);
+
+const GL={Burn:"Once played, it's gone until the fight ends.",Hold:"Stays in your hand at the end of the turn.",Opener:"Always in your first hand of a fight.",Fades:"Burned if it's still in your hand at the end of the turn.",
+ echoes:"Replays at the start of your next turn for free, as a ghost copy: the original still goes to the discard pile.",
+ Dazed:"Street: takes 50% more Grit damage.",Winded:"Street: their Swings cost you 25% fewer minutes.",Sweating:"Interrogation: takes 50% more Composure damage.",Flustered:"Interrogation: their lies block 25% less, and their Stalls cost you 25% fewer minutes.",
+ Edge:"+1 damage per point on every hit, to Grit or Composure, for the rest of the fight.",Cool:"+1 minute prevented per point on every Calm card, for the rest of the fight.",Guilt:"Hidden. Dirty cards add it; it shapes the endings and the final fight."};
+const GLOSS=[["Nerve","Energy. 3 a turn; a card's cost is in the circle. X means it uses all the Nerve you spend."],["Grit","A street opponent's health."],["Composure","A suspect's health. At 0 they tell the truth."],["Minutes","Time is your health. Hits and Stalls cost minutes; Calm prevents them this turn."],
+ ["Burn",GL.Burn],["Hold",GL.Hold],["Opener",GL.Opener],["Fades",GL.Fades],["Echo",GL.echoes+" An echoed Dirty card adds Guilt again."],["Edge",GL.Edge],["Cool",GL.Cool],
+ ["Dazed",GL.Dazed],["Winded",GL.Winded],["Sweating",GL.Sweating],["Flustered",GL.Flustered],["Guilt",GL.Guilt],
+ ["Clue tags","Evidence carries Motive, Means or Opportunity, and cancels a shown lie with the same tag."],["Tear down","A lie the suspect has told stays up as a shield. Matching Evidence can tear it down later for half the bonus."],
+ ["Paper","Rarity: newsprint (common), case-file (uncommon), photo paper (rare). Memory cards are on bone paper."],["Hand limit","10 cards. Anything drawn past 10 is skipped."]];
+
+const TYPES=['Strike','Pressure','Evidence','Calm','Echo','Habit','Dirty','Memory','Junk','Special'];
+const WH={S:'Street',I:'Interrogation',B:'Both',F:'Final fight'};
+const PAPER={T:'Starter',N:'Newsprint',C:'Case-file',P:'Photo paper',B:'Bone'};
+const FAM=['Contradictions','Dirty work','Echoes','One-two','Against the clock','Plain'];
+const GROUPS=[['all','All'],['start','Starting deck'],['pool','Reward pool'],['mem','Memory cards'],['oth','Other cards']];
+const st={g:'all',w:'all',t:'all',c:'all',p:'all',f:'all',q:'',sort:'doc',up:true};
+
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const kwRe=/\b(Burn|Hold|Opener|Fades|echoes|Dazed|Winded|Sweating|Flustered|Edge|Cool|Guilt)\b/g;
+const fmt=s=>esc(s).replace(kwRe,k=>`<span class="kw${k==='Guilt'?' g':''}" title="${esc(GL[k])}">${k}</span>`);
+const ic=id=>`<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const whereIcons=w=>w==='B'?ic('S')+ic('I'):ic(w);
+const costKey=c=>c==='X'?8:(c==='?'||c==='—')?9:+c;
+const cnt=g=>cards.filter(x=>g==='all'||x.g===g).reduce((a,x)=>a+x.copies,0);
+
+function chips(el,key,label,opts){
+  document.getElementById(el).innerHTML=(label?`<span class="lab">${label}</span>`:'')+opts.map(([v,txt,icon])=>
+    `<button type="button" class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${icon?ic(icon):''}${txt}</button>`).join('');
+}
+function drawControls(){
+  chips('fg','g','',GROUPS.map(([v,t])=>[v,`${t} <small>${cnt(v)}</small>`]));
+  chips('fw','w','Works in',[['all','All'],['S','Street only','S'],['I','Interrogation only','I'],['B','Both'],['F','Final fight','F']]);
+  chips('ft','t','Type',[['all','All'],...TYPES.map(t=>[t,t,t])]);
+  chips('fc','c','Cost',[['all','All'],['0','0'],['1','1'],['2','2'],['3','3'],['X','X'],['none','Not set or none']]);
+  chips('fp','p','Paper',[['all','All'],...Object.entries(PAPER).map(([k,v])=>[k,`<span class="sw ${k.toLowerCase()}"></span>${v}`])]);
+  chips('ff','f','Family',[['all','All'],...FAM.map(f=>[f,f])]);
+  document.getElementById('fs').innerHTML=`<span class="lab">Sort</span>`+[['doc','As listed'],['cost','Cost'],['name','Name'],['type','Type']].map(([v,t])=>
+    `<button type="button" class="chip" data-k="sort" data-v="${v}" aria-pressed="${st.sort===v}">${t}</button>`).join('')+
+    `<button type="button" class="chip" id="up" aria-pressed="${st.up}">Show upgrades</button>`;
+}
+function match(x){
+  if(st.g!=='all'&&x.g!==st.g)return false;
+  if(st.w!=='all'&&x.w!==st.w)return false;
+  if(st.t!=='all'&&x.t!==st.t)return false;
+  if(st.c!=='all'&&(st.c==='none'?costKey(x.c)<9:x.c!==st.c))return false;
+  if(st.p!=='all'&&x.p!==st.p)return false;
+  if(st.f!=='all'&&x.f!==st.f)return false;
+  if(st.q){const h=(x.n+' '+x.e+' '+x.u+' '+x.t+' '+x.tag+' '+x.f+' '+x.note).toLowerCase();if(!st.q.split(/\s+/).every(w=>h.includes(w)))return false}
+  return true;
+}
+const GO={start:0,pool:1,mem:2,oth:3};
+function sorter(a,b){
+  if(st.sort==='cost')return costKey(a.c)-costKey(b.c)||a.n.localeCompare(b.n);
+  if(st.sort==='name')return a.n.localeCompare(b.n);
+  if(st.sort==='type')return TYPES.indexOf(a.t)-TYPES.indexOf(b.t)||costKey(a.c)-costKey(b.c)||a.n.localeCompare(b.n);
+  return GO[a.g]-GO[b.g]||a.i-b.i;
+}
+function card(x){
+  const na=costKey(x.c)>=9;
+  const where=x.note?esc(x.note):WH[x.w];
+  const type=x.t+(x.tag?` · ${esc(x.tag)}`:'');
+  const paper=x.p?`<span class="sw ${x.p.toLowerCase()}"></span>${PAPER[x.p]}`:'';
+  return `<article class="cd${x.t==='Dirty'?' dirty':''}">
+    <div class="top"><span class="cost${na?' na':''}" title="${na?(x.c==='?'?'Cost not set yet':'No cost'):'Nerve cost'}">${esc(x.c==='—'?'–':x.c)}</span><h3>${esc(x.n)}</h3>${x.copies>1?`<span class="x">×${x.copies}</span>`:''}</div>
+    <div class="meta"><span class="ty">${ic(x.t)}${type}</span><span>${whereIcons(x.w)}${where}</span></div>
+    <p class="fx">${fmt(x.e)}</p>
+    ${st.up&&x.u?`<p class="up"><b>Upgraded:</b> ${fmt(x.u)}</p>`:''}
+    <div class="foot">${paper}${x.f?`<span>· ${esc(x.f)}</span>`:''}${x.ref?`<span class="ref">${x.ref}</span>`:''}</div>
+  </article>`;
+}
+function render(){
+  const list=cards.filter(match).sort(sorter);
+  document.getElementById('grid').innerHTML=list.length?list.map(card).join(''):`<p class="empty">No cards match these filters.</p>`;
+  const n=list.reduce((a,x)=>a+x.copies,0);
+  document.getElementById('count').textContent=`Showing ${list.length} ${list.length===1?'entry':'entries'} (${n} ${n===1?'card':'cards'}, counting starting-deck copies)`;
+}
+document.querySelector('.controls').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='clear'){Object.assign(st,{g:'all',w:'all',t:'all',c:'all',p:'all',f:'all',q:'',sort:'doc'});document.getElementById('q').value=''}
+  else if(b.id==='up'){st.up=!st.up}
+  else if(b.dataset.k){st[b.dataset.k]=b.dataset.v}
+  syncPressed();render();
+});
+function syncPressed(){
+  document.querySelectorAll('.controls [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.k]===b.dataset.v)));
+  document.getElementById('up').setAttribute('aria-pressed',String(st.up));
+}
+document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value.trim().toLowerCase();render()});
+document.getElementById('gl').innerHTML=GLOSS.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('');
+drawControls();render();
+}
+</script>
+</body>
+</html>
