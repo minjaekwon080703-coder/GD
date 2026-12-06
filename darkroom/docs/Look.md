@@ -20,15 +20,15 @@
 ### Characters: faces and eyes
 - **No character's eyes are ever shown during play.** Faces stay in shadow under hat brims; at most a jaw, a beard or a cigarette catches light.
 - **Every ending closes on a photo of Kessler with his eyes showing,** a different photo each time, so reaching any ending is the moment he can finally be seen. All nine are on the board **"Endings"** on the Design canvas (December 6, 2026):
-  - **Confession:** his **booking photo**, front-on, hat off, holding a San Francisco Police placard, printed on **white paper in white light**. It's the honest photo, set against the forged one, and the one print in the game that goes white.
-  - **Too late:** the **same booking photo**, underexposed in a grey dawn; the placard's time, **6 15 A M**, is after Abrams's 6:00.
-  - **Burned:** his face lit from below by the burning negative; one corner of the print is scorched black and burnt away (no red: burning isn't corruption).
-  - **The new fixer:** printed through the safelight: the light patches in dusty red and a small red catchlight in his eyes, in his darkroom.
-  - **Silent dawn:** looking up into a grey dawn on a hill street, a fine soft screen, all grey.
-  - **Silenced:** his **reflection in black water under the pier**, eyes open, his hat floating beside it; the print is rippled and carries a water tide line.
-  - **Half truth:** a **Bay Courier clipping, "ABRAMS FREED"**, on mid-grey newsprint in a coarse screen: a crowd of reporters at the prison gate, all turned to the freed man, and **Kessler the only one looking at the camera**.
-  - **Too many loops:** a **contact sheet** of one photo of him in an interview room, six frames on two film strips; **his eyes wash out a little more each frame** until they're blank, and the last frame is crossed out with **Shaw's red grease-pencil X**.
-  - **Erased is the exception:** a night street under a lamp with a **ragged torn hole** where he stood, so the black card shows through.
+  - **Confession:** his **booking photo**, front-on, hat off, holding a San Francisco Police placard, pasted on a scrap of **white paper in white light**. It's the honest photo, set against the forged one, and the one collage in the game that goes white.
+  - **Too late:** the **same booking photo**, darker, on a strip of grey dawn sky; the placard's time, **6 15 A M**, is after Abrams's 6:00.
+  - **Burned:** his face lit from below by the burning negative; one corner of the card is scorched black and burnt away (no red: burning isn't corruption).
+  - **The new fixer:** red tissue safelight over his darkroom, and his eye strip printed through red.
+  - **Silent dawn:** looking up into a grey dawn on a hill street, under a strip of fog and the bridge, all grey.
+  - **Silenced:** his **reflection in black water under the pier**, eyes open: a torn oval of rippled water, his hat floating beside it as its own piece.
+  - **Half truth:** a **Bay Courier clipping, "ABRAMS FREED"**, on mid-grey newsprint in a coarse screen: a crowd of reporters at the prison gate, all turned to the freed man, and **Kessler the only one looking at the camera**, his head pasted in.
+  - **Too many loops:** a **contact sheet** of one photo of him in an interview room, six frames on two film strips; **the eye strip on each frame is emptier than the last** until they're blank, and the last frame is crossed out with **Shaw's red grease-pencil X**.
+  - **Erased is the exception:** torn strips of a night street under a lamp, with a **ragged torn hole** through the strip he stood on, so the black card shows through.
 - **Each ending photo is a patchwork collage** (your call, December 6, 2026), like the rest of the game: on black card, **torn line-screen strips** cut from the scene behind him, **his figure cut out and printed in flat posterized greys** like the puppets (light-grey torn border), and **props as their own pieces** (the police placard with his hands, the Courier clipping, his floating hat, the film strips).
 - **The eyes get the emphasis** (your call, December 6, 2026):
   - **A torn eye strip:** a strip across his eyes is torn out of the photo and **pasted back over his eyes**, lifted, with its own light-grey border and shadow.
