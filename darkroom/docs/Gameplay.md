@@ -1,6 +1,6 @@
 # Darkroom: gameplay
 
-How Darkroom plays: the deck, keepsakes, cards, fights, enemies, the night map, the clock, Heat, items and the loop. **Moved out of Concept v1.md on December 6, 2026.** The story, the case and the look stay in **Concept v1.md**. The full card list is in **Card pool.md**, and the first build is in **Prototype 1 brief.md**. **Reference games:** Slay the Spire, and Inscryption (added December 6, 2026); a few gimmicks also come from Return of the Obra Dinn, Disco Elysium, Hades, Balatro and Darkest Dungeon (see Drafts).
+How Darkroom plays: the deck, keepsakes, cards, fights, enemies, the night map, the clock, Heat, items and the loop. **Moved out of Concept v1.md on December 6, 2026.** The story, the case and the look stay in **Concept v1.md**. The full card list is in **Card pool.md**, the night map's data spec is in **Night map layout.md**, and the first build is in **Prototype 1 brief.md**. **Reference games:** Slay the Spire, and Inscryption (added December 6, 2026); a few gimmicks also come from Return of the Obra Dinn, Disco Elysium, Hades, Balatro and Darkest Dungeon (see Drafts).
 
 ## Decided
 
@@ -20,7 +20,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 - **Leans street** (4 Jab to 2 Lean in): a night has about 7 street fights to about 4 interrogations, and the Shaw gate is a pure brawl.
 - **Matchbook keeps its Means tag** (see the story tie-in under Drafts).
 - **Lean on him is in the starting deck:** he starts as a bad man, so his deck does too. Removing it at the chapel can be a quiet redemption moment. **Since Dirty became a flag (December 6, 2026), it counts as a Strike in street fights and Pressure in interrogations**, so it feeds Strike chains from the first night.
-- **Déjà vu is in the starting deck**, so the loop theme is in your hand from the first turn. On the card it keeps its accents if 28 Days Later has é and à; otherwise it's printed "Deja vu".
+- **Déjà vu is in the starting deck**, so the loop theme is in your hand from the first turn. On the card it's printed "Deja vu" (28 Days Later has no é or à).
 - **Kessler also starts every night with the lighter** (see Keepsakes).
 
 ### Keepsakes
@@ -78,7 +78,7 @@ Cards you win or buy during a night, on top of the starting deck. **The card lis
 - **The evidence room** offers mostly interrogation cards, especially Evidence, to balance the street-heavy night.
 - **Interrogations give cards too:** after a win, pick 1 of 3 with **better rarity odds** (like Spire's elites), on top of clues and memories.
 - **No skipping:** after a fight you must take one of the three cards.
-- **Every reward card can be upgraded** (memory cards never are): the **gym** upgrades any card that works in street fights, the **darkroom** any card that works in interrogations, and "Both" cards go to either. **Dirty cards upgrade only at the pawn shop, for +1 hidden Guilt.**
+- **Every reward card can be upgraded** (memory cards never are): the **gym** upgrades any card that works in street fights, the **darkroom** any card that works in interrogations, and "Both" cards go to either. **One upgrade a visit, or two if you stay 10 more minutes** (decided December 6, 2026). **Dirty cards upgrade only at the pawn shop, for +1 hidden Guilt.**
 - **Endless combos are allowed:** if you build an engine that never stops, you earned it. Fallback if playtests show they make fights trivial: each echo replay costs 1 minute.
 - **Keywords:** **Burn** (once played, it's gone until the fight ends; Spire's Exhaust), **Hold** (stays in your hand at the end of the turn; Retain), **Opener** (always in your first hand of a fight; Innate) and **Fades** (burned if it's still in your hand at the end of the turn; Ethereal).
 - **Statuses are separate for each kind of fight:** **Dazed** (takes 50% more Grit damage) and **Winded** (their Swings cost you 25% fewer minutes) in street fights; **Sweating** (takes 50% more Composure damage) and **Flustered** (their lies block 25% less, their Stalls cost you 25% fewer minutes) in interrogations. The number after a status is how many turns it lasts.
@@ -89,18 +89,19 @@ Cards you win or buy during a night, on top of the starting deck. **The card lis
 - **The card list is drafted and reviewed in Card pool.md:** 36 newsprint, 28 case-file, 13 photo-paper and 4 silver-print cards. Rules settled there: no utility card type (draw and discard ride on cheap Calm cards); "minutes lost this fight" counts every minute lost in the fight, including your own costs, but not the clock between turns; echoed Strikes count toward the next turn's chain; 6 Evidence cards are enough because memory cards add more; Frame him stays as drafted (now a silver print).
 
 ### Nerve growth
-Decided December 6, 2026. Numbers for the Flashback stop are drafts.
+Decided December 6, 2026 (the Flashback's numbers and place too, later that day).
 
 - **Nerve starts at 3 a turn.** Kessler can raise his **max Nerve by 1, at most once per loop**, and **it stays across loops** like a memory card. **Cap: +3**, so 6 Nerve at most, in the late loops.
-- **The only source is the Flashback stop** (a new stop): Kessler relives a piece of the forgery night. It **costs time and adds hidden Guilt** (draft: **20 minutes and +1 Guilt**), and grants the +1. Once you've taken it this loop, later Flashback stops that loop are scenes only, with no Nerve.
+- **The only source is the Flashback stop:** Kessler relives a piece of the forgery night. It **costs 20 minutes and +1 hidden Guilt**, and grants the +1. Once you've taken it this loop, it does nothing for the rest of that loop.
+- **Where it is:** the Flashback sits on **one of the night's three one-lane chokepoints** (see Night map), so it **always appears and everyone walks through it**. Reliving it is optional: walking past costs only the usual 5 minutes.
 - **Why this way:** the card pool's 4–6 cost finishers come online as the loops go on, while enemies get stronger every loop too (see Enemies get stronger every loop). Paying in Guilt for nerve fits a man who steadies himself by facing what he did, and it keeps the growth a choice.
-- **Not in Prototype 1** (it keeps a flat 3).
+- **In Prototype 1** (the brief was rewritten to one full loop, with the Flashback in).
 
 ### Enemies get stronger every loop
 Decided December 6, 2026. Mickey Shaw already had his own scaling; this is for everyone else.
 
 - **+10% Grit and Composure each loop** after the first: loop 2 is +10%, loop 7 is +60%. It stacks with the after-1:00 toughening and with warned suspects.
-- **New moves at loops 3 and 5:** each regular enemy and suspect gains an extra move at loop 3, and another at loop 5, like the after-1:00 moves. **The moves themselves are still to design** (see Open).
+- **New moves at loops 3 and 5:** each regular enemy and suspect gains an extra move at loop 3, and another at loop 5, like the after-1:00 moves. **Each enemy gets whatever fits it** (decided December 6, 2026): the moves for the street enemies, the Deacon's men and Moreau are under **Loop 3 and loop 5 moves**, below. The other suspects' get designed with them.
 - **Mickey Shaw keeps his own scaling** (+15 Grit each time he comes back, plus your remembered cards).
 
 ### Time in fights
@@ -116,7 +117,7 @@ Decided December 6, 2026. Mickey Shaw already had his own scaling; this is for e
   | **Total** | **480** |
 
   A rough night reaches about 14 stops.
-- **Knockouts:** if one fight costs you **60 minutes** (the same count Against the clock cards read: hits, Stalls and your own costs, not the clock between turns), you're **knocked out**. The fight ends with no reward, and you wake up **30 minutes later** in the same spot. In an interrogation, the suspect **walks instead** (a failed interrogation). Prototype 1's per-fight budget becomes 60 minutes to match.
+- **Knockouts:** if one fight costs you **60 minutes** (the same count Against the clock cards read: hits, Stalls and your own costs, not the clock between turns), you're **knocked out**. The fight ends with no reward, and you wake up **30 minutes later** in the same spot. In an interrogation, the suspect **walks instead** (a failed interrogation).
 
 ### Street enemies
 Move lists with numbers are under **Street enemy move lists**, below.
@@ -125,14 +126,15 @@ Move lists with numbers are under **Street enemy move lists**, below.
 
   | Enemy | What makes them different |
   |---|---|
-  | **Dock thug** | The basic brawler: Swing, Heavy swing, Grab (Prototype 1's enemy) |
+  | **Dock thug** | The basic brawler: Swing, Heavy swing, Grab |
   | **Hired muscle** | Slow and huge. He Winds up, then his next Swing hits double |
   | **Pickpocket** | Lifts some of your cash and Runs. Beat him within 3 turns or the cash is gone |
   | **Knife man** | Small cuts that add Wounds to your deck |
   | **Crooked cop** | Calls backup, and Flashes the badge: +1 Heat unless you beat him that turn |
   | **Corner boys** | Three weak enemies at once, where Bar brawl and Clear the room shine |
 
-- **Ambushes:** who comes **depends on Heat**: muggers at low Heat, crooked cops in the middle, **the Deacon's men** at high Heat. **Ambushers act first.** Heat levels and ambush odds are under **Heat**.
+- **Who you meet depends on the lane** (decided December 6, 2026): the Docks run to dock thugs and hired muscle, Downtown to crooked cops and pickpockets, the Market to pickpockets, the Hills to knife men and corner boys. **After 1:00 the big men come out:** dock thug −10% and hired muscle +10% in every lane. The odds are under **Street fight odds by lane**, below.
+- **Ambushes:** who comes **depends on Heat**, not the lane: muggers at low Heat, crooked cops in the middle, **the Deacon's men** at high Heat. **Ambushers act first.** Heat levels and ambush odds are under **Heat**.
 - **Tougher through the night: two tiers.** After **1:00**, tougher versions show up, with more Grit and an extra move.
 - **Tougher every loop:** +10% Grit a loop, and new moves at loops 3 and 5 (see Enemies get stronger every loop).
 - **Iron Mike Coyle** (waterfront mini boss): Coyle plus two dockhands. **Another dockhand arrives every 2 turns** (never more than **4 at once**) until Coyle falls, and **beating Coyle ends the fight**.
@@ -140,17 +142,26 @@ Move lists with numbers are under **Street enemy move lists**, below.
 - **Mickey Shaw** (middle boss): **he remembers.** Each loop he adds your **most-played card from the night before** to his own moves, so he fights more and more like you, on top of coming back stronger every loop.
 
 ### Night map
-- **Shape: branching paths, like Slay the Spire.** You only move forward, row by row, from 10 pm toward dawn.
-- **Lanes are districts.** Usually **three lanes: Docks, Downtown, Hills.** The lane count **isn't always three**: lanes can **split into four, or merge into two or one** at fixed points (a bridge, a single street).
+Decided December 6, 2026; **rewritten later that day** with the layout. **The data spec (rules, weights and the row table) is in Night map layout.md.**
+
+- **Shape: branching paths, like Slay the Spire.** You only move forward, row by row, from 10 pm toward dawn. **40 rows**, more than anyone can reach: even a route that skips every fight costs about 12.5 minutes a row.
+- **Lanes are districts.** Usually **three lanes: Docks, Downtown, Hills.**
   - **Docks:** the waterfront (Crane at 3:15, behind Iron Mike Coyle), the pub.
-  - **Downtown:** the hotel bar (Vivian), the Courier building (Whitcomb), the jazz club (the Deacon, behind the Choirboy), and the police precinct at the end of the lane (after 3:15, where you turn yourself in).
+  - **Downtown:** the hotel bar (Vivian), the Courier building (Whitcomb), the jazz club (the Deacon, behind the Choirboy), and the police precinct (after 3:15, where you turn yourself in).
   - **Hills:** Moreau's photo studio, the chapel.
-- **Main-case places repeat down their lane** (for example, the hotel bar shows up in several rows), so you can't get locked out of a place.
-- **Rows are steps, not times. The clock decides what's happening.** Arrive at the hotel bar at 11:40 and Vivian is there; arrive at 1:30 and she's gone. Be on the waterfront before 3:15 to save Crane. The map has more rows than anyone can reach in a night, and **6:00 ends the night wherever you are.**
-- **Walking time depends on distance:** walking down your own lane is short (**about 5 minutes**); crossing to another lane is long (**20 minutes or more**). Cab fare crosses lanes for free.
-- **The layout is the same for the whole game** (the streets, lanes, merges and splits, and where the main-case places are). **Which random stops appear where reshuffles every night.**
+  - **The Market** (a fourth lane, random stops only) splits off Downtown in the busy middle of the night.
+- **The shape is rolled every night** (from the night's seed):
+  - **The split:** Downtown splits off the Market for **5 rows**, starting in rows **4–8**.
+  - **The swing bridge:** only the Docks and the Hills are open for **2 rows**, starting in rows **9–14** (Downtown merges into the Docks). At a clean pace it falls around 3:00: the squeeze toward the waterfront.
+  - **Three chokepoints:** single rows where the whole city narrows to one street, one in each of rows **3–8, 9–16 and 17–24**. **One holds the Flashback;** the other two draw a random stop, face-up, and **later hold the main story events**.
+  - Following a split, a merge or a chokepoint counts as staying in your own lane (5 minutes), so a chokepoint is also a free way to change lanes.
+- **Main-case places:** **Moreau's studio and the pub are on random rows each night** in their lane (the first in rows 1–3, then one every 3–5 rows), **always face-up**. The places that come later (waterfront, hotel bar, Courier building, jazz club, precinct, a fixed chapel) have **reserved rows** for now (Night map layout.md); whether they keep them or move to the studio's rule is decided when they're built. Either way a place repeats down its lane, so you can't get locked out of it.
+- **Rows are steps, not times. The clock decides what's happening.** Arrive at the hotel bar at 11:40 and Vivian is there; arrive at 1:30 and she's gone. Be on the waterfront before 3:15 to save Crane. **6:00 ends the night wherever you are.**
+- **Walking time depends on distance:** walking down your own lane is short (**5 minutes**); crossing to another lane is long (**20 minutes per lane**). Cab fare crosses lanes for free.
+- **What stays every loop:** the number of rows, the lanes and their districts, the rules, and the reserved rows. **What changes every night:** the shape, the studio and pub rows, and which random stops appear where.
 - **Suspects keep schedules:** each one moves between **2–3 places** over the night. Learning the schedules across loops is part of the detective work (times and places under **Suspect schedules**).
-- **What you can see:** main-case places are always visible. **Random stops are face-down pins** until you're next to them, or something reveals them (the late edition, a quiet booth tip at Heat 0).
+- **What you can see:** main-case places and chokepoints are always visible. **Random stops are face-down pins** until you're on a stop next to them, or something reveals them (the late edition: the next 5 rows; a tip from the informant or a quiet booth at Heat 0: the next 3 rows).
+- **Random stop weights:** street fight **45%**, pawn shop 7%, diner 7%, chapel 7%, doctor 6%, gym 7%, darkroom 7%, evidence room 7%, quiet booth 7%.
 - **Street fights:** stops you choose to visit, **plus ambushes on the way** that get more likely as Heat rises.
 
 ### Turn and encounters
@@ -169,19 +180,35 @@ Move lists with numbers are under **Street enemy move lists**, below.
 ### Night
 - **Health:** time is the only health. Getting hit costs minutes on the clock ("you got knocked out and woke up at 3:40"). When the clock reaches dawn, the loop resets.
 - **Night length:** about 40 real minutes (480 in-game minutes), from 10pm to the 6:00 execution.
-- **Walking:** about 5 minutes down a lane, 20 or more across lanes (see Night map). A night has **about 18 stops** as a target (see Time in fights). Your route is part of the strategy.
+- **Walking:** 5 minutes down a lane, 20 per lane crossed (see Night map). A night has **about 18 stops** as a target (see Time in fights). Your route is part of the strategy.
 - **Stop mix:** **about 7 street fights, about 4 interrogations, about 7 other stops**.
 - **Heat:** failed interrogations raise it, and street fights raise it a little (noise draws attention). High Heat also means more ambushes on the way, worse ambushers and higher prices (numbers under **Heat**).
-- **Quiet booth:** lowers Heat by 3. At Heat 0 it gives a tip instead (for example, what's at a hidden stop).
-- **Evidence room:** only for **adding new cards**, mostly interrogation cards (especially Evidence). Upgrades and removals happen at the gym, darkroom, chapel and doctor, plus Dirty upgrades at the pawn shop.
-- **Flashback:** the one way to raise max Nerve (+1, once a loop, kept across loops), paid for in time and hidden Guilt (see Nerve growth).
+- **Stop effects** (decided December 6, 2026): see **Stops**, below.
 - **Cash and shops:** cash from thugs' pockets, spent at shops (numbers under **Cash and shops**).
-- **Items:** single-use things carried in **3 pocket slots**. **The all-night diner sells food and drink items** (like coffee); **the pawn shop sells the rest**.
+- **Items:** single-use things carried in **3 pocket slots**. **The all-night diner sells food and drink items** (like coffee); **the pawn shop sells the rest** (see Items).
+
+### Stops
+Decided December 6, 2026. Service stops take **10 minutes**.
+
+| Stop | What it does |
+|---|---|
+| **Pub** (pick one) | **Gossip** (free): the next time you face Moreau, his first **two** moves are shown · **the card game:** bet $9, 50% to pick 1 of 3 photo-paper cards, and **10% of the time a silver print replaces one of the three** · **a bar fight** (a dock thug, $5 if you win, +1 Heat) · while Moreau is there, **interrogate him** |
+| **Chapel** | **Remove 1 card** from your deck (it no longer lowers Guilt) |
+| **Doctor's back room** | **Remove every Wound** |
+| **Boxing gym** | Upgrade 1 card that works in street fights; **stay 10 more minutes to upgrade a second** |
+| **Darkroom** | Upgrade 1 card that works in interrogations; **stay 10 more minutes to upgrade a second** |
+| **Evidence room** | Pick 1 of 3 cards, at least 2 of them interrogation cards and at least 1 Evidence |
+| **Quiet booth** | **−3 Heat**; at Heat 0, a **tip** instead: flip the face-down pins in the next 3 rows |
+| **Pawn shop** | Keepsakes, cards, items; **a tip ($4): flip the face-down pins in the next 3 rows**; paying off the informant (−2 Heat for $6); upgrading a Dirty card (+1 hidden Guilt) |
+| **All-night diner** | Coffee |
+| **Flashback** (on a chokepoint) | Relive it: **+1 max Nerve** (once a loop, kept across loops, up to 6) for **20 minutes and +1 hidden Guilt**; or walk past for nothing |
+
+- **Guilt has no way down now:** the chapel only removes cards. Hidden Guilt only rises (Dirty cards, the Flashback, the notebook, Dirty upgrades). See Known risks.
 
 ### Loop
-- **At dawn the deck goes back to the starting deck.** Classic roguelike: every night is a fresh build. Memory cards stay through every loop and join only their own fights (see Memory cards). **Max Nerve gained at the Flashback stop stays too.**
+- **At dawn the deck goes back to the starting deck.** Classic roguelike: every night is a fresh build. Memory cards stay through every loop and join only their own fights (see Memory cards). **Max Nerve gained at the Flashback stays too.**
 - **Enemies and suspects get stronger every loop** (see Enemies get stronger every loop).
-- **The night is partly fixed:** main-case events always happen at the same time and place, **unless there has been a warning** (see Case in Concept v1.md). Street fights and other stops are random.
+- **The night is partly fixed:** main-case events always happen at the same time and place, **unless there has been a warning** (see Case in Concept v1.md). The map's shape, street fights and other stops change every night.
 - **No early restart:** a night always runs until dawn.
 - **Guidance:** at the start of each loop, **the voice hints at your next step**.
 
@@ -246,6 +273,17 @@ Beat him first and you get your cash back, plus whatever he was carrying.
 | Message from the Deacon | 20% | +1 Heat and a Wound |
 | *After 1:00:* Work him over | joins the mix | 5 minutes, twice |
 
+**Street fight odds by lane** (decided December 6, 2026) · in %: dock thug / hired muscle / pickpocket / knife man / crooked cop / corner boys
+| Lane | Before 1:00 | After 1:00 |
+|---|---|---|
+| Docks | 40 / 20 / 10 / 10 / 5 / 15 | 30 / 30 / 10 / 10 / 5 / 15 |
+| Downtown | 15 / 10 / 25 / 15 / 25 / 10 | 5 / 20 / 25 / 15 / 25 / 10 |
+| Market | 15 / 10 / 30 / 15 / 15 / 15 | 5 / 20 / 30 / 15 / 15 / 15 |
+| Hills | 20 / 10 / 15 / 25 / 5 / 25 | 10 / 20 / 15 / 25 / 5 / 25 |
+| A chokepoint | 30 / 15 / 15 / 15 / 10 / 15 | 20 / 25 / 15 / 15 / 10 / 15 |
+
+The pub's bar fight is always a dock thug.
+
 **Who ambushes you**
 | Heat | Ambushers (they act first) |
 |---|---|
@@ -253,6 +291,21 @@ Beat him first and you get your cash back, plus whatever he was carrying.
 | 1–3 | Muggers: a pickpocket, a knife man or corner boys |
 | 4–6 | A crooked cop, often with a dock thug |
 | 7–10 | The Deacon's men |
+
+**Loop 3 and loop 5 moves** (decided December 6, 2026; each enemy gets what fits it). They join from that loop on, on top of the after-1:00 moves.
+| Enemy | Loop 3 | Loop 5 |
+|---|---|---|
+| Dock thug | **Bottle** joins the mix (15%): 8 minutes and a Wound | **Knows your hook** (always on): your first Strike each turn deals half damage |
+| Hired muscle | **Shrug it off:** on his Wind up turns he takes half damage | **Charge** joins the cycle after Swing: 14 minutes, and Calm stops only half of it |
+| Pickpocket | **Quick hands:** Lift takes $8 | **Knows the alleys:** his cycle becomes Lift → Run, so you have 2 turns to beat him |
+| Knife man | **Open the old cut:** Cut costs 2 more minutes for each Wound in your deck | **Bleed** (always on): each Wound in your hand at the end of your turn costs 2 minutes |
+| Crooked cop | **Write you up:** Flash the badge is +2 Heat | **Call it in:** Call backup can happen twice a fight |
+| Corner boys | **Another one:** a fourth corner boy joins on turn 2 | **Mouth off** also makes one card in your next hand unplayable |
+| The Deacon's men | **Hold him** also adds a Wound | **Message received:** Message from the Deacon is +2 Heat |
+| Felix Moreau | **Burn the negatives** joins the mix (15%, a Stall): 8 minutes, and Evidence cards cost 1 more next turn | **I've told this before:** he opens every interrogation with his first lie already told |
+
+- Moreau's other odds shrink to fit Burn the negatives. His lies stay the same, so loop 5 still has two lies to catch and memories still work.
+- The other suspects' loop 3 and 5 moves are designed with them; whether the mini bosses and the final boss scale is still open.
 
 **Iron Mike Coyle** (waterfront mini boss) · Grit 90 · cycle: Hook → Iron grip → Rally → Haymaker
 | Move | Effect |
@@ -302,7 +355,7 @@ Decided on December 6, 2026. Move lists with numbers are under **Suspect move li
 - **Whitcomb's envelope:** he slides a 0-cost Dirty **Envelope** card into your hand. Play it and the interrogation ends as a win with **$20**, but **no clue, no memory, and +2 Guilt**.
 - **The Deacon's table:** his bodyguards sit in on the interrogation. **Street cards hit the guards, interrogation cards hit him,** and **each guard still standing makes his lies block 5 more**.
 - **Warned suspects:** after a failed interrogation, that suspect **leaves for their next place right away** (or goes home if it was their last), has **+25% Composure** for the rest of the night and **opens with a lie already told**. Word spreads: **the other suspects get +10% Composure**.
-- **Tougher every loop:** +10% Composure a loop, and new moves at loops 3 and 5 (see Enemies get stronger every loop).
+- **Tougher every loop:** +10% Composure a loop, and new moves at loops 3 and 5 (see Enemies get stronger every loop; Moreau's are under Loop 3 and loop 5 moves).
 
 ### Suspect move lists
 Decided on December 6, 2026: Composure, moves and the rules under each list. The numbers are sized so an interrogation takes about 5–7 turns with a mid-night deck, and get tuned after Prototype 1. They're **loop 1 numbers** (+10% Composure a loop). **Odds** and **cycle** mean the same as for street enemies. **Blocks X** means that once told, the lie blocks the next X Composure damage.
@@ -405,9 +458,9 @@ Decided on December 6, 2026. Cash resets at dawn like everything else in the nig
 
   At **Heat 7 or more**, shops charge **$2 more** on everything except paying off the informant (see Heat).
 
-- **Service stops cost only the stop's time** (about 10 minutes, already in the time budget), no cash: the gym, darkroom, doctor, chapel and evidence room. Cash is for the shops, the pub and informants. (The Flashback stop costs time and hidden Guilt, no cash.)
-- **The pickpocket's Lift takes $5**, or all you have if less. Beat him first and you get it back, plus his own pockets.
-- **The pub's card game with the sailors:** bet **$9**. Win (50%) and you pick 1 of 3 photo-paper cards; lose and the $9 is gone. On average a photo card costs $18 there, the same as at the pawn shop. **Sometimes one of the three is a silver print instead** (decided December 6, 2026; how often is open). It's the only place outside rewards to get one.
+- **Service stops cost only the stop's time** (10 minutes, already in the time budget; 20 if you take a second upgrade at the gym or darkroom), no cash: the gym, darkroom, doctor, chapel and evidence room. Cash is for the shops, the pub and informants. (The Flashback costs time and hidden Guilt, no cash.)
+- **The pickpocket's Lift takes $5** ($8 from loop 3), or all you have if less. Beat him first and you get it back, plus his own pockets.
+- **The pub's card game with the sailors:** bet **$9**. Win (50%) and you pick 1 of 3 photo-paper cards; lose and the $9 is gone. On average a photo card costs $18 there, the same as at the pawn shop. **10% of the time one of the three is a silver print instead** (decided December 6, 2026). It's the only place outside rewards to get one.
 
 ### Heat
 Decided on December 6, 2026. Heat is how warned the night is: a **visible meter of 10 pips (0–10)**. It starts at 0 and resets at dawn, so the worst case is one rough night.
@@ -419,11 +472,11 @@ Decided on December 6, 2026. Heat is how warned the night is: a **visible meter 
   | A street fight you choose to visit (noise draws attention) | +1 |
   | An ambush (they found you) | +0 |
   | A failed interrogation | +3 |
-  | The crooked cop's Flash the badge (if you don't beat him that turn) | +1 |
-  | Message from the Deacon (the Deacon's men) | +1 |
+  | The crooked cop's Flash the badge (if you don't beat him that turn) | +1 (+2 from loop 3) |
+  | Message from the Deacon (the Deacon's men) | +1 (+2 from loop 5) |
 
   Without a quiet booth, a typical night ends around Heat 5–10.
-- **What lowers it:** the **quiet booth, −3** (it costs the stop's time; at Heat 0 it gives a tip instead), and **paying off the informant, −2 for $6**.
+- **What lowers it:** the **quiet booth, −3** (it costs the stop's time; at Heat 0 it gives a tip instead: the face-down pins in the next 3 rows flip), and **paying off the informant, −2 for $6**.
 - **Who ambushes you:** Heat 0, nobody; **1–3** muggers; **4–6** a crooked cop, often with a dock thug; **7–10** the Deacon's men (see Who ambushes you).
 - **How often:** each walk between stops rolls **2% per Heat point** for an ambush, and **a lane crossing rolls twice**. An ambush costs about 24 minutes (about 5 turns at 3 minutes, plus about 9 from hits). At a steady Heat 4 that's about 1.6 ambushes a night (about 40 minutes); at Heat 8, about 3.2 (about 75 minutes).
 - **High Heat also raises prices:** at **Heat 7 or more**, shops charge **$2 more** for everything they sell (cards, keepsakes, items and tips), but **not for paying off the informant**, so paying Heat down never costs more (word's out you're trouble).
@@ -440,10 +493,21 @@ Decided on December 6, 2026. Schedules are **the same every loop**. Between plac
 | **The random nobody** | Before 3:15, somewhere that fits his kind (the drunk at the pub, the gang member on a Docks corner, the cop on his beat Downtown). You can **spot** him there (a case-board note) but not catch him · **the scene, 3:15–3:45**: the only place to catch him |
 | **Mickey Shaw** | After 3:15 only. Early loops: right after you catch the nobody. Late loops: on the steps of the **police precinct**, to stop your confession |
 
-- **The police precinct:** a fixed stop at the end of the Downtown lane, open after 3:15. It's where Kessler turns himself in.
-- **Remembered schedules:** once you've seen a suspect at a place, that pin shows their window on later loops ("Vivian, hotel bar, 10:00–1:00"), like a note on the case board.
+- **The police precinct:** a Downtown stop, open after 3:15 (reserved rows in Night map layout.md). It's where Kessler turns himself in.
+- **Remembered schedules:** once you've seen a suspect at a place, every pin of that place shows their window on later loops ("Vivian, hotel bar, 10:00–1:00"), like a note on the case board. Since the studio and pub move each night, the note follows the place, not the row.
 - **Warned suspects** (after a failed interrogation) leave for their next place right away, or go home if it was their last, and they're tougher there.
 - **How much fits in a night:** a sharp route can catch Vivian, Whitcomb and Moreau and still beat Coyle before 3:15, but only just. Most nights manage two.
+
+### Items
+Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash and shops.
+
+| Item | Sold at | Price | Effect |
+|---|---|---|---|
+| Coffee | Diner | $5 | **+1 Nerve on the first turn of your next 2 fights** |
+| Cab fare / cable car ticket / ferry token | Pawn shop | $5 | Cross to another lane with no walking time |
+| The late edition | Pawn shop | $3 | **Flip the face-down pins in the next 5 rows** |
+| Bandage | Pawn shop | $4 | **Remove 1 Wound card on the spot** (usable mid-fight) |
+| Snub-nose .38 | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +2 Heat and +1 Guilt; not against mini bosses or Shaw. If items use the card font, it's printed "Snub nose 38" |
 
 ## Drafts (not decided yet)
 
@@ -455,51 +519,39 @@ Decided on December 6, 2026. Schedules are **the same every loop**. Between plac
 
 ### Flashback stop (draft details)
 - **Name clash to settle:** "Darkroom flashback" would collide with the **darkroom** stop (interrogation upgrades) and the game's title, so it's called **Flashback** for now.
-- **Draft numbers:** 20 minutes and +1 hidden Guilt for the +1 max Nerve. Where it sits on the map (a fixed lane, or a random stop) and what each loop's scene shows are open.
+- **Still open:** what each loop's scene shows. (Its numbers and place were decided December 6, 2026: see Nerve growth.)
 
 ### Night map details (draft)
-- **Where lanes merge or split (proposal):** lanes merge at chokepoints that matter to the story, for example everything narrowing toward the waterfront around 3:15, so the save is a real squeeze, and a split into four lanes in the busy middle of the night.
 - **Ambushes on the map (proposal):** an ambush is shown on the string between two pins after it happens, so a route you know is dangerous stays marked that night.
+- **Chokepoints and the story (proposal):** once the story is built, the two chokepoints without the Flashback hold the main story events, so the case's big beats are ones every route passes through.
 
 ### Game flow in numbers (draft)
 - **The whole case:** about 7 loops (about 5 hours). A typical good run: loop 1 learn the night · loop 2 stage 1 · loops 3–5 stage 2 · loops 6–7 stage 3.
 - **One night:** about 18 stops; about 12 before 3:15 (end on the waterfront, through Iron Mike Coyle, to save Crane) and about 6 after (Shaw, then the suspects or your confession).
-- **One stop:** about 5 in-game minutes of walking down a lane (20 or more across), plus 3 in-game minutes per fight turn, plus extra minutes from hits and stalls. A clean night reaches about 18 stops; a rough one about 14.
+- **One stop:** 5 in-game minutes of walking down a lane (20 per lane crossed), plus 3 in-game minutes per fight turn, plus extra minutes from hits and stalls. A clean night reaches about 18 stops; a rough one about 14.
 
-### Map stops and items
-**Map stops (places on the night map)**
+### Map stops (the full game)
 | Stop | What you do there |
 |---|---|
 | Street fight | A regular encounter; pick 1 of 3 cards (mostly street cards) |
 | Interrogation | A big encounter; win clues, memories and pick 1 of 3 cards (mostly interrogation cards, better odds), but failing raises Heat |
 | Mini boss | The Choirboy (jazz club) or Iron Mike Coyle (waterfront); each drops its own keepsake and offers one silver-print card |
 | Witness | A story event with a choice to make |
-| Pub | Pick one: hear gossip (see a suspect's next lie in advance) · card game with sailors (bet $9 for a 50% chance at a photo-paper card, sometimes a silver print) · start a bar fight (an optional street fight for $5) |
-| Chapel | Confess: remove a card and quietly lower Guilt; costs time |
-| Doctor's back room | Patch up: remove Wound cards |
-| Boxing gym | Spar: upgrade a card that works in street fights |
-| Darkroom | Develop: upgrade a card that works in interrogations (an Evidence card develops into a sharper photo) |
-| Flashback | Relive a piece of the forgery night: +1 max Nerve (once a loop, kept across loops), for time and hidden Guilt |
+| Pub | Gossip · the card game · a bar fight (see Stops) |
+| Chapel | Confess: remove a card; costs time |
+| Doctor's back room | Patch up: remove every Wound |
+| Boxing gym | Spar: upgrade a card that works in street fights (a second for 10 more minutes) |
+| Darkroom | Develop: upgrade a card that works in interrogations (an Evidence card develops into a sharper photo; a second for 10 more minutes) |
+| Flashback | Relive a piece of the forgery night: +1 max Nerve (once a loop, kept across loops), for 20 minutes and +1 hidden Guilt; on a chokepoint |
 | Evidence room | Add a new card (mostly interrogation cards, especially Evidence) |
-| Quiet booth | Lower Heat by 3, or a tip at Heat 0 (reveals a face-down stop) |
+| Quiet booth | Lower Heat by 3, or a tip at Heat 0 (flips the next 3 rows) |
 | Phone booth | The voice calls with a cryptic hint, and sometimes a choice |
 | All-night diner (shop) | Buy food and drink items |
 | Pawn shop / informant (shop) | Buy other items, keepsakes (2 for sale each visit; swap one of yours here), cards and tips; pay off the informant (−2 Heat for $6); upgrade a Dirty card (+1 Guilt) |
-| The scene | Where Crane is murdered at 3:15 |
+| The scene | Where Crane is murdered at 3:15 (on the waterfront) |
 | Police precinct | After 3:15: turn yourself in (Shaw waits on the steps in late loops) |
 
-**Items (single use, 3 pocket slots)**
-| Item | Sold at | Price | Effect |
-|---|---|---|---|
-| Coffee | Diner | $5 | +1 Nerve in your next 2 fights |
-| Cab fare / cable car ticket / ferry token | Pawn shop | $5 | Cross to another lane with no walking time |
-| The late edition | Pawn shop | $3 | Flip the face-down pins in the next few rows |
-| Bandage | Pawn shop | $4 | Remove one Wound card on the spot |
-| Snub-nose .38 | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +2 Heat and +1 Guilt; not against mini bosses or Shaw (decided). If items use the card font, it's printed "Snub nose 38" |
-
-Prices are decided (see Cash and shops), and so is the .38's effect; the other effects are still drafts.
-
-**Keepsakes:** see Decided. Three keepsake ideas moved elsewhere (decided): the **.38** became the item above, and the **press pass** and **trench coat** became cards (see Card pool.md).
+**Keepsakes:** see Decided. Three keepsake ideas moved elsewhere (decided): the **.38** became an item (see Items), and the **press pass** and **trench coat** became cards (see Card pool.md).
 
 ### Gimmicks from other games (picked December 6, 2026; built after the planned work)
 Picked to keep, but **not a priority**: they wait until the planned work (Prototype 1, the puppets, the ending photos, the card art) is done, and stay drafts until then.
@@ -607,6 +659,9 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **Late loops get easy on purpose:** with every memory found, the Deacon's three Sermons and Moreau's two lies fall fast (and two caught lies put Moreau one away from cracking), and the clipping adds +4 to every memory. That's the promised power moment; watch that the last loops still have some bite (Heat, Shaw, the clock, and now the per-loop enemy scaling).
 - **Shops are pricey:** a clean night's $40–55 buys about one keepsake, or a couple of cards. Watch that a shop still feels worth the walk, and that a pickpocket's $5 doesn't feel like it ruined the night.
 - **High Heat hits twice:** at Heat 7+ you get the worst ambushers, more of them, and $2 more at every shop. Paying the informant down is the way out; watch that a hot night doesn't spiral.
+- **Guilt only goes up:** since the chapel no longer lowers Guilt (December 6, 2026), every Flashback, Dirty card and Dirty upgrade is permanent, across loops. With the Flashback on a chokepoint everyone passes, a player who takes Nerve every loop gains about +1 Guilt a loop on top of their Dirty cards. Check, once endings are numbered, that a fair amount of Nerve growth still leaves the clean endings reachable.
+- **A new map shape every night:** it keeps routes fresh, but it weakens "learn the night": a route that worked last loop may not exist tonight. The fixed schedules, the face-up studio and pub, and remembered schedules carry the learning; watch in playtests whether planning still feels possible.
+- **Moreau's places on random rows:** a night can roll the studio far up the Hills lane, so reaching him in his window may come down to luck. The first studio is always in rows 1–3, but watch the later windows (the pub at 1:30–3:00).
 - The warning rule can snowball a bad night (Heat is the safety valve).
 - With no early restart, a hopeless night can drag on (fixed events keep it useful).
 - A hidden Guilt meter can feel unfair when an ending locks. The darkening card art, creeping red and colder dialogue have to be clear enough to read.
@@ -618,12 +673,23 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
-- **The loop 3 and loop 5 moves** for every regular enemy and suspect (see Enemies get stronger every loop)
+- **The loop 3 and loop 5 moves for Vivian, Whitcomb, the Deacon and the nobody** (designed with them)
 - **Whether the per-loop scaling also applies to the mini bosses** (Coyle, the Choirboy) and the final boss
-- **The Flashback stop:** its numbers (draft 20 minutes, +1 Guilt), where it sits on the map, and each loop's scene
-- **How often the pub's card game offers a silver print**
+- **The Flashback's scene** for each loop
+- **Whether the later main-case places keep reserved rows** or move to random rows like the studio and pub (decide when they're built)
+- **Whether Guilt needs a way down** now that the chapel only removes cards (see Known risks)
 
 ## Superseded
+- "The layout is the same for the whole game" and "lanes split or merge at fixed points" → **the shape is rolled every night** (December 6, 2026): 40 rows; a 5-row split where Downtown splits off the Market (starting in rows 4–8); a 2-row swing bridge (starting in rows 9–14); 3 one-lane chokepoints a night. Spec in **Night map layout.md**. Options not picked: 28 or 36 rows; three lanes all night; a split with no bridge; a shape rolled once per game and kept every loop; a split and bridge rolled each night within ranges only.
+- "Moreau's studio in the Hills every 4 rows, the pub on the Docks every 4 rows (offset by 2)" → **random rows each night, always face-up** (first in rows 1–3, then every 3–5 rows). The empty studio is a walk-through. Options not picked: fixed rows; fully random weights (possibly long gaps); every 3 rows; the empty studio working as a darkroom.
+- "Flashback: draft 20 minutes and +1 Guilt; a random stop (7%)" → **20 minutes and +1 Guilt, on one of three one-lane chokepoints** (December 6, 2026), optional to relive. Options not picked: a random face-down pin; random but always face-up; fixed rows rotating lanes; a single one-lane bridge row; 30 minutes and +1 Guilt; 15 minutes and +2 Guilt; the other chokepoints as street fights (a toll).
+- "Random stop weights: street fight 40%, pawn 7, diner 6, chapel 6, doctor 6, gym 7, darkroom 7, evidence 7, quiet booth 7, Flashback 7" → **street fight 45%**, pawn 7, diner 7, chapel 7, doctor 6, gym 7, darkroom 7, evidence 7, booth 7 (the Flashback moved to a chokepoint). Options not picked: 40% or 35% fights.
+- "Chapel: remove a card and quietly lower Guilt (draft −1)" → **remove 1 card only.** Options not picked: Guilt −1 as well; a choice of one.
+- Doctor, gossip, tips and upgrades (decided December 6, 2026): **every Wound**; **Moreau's first two moves**; **both tips flip the next 3 rows**; **1 upgrade, or 2 for 10 more minutes**. Options not picked: up to 2 Wounds, or all Wounds or 1 other card; three moves, or two moves every turn; the booth showing Moreau's next place, or 5 rows; the informant also marking fights in 6 rows; 2 upgrades flat.
+- "The pub's silver print: how often is open" → **10%.** Options not picked: 5%, 20%.
+- "Street fight enemy odds (draft): dock thug 30, hired muscle 15, pickpocket 15, knife man 15, crooked cop 10, corner boys 15" → **odds by lane**, with **dock thug −10 and hired muscle +10 after 1:00** (December 6, 2026); the old odds stay for chokepoints. Options not picked: one set of odds everywhere; even odds; a softer or stronger lane bias; shifting with Heat, or with Heat and time; no shift at all.
+- "New moves at loops 3 and 5: still to design" → **designed for the street enemies, the Deacon's men and Moreau, mixed by enemy** (see Loop 3 and loop 5 moves). Options not picked: every enemy's moves counter a player habit; plain bigger hits; softer loop 5 moves at 15% in the mix.
+- Item effects (draft) → **decided:** coffee +1 Nerve on the first turn of the next 2 fights; the late edition flips the next 5 rows; the bandage removes 1 Wound, mid-fight too. Options not picked: coffee as +1 Nerve every turn of one fight, or +1 Nerve and a draw for 3 fights; the late edition flipping your whole lane; the bandage removing 2 Wounds.
 - "Rarity: three tiers (newsprint, case-file, photo paper)" → **four tiers, with silver print on top** (December 6, 2026), holding Airtight case, Polygraph, Frame him and Round and round. Odds street 50 / 40 / 10 → **50 / 40 / 9 / 1**, interrogations 30 / 50 / 20 → **30 / 50 / 17 / 3**; the mini bosses' photo-paper guarantee → **a silver-print card**. Options not picked: a bottom tier for generated cards, or both; brand-new silver cards, or a mix; the names Front page and Glass plate; silver from mini bosses only, or shop only; no street odds, or the same 3%; silver on top of the photo card; silver sold at the pawn shop ($36), or nowhere at all.
 - "Dirty is a card type" → **Dirty is a flag on top of a real type** (December 6, 2026). Dirty Strikes count toward chains; Bribe and Look the other way are Calm; Rough him up and Lean on him are Strike or Pressure; the Choirboy's Counter still ignores Dirty cards; Shaw checks Dirty first. Options not picked: a Cost-type column only, or no change; Dirty breaking chains; Bribe as Pressure, or typeless; always a Strike, or typeless, for Rough him up and Lean on him; Dirty Strikes setting off Counter.
 - "Costs are only Nerve, in the rules text" → **time cost printed as a clock stamp**; Guilt stays hidden. Options not picked: an unnumbered Guilt mark; printing the Guilt number; time cost as a tooltip, or as card text.
