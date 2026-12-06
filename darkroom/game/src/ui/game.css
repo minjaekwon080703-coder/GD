@@ -474,3 +474,66 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .addcard:hover, .addcard:focus-visible { translate: 0 -4px; }
 .dropcard { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; padding: 3px 0 0; background: #1c1c1c; color: #b4b4b4; font-family: var(--label); font-size: 10px; letter-spacing: 1px; text-align: center; }
 .dropcard:hover { background: #3a3a3a; }
+
+/* ================================================================ everything is real paper
+   No flat boxes: every scrap, note, slip, tag, button, stamp and strip is cut from the paper art
+   (the case-file and newsprint stock in art/game/cards), tinted to its grey, red or negative. */
+.sc > i, .pbtn, .f-end > span > span, .etag, .etag .aimed, #np-strip .left, #np-strip .ghost, .f-dmg b, .f-dmg span, #toast,
+.cd-lock, .count, .dropcard, #ck-wedge, .bubble .bg, .seedbox {
+  background-image: linear-gradient(var(--tint, rgba(255,255,255,.05)), var(--tint, rgba(255,255,255,.05))), var(--stock, url(/game/cards/paper-casefile.webp)) !important;
+  background-size: auto, 400px 600px !important;
+  background-position: 0 0, var(--px, 22%) var(--py, 35%) !important;
+  background-repeat: repeat !important;
+}
+/* each kind is cut from a different part of the sheet, so no two scraps match */
+.sc.e2 > i { --px: 71%; --py: 12%; } .sc.e3 > i { --px: 8%; --py: 78%; } .slip > i { --px: 47%; --py: 58%; }
+.pbtn { --px: 63%; --py: 44%; --tint: rgba(255,255,255,.2); } .pbtn.big { --px: 15%; --py: 90%; } .pbtn.tiny { --px: 88%; --py: 23%; }
+.btnwrap:nth-child(2n) .pbtn { --py: 67%; } .btnwrap:nth-child(3n) .pbtn { --px: 34%; }
+.pbtn:hover, .pbtn:focus-visible { --tint: rgba(255,255,255,.38); }
+.pbtn.on { --tint: rgba(255,255,255,.42); }
+.pbtn.off { --tint: rgba(0,0,0,.42); } .pbtn.off:hover { --tint: rgba(0,0,0,.28); }
+.f-end > span > span { --px: 52%; --py: 8%; --tint: rgba(255,255,255,.2); }
+/* newsprint stock for the darker notes and stamps */
+.sc.dark > i, .note > i, .lt-tag > i, #ck-wedge { --stock: url(/game/cards/paper-newsprint.webp); --tint: rgba(255,255,255,.03); }
+.note > i { --px: 60%; --py: 30%; } .note.e2 > i { --px: 18%; --py: 66%; } .lt-tag > i { --px: 90%; --py: 85%; }
+#ck-wedge { --tint: rgba(0,0,0,.12); --px: 40%; --py: 50%; }
+/* red paper: lies */
+.sc.lie > i, .note.lie > i, .bubble .bg, .f-dmg span { --tint: rgba(140,42,38,.8); }
+.bubble:nth-child(2n) .bg { --px: 75%; --py: 60%; }
+/* photo negatives and black stamps */
+.sc.neg > i, .note.neg > i, #toast, .cd-lock, .count, .dropcard, .etag .aimed, .f-dmg.clue b { --tint: rgba(0,0,0,.8); }
+.f-dmg.grey span, .f-dmg.clue span { --tint: rgba(0,0,0,.1); }
+.slip.caught > i { --tint: rgba(0,0,0,.46); }
+.dropcard:hover { --tint: rgba(0,0,0,.62); }
+/* the tags over several opponents */
+.etag { --px: 30%; --py: 20%; } .etag:nth-of-type(4n) { --px: 78%; --py: 70%; } .etag.aim { --tint: rgba(255,255,255,.28); }
+.seedbox { --tint: rgba(0,0,0,.12); }
+
+/* his Grit or Composure: a strip of paper that tears shorter. What is torn off leaves its glue mark. */
+#np-strip { height: 24px; }
+#np-strip .left { height: 24px; --px: 12%; --py: 52%; --tint: rgba(255,255,255,.12);
+  clip-path: polygon(0 6%, 1.2% 0, 30% 3%, 62% 0, 96.4% 2%, 100% 11%, 95.8% 21%, 99.2% 30%, 96.2% 42%, 99.7% 53%, 95.6% 63%, 98.8% 74%, 96% 86%, 99% 95%, 97% 100%, 60% 97%, 28% 100%, .8% 98%, 0 60%); }
+#np-strip .ghost { border: 0; inset: 2px 0 1px 3px; --stock: url(/game/cards/paper-photo.webp); --tint: rgba(255,255,255,.07); opacity: .7;
+  clip-path: polygon(0 10%, 24% 0, 55% 8%, 83% 2%, 100% 12%, 98.6% 52%, 100% 92%, 71% 100%, 40% 93%, 12% 100%, .6% 88%); }
+#np-strip .what { top: 4px; } #np-strip .num { top: 2px; }
+
+/* the rest of the flat pieces: card stock, tape, rips, the spike's base, threads, the notebook's echo lines */
+.note > i, .lt-tag > i, .slip > i, .cd-edge, .cd-file .cd-print, .cd-photo .cd-rim, .cd-wound .cd-pic, .cd-rip, .cd-scr, .cd-file .cd-tape,
+.spike .base, .thread, .logbook .l-echo span, .cd-noart {
+  background-image: linear-gradient(var(--tint, rgba(255,255,255,.05)), var(--tint, rgba(255,255,255,.05))), var(--stock, url(/game/cards/paper-casefile.webp)) !important;
+  background-size: auto, 400px 600px !important;
+  background-position: 0 0, var(--px, 22%) var(--py, 35%) !important;
+  background-repeat: repeat !important;
+}
+.cd-edge { --stock: url(/game/cards/paper-newsprint.webp); --tint: rgba(255,255,255,.14); --px: 0%; --py: 0%; }
+.cd-cut .cd-edge, .cd-rip, .spike .base, .logbook .l-echo span, .cd-noart { --stock: url(/game/cards/paper-photo.webp); --tint: rgba(0,0,0,.35); }
+.cd-half .cd-edge { background-image: linear-gradient(90deg, rgba(255,255,255,.14) 50%, rgba(0,0,0,.84) 50%), url(/game/cards/paper-newsprint.webp) !important; }
+.cd-file .cd-print { --px: 40%; --py: 10%; } .cd-photo .cd-rim { --px: 66%; --py: 72%; }
+.cd-wound .cd-pic { --px: 10%; --py: 40%; }
+.cd-scr { --tint: rgba(110,28,25,.85); }
+.cd-file .cd-tape { --tint: rgba(255,255,255,.1); opacity: .6; }
+.thread { --stock: url(/game/cards/paper-newsprint.webp); --tint: rgba(0,0,0,.3); }
+.cd-silver .cd-rim { background-image: linear-gradient(115deg, rgba(60,60,60,.55), rgba(190,190,190,.5) 30%, rgba(40,40,40,.6) 55%, rgba(170,170,170,.5) 80%, rgba(50,50,50,.55)), url(/game/cards/paper-casefile.webp) !important; }
+/* a stronger grain on the strip so it reads as torn paper at a glance */
+#np-strip .left { background-size: auto, 260px 390px !important; filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)) contrast(1.25); }
+.sheet .pbtn.on { --tint: rgba(255,255,255,.45); }
