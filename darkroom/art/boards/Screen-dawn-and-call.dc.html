@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen: dawn and the voice's call</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#0e0e0e}
+.grey{background:#a4a4a4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;transition:translate .15s ease-out;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7))}
+.st-b:hover,.st-b:focus-visible{translate:0 -3px}
+.st-b:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.st-in{display:block;padding:9px 12px 6px;background:#a4a4a4;font-family:'Boston Traffic','Courier New',monospace;font-size:14px;letter-spacing:1px;color:#161616;white-space:nowrap}
+.st-b.lit .st-in{background:#c4c4c4}
+.st-b.off{opacity:.38;cursor:default}
+.st-b.off:hover{translate:0 0}
+.tie{display:block;padding:4px 6px 2px;background:#8f8f8f;clip-path:polygon(8% 0,100% 6%,96% 100%,0 92%)}
+.mk{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:30px}
+.mk span{display:block;padding:5px 7px 3px;background:#5e5e5e;font-family:'Boston Traffic','Courier New',monospace;font-size:10px;letter-spacing:1px;color:#141414;white-space:nowrap;transition:translate .15s}
+.mk.on span{background:#b4b4b4}
+.mk:hover span,.mk:focus-visible span{translate:0 -2px;background:#8a8a8a}
+.mk.on:hover span{background:#b4b4b4}
+.mk:focus-visible{outline:2px solid #b4b4b4;outline-offset:2px}
+.sp{position:absolute;padding:0;border:0;background:none;cursor:pointer;width:66px;height:94px;transition:translate .18s ease-out,scale .18s;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.75))}
+.sp:hover,.sp:focus-visible{translate:0 -10px}
+.sp:focus-visible{outline:2px solid #b4b4b4;outline-offset:3px}
+.sp.sel{translate:0 -18px;scale:1.06}
+.sp.dim{opacity:.34;cursor:default}
+.sp.dim:hover{translate:0 0}
+.sp.gone{opacity:0;pointer-events:none;translate:0 -40px;transition:opacity .4s,translate .4s}
+.sp-p{display:block;width:66px;height:94px;box-sizing:border-box;padding:4px;position:relative}
+.sp-p img{display:block;width:58px;height:41px;object-fit:cover}
+.sp-n{display:block;margin-top:4px;font-family:'28 Days Later','Courier New',monospace;font-size:8.5px;line-height:10px;color:#1b1b1b;text-align:left;word-break:break-word}
+.sp-plus{position:absolute;right:3px;bottom:3px;font-family:'Top Secret','Courier New',monospace;font-size:10px;color:#151515}
+.pp-np{background:#8f8f8f url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.pp-cf{background:#adadad}
+.pp-ph{background:#353535;box-shadow:inset 0 0 0 3px #9a9a9a}
+.pp-ph .sp-n,.pp-ph .sp-plus{color:#b2b2b2}
+.pp-dirty{box-shadow:inset 0 0 0 3px rgba(122,36,32,0.55),inset 0 0 9px 4px rgba(122,36,32,0.35)}
+.pp-ph.pp-dirty{box-shadow:inset 0 0 0 3px #9a9a9a,inset 0 0 9px 6px rgba(122,36,32,0.45)}
+.pp-wound{background:#868686 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover;filter:contrast(.9)}
+.fc{position:relative;width:168px;height:252px;box-sizing:border-box;padding:0;overflow:hidden}
+.fc-cost{position:absolute;left:8px;top:8px;font-family:'Top Secret','Courier New',monospace;font-size:17px;color:#151515;white-space:nowrap}
+.fc-name{position:absolute;left:44px;top:10px;right:8px;font-family:'28 Days Later','Courier New',monospace;font-size:14px;line-height:15px;color:#151515}
+.fc-plus{position:absolute;right:6px;top:30px;font-family:'Top Secret','Courier New',monospace;font-size:18px;color:#151515;transform:rotate(-8deg)}
+.fc-win{position:absolute;left:10px;top:44px;width:148px;height:104px;overflow:hidden;background:#222}
+.fc-win img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-win img.soft{filter:blur(1.2px) contrast(.85)}
+.fc-tag{position:absolute;right:4px;top:4px;font-family:'Top Secret','Courier New',monospace;font-size:11px;color:#efefef;background:rgba(10,10,10,0.55);padding:2px 4px}
+.fc-type{position:absolute;left:10px;top:154px;font-family:'Boston Traffic','Courier New',monospace;font-size:10px;letter-spacing:1px;color:#1b1b1b}
+.fc-kw{position:absolute;right:10px;top:152px;font-family:'Top Secret','Courier New',monospace;font-size:11px;color:#151515}
+.fc-rules{position:absolute;left:10px;right:10px;top:170px;font-family:'Courier Prime','Courier New',monospace;font-size:11px;line-height:13px;color:#1b1b1b}
+.fc-file{position:absolute;left:10px;bottom:6px;font-family:'Courier Prime','Courier New',monospace;font-size:7px;color:#3c3c3c;letter-spacing:.5px}
+.pp-ph .fc-name,.pp-ph .fc-cost,.pp-ph .fc-type,.pp-ph .fc-rules,.pp-ph .fc-plus,.pp-ph .fc-kw{color:#b6b6b6}
+.pp-ph .fc-win{left:6px;right:6px;width:auto}
+s.old,.old{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.75}
+.rs{font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#151515;display:inline-block;transform:rotate(-6deg);margin:0 2px}
+.pp-ph .rs{color:#c4c4c4}
+.jolt{animation:jolt .5s cubic-bezier(.2,.8,.3,1.2) 1}
+@keyframes jolt{0%{transform:translate(0,0) rotate(0)}18%{transform:translate(-14px,4px) rotate(-5deg)}40%{transform:translate(8px,-2px) rotate(3deg)}70%{transform:translate(-3px,0) rotate(-1deg)}100%{transform:none}}
+.dip{animation:dip 1.8s ease-in-out 1}
+@keyframes dip{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-210px,150px) rotate(-8deg) scale(.7)}62%{transform:translate(-210px,150px) rotate(-8deg) scale(.7)}100%{transform:none}}
+.dip .fc-win img{animation:sharpen 1.8s ease-in 1}
+@keyframes sharpen{0%,45%{filter:blur(2.2px) contrast(.7) brightness(.8)}100%{filter:none}}
+.drop{animation:drop .9s cubic-bezier(.5,0,.8,.4) 1 forwards}
+@keyframes drop{0%{transform:none;opacity:1}35%{transform:translate(0,-20px) scale(.55) rotate(30deg);opacity:1}100%{transform:translate(var(--dx),150px) scale(.35) rotate(160deg);opacity:0}}
+.rise{animation:rise .5s ease-out 1 both}
+@keyframes rise{0%{opacity:0;transform:translate(0,16px) scale(1.12)}100%{opacity:1;transform:none}}
+.flame{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.9,1.12) rotate(3deg)}}
+.tear{animation:tear 1.1s cubic-bezier(.4,0,.7,.5) .3s 1 both}
+@keyframes tear{0%{transform:none;opacity:1}100%{transform:translate(30px,180px) rotate(28deg);opacity:0}}
+.k-body{animation:kb 5.5s ease-in-out infinite;transform-origin:640px 560px}
+@keyframes kb{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.5deg)}}
+.k-head{animation:kh 7s ease-in-out infinite}
+@keyframes kh{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-2deg)}}
+.flip{animation:flip .8s ease-in-out 1}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@media (prefers-reduced-motion: reduce){.k-body,.k-head,.flame,.jolt,.dip,.drop,.rise,.tear,.flip{animation:none !important}}
+
+.bone{background:#a89e89}
+.mk{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:30px;z-index:8}
+.hurry{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer;z-index:1}
+.hurry.no{cursor:default}
+.ph{position:absolute;inset:0;animation:fadein .35s both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.frozen img.strip{position:absolute;filter:grayscale(1) brightness(.55) contrast(1.05)}
+.clip{position:absolute;left:400px;top:150px;width:420px;filter:drop-shadow(0 12px 14px rgba(0,0,0,0.85));animation:drop .7s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:.7s;z-index:3}
+@keyframes drop{0%{transform:translateY(-520px) rotate(14deg);opacity:0}60%{opacity:1}100%{transform:translateY(0) rotate(-4deg);opacity:1}}
+.news{background:#8e8e8e;background-image:repeating-linear-gradient(0deg,rgba(40,40,40,.16) 0 2px,transparent 2px 6px);padding:12px 16px 16px}
+.reel{position:absolute;left:0;top:250px;height:200px;display:flex;background:#111;padding:28px 0;box-sizing:border-box;
+  background-image:repeating-linear-gradient(90deg,#2b2b2b 0 14px,transparent 14px 34px),repeating-linear-gradient(90deg,#2b2b2b 0 14px,transparent 14px 34px);
+  background-size:100% 12px,100% 12px;background-position:0 8px,0 180px;background-repeat:repeat-x;filter:drop-shadow(0 10px 14px rgba(0,0,0,0.9))}
+.reel.go{animation:wind 3.1s cubic-bezier(.55,0,.95,.6) forwards}
+.reel.go.fast{animation-duration:.7s}
+@keyframes wind{0%{transform:translateX(var(--from));filter:blur(0)}80%{filter:blur(1.5px)}100%{transform:translateX(var(--to));filter:blur(0)}}
+.fr{position:relative;width:180px;height:144px;margin-right:14px;background:#050505;padding:8px;box-sizing:border-box;flex:none}
+.fr img{width:164px;height:110px;object-fit:cover;filter:grayscale(1) contrast(1.05) brightness(.9)}
+.fr span{position:absolute;left:8px;bottom:4px;font-family:'Top Secret',monospace;font-size:12px;color:#8a8a8a}
+.shrink{animation:shrink .5s ease-in both}
+@keyframes shrink{to{transform:scale(.14) translate(120px,0);opacity:.2}}
+.kept{position:absolute;filter:drop-shadow(0 6px 7px rgba(0,0,0,0.8));animation:fadein .4s both}
+.ash{position:absolute;filter:drop-shadow(0 6px 7px rgba(0,0,0,0.8))}
+.ash.burn{animation:crumble 1.6s ease-in forwards;animation-delay:1.1s}
+@keyframes crumble{0%{filter:grayscale(1) drop-shadow(0 6px 7px rgba(0,0,0,0.8))}40%{filter:grayscale(1) brightness(.5) contrast(1.4) drop-shadow(0 6px 7px rgba(0,0,0,0.8));transform:none}100%{filter:grayscale(1) brightness(.25) blur(2px);transform:translateY(26px) scale(.86) rotate(4deg);opacity:0}}
+.flake{position:absolute;width:7px;height:5px;background:#5a5a5a;opacity:0;animation:flake 1.8s ease-in forwards}
+@keyframes flake{0%{opacity:0;transform:none}20%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),70px) rotate(160deg)}}
+.rec{position:absolute;left:-60px;top:60px;width:360px;height:488px;filter:drop-shadow(0 12px 14px rgba(0,0,0,0.85));z-index:2}
+.rec.ring{animation:recin .5s cubic-bezier(.2,.8,.3,1) both,ring .09s linear .5s 8 alternate}
+.rec.down{animation:recout .7s ease-in forwards}
+@keyframes recin{from{transform:translateX(-380px) rotate(-8deg)}to{transform:none}}
+@keyframes ring{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+@keyframes recout{to{transform:translate(-120px,420px) rotate(18deg);opacity:0}}
+.voice{position:absolute;left:380px;top:150px;width:800px;font-family:'Courier Prime','Courier New',monospace;font-size:23px;line-height:36px;color:#e8e8e8;white-space:pre-line;z-index:3}
+.cur{display:inline-block;width:11px;height:22px;background:#e8e8e8;vertical-align:-3px;margin-left:2px;animation:blink .9s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.slip{position:absolute;left:870px;top:200px;width:330px;padding:12px 14px 12px;background:#191919;font-family:'Courier Prime',monospace;font-size:14px;line-height:19px;color:#e2e2e2;filter:drop-shadow(0 6px 7px rgba(0,0,0,0.8));animation:pin .6s cubic-bezier(.2,.8,.3,1.2) both;z-index:3}
+@keyframes pin{from{transform:translateY(-30px) rotate(-8deg);opacity:0}to{transform:rotate(-2deg);opacity:1}}
+.pin{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8a8a8a,#3a3a3a);box-shadow:0 2px 2px rgba(0,0,0,.7);z-index:4}
+.lid{position:absolute;left:-20px;width:1320px;height:380px;background:#0a0a0a;z-index:6;transition:transform .5s ease-in}
+.lid.t{top:-20px;transform:translateY(-400px)}.lid.b{top:360px;transform:translateY(400px)}
+.lid.shut{transform:none}
+@media (prefers-reduced-motion: reduce){.reel.go{animation-duration:.01s}.rec.ring{animation:none}.ash.burn{animation-duration:.01s}.clip{animation:none;transform:rotate(-4deg)}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0e0e0e; font-family: 'Courier Prime', 'Courier New', monospace; color: #9d9d9d">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0">Dawn, the loop reset and the voice’s call</h1>
+<button class="hurry {{hurryCls}}" onClick="{{hurry}}" aria-label="{{hurryAria}}"></button>
+<sc-if value="{{ phSix }}" hint-placeholder-val="{{ true }}"><div class="ph frozen" style="pointer-events: none"><img class="strip" src="../blobs/93f0538eafa981ebc5da518569bc9985.webp" alt="" style="left: -34px; top: -10px; width: 1340px; height: 250px"><img class="strip" src="{{placeSrc}}" alt="" style="left: -20px; top: 92px; width: 1320px; height: 370px"><img class="strip" src="{{groundSrc}}" alt="" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover"><div aria-hidden="true" style="position: absolute; inset: 0; background: rgba(10,10,10,0.35)"></div><div style="position: absolute; left: 582px; top: 12px; width: 116px; height: 116px; transform: rotate(3deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.75)); z-index: 2"><img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; inset: 0; width: 116px; height: 116px"><img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 54.8px; top: 33.45px; width: 6.5px; height: 34.5px; transform-origin: 3.2px 24.55px; transform: rotate({{hd}}deg)"><img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 54.95px; top: 23.65px; width: 6px; height: 43.5px; transform-origin: 3px 34.35px; transform: rotate({{md}}deg)"></div><div style="position: absolute; left: 580px; top: 136px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="width: 122px; box-sizing: border-box; padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(0.6% 0.9%, 50% 2.0%, 98.1% 3.2%, 98.7% 50%, 98.1% 97.0%, 50% 97.1%, 0.9% 94.4%, 0.2% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">{{clockStamp}}</span></div></div><sc-if value="{{ showClip }}" hint-placeholder-val="{{ true }}"><div class="clip"><div class="news" style="clip-path: polygon(0.00% 0.91%, 11.11% 0.55%, 22.22% 0.40%, 33.33% 2.19%, 44.44% 1.39%, 55.56% 1.66%, 66.67% 1.33%, 77.78% 0.92%, 88.89% 1.76%, 100.00% 1.38%, 98.50% 11.11%, 98.73% 22.22%, 98.39% 33.33%, 99.16% 44.44%, 99.70% 55.56%, 99.71% 66.67%, 98.61% 77.78%, 99.68% 88.89%, 98.74% 100.00%, 88.89% 98.51%, 77.78% 99.86%, 66.67% 98.12%, 55.56% 99.92%, 44.44% 97.92%, 33.33% 97.98%, 22.22% 99.48%, 11.11% 98.26%, 0.00% 98.24%, 0.24% 88.89%, 1.29% 77.78%, 0.24% 66.67%, 1.75% 55.56%, 1.32% 44.44%, 1.88% 33.33%, 0.10% 22.22%, 0.61% 11.11%)"><div style="font-family: '28 Days Later', monospace; font-size: 13px; letter-spacing: 3px; color: #2a2a2a; text-align: center; border-bottom: 2px solid #3a3a3a; padding-bottom: 4px">THE BAY COURIER</div><div style="font-family: '28 Days Later', monospace; font-size: 34px; line-height: 36px; color: #141414; margin-top: 8px; text-align: center">ABRAMS EXECUTED AT DAWN</div><img src="../blobs/a79e106a655ce9eb9d406397778aaf4f.webp" alt="" style="display: block; width: 100%; height: 150px; object-fit: cover; margin-top: 10px; filter: grayscale(1) contrast(1.25) brightness(.85)"><div style="margin-top: 8px; font-family: 'Courier Prime', monospace; font-size: 11px; line-height: 13px; color: #2c2c2c; columns: 2; column-gap: 14px">The sentence was carried out at six o’clock this morning.</div></div></div></sc-if></div></sc-if>
+<div class="lid t {{lidCls}}" aria-hidden="true" style="clip-path: polygon(0.00% 0.44%, 4.17% 0.90%, 8.33% 0.29%, 12.50% 1.48%, 16.67% 0.42%, 20.83% 0.99%, 25.00% 1.67%, 29.17% 0.72%, 33.33% 1.74%, 37.50% 1.32%, 41.67% 0.99%, 45.83% 1.13%, 50.00% 1.05%, 54.17% 0.65%, 58.33% 1.79%, 62.50% 0.73%, 66.67% 1.77%, 70.83% 1.53%, 75.00% 0.05%, 79.17% 0.46%, 83.33% 0.86%, 87.50% 1.47%, 91.67% 0.32%, 95.83% 1.11%, 100.00% 0.66%, 98.87% 4.17%, 98.67% 8.33%, 98.90% 12.50%, 99.72% 16.67%, 98.91% 20.83%, 99.37% 25.00%, 98.79% 29.17%, 99.32% 33.33%, 98.69% 37.50%, 98.58% 41.67%, 98.81% 45.83%, 98.81% 50.00%, 98.82% 54.17%, 99.15% 58.33%, 99.75% 62.50%, 98.58% 66.67%, 99.33% 70.83%, 99.98% 75.00%, 99.37% 79.17%, 99.40% 83.33%, 99.71% 87.50%, 98.62% 91.67%, 99.84% 95.83%, 98.70% 100.00%, 95.83% 99.01%, 91.67% 99.68%, 87.50% 99.36%, 83.33% 99.19%, 79.17% 99.79%, 75.00% 98.63%, 70.83% 98.83%, 66.67% 98.23%, 62.50% 98.51%, 58.33% 98.59%, 54.17% 98.21%, 50.00% 98.32%, 45.83% 98.84%, 41.67% 99.03%, 37.50% 99.06%, 33.33% 98.54%, 29.17% 98.33%, 25.00% 98.51%, 20.83% 98.49%, 16.67% 99.95%, 12.50% 99.24%, 8.33% 99.84%, 4.17% 98.95%, 0.00% 98.96%, 0.81% 95.83%, 1.24% 91.67%, 0.32% 87.50%, 1.05% 83.33%, 0.84% 79.17%, 0.31% 75.00%, 1.41% 70.83%, 0.08% 66.67%, 0.67% 62.50%, 0.77% 58.33%, 0.86% 54.17%, 1.41% 50.00%, 0.79% 45.83%, 1.28% 41.67%, 0.42% 37.50%, 0.69% 33.33%, 0.21% 29.17%, 0.92% 25.00%, 0.61% 20.83%, 1.13% 16.67%, 0.16% 12.50%, 0.67% 8.33%, 1.38% 4.17%)"></div><div class="lid b {{lidCls}}" aria-hidden="true" style="clip-path: polygon(0.00% 1.76%, 4.17% 0.10%, 8.33% 1.31%, 12.50% 0.87%, 16.67% 1.70%, 20.83% 0.73%, 25.00% 1.65%, 29.17% 0.29%, 33.33% 1.79%, 37.50% 0.74%, 41.67% 0.33%, 45.83% 0.62%, 50.00% 1.14%, 54.17% 0.06%, 58.33% 0.70%, 62.50% 0.02%, 66.67% 0.12%, 70.83% 0.31%, 75.00% 0.42%, 79.17% 0.49%, 83.33% 1.40%, 87.50% 0.75%, 91.67% 1.54%, 95.83% 1.62%, 100.00% 1.61%, 98.64% 4.17%, 99.17% 8.33%, 99.03% 12.50%, 98.73% 16.67%, 99.22% 20.83%, 99.80% 25.00%, 99.25% 29.17%, 99.24% 33.33%, 99.74% 37.50%, 99.87% 41.67%, 99.73% 45.83%, 99.00% 50.00%, 98.83% 54.17%, 99.05% 58.33%, 99.39% 62.50%, 99.96% 66.67%, 99.99% 70.83%, 99.06% 75.00%, 99.24% 79.17%, 99.34% 83.33%, 99.75% 87.50%, 99.82% 91.67%, 99.74% 95.83%, 99.81% 100.00%, 95.83% 98.92%, 91.67% 99.45%, 87.50% 99.00%, 83.33% 99.23%, 79.17% 99.01%, 75.00% 98.66%, 70.83% 98.60%, 66.67% 99.73%, 62.50% 98.27%, 58.33% 98.46%, 54.17% 98.52%, 50.00% 99.18%, 45.83% 98.29%, 41.67% 98.54%, 37.50% 99.57%, 33.33% 98.76%, 29.17% 98.47%, 25.00% 98.64%, 20.83% 98.38%, 16.67% 99.05%, 12.50% 98.79%, 8.33% 99.86%, 4.17% 98.80%, 0.00% 99.74%, 1.04% 95.83%, 1.30% 91.67%, 0.54% 87.50%, 0.10% 83.33%, 0.06% 79.17%, 0.74% 75.00%, 0.22% 70.83%, 1.06% 66.67%, 0.88% 62.50%, 0.72% 58.33%, 0.97% 54.17%, 0.22% 50.00%, 0.66% 45.83%, 0.07% 41.67%, 0.79% 37.50%, 1.14% 33.33%, 0.22% 29.17%, 0.99% 25.00%, 1.43% 20.83%, 0.47% 16.67%, 0.30% 12.50%, 0.36% 8.33%, 1.20% 4.17%)"></div>
+<sc-if value="{{ koStamp }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 470px; top: 320px; z-index: 7; animation: fadein .3s both"><div style="position: absolute; left: 0px; top: 0px; transform: rotate(-3deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(0.8% 5.0%, 50% 0.4%, 98.4% 3.8%, 99.9% 50%, 99.2% 96.4%, 50% 99.9%, 0.1% 99.2%, 0.6% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 24px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">[KNOCKED OUT] [+30 MIN]</span></div></div></div></sc-if>
+<sc-if value="{{ phReel }}" hint-placeholder-val="{{ false }}"><div class="ph" style="pointer-events: none"><div class="reel go {{reelFast}}" style="width: 2214px; padding-left: 40px; --from: -1430px; --to: 510px"><div class="fr"><img src="../blobs/7f90968febe8cf711deaaa2c24039d0d.webp" alt=""><span>[10 15]</span></div><div class="fr"><img src="../blobs/1a2125fa56e8fae54f288decc954d5b9.webp" alt=""><span>[11 00]</span></div><div class="fr"><img src="../blobs/fe8b7a2f9ec565a720befac2783526c3.webp" alt=""><span>[11 40]</span></div><div class="fr"><img src="../blobs/8bf8cb545c6c2c1504ce6d64c47268e0.webp" alt=""><span>[12 30]</span></div><div class="fr"><img src="../blobs/9f812ebbb9ccb8bf758b753bb955dc28.webp" alt=""><span>[1 10]</span></div><div class="fr"><img src="../blobs/73db93d6a53a5dfb7ac97cc372c6ed61.webp" alt=""><span>[1 50]</span></div><div class="fr"><img src="../blobs/511da539c72c6a78bb76e30e1e6a7b6a.webp" alt=""><span>[2 55]</span></div><div class="fr"><img src="../blobs/fe8b7a2f9ec565a720befac2783526c3.webp" alt=""><span>[3 30]</span></div><div class="fr"><img src="../blobs/7c2459aeaab184b82c5f7f98c3b01fb7.webp" alt=""><span>[4 20]</span></div><div class="fr"><img src="../blobs/a79e106a655ce9eb9d406397778aaf4f.webp" alt=""><span>[5 15]</span></div><div class="fr"><img src="../blobs/65f9ea65b5de1617a65f44706f9ae3b2.webp" alt=""><span>[6 00]</span></div></div><div style="position: absolute; left: 40px; top: 40px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 22px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[REWIND]</span></div></div></sc-if>
+<sc-if value="{{ phTitle }}" hint-placeholder-val="{{ false }}"><div class="ph" style="pointer-events: none"><div style="position: absolute; left: 50%; top: 70px; transform: translateX(-50%) rotate(-2deg); filter: drop-shadow(0 8px 9px rgba(0,0,0,0.8))"><div class="grey" style="padding: 16px 30px 10px; clip-path: polygon(0.3% 0.7%, 50% 0.9%, 99.6% 1.1%, 99.2% 50%, 99.3% 96.2%, 50% 98.6%, 0.1% 94.4%, 0.4% 50%)"><div style="font-family: 'Top Secret', monospace; font-size: 64px; color: #151515; line-height: 1">[LOOP {{loop}}]</div></div></div><div style="position: absolute; left: 120px; top: 238px; transform: rotate(-2deg)"><div class="grey" style="padding: 7px 14px 4px; clip-path: polygon(1.4% 2.6%, 50% 0.9%, 99.2% 2.7%, 98.6% 50%, 99.6% 98.2%, 50% 97.7%, 1.1% 97.2%, 1.8% 50%)"><span style="font-family: 'Boston Traffic', monospace; font-size: 15px; letter-spacing: 2px; color: #151515">KEPT</span></div></div><div class="kept" style="left: 250px; top: 214px; width: 240px; height: 100px"><div style="position: absolute; left: 0; top: 0; width: 240px; height: 90px"><sc-if value="{{ memOne }}" hint-placeholder-val="{{ false }}"><div class="bone" style="position: absolute; left: 0px; top: 0px; width: 54px; height: 78px; rotate: -4deg; clip-path: polygon(0.00% 3.64%, 16.67% 1.18%, 33.33% 1.84%, 50.00% 0.55%, 66.67% 3.98%, 83.33% 0.62%, 100.00% 2.70%, 98.09% 16.67%, 97.71% 33.33%, 98.69% 50.00%, 98.78% 66.67%, 98.72% 83.33%, 99.77% 100.00%, 83.33% 98.72%, 66.67% 98.90%, 50.00% 96.88%, 33.33% 98.22%, 16.67% 99.61%, 0.00% 99.87%, 1.11% 83.33%, 3.15% 66.67%, 0.08% 50.00%, 1.44% 33.33%, 2.46% 16.67%); box-shadow: inset 0 0 0 3px #978d79"><div style="margin: 6px; height: 26px; background: #6f6656"></div></div></sc-if><sc-if value="{{ memFour }}" hint-placeholder-val="{{ true }}"><div class="bone" style="position: absolute; left: 0px; top: 0px; width: 54px; height: 78px; rotate: -4deg; clip-path: polygon(0.00% 3.64%, 16.67% 1.18%, 33.33% 1.84%, 50.00% 0.55%, 66.67% 3.98%, 83.33% 0.62%, 100.00% 2.70%, 98.09% 16.67%, 97.71% 33.33%, 98.69% 50.00%, 98.78% 66.67%, 98.72% 83.33%, 99.77% 100.00%, 83.33% 98.72%, 66.67% 98.90%, 50.00% 96.88%, 33.33% 98.22%, 16.67% 99.61%, 0.00% 99.87%, 1.11% 83.33%, 3.15% 66.67%, 0.08% 50.00%, 1.44% 33.33%, 2.46% 16.67%); box-shadow: inset 0 0 0 3px #978d79"><div style="margin: 6px; height: 26px; background: #6f6656"></div></div><div class="bone" style="position: absolute; left: 58px; top: 6px; width: 54px; height: 78px; rotate: 3deg; clip-path: polygon(0.00% 1.30%, 16.67% 2.48%, 33.33% 0.03%, 50.00% 3.93%, 66.67% 3.29%, 83.33% 4.00%, 100.00% 1.05%, 99.36% 16.67%, 99.82% 33.33%, 99.38% 50.00%, 99.92% 66.67%, 97.79% 83.33%, 98.83% 100.00%, 83.33% 96.74%, 66.67% 96.96%, 50.00% 98.60%, 33.33% 99.33%, 16.67% 98.61%, 0.00% 99.88%, 2.07% 83.33%, 0.61% 66.67%, 0.48% 50.00%, 2.84% 33.33%, 1.40% 16.67%); box-shadow: inset 0 0 0 3px #978d79"><div style="margin: 6px; height: 26px; background: #6f6656"></div></div><div class="bone" style="position: absolute; left: 116px; top: 0px; width: 54px; height: 78px; rotate: -2deg; clip-path: polygon(0.00% 0.29%, 16.67% 2.38%, 33.33% 3.96%, 50.00% 1.38%, 66.67% 2.18%, 83.33% 1.50%, 100.00% 2.96%, 97.81% 16.67%, 98.08% 33.33%, 96.88% 50.00%, 97.75% 66.67%, 98.90% 83.33%, 98.78% 100.00%, 83.33% 97.47%, 66.67% 97.23%, 50.00% 99.11%, 33.33% 96.76%, 16.67% 98.21%, 0.00% 96.91%, 0.29% 83.33%, 1.02% 66.67%, 0.06% 50.00%, 1.33% 33.33%, 0.81% 16.67%); box-shadow: inset 0 0 0 3px #978d79"><div style="margin: 6px; height: 26px; background: #6f6656"></div></div><div class="bone" style="position: absolute; left: 174px; top: 6px; width: 54px; height: 78px; rotate: 5deg; clip-path: polygon(0.00% 1.12%, 16.67% 2.01%, 33.33% 2.26%, 50.00% 1.84%, 66.67% 2.35%, 83.33% 1.95%, 100.00% 2.07%, 99.35% 16.67%, 99.65% 33.33%, 99.18% 50.00%, 97.50% 66.67%, 99.92% 83.33%, 98.87% 100.00%, 83.33% 98.31%, 66.67% 97.79%, 50.00% 98.27%, 33.33% 96.58%, 16.67% 96.25%, 0.00% 97.73%, 0.65% 83.33%, 2.80% 66.67%, 2.74% 50.00%, 1.49% 33.33%, 2.55% 16.67%); box-shadow: inset 0 0 0 3px #978d79"><div style="margin: 6px; height: 26px; background: #6f6656"></div></div></sc-if></div></div><div class="kept" style="left: 250px; top: 316px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #c9c1b0; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[{{memCount}}]</span></div><div class="kept" style="left: 520px; top: 196px; animation-delay: .15s"><img src="../blobs/0f336f818abdaf575ccda9fec6859549.webp" alt="" style="width: 52px; height: 112px; rotate: -6deg"></div><div class="kept" style="left: 520px; top: 316px; animation-delay: .15s"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #b4b4b4; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[{{nerve}} NERVE]</span></div><div class="kept" style="left: 640px; top: 210px; animation-delay: .3s"><img src="../blobs/0430bc78a24b2d7c61a0bcb4786586a9.webp" alt="" style="width: 150px; height: 92px; object-fit: cover; object-position: 30% 40%; clip-path: polygon(0.00% 1.52%, 12.50% 1.36%, 25.00% 1.67%, 37.50% 1.15%, 50.00% 2.50%, 62.50% 0.48%, 75.00% 1.35%, 87.50% 2.29%, 100.00% 1.82%, 97.83% 12.50%, 99.31% 25.00%, 99.14% 37.50%, 99.27% 50.00%, 99.68% 62.50%, 99.82% 75.00%, 98.77% 87.50%, 99.29% 100.00%, 87.50% 98.26%, 75.00% 97.12%, 62.50% 97.02%, 50.00% 97.66%, 37.50% 99.01%, 25.00% 98.85%, 12.50% 97.30%, 0.00% 99.30%, 1.98% 87.50%, 0.59% 75.00%, 1.07% 62.50%, 1.34% 50.00%, 2.30% 37.50%, 1.76% 25.00%, 2.01% 12.50%)"><span class="pin" style="left: 70px; top: -4px"></span></div><div class="kept" style="left: 640px; top: 316px; animation-delay: .3s"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #b4b4b4; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[CASE BOARD]</span></div><div class="kept" style="left: 830px; top: 206px; animation-delay: .45s"><img src="../blobs/9f812ebbb9ccb8bf758b753bb955dc28.webp" alt="" style="width: 132px; height: 98px; clip-path: polygon(0.00% 0.29%, 12.50% 0.98%, 25.00% 1.01%, 37.50% 1.94%, 50.00% 1.62%, 62.50% 1.58%, 75.00% 1.36%, 87.50% 0.31%, 100.00% 1.83%, 99.31% 12.50%, 99.07% 25.00%, 99.84% 37.50%, 99.51% 50.00%, 98.65% 62.50%, 99.80% 75.00%, 99.86% 87.50%, 99.48% 100.00%, 87.50% 99.30%, 75.00% 99.02%, 62.50% 99.03%, 50.00% 99.64%, 37.50% 100.00%, 25.00% 99.29%, 12.50% 99.39%, 0.00% 98.92%, 0.90% 87.50%, 1.14% 75.00%, 0.71% 62.50%, 0.61% 50.00%, 1.03% 37.50%, 1.45% 25.00%, 1.06% 12.50%); rotate: 3deg"></div><div class="kept" style="left: 830px; top: 316px; animation-delay: .45s"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #c9c1b0; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[{{seen}} SEEN]</span></div><div style="position: absolute; left: 120px; top: 438px; transform: rotate(1deg)"><div class="grey" style="padding: 7px 14px 4px; clip-path: polygon(1.5% 1.7%, 50% 2.9%, 98.2% 2.5%, 99.5% 50%, 98.3% 96.9%, 50% 97.1%, 1.3% 98.6%, 1.1% 50%)"><span style="font-family: 'Boston Traffic', monospace; font-size: 15px; letter-spacing: 2px; color: #151515">LOST</span></div></div><div class="ash burn" style="left: 260px; top: 400px"><img src="../blobs/17ab6d0cace6b86cfc2764b83f7ec236.webp" alt="" style="width: 88px; height: 124px; rotate: -7deg"></div><div class="ash burn" style="left: 400px; top: 430px; animation-delay: 1.3s"><img src="../blobs/dc0945522493ca38b6b6890f90e20791.webp" alt="" style="width: 132px; height: 79px; rotate: 4deg"></div><div class="ash burn" style="left: 580px; top: 410px; animation-delay: 1.5s"><img src="../blobs/6760d212963c178c10342184b758bc41.webp" alt="" style="width: 56px; height: 98px; rotate: -5deg"></div><span class="flake" style="left: 290px; top: 470px; --dx: -20px; animation-delay: 1.6s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 330px; top: 450px; --dx: 14px; animation-delay: 1.8s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 440px; top: 470px; --dx: -10px; animation-delay: 1.9s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 480px; top: 460px; --dx: 22px; animation-delay: 2.0s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 520px; top: 480px; --dx: -6px; animation-delay: 2.1s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 600px; top: 470px; --dx: 18px; animation-delay: 2.1s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 610px; top: 500px; --dx: -16px; animation-delay: 2.3s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><span class="flake" style="left: 300px; top: 510px; --dx: 8px; animation-delay: 2.4s; clip-path: polygon(0 20%, 60% 0, 100% 50%, 70% 100%, 10% 80%)"></span><div style="position: absolute; left: 260px; top: 560px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #6d6d6d; display: inline-block; transform: rotate(-1deg); opacity: 0.92; white-space: nowrap">[DECK] [CASH] [KEEPSAKES] [HEAT] [WOUNDS]</span></div></div></sc-if>
+<sc-if value="{{ phCall }}" hint-placeholder-val="{{ false }}"><div class="ph" style="pointer-events: none"><img class="rec {{recCls}}" src="../blobs/fa68b6f30851a9d6136108d303dcd673.webp" alt="His hand holding the telephone receiver"><div class="voice" aria-hidden="true">{{typed}}<sc-if value="{{ curOn }}" hint-placeholder-val="{{ true }}"><span class="cur"></span></sc-if></div><sc-if value="{{ showPlace }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 40px; top: 24px; transform: rotate(2deg); filter: drop-shadow(0 5px 6px rgba(0,0,0,0.7))"><div class="grey" style="padding: 9px 16px 5px; clip-path: polygon(1.8% 1.9%, 50% 2.1%, 99.2% 3.5%, 98.9% 50%, 99.7% 99.7%, 50% 98.4%, 1.3% 94.4%, 1.4% 50%)"><div style="font-family: '28 Days Later', monospace; font-size: 26px; letter-spacing: 2px; color: #151515; line-height: 1">PHONE BOOTH</div></div></div></sc-if><div style="position: absolute; left: 1090px; top: 640px"><div style="position: absolute; left: 0px; top: 0px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="width: 140px; box-sizing: border-box; padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(1.3% 6.0%, 50% 2.5%, 98.6% 2.3%, 99.3% 50%, 98.0% 96.8%, 50% 97.5%, 0.2% 94.4%, 1.5% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">{{callTime}}</span></div></div></div></div></sc-if>
+<sc-for list="{{ choices }}" as="ch" hint-placeholder-count="2"><button class="st-b" onClick="{{ch.go}}" style="left: {{ch.x}}px; top: 520px; rotate: {{ch.r}}deg; z-index: 5"><span class="st-in" style="clip-path: polygon(0.3% 1.5%, 50% 1.2%, 99.7% 0.5%, 98.9% 50%, 99.1% 99.3%, 50% 99.5%, 1.7% 95.7%, 0.8% 50%)">{{ch.t}}</span></button></sc-for>
+<sc-if value="{{ afterNote }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 380px; top: 600px; z-index: 5"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; line-height: 1; color: #7a7a7a; display: inline-block; transform: rotate(-1deg); opacity: 0.92; white-space: nowrap">{{afterText}}</span></div></sc-if>
+<sc-if value="{{ phMap }}" hint-placeholder-val="{{ false }}"><div class="ph" style="pointer-events: none"><img src="../blobs/0430bc78a24b2d7c61a0bcb4786586a9.webp" alt="" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px"><div style="position: absolute; left: 610px; top: 560px; rotate: -3deg; filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div style="background: #9a9a9a; padding: 5px; clip-path: polygon(0.00% 0.29%, 12.50% 0.13%, 25.00% 0.92%, 37.50% 0.82%, 50.00% 0.89%, 62.50% 0.50%, 75.00% 0.63%, 87.50% 1.24%, 100.00% 1.15%, 99.70% 12.50%, 99.69% 25.00%, 99.92% 37.50%, 99.18% 50.00%, 99.95% 62.50%, 99.24% 75.00%, 98.93% 87.50%, 99.05% 100.00%, 87.50% 99.48%, 75.00% 98.87%, 62.50% 99.82%, 50.00% 98.92%, 37.50% 99.75%, 25.00% 99.05%, 12.50% 99.97%, 0.00% 99.29%, 1.04% 87.50%, 0.24% 75.00%, 0.12% 62.50%, 0.47% 50.00%, 0.01% 37.50%, 0.09% 25.00%, 0.73% 12.50%)"><img src="../blobs/1a2125fa56e8fae54f288decc954d5b9.webp" alt="" style="display: block; width: 120px; height: 89px; filter: grayscale(1)"></div><span class="pin" style="left: 62px; top: -2px"></span></div><div style="position: absolute; left: 250px; top: 520px; rotate: 2deg; filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div style="background: #9a9a9a; padding: 5px; clip-path: polygon(0.00% 0.12%, 12.50% 0.24%, 25.00% 0.96%, 37.50% 0.23%, 50.00% 1.33%, 62.50% 1.18%, 75.00% 1.04%, 87.50% 0.65%, 100.00% 1.16%, 99.73% 12.50%, 99.32% 25.00%, 99.58% 37.50%, 99.45% 50.00%, 98.92% 62.50%, 99.76% 75.00%, 99.15% 87.50%, 99.14% 100.00%, 87.50% 99.88%, 75.00% 98.61%, 62.50% 99.37%, 50.00% 99.24%, 37.50% 99.58%, 25.00% 99.22%, 12.50% 98.66%, 0.00% 99.51%, 0.82% 87.50%, 0.88% 75.00%, 0.97% 62.50%, 0.77% 50.00%, 0.48% 37.50%, 0.38% 25.00%, 0.43% 12.50%)"><img src="../blobs/8bf8cb545c6c2c1504ce6d64c47268e0.webp" alt="" style="display: block; width: 120px; height: 89px; filter: grayscale(1)"></div><span class="pin" style="left: 62px; top: -2px"></span></div><div style="position: absolute; left: 430px; top: 430px; rotate: -2deg; filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div style="background: #9a9a9a; padding: 5px; clip-path: polygon(0.00% 0.59%, 12.50% 0.79%, 25.00% 0.78%, 37.50% 0.82%, 50.00% 1.12%, 62.50% 1.35%, 75.00% 0.94%, 87.50% 1.13%, 100.00% 0.80%, 99.47% 12.50%, 99.06% 25.00%, 98.88% 37.50%, 99.36% 50.00%, 99.29% 62.50%, 99.93% 75.00%, 99.03% 87.50%, 99.28% 100.00%, 87.50% 99.11%, 75.00% 99.77%, 62.50% 99.19%, 50.00% 99.15%, 37.50% 99.78%, 25.00% 99.42%, 12.50% 98.96%, 0.00% 98.91%, 0.80% 87.50%, 0.75% 75.00%, 1.07% 62.50%, 0.89% 50.00%, 0.08% 37.50%, 0.41% 25.00%, 0.04% 12.50%)"><img src="../blobs/7f90968febe8cf711deaaa2c24039d0d.webp" alt="" style="display: block; width: 120px; height: 89px; filter: grayscale(1)"></div><span class="pin" style="left: 62px; top: -2px"></span></div><div style="position: absolute; left: 620px; top: 380px; rotate: 3deg; filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div style="background: #9a9a9a; padding: 5px; clip-path: polygon(0.00% 1.28%, 12.50% 0.69%, 25.00% 0.79%, 37.50% 0.49%, 50.00% 0.16%, 62.50% 0.50%, 75.00% 0.24%, 87.50% 0.17%, 100.00% 0.23%, 99.96% 12.50%, 99.38% 25.00%, 99.87% 37.50%, 99.30% 50.00%, 99.59% 62.50%, 98.98% 75.00%, 99.27% 87.50%, 99.14% 100.00%, 87.50% 99.09%, 75.00% 98.95%, 62.50% 98.68%, 50.00% 98.60%, 37.50% 99.77%, 25.00% 99.59%, 12.50% 99.59%, 0.00% 99.70%, 0.86% 87.50%, 1.03% 75.00%, 0.07% 62.50%, 0.19% 50.00%, 1.03% 37.50%, 0.12% 25.00%, 0.09% 12.50%)"><img src="../blobs/fe8b7a2f9ec565a720befac2783526c3.webp" alt="" style="display: block; width: 120px; height: 89px; filter: grayscale(1)"></div><span class="pin" style="left: 62px; top: -2px"></span></div><div style="position: absolute; left: 1124px; top: 14px; width: 116px; height: 116px; transform: rotate(4deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.75))"><img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; inset: 0; width: 116px; height: 116px"><img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 54.8px; top: 33.45px; width: 6.5px; height: 34.5px; transform-origin: 3.2px 24.55px; transform: rotate(300deg)"><img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 54.95px; top: 23.65px; width: 6px; height: 43.5px; transform-origin: 3px 34.35px; transform: rotate(0deg)"></div><div style="position: absolute; left: 1128px; top: 138px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="width: 122px; box-sizing: border-box; padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(0.7% 5.3%, 50% 2.9%, 98.3% 1.1%, 98.5% 50%, 98.5% 96.9%, 50% 98.8%, 0.5% 94.0%, 0.8% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 17px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">[10:00 P.M.]</span></div></div><div style="position: absolute; left: 1150px; top: 172px; transform: rotate(3deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(0.7% 3.4%, 50% 2.9%, 99.4% 3.1%, 99.2% 50%, 99.4% 94.3%, 50% 99.7%, 1.6% 99.2%, 1.6% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">[LOOP {{loop}}]</span></div></div><div class="slip" style="clip-path: polygon(0.00% 1.82%, 12.50% 0.99%, 25.00% 1.13%, 37.50% 0.71%, 50.00% 0.23%, 62.50% 0.71%, 75.00% 0.35%, 87.50% 0.24%, 100.00% 0.32%, 99.95% 12.50%, 99.11% 25.00%, 99.81% 37.50%, 99.01% 50.00%, 99.41% 62.50%, 98.55% 75.00%, 98.95% 87.50%, 98.77% 100.00%, 87.50% 98.70%, 75.00% 98.50%, 62.50% 98.12%, 50.00% 98.01%, 37.50% 99.68%, 25.00% 99.41%, 12.50% 99.41%, 0.00% 99.57%, 1.23% 87.50%, 1.47% 75.00%, 0.10% 62.50%, 0.27% 50.00%, 1.47% 37.50%, 0.17% 25.00%, 0.13% 12.50%)">{{hint}}</div><span class="pin" style="left: 1030px; top: 196px"></span></div></sc-if>
+<div style="position: absolute; left: 30px; top: 694px; font-family: 'Top Secret', monospace; font-size: 11px; color: #6a6a6a; z-index: 8">[MOCKUP]</div>
+<sc-for list="{{ scs }}" as="c" hint-placeholder-count="7"><button class="mk {{c.cls}}" onClick="{{c.go}}" aria-pressed="{{c.on}}" style="left: {{c.x}}px; top: 688px"><span>{{c.t}}</span></button></sc-for>
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0" aria-live="polite">{{say}}</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 720}}'>
+
+const PLACES = {"hill": ["../blobs/65f9ea65b5de1617a65f44706f9ae3b2.webp", "../blobs/d8b13788663939c71e9855c82e213459.webp"], "alley": ["../blobs/6708da260ea8bbbd6d12a1d73c3757fa.webp", "../blobs/5c18e52041cbcd927ec22f8a5d9c15d9.webp"]};
+const CALLS = {
+  first: { loop: 2, time: '[10:00 P.M.]', lines: ["You remember. Good. Most men wouldn't.", "You were late. He wasn't."] },
+  dawn: { loop: 4, time: '[10:00 P.M.]', lines: ["Abrams asked for a pencil tonight. They gave him one.", "There's a man up in the Hills who still develops late. Ask him what he pasted."] },
+  booth: { time: '[1:20 A.M.]', place: true, lines: ["Moreau drinks at the pub between half past one and three. He drinks faster when he's frightened."], choices: [['LEAVE', 'leave']] },
+  choice: { time: '[12:40 A.M.]', place: true, lines: ["Do you want to know where he'll be, Walter, or what he'll say?"], choices: [['WHERE', 'open'], ['WHAT', 'open']] },
+  final: { time: '[3:40 A.M.]', place: true, lines: ["He's gone, Walter. Abrams has until six. There's still one thing you could say."], choices: [['HANG UP', 'hang'], ['STAY ON THE LINE', 'stay']] },
+};
+const PS = 'Be careful what you lean on.';
+const SC = [['first', 'FIRST DAWN'], ['dawn', 'LOOP 4 DAWN'], ['booth', 'BOOTH CALL'], ['choice', 'CHOICE CALL'], ['final', 'FINAL CALL'], ['ko', 'KNOCKOUT'], ['ps', 'HIGH GUILT']];
+const SEQ = ['six', 'reel', 'title', 'call', 'map'];
+const DUR = { six: 2900, reel: 3400, title: 4300 };
+class Component extends DCLogic {
+  st() { return this.state || {}; }
+  componentDidMount() { if (!this.st().mode) this.go('dawn'); }
+  componentWillUnmount() { this.clear(); }
+  clear() { if (this._t) clearTimeout(this._t); if (this._y) clearTimeout(this._y); this._t = this._y = null; }
+  later(ms, f) { if (this._t) clearTimeout(this._t); this._t = setTimeout(f, ms); }
+  full(mode, ps) { const c = CALLS[mode]; let l = c.lines.join('\n\n'); if (ps && (mode === 'first' || mode === 'dawn')) l += '\n\n' + PS; return l; }
+  go(mode) {
+    this.clear();
+    const ps = !!this.st().ps;
+    if (mode === 'ko') { this.setState({ mode, ph: 'six', ko: 0, lid: false, n: 0, after: '', fast: false, ps }); this.koRun(); return; }
+    const ph = (mode === 'first' || mode === 'dawn') ? 'six' : 'call';
+    this.setState({ mode, ph, n: 0, after: '', fast: false, rec: 'ring', ko: 0, lid: false, ps });
+    this.enter(ph, mode);
+  }
+  koRun() {
+    this.later(1200, () => { this.setState({ lid: true });
+      this.later(700, () => { this.setState({ ko: 1 });
+        this.later(2200, () => { this.setState({ ko: 2, lid: false }); }); }); });
+  }
+  enter(ph, mode) {
+    mode = mode || this.st().mode;
+    this.setState({ ph, fast: false });
+    if (DUR[ph]) this.later(DUR[ph], () => this.next());
+    if (ph === 'call') { this.setState({ n: 0, rec: 'ring', after: '' }); this.later(1300, () => this.type()); }
+  }
+  next() {
+    const s = this.st(), i = SEQ.indexOf(s.ph);
+    if (i >= 0 && i < SEQ.length - 1) this.enter(SEQ[i + 1]);
+  }
+  type() {
+    const s = this.st(), full = this.full(s.mode, s.ps);
+    if ((s.n || 0) >= full.length) { this.typedDone(); return; }
+    this.setState({ n: (s.n || 0) + 1 });
+    const ch = full[s.n || 0];
+    this._y = setTimeout(() => this.type(), ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34);
+  }
+  typedDone() {
+    const s = this.st();
+    if (s.mode === 'first' || s.mode === 'dawn') this.later(2600, () => { this.setState({ rec: 'down' }); this.later(700, () => this.enter('map')); });
+  }
+  hurry() {
+    const s = this.st();
+    if (s.mode === 'first' || s.mode === 'ko') return;   // the first dawn of a case plays at full length; a knockout is short anyway
+    if (s.ph === 'call') {
+      const full = this.full(s.mode, s.ps);
+      if ((s.n || 0) < full.length) { if (this._y) clearTimeout(this._y); this.setState({ n: full.length }); this.typedDone(); return; }
+      if (s.mode === 'dawn') { this.clear(); this.setState({ rec: 'down' }); this.later(500, () => this.enter('map')); }
+      return;
+    }
+    if (s.ph === 'reel' && !s.fast) { this.setState({ fast: true }); this.later(800, () => this.next()); return; }
+    if (DUR[s.ph]) { this.clear(); this.next(); }
+  }
+  renderVals() {
+    const s = this.st(), mode = s.mode || 'dawn', ph = s.ph || 'six', v = {};
+    const dawnish = mode === 'first' || mode === 'dawn';
+    v.phSix = ph === 'six'; v.phReel = ph === 'reel'; v.phTitle = ph === 'title'; v.phCall = ph === 'call'; v.phMap = ph === 'map';
+    const ko = mode === 'ko';
+    v.placeSrc = ko ? PLACES.alley[0] : PLACES.hill[0]; v.groundSrc = ko ? PLACES.alley[1] : PLACES.hill[1];
+    v.showClip = !ko;
+    v.koStamp = ko && s.ko === 1;
+    v.lidCls = ko && s.lid ? 'shut' : '';
+    const mins = ko ? (s.ko === 2 ? 160 : 130) : 360;   // 2:10 -> 2:40 for the knockout; 6:00 at dawn
+    v.hd = ((mins / 60) % 12) * 30; v.md = (mins % 60) * 6;
+    v.clockStamp = ko ? (s.ko === 2 ? '[2:40 A.M.]' : '[2:10 A.M.]') : '[6:00 A.M.]';
+    v.reelFast = s.fast ? 'fast' : '';
+    const k = mode === 'first' ? { loop: 2, mem: 1, nerve: 4, seen: '1 OF 7' } : { loop: 4, mem: 4, nerve: 5, seen: '3 OF 7' };
+    v.loop = k.loop; v.memOne = k.mem === 1; v.memFour = k.mem === 4; v.memCount = k.mem + (k.mem === 1 ? ' MEMORY' : ' MEMORIES'); v.nerve = k.nerve; v.seen = k.seen;
+    const c = CALLS[ko ? 'dawn' : mode], full = this.full(ko ? 'dawn' : mode, s.ps);
+    const n = Math.min(s.n || 0, full.length), done = n >= full.length;
+    v.typed = full.slice(0, n); v.curOn = !done || !!c.choices;
+    v.recCls = s.rec || 'ring';
+    v.showPlace = !!c.place; v.callTime = c.time;
+    v.hint = c.lines[c.lines.length - 1];
+    v.choices = (ph === 'call' && done && c.choices && !s.after) ? c.choices.map((ch, i) => ({ t: ch[0], x: 380 + i * (ch[0].length > 8 ? 190 : 150), r: i ? 1.5 : -1.5,
+      go: () => {
+        if (ch[1] === 'hang' || ch[1] === 'leave') { this.setState({ rec: 'down', after: ch[1] === 'hang' ? '[HUNG UP] [TO SILENT DAWN]' : '[BACK TO THE MAP]' }); }
+        else if (ch[1] === 'stay') { this.setState({ after: '[STILL ON THE LINE] [WHAT FOLLOWS IS OPEN]' }); }
+        else this.setState({ rec: 'down', after: '[' + ch[0] + '] [WHAT IT DOES IS OPEN]' });
+      } })) : [];
+    v.afterNote = !!s.after; v.afterText = s.after || '';
+    v.hurry = () => this.hurry();
+    const noHurry = mode === 'first' || ko;
+    v.hurryCls = noHurry ? 'no' : '';
+    v.hurryAria = noHurry ? 'The first dawn of a case plays at full length' : 'Click to hurry';
+    v.scs = SC.map((x, i) => {
+      const on = x[0] === 'ps' ? !!s.ps : mode === x[0];
+      return { t: x[1], x: 110 + i * 112, on, cls: on ? 'on' : '', go: () => { if (x[0] === 'ps') { this.setState({ ps: !s.ps }); if (dawnish) this.go(mode); } else this.go(x[0]); } };
+    });
+    v.say = ph === 'call' && done ? full : ph === 'six' ? (ko ? 'Knocked out. Thirty minutes lost.' : 'Six o\'clock. Abrams executed at dawn.') : ph === 'reel' ? 'The night winds back.' : ph === 'title' ? 'Loop ' + k.loop + '. Memories, Nerve, the case board and the scenes are kept. The deck, cash and keepsakes are lost.' : ph === 'map' ? 'Ten p.m. The hint is pinned to the map: ' + v.hint : '';
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>
