@@ -2,7 +2,7 @@
 
 The backstory, the people, the reveal plan and the scene list for Darkroom. Started December 7, 2026, in the story chat. The cast, the case, the Solve arc and the ending map are in **Concept v1.md**; the lines themselves are in **Writing.md**; systems are in **Gameplay.md**; the look is in **Look.md**. This doc holds **outlines and facts, not lines**: the writing chat writes the words.
 
-**What's here so far:** topic 1, the old crime, and topic 2, Kessler. Still to come, in order: the suspects as people (with a short page for Edmund Lark); Sol Abrams; stage 1; the turn in stage 2 (the loop-by-loop reveal plan and the list of Kessler's lies); the scene list.
+**What's here so far:** topic 1, the old crime; topic 2, Kessler; topic 3, the suspects as people. Still to come, in order: Sol Abrams; stage 1; the turn in stage 2 (the loop-by-loop reveal plan and the list of Kessler's lies); the scene list.
 
 **Rules that carry over:** serious and moody 1940s San Francisco noir; the supernatural stays a hint; every side character is a full person; the crime, the paper and the people are fictional; Erased stays implied. Nothing here reopens the Decided list in Concept v1.md or the Story calls in Writing.md.
 
@@ -83,13 +83,14 @@ The backstory, the people, the reveal plan and the scene list for Darkroom. Star
 | The reason to stay with him | **He pays for the appeals.** For three years he has anonymously paid Abrams's appeal lawyer: everything short of the one thing that would work. It's the Half truth ending in miniature, and the player can find it out |
 | Kessler and Shaw | **Academy classmates, twenty years.** Kessler was the star; Shaw was the honest plodder who rode along. Shaw covered for him out of loyalty and got promoted for it. **They haven't spoken in three years** |
 | Kessler and the Larks | **A guest at their table.** He was Edmund's police source for years and ate at their house. Vivian poured his drinks, and **at the trial she thanked him**. Then she found the carbon |
+| Why he narrates as if he's forgotten the night | **He remembers the forgery.** He coached it, swore to it in court and sold himself on it for three years, until the picture in his head is the paste-up: Abrams under the lamp. He knows the facts the way you know a date, and can't see them. **The game's collage is his memory, and each Flashback tears a piece of paste off.** Nothing supernatural is needed. It fits the Guilt tiers: at low Guilt he won't look; at high Guilt he looks and likes it |
 | The pocket watch | **He stopped it himself.** In Moreau's studio he set his own watch to 3:15 to stamp the print by, and never wound it again. He pawned it later, which is why it's for sale at the pawn shop |
 
 ### Who he is, in one page
 - **Then:** the best inspector in the bureau, and for a long time the proof he made only caught up with men he was sure of. Being sure was the first thing that went. By 1945 he sold convictions to whoever paid, and Edmund Lark, whose table he ate at, was writing the list.
 - **The night:** he sold a friend to save himself, then hung it on a man who trusted him. Abrams was glad to see him.
 - **Since:** he quit the trade without a word and has lived three years inside the name he bought. He pays Abrams's lawyer through a blind and calls that nothing. He has a stopped watch in a pawn shop, a matchbook he never strikes, and a dead man's notebook.
-- **Tonight:** he believes his own cover story most hours of the day. The narration is that belief, and the loops are what take it apart.
+- **Tonight:** he doesn't just tell the cover story; he sees it. Three years of saying it have laid the forgery over the night, and the narration is that picture. The loops and the Flashbacks are what take it apart.
 
 ### What this gives the other topics
 - **Abrams didn't recognize him under the lamp** (topic 1): it was dark and across the street, and the man was someone he knew. That he was relieved to see Kessler arrive is a beat for the Flashback (topic 7).
@@ -97,10 +98,92 @@ The backstory, the people, the reveal plan and the scene list for Darkroom. Star
 - **Shaw's first line to him in three years** is in the stage 1 fight (topic 5).
 - **Vivian's thanks at the trial** is what she can't forgive herself for (topic 3).
 
+## 3. The suspects as people (decided December 7, 2026)
+
+Each page gives the take that was picked, then what follows from it. **Lines marked (proposal) are the story chat's fill-ins**, not yet confirmed. Everyone here is counting down to 6:00 for a reason of their own.
+
+### Edmund Lark (dead; the editor)
+- **Who he was:** **a good man with vanity.** A real crusader who also loved being one.
+- **His compromise:** he ate with a crooked inspector for years because the tips were good, and at the end he agreed to trade Kessler's name for the Deacon. That deal is what put him under the lamp.
+- **What he left:** the carbon, a widow who was his first reader, and a photographer he sent out as insurance.
+
+### Vivian Lark (the Motive)
+- **Who she is:** Edmund's first reader for twenty years, a newspaperwoman herself.
+- **Wants tonight:** **to save Abrams.** Since the carbon she has taken it to lawyers and the governor's office and been turned away: an unfinished story accusing the hero of the case, brought by the widow. She is out of moves, and waits for the one man whose word would count.
+- **Afraid of:** that her thanks in court and her sale of the paper helped hang him.
+- **Kessler:** he ate at her table. She isn't after his ruin; she wants the sentence said, by six, to someone who can act on it. She won't beg.
+- **The others:** **Whitcomb has been kind to her.** He kept Edmund's name on the masthead, sends her the paper every morning and paid a fair price. She thinks he's the one decent man in the story, which is what makes the truth about him hurt.
+- **More than the role:** she reads people the way she read copy, and hears what a sentence is avoiding (proposal).
+
+### Felix Moreau (the Means)
+- **Who he is:** a retoucher and portrait man with a craftsman's pride.
+- **Wants tonight:** **to be made to say it.** He kept the paste-up hoping someone would come for it. He can't sleep on execution night, and he can't walk into a precinct alone.
+- **Afraid of:** Kessler, not the police.
+- **Kessler:** "Mr. Kessler", playing along, reciting the script Kessler wrote him (Writing.md).
+- **The others:** **he admired Abrams's news pictures**, and destroyed him with the best work he ever did. He doesn't know who paid or who shot.
+- **More than the role:** it's the best thing he ever made, and he can never sign it.
+
+### Lyle Whitcomb (the Opportunity)
+- **Who he is:** he came up selling advertising and truly loves newspapers.
+- **Wants tonight:** the late edition out, and six o'clock. The execution is his front page, and after it the story is finished for good.
+- **Afraid of:** Crane talking.
+- **What he tells himself:** **he saved the paper.** Lark's crusades were sinking the Courier, and he paid for a problem to go away, not for a murder.
+- **Kessler:** a man who made one telephone call and was paid for it.
+- **The others:** fond of Vivian, and his kindness to her is a conscience he doesn't examine. The Deacon is a vendor he wishes he'd never met; he drinks in the club's front room after 2:30 because he's expected to be seen there (proposal).
+- **More than the role:** the Courier really is better run now, and he knows every man in the pressroom by name (proposal).
+
+### The Deacon (Amos Reed; the negative)
+- **Who he is:** a crime boss whose **faith is real**. Sin is a ledger, and he keeps everyone's.
+- **Wants tonight:** for the night to pass as it's written. He goes to dawn prayers to pray for Abrams at six.
+- **Afraid of:** being judged by the same ledger.
+- **Kessler:** **a soul he is waiting on.** The negative is leverage, but he also believes Kessler will come for it one day, and that what Kessler does with it, burn it or carry it, is the test. He treats him with patience, not contempt.
+- **Crane:** his man for thirty years. He won't kill a dying man who wants to confess, so he has put him where no one can hear him: on Coyle's pier.
+- **The others:** the Choirboy is a convert he's proud of and keeps ignorant. Whitcomb is a weak man who rents his sins (proposal).
+- **More than the role:** he is the one person not surprised when Kessler mentions a caller. The game never says why.
+
+### Mickey Shaw (the middle boss)
+- **Who he is:** **a good cop who lied once.** Twenty honest years, one lie, and a decent lieutenant's life built on it: a family, men who respect him.
+- **Wants tonight:** six o'clock, so it's finally over.
+- **Afraid of:** his children learning.
+- **Kessler:** his oldest friend. He covered for him out of loyalty, and they haven't spoken in three years.
+- **The others:** he doesn't know about Whitcomb, the Deacon's deal or the negative. He doesn't let himself think about Abrams.
+- **The loop:** as he starts to remember, he sees it as a gift, a chance to fix things. That's how Too many loops happens: a decent man with the same lie and no end to the night.
+
+### Silas Crane (tonight's victim)
+- **Who he is:** a professional, thirty years the Deacon's man. His lungs are gone.
+- **Wants tonight:** **to settle one account.** He isn't afraid of hell. Another man is dying for his job, and that offends him.
+- **Afraid of:** dying on the pier with it unsaid.
+- **Kessler:** the voice on the telephone that gave him a street and an hour. **He names Whitcomb and the Deacon and leaves Kessler out**, because Kessler is the one who can still walk in by himself. He'd rather it was Kessler he told.
+- **The others:** the Deacon parked him here; Coyle is his jailer. He never met Abrams.
+- **More than the role:** every night a nobody kills him for nothing, and he never knows how close he came.
+
+### Iron Mike Coyle (the waterfront mini boss)
+- **Who he is:** **a union man gone sour.** He led his pier through the strikes of the thirties and was a real hero once. Now the pier is a racket he still tells himself is for the men.
+- **Wants tonight:** to get the old man off his pier by morning.
+- **Afraid of:** losing the pier, and the men seeing what he's become.
+- **Why Crane is behind him:** he's keeping Crane out of earshot as a paid favor to the Deacon, and he doesn't like it. (When he falls, he gives him up: Writing.md.)
+- **Kessler:** a cop, and he has known what cops are for since the strikes (proposal).
+
+### The Choirboy (the jazz club mini boss)
+- **Who he is:** **the true believer.** He arrived with nothing, the Deacon's church took him in, and his loyalty is gratitude. He really sings, and he boxes clean. He boxed for money once to get out of somewhere worse (Concept v1.md).
+- **Wants tonight:** to keep the door, as asked.
+- **Afraid of:** that the Deacon isn't the man he believes in. He doesn't know what's in the drawer.
+- **Kessler:** a man who hits like he needs it. Dirty fighting offends him.
+
+### Who touches whom
+| Pair | What's between them |
+|---|---|
+| Vivian and Whitcomb | She thinks he's the one decent man; he paid for Edmund's death |
+| Moreau and Abrams | One photographer admired the other and forged him onto the gallows |
+| The Deacon and Crane | Thirty years, ending with one parked on a pier by the other |
+| The Deacon and the Choirboy | Real faith on both sides; only one of them knows the ledger |
+| Shaw and Kessler | Twenty years, one lie, three years of silence |
+| Coyle and the Deacon | A paid favor Coyle resents |
+| Crane and Kessler | A voice on a telephone; the one name Crane leaves out |
+
 ## Open
-- Topics 3 to 7 (see the top of this doc)
-- Whitcomb before he owned the Courier (a minority shareholder is the working answer; filled out in topic 3)
-- Why Crane is on Coyle's pier tonight, and what he is dying of (topic 3)
+- Topics 4 to 7 (see the top of this doc)
+- The lines marked (proposal) in topic 3, to confirm or change
 - Where the player finds out about the appeals money (topic 4 or 6)
 
 ## Sources
@@ -127,3 +210,14 @@ Options not picked, by question.
 - **Kessler and Shaw:** Shaw as the junior he trained (hero worship that curdled); or Shaw as the older, straight partner who looked away.
 - **Kessler and the Larks:** Edmund's source who never met Vivian before the trial; or strangers.
 - **The pocket watch:** Lark's watch, taken from the scene and set to 3:15; or left unexplained.
+- **Kessler's denial:** the night took the memory and hands it back (supernatural); he remembers everything and is lying to someone, the voice or the record; real blackouts from drink.
+- **Vivian:** she wants Kessler ruined and Abrams is beside the point; or she's worn out and wants it over.
+- **Moreau:** he only wants six o'clock to come; or the bitter partner who did it for money.
+- **Whitcomb:** owned and bled by the Deacon; or old money that wanted a newspaper for a run at office.
+- **The Deacon:** the church as a front; or a tired old king with the negative as his pension. **On Kessler:** property; or contempt.
+- **Shaw:** the resentful second who enjoys the upper hand; or a broken man who half wants Kessler to walk past him.
+- **Crane:** a frightened man who wants a priest; or spite at the Deacon for dropping him.
+- **Coyle:** Crane's old friend, hiding him from the Deacon; or just the man who owns the pier.
+- **The Choirboy:** he knows everything and is at peace with it; or a fighter on wages.
+- **Edmund Lark:** a straight arrow who never meant to keep the deal; or a hard man who used people.
+- **Vivian and Whitcomb:** she never liked him and has suspected the speed of the sale; or no contact at all.
