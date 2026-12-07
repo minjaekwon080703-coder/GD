@@ -2,7 +2,7 @@
 
 A time-loop noir deckbuilder (hobby project): Slay the Spire–style turn fights, a detective reliving the night of a murder in 1940s San Francisco, and a look made entirely of printed paper collage.
 
-This folder holds a snapshot of the design docs and the paper-puppet pipeline, as of December 6, 2026. The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
+This folder holds a snapshot of the design docs and the paper-puppet pipeline, as of December 7, 2026. The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
 
 ## Layout
 ```
@@ -12,7 +12,7 @@ docs/
   Gameplay.md             deck, keepsakes, fights, enemies, the night map, time, Heat, cash, the loop
   Card pool.md            Kessler's 77 reward cards and the memory cards
   Prototype 1 brief.md    the first playable build: one street fight + one interrogation
-  puppets/                each puppet's rig and cut list (Kessler, the dock heavy, Felix Moreau)
+  puppets/                each puppet's rig and cut list (Kessler, the dock heavy, Felix Moreau, and the six street enemies)
 puppets/
   kessler/                the kit that built "Kessler: noir collage" (see its README.md)
   opponents/              the dock heavy and Felix Moreau, in the handled-paper finish
@@ -47,6 +47,6 @@ Characters are patchwork paper puppets: each body part is cut from a different p
 The photos in `puppets/*/src` and `puppets/kessler/sources` are Adobe Stock assets (free assets, licensed to this account in December 2026), plus one AI-generated photo made in Figma. The printed pieces in `out*/` are made from them. They're here so the pipeline can be rerun; they aren't licensed for reuse by anyone else. Check Adobe Stock's licence terms before any public release of the game.
 
 ## Branches
-- **`darkroom`**: the design docs (`docs/`, synced with the claude.ai project "GD"), the exported art (`art/`), the puppet and ending scripts, and small tools (`tools/card-list/`, the card reference page).
+- **`darkroom`**: the design docs (`docs/`, synced with the claude.ai project "GD"), the exported art (`art/`), the puppet and ending scripts, and small tools (`tools/card-list/`, the card reference page; `tools/card-art/`, the card art kit).
 - **`darkroom-game`**: the real game (`darkroom/game/`, TypeScript + Vite), built by Claude Code from `docs/Build prompt - Claude Code.md`, milestone by milestone.
 - **`claude/jolly-tesla-dpgskz`**: the first, two-fight Prototype 1 (plain JS), kept for reference.

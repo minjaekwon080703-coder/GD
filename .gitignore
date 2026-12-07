@@ -1,3 +1,4 @@
 node_modules/
 .DS_Store
 *.log
+darkroom/tools/card-art/out/

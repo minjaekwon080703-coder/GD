@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pickpocket, puppet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#202020}
+.g-pick-root{transform-origin:430px 930px;rotate:0deg}
+.g-pick-legF{transform-origin:409px 530.1px;rotate:3deg}
+.g-pick-shinF{transform-origin:405.5px 713.1px;rotate:-2deg}
+.g-pick-legN{transform-origin:451px 530.1px;rotate:-4deg}
+.g-pick-shinN{transform-origin:456.3px 713.1px;rotate:3deg}
+.g-pick-torso{transform-origin:430px 519.5px;rotate:-5deg}
+.g-pick-fu{transform-origin:350px 357.6px;rotate:8deg}
+.g-pick-ff{transform-origin:341.2px 484.3px;rotate:14deg}
+.g-pick-fh{transform-origin:337.7px 602.2px;rotate:0deg}
+.g-pick-head{transform-origin:430px 325.9px;rotate:-3deg}
+.g-pick-nu{transform-origin:494.0px 357.6px;rotate:8deg}
+.g-pick-nf{transform-origin:502.8px 484.3px;rotate:16deg}
+.g-pick-nh{transform-origin:501.0px 602.2px;rotate:0deg}
+.g-pick-sU{transform-origin:430px 514.1px;rotate:0deg}
+@keyframes i-pick-root{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.g-pick-root{animation:i-pick-root 2.2s ease-in-out 0s infinite}
+@keyframes i-pick-torso{0%,100%{rotate:-5deg}50%{rotate:-6.6deg}}
+.g-pick-torso{animation:i-pick-torso 2.2s ease-in-out 0s infinite}
+@keyframes i-pick-head{0%,100%{rotate:-3deg}50%{rotate:-1.5deg}}
+.g-pick-head{animation:i-pick-head 3.2s ease-in-out -.6s infinite}
+@keyframes i-pick-fu{0%,100%{rotate:8deg}50%{rotate:10deg}}
+.g-pick-fu{animation:i-pick-fu 2.2s ease-in-out -.4s infinite}
+@keyframes i-pick-nu{0%,100%{rotate:8deg}50%{rotate:6deg}}
+.g-pick-nu{animation:i-pick-nu 2.2s ease-in-out -.9s infinite}
+@keyframes i-pick-nh{0%,100%{rotate:0deg}30%{rotate:-8deg}60%{rotate:4deg}}
+.g-pick-nh{animation:i-pick-nh 1.3s ease-in-out 0s infinite}
+@keyframes lift-pick-legF{0%{rotate:3deg;--lift:0.0px}30%,44%{rotate:-14deg;--lift:1.5px}60%,80%{rotate:3deg;--lift:0.0px}100%{rotate:3deg;--lift:0.0px}}
+.lift .g-pick-legF{animation:lift-pick-legF 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-shinF{0%{rotate:-2deg;--lift:0.0px}30%,44%{rotate:16deg;--lift:1.6px}60%,80%{rotate:-2deg;--lift:0.0px}100%{rotate:-2deg;--lift:0.0px}}
+.lift .g-pick-shinF{animation:lift-pick-shinF 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-legN{0%{rotate:-4deg;--lift:0.0px}30%,44%{rotate:24deg;--lift:2.5px}60%,80%{rotate:-4deg;--lift:0.0px}100%{rotate:-4deg;--lift:0.0px}}
+.lift .g-pick-legN{animation:lift-pick-legN 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-shinN{0%{rotate:3deg;--lift:0.0px}30%,44%{rotate:-2deg;--lift:0.4px}60%,80%{rotate:6deg;--lift:0.3px}100%{rotate:3deg;--lift:0.0px}}
+.lift .g-pick-shinN{animation:lift-pick-shinN 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-torso{0%{rotate:-5deg;--lift:0.0px}30%,44%{rotate:-20deg;--lift:1.3px}60%,80%{rotate:3deg;--lift:0.7px}100%{rotate:-5deg;--lift:0.0px}}
+.lift .g-pick-torso{animation:lift-pick-torso 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-fu{0%{rotate:8deg;--lift:0.0px}30%,44%{rotate:-14deg;--lift:2.0px}60%,80%{rotate:18deg;--lift:0.9px}100%{rotate:8deg;--lift:0.0px}}
+.lift .g-pick-fu{animation:lift-pick-fu 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-ff{0%{rotate:14deg;--lift:0.0px}30%,44%{rotate:10deg;--lift:0.4px}60%,80%{rotate:20deg;--lift:0.5px}100%{rotate:14deg;--lift:0.0px}}
+.lift .g-pick-ff{animation:lift-pick-ff 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-head{0%{rotate:-3deg;--lift:0.0px}30%,44%{rotate:-6deg;--lift:0.3px}60%,80%{rotate:3deg;--lift:0.5px}100%{rotate:-3deg;--lift:0.0px}}
+.lift .g-pick-head{animation:lift-pick-head 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-nu{0%{rotate:8deg;--lift:0.0px}30%,44%{rotate:58deg;--lift:4.5px}60%,80%{rotate:4deg;--lift:0.4px}100%{rotate:8deg;--lift:0.0px}}
+.lift .g-pick-nu{animation:lift-pick-nu 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-nf{0%{rotate:16deg;--lift:0.0px}30%,44%{rotate:-4deg;--lift:1.8px}60%,80%{rotate:112deg;--lift:7.0px}100%{rotate:16deg;--lift:0.0px}}
+.lift .g-pick-nf{animation:lift-pick-nf 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-nh{0%{rotate:0deg;--lift:0.0px}30%,44%{rotate:-20deg;--lift:1.8px}60%,80%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.lift .g-pick-nh{animation:lift-pick-nh 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-sU{0%{rotate:0deg;--lift:0.0px}30%,44%{rotate:9.0deg;--lift:0.8px}60%,80%{rotate:-4.8deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.lift .g-pick-sU{animation:lift-pick-sU 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes lift-pick-root{0%{rotate:0deg;translate:0 0}30%,44%{rotate:0deg;translate:-44px 0}60%,80%{rotate:0deg;translate:14px 0}100%{rotate:0deg;translate:0 0}}
+.lift .g-pick-root{animation:lift-pick-root 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+.lift .pick-liftN{animation:lift-pick-s-liftN 1.2s linear 0.00s 1 backwards}
+@keyframes lift-pick-s-liftN{0%,15.9%{opacity:0}16%,50%{opacity:1}50.1%,100%{opacity:0}}
+.lift .pick-fistN{animation:lift-pick-s-fistN 1.2s linear 0.00s 1 backwards}
+@keyframes lift-pick-s-fistN{0%,50.1%{opacity:0}50.2%,88%{opacity:1}88.1%,100%{opacity:0}}
+.lift .pick-handN{animation:lift-pick-h-handN 1.2s linear 0.00s 1 backwards}
+@keyframes lift-pick-h-handN{0%,15.9%{opacity:1}16%,88%{opacity:0}88.1%,100%{opacity:1}}
+@keyframes jab-pick-legF{0%{rotate:3deg;--lift:0.0px}24%{rotate:3deg;--lift:0.0px}42%,56%{rotate:-8deg;--lift:1.0px}100%{rotate:3deg;--lift:0.0px}}
+.jab .g-pick-legF{animation:jab-pick-legF .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-shinF{0%{rotate:-2deg;--lift:0.0px}24%{rotate:-2deg;--lift:0.0px}42%,56%{rotate:5deg;--lift:0.6px}100%{rotate:-2deg;--lift:0.0px}}
+.jab .g-pick-shinF{animation:jab-pick-shinF .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-legN{0%{rotate:-4deg;--lift:0.0px}24%{rotate:-4deg;--lift:0.0px}42%,56%{rotate:14deg;--lift:1.6px}100%{rotate:-4deg;--lift:0.0px}}
+.jab .g-pick-legN{animation:jab-pick-legN .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-shinN{0%{rotate:3deg;--lift:0.0px}24%{rotate:3deg;--lift:0.0px}42%,56%{rotate:-4deg;--lift:0.6px}100%{rotate:3deg;--lift:0.0px}}
+.jab .g-pick-shinN{animation:jab-pick-shinN .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-torso{0%{rotate:-5deg;--lift:0.0px}24%{rotate:2deg;--lift:0.6px}42%,56%{rotate:-13deg;--lift:0.7px}100%{rotate:-5deg;--lift:0.0px}}
+.jab .g-pick-torso{animation:jab-pick-torso .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-fu{0%{rotate:8deg;--lift:0.0px}24%{rotate:22deg;--lift:1.3px}42%,56%{rotate:4deg;--lift:0.4px}100%{rotate:8deg;--lift:0.0px}}
+.jab .g-pick-fu{animation:jab-pick-fu .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-ff{0%{rotate:14deg;--lift:0.0px}24%{rotate:60deg;--lift:4.1px}42%,56%{rotate:70deg;--lift:5.0px}100%{rotate:14deg;--lift:0.0px}}
+.jab .g-pick-ff{animation:jab-pick-ff .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-head{0%{rotate:-3deg;--lift:0.0px}24%{rotate:-3deg;--lift:0.0px}42%,56%{rotate:-5deg;--lift:0.2px}100%{rotate:-3deg;--lift:0.0px}}
+.jab .g-pick-head{animation:jab-pick-head .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-nu{0%{rotate:8deg;--lift:0.0px}24%{rotate:-16deg;--lift:2.2px}42%,56%{rotate:84deg;--lift:6.8px}100%{rotate:8deg;--lift:0.0px}}
+.jab .g-pick-nu{animation:jab-pick-nu .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-nf{0%{rotate:16deg;--lift:0.0px}24%{rotate:92deg;--lift:6.8px}42%,56%{rotate:6deg;--lift:0.9px}100%{rotate:16deg;--lift:0.0px}}
+.jab .g-pick-nf{animation:jab-pick-nf .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-sU{0%{rotate:0deg;--lift:0.0px}24%{rotate:-4.2deg;--lift:0.4px}42%,56%{rotate:4.8deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.jab .g-pick-sU{animation:jab-pick-sU .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes jab-pick-root{0%{rotate:0deg;translate:0 0}24%{rotate:0deg;translate:4px 0}42%,56%{rotate:0deg;translate:-22px 0}100%{rotate:0deg;translate:0 0}}
+.jab .g-pick-root{animation:jab-pick-root .7s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+.jab .pick-fistN{animation:jab-pick-s-fistN .7s linear 0.00s 1 backwards}
+@keyframes jab-pick-s-fistN{0%,13.9%{opacity:0}14%,80%{opacity:1}80.1%,100%{opacity:0}}
+.jab .pick-handN{animation:jab-pick-h-handN .7s linear 0.00s 1 backwards}
+@keyframes jab-pick-h-handN{0%,13.9%{opacity:1}14%,80%{opacity:0}80.1%,100%{opacity:1}}
+@keyframes run-pick-legF{0%{rotate:3deg;--lift:0.0px}14%{rotate:30deg;--lift:2.4px}28%{rotate:-26deg;--lift:2.6px}42%{rotate:30deg;--lift:2.4px}56%,80%{rotate:-26deg;--lift:2.6px}100%{rotate:3deg;--lift:0.0px}}
+.run .g-pick-legF{animation:run-pick-legF 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-shinF{0%{rotate:-2deg;--lift:0.0px}14%{rotate:-44deg;--lift:3.8px}28%{rotate:-8deg;--lift:0.5px}42%{rotate:-44deg;--lift:3.8px}56%,80%{rotate:-8deg;--lift:0.5px}100%{rotate:-2deg;--lift:0.0px}}
+.run .g-pick-shinF{animation:run-pick-shinF 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-legN{0%{rotate:-4deg;--lift:0.0px}14%{rotate:-26deg;--lift:2.0px}28%{rotate:30deg;--lift:3.1px}42%{rotate:-26deg;--lift:2.0px}56%,80%{rotate:30deg;--lift:3.1px}100%{rotate:-4deg;--lift:0.0px}}
+.run .g-pick-legN{animation:run-pick-legN 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-shinN{0%{rotate:3deg;--lift:0.0px}14%{rotate:-8deg;--lift:1.0px}28%{rotate:-44deg;--lift:4.2px}42%{rotate:-8deg;--lift:1.0px}56%,80%{rotate:-44deg;--lift:4.2px}100%{rotate:3deg;--lift:0.0px}}
+.run .g-pick-shinN{animation:run-pick-shinN 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-torso{0%{rotate:-5deg;--lift:0.0px}14%{rotate:14deg;--lift:1.7px}28%{rotate:14deg;--lift:1.7px}42%{rotate:14deg;--lift:1.7px}56%,80%{rotate:14deg;--lift:1.7px}100%{rotate:-5deg;--lift:0.0px}}
+.run .g-pick-torso{animation:run-pick-torso 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-fu{0%{rotate:8deg;--lift:0.0px}14%{rotate:40deg;--lift:2.9px}28%{rotate:-40deg;--lift:4.3px}42%{rotate:40deg;--lift:2.9px}56%,80%{rotate:-40deg;--lift:4.3px}100%{rotate:8deg;--lift:0.0px}}
+.run .g-pick-fu{animation:run-pick-fu 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-ff{0%{rotate:14deg;--lift:0.0px}14%{rotate:60deg;--lift:4.1px}28%{rotate:60deg;--lift:4.1px}42%{rotate:60deg;--lift:4.1px}56%,80%{rotate:60deg;--lift:4.1px}100%{rotate:14deg;--lift:0.0px}}
+.run .g-pick-ff{animation:run-pick-ff 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-head{0%{rotate:-3deg;--lift:0.0px}14%{rotate:10deg;--lift:1.2px}28%{rotate:10deg;--lift:1.2px}42%{rotate:10deg;--lift:1.2px}56%,80%{rotate:10deg;--lift:1.2px}100%{rotate:-3deg;--lift:0.0px}}
+.run .g-pick-head{animation:run-pick-head 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-nu{0%{rotate:8deg;--lift:0.0px}14%{rotate:-40deg;--lift:4.3px}28%{rotate:40deg;--lift:2.9px}42%{rotate:-40deg;--lift:4.3px}56%,80%{rotate:40deg;--lift:2.9px}100%{rotate:8deg;--lift:0.0px}}
+.run .g-pick-nu{animation:run-pick-nu 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-nf{0%{rotate:16deg;--lift:0.0px}14%{rotate:70deg;--lift:4.9px}28%{rotate:70deg;--lift:4.9px}42%{rotate:70deg;--lift:4.9px}56%,80%{rotate:70deg;--lift:4.9px}100%{rotate:16deg;--lift:0.0px}}
+.run .g-pick-nf{animation:run-pick-nf 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-sU{0%{rotate:0deg;--lift:0.0px}14%{rotate:-11.4deg;--lift:1.0px}28%{rotate:-11.4deg;--lift:1.0px}42%{rotate:-11.4deg;--lift:1.0px}56%,80%{rotate:-11.4deg;--lift:1.0px}100%{rotate:0deg;--lift:0.0px}}
+.run .g-pick-sU{animation:run-pick-sU 1.8s linear 0.00s 1 backwards}
+@keyframes run-pick-root{0%{rotate:0deg;translate:0 0}14%{rotate:0deg;translate:40px 0}28%{rotate:0deg;translate:130px 0}42%{rotate:0deg;translate:230px 0}56%,80%{rotate:0deg;translate:420px 0}80.1%{rotate:0deg;translate:420px 0}100%{rotate:0deg;translate:0 0}}
+.run .g-pick-root{animation:run-pick-root 1.8s linear 0.00s 1 backwards}
+@keyframes trip-pick-legF{0%{rotate:3deg;--lift:0.0px}30%,52%{rotate:-6deg;--lift:0.8px}100%{rotate:3deg;--lift:0.0px}}
+.trip .g-pick-legF{animation:trip-pick-legF .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-shinF{0%{rotate:-2deg;--lift:0.0px}30%,52%{rotate:8deg;--lift:0.9px}100%{rotate:-2deg;--lift:0.0px}}
+.trip .g-pick-shinF{animation:trip-pick-shinF .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-legN{0%{rotate:-4deg;--lift:0.0px}30%,52%{rotate:50deg;--lift:4.9px}100%{rotate:-4deg;--lift:0.0px}}
+.trip .g-pick-legN{animation:trip-pick-legN .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-shinN{0%{rotate:3deg;--lift:0.0px}30%,52%{rotate:-22deg;--lift:2.2px}100%{rotate:3deg;--lift:0.0px}}
+.trip .g-pick-shinN{animation:trip-pick-shinN .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-torso{0%{rotate:-5deg;--lift:0.0px}30%,52%{rotate:9deg;--lift:1.3px}100%{rotate:-5deg;--lift:0.0px}}
+.trip .g-pick-torso{animation:trip-pick-torso .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-fu{0%{rotate:8deg;--lift:0.0px}30%,52%{rotate:30deg;--lift:2.0px}100%{rotate:8deg;--lift:0.0px}}
+.trip .g-pick-fu{animation:trip-pick-fu .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-ff{0%{rotate:14deg;--lift:0.0px}30%,52%{rotate:30deg;--lift:1.4px}100%{rotate:14deg;--lift:0.0px}}
+.trip .g-pick-ff{animation:trip-pick-ff .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-head{0%{rotate:-3deg;--lift:0.0px}30%,52%{rotate:4deg;--lift:0.6px}100%{rotate:-3deg;--lift:0.0px}}
+.trip .g-pick-head{animation:trip-pick-head .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-nu{0%{rotate:8deg;--lift:0.0px}30%,52%{rotate:-24deg;--lift:2.9px}100%{rotate:8deg;--lift:0.0px}}
+.trip .g-pick-nu{animation:trip-pick-nu .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-nf{0%{rotate:16deg;--lift:0.0px}30%,52%{rotate:30deg;--lift:1.3px}100%{rotate:16deg;--lift:0.0px}}
+.trip .g-pick-nf{animation:trip-pick-nf .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-sU{0%{rotate:0deg;--lift:0.0px}30%,52%{rotate:-8.4deg;--lift:0.8px}100%{rotate:0deg;--lift:0.0px}}
+.trip .g-pick-sU{animation:trip-pick-sU .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes trip-pick-root{0%{rotate:0deg;translate:0 0}30%,52%{rotate:0deg;translate:-26px 0}100%{rotate:0deg;translate:0 0}}
+.trip .g-pick-root{animation:trip-pick-root .9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-legF{0%{rotate:3deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.8px}50%{rotate:3deg;--lift:0.0px}100%{rotate:3deg;--lift:0.0px}}
+.hit .g-pick-legF{animation:hit-pick-legF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-shinF{0%{rotate:-2deg;--lift:0.0px}18%{rotate:6deg;--lift:0.7px}50%{rotate:-2deg;--lift:0.0px}100%{rotate:-2deg;--lift:0.0px}}
+.hit .g-pick-shinF{animation:hit-pick-shinF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-legN{0%{rotate:-4deg;--lift:0.0px}18%{rotate:10deg;--lift:1.3px}50%{rotate:-4deg;--lift:0.0px}100%{rotate:-4deg;--lift:0.0px}}
+.hit .g-pick-legN{animation:hit-pick-legN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-shinN{0%{rotate:3deg;--lift:0.0px}18%{rotate:8deg;--lift:0.4px}50%{rotate:3deg;--lift:0.0px}100%{rotate:3deg;--lift:0.0px}}
+.hit .g-pick-shinN{animation:hit-pick-shinN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-torso{0%{rotate:-5deg;--lift:0.0px}18%{rotate:17deg;--lift:2.0px}50%{rotate:3deg;--lift:0.7px}100%{rotate:-5deg;--lift:0.0px}}
+.hit .g-pick-torso{animation:hit-pick-torso .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-fu{0%{rotate:8deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.4px}50%{rotate:8deg;--lift:0.0px}100%{rotate:8deg;--lift:0.0px}}
+.hit .g-pick-fu{animation:hit-pick-fu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-ff{0%{rotate:14deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.9px}50%{rotate:14deg;--lift:0.0px}100%{rotate:14deg;--lift:0.0px}}
+.hit .g-pick-ff{animation:hit-pick-ff .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-head{0%{rotate:-3deg;--lift:0.0px}18%{rotate:16deg;--lift:1.7px}50%{rotate:3deg;--lift:0.5px}100%{rotate:-3deg;--lift:0.0px}}
+.hit .g-pick-head{animation:hit-pick-head .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-nu{0%{rotate:8deg;--lift:0.0px}18%{rotate:-34deg;--lift:3.8px}50%{rotate:8deg;--lift:0.0px}100%{rotate:8deg;--lift:0.0px}}
+.hit .g-pick-nu{animation:hit-pick-nu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-nf{0%{rotate:16deg;--lift:0.0px}18%{rotate:-46deg;--lift:5.6px}50%{rotate:16deg;--lift:0.0px}100%{rotate:16deg;--lift:0.0px}}
+.hit .g-pick-nf{animation:hit-pick-nf .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-sU{0%{rotate:0deg;--lift:0.0px}18%{rotate:-5.2deg;--lift:0.5px}50%{rotate:-8.8deg;--lift:0.8px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-pick-sU{animation:hit-pick-sU .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-pick-root{0%{rotate:0deg;translate:0 0}18%{rotate:0deg;translate:34px 0}50%{rotate:0deg;translate:8px 0}100%{rotate:0deg;translate:0 0}}
+.hit .g-pick-root{animation:hit-pick-root .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+.pick-fistN,.pick-liftN{opacity:0}
+
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.scraps{position:absolute;inset:0}
+.scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.hit .scrap{animation-name:scrap;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+.ctl:hover .strip{translate:0 -3px}.strip{transition:translate .15s ease-out}
+.ctl:focus-visible{outline:2px solid #b3b3b3;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.g,.pc,.scrap,.prop{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 800px; height: 960px; overflow: hidden; background: #202020; font-family: 'Boston Traffic', 'Courier New', monospace; color: #c5c5c5">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 55% 35%, #282828 0%, #1c1c1c 100%)"></div><img aria-hidden="true" src="../blobs/a1efd82e218c833993d8088336631227.webp" alt="" style="position: absolute; left: 10px; top: 90px; width: 740px; height: 400px; transform: rotate(-3deg); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><img aria-hidden="true" src="../blobs/b1b9b92c5233f1a2b790dcc788faee1c.webp" alt="" style="position: absolute; left: 40px; top: 270px; width: 220px; height: 430px; transform: rotate(-4deg) scaleX(-1); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><div aria-hidden="true" style="position: absolute; left: 26px; top: 650px; width: 262px; transform: rotate(3deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.7))"><div style="box-sizing: border-box; padding: 10px 14px 12px; background: #999999; clip-path: polygon(0.0% 1.1%, 4.1% 0.4%, 9.7% 2.3%, 15.9% 2.0%, 19.9% 1.1%, 24.9% 0.1%, 29.6% 0.2%, 35.5% 0.5%, 41.3% 1.6%, 48.3% 0.4%, 55.0% 0.3%, 59.6% 0.6%, 63.6% 2.3%, 68.0% 2.0%, 72.4% 3.0%, 77.7% 0.5%, 80.6% 2.0%, 85.5% 1.8%, 91.4% 3.0%, 94.9% 0.5%, 99.5% 1.6%, 99.9% 0.0%, 98.0% 5.9%, 99.5% 9.1%, 98.2% 15.4%, 98.0% 22.1%, 99.0% 28.5%, 98.8% 32.7%, 99.7% 39.4%, 99.5% 43.3%, 98.2% 49.6%, 99.2% 53.0%, 99.4% 56.7%, 98.6% 62.4%, 99.0% 68.5%, 99.7% 75.7%, 98.2% 81.9%, 99.8% 88.8%, 100.0% 95.9%, 100.0% 98.2%, 94.9% 99.8%, 89.8% 99.3%, 86.0% 97.1%, 79.3% 98.0%, 75.2% 97.4%, 68.7% 98.9%, 63.6% 100.0%, 59.5% 99.8%, 53.1% 98.9%, 49.0% 97.1%, 45.2% 97.5%, 41.9% 99.6%, 35.4% 97.4%, 31.8% 97.7%, 25.8% 97.6%, 22.6% 97.3%, 15.6% 97.9%, 12.0% 100.0%, 5.0% 97.9%, 1.7% 100.0%, 2.0% 94.9%, 2.1% 89.1%, 1.1% 84.3%, 0.3% 79.3%, 1.2% 72.7%, 0.1% 69.3%, 1.5% 62.4%, 1.6% 56.2%, 1.3% 49.9%, 1.0% 45.6%, 1.4% 40.2%, 1.3% 36.2%, 0.5% 29.6%, 2.0% 25.8%, 0.4% 18.7%, 1.5% 13.1%, 1.0% 9.5%, 0.4% 4.7%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 27px; line-height: 0.95; color: #222222; letter-spacing: 1px">MARKET CROWDS<br>WARNED OF DIPS</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px"><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div></div></div></div><div aria-hidden="true" style="position: absolute; left: 420px; top: -90px; width: 300px; height: 240px; background: #823632; opacity: 0.12; clip-path: polygon(93.0% 50.0%, 95.8% 61.3%, 85.6% 68.7%, 87.2% 83.0%, 76.0% 87.7%, 64.5% 88.3%, 55.7% 97.2%, 44.3% 96.5%, 34.9% 89.9%, 23.1% 89.0%, 14.6% 81.3%, 6.6% 72.8%, 9.9% 59.9%, 2.8% 50.0%, 9.8% 40.1%, 11.4% 29.8%, 19.7% 23.1%, 22.3% 9.9%, 32.5% 3.9%, 44.5% 4.8%, 55.5% 5.0%, 67.5% 3.9%, 74.6% 14.3%, 84.2% 19.7%, 91.8% 28.1%, 92.1% 39.6%)"></div><div aria-hidden="true" style="position: absolute; left: -20px; top: 876px; width: 860px; height: 110px; background: #1a1a1a; clip-path: polygon(0.0% 0.5%, 3.0% 1.0%, 7.6% 9.0%, 11.1% 9.7%, 16.6% 7.0%, 18.9% 5.4%, 23.0% 4.1%, 26.7% 5.0%, 30.4% 9.8%, 34.9% 9.4%, 39.1% 2.3%, 44.7% 11.8%, 50.4% 7.9%, 55.1% 8.3%, 59.9% 5.6%, 62.6% 9.4%, 67.2% 3.8%, 71.3% 2.1%, 74.5% 4.8%, 78.5% 3.5%, 81.5% 11.9%, 84.2% 4.6%, 90.0% 4.8%, 95.3% 4.8%, 97.6% 6.0%, 100.0% 0.0%, 100.0% 3.1%, 100.0% 6.7%, 100.0% 11.6%, 100.0% 17.2%, 100.0% 20.2%, 100.0% 23.6%, 100.0% 29.0%, 100.0% 33.9%, 100.0% 37.4%, 100.0% 40.9%, 100.0% 43.6%, 100.0% 49.1%, 100.0% 54.7%, 100.0% 57.8%, 100.0% 62.7%, 100.0% 66.4%, 100.0% 70.0%, 100.0% 73.2%, 100.0% 77.3%, 100.0% 82.7%, 100.0% 86.1%, 100.0% 89.4%, 100.0% 94.1%, 100.0% 99.7%, 100.0% 100.0%, 96.7% 100.0%, 92.4% 100.0%, 89.5% 100.0%, 86.7% 100.0%, 83.6% 100.0%, 78.6% 100.0%, 73.8% 100.0%, 69.2% 100.0%, 64.3% 100.0%, 58.7% 100.0%, 54.3% 100.0%, 51.1% 100.0%, 45.5% 100.0%, 40.7% 100.0%, 35.5% 100.0%, 32.9% 100.0%, 29.3% 100.0%, 27.0% 100.0%, 22.4% 100.0%, 16.8% 100.0%, 13.7% 100.0%, 8.0% 100.0%, 4.6% 100.0%, 0.0% 100.0%, 0.0% 95.4%, 0.0% 92.9%, 0.0% 88.9%, 0.0% 83.9%, 0.0% 81.7%, 0.0% 77.4%, 0.0% 73.3%, 0.0% 68.4%, 0.0% 63.4%, 0.0% 59.0%, 0.0% 55.0%, 0.0% 51.0%, 0.0% 45.9%, 0.0% 41.9%, 0.0% 38.4%, 0.0% 34.3%, 0.0% 28.5%, 0.0% 23.7%, 0.0% 20.0%, 0.0% 17.4%, 0.0% 12.3%, 0.0% 9.2%, 0.0% 5.5%, 0.0% 1.9%)"></div><div aria-hidden="true" class="pz {{animClass}}" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px"><div aria-hidden="true" class="pm" style="position: absolute; left: 60px; top: 0px; width: 800px; height: 960px"><div aria-hidden="true" style="position: absolute; left: 260px; top: 908px; width: 340px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0))"></div><div class="g g-pick-root"><div class="g g-pick-legF"><img class="pc pick-thighF" src="../blobs/0ab6c29a06c8714ed40e66510ecdaf8c.webp" alt="" style="left: 377px; top: 514px; width: 66px; height: 226px"><div class="brad" style="left: 405.0px; top: 526.1px"></div><div class="g g-pick-shinF"><img class="pc pick-shinF" src="../blobs/4156e905bc7d20017397e95efd58334b.webp" alt="" style="left: 366px; top: 688px; width: 70px; height: 266px"><div class="brad" style="left: 401.5px; top: 709.1px"></div></div></div><div class="g g-pick-legN"><img class="pc pick-thighN" src="../blobs/5323924e68d70ad9678ef2ee146f865b.webp" alt="" style="left: 420px; top: 517px; width: 62px; height: 221px"><div class="brad" style="left: 447.0px; top: 526.1px"></div><div class="g g-pick-shinN"><img class="pc pick-shinN" src="../blobs/7afa5e429fe74356672e965e526e813e.webp" alt="" style="left: 416px; top: 684px; width: 67px; height: 245px"><div class="brad" style="left: 452.3px; top: 709.1px"></div></div></div><div class="g g-pick-torso"><div class="g g-pick-fu"><img class="pc pick-upperF" src="../blobs/9ef3573d8f9f2aeb2bc1cc9e8bd56943.webp" alt="" style="left: 317px; top: 328px; width: 38px; height: 181px"><div class="g g-pick-ff"><img class="pc pick-foreF" src="../blobs/65cb9c92c439d4d8203d50d39e40d8dc.webp" alt="" style="left: 321px; top: 462px; width: 31px; height: 146px"><div class="brad" style="left: 337.2px; top: 480.3px"></div><div class="g g-pick-fh"><img class="pc pick-handF" src="../blobs/4afa6d65d5fd4204e346176390f07005.webp" alt="" style="left: 308px; top: 577px; width: 51px; height: 70px"><div class="brad" style="left: 333.7px; top: 598.2px"></div></div></div></div><img class="pc pick-shirt" src="../blobs/4f68e9d1e77fc323579cd6b381a6ea05.webp" alt="" style="left: 393px; top: 314px; width: 71px; height: 95px"><img class="pc pick-torso" src="../blobs/99b199537942f93768908ce3cad05caa.webp" alt="" style="left: 346px; top: 325px; width: 168px; height: 196px"><div class="brad" style="left: 346.0px; top: 353.6px"></div><div class="brad" style="left: 426.0px; top: 321.9px"></div><div class="g g-pick-sU"><img class="pc pick-skirt" src="../blobs/cad7be75d60870a037d1cc58e7d4d3d3.webp" alt="" style="left: 328px; top: 509px; width: 201px; height: 122px"><div class="brad" style="left: 426.0px; top: 510.1px"></div></div><div class="g g-pick-head"><img class="pc pick-head" src="../blobs/a9bece45e83479ea2821ec9e25566e75.webp" alt="" style="left: 351px; top: 208px; width: 128px; height: 125px"></div><div class="g g-pick-nu"><img class="pc pick-upperN" src="../blobs/4bb1e420cef3c673fbbe8c33405285c2.webp" alt="" style="left: 468px; top: 330px; width: 46px; height: 179px"><div class="brad" style="left: 490.0px; top: 353.6px"></div><div class="g g-pick-nf"><img class="pc pick-foreN" src="../blobs/1e3590ade63656dfe6cda32681996149.webp" alt="" style="left: 482px; top: 462px; width: 33px; height: 146px"><div class="brad" style="left: 498.8px; top: 480.3px"></div><div class="g g-pick-nh"><img class="pc pick-handN" src="../blobs/362d0dc1fc3d33c2ccdb9f0a14acf8d4.webp" alt="" style="left: 471px; top: 577px; width: 52px; height: 71px"><img class="pc pick-liftN" src="../blobs/4a71b3bb484bc2fc3cae5c723245ede9.webp" alt="" style="left: 476px; top: 582px; width: 76px; height: 116px"><img class="pc pick-fistN" src="../blobs/0641ed8136f7c117acce565bca5699a3.webp" alt="" style="left: 475px; top: 582px; width: 60px; height: 85px"><div class="brad" style="left: 497.0px; top: 598.2px"></div></div></div></div></div></div><div class="scraps"><div class="scrap" style="left: 429px; top: 265px; width: 9px; height: 7px; --dx: 85px; --dy: 14px; --r: 201deg; animation-delay: 0.05s; background: #6d2b28; clip-path: polygon(91.9% 50.0%, 79.1% 74.4%, 55.8% 82.9%, 32.7% 80.0%, 18.5% 61.5%, 16.2% 37.7%, 35.0% 24.1%, 55.1% 20.8%, 74.5% 29.4%)"></div><div class="scrap" style="left: 433px; top: 267px; width: 13px; height: 12px; --dx: 120px; --dy: -35px; --r: 7deg; animation-delay: 0.00s; background: #823632; clip-path: polygon(78.0% 50.0%, 84.6% 79.0%, 55.9% 83.6%, 27.4% 89.1%, 23.4% 59.7%, 21.4% 39.6%, 35.6% 25.1%, 55.2% 20.8%, 77.9% 26.6%)"></div><div class="scrap" style="left: 445px; top: 254px; width: 16px; height: 16px; --dx: 48px; --dy: -66px; --r: -226deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(87.8% 50.0%, 79.1% 74.4%, 58.2% 96.3%, 33.8% 78.1%, 6.8% 65.7%, 12.4% 36.3%, 30.7% 16.6%, 55.2% 20.5%, 83.0% 22.3%)"></div><div class="scrap" style="left: 443px; top: 265px; width: 14px; height: 11px; --dx: 44px; --dy: -137px; --r: -215deg; animation-delay: 0.02s; background: #6d2b28; clip-path: polygon(99.7% 50.0%, 72.5% 68.8%, 56.6% 87.3%, 25.6% 92.2%, 23.3% 59.7%, 23.5% 40.4%, 31.3% 17.5%, 56.4% 13.6%, 75.3% 28.8%)"></div><div class="scrap" style="left: 440px; top: 246px; width: 8px; height: 5px; --dx: 115px; --dy: 61px; --r: 209deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(90.2% 50.0%, 76.3% 72.0%, 55.6% 81.6%, 35.4% 75.2%, 7.7% 65.4%, 22.3% 39.9%, 30.4% 16.1%, 56.4% 13.5%, 83.2% 22.1%)"></div><div class="scrap" style="left: 425px; top: 266px; width: 10px; height: 7px; --dx: 116px; --dy: -81px; --r: -218deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(99.2% 50.0%, 77.1% 72.8%, 54.9% 77.7%, 30.5% 83.8%, 10.2% 64.5%, 23.3% 40.3%, 35.4% 24.8%, 58.0% 4.8%, 82.9% 22.4%)"></div><div class="scrap" style="left: 437px; top: 247px; width: 16px; height: 11px; --dx: 134px; --dy: -37px; --r: 188deg; animation-delay: 0.04s; background: #6d2b28; clip-path: polygon(95.5% 50.0%, 83.5% 78.1%, 57.3% 91.3%, 26.2% 91.2%, 19.6% 61.1%, 17.0% 38.0%, 28.6% 12.9%, 58.5% 1.9%, 83.7% 21.7%)"></div><div class="scrap" style="left: 424px; top: 260px; width: 16px; height: 17px; --dx: 79px; --dy: -113px; --r: -193deg; animation-delay: 0.06s; background: #823632; clip-path: polygon(88.3% 50.0%, 75.0% 71.0%, 58.6% 98.6%, 31.7% 81.7%, 4.9% 66.4%, 15.3% 37.4%, 36.0% 25.7%, 57.4% 8.3%, 73.6% 30.2%)"></div><div class="scrap" style="left: 434px; top: 250px; width: 9px; height: 6px; --dx: 121px; --dy: -64px; --r: 170deg; animation-delay: 0.00s; background: #823632; clip-path: polygon(92.4% 50.0%, 82.0% 76.8%, 55.5% 81.1%, 28.0% 88.1%, 8.7% 65.0%, 13.0% 36.5%, 34.8% 23.7%, 54.8% 22.6%, 88.1% 18.1%)"></div></div></div></div><div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 70% 60% at 90% 4%, rgba(120,43,41,0.21) 0%, rgba(120,43,41,0.08) 45%, rgba(0,0,0,0) 72%)"></div><div style="position: absolute; left: 22px; top: 838px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin: 0; padding: 8px 16px 6px; background: #b8b8b8; color: #222222; font-family: '28 Days Later', 'Courier New', monospace; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 1px; clip-path: polygon(0.0% 7.4%, 8.0% 8.2%, 13.5% 2.8%, 18.4% 6.9%, 23.3% 5.4%, 28.6% 4.7%, 36.2% 5.4%, 41.4% 7.6%, 49.6% 2.2%, 54.4% 5.7%, 61.7% 0.1%, 67.3% 6.2%, 72.0% 7.7%, 78.4% 1.9%, 83.3% 8.8%, 90.3% 0.7%, 98.6% 8.4%, 100.0% 0.0%, 100.0% 7.5%, 100.0% 11.6%, 100.0% 19.3%, 100.0% 28.0%, 100.0% 31.5%, 100.0% 37.3%, 100.0% 43.1%, 100.0% 51.7%, 100.0% 56.6%, 100.0% 60.2%, 100.0% 65.4%, 100.0% 70.5%, 100.0% 77.3%, 100.0% 85.1%, 100.0% 93.4%, 100.0% 97.4%, 100.0% 97.0%, 96.6% 98.8%, 88.4% 96.6%, 81.0% 93.3%, 76.8% 100.0%, 68.7% 95.6%, 61.7% 98.1%, 55.9% 92.0%, 48.2% 92.0%, 43.4% 92.7%, 38.3% 95.7%, 34.1% 96.0%, 28.4% 95.6%, 24.6% 99.0%, 18.7% 95.0%, 11.4% 97.5%, 5.6% 95.3%, 0.5% 94.2%, 0.0% 100.0%, 0.0% 94.6%, 0.0% 90.9%, 0.0% 85.1%, 0.0% 80.7%, 0.0% 73.7%, 0.0% 67.0%, 0.0% 61.9%, 0.0% 55.1%, 0.0% 49.2%, 0.0% 42.4%, 0.0% 33.8%, 0.0% 29.2%, 0.0% 23.8%, 0.0% 19.7%, 0.0% 12.7%, 0.0% 7.8%, 0.0% 0.3%)">Pickpocket</h1></div><div style="transform: rotate(3deg); margin-left: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6))"><p style="margin: 0; padding: 6px 12px 5px; background: #a4a4a4; color: #272727; font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; letter-spacing: 1px; clip-path: polygon(1.8% 1.1%, 96.5% 1.5%, 99.6% 99.1%, 2.3% 96.7%)">[STREET]</p></div></div><nav aria-label="Moves" style="position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><button class="ctl" onClick="{{lift}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(3.3% 2.5%, 98.3% 2.0%, 98.5% 97.6%, 1.0% 98.9%)">LIFT</span></span></button><button class="ctl" onClick="{{jab}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(1.6% 3.5%, 97.0% 1.4%, 96.4% 97.0%, 0.7% 99.7%)">JAB</span></span></button><button class="ctl" onClick="{{run}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b2b2b2; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(3.7% 1.4%, 97.1% 2.0%, 97.6% 97.5%, 2.4% 99.8%)">RUN</span></span></button><button class="ctl" onClick="{{trip}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(1.0% 3.8%, 99.4% 3.0%, 99.5% 98.9%, 2.1% 97.0%)">TRIP</span></span></button><button class="ctl" onClick="{{hit}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(0.9% 3.7%, 96.9% 0.2%, 96.1% 99.4%, 2.2% 98.3%)">TAKE A HIT</span></span></button></nav>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 72% at 52% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%)"></div>
+<svg aria-hidden="true" width="800" height="960" viewBox="0 0 800 960" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay"><filter id="ngrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="800" height="960" filter="url(#ngrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":960}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._t) clearTimeout(this._t);
+}
+play(name, ms) {
+if (this._t) clearTimeout(this._t);
+this.setState({ anim: '' });
+requestAnimationFrame(() => {
+this.setState({ anim: name });
+this._t = setTimeout(() => this.setState({ anim: '' }), ms);
+});
+}
+renderVals() {
+const st = this.state || {};
+return {
+animClass: st.anim || '',
+lift: () => this.play('lift', 1260),
+jab: () => this.play('jab', 760),
+run: () => this.play('run', 1860),
+trip: () => this.play('trip', 960),
+hit: () => this.play('hit', 960),
+};
+}
+}
+</script>
+</body>
+</html>
