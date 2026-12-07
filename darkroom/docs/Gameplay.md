@@ -150,7 +150,7 @@ Decided December 6, 2026; **rewritten later that day** with the layout. **The da
 - **Shape: branching paths, like Slay the Spire.** You only move forward, row by row, from 10 pm toward dawn. **40 rows**, more than anyone can reach: even a route that skips every fight costs about 12.5 minutes a row.
 - **Lanes are districts.** Usually **three lanes: Docks, Downtown, Hills.**
   - **Docks:** the waterfront (Crane at 3:15, behind Iron Mike Coyle), the pub.
-  - **Downtown:** the hotel bar (Vivian), the Courier building (Whitcomb), the jazz club (the Deacon, behind the Choirboy), and the police precinct (after 3:15, where you turn yourself in).
+  - **Downtown:** the hotel bar (Vivian), the Courier building (Whitcomb), the jazz club (the Deacon, behind the Choirboy), and the police precinct (after 3:15, once you've made the accusation on the case board; where you turn yourself in).
   - **Hills:** Moreau's photo studio, the chapel.
   - **The Market** (a fourth lane, random stops only) splits off Downtown in the busy middle of the night.
 - **The shape is rolled every night** (from the night's seed):
@@ -438,11 +438,20 @@ Decided on December 6, 2026. Memory cards are what Kessler carries from loop to 
   | The random nobody | I was home all night | 1 |
 
 - **Lie memories are sure and strong:** **0 Nerve, Opener and Hold**, so a memory waits in your hand until its lie shows up or gets told. Each one **cancels or tears down its own lie** and deals **12 damage** (a tear-down gives half, 6, by the usual rule), then **Burns**. So each one works once per fight. This is the late-loop power moment the concept promises.
-- **Clue memories** sit on the case board for accusing (you need 2 of the 3; see Case: rules in Concept v1.md), and they're **cards only in the final fight**, where each one cancels one of his denials in phase 1. They're **drawn normally (not Openers) and Hold**, so you can collect all three for the Accusation, or spend one early on a denial; each one Burns.
+- **Clue memories** sit on the case board for accusing (you need all three; see Case board and accusing, below), and they're **cards only in the final fight**, where each one cancels one of his denials in phase 1. They're **drawn normally (not Openers) and Hold**, so you can collect all three for the Accusation, or spend one early on a denial; each one Burns.
 - **Their own card type, Memory:** no other card reads them (Airtight case, Dossier and Say that again skip them), and they **never upgrade**.
 - **Kessler's one Deduction:** playing **all three clue memories in one turn** of the final fight makes an **Accusation**, a huge hit to his Composure in phase 1.
 - **A failed interrogation** still turns the lies you exposed into memories; **Whitcomb's envelope** doesn't (no clue, no memory).
 - **After a warning** (a wrong accusation changes the killer), **the nobody's memory is lost**: it was about a man who no longer kills.
+
+### Case board and accusing
+Decided December 7, 2026, with the case board screen (Look.md). This makes the *Return of the Obra Dinn* idea under Drafts real.
+
+- **You accuse on the case board.** It has a **WHO slot**: pin a photo there and tie your **Motive, Means and Opportunity** clue memories to it with **white string**. **All three are needed** (it was 2 of the 3; Concept v1.md, Case: rules).
+- **His photo goes up at two clues:** once you hold two clue memories, the WHO slot takes one more photograph, his own, and the player pins it there (Story.md, The turn, step 3). Pinning it isn't the accusation; the string from the third clue is.
+- **The accusation opens the precinct:** with all three clues tied to his photo, the accusation is made, and **the police precinct opens to him after 3:15**. Until then its pin can be walked past but not used.
+- **A wrong accusation:** tying the three clues to anyone else's photo (Vivian, Moreau, Whitcomb, the Deacon, Shaw or the nobody) is the wrong accusation: **the warning** fires and the killer changes (Concept v1.md), and the precinct stays shut.
+- **The clue memories stay on the board** as cards for the final fight (Memory cards); tying them to his photo doesn't spend them.
 
 ### Cash and shops
 Decided on December 6, 2026. Cash resets at dawn like everything else in the night, so it's spent the night it's earned.
@@ -510,7 +519,7 @@ Decided on December 6, 2026. Schedules are **the same every loop**. Between plac
 | **The random nobody** | Before 3:15, somewhere that fits his kind (the drunk at the pub, the gang member on a Docks corner, the cop on his beat Downtown). You can **spot** him there (a case-board note) but not catch him · **the scene, 3:15–3:45**: the only place to catch him |
 | **Mickey Shaw** | After 3:15 only. Early loops: right after you catch the nobody. Late loops: on the steps of the **police precinct**, to stop your confession |
 
-- **The police precinct:** a Downtown stop, open after 3:15 (its rows in Night map layout.md). It's where Kessler turns himself in.
+- **The police precinct:** a Downtown stop, open after 3:15 **once the accusation is made on the case board** (see Case board and accusing; its rows in Night map layout.md). It's where Kessler turns himself in.
 - **Remembered schedules:** once you've seen a suspect at a place, every pin of that place shows their window on later loops ("Vivian, hotel bar, 10:00–1:00"), like a note on the case board. Since every place's rows move each night, the note follows the place, not the row.
 - **Warned suspects** (after a failed interrogation) leave for their next place right away, or go home if it was their last, and they're tougher there.
 - **How much fits in a night:** a sharp route can catch Vivian, Whitcomb and Moreau and still beat Coyle before 3:15, but only just. Most nights manage two.
@@ -566,7 +575,7 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 | All-night diner (shop) | Buy food and drink items |
 | Pawn shop / informant (shop) | Buy other items, keepsakes (2 for sale each visit; swap one of yours here), cards and tips; pay off the informant (−2 Heat for $6); upgrade a Dirty card (+1 Guilt) |
 | The scene | Where Crane is murdered at 3:15 (on the waterfront) |
-| Police precinct | After 3:15: turn yourself in (Shaw waits on the steps in late loops) |
+| Police precinct | After 3:15, once you've accused yourself on the case board: turn yourself in (Shaw waits on the steps in late loops) |
 
 **Keepsakes:** see Decided. Three keepsake ideas moved elsewhere (decided): the **.38** became an item (see Items), and the **press pass** and **trench coat** became cards (see Card pool.md).
 
@@ -583,7 +592,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **The voice as game master** (Leshy): one rule for each night, such as rain making walks longer.
 
 **From other games**
-- **The case board is the accusation** (*Return of the Obra Dinn*): you accuse by pinning photos into who, how and where slots and tying them with white string, not with a button. A wrong board only gets "something's wrong" (the warning).
+- **The case board is the accusation** (*Return of the Obra Dinn*): **decided December 7, 2026**, as one WHO slot with the three clues tied to it in white string (see Case board and accusing).
 - **His old self cuts in** (*Disco Elysium*'s inner voices): during interrogations his old self suggests something cruel, as a free Dirty card offered for one turn. **It's drawn even when your hand is full** (past the 10-card limit), so the temptation always gets through. Ties into the final boss.
 - **People remember failure** (*Hades*): suspects and Shaw react to how earlier loops went ("you look like you've done this before"). Mostly writing.
 - **Print finishes** (*Balatro*'s editions): an upgrade can leave a print **double-exposed** (its effect repeats once a fight), **solarized** (a bonus when you're low on time) or **fogged** (cheaper, but Fades). Variety without new cards.
@@ -691,8 +700,11 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
 - **What each of the seven Flashback scenes shows**, and what the Flashback does once all seven are seen
+- **Whether the accusation stays made across loops** (the case board itself stays, so the clues do; whether the precinct stays open from then on is still to decide)
+- **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Accusing needs 2 of the 3 clue memories; where you accuse is not said" and the draft "the case board is the accusation, with who, how and where slots" → **all 3 clues, tied with white string to a photo in one WHO slot on the case board; his photo opens the precinct, anyone else's is the wrong accusation** (December 7, 2026). His photo is still pinned at two clues. Options not picked: accusing at the precinct stop, or with an ACCUSE strip anywhere; keeping 2 of 3; pinning his photo only at the third clue, or at the first; the accusation as a record only, or as what unlocks the Confess card; wrong accusations only in stage 1, or none at all.
 - Stop screen rules, options not picked (December 7, 2026): 3 pawn-shop cards rolled like a reward, or 5; leaving an unused stop for only the walk (5 minutes); leaving the evidence room with no card; leaving the pub for the backdrops round.
 - "The loop 3 and loop 5 moves for Vivian, Whitcomb, the Deacon and the nobody: designed with them" → **decided December 7, 2026** (see Loop 3 and loop 5 moves). Options not picked: for Vivian, Turns her ring (a Stall: 6 minutes and +4 Composure) with Composes herself healing 12, or Say his name (two Regrets) with Behind the veil (Pressure deals 2 less); for Whitcomb, a $35 Envelope offered three times with one already in your opening hand, or Make a call at 10 minutes with a failed interrogation costing +5 Heat; for the Deacon, Collection plate ($8, or +2 Heat) with Leverage adding two Doubts, or Laying on of hands (two cards locked) with Nod to the boys hitting twice; for the nobody, Swings at you (6 minutes and a Wound) with Panics (always Bolts below half Composure), or Clam up at 8 minutes with his lie already told at the start.
 - "Guilt has no way down (the chapel only removes cards)" → **removing a Dirty card at the chapel takes 1 Guilt off, once a loop** (December 7, 2026). Options not picked: no way down, with the low Guilt tier set wide enough for all three Flashbacks plus a few slips; redemptive acts as the way down (saving Crane −2 and a Dirty removal −1, each once a loop); taking the Guilt off the Flashback (30 minutes instead).

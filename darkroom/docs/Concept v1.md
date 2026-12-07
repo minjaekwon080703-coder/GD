@@ -67,7 +67,7 @@ The three clue tags (**Motive, Means, Opportunity**) are **Kessler's own**. Thre
 ### Case: the Solve arc (three stages)
 1. **Catch the nobody:** you catch the random killer at 3:15. It's an anticlimax. Then **Mickey Shaw** tries to shut the case down, and you fight him in a street brawl (the middle boss). Beating him opens stage 2.
 2. **The old case:** the suspects each hold a piece of Kessler's past. After confusion and thought, he realizes the killer was never the point: the voice was leading him to his own past.
-3. **Accuse yourself (the main one):** save Crane before 3:15, then, after 3:15, get past a stronger Shaw who tries to stop your confession, and turn yourself in. That starts the final fight against his old self.
+3. **Accuse yourself (the main one):** make the accusation on the case board with all three clues, save Crane before 3:15, then, after 3:15, get past a stronger Shaw who tries to stop your confession, and turn yourself in. That starts the final fight against his old self.
 
 ### Case: the final fight (Kessler's old self)
 The boss is a collage of the man Kessler used to be, the one who made the forged photo.
@@ -83,8 +83,9 @@ The boss is a collage of the man Kessler used to be, the one who made the forged
 - **Walking away** (not playing Confess): with Crane saved, it leads to **Half truth**; with Crane dead, it counts as **Silent dawn** (he turns his back on the voice).
 
 ### Case: rules
-- **Accusing:** you need at least **2 of the 3** clue memories (Kessler's own Motive, Means, Opportunity) to make an accusation.
-- **Wrong accusation:** the killer changes. A different random person kills at a different time or place, guarded by a new random tough.
+- **Accusing:** you need **all 3** clue memories (Kessler's own Motive, Means, Opportunity) to make an accusation (changed December 7, 2026; it was 2 of the 3). **You accuse on the case board** (see Gameplay.md, Case board and accusing): pin a photo in the WHO slot and tie all three clues to it with white string. **His own photo is the right answer**, and the accusation **opens the police precinct** (after 3:15), where he turns himself in.
+- **His photo goes up before the accusation:** with two of the three clues, the WHO slot takes his photograph and the player pins it (Story.md, The turn); the accusation itself waits for the third.
+- **Wrong accusation** (tying the three clues to anyone else's photo in the WHO slot): the killer changes. A different random person kills at a different time or place, guarded by a new random tough.
 - **Loop limit:** about **7 loops** (about 5 hours) is both the target and a limit.
 - **After the bad ending:** restart the case on the same save. The game remembers the failure: your ending gallery is kept, and the story notices the failed attempt (for example, new déjà-vu lines).
 
@@ -187,4 +188,5 @@ Gameplay decisions that were replaced are listed in Gameplay.md.
 - "A different random killer every loop" → the same nobody every loop until a warning; which nobody is random per new game.
 - "Rainy 1940s city (unnamed)" → San Francisco.
 - "Whether anyone else remembers the loops: a mystery" → Mickey Shaw becomes aware of the loop (still only revealed through hints and the bad ending).
+- "Accusing needs at least 2 of the 3 clue memories (where you accuse: not said)" → **all 3, made on the case board**, with his photo in the WHO slot; the accusation opens the precinct; tying the clues to anyone else is the wrong accusation (December 7, 2026). His photo is still pinned at the second clue. Options not picked: accusing at the precinct stop, or with an ACCUSE strip anywhere; keeping 2 of 3; pinning his photo only at the third clue, or at the first; the accusation as a record only, or as what unlocks the Confess card; wrong accusations only in stage 1, or none at all.
 - "Shaw shows up right after you catch the nobody, any time" → Shaw only shows up after 3:15, so he never blocks the save; in late loops he tries to stop your confession.

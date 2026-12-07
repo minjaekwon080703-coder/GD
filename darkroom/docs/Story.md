@@ -229,7 +229,7 @@ The player never meets him. They come to know him through what he made and who h
 | Question | Decided |
 |---|---|
 | When the player knows it's Kessler | **In three steps, with the first two kept really vague**, so most players can't guess. **Suspected** from loop 1 only in hindsight; **known** at the second clue; **admitted** by him when the Negative is seen |
-| The moment he realizes | **The player pins his photo.** With two of the three clues, the case board's "who" slot will take one more photograph: his own. The player puts it there. His narration fights it for one more line and then stops |
+| The moment he realizes | **The player pins his photo.** With two of the three clues, the case board's "who" slot will take one more photograph: his own. The player puts it there. His narration fights it for one more line and then stops. **The accusation itself waits for the third clue** (decided December 7, 2026: accusing needs all three; Concept v1.md, Case: rules) |
 | Keeping the first clue vague | **The first clue never names him.** Whichever suspect breaks first tells the truth with a hole in it: there was another man, a forgery, a call. A suspect only says "you" once the player already holds a different clue. **Moreau's full crack speech (Writing.md) moves to that second step** |
 | Lies added to Writing.md's nine | **Three:** "I hardly knew Abrams", "Malone took that picture", and "I don't know who pays his lawyer" (the one lie that hides something decent, and the last Denial his old self throws) |
 | The appeals money | **Vivian thinks it's Whitcomb.** The lawyer told her an anonymous friend pays, and she assumed the one decent man she knows. Learning the truth about Whitcomb flips both at once: the kind man paid for the murder, and the man who sold Edmund has paid for the appeals |
@@ -244,7 +244,7 @@ The player chooses which suspects to visit, so the plan follows progress, not lo
 | 1. Shaw's slip | Catching the nobody; beating Shaw | Tonight's killing was never the case. A police lieutenant wants it shut, and knew the dead man | Why |
 | 2. The first clue, with a hole | Breaking any one of Vivian, Moreau or Whitcomb | The old case was a frame. There was another man in it: a man in Lark's last story, a man who ordered a paste-up, or a man who made a call | Who the other man is. The obvious cop is Shaw, and the game lets that stand |
 | 3. The second clue: the pin | Holding two of the three clues | The case board takes his photograph. From here suspects say "you", and the narration's "after" lines begin (Writing.md) | What the real picture shows |
-| 4. The third clue | The last of the three | The whole old crime, in other people's words. **With Vivian and the truth about Whitcomb: who has paid for the appeals** | His own admission |
+| 4. The third clue: the accusation | The last of the three | The whole old crime, in other people's words. **With Vivian and the truth about Whitcomb: who has paid for the appeals.** The player ties all three clues to his photo on the case board with white string: the accusation, which opens the precinct to him (Gameplay.md) | His own admission |
 | 5. The Negative | Beating the Choirboy and breaking the Deacon | The picture itself: Lark under the lamp, Kessler beside him. He admits it. Abrams's last caption appears under the lamp | Nothing. What's left is what he does |
 | 6. Stage 3 | Saving Crane, the precinct, his old self | The endings | |
 
@@ -262,7 +262,7 @@ The player chooses which suspects to visit, so the plan follows progress, not lo
 | 2 | Catch the nobody. Shaw says too much. Stage 2 opens |
 | 3 | The first clue, with a hole. Abrams's captions begin to appear |
 | 4 | The second clue. The player pins his photo |
-| 5 | The third clue, or the Negative |
+| 5 | The third clue and the accusation, or the Negative |
 | 6 | Save Crane. He confesses. Half truth is now reachable |
 | 7 | Past Shaw on the steps, his old self, and the Confess card |
 
@@ -361,7 +361,7 @@ A few panels each, closing on the photo in Look.md. What frees Abrams is Crane's
 ## Open
 - Shaw's slip in stage 1: whether he names Crane, or says what Crane was
 - **For the writing chat:** move Moreau's full crack speech to the naming step and give him, Vivian and Whitcomb a first confession with a hole in it; add lies 10 to 12 to the lies table; the Flashback's seven narration sets; the witness events; the plain line under the lamp after the seventh scene
-- **For Gameplay.md:** how the case board's "who" slot takes his photo at two clues; what the two witness choices give in play; that suspects have two confessions (with a hole, and naming him)
+- **For Gameplay.md:** what the two witness choices give in play; that suspects have two confessions (with a hole, and naming him)
 - The look of the credit stamp and the pencil captions (the look chat)
 
 ## Sources
