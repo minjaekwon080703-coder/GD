@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backdrops: street</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#0e0e0e}
+.grey{background:#a4a4a4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:44px;display:flex;align-items:center;transition:translate .15s ease-out;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7));z-index:4}
+.st-b:hover,.st-b:focus-visible{translate:0 -3px}
+.st-b:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.st-in{display:block;padding:9px 12px 6px;background:#6a6a6a;font-family:'Boston Traffic','Courier New',monospace;font-size:13px;letter-spacing:1px;color:#141414;white-space:nowrap}
+.st-b.lit .st-in{background:#b4b4b4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b.lit{translate:0 -4px}
+.st-b.off{opacity:.35;cursor:default}
+.st-b.off:hover{translate:0 0}
+.lbl{position:absolute;font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#7a7a7a;z-index:4;white-space:nowrap}
+.strip{position:absolute;display:block;transition:opacity .35s ease-out}
+.fig{position:absolute;filter:brightness(.5) contrast(1.15) drop-shadow(0 10px 12px rgba(0,0,0,0.85));transition:opacity .3s}
+.sway{animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translate(0,0) rotate(-.4deg)}50%{transform:translate(-6px,1px) rotate(-.2deg)}}
+.drift{animation:drift 14s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,0)}}
+.flick{animation:flick 3.2s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}40%{opacity:.7}60%{opacity:.92}}
+@media (prefers-reduced-motion: reduce){.sway,.drift,.flick{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0e0e0e; font-family: 'Courier Prime', 'Courier New', monospace; color: #9d9d9d">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0">Backdrops: street fight places</h1>
+<img class="strip drift" src="../blobs/017abdba91f4550a156bdf0ceae75401.webp" alt="" aria-hidden="true" style="left: -34px; top: -10px; width: 1340px; height: 250px; opacity: {{sky_1am}}">
+<img class="strip drift" src="../blobs/025d53969ac0479fea9bfab5577ceb05.webp" alt="" aria-hidden="true" style="left: -34px; top: -10px; width: 1340px; height: 250px; opacity: {{sky_3am}}">
+<img class="strip drift" src="../blobs/93f0538eafa981ebc5da518569bc9985.webp" alt="" aria-hidden="true" style="left: -34px; top: -10px; width: 1340px; height: 250px; opacity: {{sky_5am}}">
+<img class="strip sway" src="../blobs/8d25bc356a914feac48febc812764e71.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_docks}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/6708da260ea8bbbd6d12a1d73c3757fa.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_downtown}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/65f9ea65b5de1617a65f44706f9ae3b2.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_hills}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/2cda709447a941338a1d6c7841730a59.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_market}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/de6029cceecd700008014ae5f8f24af2.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_waterfront}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/9bd17e0748895919f32c1037542ffa6c.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_bar}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/0adfe47dbf5f18ebfb41e06e50e6c4ff.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_precinct}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip sway" src="../blobs/4a528909beb8cc1b160b5b0e2acfbcaf.webp" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px; opacity: {{pl_stage}}; filter: drop-shadow(0 -6px 10px rgba(0,0,0,0.7))">
+<img class="strip" src="../blobs/4ef4fc018546b305748ff42da276a73c.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_docks}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/5c18e52041cbcd927ec22f8a5d9c15d9.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_downtown}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/d8b13788663939c71e9855c82e213459.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_hills}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/b2eab9582d0ed04e962ec593df6b998b.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_market}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/55255766a07f98ccbf7778f2bb1e739c.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_waterfront}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/705fc302196d76ab93dcfe11eb732c9e.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_bar}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/918db507140cc41e16a2d808122ef595.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_precinct}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<img class="strip" src="../blobs/35dd0bcd4b4f0ff59a4e7d842365db01.webp" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover; opacity: {{pl_stage}}; filter: drop-shadow(0 -6px 8px rgba(0,0,0,0.8))">
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0">{{altText}}</p>
+<sc-if value="{{ figs }}" hint-placeholder-val="{{ true }}"><img class="fig" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 200px; top: 196px; width: 222px; height: 360px; object-fit: cover; object-position: 50% 0; z-index: 2"><img class="fig" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 850px; top: 186px; width: 236px; height: 372px; object-fit: cover; object-position: 50% 0; transform: scaleX(-1); z-index: 2"><div aria-hidden="true" style="position: absolute; left: 160px; top: 538px; width: 300px; height: 24px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.85), rgba(0,0,0,0)); z-index: 1"></div><div aria-hidden="true" style="position: absolute; left: 820px; top: 538px; width: 300px; height: 24px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.85), rgba(0,0,0,0)); z-index: 1"></div></sc-if>
+<div aria-hidden="true" style="position: absolute; left: 588px; top: 8px; width: 104px; height: 104px; transform: rotate(4deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.75)); z-index: 3"><img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; inset: 0; width: 104px; height: 104px"><img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 49.13px; top: 29.99px; width: 5.83px; height: 30.93px; transform-origin: 2.87px 22.01px; transform: rotate({{hd}}deg); transition: transform .55s"><img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 49.27px; top: 21.20px; width: 5.38px; height: 39.00px; transform-origin: 2.69px 30.80px; transform: rotate({{md}}deg); transition: transform .55s"></div>
+<div style="position: absolute; left: 580px; top: 112px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65)); z-index: 3"><div class="grey" style="width: 120px; box-sizing: border-box; padding: 5px 9px 3px; clip-path: polygon(1.2% 4.5%, 50% 2.4%, 99.9% 4.4%, 99.8% 50%, 98.1% 96.8%, 50% 99.8%, 1.3% 99.4%, 0.2% 50%)"><div style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 16px; color: #151515; text-align: center; line-height: 19px">{{time}}</div></div></div>
+<div style="position: absolute; right: 34px; top: 20px; transform: rotate(2deg); filter: drop-shadow(0 5px 6px rgba(0,0,0,0.7)); z-index: 3"><div class="grey" style="padding: 9px 16px 5px; clip-path: polygon(0.9% 1.5%, 50% 1.6%, 99.1% 0.1%, 98.4% 50%, 98.6% 99.5%, 50% 99.3%, 0.3% 98.8%, 0.3% 50%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 26px; letter-spacing: 2px; color: #151515; line-height: 1">{{placeName}}</div></div></div>
+<div style="position: absolute; right: 40px; top: 72px; z-index: 3"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 16px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">{{howStamp}}</span></div>
+<div class="lbl" style="left: 30px; top: 580px">[LANE]</div>
+<button class="st-b {{c_docks}}" onClick="{{go_docks}}" aria-label="Docks lane" style="left: 100px; top: 566px; rotate: -1.5deg"><span class="st-in" style="clip-path: polygon(1.2% 0.8%, 50% 0.0%, 99.7% 1.3%, 98.4% 50%, 100.0% 99.2%, 50% 97.9%, 1.9% 97.2%, 1.4% 50%)">DOCKS</span></button>
+<button class="st-b {{c_downtown}}" onClick="{{go_downtown}}" aria-label="Downtown lane" style="left: 200px; top: 566px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(0.4% 5.6%, 50% 2.1%, 99.9% 5.4%, 98.6% 50%, 98.7% 95.0%, 50% 97.4%, 0.1% 95.8%, 1.2% 50%)">DOWNTOWN</span></button>
+<button class="st-b {{c_hills}}" onClick="{{go_hills}}" aria-label="Hills lane" style="left: 316px; top: 566px; rotate: -0.5deg"><span class="st-in" style="clip-path: polygon(0.0% 4.1%, 50% 1.0%, 98.6% 4.9%, 99.0% 50%, 98.6% 96.9%, 50% 99.1%, 0.1% 99.9%, 0.0% 50%)">HILLS</span></button>
+<button class="st-b {{c_market}}" onClick="{{go_market}}" aria-label="Market lane" style="left: 410px; top: 566px; rotate: 1.5deg"><span class="st-in" style="clip-path: polygon(1.5% 5.1%, 50% 0.1%, 99.6% 2.2%, 99.2% 50%, 98.0% 94.3%, 50% 97.5%, 1.9% 95.2%, 1.5% 50%)">MARKET</span></button>
+<div class="lbl" style="left: 540px; top: 580px">[NAMED]</div>
+<button class="st-b {{c_waterfront}}" onClick="{{go_waterfront}}" aria-label="Waterfront, the fight with Coyle" style="left: 620px; top: 566px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(1.9% 5.7%, 50% 1.0%, 98.7% 3.1%, 99.6% 50%, 98.2% 98.5%, 50% 99.4%, 1.7% 94.2%, 1.9% 50%)">WATERFRONT</span></button>
+<button class="st-b {{c_bar}}" onClick="{{go_bar}}" aria-label="The Bar, the fight with The Pub" style="left: 760px; top: 566px; rotate: -1.5deg"><span class="st-in" style="clip-path: polygon(0.2% 2.0%, 50% 1.8%, 99.8% 2.0%, 99.8% 50%, 99.1% 95.9%, 50% 98.0%, 0.4% 94.5%, 0.3% 50%)">THE BAR</span></button>
+<button class="st-b {{c_precinct}}" onClick="{{go_precinct}}" aria-label="Precinct, the fight with Shaw" style="left: 862px; top: 566px; rotate: 0.5deg"><span class="st-in" style="clip-path: polygon(1.4% 6.0%, 50% 0.5%, 98.1% 5.9%, 99.1% 50%, 98.8% 95.4%, 50% 98.8%, 1.7% 96.7%, 0.8% 50%)">PRECINCT</span></button>
+<button class="st-b {{c_stage}}" onClick="{{go_stage}}" aria-label="Jazz Stage, the fight with The Choirboy" style="left: 978px; top: 566px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(0.1% 5.5%, 50% 0.1%, 99.0% 5.0%, 98.3% 50%, 99.5% 99.7%, 50% 98.9%, 1.6% 94.6%, 0.9% 50%)">JAZZ STAGE</span></button>
+<div class="lbl" style="left: 30px; top: 652px">[HOUR]</div>
+<button class="st-b {{hc_1am}}" onClick="{{h_1am}}" style="left: 100px; top: 638px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(0.3% 5.1%, 50% 0.9%, 98.9% 6.0%, 99.7% 50%, 100.0% 96.7%, 50% 98.5%, 1.5% 96.9%, 0.6% 50%)">1 AM</span></button>
+<button class="st-b {{hc_3am}}" onClick="{{h_3am}}" style="left: 178px; top: 638px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(0.8% 0.9%, 50% 1.1%, 100.0% 5.8%, 99.3% 50%, 99.0% 96.0%, 50% 97.3%, 0.5% 98.7%, 1.7% 50%)">3 AM</span></button>
+<button class="st-b {{hc_5am}}" onClick="{{h_5am}}" style="left: 256px; top: 638px; rotate: -0.5deg"><span class="st-in" style="clip-path: polygon(0.7% 4.7%, 50% 2.3%, 99.4% 4.0%, 99.5% 50%, 98.7% 98.2%, 50% 97.8%, 1.0% 98.6%, 1.4% 50%)">5 AM</span></button>
+<div class="lbl" style="left: 360px; top: 652px">[FIGHT]</div>
+<button class="st-b {{kc_lane}}" onClick="{{k_lane}}" style="left: 440px; top: 638px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(0.6% 5.7%, 50% 1.9%, 99.2% 0.1%, 99.1% 50%, 98.5% 98.0%, 50% 98.4%, 1.6% 97.9%, 1.6% 50%)">LANE FIGHT</span></button>
+<button class="st-b {{kc_choke}}" onClick="{{k_choke}}" style="left: 568px; top: 638px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(0.7% 3.9%, 50% 2.2%, 99.7% 2.1%, 99.7% 50%, 99.7% 98.1%, 50% 99.9%, 1.9% 97.1%, 1.1% 50%)">CHOKEPOINT</span></button>
+<button class="st-b {{kc_ambush}}" onClick="{{k_ambush}}" style="left: 700px; top: 638px; rotate: 1.5deg"><span class="st-in" style="clip-path: polygon(0.3% 5.0%, 50% 2.8%, 99.0% 4.1%, 99.4% 50%, 99.5% 95.0%, 50% 99.3%, 1.2% 98.0%, 0.8% 50%)">AMBUSH</span></button>
+<button class="st-b {{figCls}}" onClick="{{toggleFigs}}" aria-label="Show or hide the stand-in figures" style="left: 1150px; top: 638px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(1.2% 4.6%, 50% 1.9%, 99.4% 0.2%, 98.3% 50%, 98.9% 97.9%, 50% 97.7%, 1.4% 97.8%, 0.1% 50%)">FIGURES</span></button>
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; z-index: 5"><filter id="bgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1280" height="720" filter="url(#bgrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 720}}'>
+class Component extends DCLogic {
+  state = { place: 'docks', hour: '3am', kind: 'lane', figs: true };
+  renderVals() {
+    const s = this.state;
+    const LANES = [["docks", "DOCKS", "THE DOCKS AT NIGHT"], ["downtown", "DOWNTOWN", "AN ALLEY"], ["hills", "HILLS", "THE HILL STREET"], ["market", "MARKET", "MARKET STREET"]], NAMED = [["waterfront", "WATERFRONT", "THE WATERFRONT", "COYLE"], ["bar", "THE BAR", "THE BAR", "THE PUB"], ["precinct", "PRECINCT", "THE PRECINCT STEPS", "SHAW"], ["stage", "JAZZ STAGE", "THE JAZZ STAGE", "THE CHOIRBOY"]];
+    const v = { figs: s.figs, figCls: s.figs ? 'lit' : '' };
+    const named = NAMED.some(n => n[0] === s.place);
+    for (const k of ['docks','downtown','hills','market','waterfront','bar','precinct','stage']) {
+      v['pl_' + k] = s.place === k ? 1 : 0;
+      const off = s.kind !== 'lane' && NAMED.some(n => n[0] === k);
+      v['c_' + k] = s.place === k ? 'lit' : (off ? 'off' : '');
+      v['go_' + k] = () => { if (off) return; this.setState({ place: k }); };
+    }
+    for (const h of ['1am','3am','5am']) {
+      v['sky_' + h] = s.hour === h ? 1 : 0;
+      v['hc_' + h] = s.hour === h ? 'lit' : '';
+      v['h_' + h] = () => this.setState({ hour: h });
+    }
+    for (const k of ['lane','choke','ambush']) {
+      v['kc_' + k] = s.kind === k ? 'lit' : '';
+      v['k_' + k] = () => this.setState({ kind: k, place: (k !== 'lane' && named) ? 'docks' : s.place });
+    }
+    v.toggleFigs = () => this.setState({ figs: !s.figs });
+    const lane = LANES.find(l => l[0] === s.place), nm = NAMED.find(n => n[0] === s.place);
+    v.placeName = lane ? lane[2] : nm[2];
+    const lw = lane ? lane[1] : '';
+    v.howStamp = nm ? '[' + nm[3] + ']' : (s.kind === 'lane' ? '[' + lw + ' LANE]' : s.kind === 'choke' ? '[CHOKEPOINT] [CAME BY ' + lw + ']' : '[AMBUSH] [CAME BY ' + lw + ']');
+    const T = { '1am': [1, 12], '3am': [3, 2], '5am': [5, 18] }[s.hour];
+    v.time = '[' + T[0] + ':' + String(T[1]).padStart(2, '0') + ' A.M.]';
+    v.hd = (T[0] % 12) * 30 + T[1] * 0.5; v.md = T[1] * 6;
+    v.altText = 'Street fight backdrop: ' + v.placeName.toLowerCase() + ', ' + s.hour.replace('am', ' a.m.') + ' sky, three torn photo strips (sky, place, ground)' + (s.figs ? ', with two stand-in figures.' : '.');
+    return v;
+  }
+}
+</script>
+</body>
+</html>
