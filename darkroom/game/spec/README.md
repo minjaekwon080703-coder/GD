@@ -68,3 +68,28 @@ Every number is in `src/data/night.ts`, marked DRAFT where invented.
 - If the map runs out before 6:00 you wait for dawn.
 - Dawn already carries the run to the next night (memories, Nerve from Flashbacks, where Moreau was seen). The full loop summary is M5.
 - Stops with no photograph yet (pawn shop, doctor, gym, darkroom, quiet booth, Flashback) show the blank print with the name typed on it. The evidence room borrows the precinct print.
+
+## The other suspects, 3:15 and the extra draw (added after M5)
+
+The Prototype 1 brief leaves the mini bosses and the suspects other than Moreau out. They were added on request, from Gameplay.md.
+
+- **3:15 and 6:00 are fixed events.** Both are counted down beside the clock. When 3:15 passes, wherever you are, the screen stops for a moment ("On the waterfront, Crane is dead"), the map darkens for the rest of the night, and the line is written in the log. The waterfront itself is not built, so nothing can be done about it yet.
+- **Vivian Lark** (Composure 50): hotel bar until 1:00, chapel 1:30 to 3:30. Silence, Hard look, He was a good man, Composes herself, with The last one to know from loop 3. Dirty cards add double Guilt. Breaking her gives *Why I did it*.
+- **Lyle Whitcomb** (Composure 45): the Courier until 2:00, the jazz club 2:30 to 5:00. His lawyer arrives after 7 turns (6 from loop 5). The envelope: playing it ends the interrogation as a win with $20 and +2 Guilt, but no clue, no memory and no card.
+- **The Deacon** (Composure 70): the jazz club's back room until 4:00 (only once the Choirboy is down), the chapel 4:30 to 6:00. He sits with two bodyguards (Grit 30). Street cards go to the bodyguards, interrogation cards to him. A Sermon blocks 10 plus 5 per bodyguard standing. When he breaks the bodyguards fold. He gives *The negative*.
+- **The Choirboy** (Grit 100): Jab 6 twice, Counter (5 minutes for each clean Strike), Hook 14, Verse (+2 on his punches). Beating him pays $15, one silver card and the Hymnal.
+- **A failed interrogation** (clock, knockout or lawyer): Heat +3, that suspect is warned (+25%, one lie already told, moves to the next place on the schedule), and every other suspect has +10% Composure for the night.
+- **Draw 1** (a button by the draw pile): once a turn, 1 Nerve, draw one more card.
+
+Readings made up where the docs were silent:
+
+- The extra draw costs 1 Nerve and works once a turn (DRAFT, invented).
+- The Motive card is *Why I did it* and the Means card is *The negative* (both from the card pool). Whitcomb's card is named *When I did it* (name invented).
+- Hotel bar, the Courier and the jazz club are downtown pins and the chapel a hills pin, one of each every 6 rows, always face-up. A row that clashes is rolled again.
+- Questioning a suspect costs no stop minutes beyond the interrogation itself.
+- The Choirboy can be fought at any hour the club is on your path, even after the Deacon has left.
+- The Choirboy's one silver card has to be taken. The Hymnal is only given if a keepsake slot is free.
+- An empty hotel bar or Courier is walked straight through, like an empty studio.
+- Suspects, the Choirboy and the bodyguards have no puppet yet: they borrow the dock heavy. Their rooms borrow the studio wall.
+
+Not built: Vivian's Dirty discount (loop 3), Whitcomb's late-edition move, the Deacon's third bodyguard and Absolution (loops 3 and 5), the waterfront, Crane, Coyle, the precinct, Shaw, the final accusation.

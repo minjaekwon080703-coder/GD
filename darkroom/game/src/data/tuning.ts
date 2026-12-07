@@ -15,6 +15,13 @@ export const FIGHT = {
   lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"
   bleedMinutes: 2,
   mouthOffMinutes: 2,
+  wordSpreadScale: 0.1, // another suspect was warned tonight: +10% Composure
+  digNerve: 1, // DRAFT (invented): Nerve to draw one more card, once a turn
+  regretMinutes: 2, // a Regret costs this each time you draw it
+  regretMinutesLate: 3, // from loop 5 (She's waited years)
+  guardSermon: 5, // each bodyguard standing adds this to a Sermon's block
+  nodMinutes: 6, // Nod to the boys: each bodyguard's hit
+  envelopeCash: 20,
 } as const;
 
 /** Round the way the game always rounds: halves go down, in the player's favour for costs. */

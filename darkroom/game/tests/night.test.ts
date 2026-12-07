@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
-import { MAP, RESERVED, type Lane } from '../src/data/night';
+import { MAP, RESERVED, type Lane , PLACES } from '../src/data/night';
 import { lanesCrossed, lanesOf, rollMap, stopAt } from '../src/engine/map';
 import { maxNerve, moreauAt, nextNight, price, walkOptions, type Night } from '../src/engine/night';
 import { seedRng } from '../src/engine/rng';
@@ -22,8 +22,8 @@ describe('the map is rolled from the seed', () => {
       expect(m.chokes).toContain(m.flashback);
       expect(m.rows.flat().filter((s) => s.kind === 'flashback').length).toBe(1);
       for (const list of [m.studio, m.pub]) {
-        expect(list[0]).toBeLessThanOrEqual(4);
-        for (let k = 1; k < list.length; k++) { const gap = list[k]! - list[k - 1]!; expect(gap).toBeGreaterThanOrEqual(3); expect(gap).toBeLessThanOrEqual(7); }
+        expect(list[0]).toBeLessThanOrEqual(6);
+        for (let k = 1; k < list.length; k++) { const gap = list[k]! - list[k - 1]!; expect(gap).toBeGreaterThanOrEqual(3); expect(gap).toBeLessThanOrEqual(9); }
         for (const r of list) expect(m.chokes).not.toContain(r);
       }
       for (const r of m.studio) expect(stopAt(m, r, 'hills')!.kind).toBe('studio');
@@ -31,7 +31,16 @@ describe('the map is rolled from the seed', () => {
       expect(m.rows[m.split[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'downtown', 'market', 'hills']);
       expect(m.rows[m.bridge[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'hills']);
       // random pins are face-down; the studio, the pub and chokepoints are face-up
-      for (const s of m.rows.flat()) expect(s.up).toBe(s.lane === 'street' || s.kind === 'studio' || s.kind === 'pub');
+      const PLACE = ['hotel', 'courier', 'jazz'];
+      for (const s of m.rows.flat()) expect(s.up).toBe(s.lane === 'street' || s.kind === 'studio' || s.kind === 'pub' || PLACE.includes(s.kind) || (s.kind === 'chapel' && s.lane === 'hills' && m.places.chapel.includes(s.row)));
+      // the suspects' places: a pin every 6 rows, each lane shifted by 0 to 5, never sharing a row
+      for (const x of PLACES) {
+        const sh = m.shift[x.lane as 'downtown' | 'hills'];
+        expect(sh).toBeGreaterThanOrEqual(0); expect(sh).toBeLessThanOrEqual(5);
+        expect(m.places[x.kind]).toEqual(x.rows.map((r) => r + sh).filter((r) => r <= 40));
+        for (const r of m.places[x.kind]) { const st = stopAt(m, r, x.lane); if (st) expect(st.kind).toBe(x.kind); }
+      }
+      for (const r of m.studio) expect(m.places.chapel).not.toContain(r);
     }
   });
   it('the same seed gives the same map, another seed another', () => {
@@ -40,9 +49,9 @@ describe('the map is rolled from the seed', () => {
   });
   it('keeps the reserved rows in the data', () => {
     const [m] = rollMap(seedRng('r'));
-    const hotel = RESERVED.find((x) => x.place === 'hotel-bar')!;
-    const row = hotel.rows.find((r) => lanesOf(m, r).includes('downtown'))!;
-    expect(stopAt(m, row, 'downtown')!.reserved).toBe('hotel-bar');
+    const pre = RESERVED.find((x) => x.place === 'precinct')!;
+    const row = pre.rows.map((r) => r + m.shift.downtown).find((r) => r <= 40 && lanesOf(m, r).includes('downtown'))!;
+    expect(stopAt(m, row, 'downtown')!.reserved).toBe('precinct');
   });
   it('random stops come out near their weights', () => {
     const count: Record<string, number> = {};

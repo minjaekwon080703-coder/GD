@@ -2,10 +2,13 @@
 // (Night map layout.md and Gameplay.md.) Change numbers here, not in the rules code.
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz';
 
 export const NIGHT = {
   minutes: 480, // 10:00 pm to 6:00 am
+  crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
+  miniBossCash: 15,
+  hymnalCalm: 2,
   lateAt: 180, // 1:00 am: the tougher street enemies
   walkLane: 5,
   walkCross: 20, // per lane crossed
@@ -60,19 +63,25 @@ export const STOP_WEIGHTS: [StopKind, number][] = [
   ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
 ];
 
-/** Rows kept for places that come later. In the prototype each one draws a random stop. */
+/** Rows kept for places that come later (the waterfront and the precinct). Each one still draws a random stop. */
 export const RESERVED: { place: string; lane: Lane; rows: number[] }[] = [
   { place: 'waterfront', lane: 'docks', rows: [3, 9, 15, 21, 27, 33, 39] },
-  { place: 'hotel-bar', lane: 'downtown', rows: [1, 7, 13, 19, 25, 31, 37] },
-  { place: 'courier', lane: 'downtown', rows: [3, 9, 15, 21, 27, 33, 39] },
-  { place: 'jazz-club', lane: 'downtown', rows: [5, 11, 17, 23, 29, 35] },
   { place: 'precinct', lane: 'downtown', rows: [14, 20, 26, 32, 38] },
-  { place: 'chapel', lane: 'hills', rows: [5, 11, 17, 23, 29, 35] },
 ];
+/** The suspects' places: a pin every 6 rows in its lane (rows at a shift of 0). Each lane's rows shift by 0 to 5 every night. */
+export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel';
+export const PLACES: { kind: PlaceKind; lane: Lane; rows: number[] }[] = [
+  { kind: 'hotel', lane: 'downtown', rows: [1, 7, 13, 19, 25, 31, 37] },
+  { kind: 'courier', lane: 'downtown', rows: [3, 9, 15, 21, 27, 33, 39] },
+  { kind: 'jazz', lane: 'downtown', rows: [5, 11, 17, 23, 29, 35] },
+  { kind: 'chapel', lane: 'hills', rows: [5, 11, 17, 23, 29, 35] },
+];
+export const PLACE_SHIFT: [number, number] = [0, 5];
 
 export const STOP_NAME: Record<StopKind, string> = {
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
+  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club',
 };
 /** Stops that take 10 minutes once you do something there. */
 export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
@@ -102,6 +111,37 @@ export const MOREAU_SCHEDULE: { place: 'studio' | 'pub'; from: number; to: numbe
 ];
 export const MOREAU_MEANS_CLUE = 'how-i-did-it';
 
+// ---------- the other suspects (Gameplay.md, Suspect schedules) ----------
+export type SuspectId = 'vivian' | 'whitcomb' | 'deacon';
+export interface SuspectDef {
+  id: SuspectId; name: string; short: string;
+  /** Where and when, in minutes after 10:00 pm. `back` is the jazz club's back room, behind the Choirboy. */
+  schedule: { place: PlaceKind; from: number; to: number; back?: boolean }[];
+  /** What breaking them gives you to keep. */
+  prize: string;
+  prizeLine: string;
+}
+export const SUSPECTS: Record<SuspectId, SuspectDef> = {
+  vivian: {
+    id: 'vivian', name: 'Vivian Lark', short: 'Vivian',
+    schedule: [{ place: 'hotel', from: 0, to: 180 }, { place: 'chapel', from: 210, to: 330 }], // 10:00 to 1:00, then 1:30 to 3:30
+    prize: 'why-i-did-it', prizeLine: 'Vivian breaks. The Motive clue is yours to keep: Why I did it.',
+  },
+  whitcomb: {
+    id: 'whitcomb', name: 'Lyle Whitcomb', short: 'Whitcomb',
+    schedule: [{ place: 'courier', from: 0, to: 240 }, { place: 'jazz', from: 270, to: 420 }], // 10:00 to 2:00, then 2:30 to 5:00 in the front room
+    prize: 'when-i-did-it', prizeLine: 'Whitcomb breaks. The Opportunity clue is yours to keep: When I did it.',
+  },
+  deacon: {
+    id: 'deacon', name: 'The Deacon', short: 'The Deacon',
+    schedule: [{ place: 'jazz', from: 0, to: 360, back: true }, { place: 'chapel', from: 390, to: 480 }], // 10:00 to 4:00 behind the Choirboy, then 4:30 to 6:00
+    prize: 'the-negative', prizeLine: 'The Deacon breaks. You take the Negative instead of burning it.',
+  },
+};
+export const SUSPECT_IDS: SuspectId[] = ['vivian', 'whitcomb', 'deacon'];
+/** The Choirboy's keepsake. Not sold anywhere. */
+export const HYMNAL = 'hymnal';
+
 // ---------- rewards and prices ----------
 /** Paper odds: newsprint / case-file / photo / silver. */
 export const PAPER_ODDS = {
@@ -126,7 +166,10 @@ export const KEEPSAKES: KeepsakeDef[] = [
   { id: 'rosary', name: 'Rosary', effect: '', text: 'Whenever you remove a card at the chapel, also remove a Wound.' },
   { id: 'clipping', name: 'The clipping', effect: '', text: 'Memory cards deal +4 damage.' },
 ];
-export const KEEPSAKE: Record<string, KeepsakeDef> = Object.fromEntries(KEEPSAKES.map((k) => [k.id, k]));
+export const KEEPSAKE: Record<string, KeepsakeDef> = {
+  ...Object.fromEntries(KEEPSAKES.map((k) => [k.id, k])),
+  hymnal: { id: 'hymnal', name: 'Hymnal', effect: '', text: 'Whenever a card echoes, prevent 2 minutes that turn. The Choirboy drops it.' },
+};
 
 export interface ItemDef { id: string; name: string; price: number; at: 'diner' | 'pawn'; text: string; use: 'map' | 'fight' | 'both' | 'walk' }
 export const ITEMS: ItemDef[] = [

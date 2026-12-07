@@ -11,11 +11,11 @@ describe('dawn and the next loop', () => {
     const n = night('loop');
     n.cash = 44; n.heat = 8; n.coffee = 2; n.items = ['bandage', 'coffee']; n.keepsakes = ['lighter', 'rosary', 'pocket-watch'];
     n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'hook', up: true });
-    n.run.memories = ['not-so-small']; n.run.nerveBonus = 2; n.run.guilt = 5; n.run.seen = { studio: true, pub: false };
+    n.run.memories = ['not-so-small']; n.run.nerveBonus = 2; n.run.guilt = 5; n.run.seen = { studio: true, pub: false }; n.run.sightings = ['vivian@hotel'];
     const over = go(n, { t: 'dev', do: 'dawn' });
     expect(over.mode.m).toBe('over');
     const next = nextNight(over, over.seed);
-    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, guilt: 5 });
+    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5 });
     expect(next.cash).toBe(NIGHT.startCash); expect(next.heat).toBe(0); expect(next.coffee).toBe(0); expect(next.clock).toBe(0);
     expect(next.items).toEqual([]); expect(next.keepsakes).toEqual(['lighter']);
     expect(next.deck.map((c) => c.id)).not.toContain('wound'); expect(next.deck.some((c) => c.up)).toBe(false); expect(next.deck.length).toBe(12);
@@ -113,6 +113,9 @@ describe('one whole night, played by a script', () => {
       else if (m.m === 'stop') {
         const first: Record<string, string> = { fight: 'fight', studio: 'interrogate', flashback: 'relive', booth: 'cool', doctor: 'heal', evidence: 'take' };
         const what = first[m.s.kind];
+        // it questions whoever is in, and takes on the Choirboy if he is in the way
+        if (m.s.who.some((id) => tryDo({ t: 'stop', do: 'question', id }))) continue;
+        if (m.s.kind === 'jazz' && !n.choirboyDown && tryDo({ t: 'stop', do: 'choirboy' })) continue;
         if (!what || !tryDo({ t: 'stop', do: what, i: 0 })) tryDo({ t: 'leave' });
         else if (n.mode.m === 'stop') tryDo({ t: 'leave' });
       } else if (m.m === 'fight') {

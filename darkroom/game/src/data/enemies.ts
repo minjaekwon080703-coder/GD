@@ -20,6 +20,10 @@ export interface EnemyDef {
   traits?: [Trait, When][];
   usualTag?: Tag;
   crackAt?: number;
+  /** The lie a warned suspect opens with already told. */
+  openingLie?: string;
+  /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
+  lawyerAfter?: [number, When?][];
   puppet: 'dock-heavy' | 'moreau' | 'placeholder';
 }
 
@@ -28,6 +32,8 @@ export interface EncounterDef {
   name: string;
   kind: 'street' | 'interrogation';
   enemies: string[];
+  /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
+  table?: boolean;
   /** Extra enemies that walk in later: [turn, enemy id, when]. */
   reinforce?: [number, string, When][];
 }
@@ -115,13 +121,67 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   moreau: {
-    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau', usualTag: 'means', crackAt: 3,
+    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau', usualTag: 'means', crackAt: 3, openingLie: 'small-lie',
+    traits: [['toldBefore', { loop: 5 }]],
     moves: [
       { id: 'small-lie', name: 'Small lie', kind: 'lie', odds: 45, lie: { id: 'small-lie', tag: 'means', block: 4 }, fx: [], text: 'A Means lie. Once told, it blocks the next 4 damage' },
       { id: 'fake-alibi', name: 'Fake alibi', kind: 'lie', odds: 20, lie: { id: 'fake-alibi', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
       { id: 'fuss', name: 'Fuss with the trays', kind: 'stall', odds: 20, fx: [{ k: 'stall', n: 6 }], text: 'A Stall: 6 minutes' },
       { id: 'lawyer', name: 'Ask for a lawyer', kind: 'other', odds: 15, max: 1, fx: [{ k: 'lawyer', turns: 5 }], text: 'He walks out in 5 turns unless you break him first' },
       { id: 'burn-the-negatives', name: 'Burn the negatives', kind: 'stall', odds: 15, when: { loop: 3 }, fx: [{ k: 'stall', n: 8 }, { k: 'evidenceTax', n: 1 }], text: 'A Stall: 8 minutes, and Evidence cards cost 1 more next turn' },
+    ],
+  },
+  // ---- the other suspects (Gameplay.md, Suspect move lists) ----
+  vivian: {
+    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'placeholder', usualTag: 'motive', openingLie: 'good-man',
+    traits: [['doubleGuilt', {}]],
+    cycle: [['silence'], ['hard-look'], ['last-story', { loop: 3 }], ['good-man'], ['composes']],
+    moves: [
+      { id: 'silence', name: 'Silence', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+      { id: 'hard-look', name: 'Hard look', kind: 'other', fx: [{ k: 'give', card: 'regret', to: 'deck' }], text: 'Adds a Regret to your deck' },
+      // DRAFT: the "Dirty cards cost 1 less Nerve next turn" half of this move is not built yet.
+      { id: 'last-story', name: 'His last story', kind: 'other', when: { loop: 3 }, fx: [{ k: 'give', card: 'regret', to: 'deck' }], text: 'Adds a Regret to your deck' },
+      { id: 'good-man', name: 'He was a good man', kind: 'lie', lie: { id: 'good-man', tag: 'motive', block: 12 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 12 damage' },
+      { id: 'composes', name: 'Composes herself', kind: 'other', fx: [{ k: 'heal', n: 6 }], text: 'Gets back 6 Composure' },
+    ],
+  },
+  whitcomb: {
+    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [45, 45], puppet: 'placeholder', usualTag: 'opportunity', openingLie: 'smooth-lie',
+    lawyerAfter: [[7, { untilLoop: 5 }], [6, { loop: 5 }]],
+    moves: [
+      { id: 'smooth-lie', name: 'Smooth lie', kind: 'lie', odds: 40, lie: { id: 'smooth-lie', tag: 'opportunity', block: 8 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 8 damage' },
+      { id: 'make-a-call', name: 'Make a call', kind: 'stall', odds: 25, fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
+      { id: 'the-envelope', name: 'The envelope', kind: 'other', odds: 20, max: 2, fx: [{ k: 'give', card: 'envelope', to: 'hand', fades: true }], text: 'Slides an Envelope into your hand' },
+      { id: 'hurry-lawyer', name: 'Hurry the lawyer', kind: 'other', odds: 15, fx: [{ k: 'hurry' }], text: 'His lawyer arrives a turn sooner' },
+    ],
+  },
+  deacon: {
+    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'placeholder', openingLie: 'sermon-motive',
+    cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage']],
+    moves: [
+      { id: 'sermon-motive', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-motive', tag: 'motive', block: 10, perGuard: 5 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'sermon-means', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-means', tag: 'means', block: 10, perGuard: 5 }, fx: [], text: 'A Means lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'sermon-opportunity', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-opportunity', tag: 'opportunity', block: 10, perGuard: 5 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'nod', name: 'Nod to the boys', kind: 'other', fx: [{ k: 'nod' }], text: 'Every bodyguard hits you this turn' },
+      { id: 'pour', name: 'Pour a drink', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+      { id: 'leverage', name: 'Leverage', kind: 'other', fx: [{ k: 'give', card: 'doubt', to: 'deck' }], text: 'Adds a Doubt to your deck' },
+    ],
+  },
+  bodyguard: {
+    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'dock-heavy',
+    moves: [
+      { id: 'swing', name: 'Swing', kind: 'swing', odds: 60, fx: [hit(6)], text: '6 minutes' },
+      { id: 'grab', name: 'Grab', kind: 'grab', odds: 40, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
+    ],
+  },
+  choirboy: {
+    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'dock-heavy',
+    cycle: [['jab'], ['counter'], ['hook'], ['verse']],
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },
+      { id: 'counter', name: 'Counter', kind: 'other', fx: [{ k: 'counter', n: 5 }], text: 'This turn, every clean Strike you play costs you 5 minutes' },
+      { id: 'hook', name: 'Hook', kind: 'swing', fx: [hit(14)], text: '14 minutes' },
+      { id: 'verse', name: 'Verse', kind: 'other', fx: [{ k: 'verse', n: 2 }], text: 'He sings: +2 minutes on all his punches for the rest of the fight' },
     ],
   },
 };
@@ -136,6 +196,10 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'cop-and-thug': { id: 'cop-and-thug', name: 'Crooked cop and a dock thug', kind: 'street', enemies: ['crooked-cop', 'dock-thug'] },
   'deacons-men': { id: 'deacons-men', name: "The Deacon's men", kind: 'street', enemies: ['deacons-man', 'deacons-man'] },
   moreau: { id: 'moreau', name: 'Felix Moreau', kind: 'interrogation', enemies: ['moreau'] },
+  vivian: { id: 'vivian', name: 'Vivian Lark', kind: 'interrogation', enemies: ['vivian'] },
+  whitcomb: { id: 'whitcomb', name: 'Lyle Whitcomb', kind: 'interrogation', enemies: ['whitcomb'] },
+  deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },
+  choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
 };
 
 /** The six regular street fights, in the order the lane odds are written. */

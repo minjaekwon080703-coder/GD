@@ -17,7 +17,7 @@ import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
-import { evidenceOptions, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { evidenceOptions, guards, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
@@ -282,7 +282,7 @@ function pocketHtml(f: Fight, n: Night): string {
 function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; noCalm: boolean } | undefined): string {
   const m = shownMove(e);
   const fx = <K extends string>(k: K) => m.fx.find((x) => x.k === k) as (Extract<typeof m.fx[number], { k: K }> | undefined);
-  if (m.lie) return `BLOCKS <b>[${m.lie.block}]</b> ONCE TOLD`;
+  if (m.lie) return `BLOCKS <b>[${m.lie.block + (m.lie.perGuard ?? 0) * guards(f)}]</b> ONCE TOLD`;
   if (inc?.wound) return 'AND A WOUND';
   if (inc?.noCalm) return 'CALM WONT STOP IT';
   if (fx('lawyer')) return `WALKS OUT IN <b>[${fx('lawyer')!.turns}]</b> TURNS`;
@@ -417,6 +417,7 @@ function matchesHtml(f: Fight): string {
 function pilesHtml(f: Fight): string {
   const landed = f.discard.filter((c) => !ui.flying[c.uid]);
   let h = `<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="game/kit/envelope.webp" alt=""><span class="n">[${f.draw.length}]</span></button>` +
+    `<div class="btnwrap f-dig"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card.">DRAW <span class="d">1</span></button></div>` +
     matchesHtml(f) + sc('nerve e3', 236, 652, -8, `<small>NERVE</small>[${f.nerve}]`, ` title="Nerve: what you spend to play cards. ${f.maxNerve} each turn."`);
   if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[${f.burned.length}]</b></i></button>`;
   h += '<button class="pile spike" data-act="open" data-what="discard" aria-label="Discard pile" title="The spike: your discard pile.">';
@@ -972,6 +973,11 @@ function nightDo(action: NightAction): boolean {
     ui.burning = false; ui.picking = null;
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
+  if (!before.crane && n.crane) {
+    // 3:15 has just passed: say so once, across the whole board
+    ui.nui.crane = true;
+    setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200);
+  }
   return true;
 }
 
@@ -1101,6 +1107,7 @@ function onClick(ev: MouseEvent): void {
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-dig': act({ t: 'dig' }, null); break;
     case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;

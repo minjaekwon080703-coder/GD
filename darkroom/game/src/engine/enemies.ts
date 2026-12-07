@@ -28,9 +28,11 @@ export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0):
     statuses: { dazed: 0, winded: 0, sweating: 0, flustered: 0 },
     told: [], traits: (def.traits ?? []).filter(([, w]) => applies(w, h)).map(([t]) => t),
     usualTag: def.usualTag ?? null, crackAt: def.crackAt ?? null,
-    windup: false, feint: false, cancelled: false, madeLie: null, lifted: 0, gone: null, puppet: def.puppet,
+    windup: false, feint: false, cancelled: false, verse: 0, madeLie: null, lifted: 0, gone: null, puppet: def.puppet,
   };
 }
+
+export const whenApplies = applies;
 
 export const moveOf = (e: Enemy, id: string): Move => {
   const m = e.moves.find((x) => x.id === id);

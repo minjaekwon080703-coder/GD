@@ -78,7 +78,8 @@ export type Effect =
   | { k: 'burnDead' } // burn one picked card that can't be played in this fight
   | { k: 'nextStrike'; n: N } // next turn, your first Strike deals +n
   | { k: 'habit'; on: Trigger; fx: Effect[] } // lasts the fight: do fx whenever the trigger happens
-  | { k: 'flag'; flag: Flag; n?: N }; // lasts the fight: a standing rule
+  | { k: 'flag'; flag: Flag; n?: N } // lasts the fight: a standing rule
+  | { k: 'envelope' }; // Whitcomb's envelope: the interrogation ends, paid off
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -143,9 +144,15 @@ export type MoveFx =
   | { k: 'mouthOff'; lock?: number }
   | { k: 'lawyer'; turns: number }
   | { k: 'evidenceTax'; n: number }
-  | { k: 'wound' };
+  | { k: 'wound' }
+  | { k: 'give'; card: string; to: 'deck' | 'hand'; fades?: boolean } // a card for you: a Regret, a Doubt, the Envelope
+  | { k: 'heal'; n: number }
+  | { k: 'hurry' } // the lawyer arrives a turn sooner
+  | { k: 'nod' } // every bodyguard hits you
+  | { k: 'counter'; n: number } // while shown: every clean Strike you play costs you n minutes
+  | { k: 'verse'; n: number }; // his punches cost n more for the rest of the fight
 
-export interface LieDef { id: string; tag: Tag; block: number }
+export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
 
 export interface Move {
   id: string;
@@ -166,7 +173,9 @@ export type Trait =
   | 'knowsYourHook' // your first Strike each turn deals half damage to him
   | 'shrugItOff' // takes half damage on his Wind up turns
   | 'bleed' // each Wound in your hand at the end of your turn costs 2 minutes
-  | 'gangUp'; // if three of them Jab in one turn, you also take a Wound
+  | 'gangUp' // if three of them Jab in one turn, you also take a Wound
+  | 'doubleGuilt' // Dirty cards played against her add double Guilt
+  | 'toldBefore'; // from loop 5 he opens with his first lie already told
 
 export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }
 
@@ -198,6 +207,8 @@ export interface Enemy {
   feint: boolean;
   /** The shown move won't happen this turn. */
   cancelled: boolean;
+  /** Minutes added to every punch (the Choirboy's verses). */
+  verse: number;
   /** The shown move was turned into a lie with this tag. */
   madeLie: Tag | null;
   /** Cash he has lifted from you. */
@@ -290,6 +301,12 @@ export interface Fight {
   mouthOff: boolean;
   mouthOffNext: boolean;
   lawyerIn: number | null;
+  /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
+  table: boolean;
+  /** Drew an extra card this turn. */
+  dug: boolean;
+  /** Whitcomb's envelope was taken: a win with no clue and no memory. */
+  paidOff: boolean;
   /** Bonus Nerve on turn 1 (hip flask, coffee). */
   firstTurnNerve: number;
   /** Extra damage on memory cards (the clipping). */
@@ -347,6 +364,7 @@ export type FightAction =
   | { t: 'lighter'; uid: number }
   | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
   | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook
-  | { t: 'item'; id: 'bandage' | 'snub-nose' | 'coffee' };
+  | { t: 'item'; id: 'bandage' | 'snub-nose' | 'coffee' }
+  | { t: 'dig' }; // pay Nerve to draw one more card, once a turn
 
 export interface Step<S> { state: S; events: Event[]; error?: string }

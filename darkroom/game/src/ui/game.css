@@ -673,3 +673,13 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-thread.red { animation: threadin .35s ease-out backwards; transform-origin: 0 50%; }
 @keyframes threadin { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .n-hat, .n-thread.red { animation: none; } }
+
+/* ================================================================ 3:15, and the extra draw */
+.f-dig { position: absolute; left: 22px; top: 512px; rotate: -2deg; z-index: 6; }
+.night.after .n-board { filter: brightness(.82) contrast(1.08); }
+.night.after .n-clock { filter: drop-shadow(0 0 10px rgba(160,71,67,.55)); }
+.n-315 { position: absolute; inset: 0; z-index: 40; pointer-events: none; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.78); animation: n315 4.2s ease-in-out forwards; }
+.n-315 > div { position: relative; width: 520px; height: 190px; }
+.n-315 .headline { left: 150px !important; top: 0 !important; scale: 1.5; }
+.n-315 p { position: absolute; left: 0; right: 0; top: 118px; margin: 0; text-align: center; font-family: var(--type); font-size: 17px; line-height: 1.5; color: #d6d6d6; }
+@keyframes n315 { 0% { opacity: 0; } 10%, 82% { opacity: 1; } 100% { opacity: 0; } }

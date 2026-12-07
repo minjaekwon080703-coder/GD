@@ -2,10 +2,10 @@
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
 import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
-import { STREET_ENCOUNTERS } from '../data/enemies';
+import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
-  AMBUSHERS, CARD_PRICE, ITEM, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME,
-  type Lane, type StopKind,
+  AMBUSHERS, CARD_PRICE, ITEM, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
+  type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
@@ -24,10 +24,12 @@ export interface Run {
   memories: string[];
   /** Places where Moreau has been seen: their pins show his hours from then on. */
   seen: { studio: boolean; pub: boolean };
+  /** Where the other suspects have been seen, as "vivian@hotel". Their hours show on those pins in later loops. */
+  sightings: string[];
   /** Hidden Guilt. Never shown to players. */
   guilt: number;
 }
-export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, guilt: 0 });
+export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
 
 export interface NightSettings { nerve: number; draw: number }
 
@@ -45,12 +47,15 @@ export interface StopState {
   keepsakes: (string | null)[];
   sold: string[];
   moreau: boolean;
+  /** The other suspects who are here right now. */
+  who: SuspectId[];
   dirtyDone: boolean;
   /** What just happened here, for the screen. */
   note: string;
 }
 
-export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau';
+export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | SuspectId;
+export type SuspectFate = 'not met' | 'broken' | 'walked' | 'paid off';
 export type Mode =
   | { m: 'map' }
   | { m: 'fight'; src: FightSource; stage: number }
@@ -63,6 +68,8 @@ export interface NightLine { clock: number; kind: 'head' | 'walk' | 'stop' | 'ro
 export interface NightStats {
   stops: number; fightsWon: number; fightsLost: number; ambushes: number; cashEarned: number; cardsAdded: string[]; memoriesEarned: string[];
   moreau: 'not met' | 'broken' | 'walked';
+  suspects: Record<SuspectId, SuspectFate>;
+  choirboy: boolean;
 }
 
 export interface Night {
@@ -89,6 +96,11 @@ export interface Night {
   /** Where the walk was heading when an ambush cut in. */
   pending: { row: number; lane: Lane } | null;
   moreau: { minStage: number; warned: boolean; broken: boolean; gossip: boolean };
+  suspects: Record<SuspectId, { minStage: number; warned: boolean; broken: boolean }>;
+  /** The Choirboy is beaten: the jazz club's back room is open. */
+  choirboyDown: boolean;
+  /** 3:15 has passed: Crane is dead. */
+  crane: boolean;
   flashbackTaken: boolean;
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
@@ -123,6 +135,14 @@ export const wounds = (n: Night): CardInst[] => n.deck.filter((c) => c.id === 'w
 export const hot = (n: Night): boolean => n.heat >= NIGHT.hotPricesAt;
 /** A shop price: $2 more at Heat 7 or higher. */
 export const price = (n: Night, base: number): number => base + (hot(n) ? NIGHT.hotPriceExtra : 0);
+
+/** Is this suspect at this place right now? The stage of their schedule, or -1. */
+export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
+  const st = n.suspects[id];
+  if (st.broken) return -1;
+  return SUSPECTS[id].schedule.findIndex((s, i) => i >= st.minStage && s.place === place && clock >= s.from && clock < s.to);
+}
+export const whoIsAt = (n: Night, place: StopKind, clock = n.clock): SuspectId[] => SUSPECT_IDS.filter((id) => suspectAt(n, id, place, clock) >= 0);
 
 /** Is Moreau at this place right now? */
 export function moreauAt(n: Night, place: 'studio' | 'pub', clock = n.clock): number {
@@ -166,14 +186,16 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     keepsakes: ['lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
+    suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false } },
+    choirboyDown: false, crane: false,
     flashbackTaken: false, coffee: 0, ferryUsed: false,
-    stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met' },
+    stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met' }, choirboy: false },
     log: [],
   };
   for (const s of n.map.rows[0]!) s.up = true; // you start next to the first row
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
-    `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}.`);
+    `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
   return n;
 }
 
@@ -243,6 +265,12 @@ function rewardCards(n: Night, side: FightKind): Offer[] {
 
 function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event[] {
   const moreau = src === 'moreau';
+  const suspect = moreau || isSuspect(src);
+  const warned = moreau ? n.moreau.warned : isSuspect(src) ? n.suspects[src].warned : false;
+  // Word spreads: someone else was warned tonight.
+  const wordSpread = suspect && ((!moreau && n.moreau.warned) || SUSPECT_IDS.some((id) => id !== src && n.suspects[id].warned));
+  // Only this suspect's own lie memories join.
+  const lies = new Set(suspect ? ENEMIES[ENCOUNTERS[encounter]!.enemies[0]!]!.moves.flatMap((m) => (m.lie ? [m.lie.id] : [])) : []);
   let firstTurnNerve = 0;
   if (n.keepsakes.includes('hip-flask') && n.clock < NIGHT.hipFlaskDryAt) firstTurnNerve++;
   if (n.coffee > 0) { firstTurnNerve++; n.coffee--; }
@@ -253,7 +281,8 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     late: isLate(n), loop: n.run.loop, maxNerve: maxNerve(n), drawPerTurn: n.settings.draw, ambush: src === 'ambush', cash: n.cash,
     keepsakes: n.keepsakes, firstTurnNerve, memoryPlus: n.keepsakes.includes('clipping') ? NIGHT.clippingBonus : 0,
     extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [],
-    ...(moreau ? { memories: Object.values(LIE_MEMORIES).filter((id) => n.run.memories.includes(id)), warned: n.moreau.warned, gossip: n.moreau.gossip } : {}),
+    ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
+    ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };
   if (moreau) n.moreau.gossip = false;
   const step = startFight(setup);
@@ -298,7 +327,14 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     if (stage < 0) { say(n, 'stop', n.moreau.broken ? 'The studio is empty. Moreau has said all he will say tonight.' : 'The studio is dark. Nobody answers.'); n.mode = { m: 'map' }; return []; }
     n.run.seen.studio = true;
   }
-  const s: StopState = { kind: stop.kind, paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, dirtyDone: false, note: '' };
+  const who = whoIsAt(n, stop.kind);
+  for (const id of who) if (!n.run.sightings.includes(`${id}@${stop.kind}`)) n.run.sightings.push(`${id}@${stop.kind}`);
+  if ((stop.kind === 'hotel' || stop.kind === 'courier') && !who.length) {
+    say(n, 'stop', stop.kind === 'hotel' ? 'The hotel bar. Her stool is empty.' : 'The Courier building. The presses are quiet and his office is dark.');
+    n.mode = { m: 'map' };
+    return [];
+  }
+  const s: StopState = { kind: stop.kind, paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who, dirtyDone: false, note: '' };
   if (stop.kind === 'studio') s.moreau = true;
   if (stop.kind === 'pub' && moreauAt(n, 'pub') >= 0) { s.moreau = true; n.run.seen.pub = true; }
   if (stop.kind === 'evidence') {
@@ -314,6 +350,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   n.mode = { m: 'stop', s };
   return [];
 }
+
+const isSuspect = (src: FightSource): src is SuspectId => src === 'vivian' || src === 'whitcomb' || src === 'deacon';
 
 function afterFight(n: Night): Event[] {
   n.fight = null;
@@ -361,6 +399,53 @@ function endFight(n: Night): Event[] {
     return afterFight(n);
   }
 
+  if (isSuspect(mode.src)) {
+    const id = mode.src, def = SUSPECTS[id], st = n.suspects[id];
+    for (const lie of r.honestLies) {
+      const mem = LIE_MEMORIES[lie];
+      if (mem && !n.run.memories.includes(mem)) { n.run.memories.push(mem); n.stats.memoriesEarned.push(mem); say(n, 'good', `A memory to keep: ${CARDS[mem]!.name}.`); }
+    }
+    if (r.paidOff) {
+      st.broken = true; n.stats.suspects[id] = 'paid off'; n.stats.fightsWon++;
+      n.stats.cashEarned += FIGHT.envelopeCash;
+      say(n, 'bad', `${def.short} pays you to stop asking. $${FIGHT.envelopeCash}, and nothing learned.`);
+      return afterFight(n);
+    }
+    if (r.outcome === 'won') {
+      st.broken = true; n.stats.suspects[id] = 'broken'; n.stats.fightsWon++;
+      if (!n.run.memories.includes(def.prize)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', def.prizeLine); }
+      if (dawnCheck(n)) return [];
+      n.fight = null;
+      n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: `${def.short} talks. Take one.` };
+      return [];
+    }
+    if (r.outcome !== 'dawn') {
+      n.stats.fightsLost++; n.stats.suspects[id] = 'walked';
+      st.warned = true; st.minStage = mode.stage + 1;
+      addHeat(n, NIGHT.heatFailedInterrogation, 'A failed interrogation');
+      const next = def.schedule[st.minStage];
+      say(n, 'bad', next ? `${def.short} walks, and is warned. Next: the ${STOP_NAME[next.place].toLowerCase()} from ${clockLabel(next.from)}, harder to break.` : `${def.short} walks and is gone for the night.`);
+    }
+    return afterFight(n);
+  }
+
+  if (mode.src === 'choirboy') {
+    if (r.outcome === 'won') {
+      n.stats.fightsWon++; n.stats.choirboy = true; n.choirboyDown = true;
+      n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
+      say(n, 'good', `The Choirboy is down. $${NIGHT.miniBossCash} from his pockets, and the back room is open.`);
+      if (!n.keepsakes.includes(HYMNAL) && n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(HYMNAL); say(n, 'good', 'He drops his hymnal. You keep it.'); }
+      if (dawnCheck(n)) return [];
+      n.fight = null;
+      const silver = REWARD_POOL.filter((d) => d.paper === 'silver');
+      n.mode = { m: 'reward', cards: [{ id: silver[int(n, 0, silver.length - 1)]!.id }], why: 'The Choirboy had a silver print on him.' };
+      return [];
+    }
+    if (r.outcome !== 'dawn') n.stats.fightsLost++;
+    if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later, on the pavement outside.`); }
+    return afterFight(n);
+  }
+
   if (r.outcome === 'won') n.stats.fightsWon++; else if (r.outcome !== 'dawn') n.stats.fightsLost++;
   if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later, with nothing.`); }
   if (r.reward) {
@@ -383,6 +468,21 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
   const spend = (cost: number): boolean => { if (n.cash < cost) return false; n.cash -= cost; return true; };
   const card = (): CardInst | undefined => n.deck.find((c) => c.uid === a.uid);
 
+  if (a.do === 'question') {
+    const id = a.id as SuspectId;
+    if (!SUSPECTS[id]) return 'Nobody by that name';
+    const stage = suspectAt(n, id, s.kind);
+    if (stage < 0 || !s.who.includes(id)) return `${SUSPECTS[id].short} is not here`;
+    if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
+    if (dawnCheck(n)) return [];
+    say(n, 'stop', `You sit down across from ${SUSPECTS[id].name}.`);
+    return begin(n, id, id, stage);
+  }
+  if (s.kind === 'jazz' && a.do === 'choirboy') {
+    if (n.choirboyDown) return 'The Choirboy is already down';
+    say(n, 'stop', 'You walk up to the back room door. The Choirboy stops humming.');
+    return begin(n, 'choirboy', 'choirboy');
+  }
   switch (`${s.kind}/${a.do}`) {
     case 'studio/interrogate': case 'pub/interrogate': {
       const place = s.kind === 'studio' ? 'studio' : 'pub', stage = moreauAt(n, place);
@@ -552,7 +652,11 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
 export function stepNight(night: Night, action: NightAction): NightStep {
   const n = structuredClone(night);
   const fail = (error: string): NightStep => ({ state: night, events: [], error });
-  const done = (events: Event[] = []): NightStep => ({ state: n, events });
+  const done = (events: Event[] = []): NightStep => {
+    // 3:15 is fixed: wherever you are, it happens.
+    if (!n.crane && n.clock >= NIGHT.crane) { n.crane = true; n.log.push({ clock: NIGHT.crane, kind: 'bad', text: '3:15. On the waterfront, Crane is dead. You were somewhere else.' }); }
+    return { state: n, events };
+  };
 
   if (action.t === 'dev') {
     if (n.mode.m === 'over') return fail('The night is over');

@@ -2,7 +2,7 @@
 // where the bridge is, the three chokepoints, the studio and pub rows, and every stop.
 // Pure: the same random state always gives the same map.
 
-import { LANE_ORDER, MAP, RESERVED, STOP_WEIGHTS, type Lane, type StopKind } from '../data/night';
+import { LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
 import { nextInt, pickWeighted, type Rng } from './rng';
 
 export interface Stop {
@@ -25,6 +25,9 @@ export interface NightMap {
   flashback: number;
   studio: number[];
   pub: number[];
+  /** The rows of the suspects' places tonight, after each lane's shift. */
+  places: Record<PlaceKind, number[]>;
+  shift: { docks: number; downtown: number; hills: number };
 }
 
 const between = (r: number, [a, b]: [number, number]): boolean => r >= a && r <= b;
@@ -55,20 +58,32 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
   }
   const shape = { split, bridge, chokes };
 
-  // Moreau's places: the first on a row in 1-3, then one every 3-5 rows, never on a chokepoint row.
-  const place = (): number[] => {
+  // The suspects' places: one shift for each lane, added to every row of that lane's places.
+  const shift = { docks: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), downtown: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), hills: int(PLACE_SHIFT[0], PLACE_SHIFT[1]) };
+  const shifted = (lane: Lane, rows: number[]): number[] => rows.map((r) => r + shift[lane as 'docks' | 'downtown' | 'hills']).filter((r) => r <= MAP.rows);
+  const places = Object.fromEntries(PLACES.map((x) => [x.kind, shifted(x.lane, x.rows)])) as Record<PlaceKind, number[]>;
+
+  // Moreau's places: the first on a row in 1-3, then one every 3-5 rows, never on a chokepoint row,
+  // and never on a row one of the suspects' places has in that lane (it rolls that gap again).
+  const place = (avoid: number[]): number[] => {
     const rows: number[] = [];
-    let r = int(MAP.place.first[0], MAP.place.first[1]);
+    const roll = (from: number, [a, b]: readonly [number, number]): number => {
+      let r = from + int(a, b);
+      for (let tries = 0; tries < 12 && avoid.includes(r); tries++) r = from + int(a, b);
+      while (avoid.includes(r)) r++; // every roll landed on a place: take the next free row
+      return r;
+    };
+    let r = roll(0, MAP.place.first);
     while (r <= MAP.rows) {
-      while (chokes.includes(r)) r++; // DRAFT (invented): a place that lands on a chokepoint moves up one row
+      while (chokes.includes(r) || avoid.includes(r)) r++; // DRAFT (invented): a place that lands on a chokepoint moves up one row
       if (r > MAP.rows) break;
       rows.push(r);
-      r += int(MAP.place.gap[0], MAP.place.gap[1]);
+      r = roll(r, MAP.place.gap);
     }
     return rows;
   };
-  const studio = place();
-  const pub = place();
+  const studio = place(places.chapel);
+  const pub = place([]);
   const flashback = chokes[int(0, chokes.length - 1)]!;
 
   const rows: Stop[][] = [];
@@ -79,12 +94,14 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
       if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : { row, lane, kind: random(), up: true }); continue; }
       if (lane === 'hills' && studio.includes(row)) { stops.push({ row, lane, kind: 'studio', up: true }); continue; }
       if (lane === 'docks' && pub.includes(row)) { stops.push({ row, lane, kind: 'pub', up: true }); continue; }
-      const reserved = RESERVED.find((x) => x.lane === lane && x.rows.includes(row))?.place;
+      const here = PLACES.find((x) => x.lane === lane && places[x.kind].includes(row));
+      if (here) { stops.push({ row, lane, kind: here.kind, up: true }); continue; }
+      const reserved = RESERVED.find((x) => x.lane === lane && shifted(x.lane, x.rows).includes(row))?.place;
       stops.push({ row, lane, kind: random(), up: false, ...(reserved ? { reserved } : {}) });
     }
     rows.push(stops);
   }
-  return [{ rows, split, bridge, chokes, flashback, studio, pub }, rng];
+  return [{ rows, split, bridge, chokes, flashback, studio, pub, places, shift }, rng];
 }
 
 export const stopAt = (m: NightMap, row: number, lane: Lane): Stop | undefined => m.rows[row - 1]?.find((s) => s.lane === lane);

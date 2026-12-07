@@ -1,10 +1,11 @@
 // The fight rules. Nothing here touches the screen: a fight is plain data, and every
 // action returns a new fight plus the list of events that happened.
 
-import { ENCOUNTERS, MOREAU_OPENING_LIE } from '../data/enemies';
+import { CARDS } from '../data/cards';
+import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
-import { buildEnemy, fillQueue, moveOf, shownMove, type Hour } from './enemies';
+import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
 import type {
   CardInst, CardType, Cond, Counter, Effect, Enemy, Event, Fight, FightAction, FightKind, Flag, Ghost, Move,
@@ -28,8 +29,10 @@ export interface FightSetup {
   keepsakes?: string[];
   /** Memory card ids that join this fight only. */
   memories?: string[];
-  /** Moreau was warned earlier tonight: +25% Composure and a lie already told. */
+  /** The suspect was warned earlier tonight: +25% Composure and a lie already told. */
   warned?: boolean;
+  /** Another suspect was warned tonight: +10% Composure. */
+  wordSpread?: boolean;
   /** Pub gossip: his first two moves are shown. */
   gossip?: boolean;
   firstTurnNerve?: number;
@@ -61,22 +64,26 @@ export function startFight(s: FightSetup): Step<Fight> {
     minutesLost: 0, elapsed: 0, minutesLeft: s.minutesLeft,
     standing: [], played: [], strikesThisTurn: 0, marks: [], echoNextOfType: [], ghosts: [],
     firstStrikeBonus: 0, nextStrikeBonus: 0, debt: 0, lastMoveMinutes: 0, locksNext: 0, discardsNext: 0,
-    evidenceTax: 0, evidenceTaxNext: 0, mouthOff: false, mouthOffNext: false, lawyerIn: null,
+    evidenceTax: 0, evidenceTaxNext: 0, mouthOff: false, mouthOffNext: false, lawyerIn: null, table: !!enc.table, dug: false, paidOff: false,
     firstTurnNerve: s.firstTurnNerve ?? 0, memoryPlus: s.memoryPlus ?? 0,
     keepsakes: [...(s.keepsakes ?? [])], usedKeepsakes: [], removed: [],
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
   };
   for (const id of enc.enemies) {
-    const e = buildEnemy(id, f.nextKey++, hour, s.warned ? FIGHT.warnedScale : 0);
+    const e = buildEnemy(id, f.nextKey++, hour, (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
     f.enemies.push(e);
   }
   if (enc.kind === 'interrogation') {
     const suspect = f.enemies[0]!;
-    const opening = moveOf(suspect, MOREAU_OPENING_LIE).lie!;
-    const tellOpening = () => suspect.told.push({ id: opening.id, name: moveOf(suspect, MOREAU_OPENING_LIE).name, tag: opening.tag, block: opening.block });
+    const def = ENEMIES[suspect.def]!;
+    const first = moveOf(suspect, def.openingLie ?? MOREAU_OPENING_LIE);
+    const opening = first.lie!;
+    const tellOpening = () => suspect.told.push({ id: opening.id, name: first.name, tag: opening.tag, block: opening.block + (opening.perGuard ?? 0) * guards(f) });
     if (s.warned) tellOpening();
-    if (hour.loop >= 5) tellOpening(); // "I've told this before"
+    if (suspect.traits.includes('toldBefore')) tellOpening(); // "I've told this before"
+    const lawyer = (def.lawyerAfter ?? []).find(([, w]) => whenApplies(w, hour));
+    if (lawyer) { f.lawyerIn = lawyer[0]; events.push({ t: 'note', text: `His lawyer is already on the way: he walks out after ${lawyer[0]} turns.` }); }
     if (s.gossip) suspect.seen = 2;
   }
   rollMoves(f, events);
@@ -93,6 +100,16 @@ export function startFight(s: FightSetup): Step<Fight> {
 // ---------- reading a fight ----------
 
 export const alive = (f: Fight): Enemy[] => f.enemies.filter((e) => !e.gone);
+/** Bodyguards still standing at the Deacon's table. */
+export const guards = (f: Fight): number => (f.table ? f.enemies.filter((e) => !e.gone && e.pool === 'grit').length : 0);
+/** At the Deacon's table a card can only reach one side: street cards the bodyguards, interrogation cards him. */
+export function tableTarget(f: Fight, c: { id: string }, wanted: Enemy | undefined): Enemy | undefined {
+  if (!f.table) return wanted ?? alive(f)[0];
+  const side = CARDS[c.id]?.side;
+  const pool = side === 'street' ? 'grit' : side === 'interrogation' ? 'composure' : null;
+  if (!pool) return wanted ?? alive(f)[0];
+  return wanted && wanted.pool === pool ? wanted : alive(f).find((e) => e.pool === pool);
+}
 const enemyByKey = (f: Fight, key: number | undefined): Enemy | undefined => alive(f).find((e) => e.key === key);
 const flagTotal = (f: Fight, flag: Flag): number => f.standing.reduce((s, h) => ('flag' in h && h.flag === flag ? s + h.n : s), 0);
 const hasFlag = (f: Fight, flag: Flag): boolean => f.standing.some((h) => 'flag' in h && h.flag === flag);
@@ -150,7 +167,7 @@ export function incoming(f: Fight): Incoming[] {
     if (e.cancelled || e.rewind) continue;
     for (const x of m.fx) {
       if (x.k === 'hit') {
-        let n = x.n + (x.perWound ?? 0) * woundsInDeck(f);
+        let n = x.n + (x.perWound ?? 0) * woundsInDeck(f) + e.verse;
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; row.wound = true; }
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
@@ -173,11 +190,14 @@ export function incoming(f: Fight): Incoming[] {
 }
 
 /** Why this copy can't be played right now, or null if it can. */
+const cardCostOk = (f: Fight, c: CardInst): boolean => { const k = cardCost(f, c); return k === 'X' || k <= f.nerve; };
+
 export function whyNot(f: Fight, c: CardInst): string | null {
   if (f.phase !== 'player') return 'The fight is over';
   const r = resolveInst(c);
   if (c.locked) return "Held down: can't be played this turn";
   if (r.def.type === 'wound') return hasFlag(f, 'scarTissue') && f.kind === 'street' ? null : "A Wound can't be played";
+  if (f.table && r.def.side === 'street' && r.def.type !== 'doubt') return guards(f) ? (cardCostOk(f, c) ? null : 'Not enough Nerve') : 'No bodyguard left to hit';
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
@@ -205,6 +225,8 @@ export interface FightResult {
   reward: boolean;
   /** Cards (by uid) that left the deck for good during the fight. */
   removed: number[];
+  /** Whitcomb's envelope ended it: no clue, no memory, no card. */
+  paidOff: boolean;
 }
 
 export function fightResult(f: Fight): FightResult {
@@ -214,9 +236,10 @@ export function fightResult(f: Fight): FightResult {
     outcome: f.outcome, minutes: f.elapsed, minutesLost: f.minutesLost, turns: f.turn,
     guilt: f.guilt, heat: f.heat, cashDelta: f.cash - f.cashStart,
     newCards: piles.filter((c) => c.uid >= f.baseUid && !c.temp).map((c) => ({ uid: c.uid, id: c.id })),
-    honestLies: [...new Set(f.caught.filter((c) => c.honest && c.lie).map((c) => c.lie!))],
-    reward: f.outcome === 'won' && !f.rewardLost,
+    honestLies: f.paidOff ? [] : [...new Set(f.caught.filter((c) => c.honest && c.lie).map((c) => c.lie!))],
+    reward: f.outcome === 'won' && !f.rewardLost && !f.paidOff,
     removed: [...f.removed],
+    paidOff: f.paidOff,
   };
 }
 
@@ -249,13 +272,25 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     if (f.kind !== 'interrogation') return fail('The notebook only works in an interrogation');
     if (!f.keepsakes.includes('notebook')) return fail("You don't have the notebook");
     if (f.usedKeepsakes.includes('notebook')) return fail('The notebook has been used this fight');
-    const e = enemyByKey(f, action.target) ?? alive(f)[0];
+    const picked = enemyByKey(f, action.target);
+    const e = picked && picked.pool === 'composure' ? picked : alive(f).find((x) => x.pool === 'composure');
     const opts = e ? evidenceOptions(f, e, 'any') : { cancel: false, tear: -1 };
     if (!e || (!opts.cancel && opts.tear < 0)) return fail('There is no lie to catch');
     f.usedKeepsakes.push('notebook');
     f.guilt += 1;
     events.push({ t: 'keepsake', id: 'notebook' }, { t: 'guilt', n: 1, why: 'The notebook' });
     catchLie(f, e, 'any', 0, { card: { id: 'notebook', up: false, uid: -1 }, type: 'evidence', dirty: true, ghost: false, x: 0, target: e, strikesBefore: 0, bonus: 0, mode: action.mode, picks: [], depth: 0 }, events);
+    settle(f, events);
+    return { state: f, events };
+  }
+  if (action.t === 'dig') {
+    if (f.dug) return fail('You already drew an extra card this turn');
+    if (f.nerve < FIGHT.digNerve) return fail('Not enough Nerve');
+    if (f.hand.length >= FIGHT.handLimit) return fail('Your hand is full');
+    if (!f.draw.length && !f.discard.length) return fail('No cards left to draw');
+    f.nerve -= FIGHT.digNerve; f.dug = true;
+    events.push({ t: 'note', text: `You dig for a card: ${FIGHT.digNerve} Nerve.` });
+    drawCards(f, 1, events);
     settle(f, events);
     return { state: f, events };
   }
@@ -331,7 +366,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const paid = cost === 'X' ? x : cost;
   f.nerve -= paid;
   f.hand.splice(f.hand.indexOf(card), 1);
-  const target = enemyByKey(f, action.target) ?? alive(f)[0];
+  const target = tableTarget(f, card, enemyByKey(f, action.target));
   events.push({ t: 'play', uid: card.uid, id: card.id, up: r.up, cost: paid });
 
   // A Wound played through Scar tissue.
@@ -344,7 +379,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
 
   if (r.def.timeCost) lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events);
-  const type = typeIn(r.def, f.kind);
+  const type = typeIn(r.def, f.table && r.def.side === 'street' ? 'street' : f.kind);
   const firstFromHand = !f.played.some((p) => p.fromHand);
   const rec: Played = { uid: card.uid, id: card.id, up: r.up, cost: paid, x, target: target?.key ?? -1, fromHand: true, type };
   f.played.push(rec);
@@ -365,12 +400,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
 function replay(f: Fight, g: Ghost, events: Event[], depth = 0): void {
   if (f.outcome || depth > 20) return;
   const r = resolve(g.id, g.up);
-  if (!worksIn(r.def, f.kind)) return;
-  const type = typeIn(r.def, f.kind);
-  const target = enemyByKey(f, g.target) ?? alive(f)[0];
+  if (!worksIn(r.def, f.kind) && !(f.table && r.def.side === 'street')) return;
+  const type = typeIn(r.def, f.table && r.def.side === 'street' ? 'street' : f.kind);
+  const target = tableTarget(f, g, enemyByKey(f, g.target));
   events.push({ t: 'echo', id: g.id, when: 'replayed' }, { t: 'play', uid: -1, id: g.id, up: g.up, cost: 0, ghost: true });
   f.played.push({ uid: -1, id: g.id, up: g.up, cost: 0, x: g.x, target: target?.key ?? -1, fromHand: false, type });
   fire(f, 'echo', events);
+  if (f.keepsakes.includes('hymnal')) { f.calm += 2; events.push({ t: 'calm', n: 2, total: f.calm }); }
   runCard(f, { card: { id: g.id, up: g.up, uid: -1 }, type, dirty: !!r.def.dirty, ghost: true, x: g.x, target, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth }, events);
 }
 
@@ -382,10 +418,20 @@ function queueGhost(f: Fight, g: Ghost, events: Event[]): void {
 function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
   const r = resolve(ctx.card.id, ctx.card.up);
   if (ctx.dirty) {
-    const n = r.def.dirty ?? 0;
+    const n = (r.def.dirty ?? 0) * (ctx.target?.traits.includes('doubleGuilt') || alive(f).some((e) => e.traits.includes('doubleGuilt')) ? 2 : 1);
     f.guilt += n;
     events.push({ t: 'guilt', n, why: r.def.name });
     fire(f, 'dirty', events);
+  }
+  if (ctx.type === 'strike' && !ctx.dirty) {
+    // The Choirboy's Counter: he hits back for every clean Strike, echoes too.
+    for (const e of alive(f)) {
+      const c = e.cancelled ? undefined : shownMove(e).fx.find((x) => x.k === 'counter');
+      if (!c || c.k !== 'counter') continue;
+      const n = c.n + e.verse, stop = Math.min(f.calm, n);
+      f.calm -= stop;
+      lose(f, n - stop, stop, 'Counter', events, e.key);
+    }
   }
   if (ctx.type === 'strike') {
     f.strikesThisTurn++;
@@ -409,6 +455,12 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
   for (const e of fx) {
     if (f.outcome) return;
     switch (e.k) {
+      case 'envelope': {
+        f.cash += FIGHT.envelopeCash; f.paidOff = true;
+        events.push({ t: 'cash', n: FIGHT.envelopeCash, why: 'The envelope' }, { t: 'note', text: 'You take the envelope. He stops talking, and so do you.' });
+        for (const x of alive(f)) { x.gone = 'fled'; events.push({ t: 'fled', enemy: x.key }); }
+        break;
+      }
       case 'dmg': {
         let base = num(e.n);
         if (e.per) base += num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1));
@@ -592,6 +644,10 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
   e.hp = 0;
   e.gone = 'beaten';
   events.push({ t: 'beaten', enemy: e.key, ...(cracked ? { cracked } : {}) });
+  if (f.table && e.pool === 'composure') {
+    // The Deacon breaks: his bodyguards fold.
+    for (const g of alive(f)) { g.gone = 'fled'; events.push({ t: 'fled', enemy: g.key }); }
+  }
   if (e.lifted) {
     f.cash += e.lifted;
     events.push({ t: 'cash', n: e.lifted, why: 'You got your cash back' });
@@ -646,6 +702,8 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
     got.push(c.uid);
   }
   if (got.length || skipped) events.push({ t: 'draw', cards: got, ...(reshuffled ? { reshuffled } : {}), ...(skipped ? { skipped } : {}) });
+  // A Regret costs minutes every time it is drawn.
+  for (const uid of got) if (f.hand.find((c) => c.uid === uid)?.id === 'regret') lose(f, f.loop >= 5 ? FIGHT.regretMinutesLate : FIGHT.regretMinutes, 0, 'Regret', events);
 }
 
 function addWound(f: Fight, why: string, events: Event[]): void {
@@ -675,6 +733,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.echoNextOfType = [];
   f.evidenceTax = f.evidenceTaxNext; f.evidenceTaxNext = 0;
   f.firstStrikeBonus = f.nextStrikeBonus; f.nextStrikeBonus = 0;
+  f.dug = false;
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0);
   for (const c of f.hand) delete c.locked;
 
@@ -768,7 +827,8 @@ function enemyPhase(f: Fight, events: Event[]): void {
     if (e.cancelled) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
     events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name });
     if (m.lie) {
-      const block = e.statuses.flustered > 0 ? scale(m.lie.block, FIGHT.windedMult) : m.lie.block;
+      const full = m.lie.block + (m.lie.perGuard ?? 0) * guards(f);
+      const block = e.statuses.flustered > 0 ? scale(full, FIGHT.windedMult) : full;
       e.told.push({ id: m.lie.id, name: m.name, tag: m.lie.tag, block });
       events.push({ t: 'lie', enemy: e.key, what: 'told', name: m.name, block });
     }
@@ -786,7 +846,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     e.cancelled = false;
     e.madeLie = null;
   }
-  if (lawyerWas !== null && f.lawyerIn !== null) f.lawyerIn = lawyerWas - 1;
+  if (lawyerWas !== null && f.lawyerIn !== null) f.lawyerIn -= 1;
   rollMoves(f, events);
 }
 
@@ -795,7 +855,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
   for (const x of m.fx) {
     switch (x.k) {
       case 'hit': {
-        let n = x.n + (x.perWound ?? 0) * woundsInDeck(f);
+        let n = x.n + (x.perWound ?? 0) * woundsInDeck(f) + e.verse;
         let wound = !!x.wound;
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; wound = true; e.windup = false; }
@@ -844,6 +904,29 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'lawyer': f.lawyerIn = x.turns; break;
       case 'evidenceTax': f.evidenceTaxNext += x.n; break;
       case 'wound': addWound(f, m.name, events); break;
+      case 'give': {
+        const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : {}) };
+        if (x.to === 'hand') f.hand.push(c); else f.discard.push(c);
+        events.push({ t: 'note', text: `${m.name}: ${x.to === 'hand' ? `${CARDS[x.card]!.name} is in your hand.` : `a ${CARDS[x.card]!.name} joins your deck.`}` });
+        break;
+      }
+      case 'heal': {
+        const n = Math.min(x.n, e.maxHp - e.hp);
+        e.hp += n;
+        events.push({ t: 'note', text: `${e.name} gets back ${n} Composure (${e.hp} left).` });
+        break;
+      }
+      case 'hurry': if (f.lawyerIn !== null) { f.lawyerIn -= 1; events.push({ t: 'note', text: 'His lawyer is a turn closer.' }); } break;
+      case 'nod': {
+        for (const g of alive(f).filter((b) => b.pool === 'grit')) {
+          const n = FIGHT.nodMinutes, stop = Math.min(f.calm, n);
+          f.calm -= stop; tried += n;
+          lose(f, n - stop, stop, 'Nod to the boys', events, g.key);
+        }
+        break;
+      }
+      case 'counter': break; // it answers your Strikes while it is shown
+      case 'verse': e.verse += x.n; events.push({ t: 'note', text: `${e.name} sings a verse: his punches cost ${e.verse} more.` }); break;
     }
   }
   if (tried) f.lastMoveMinutes = tried;
@@ -853,7 +936,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
 function settle(f: Fight, events: Event[]): boolean {
   if (f.outcome) return true;
   let outcome: Outcome | null = null;
-  if (!alive(f).length) outcome = f.rewardLost && !f.enemies.some((e) => e.gone === 'beaten') ? 'escaped' : 'won';
+  if (!alive(f).length) outcome = f.paidOff ? 'won' : f.rewardLost && !f.enemies.some((e) => e.gone === 'beaten') ? 'escaped' : 'won';
   else if (f.elapsed >= f.minutesLeft) outcome = 'dawn';
   else if (f.minutesLost >= FIGHT.knockoutAt) outcome = 'knockedOut';
   else if (f.lawyerIn !== null && f.lawyerIn <= 0) outcome = 'walked';

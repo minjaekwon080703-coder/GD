@@ -150,8 +150,8 @@ const BOTH: CardDef[] = [
 ];
 
 // ---- outside the reward pool ----
-const lieMemory = (name: string, lie: string, lieName: string): CardDef => ({
-  ...make('interrogation', 'bone', 'memory', { name, type: 'memory', cost: 0, kw: { opener: true, hold: true, burn: true }, fx: [{ k: 'memory', lie, n: 12 }], text: `Cancel his ${lieName}, or tear it down once told. 12 damage` }),
+const lieMemory = (name: string, lie: string, lieName: string, whose = 'his'): CardDef => ({
+  ...make('interrogation', 'bone', 'memory', { name, type: 'memory', cost: 0, kw: { opener: true, hold: true, burn: true }, fx: [{ k: 'memory', lie, n: 12 }], text: `Cancel ${whose} ${lieName}, or tear it down once told. 12 damage` }),
   canUpgrade: false,
 });
 const OTHER: CardDef[] = [
@@ -160,6 +160,18 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'plain', { name: 'Smoke', type: 'calm', cost: 0, kw: { fades: true }, fx: [calm(4)], text: 'Prevent 4 minutes' }), canUpgrade: false },
   lieMemory('Not so small', 'small-lie', 'Small lie'),
   lieMemory('Alibi in pieces', 'fake-alibi', 'Fake alibi'),
+  lieMemory('Not a good man', 'good-man', 'He was a good man', 'her'),
+  lieMemory('Too smooth', 'smooth-lie', 'Smooth lie'),
+  lieMemory('Sermon on motive', 'sermon-motive', 'Motive Sermon'),
+  lieMemory('Sermon on means', 'sermon-means', 'Means Sermon'),
+  lieMemory('Sermon on opportunity', 'sermon-opportunity', 'Opportunity Sermon'),
+  // A heavier Doubt from Vivian: it costs minutes every time you draw it.
+  { ...make('both', 'junk', 'junk', { name: 'Regret', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Costs you 2 minutes each time you draw it" }), canUpgrade: false },
+  // Whitcomb's bribe. Only ever in your hand while he is across the table.
+  { ...make('interrogation', 'junk', 'dirty', { name: 'Envelope', type: 'calm', dirty: 2, cost: 0, kw: { fades: true }, fx: [{ k: 'envelope' }], text: 'Take it: the interrogation ends as a win with $20. No clue, no memory' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'When I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Opportunity denials. 15 damage' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'The Negative', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Taken from the Deacon. Its numbers are set with the final fight' }), canUpgrade: false },
   // The Means clue memory. A card only in the final fight (not built yet); kept so the loop summary can show it.
   { ...make('interrogation', 'bone', 'memory', { name: 'How I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Means denials. 15 damage' }), canUpgrade: false },
 ];
@@ -174,4 +186,7 @@ export const STARTING_DECK: readonly string[] = [
 ];
 
 /** Which memory card each of a suspect's lies turns into. */
-export const LIE_MEMORIES: Readonly<Record<string, string>> = { 'small-lie': 'not-so-small', 'fake-alibi': 'alibi-in-pieces' };
+export const LIE_MEMORIES: Readonly<Record<string, string>> = {
+  'small-lie': 'not-so-small', 'fake-alibi': 'alibi-in-pieces', 'good-man': 'not-a-good-man', 'smooth-lie': 'too-smooth',
+  'sermon-motive': 'sermon-on-motive', 'sermon-means': 'sermon-on-means', 'sermon-opportunity': 'sermon-on-opportunity',
+};
