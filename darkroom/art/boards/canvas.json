@@ -281,6 +281,22 @@
    "h": 720,
    "title": "Screen: backdrops, rooms",
    "is_interactive": true
+  },
+  "Puppet-iron-mike-coyle.dc.html": {
+   "x": 18880,
+   "y": 1600,
+   "w": 800,
+   "h": 960,
+   "title": "Iron Mike Coyle",
+   "is_interactive": true
+  },
+  "Screen-reward.dc.html": {
+   "x": 5000,
+   "y": 7560,
+   "w": 1280,
+   "h": 720,
+   "title": "Screen: reward",
+   "is_interactive": true
   }
  },
  "order": [
@@ -318,7 +334,9 @@
   "Puppet-old-self-table.dc.html",
   "Screen-stops.dc.html",
   "Screen-backdrops-street.dc.html",
-  "Screen-backdrops-rooms.dc.html"
+  "Screen-backdrops-rooms.dc.html",
+  "Puppet-iron-mike-coyle.dc.html",
+  "Screen-reward.dc.html"
  ],
  "notes": {
   "photoslot": {
@@ -368,7 +386,7 @@
    "y": 1360,
    "text": "Puppets",
    "kind": "title1",
-   "maxW": 12300
+   "maxW": 13120
   },
   "heavysources": {
    "x": 6560,
@@ -500,7 +518,7 @@
    "y": 7300,
    "text": "Screens",
    "kind": "title1",
-   "maxW": 4460
+   "maxW": 6740
   },
   "stopsnotes": {
    "x": 1360,
@@ -515,6 +533,20 @@
    "w": 380,
    "fill": "gray",
    "text": "Backdrops (Look.md, Backdrops). Street fights: three torn strips, sky by the hour, the place by lane (Docks, Downtown alley, Hills street, Market Street), four named places (waterfront, bar, precinct steps, jazz stage); chokepoints and ambushes use the lane you came from. Rooms: one back-wall strip behind the suspect, table edge at the foot; the studio keeps the safelight red. FIGURES toggles stand-in figures (his old self's silhouette) to check readability. Stand-ins: the figure, the plank strip as the table."
+  },
+  "coylesources": {
+   "x": 18880,
+   "y": 2610,
+   "w": 800,
+   "fill": "gray",
+   "text": "Iron Mike Coyle, the waterfront mini boss: an old bull longshoreman (your call). Flat cap and grey beard (eyes printed over), a black knit sweater on a big frame, dark trousers, worn rigger boots, a cargo hook at the front of his belt; his punching fist is a separate big raised fist, an open grabbing hand swaps in for Iron grip and a pointing hand for Rally. 13 joints, the lighter print. Moves from Gameplay.md: Hook, Iron grip, Rally, Haymaker, and Take a hit. Two of his dockhands stand with him (SWING, SCATTER); the other two arrive in the fight. Cut from photos the user found on Pinterest (December 7, 2026; backgrounds removed, small photos upscaled): for a private prototype only, swap for licensed or generated photos before any release."
+  },
+  "rewardnotes": {
+   "x": 6360,
+   "y": 7560,
+   "w": 380,
+   "fill": "gray",
+   "text": "Reward screen (Look.md, Reward screen). On the ground where you won: the backdrop stays, the opponent slumped, three cards dealt face up mid-screen; click lifts one, TAKE IT takes it (no skipping). Loot on the ground (cash, Heat, a mini boss keepsake); after an interrogation the clue tag and new memory are pinned beside the cards. A full keepsake thread (4) makes you cut one loose. CONTINUE sends everything to its place. Knockout, a runner and a failed interrogation get the same screen, empty. MOCKUP strips switch the case. Stand-ins: the slumped figure; Coyle's hook is from his puppet sheet (a Pinterest photo)."
   }
  },
  "designSystems": []
