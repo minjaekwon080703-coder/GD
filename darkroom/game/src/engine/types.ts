@@ -203,6 +203,8 @@ export interface Enemy {
   /** Cash he has lifted from you. */
   lifted: number;
   gone: 'beaten' | 'fled' | null;
+  /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
+  rewind?: boolean;
   puppet: string;
 }
 
@@ -295,6 +297,8 @@ export interface Fight {
 
   keepsakes: string[];
   usedKeepsakes: string[];
+  /** Cards taken out of the deck for good during this fight (a bandage on a Wound). */
+  removed: number[];
 
   caught: Caught[];
   guilt: number;
@@ -340,6 +344,9 @@ export type Event =
 export type FightAction =
   | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number }
   | { t: 'end' }
-  | { t: 'lighter'; uid: number };
+  | { t: 'lighter'; uid: number }
+  | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
+  | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook
+  | { t: 'item'; id: 'bandage' | 'snub-nose' };
 
 export interface Step<S> { state: S; events: Event[]; error?: string }

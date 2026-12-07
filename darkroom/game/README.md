@@ -44,7 +44,7 @@ The art is not copied: the game reads images and fonts straight from `../art/` (
 - [x] **M0 setup:** project scaffold, fonts and art folder wired in.
 - [x] **M1 fight engine:** all cards, enemies and Moreau as data; fight rules with 92 tests. Nothing new on screen yet.
 - [x] **M2 fight screen:** the title screen, then a test menu (NEW NIGHT) to fight any street enemy or Moreau, at any hour and loop, with any deck. Real boards, puppets and card art; tutorial, help and settings.
-- [ ] **M3 the night**
-- [ ] **M4 stops**
+- [x] **M3 the night:** NEW NIGHT starts a real night. The pin-board map is rolled from the seed (split, bridge, chokepoints, studio and pub rows), you walk forward only, the clock runs to 6:00, Heat brings ambushes, fights pay cash and a card, and Moreau keeps his hours. FIGHT TEST on the title screen is the old fight menu.
+- [x] **M4 stops:** pub, chapel, doctor, gym, darkroom, Flashback, evidence room, quiet booth, pawn shop, diner; the 10 keepsakes and 5 items. Small TEST buttons on the map (cash, clock, Heat, dawn, choose the next row) until the full test panel in M5.
 - [ ] **M5 the loop**
 - [ ] **M6 playtest notes**

@@ -1,0 +1,279 @@
+// The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
+// It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { CARDS } from '../data/cards';
+import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind } from '../data/night';
+import { lanesOf, type Stop } from '../engine/map';
+import { canUpgradeAt, clockLabel, maxNerve, moreauAt, price, walkOptions, wounds, type Night, type StopState } from '../engine/night';
+import { looseCardHtml } from './card';
+import { esc, label, sc } from './util';
+
+/** What the night screen remembers between clicks (not rules: just which list is open). */
+export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null }
+export const newNightUi = (): NightUi => ({ pick: null, trade: null });
+
+// Stops with a photograph. The others show the blank print with their name typed on it until their photos are made.
+const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct' };
+const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
+
+const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
+const money = (n: number): string => `$${n}`;
+/** A price on a button: the label font has no dollar sign, so it is set in the stamp font. */
+const tag = (n: number): string => `<span class="d">$${n}</span>`;
+
+// ------------------------------------------------------------ the left column: clock, Heat, cash, pockets, keepsakes
+function sideHtml(n: Night, showGuilt: boolean): string {
+  const heatWord = n.heat === 0 ? 'NOBODY IS LOOKING' : n.heat <= 3 ? 'MUGGERS ABOUT' : n.heat <= 6 ? 'COPS ASKING' : "THE DEACON'S MEN";
+  let h = '<div class="n-side">' +
+    `<div class="n-clock" title="The night ends at 6:00 am."><img src="game/kit/clock-face.webp" alt=""><b>${esc(clockLabel(n.clock).replace(' ', '').toUpperCase())}</b></div>` +
+    sc('note bt', 150, 30, 3, `LOOP <b>[${n.run.loop}]</b>`) +
+    sc('note bt e2', 146, 62, -2, `ROW <b>[${n.row}]</b>`) +
+    `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra."><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
+    sc('note bt', 22, 268, -2, `CASH <b>[${money(n.cash)}]</b>`) +
+    sc('note bt e2', 124, 270, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
+    (wounds(n).length ? sc('note bt lie', 22, 300, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
+    (n.coffee ? sc('note bt', 124, 302, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
+    (showGuilt ? sc('note lie', 22, 332, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
+  h += '<div class="n-box" style="top:366px"><h5>POCKETS</h5>';
+  for (let i = 0; i < NIGHT.pockets; i++) {
+    const it = ITEM[n.items[i] ?? ''];
+    const usable = it && (it.use === 'map' || it.use === 'both');
+    h += it
+      ? `<span class="btnwrap"><button class="pbtn tiny${usable ? '' : ' off'}" data-act="n-item" data-id="${it.id}" title="${esc(it.text)}${usable ? ' Click to use it.' : it.use === 'walk' ? ' Used when you cross to another lane.' : ' Used in a street fight.'}">${label(it.name)}</button></span>`
+      : '<span class="n-empty">EMPTY</span>';
+  }
+  h += '</div><div class="n-box" style="top:478px"><h5>KEEPSAKES</h5>';
+  for (const id of n.keepsakes) h += `<span class="sc note bt n-keep" title="${esc(KEEPSAKE[id]?.text ?? '')}"><i>${label(KEEPSAKE[id]?.name ?? id)}</i></span>`;
+  h += '</div><div class="n-tools">' +
+    btn('open', 'DECK', ' data-what="n-deck"', 'tiny') + btn('open', 'NOTEBOOK', ' data-what="n-log"', 'tiny') + btn('open', 'SETTINGS', ' data-what="panel"', 'tiny') +
+    btn('open', 'HELP', ' data-what="help"', 'tiny') + btn('title', 'QUIT', '', 'tiny off') + '</div>';
+  return `${h}</div>`;
+}
+
+// ------------------------------------------------------------ the map
+const ROW_H = 96, HERE_Y = 592;
+const LANE_X: Record<Lane, number> = { docks: 420, downtown: 650, market: 742, hills: 880, street: 650 };
+function laneX(lanes: Lane[], lane: Lane): number {
+  if (lanes.length === 4) return { docks: 400, downtown: 560, market: 720, hills: 880, street: 640 }[lane];
+  return LANE_X[lane];
+}
+const rowY = (n: Night, row: number): number => HERE_Y - (row - n.row) * ROW_H;
+
+function hoursOf(place: 'studio' | 'pub'): string {
+  return MOREAU_SCHEDULE.filter((s) => s.place === place).map((s) => `${clockLabel(s.from)} to ${clockLabel(s.to)}`).join(', ');
+}
+function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here' | 'past' | 'far', act: string): string {
+  const name = s.up ? STOP_NAME[s.kind] : 'Face-down pin';
+  let tip = s.up ? name : 'A face-down pin: you find out what it is when you are next to it.';
+  if (s.up && (s.kind === 'studio' || s.kind === 'pub')) {
+    tip += n.run.seen[s.kind] ? `. Moreau is here ${hoursOf(s.kind)}.` : '. You have not seen Moreau here yet.';
+    if (state === 'next') tip += moreauAt(n, s.kind) >= 0 ? ' He should be in now.' : n.run.seen[s.kind] ? ' He is not in now.' : '';
+  }
+  const named = s.up && !PRINT[s.kind];
+  const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
+    (s.up ? '' : '<b class="q">?</b>') + (named ? `<b class="nm">${label(STOP_NAME[s.kind])}</b>` : '') +
+    `<span class="pin"></span><em>${s.up ? label(STOP_NAME[s.kind]) : 'FACE DOWN'}</em>`;
+  const style = `left:${x - 52}px;top:${y - 38}px;rotate:${((s.row * 7 + x) % 9) - 4}deg`;
+  return state === 'next'
+    ? `<button class="n-pin next${s.up ? '' : ' down'}" style="${style}" data-act="${act}" data-lane="${s.lane}" title="${esc(tip)}">${inner}</button>`
+    : `<div class="n-pin ${state}${s.up ? '' : ' down'}" style="${style}" title="${esc(tip)}">${inner}</div>`;
+}
+function thread(x0: number, y0: number, x1: number, y1: number, cls: string): string {
+  const len = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  return `<div class="n-thread ${cls}" style="left:${x0}px;top:${y0}px;width:${len.toFixed(1)}px;transform:rotate(${a.toFixed(2)}deg)"></div>`;
+}
+
+function mapHtml(n: Night, walking: boolean): string {
+  const total = n.map.rows.length, first = Math.max(1, n.row - 1), last = Math.min(total, n.row + 5);
+  let strips = '', pins = '', strings = '', tags = '';
+  const hereX = n.row === 0 || !n.lane ? 650 : laneX(lanesOf(n.map, n.row), n.lane), hereY = rowY(n, n.row);
+  const opts = walking ? walkOptions(n) : [];
+
+  for (let row = first; row <= last; row++) {
+    const lanes = lanesOf(n.map, row), y = rowY(n, row);
+    const kind = row >= n.map.split[0] && row <= n.map.split[1] ? 'THE MARKET' : row >= n.map.bridge[0] && row <= n.map.bridge[1] ? 'SWING BRIDGE' : n.map.chokes.includes(row) ? 'ONE STREET' : '';
+    strips += `<div class="n-rowno" style="top:${y - 10}px">ROW ${row}${kind ? `<i>${kind}</i>` : ''}</div>`;
+    for (const s of n.map.rows[row - 1]!) {
+      const x = laneX(lanes, s.lane);
+      strips += `<div class="n-lane" style="left:${x - 70}px;top:${y - ROW_H / 2}px;background-position:${-(LANE_X[s.lane] % 500)}px ${-((total - row) * ROW_H) % 1600}px"></div>`;
+      const here = row === n.row && s.lane === n.lane;
+      const walked = n.path.some(([r, l]) => r === row && l === s.lane);
+      const state = here ? 'here' : row === n.row + 1 && walking ? 'next' : row <= n.row ? 'past' : 'far';
+      pins += pinHtml(n, s, x, y, walked && !here ? 'past' : state, 'n-walk');
+      if (here) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${x + 6}px;top:${y - 62}px">`;
+    }
+  }
+  // the road walked, in white thread
+  for (let i = 1; i < n.path.length; i++) {
+    const [r0, l0] = n.path[i - 1]!, [r1, l1] = n.path[i]!;
+    if (r0 < first) continue;
+    strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
+  }
+  if (n.row === 0) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, 'YOUR OFFICE  10 PM');
+  // red string to everywhere you can walk, with the minutes on a tag
+  for (const o of opts) {
+    const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
+    strings += thread(hereX, hereY, x, y, 'red');
+    const mx = hereX + (x - hereX) * 0.4, my = hereY + (y - hereY) * 0.4;
+    tags += sc(`note bt n-min${o.crossed ? ' lie' : ''}`, mx - 30, my - 12, (x - hereX) / 60, `<b>${o.minutes}</b> MIN${o.free ? ' FERRY' : ''}`,
+      ` title="${o.crossed ? `Crossing ${o.crossed} lane${o.crossed === 1 ? '' : 's'}: two ambush rolls.` : 'Down your own lane: one ambush roll.'}"`);
+    if (o.cab) tags += `<button class="n-cab" data-act="n-cab" data-lane="${o.lane}" style="left:${x + 38}px;top:${y - 6}px" title="Cab fare: cross to this lane with no walking time and no ambush roll."><img src="game/map/cab-stub.webp" alt="Take a cab"></button>`;
+  }
+  const lanesNow = lanesOf(n.map, Math.min(total, n.row + 1));
+  const heads = lanesNow.map((l) => sc('note bt n-head', laneX(lanesNow, l) - 46, 6, l === 'docks' ? -2 : 2, label(LANE_NAME[l]))).join('');
+  let foot = '';
+  if (walking && opts.length) {
+    foot = '<div class="n-next"><h5>WHERE NEXT</h5>' + opts.map((o) => `<div>${btn('n-walk', `${label(LANE_NAME[o.lane])}  <span class="d">${o.minutes}</span> MIN`, ` data-lane="${o.lane}"`, o.crossed ? 'off' : '')}` +
+      `<span>${o.stop.up ? label(STOP_NAME[o.stop.kind]) : 'FACE DOWN'}</span>${o.cab ? btn('n-cab', 'CAB', ` data-lane="${o.lane}" title="Use your cab fare: no walking time, no ambush roll."`, 'tiny') : ''}</div>`).join('') +
+      `<p>Forward only. Your own lane is ${NIGHT.walkLane} minutes; crossing is ${NIGHT.walkCross} for each lane crossed${n.heat ? `, and rolls for an ambush twice (${n.heat * 2}% each)` : ''}.</p></div>`;
+  }
+  if (walking && !opts.length) foot = `<div class="rowbtns" style="left:520px;top:340px">${btn('n-wait', 'THE STREETS RUN OUT  WAIT FOR DAWN', '', 'big')}</div>`;
+  return `<div class="n-map">${strips}${strings}${pins}${tags}${heads}${foot}</div>`;
+}
+
+// ------------------------------------------------------------ the stops
+const cardSlot = (id: string, seed: number, up: boolean, under: string): string => `<div class="minislot pick">${looseCardHtml(id, seed, up)}${under}</div>`;
+const under = (act: string, text: string, more = '', off = false): string => `<button class="dropcard n-under${off ? ' off' : ''}" data-act="${act}"${more}>${text}</button>`;
+
+const STOP_TEXT: Record<StopKind, string> = {
+  fight: '', studio: "Felix Moreau's photo studio. The lamp is on in the back.", pub: 'Sailors, a barman who hears everything, and a back table.',
+  chapel: 'Leave something behind. Remove one card from your deck.', doctor: 'He asks no questions. He removes every Wound card.',
+  gym: 'Work the bag. Upgrade one street card; stay 10 more minutes to upgrade a second.', darkroom: 'Develop what you have. Upgrade one interrogation card; stay 10 more minutes to upgrade a second.',
+  evidence: 'The night clerk owes you. Sign out one card.', booth: 'A booth at the back where nobody looks.', pawn: 'Cards, keepsakes, odds and ends, and an informant behind the counter.',
+  diner: 'Open all night. The coffee is strong.', flashback: 'The street where it happened. You could stand here a while.',
+};
+
+function deckPick(n: Night, title: string, cards: { uid: number; id: string; up: boolean }[], act: string, word: string): string {
+  return `<h4>${title} ${btn('n-pick', 'NEVER MIND', ' data-what=""', 'tiny off')}</h4><div class="pilegrid">` +
+    (cards.length ? cards.map((c, i) => cardSlot(c.id, 40 + i, c.up, under(act, word, ` data-uid="${c.uid}"`))).join('') : 'No card in your deck fits.') + '</div>';
+}
+
+function stopBody(n: Night, s: StopState, u: NightUi): string {
+  const row = (b: string, text: string): string => `<div class="row">${b}<span class="what">${text}</span></div>`;
+  const cost = (base: number): string => tag(price(n, base));
+  let h = '';
+  switch (s.kind) {
+    case 'studio':
+      h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big'), n.moreau.warned ? 'He has been warned: he is harder to break now.' : 'Break him and he gives up a clue. Fail and he is warned, and the street hears about it: Heat +3.');
+      break;
+    case 'pub': {
+      const off = s.used ? ' off' : '';
+      if (s.moreau) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', `big${off}`), 'He is at the back table.');
+      else h += `<p>${n.run.seen.pub ? `Moreau is not in. He drinks here ${hoursOf('pub')}.` : 'No sign of Moreau.'}</p>`;
+      h += '<h4>ONE THING A VISIT</h4>' +
+        row(btn('n-stop', 'BUY THE BARMAN A DRINK', ' data-do="gossip"', off), 'Gossip: next time you face Moreau, you see his first two moves.') +
+        row(btn('n-stop', `CARD GAME  ${tag(NIGHT.cardGameBet)}`, ' data-do="cardgame"', off || (n.cash < NIGHT.cardGameBet ? ' off' : '')), 'Beat the sailors, about one time in two, and pick 1 of 3 photo cards. Now and then a silver print is on the table.') +
+        row(btn('n-stop', 'BAR FIGHT', ' data-do="barfight"', off), `A dock thug. ${money(NIGHT.barFightCash)} and a card if you win. Heat +1.`);
+      break;
+    }
+    case 'chapel':
+      if (u.pick === 'remove') h += deckPick(n, 'WHICH CARD DO YOU LEAVE BEHIND', n.deck.map((c) => ({ uid: c.uid, id: c.id, up: !!c.up })), 'n-stop" data-do="remove', 'REMOVE');
+      else h += row(btn('n-pick', 'REMOVE A CARD', ' data-what="remove"', s.used ? 'off' : ''), s.used ? 'One card a visit.' : 'It is gone for the rest of the night.');
+      break;
+    case 'doctor':
+      h += row(btn('n-stop', 'GET PATCHED UP', ' data-do="heal"', s.used || !wounds(n).length ? 'off' : ''), wounds(n).length ? `You carry ${wounds(n).length} Wound card${wounds(n).length === 1 ? '' : 's'}.` : 'You have no Wounds.');
+      break;
+    case 'gym': case 'darkroom': {
+      const can = n.deck.filter((c) => canUpgradeAt(c, s.kind as 'gym' | 'darkroom'));
+      if (u.pick === 'upgrade') h += deckPick(n, s.upgrades ? 'A SECOND UPGRADE  10 MORE MINUTES' : 'WHICH CARD', can.map((c) => ({ uid: c.uid, id: c.id, up: true })), 'n-stop" data-do="upgrade', 'UPGRADE');
+      else h += row(btn('n-pick', s.upgrades === 1 ? 'UPGRADE A SECOND CARD  10 MIN' : 'UPGRADE A CARD', ' data-what="upgrade"', s.upgrades >= 2 || !can.length ? 'off' : ''),
+        s.upgrades >= 2 ? 'Two upgrades a visit at most.' : can.length ? `${can.length} card${can.length === 1 ? '' : 's'} in your deck can be upgraded here. Starting cards and Dirty cards can not.` : 'Nothing in your deck can be upgraded here.');
+      break;
+    }
+    case 'evidence':
+      h += `<h4>SIGN OUT ONE</h4><div class="pilegrid">${s.cards.map((o, i) => cardSlot(o.id, 20 + i, false, under('n-stop', o.sold ? 'TAKEN' : 'TAKE', ` data-do="take" data-i="${i}"`, s.used))).join('')}</div>`;
+      break;
+    case 'booth':
+      h += row(btn('n-stop', 'SIT A WHILE', ' data-do="sit"', s.used ? 'off' : ''), n.heat > 0 || s.used ? `Lie low: Heat -${NIGHT.boothHeat}.` : `Nobody is looking for you, so you hear a tip instead: the face-down pins in the next ${NIGHT.tipRows} rows turn over.`);
+      break;
+    case 'diner':
+      h += row(btn('n-stop', `COFFEE  ${cost(ITEM.coffee!.price)}`, ' data-do="item" data-id="coffee"', n.cash < price(n, ITEM.coffee!.price) || n.items.length >= NIGHT.pockets ? 'off' : ''), `${ITEM.coffee!.text} It goes in a pocket: drink it from the map.`);
+      break;
+    case 'flashback': {
+      const done = n.flashbackTaken, full = n.run.nerveBonus >= NIGHT.nerveBonusCap;
+      h += row(btn('n-stop', `GO BACK TO THAT NIGHT  ${NIGHT.flashbackMinutes} MIN`, ' data-do="relive"', `big${done || full ? ' off' : ''}`),
+        done ? 'Once a night.' : full ? 'There is nothing more to steady.' : `Max Nerve +1 for good (now ${maxNerve(n)}). It takes ${NIGHT.flashbackMinutes} minutes. Walking on is free.`);
+      break;
+    }
+    case 'pawn': {
+      if (u.pick === 'dirty') { h += deckPick(n, 'WHICH DIRTY CARD', n.deck.filter((c) => canUpgradeAt(c, 'pawn')).map((c) => ({ uid: c.uid, id: c.id, up: true })), 'n-stop" data-do="dirty', 'UPGRADE'); break; }
+      h += `<h4>CARDS</h4><div class="pilegrid">${s.cards.map((o, i) => cardSlot(o.id, 20 + i, false, under('n-stop', o.sold ? 'SOLD' : `BUY  ${cost(o.price!)}`, ` data-do="card" data-i="${i}"`, !!o.sold || n.cash < price(n, o.price!)))).join('')}</div>`;
+      h += '<h4>KEEPSAKES</h4>';
+      s.keepsakes.forEach((id, i) => {
+        if (!id) { h += row(btn('n-none', 'SOLD', '', 'off'), ''); return; }
+        const k = KEEPSAKE[id]!;
+        const buy = btn('n-stop', `${label(k.name)}  ${cost(PRICE.keepsake)}`, ` data-do="keepsake" data-i="${i}"`, n.cash < price(n, PRICE.keepsake) || n.keepsakes.length >= NIGHT.keepsakeSlots ? 'off' : '');
+        const trade = btn('n-trade', `TRADE ONE IN  ${cost(PRICE.tradeIn)}`, ` data-i="${i}"`, `tiny${u.trade === i ? ' on' : n.cash < price(n, PRICE.tradeIn) ? ' off' : ''}`);
+        h += row(buy + trade, esc(k.text));
+        if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
+      });
+      h += `<div class="fine">You can carry ${NIGHT.keepsakeSlots} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
+      for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
+        const sold = s.sold.includes(it.id);
+        h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= NIGHT.pockets ? 'off' : ''), esc(it.text));
+      }
+      h += '<h4>THE INFORMANT</h4>' +
+        row(btn('n-stop', `A TIP  ${cost(PRICE.tip)}`, ' data-do="tip"', s.sold.includes('tip') || n.cash < price(n, PRICE.tip) ? 'off' : ''), `The face-down pins in the next ${NIGHT.tipRows} rows turn over.`) +
+        row(btn('n-stop', `PAY HIM OFF  ${tag(PRICE.payoff)}`, ' data-do="payoff"', n.heat <= 0 || n.cash < PRICE.payoff ? 'off' : ''), `Heat -${NIGHT.payoffHeat}. This price never goes up.`) +
+        row(btn('n-pick', 'SHARPEN A DIRTY CARD  FREE', ' data-what="dirty"', s.dirtyDone || !n.deck.some((c) => canUpgradeAt(c, 'pawn')) ? 'off' : ''), 'He upgrades one Dirty card for nothing. He will remember that he did.');
+      break;
+    }
+    default: break;
+  }
+  return h;
+}
+
+function stopHtml(n: Night, s: StopState, u: NightUi): string {
+  const name = STOP_NAME[s.kind];
+  const hotNote = n.heat >= NIGHT.hotPricesAt && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
+  const time = s.kind === 'flashback' || s.kind === 'studio' ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
+  return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
+    `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(s.kind)}" alt="">${PRINT[s.kind] ? '' : `<b class="nm">${label(name)}</b>`}<span class="pin"></span></div>` +
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${esc(STOP_TEXT[s.kind])} <span class="fine">${time}</span></p>${hotNote}` +
+    (s.note ? `<p class="n-note">${esc(s.note)}</p>` : '') + stopBody(n, s, u) + '</div>' +
+    `<div class="foot">${btn('n-leave', s.kind === 'studio' || s.kind === 'flashback' ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
+}
+
+// ------------------------------------------------------------ rewards and dawn
+function rewardHtml(n: Night, cards: { id: string; up?: boolean }[], why: string): string {
+  const x0 = 760 - cards.length * 112;
+  return `<div class="n-stop">${sc('headline', 286, 30, -2, 'TAKE ONE')}${sc('note', 560, 52, 1.5, esc(why))}` +
+    cards.map((c, i) => `<div class="n-rew" style="left:${x0 + i * 224}px;top:150px;rotate:${[-2, 1, -1, 2][i % 4]}deg">${looseCardHtml(c.id, 70 + i, !!c.up)}` +
+      `<div class="n-take">${btn('n-take', 'TAKE', ` data-i="${i}"`, 'big')}</div></div>`).join('') +
+    sc('note bt', 286, 640, -1, `YOUR DECK HAS <b>[${n.deck.length}]</b> CARDS`) + '</div>';
+}
+
+function dawnHtml(n: Night, showGuilt: boolean): string {
+  const st = n.stats, names = (ids: string[]): string => (ids.length ? esc(ids.map((id) => CARDS[id]?.name ?? id).join(', ')) : 'None');
+  const facts: [string, string][] = [
+    ['Loop', String(n.run.loop)], ['Rows walked', `${n.row} of ${n.map.rows.length}`], ['Stops', String(st.stops)],
+    ['Fights won / lost', `${st.fightsWon} / ${st.fightsLost}`], ['Ambushes', String(st.ambushes)], ['Cash earned', money(st.cashEarned)],
+    ['Heat at dawn', String(n.heat)], ['Moreau', st.moreau === 'broken' ? 'He talked' : st.moreau === 'walked' ? 'He walked' : 'Not questioned'],
+    ['Cards added', names(st.cardsAdded)], ['Memories kept', names(st.memoriesEarned)], ['Max Nerve', String(maxNerve(n))], ['Seed', esc(n.seed)],
+  ];
+  if (showGuilt) facts.push(['Guilt (test panel)', `<span class="red">${n.run.guilt}</span>`]);
+  return `<div class="screen">${sc('headline redink', 300, 56, -2, '[SIX O CLOCK]')}` +
+    '<div class="sheet" style="left:292px;top:148px;width:700px;rotate:-.4deg"><p>The night is over, and it starts again. You keep what you remember: memory cards, the Nerve you found, and where you saw Moreau. Cash, cards, keepsakes and Heat are gone.</p>' +
+    `<div class="facts">${facts.map((x) => `<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>` +
+    `<div class="rowbtns" style="left:292px;top:540px">${btn('n-next', 'THE NEXT NIGHT', '', 'big')}${btn('open', 'NOTEBOOK', ' data-what="n-log"')}${btn('title', 'TITLE')}</div></div>`;
+}
+
+// ------------------------------------------------------------ the whole night screen
+export function nightHtml(n: Night, u: NightUi, opts: { showGuilt: boolean }): string {
+  if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
+  const m = n.mode;
+  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback'];
+  const dev = '<div class="n-dev" title="Test buttons. The full test panel comes with the next milestone."><div><span>TEST</span>' +
+    `${btn('n-dev', 'CASH <span class="d">+10</span>', ' data-do="cash" data-n="10"', 'tiny off')}${btn('n-dev', 'CLOCK <span class="d">+30</span>', ' data-do="clock" data-n="30"', 'tiny off')}` +
+    `${btn('n-dev', 'HEAT <span class="d">+1</span>', ` data-do="heat" data-n="${Math.min(NIGHT.heatMax, n.heat + 1)}"`, 'tiny off')}${btn('n-dev', 'HEAT <span class="d">0</span>', ' data-do="heat" data-n="0"', 'tiny off')}` +
+    `${btn('n-dev', 'DAWN', ' data-do="dawn"', 'tiny off')}</div><div><span>NEXT ROW IS</span>` +
+    KINDS.map((k) => btn('n-dev', label(STOP_NAME[k].split(' ').slice(-1)[0]!), ` data-do="place" data-kind="${k}"`, 'tiny off')).join('') + '</div></div>';
+  return `<div class="screen night"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+    (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
+    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : dev) + '</div>';
+}
+
+export function nightLogHtml(n: Night, close: string): string {
+  return '<div class="pop nbk"><h3>NOTEBOOK  THE NIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
+    n.log.map((l) => `<div class="l-${l.kind === 'walk' ? 'you' : l.kind === 'stop' ? 'them' : l.kind}"><span>${l.kind === 'head' ? '' : `${esc(clockLabel(l.clock))}  `}${esc(l.text)}</span></div>`).join('') + '</div>' +
+    `<div class="foot"><span>Every odds roll is written down here.</span>${close}</div></div>`;
+}

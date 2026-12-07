@@ -63,7 +63,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     firstStrikeBonus: 0, nextStrikeBonus: 0, debt: 0, lastMoveMinutes: 0, locksNext: 0, discardsNext: 0,
     evidenceTax: 0, evidenceTaxNext: 0, mouthOff: false, mouthOffNext: false, lawyerIn: null,
     firstTurnNerve: s.firstTurnNerve ?? 0, memoryPlus: s.memoryPlus ?? 0,
-    keepsakes: [...(s.keepsakes ?? [])], usedKeepsakes: [],
+    keepsakes: [...(s.keepsakes ?? [])], usedKeepsakes: [], removed: [],
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
   };
@@ -147,7 +147,7 @@ export function incoming(f: Fight): Incoming[] {
     const m = shownMove(e);
     const row: Incoming = { enemy: e.key, minutes: 0, lost: 0, wound: false, noCalm: false };
     out.push(row);
-    if (e.cancelled) continue;
+    if (e.cancelled || e.rewind) continue;
     for (const x of m.fx) {
       if (x.k === 'hit') {
         let n = x.n + (x.perWound ?? 0) * woundsInDeck(f);
@@ -203,6 +203,8 @@ export interface FightResult {
   /** Lies caught honestly: each can become a memory. */
   honestLies: string[];
   reward: boolean;
+  /** Cards (by uid) that left the deck for good during the fight. */
+  removed: number[];
 }
 
 export function fightResult(f: Fight): FightResult {
@@ -214,6 +216,7 @@ export function fightResult(f: Fight): FightResult {
     newCards: piles.filter((c) => c.uid >= f.baseUid && !c.temp).map((c) => ({ uid: c.uid, id: c.id })),
     honestLies: [...new Set(f.caught.filter((c) => c.honest && c.lie).map((c) => c.lie!))],
     reward: f.outcome === 'won' && !f.rewardLost,
+    removed: [...f.removed],
   };
 }
 
@@ -227,6 +230,53 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
 
   if (action.t === 'end') {
     endTurn(f, events);
+    return { state: f, events };
+  }
+
+  if (action.t === 'watch') {
+    if (!f.keepsakes.includes('pocket-watch')) return fail("You don't have the pocket watch");
+    if (f.usedKeepsakes.includes('pocket-watch')) return fail('The pocket watch has been used this fight');
+    const e = enemyByKey(f, action.target) ?? alive(f)[0];
+    if (!e) return fail('Nobody to rewind');
+    const m = shownMove(e);
+    if (e.cancelled || !m.fx.some((x) => x.k === 'hit' || x.k === 'stall')) return fail('That move costs you no minutes');
+    f.usedKeepsakes.push('pocket-watch');
+    e.rewind = true;
+    events.push({ t: 'keepsake', id: 'pocket-watch' }, { t: 'note', text: `Rewind: ${e.name}'s ${m.name} will not land, but it comes again next turn.` });
+    return { state: f, events };
+  }
+  if (action.t === 'notebook') {
+    if (f.kind !== 'interrogation') return fail('The notebook only works in an interrogation');
+    if (!f.keepsakes.includes('notebook')) return fail("You don't have the notebook");
+    if (f.usedKeepsakes.includes('notebook')) return fail('The notebook has been used this fight');
+    const e = enemyByKey(f, action.target) ?? alive(f)[0];
+    const opts = e ? evidenceOptions(f, e, 'any') : { cancel: false, tear: -1 };
+    if (!e || (!opts.cancel && opts.tear < 0)) return fail('There is no lie to catch');
+    f.usedKeepsakes.push('notebook');
+    f.guilt += 1;
+    events.push({ t: 'keepsake', id: 'notebook' }, { t: 'guilt', n: 1, why: 'The notebook' });
+    catchLie(f, e, 'any', 0, { card: { id: 'notebook', up: false, uid: -1 }, type: 'evidence', dirty: true, ghost: false, x: 0, target: e, strikesBefore: 0, bonus: 0, mode: action.mode, picks: [], depth: 0 }, events);
+    settle(f, events);
+    return { state: f, events };
+  }
+  if (action.t === 'item') {
+    if (action.id === 'bandage') {
+      for (const pile of [f.hand, f.discard, f.draw]) {
+        const k = pile.findIndex((c) => c.id === 'wound');
+        if (k < 0) continue;
+        const [c] = pile.splice(k, 1);
+        f.removed.push(c!.uid);
+        events.push({ t: 'note', text: 'Bandage: a Wound is gone for good.' });
+        return { state: f, events };
+      }
+      return fail('You have no Wound to bandage');
+    }
+    if (f.kind !== 'street') return fail('Not in an interrogation');
+    for (const e of alive(f)) { e.gone = 'fled'; events.push({ t: 'fled', enemy: e.key }); }
+    f.rewardLost = true;
+    f.heat += 2; f.guilt += 1;
+    events.push({ t: 'note', text: 'The snub nose comes out. They scatter.' }, { t: 'heat', n: 2, why: 'Snub nose 38' }, { t: 'guilt', n: 1, why: 'Snub nose 38' });
+    settle(f, events);
     return { state: f, events };
   }
 
@@ -708,6 +758,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
   for (const e of [...alive(f)]) {
     if (f.minutesLost >= FIGHT.knockoutAt) break;
     const m = shownMove(e);
+    if (e.rewind) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
     if (e.cancelled) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
     events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name });
     if (m.lie) {
@@ -723,7 +774,8 @@ function enemyPhase(f: Fight, events: Event[]): void {
   f.mouthOff = f.mouthOffNext; f.mouthOffNext = false;
   for (const e of alive(f)) {
     for (const s of Object.keys(e.statuses) as (keyof Enemy['statuses'])[]) if (e.statuses[s] > 0) e.statuses[s]--;
-    e.queue.shift();
+    if (e.rewind) e.rewind = false; // time looped back: the same move is shown again
+    else e.queue.shift();
     e.seen = Math.max(1, e.seen - 1);
     e.cancelled = false;
     e.madeLie = null;

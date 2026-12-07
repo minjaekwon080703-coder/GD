@@ -18,12 +18,14 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { newNight, newRun, nextNight, stepNight, type Night, type NightAction } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { describe, type Line } from './log';
+import { newNightUi, nightHtml, nightLogHtml } from './night';
 import { SET } from './set';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
@@ -74,7 +76,9 @@ interface Timeline { steps: Step[]; timers: number[]; block: boolean }
 
 const dev: DevSetup = newDevSetup();
 const ui = {
-  screen: 'title' as 'title' | 'menu' | 'fight',
+  screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
+  night: null as Night | null,
+  nui: newNightUi(),
   sess: null as Session | null,
   sessNo: 0,
   overlay: null as string | null,
@@ -258,9 +262,19 @@ function topHtml(s: Session): string {
     `<img src="game/kit/notebook.webp" alt=""><span class="nb-s">${last.map((l) => `<span class="l-${l.kind}">${esc(l.text)}</span>`).join('')}</span><span class="pin"></span></button>` +
     '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
     '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
-    '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>' +
+    (ui.night ? pocketHtml(f, ui.night) : '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>') +
     (settings.showGuilt ? sc('note lie', 412, 78, -2, `GUILT [${f.guilt}] HEAT [${f.heat}]`, ' title="Hidden from players. Shown because the test panel says so."') : '') +
     sc('f-28', 1280 - 24 - Math.max(248, place.length * 17 + 30), 14, 1.5, `<span style="font-size:22px;line-height:26px">${label(place)}</span>`);
+}
+
+/** In a night: the keepsakes and pocket items you can use in this fight. */
+function pocketHtml(f: Fight, n: Night): string {
+  const b: [string, string, string, boolean][] = [];
+  if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: undo the shown hit or Stall. You lose nothing, but he does the same move again next turn.', !f.usedKeepsakes.includes('pocket-watch')]);
+  if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
+  if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
+  if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
+  return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${412 + i * 118}px;top:${44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
 }
 
 /** The second line of a move slip: what the move does besides its minutes. */
@@ -551,7 +565,8 @@ function tutHtml(f: Fight): string {
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
     '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${SET.title.replace('</nav>', `${how}</nav>`)}</div>`;
+  const test = how.replace('data-act="open" data-what="help"', 'data-act="menu"').replace('HOW TO PLAY', 'FIGHT TEST').replace('rotate: 1deg', 'rotate: -1.5deg');
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${SET.title.replace('</nav>', `${how}${test}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
@@ -586,15 +601,18 @@ function resultHtml(s: Session): string {
   if (f.kind === 'interrogation') facts.splice(4, 0, ['Lies caught', `${f.caught.length}${cracked ? ' (he cracked)' : ''}`], ['Memory cards earned', r.honestLies.length ? esc(r.honestLies.join(', ')) : 'None']);
   if (settings.showGuilt) facts.push(['Guilt (test panel)', `<span class="red">+${r.guilt}</span>`]);
   const why = r.outcome === 'knockedOut' ? (f.kind === 'street' ? `In a night you would come to ${FIGHT.knockoutSleep} minutes later, with no reward.` : 'He walks out while you are down.')
-    : r.outcome === 'escaped' ? 'He ran off with what he took. No reward.' : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
-    : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : 'A reward would be offered here (that comes with the night, in the next milestone).';
+    : r.outcome === 'escaped' ? (f.usedKeepsakes.includes('snub-nose') || (ui.night && r.heat >= 2 && !r.cashDelta) ? 'You showed the gun and they scattered. No card, no cash.' : 'He ran off with what he took. No reward.') : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
+    : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : ui.night ? 'Their pockets and a card are yours.' : 'In a night, a reward is offered here.';
+  const buttons = ui.night
+    ? '<span class="btnwrap"><button class="pbtn big" data-act="n-endfight">CONTINUE</button></span><span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>'
+    : '<span class="btnwrap"><button class="pbtn big" data-act="replay">REPLAY THIS FIGHT</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="again">SAME FIGHT  NEW SEED</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="menu">TEST MENU</button></span>';
   return `<div class="screen">${sc(`headline${bad ? ' redink' : ''}`, 300, 60, -2, head)}` +
     `<div class="sheet" style="left:292px;top:148px;width:640px;rotate:-.4deg"><p>${esc(ENCOUNTERS[f.encounter]?.name ?? '')}. ${esc(why)}</p>` +
     `<div class="facts">${facts.map((x) => `<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>` +
-    '<div class="rowbtns" style="left:292px;top:500px"><span class="btnwrap"><button class="pbtn big" data-act="replay">REPLAY THIS FIGHT</button></span>' +
-    '<span class="btnwrap"><button class="pbtn" data-act="again">SAME FIGHT  NEW SEED</button></span>' +
-    '<span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>' +
-    '<span class="btnwrap"><button class="pbtn" data-act="menu">TEST MENU</button></span></div></div>';
+    `<div class="rowbtns" style="left:292px;top:500px">${buttons}</div></div>`;
 }
 
 // ------------------------------------------------------------ pop-ups
@@ -612,6 +630,8 @@ function overlayHtml(): string {
   if (o === 'panel') inner = settingsHtml(ui.screen === 'fight');
   else if (o === 'help') inner = helpHtml();
   else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
+  else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
+  else if (o === 'n-deck' && ui.night) inner = pileHtml(null, 'Your deck', ui.night.deck, 'These cards go into every fight tonight.');
   else if (o === 'log' && s) {
     inner = '<div class="pop nbk"><h3>NOTEBOOK  THE WHOLE FIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
       s.log.map((l) => `<div class="l-${l.kind}"><span>${esc(l.text)}</span></div>`).join('') + '</div>' +
@@ -658,7 +678,7 @@ function render(): void {
     buildSet(ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', ui.screen === 'title' ? titleHtml() : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, settings) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
@@ -891,6 +911,39 @@ function beginFight(seed: string | null): void {
   ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
   ui.dealNext = true;
 }
+// ------------------------------------------------------------ the night
+function startNight(next: boolean): void {
+  const seed = ui.seedText.trim() || String(Math.floor(Math.random() * 1e9));
+  ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
+  ui.nui = newNightUi();
+  ui.sess = null; ui.overlay = null;
+  ui.screen = 'night';
+}
+/** Send one action to the night's rules, then show the right screen for where that leaves you. */
+function nightDo(action: NightAction): boolean {
+  const before = ui.night;
+  if (!before) return false;
+  const step = stepNight(before, action);
+  if (step.error) { toast(esc(step.error), 2400); return false; }
+  const n = ui.night = step.state;
+  if (n.mode.m === 'fight' && n.fight) {
+    if (before.mode.m !== 'fight') {
+      // a fight starts: the fight screen takes over until it is done
+      const enc = ENCOUNTERS[n.fight.encounter];
+      ui.sess = { no: ++ui.sessNo, seed: n.seed, fight: n.fight, clock0: 22 * 60 + n.clock, log: [{ kind: 'seed', text: `Seed ${n.seed}. ${enc?.name ?? ''}, loop ${n.run.loop}.` }] };
+      record(step.events);
+      ui.screen = 'fight';
+      ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
+      ui.dealNext = true;
+    } else if (ui.sess) { ui.sess.fight = n.fight; record(step.events); }
+  } else {
+    ui.sess = null; ui.screen = 'night';
+    ui.burning = false; ui.picking = null;
+  }
+  if (n.mode.m !== 'stop') ui.nui = newNightUi();
+  return true;
+}
+
 function record(events: Event[]): number {
   const s = ui.sess!, mark = s.log.length;
   for (const ev of events) { const l = describe(ev, s.fight); if (l) s.log.push(l); }
@@ -905,7 +958,13 @@ function reportSince(s: Session, mark: number): void {
 function act(action: FightAction, slotOf: Slot | null): boolean {
   const s = ui.sess!;
   const before = snapshot(s);
-  const res = stepFight(s.fight, action);
+  let res: { state: Fight; events: Event[]; error?: string };
+  if (ui.night) {
+    const step = stepNight(ui.night, { t: 'fight', a: action });
+    if (step.error) { toast(esc(step.error)); return false; }
+    ui.night = step.state;
+    res = { state: step.state.fight!, events: step.events };
+  } else res = stepFight(s.fight, action);
   if (res.error) { toast(esc(res.error)); return false; }
   s.fight = res.state;
   const mark = record(res.events);
@@ -978,10 +1037,32 @@ function onClick(ev: MouseEvent): void {
   if (actName === 'veil') { if (from !== el) return; actName = 'close'; } // a click on the dark surround closes the pop-up
 
   switch (actName) {
-    case 'start': ui.screen = 'menu'; break;
-    case 'soon': render(); toast('Not in the game yet. NEW NIGHT opens the fight test menu for now.', 2600); return;
-    case 'title': ui.screen = 'title'; ui.sess = null; ui.overlay = null; break;
-    case 'menu': ui.screen = 'menu'; ui.sess = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
+    case 'start': startNight(false); break;
+    case 'soon': render(); toast('Not in the game yet.', 2600); return;
+    case 'title': ui.screen = 'title'; ui.sess = null; ui.night = null; ui.overlay = null; break;
+    case 'menu': ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
+    // the night
+    case 'n-walk': nightDo({ t: 'walk', lane: el.dataset.lane as never }); break;
+    case 'n-cab': nightDo({ t: 'walk', lane: el.dataset.lane as never, cab: true }); break;
+    case 'n-wait': nightDo({ t: 'wait' }); break;
+    case 'n-leave': nightDo({ t: 'leave' }); break;
+    case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
+    case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
+    case 'n-endfight': nightDo({ t: 'endFight' }); break;
+    case 'n-next': startNight(true); break;
+    case 'n-dev': nightDo({ t: 'dev', do: el.dataset.do as never, ...(el.dataset.n ? { n } : {}), ...(el.dataset.kind ? { kind: el.dataset.kind as never } : {}) }); break;
+    case 'n-pick': ui.nui.pick = (el.dataset.what || null) as never; ui.nui.trade = null; break;
+    case 'n-trade': { const i = Number(el.dataset.i); ui.nui.trade = ui.nui.trade === i ? null : i; break; }
+    case 'n-none': break;
+    case 'n-stop': {
+      const d = el.dataset;
+      const ok = nightDo({ t: 'stop', do: d.do!, ...(d.i ? { i: Number(d.i) } : {}), ...(d.uid ? { uid: Number(d.uid) } : {}), ...(d.id ? { id: d.id } : {}), ...(d.trade ? { trade: d.trade } : {}) });
+      if (ok) { ui.nui.pick = null; ui.nui.trade = null; }
+      break;
+    }
+    case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;
     case 'again': beginFight(null); break;

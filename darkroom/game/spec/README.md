@@ -46,3 +46,25 @@ The game follows the design docs in `../docs/` (Prototype 1 brief, Gameplay, Car
 - **Clock stamp (time cost):** a round dark-ink stamp right of the Nerve stamp, four ticks, the minutes inside; a dashed ring when the minutes are paid next turn (Borrowed time). Never red.
 - **Upgrades:** improved numbers are struck through with the new number stamped beside them, plus a "[+]" stamp by the name.
 - **Nerve:** one match per point of max Nerve, up to six.
+
+## The night and the stops (M3, M4): readings made up where the docs were silent
+
+Every number is in `src/data/night.ts`, marked DRAFT where invented.
+
+- Starting cash is $0.
+- A studio or pub row that lands on a chokepoint row moves up one row.
+- You may walk to any lane on the next row, at 20 minutes per lane crossed (not only to a neighbour).
+- A stop's 10 minutes are charged the first time you do something there. Looking and leaving are free.
+- At the studio you choose: interrogate Moreau or walk on. An empty studio is walked straight through.
+- When you arrive at a stop, the whole next row turns face-up.
+- The evidence room uses the interrogation paper odds, and you may leave without a card.
+- Pawn shop: 3 cards at 50/40/10 newsprint/case-file/photo (no silver); one of each item, one tip and one free Dirty upgrade a visit.
+- Coffee goes in a pocket and is drunk from the map.
+- Ferry timetable: later crossings take 10 fewer minutes per walk (not per lane).
+- The silver dollar adds a fourth card to fight rewards only.
+- The pocket watch is used on your turn against the shown hit or Stall.
+- The snub nose makes every enemy run.
+- Starting cards can not be upgraded (from the card data), so a fresh deck has nothing for the gym.
+- If the map runs out before 6:00 you wait for dawn.
+- Dawn already carries the run to the next night (memories, Nerve from Flashbacks, where Moreau was seen). The full loop summary is M5.
+- Stops with no photograph yet (pawn shop, doctor, gym, darkroom, quiet booth, Flashback) show the blank print with the name typed on it. The evidence room borrows the precinct print.

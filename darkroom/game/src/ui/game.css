@@ -569,3 +569,80 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 /* a beaten man lies on top of the boards, never poking out underneath them */
 .opp.down-fall .o-pz { transform: translateY(-150px) rotate(86deg) translate(-10px, 30px); }
 
+
+/* ================================================================ the night: the pin-board map and the stops
+   Cork board, lane strips cut from a street map, halftone prints on pins, thread between them. All of it is art from art/game/map
+   or the paper stock; nothing here is a flat drawn shape. */
+.night .n-board { position: absolute; inset: 0; background: url(/game/map/board.webp) center / cover; }
+.n-map { position: absolute; inset: 0; overflow: hidden; }
+.n-lane { position: absolute; width: 140px; height: 97px; background: url(/game/map/street-map.webp) 0 0 / 679px 1600px; opacity: .5; filter: contrast(1.15); }
+.n-rowno { position: absolute; left: 262px; font-family: var(--stamp); font-size: 12px; color: #8a8a8a; letter-spacing: 1px; white-space: nowrap; }
+.n-rowno i { display: block; font-style: normal; font-family: var(--label); font-size: 9.5px; letter-spacing: 1.5px; color: #a8a8a8; }
+.n-pin { position: absolute; width: 104px; height: 77px; padding: 0; border: 0; background: none; display: block; filter: drop-shadow(0 5px 6px rgba(0,0,0,.8)); transition: translate .12s ease-out, scale .12s ease-out; z-index: 2; }
+.n-pin img { display: block; width: 104px; height: 77px; }
+.n-pin .pin { left: 47px; top: -4px; }
+.n-pin em { position: absolute; left: 50%; top: 100%; translate: -50% -5px; padding: 2px 6px 1px; font-style: normal; font-family: var(--label); font-size: 10px; letter-spacing: 1px; white-space: nowrap; color: #171717;
+  background: linear-gradient(rgba(255,255,255,.12), rgba(255,255,255,.12)), url(/game/cards/paper-casefile.webp) 30% 60% / 300px 450px; clip-path: polygon(1% 6%, 99% 0, 100% 92%, 0 100%); }
+.n-pin .q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--stamp); font-weight: normal; font-size: 44px; color: #2b2b2b; }
+.n-pin .nm, .n-photo .nm { position: absolute; left: 6px; right: 6px; top: 50%; translate: 0 -50%; font-family: var(--head); font-weight: normal; font-size: 15px; line-height: 16px; letter-spacing: 1px; text-align: center; color: #1b1b1b; }
+.n-pin.down img { filter: brightness(.55) contrast(1.2); } .n-pin.down .q { color: #b9b9b9; }
+.n-pin.past { filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)) brightness(.5); z-index: 1; }
+.n-pin.far { filter: drop-shadow(0 4px 5px rgba(0,0,0,.8)) brightness(.72); }
+.n-pin.next { cursor: pointer; z-index: 3; }
+.n-pin.next:hover, .n-pin.next:focus-visible { translate: 0 -5px; scale: 1.08; }
+.n-pin.here { z-index: 3; }
+.n-hat { position: absolute; width: 74px; z-index: 4; rotate: 8deg; filter: drop-shadow(0 5px 5px rgba(0,0,0,.85)); pointer-events: none; }
+.n-thread { position: absolute; height: 2.5px; transform-origin: 0 50%; z-index: 1; filter: drop-shadow(0 2px 1px rgba(0,0,0,.7));
+  background-image: linear-gradient(var(--tint), var(--tint)), url(/game/cards/paper-casefile.webp); background-size: auto, 300px 450px; }
+.n-thread.red { --tint: rgba(150,40,36,.85); z-index: 2; }
+.n-thread.white { --tint: rgba(255,255,255,.55); height: 2px; }
+.n-min { z-index: 5; } .n-min > i { padding: 3px 7px 2px; }
+.n-head { z-index: 5; }
+.n-cab { position: absolute; z-index: 6; padding: 0; border: 0; background: none; cursor: pointer; rotate: -8deg; filter: drop-shadow(0 4px 4px rgba(0,0,0,.8)); transition: translate .12s ease-out; }
+.n-cab img { display: block; width: 78px; }
+.n-cab:hover, .n-cab:focus-visible { translate: 0 -4px; }
+.n-dim { position: absolute; inset: 0; background: url(/game/map/board.webp) center / cover; opacity: .86; z-index: 6; }
+
+.n-side { position: absolute; left: 0; top: 0; width: 250px; height: 720px; z-index: 8; }
+.n-clock { position: absolute; left: 22px; top: 18px; width: 112px; height: 112px; filter: drop-shadow(0 6px 7px rgba(0,0,0,.8)); }
+.n-clock img { width: 112px; height: 112px; display: block; }
+.n-clock b { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -4deg; padding: 4px 7px 1px; font-family: var(--stamp); font-weight: normal; font-size: 19px; white-space: nowrap; color: #151515;
+  background: linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)), url(/game/cards/paper-casefile.webp) 60% 20% / 300px 450px; clip-path: polygon(2% 8%, 98% 0, 100% 90%, 0 100%); }
+.n-notice { position: absolute; left: 18px; top: 148px; width: 214px; height: 98px; rotate: -1.5deg; background: url(/game/map/notice.webp) center / 100% 100%; filter: drop-shadow(0 6px 7px rgba(0,0,0,.8)) brightness(1.25); color: #161616; }
+.n-notice span { position: absolute; left: 14px; top: 10px; font-family: var(--label); font-size: 13px; letter-spacing: 3px; }
+.n-notice b { position: absolute; right: 18px; top: 4px; font-family: var(--stamp); font-weight: normal; font-size: 54px; line-height: 60px; }
+.n-notice i { position: absolute; left: 14px; bottom: 12px; font-style: normal; font-family: var(--head); font-size: 15px; letter-spacing: 1px; }
+.n-notice.hot b, .n-notice.hot i { color: var(--red); }
+.n-box { position: absolute; left: 18px; width: 226px; display: flex; flex-wrap: wrap; gap: 7px 8px; align-items: center; }
+.n-box h5 { flex: 0 0 100%; margin: 0; font-family: var(--label); font-weight: normal; font-size: 11px; letter-spacing: 3px; color: #9a9a9a; }
+.n-empty { font-family: var(--label); font-size: 10px; letter-spacing: 1px; color: #5c5c5c; padding: 5px 6px; }
+.n-keep { position: relative !important; display: inline-block; }
+.n-tools { position: absolute; left: 18px; top: 630px; width: 226px; display: flex; flex-wrap: wrap; gap: 8px; }
+.n-dev { position: absolute; right: 12px; bottom: 8px; z-index: 8; width: 300px; opacity: .8; }
+.n-dev > div { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
+.n-dev > div > span:first-child { flex: 0 0 100%; font-family: var(--label); font-size: 10px; letter-spacing: 2px; color: #8a8a8a; }
+.d { font-family: var(--stamp); letter-spacing: 0; }
+.n-next { position: absolute; left: 985px; top: 60px; width: 282px; z-index: 5; }
+.n-next h5 { margin: 0 0 8px; font-family: var(--label); font-weight: normal; font-size: 11px; letter-spacing: 3px; color: #9a9a9a; }
+.n-next > div { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.n-next > div > span:not(.btnwrap) { font-family: var(--label); font-size: 10.5px; letter-spacing: 1px; color: #b0b0b0; }
+.n-next p { margin: 10px 0 0; font-size: 11px; line-height: 1.45; color: #8f8f8f; }
+
+.n-stop { position: absolute; inset: 0; z-index: 9; }
+.n-photo { position: absolute; width: 210px; height: 155px; rotate: 3deg; filter: drop-shadow(0 8px 9px rgba(0,0,0,.85)); z-index: 2; }
+.n-photo img { width: 210px; height: 155px; display: block; }
+.n-photo .pin { left: 100px; top: -4px; }
+.n-photo .nm { font-size: 24px; line-height: 26px; }
+.n-sheet { display: flex; flex-direction: column; max-height: 590px; rotate: -.3deg; }
+.n-sheet .body { overflow: auto; padding-right: 8px; }
+.n-sheet .foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+.n-sheet h4 { margin: 12px 0 6px; font-family: var(--label); font-weight: normal; font-size: 13px; letter-spacing: 2px; color: #3a3a3a; border-bottom: 2px solid rgba(30,30,30,.55); padding-bottom: 2px; }
+.n-sheet .row { gap: 12px; } .n-sheet .row .btnwrap { flex: none; }
+.n-sheet .n-note { font-family: var(--stamp); font-size: 15px; padding: 4px 0; border-top: 1px dashed rgba(30,30,30,.5); border-bottom: 1px dashed rgba(30,30,30,.5); }
+.n-sheet .n-tradein { padding-left: 22px; }
+.n-sheet .pilegrid { padding-top: 10px; }
+.n-under { cursor: pointer; border: 0; width: 100%; font-size: 11px; height: 22px; background-image: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.8)), url(/game/cards/paper-newsprint.webp); }
+.n-under:hover { background-image: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url(/game/cards/paper-newsprint.webp); }
+.n-under.off { color: #6a6a6a; }
+.n-rew { position: absolute; width: 200px; }
+.n-rew .n-take { margin-top: 26px; text-align: center; }
