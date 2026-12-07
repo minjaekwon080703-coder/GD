@@ -35,7 +35,7 @@ The game follows the design docs in `../docs/` (Prototype 1 brief, Gameplay, Car
   | Felix Moreau | Burn the negatives joins the mix (15%, a Stall): 8 minutes, Evidence costs 1 more next turn (his other odds shrink to fit) | He opens every interrogation with his first lie already told |
 
 - **Stops:** the chapel removes 1 card and no longer lowers Guilt · the doctor removes every Wound · gym and darkroom: a second upgrade for 10 more minutes (20 in all) · both tips flip the next 3 rows · the pub's silver print replaces one of the three 10% of the time · the Flashback takes 20 minutes only if you relive it.
-- **Items:** coffee +1 Nerve on the first turn of your next 2 fights · the late edition flips the next 5 rows · the bandage removes 1 Wound on the spot, mid-fight too.
+- **Items:** coffee +1 Nerve on the first turn of your next 2 fights · the late edition flips the next 5 rows · the bandage removes 1 Wound on the spot, mid-fight too. Coffee can also be drunk during a fight or an interrogation: +1 Nerve at once, that turn only (DRAFT, invented).
 - **Dawn** also resets the map's shape (split, bridge, chokepoints, studio and pub rows). The remembered schedule follows the place, not the row.
 - **Unchanged:** Nerve 3 and draw 5 with test panel switches 3/4 and 5/6.
 

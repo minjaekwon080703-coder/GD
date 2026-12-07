@@ -8,11 +8,12 @@ import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
 
 /** What the night screen remembers between clicks (not rules: just which list is open). */
-export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null }
-export const newNightUi = (): NightUi => ({ pick: null, trade: null });
+export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean }
+export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null, test });
+export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string }
 
 // Stops with a photograph. The others show the blank print with their name typed on it until their photos are made.
-const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct' };
+const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback' };
 const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
 const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
@@ -28,17 +29,18 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     sc('note bt', 150, 30, 3, `LOOP <b>[${n.run.loop}]</b>`) +
     sc('note bt e2', 146, 62, -2, `ROW <b>[${n.row}]</b>`) +
     `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra."><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
-    sc('note bt', 22, 268, -2, `CASH <b>[${money(n.cash)}]</b>`) +
-    sc('note bt e2', 124, 270, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
-    (wounds(n).length ? sc('note bt lie', 22, 300, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
-    (n.coffee ? sc('note bt', 124, 302, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
-    (showGuilt ? sc('note lie', 22, 332, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
+    `<div class="n-cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><i></i><u></u></div>` +
+    sc('note bt', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
+    sc('note bt e2', 142, 258, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
+    (wounds(n).length ? sc('note bt lie', 142, 288, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
+    (n.coffee ? sc('note bt', 142, 318, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
+    (showGuilt ? sc('note lie', 142, 346, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
   h += '<div class="n-box" style="top:366px"><h5>POCKETS</h5>';
   for (let i = 0; i < NIGHT.pockets; i++) {
     const it = ITEM[n.items[i] ?? ''];
     const usable = it && (it.use === 'map' || it.use === 'both');
     h += it
-      ? `<span class="btnwrap"><button class="pbtn tiny${usable ? '' : ' off'}" data-act="n-item" data-id="${it.id}" title="${esc(it.text)}${usable ? ' Click to use it.' : it.use === 'walk' ? ' Used when you cross to another lane.' : ' Used in a street fight.'}">${label(it.name)}</button></span>`
+      ? `<span class="btnwrap"><button class="pbtn tiny${usable ? '' : ' off'}" data-act="n-item" data-id="${it.id}" title="${esc(it.text)}${usable ? ' Click to use it.' : it.use === 'walk' ? ' Used when you cross to another lane.' : ' Used in a fight.'}">${label(it.name)}</button></span>`
       : '<span class="n-empty">EMPTY</span>';
   }
   h += '</div><div class="n-box" style="top:478px"><h5>KEEPSAKES</h5>';
@@ -254,22 +256,36 @@ function dawnHtml(n: Night, showGuilt: boolean): string {
   return `<div class="screen">${sc('headline redink', 300, 56, -2, '[SIX O CLOCK]')}` +
     '<div class="sheet" style="left:292px;top:148px;width:700px;rotate:-.4deg"><p>The night is over, and it starts again. You keep what you remember: memory cards, the Nerve you found, and where you saw Moreau. Cash, cards, keepsakes and Heat are gone.</p>' +
     `<div class="facts">${facts.map((x) => `<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>` +
-    `<div class="rowbtns" style="left:292px;top:540px">${btn('n-next', 'THE NEXT NIGHT', '', 'big')}${btn('open', 'NOTEBOOK', ' data-what="n-log"')}${btn('title', 'TITLE')}</div></div>`;
+    `<div class="rowbtns" style="left:292px;top:540px">${btn('n-next', 'THE NEXT NIGHT', '', 'big')}${btn('open', 'NOTEBOOK', ' data-what="n-log"')}${btn('n-replay', 'REPLAY THIS NIGHT', ' title="The same seed and the same loop, from 10 pm."')}${btn('title', 'TITLE')}</div></div>`;
 }
 
 // ------------------------------------------------------------ the whole night screen
-export function nightHtml(n: Night, u: NightUi, opts: { showGuilt: boolean }): string {
+function testHtml(n: Night, u: NightUi, o: NightOpts): string {
+  if (!u.test) return `<div class="n-dev shut">${btn('n-test', 'TEST PANEL', ' title="Buttons for testing: seed, clock, cash, Heat, Nerve."', 'tiny off')}</div>`;
+  const t = (act: string, text: string, more: string, on = false): string => btn(act, text, more, `tiny ${on ? 'on' : 'off'}`);
+  const num = (v: number | string): string => `<span class="d">${v}</span>`;
+  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback'];
+  const map = n.mode.m === 'map';
+  return '<div class="n-dev"><div class="n-devsheet">' +
+    `<div><span>TEST PANEL</span>${t('n-test', 'CLOSE', '')}</div>` +
+    `<div><span>SEED  THIS NIGHT IS ${num(esc(n.seed))}</span><input id="seedbox" class="n-seed" inputmode="numeric" maxlength="10" placeholder="any number" value="${esc(o.seedText)}" aria-label="Seed for a new night">` +
+      `${t('n-seednew', 'NEW NIGHT', ' title="Start a new loop 1 night with the seed in the box. Empty box: a random seed."')}${t('n-replay', 'REPLAY THIS NIGHT', ' title="The same seed and the same loop, from 10 pm."')}</div>` +
+    `<div><span>RULES</span>${t('n-set', 'GUILT SHOWN', ` data-what="guilt" data-n="${o.showGuilt ? 0 : 1}"`, o.showGuilt)}` +
+      [3, 4].map((v) => t('n-set', `NERVE ${num(v)}`, ` data-what="nerve" data-n="${v}"`, o.nerve === v)).join('') +
+      [5, 6].map((v) => t('n-set', `DRAW ${num(v)}`, ` data-what="draw" data-n="${v}"`, o.draw === v)).join('') + '</div>' +
+    `<div><span>THE NIGHT</span>${t('n-dev', `CLOCK ${num('+30')}`, ' data-do="clock" data-n="30"')}${t('n-dev', `CASH ${num('+10')}`, ' data-do="cash" data-n="10"')}${t('n-dev', 'SKIP TO DAWN', ' data-do="dawn"')}</div>` +
+    `<div><span>HEAT</span>${[0, 2, 4, 6, 7, 8, 10].map((v) => t('n-dev', num(v), ` data-do="heat" data-n="${v}"`, n.heat === v)).join('')}</div>` +
+    (map ? `<div><span>NEXT ROW IS</span>${KINDS.map((k) => t('n-dev', label(STOP_NAME[k].split(' ').slice(-1)[0]!), ` data-do="place" data-kind="${k}"`)).join('')}</div>` : '') +
+    '</div></div>';
+}
+
+// ------------------------------------------------------------ the whole night screen
+export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback'];
-  const dev = '<div class="n-dev" title="Test buttons. The full test panel comes with the next milestone."><div><span>TEST</span>' +
-    `${btn('n-dev', 'CASH <span class="d">+10</span>', ' data-do="cash" data-n="10"', 'tiny off')}${btn('n-dev', 'CLOCK <span class="d">+30</span>', ' data-do="clock" data-n="30"', 'tiny off')}` +
-    `${btn('n-dev', 'HEAT <span class="d">+1</span>', ` data-do="heat" data-n="${Math.min(NIGHT.heatMax, n.heat + 1)}"`, 'tiny off')}${btn('n-dev', 'HEAT <span class="d">0</span>', ' data-do="heat" data-n="0"', 'tiny off')}` +
-    `${btn('n-dev', 'DAWN', ' data-do="dawn"', 'tiny off')}</div><div><span>NEXT ROW IS</span>` +
-    KINDS.map((k) => btn('n-dev', label(STOP_NAME[k].split(' ').slice(-1)[0]!), ` data-do="place" data-kind="${k}"`, 'tiny off')).join('') + '</div></div>';
   return `<div class="screen night"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
-    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : dev) + '</div>';
+    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : '') + testHtml(n, u, opts) + '</div>';
 }
 
 export function nightLogHtml(n: Night, close: string): string {

@@ -347,6 +347,6 @@ export type FightAction =
   | { t: 'lighter'; uid: number }
   | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
   | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook
-  | { t: 'item'; id: 'bandage' | 'snub-nose' };
+  | { t: 'item'; id: 'bandage' | 'snub-nose' | 'coffee' };
 
 export interface Step<S> { state: S; events: Event[]; error?: string }

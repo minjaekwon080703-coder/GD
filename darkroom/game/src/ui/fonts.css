@@ -6,8 +6,11 @@
 /* Courier Prime is a free font (Open Font License), so it ships with the game. */
 @font-face { font-family: 'Courier Prime'; font-weight: 400; src: url('./fonts/courier-prime-regular.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Courier Prime'; font-weight: 700; src: url('./fonts/courier-prime-bold.woff2') format('woff2'); font-display: swap; }
+/* Reenie Beanie, a free handwriting font (Open Font License): the detective's own hand in the notebook. */
+@font-face { font-family: 'Reenie Beanie'; src: url('./fonts/reenie-beanie.woff2') format('woff2'); font-display: swap; }
 
 :root {
+  --hand: 'Reenie Beanie', 'Courier Prime', cursive;   /* the notebook */
   --stamp: 'Top Secret', 'Courier New', monospace;      /* stamps and numbers */
   --head: '28 Days Later', 'Courier New', monospace;    /* headlines and card names */
   --label: 'Boston Traffic', 'Courier New', monospace;  /* labels and buttons */

@@ -18,7 +18,7 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
-import { newNight, newRun, nextNight, stepNight, type Night, type NightAction } from '../engine/night';
+import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -150,7 +150,7 @@ function buildSet(key: string, f: Fight | null): void {
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f);
-  setEl.innerHTML = s.back + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + (f.kind === 'interrogation' ? '<div id="opps"></div>' + s.front : s.front + '<div id="opps"></div>') + s.glow +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = s.back + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + s.front + '<div id="opps"></div>' + s.glow +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
@@ -272,6 +272,7 @@ function pocketHtml(f: Fight, n: Night): string {
   const b: [string, string, string, boolean][] = [];
   if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: undo the shown hit or Stall. You lose nothing, but he does the same move again next turn.', !f.usedKeepsakes.includes('pocket-watch')]);
   if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
+  if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
   return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${412 + i * 118}px;top:${44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
@@ -678,7 +679,7 @@ function render(): void {
     buildSet(ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, settings) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
@@ -737,15 +738,35 @@ function ash(): void {
   }
   fxAdd(h, 'f-ash', '', 1900);
 }
-// The lighter's fire: cut-paper flames that climb the card as it burns.
+// The lighter: no bright flames. The card chars, and grey paper smoke curls up off it.
 function fire(): void {
   let h = '<div class="glow"></div>';
-  const tones = ['#6a1d1b', '#a04743', '#c0605b', '#e2b9a0'];
-  for (let i = 0; i < 16; i++) {
-    const layer = i % 4, w = Math.round(rnd(46, 92) - layer * 9), tall = Math.round(rnd(150, 300) - layer * 42);
-    h += `<span style="left:${Math.round(rnd(0, 200) - w / 2 + 20)}px;width:${w}px;height:${tall}px;background:${tones[layer]};z-index:${layer};--d:${Math.round(rnd(0, 260))}ms;--f:${Math.round(rnd(170, 320))}ms;--lean:${Math.round(rnd(-9, 9))}deg"></span>`;
+  const tones = ['#2e2e2e', '#4a4a4a', '#6b6b6b', '#8d8d8d'];
+  for (let i = 0; i < 12; i++) {
+    const w = Math.round(rnd(26, 58)), tall = Math.round(rnd(46, 96));
+    h += `<span style="left:${Math.round(rnd(20, 200) - w / 2)}px;top:${Math.round(rnd(120, 250))}px;width:${w}px;height:${tall}px;background:${tones[i % 4]};--d:${Math.round(rnd(350, 1300))}ms;--dx:${Math.round(rnd(-46, 46))}px;--up:${Math.round(rnd(170, 300))}px;--rr:${Math.round(rnd(-40, 40))}deg"></span>`;
   }
-  fxAdd(h, 'f-fire', '', 2300);
+  fxAdd(h, 'f-fire', '', 2700);
+}
+// The hat hops along the string to the next pin, then the walk happens.
+let walking = false;
+function walkThen(lane: string, cab: boolean): void {
+  if (walking) return;
+  const go = (): void => {
+    walking = false;
+    const ok = nightDo({ t: 'walk', lane: lane as never, ...(cab ? { cab: true } : {}) });
+    render();
+    if (!ok || !settings.motion || ui.screen !== 'night') return;
+    document.querySelectorAll<HTMLElement>('.n-map, .n-sheet, .n-photo, .n-rew').forEach((el, i) =>
+      el.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 320, delay: i * 50, easing: 'ease-out', fill: 'backwards' }));
+  };
+  const hat = document.querySelector<HTMLElement>('.n-hat'), pin = document.querySelector<HTMLElement>(`.n-pin.next[data-lane="${lane}"]`);
+  if (!settings.motion || !hat || !pin || typeof hat.animate !== 'function') { go(); return; }
+  walking = true;
+  const dx = pin.offsetLeft + 58 - hat.offsetLeft, dy = pin.offsetTop - 24 - hat.offsetTop;
+  const at = (k: number, lift: number, tilt: number): Keyframe => ({ translate: `${(dx * k).toFixed(1)}px ${(dy * k - lift).toFixed(1)}px`, rotate: `${tilt}deg` });
+  const anim = hat.animate([at(0, 0, 8), at(0.17, 16, 0), at(0.33, 0, 12), at(0.5, 18, 2), at(0.67, 0, 13), at(0.84, 16, 3), at(1, 0, 8)], { duration: cab ? 380 : 640, easing: 'ease-in-out', fill: 'forwards' });
+  anim.onfinish = go; anim.oncancel = go;
 }
 // Remember where a card sits in the hand, so a copy of it can fly from there.
 interface Slot { uid: number; html: string; left: number; r: string; y: string }
@@ -912,10 +933,20 @@ function beginFight(seed: string | null): void {
   ui.dealNext = true;
 }
 // ------------------------------------------------------------ the night
+/** How this night began, so the test panel can play it again exactly. */
+let nightStart: { run: Run; seed: string } | null = null;
+function replayNight(): void {
+  if (!nightStart) return;
+  ui.night = newNight(structuredClone(nightStart.run), nightStart.seed, { nerve: settings.nerve, draw: settings.draw });
+  ui.nui = newNightUi(ui.nui.test);
+  ui.sess = null; ui.overlay = null;
+  ui.screen = 'night';
+}
 function startNight(next: boolean): void {
   const seed = ui.seedText.trim() || String(Math.floor(Math.random() * 1e9));
   ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
-  ui.nui = newNightUi();
+  nightStart = { run: structuredClone(ui.night.run), seed: ui.night.seed };
+  ui.nui = newNightUi(ui.nui.test);
   ui.sess = null; ui.overlay = null;
   ui.screen = 'night';
 }
@@ -940,7 +971,7 @@ function nightDo(action: NightAction): boolean {
     ui.sess = null; ui.screen = 'night';
     ui.burning = false; ui.picking = null;
   }
-  if (n.mode.m !== 'stop') ui.nui = newNightUi();
+  if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   return true;
 }
 
@@ -1042,14 +1073,22 @@ function onClick(ev: MouseEvent): void {
     case 'title': ui.screen = 'title'; ui.sess = null; ui.night = null; ui.overlay = null; break;
     case 'menu': ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
     // the night
-    case 'n-walk': nightDo({ t: 'walk', lane: el.dataset.lane as never }); break;
-    case 'n-cab': nightDo({ t: 'walk', lane: el.dataset.lane as never, cab: true }); break;
+    case 'n-walk': walkThen(el.dataset.lane!, false); break;
+    case 'n-cab': walkThen(el.dataset.lane!, true); break;
     case 'n-wait': nightDo({ t: 'wait' }); break;
     case 'n-leave': nightDo({ t: 'leave' }); break;
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
     case 'n-endfight': nightDo({ t: 'endFight' }); break;
     case 'n-next': startNight(true); break;
+    case 'n-test': ui.nui.test = !ui.nui.test; break;
+    case 'n-seednew': startNight(false); toast(`A new night. Seed ${ui.night!.seed}.`); break;
+    case 'n-replay': replayNight(); toast('The same night again, from 10 pm.'); break;
+    case 'n-set':
+      if (el.dataset.what === 'guilt') settings.showGuilt = n === 1;
+      else if (el.dataset.what === 'nerve' || el.dataset.what === 'draw') { settings[el.dataset.what] = n; nightDo({ t: 'dev', do: el.dataset.what, n }); }
+      saveSettings();
+      break;
     case 'n-dev': nightDo({ t: 'dev', do: el.dataset.do as never, ...(el.dataset.n ? { n } : {}), ...(el.dataset.kind ? { kind: el.dataset.kind as never } : {}) }); break;
     case 'n-pick': ui.nui.pick = (el.dataset.what || null) as never; ui.nui.trade = null; break;
     case 'n-trade': { const i = Number(el.dataset.i); ui.nui.trade = ui.nui.trade === i ? null : i; break; }
@@ -1062,7 +1101,7 @@ function onClick(ev: MouseEvent): void {
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
-    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : 'They scatter.'); break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;
     case 'again': beginFight(null); break;

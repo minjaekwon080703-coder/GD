@@ -199,7 +199,7 @@
 .rig-kessler .hit .g-torsoBack{animation:hit-torsoBack 0.9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes hit-head{0%{rotate:5deg}15%{rotate:-20deg}45%{rotate:8deg}100%{rotate:5deg}}
 .rig-kessler .hit .g-head{animation:hit-head 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-hat{0%{rotate:0deg;translate:0 0}30%{rotate:-40deg;translate:-30px -80px}65%{rotate:10deg;translate:0 -10px}85%,100%{rotate:0deg;translate:0 0}}
+@keyframes hit-hat{0%{rotate:0deg;translate:0 0}30%{rotate:-7deg;translate:-3px -3px}65%{rotate:3deg;translate:0 0}85%,100%{rotate:0deg;translate:0 0}}
 .rig-kessler .hit .g-hat{animation:hit-hat 0.9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes hit-fu{0%{rotate:0deg}18%{rotate:-30deg}100%{rotate:0deg}}
 .rig-kessler .hit .g-fu{animation:hit-fu 0.9s cubic-bezier(.2,.7,.3,1) 1}

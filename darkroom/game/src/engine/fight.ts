@@ -260,6 +260,12 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     return { state: f, events };
   }
   if (action.t === 'item') {
+    if (action.id === 'coffee') {
+      // drunk on the spot: 1 Nerve right now, instead of the slow kind you drink on the map
+      f.nerve += 1;
+      events.push({ t: 'note', text: 'Coffee, drunk standing up.' }, { t: 'buff', what: 'nerve', n: 1 });
+      return { state: f, events };
+    }
     if (action.id === 'bandage') {
       for (const pile of [f.hand, f.discard, f.draw]) {
         const k = pile.findIndex((c) => c.id === 'wound');

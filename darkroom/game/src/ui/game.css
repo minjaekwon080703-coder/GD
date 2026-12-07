@@ -120,7 +120,7 @@ img { -webkit-user-drag: none; user-select: none; }
 
 .f-nb { position: absolute; left: 162px; top: 6px; width: 232px; height: 78px; rotate: -1.5deg; transform-origin: 0 0; filter: drop-shadow(0 5px 6px rgba(0,0,0,.75)); transition: translate .16s ease-out; z-index: 25; }
 .f-nb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-.f-nb .nb-s { position: absolute; left: 18px; right: 26px; top: 21px; font-family: var(--type); font-size: 10px; line-height: 15px; color: #1b1b1b; }
+.f-nb .nb-s { position: absolute; left: 18px; right: 26px; top: 20px; font-family: var(--hand); font-size: 19px; line-height: 15px; color: #1b1b1b; }
 .f-nb .nb-s span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .f-nb .nb-s .l-bad, .f-nb .nb-s .l-lie { color: var(--red); }
 .f-nb .pin { right: 14px; top: 16px; }
@@ -317,9 +317,9 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .minislot .count { position: absolute; right: -4px; top: -6px; z-index: 2; padding: 3px 6px 0; background: #1c1c1c; color: #b4b4b4; font-family: var(--stamp); font-size: 15px; rotate: 6deg; }
 .pop.nbk { width: 720px; padding-top: 34px; background: #b3b3b3 url(/game/cards/paper-newsprint.webp) center / cover; }
 .pop.nbk::before { content: ''; position: absolute; left: 14px; right: 14px; top: 8px; height: 14px; background: radial-gradient(circle, #151515 0 4px, rgba(0,0,0,0) 4.6px) 0 0 / 22px 14px repeat-x; }
-.logbook { font-family: var(--type); font-size: 12.5px; line-height: 1.5; height: 500px; padding-right: 10px; user-select: text; }
+.logbook { font-family: var(--hand); font-size: 21px; line-height: 1.12; height: 500px; padding-right: 10px; user-select: text; }
 .logbook .l-seed, .logbook .l-roll, .logbook .l-dim { color: #4c4c4c; }
-.logbook .l-roll { padding-left: 14px; font-size: 11.5px; }
+.logbook .l-roll { padding-left: 14px; font-size: 18px; }
 .logbook .l-head { font-weight: 700; margin-top: 8px; }
 .logbook .l-turn { font-weight: 700; margin-top: 6px; border-bottom: 1px solid rgba(30,30,30,.5); }
 .logbook .l-bad, .logbook .l-lie { color: var(--red); }
@@ -389,9 +389,9 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 @keyframes mhead { 0%, 20% { filter: none; clip-path: polygon(0 0, 50% 0, 100% 0, 100% 100%, 0 100%); } 45% { filter: brightness(.6) contrast(1.3); } }
 @keyframes mstick { 0%, 30% { filter: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); } }
 /* the flame: cut paper, like the lighter's */
-.mt .fl { left: -8px; top: -40px; width: 36px; height: 58px; background: #c0605b; transform-origin: 50% 100%; opacity: 0;
+.mt .fl { left: -8px; top: -40px; width: 36px; height: 58px; background: #cfcabd; transform-origin: 50% 100%; opacity: 0;
   clip-path: polygon(50% 0, 61% 20%, 78% 42%, 90% 68%, 76% 100%, 24% 100%, 10% 68%, 22% 46%, 37% 26%); animation: mfire .95s ease-out forwards; }
-.mt .fl::after { content: ''; position: absolute; left: 9px; bottom: 0; width: 18px; height: 32px; background: #e2b9a0;
+.mt .fl::after { content: ''; position: absolute; left: 9px; bottom: 0; width: 18px; height: 32px; background: #f3f0e6;
   clip-path: polygon(50% 0, 66% 30%, 90% 66%, 74% 100%, 26% 100%, 10% 66%, 34% 34%); }
 @keyframes mfire {
   0% { opacity: 1; transform: scale(.3, .2); } 15% { opacity: 1; transform: scale(1, 1) skewX(-6deg); }
@@ -414,14 +414,13 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .tutnote .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--label); font-size: 12px; letter-spacing: 1px; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { #rig-k.walkin, .opp.walkin, .mt.flare, .mt.flare b { animation: none; } }
 
-/* ---------------------------------------------------------------- the lighter's fire */
-.f-fire { position: absolute; left: 520px; top: 160px; width: 240px; height: 330px; pointer-events: none; z-index: 5; animation: firelife 2.2s ease-in-out forwards; transform-origin: 50% 100%; }
-@keyframes firelife { 0%, 20% { opacity: 0; transform: scaleY(.08); } 30% { opacity: 1; transform: scaleY(.3); } 62% { opacity: 1; transform: scaleY(1); } 84% { opacity: 1; transform: scaleY(.8); } 100% { opacity: 0; transform: scaleY(.25) translateY(30px); } }
-.f-fire span { position: absolute; bottom: 0; transform-origin: 50% 100%; rotate: var(--lean);
-  clip-path: polygon(50% 0, 61% 20%, 78% 42%, 90% 68%, 76% 100%, 24% 100%, 10% 68%, 22% 46%, 37% 26%);
-  animation: flick var(--f) ease-in-out var(--d) infinite alternate; }
-@keyframes flick { 0% { transform: scale(1, .82) skewX(-5deg); } 50% { transform: scale(.9, 1.06) skewX(4deg); } 100% { transform: scale(1.06, .9) skewX(-2deg); } }
-.f-fire .glow { position: absolute; inset: -70px -90px -30px; background: radial-gradient(ellipse 50% 55% at 50% 62%, rgba(192,96,91,.5), rgba(160,71,67,.22) 45%, rgba(0,0,0,0) 72%); mix-blend-mode: screen; }
+/* ---------------------------------------------------------------- the lighter: char and smoke, no bright flame */
+.f-fire { position: absolute; left: 520px; top: 160px; width: 240px; height: 330px; pointer-events: none; z-index: 5; }
+.f-fire span { position: absolute; opacity: 0; clip-path: polygon(38% 0, 70% 9%, 86% 30%, 66% 50%, 90% 74%, 62% 100%, 26% 92%, 40% 68%, 12% 48%, 30% 24%);
+  animation: smoke 1.5s ease-out var(--d) forwards; }
+@keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.5) rotate(0deg); } 22% { opacity: .78; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) * -1)) scale(1.5) rotate(var(--rr)); } }
+.f-fire .glow { position: absolute; inset: -40px -60px -20px; opacity: 0; background: radial-gradient(ellipse 50% 55% at 50% 60%, rgba(236,232,220,.34), rgba(200,196,186,.12) 46%, rgba(0,0,0,0) 72%); mix-blend-mode: screen; animation: emberglow 2.2s ease-in-out forwards; }
+@keyframes emberglow { 0%, 22% { opacity: 0; } 40% { opacity: 1; } 60% { opacity: .55; } 72% { opacity: .9; } 100% { opacity: 0; } }
 
 /* ================================================================ added for the full game */
 /* a card's extra stamps */
@@ -551,7 +550,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .mt .fl, .mt .fl::after {
   background-image: linear-gradient(var(--tint), var(--tint)), url(/game/cards/paper-casefile.webp) !important;
   background-size: auto, 200px 300px !important; background-position: 0 0, 30% 60% !important; }
-.mt .fl { --tint: rgba(192,96,91,.82); } .mt .fl::after { --tint: rgba(226,150,110,.5); }
+.mt .fl { --tint: rgba(207,202,189,.8); } .mt .fl::after { --tint: rgba(255,255,255,.55); }
 /* the tutorial frame: four strips of torn newsprint; everything else lies under a sheet of dark photo paper */
 .coach .ring { border: 6px solid transparent; margin: -6px; box-shadow: none; border-image: url(/game/cards/paper-newsprint.webp) 40 round; filter: brightness(1.35) drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
 .coach::before { content: ''; position: absolute; inset: 0; opacity: .78; background: url(/game/cards/paper-photo.webp) 0 0 / 400px 600px; filter: brightness(.35);
@@ -618,9 +617,15 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-empty { font-family: var(--label); font-size: 10px; letter-spacing: 1px; color: #5c5c5c; padding: 5px 6px; }
 .n-keep { position: relative !important; display: inline-block; }
 .n-tools { position: absolute; left: 18px; top: 630px; width: 226px; display: flex; flex-wrap: wrap; gap: 8px; }
-.n-dev { position: absolute; right: 12px; bottom: 8px; z-index: 8; width: 300px; opacity: .8; }
-.n-dev > div { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
-.n-dev > div > span:first-child { flex: 0 0 100%; font-family: var(--label); font-size: 10px; letter-spacing: 2px; color: #8a8a8a; }
+.n-dev { position: absolute; right: 12px; bottom: 8px; z-index: 30; width: 318px; }
+.n-dev.shut { width: auto; opacity: .75; }
+.n-devsheet { padding: 4px 12px 12px; box-shadow: 0 8px 14px rgba(0,0,0,.8); rotate: .4deg;
+  background-image: linear-gradient(rgba(0,0,0,.74), rgba(0,0,0,.74)), url(/game/cards/paper-casefile.webp); }
+.n-devsheet > div { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 8px; }
+.n-devsheet > div > span:first-child { flex: 0 0 100%; font-family: var(--label); font-size: 10px; letter-spacing: 2px; color: #a8a8a8; }
+.n-devsheet > div:first-child > span:first-child { flex: 1 1 auto; font-size: 12px; color: #d2d2d2; }
+.n-seed { width: 104px; height: 26px; padding: 2px 6px 0; border: 0; border-bottom: 2px solid #1a1a1a; background: #cfcfcf; color: #161616; font-family: var(--stamp); font-size: 16px; }
+.n-devsheet .pbtn.on { --tint: rgba(255,255,255,.5); outline: 2px solid var(--red); outline-offset: 1px; }
 .d { font-family: var(--stamp); letter-spacing: 0; }
 .n-next { position: absolute; left: 985px; top: 60px; width: 282px; z-index: 5; }
 .n-next h5 { margin: 0 0 8px; font-family: var(--label); font-weight: normal; font-size: 11px; letter-spacing: 3px; color: #9a9a9a; }
@@ -646,3 +651,25 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-under.off { color: #6a6a6a; }
 .n-rew { position: absolute; width: 200px; }
 .n-rew .n-take { margin-top: 26px; text-align: center; }
+
+/* ================================================================ cash, and things that lift under the cursor */
+.n-cash { position: absolute; left: 16px; top: 250px; width: 118px; height: 82px; rotate: -3deg; }
+.n-cash img { position: absolute; left: 0; top: 0; width: 106px; height: 63px; filter: drop-shadow(0 5px 5px rgba(0,0,0,.8)); }
+.n-cash i { position: absolute; left: 44px; top: -2px; width: 17px; height: 67px; rotate: 2deg; background-image: linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)), url(/game/cards/paper-casefile.webp); box-shadow: 0 2px 2px rgba(0,0,0,.6), inset 0 0 0 1px #3a3a3a; }
+.n-cash u { position: absolute; left: 53px; top: 62px; width: 1.5px; height: 10px; background: #8d8d8d; }
+
+.pbtn, .pile, .etag, .addcard, .lighter, .f-nb, .n-under, .n-cab, .n-rew, .offer { transition: translate .13s ease-out, scale .13s ease-out, background-color .13s, filter .13s; }
+.pbtn:hover, .pbtn:focus-visible { scale: 1.06; }
+.pbtn.big:hover, .pbtn.big:focus-visible { scale: 1.04; }
+.pile:hover, .etag:hover, .lighter:hover, .f-nb:hover, .n-cab:hover { scale: 1.06; }
+.offer:hover, .offer:focus-visible, .addcard:hover { scale: 1.05; }
+.n-rew:hover { scale: 1.05; translate: 0 -8px; z-index: 3; }
+.pilegrid > * { transition: scale .13s ease-out, translate .13s ease-out; }
+.pilegrid > *:hover { scale: 1.05; translate: 0 -4px; z-index: 3; }
+.f-slot:hover, .f-slot:focus-visible { transform: translateY(-12px) rotate(0deg) scale(1.04); }
+.n-min { transition: scale .13s ease-out; } .n-min:hover { scale: 1.1; }
+.n-hat { animation: hatidle 2.6s ease-in-out infinite; }
+@keyframes hatidle { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+.n-thread.red { animation: threadin .35s ease-out backwards; transform-origin: 0 50%; }
+@keyframes threadin { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .n-hat, .n-thread.red { animation: none; } }

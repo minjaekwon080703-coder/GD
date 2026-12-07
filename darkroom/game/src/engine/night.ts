@@ -100,14 +100,14 @@ export interface Night {
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
   | { t: 'fight'; a: FightAction }
-  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' }
+  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' }
   | { t: 'endFight' }
   | { t: 'take'; i: number }
   | { t: 'stop'; do: string; i?: number; uid?: number; id?: string; trade?: string }
   | { t: 'leave' }
   | { t: 'item'; id: string }
   | { t: 'wait' }
-  | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place'; n?: number; kind?: StopKind };
+  | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
 
@@ -557,6 +557,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   if (action.t === 'dev') {
     if (n.mode.m === 'over') return fail('The night is over');
     if (action.do === 'cash') n.cash = Math.max(0, n.cash + (action.n ?? 10));
+    if ((action.do === 'nerve' || action.do === 'draw') && action.n) n.settings[action.do] = action.n; // from the next fight on
     if (action.do === 'heat') n.heat = Math.max(0, Math.min(NIGHT.heatMax, action.n ?? 0));
     if (action.do === 'place' && action.kind) {
       // test panel: every stop on the next row becomes this kind, face-up
