@@ -2,7 +2,7 @@
 
 The backstory, the people, the reveal plan and the scene list for Darkroom. Started December 7, 2026, in the story chat. The cast, the case, the Solve arc and the ending map are in **Concept v1.md**; the lines themselves are in **Writing.md**; systems are in **Gameplay.md**; the look is in **Look.md**. This doc holds **outlines and facts, not lines**: the writing chat writes the words.
 
-**What's here:** all seven topics. 1 the old crime; 2 Kessler; 3 the suspects as people; 4 Sol Abrams; 5 stage 1; 6 the turn (the reveal plan and the list of Kessler's lies); 7 the scene list. **Lines marked in topics 5 to 7 are the story chat's fill-ins**, not yet confirmed.
+**What's here:** all seven topics. 1 the old crime; 2 Kessler; 3 the suspects as people; 4 Sol Abrams; 5 stage 1; 6 the turn (the reveal plan and the list of Kessler's lies); 7 the scene list. Everything in it is decided as of December 7, 2026; what's left is under Open.
 
 **Rules that carry over:** serious and moody 1940s San Francisco noir; the supernatural stays a hint; every side character is a full person; the crime, the paper and the people are fictional; Erased stays implied. Nothing here reopens the Decided list in Concept v1.md or the Story calls in Writing.md.
 
@@ -217,10 +217,10 @@ The player never meets him. They come to know him through what he made and who h
   - The pocket watch in the pawn window, stopped at 3:15. The pawn man shows it to him first, every night.
   - The matchbook he carries and never strikes, beside a lighter he uses.
   - Coyle's contempt for a cop he has never met.
-  - The stop people who go quiet when the Courier's front page comes up (proposal).
+  - The stop people who go quiet when the Courier's front page comes up.
   - Abrams's credit stamp on the prints, which Kessler never remarks on.
 - **The nobody** is caught at the scene between 3:15 and 3:45, and his reason is small (Writing.md). The anticlimax is the point: the player should feel that the answer was too small for the night around it.
-- **Shaw** arrives too fast. It's the first time the two have spoken in three years, and Shaw talks like a man closing a door: case closed, go home. The slip is that he names Crane, or says what Crane was, before anyone has told him (proposal for which).
+- **Shaw** arrives too fast. It's the first time the two have spoken in three years, and Shaw talks like a man closing a door: case closed, go home. The slip is that he names Crane, or says what Crane was, before anyone has told him (which of the two is open).
 - **After Shaw is beaten:** the voice's line "Now ask who did it the first time" (Writing.md) opens stage 2.
 
 ## 6. The turn (decided December 7, 2026)
@@ -242,7 +242,7 @@ The player chooses which suspects to visit, so the plan follows progress, not lo
 |---|---|---|---|
 | 0. The flinches | Loops 1 and 2 | The city knows this man, and he isn't saying why | Everything else |
 | 1. Shaw's slip | Catching the nobody; beating Shaw | Tonight's killing was never the case. A police lieutenant wants it shut, and knew the dead man | Why |
-| 2. The first clue, with a hole | Breaking any one of Vivian, Moreau or Whitcomb | The old case was a frame. There was another man in it: a man in Lark's last story, a man who ordered a paste-up, or a man who made a call | Who the other man is. The obvious cop is Shaw, and the game lets that stand (proposal) |
+| 2. The first clue, with a hole | Breaking any one of Vivian, Moreau or Whitcomb | The old case was a frame. There was another man in it: a man in Lark's last story, a man who ordered a paste-up, or a man who made a call | Who the other man is. The obvious cop is Shaw, and the game lets that stand |
 | 3. The second clue: the pin | Holding two of the three clues | The case board takes his photograph. From here suspects say "you", and the narration's "after" lines begin (Writing.md) | What the real picture shows |
 | 4. The third clue | The last of the three | The whole old crime, in other people's words. **With Vivian and the truth about Whitcomb: who has paid for the appeals** | His own admission |
 | 5. The Negative | Beating the Choirboy and breaking the Deacon | The picture itself: Lark under the lamp, Kessler beside him. He admits it. Abrams's last caption appears under the lamp | Nothing. What's left is what he does |
@@ -251,9 +251,9 @@ The player chooses which suspects to visit, so the plan follows progress, not lo
 **What each suspect says with a hole, and when naming him** (the writing chat writes the lines):
 | Suspect | First clue (the hole) | Once another clue is held (naming him) |
 |---|---|---|
-| Vivian | She hands over the carbon's pages about bought evidence, and keeps back the page with the name (proposal). Edmund was writing about a policeman | She gives him the first page, and waits for the sentence |
+| Vivian | She hands over the carbon's pages about bought evidence, and keeps back the page with the name. Edmund was writing about a policeman | She gives him the first page, and waits for the sentence |
 | Moreau | He made a paste-up for a man who stood in the room. He won't say who. (His break lines in Writing.md already stop here) | The crack speech: your words, you held the lamp |
-| Whitcomb | He paid, and a policeman made a telephone call from the booth across the street. He never asked the name (proposal) | He saw Kessler in the booth, and says so |
+| Whitcomb | He paid, and a policeman made a telephone call from the booth across the street. He never asked the name | He saw Kessler in the booth, and says so |
 
 ### A typical run, laid over the steps
 | Loop | What usually happens |
@@ -280,8 +280,8 @@ Writing.md's nine, plus three. Each is catchable in hindsight, and each becomes 
 | 7 | I was nowhere near this crowd the night Lark died | Opportunity | Courier building | He called Crane from the booth across the street | Whitcomb; Flashback 2 |
 | 8 | Just a name on a job | Opportunity | Waterfront | He gave Crane the street and the hour | Crane's confession |
 | 9 | He's got nothing on me | None | Jazz club | The Deacon has the negative | Taking the Negative |
-| 10 | I hardly knew Abrams | Motive | An ordinary stop, when Abrams comes up (proposal: the diner) | He tipped him off for years; Abrams was glad to see him | Someone at a stop remembers the two of them; Flashback 4 |
-| 11 | Malone took that picture | Means | Where the notebook comes up (proposal: the pawn shop) | Malone was his paid informant and never held the camera | The notebook keepsake; the Deacon's Means sermon |
+| 10 | I hardly knew Abrams | Motive | An ordinary stop, when Abrams comes up (the diner) | He tipped him off for years; Abrams was glad to see him | Someone at a stop remembers the two of them; Flashback 4 |
+| 11 | Malone took that picture | Means | Where the notebook comes up (the pawn shop) | Malone was his paid informant and never held the camera | The notebook keepsake; the Deacon's Means sermon |
 | 12 | I don't know who pays his lawyer | None | Hotel bar, when Vivian mentions the anonymous friend | He does | Vivian, once she knows about Whitcomb. **The last Denial** |
 
 ## 7. The scene list (decided December 7, 2026; outlines only)
@@ -310,10 +310,10 @@ Bone paper, the next unseen scene each relive (Look.md, Gameplay.md). In each, t
 ### The two story chokepoints (witness events)
 | Event | When it matters | Who | The choice |
 |---|---|---|---|
-| **Tonight's witness** | Loops 1 and 2 | Someone who saw the nobody near Crane (proposal: a night watchman off Coyle's pier) | How he gets it out of them: wait them out (time), or lean on them (a Dirty option, with Guilt). Either way, the nobody is spotted on the case board |
-| **The 1945 witness** | Stage 2 | Someone who saw two men under the lamp that night and was never called (proposal: a woman who lived above the hill street) | Take the name down (a small white mark; she can be brought in on the confession path), or tell her to forget it (Guilt). She describes the second man's coat and hat, not his face |
+| **Tonight's witness** | Loops 1 and 2 | Someone who saw the nobody near Crane (a night watchman off Coyle's pier) | How he gets it out of them: wait them out (time), or lean on them (a Dirty option, with Guilt). Either way, the nobody is spotted on the case board |
+| **The 1945 witness** | Stage 2 | Someone who saw two men under the lamp that night and was never called (a woman who lived above the hill street) | Take the name down (a small white mark; she can be brought in on the confession path), or tell her to forget it (Guilt). She describes the second man's coat and hat, not his face |
 
-Before stage 2, the 1945 witness has nothing to say to him but a look (proposal).
+Before stage 2, the 1945 witness has nothing to say to him but a look.
 
 ### The catch, and Shaw (stage 1)
 1. The scene, 3:15 to 3:45. Crane is dead. The nobody is still there.
@@ -338,7 +338,7 @@ Outlines; the lines that exist are in Writing.md.
 | After Shaw | Stage 2 opens | Turns him from tonight to the first time |
 | The pencil | Loop 4 | The one thing it ever says about Abrams tonight |
 | At two clues | Before the save | Ties 3:15 to what he once said in court |
-| After the Negative | Once it's taken | Says nothing about the picture. It doesn't need to (proposal) |
+| After the Negative | Once it's taken | Says nothing about the picture. It doesn't need to |
 | Crane saved | Before the precinct | He named everyone but you |
 | The final call | Crane dead | One thing left to say. HANG UP or STAY ON THE LINE |
 | The last loop | Loop 7 | After this the night belongs to someone else |
@@ -348,7 +348,7 @@ A few panels each, closing on the photo in Look.md. What frees Abrams is Crane's
 
 | Ending | Outline |
 |---|---|
-| **Confession** | He adds his own name to the notebook under Crane's. Past Shaw, past his old self, the Confess card. A desk sergeant, a form, one sentence. Abrams is freed. The only white dawn. Closes on the booking photo. (Proposal: on the lamp print, the last caption has a name written in.) |
+| **Confession** | He adds his own name to the notebook under Crane's. Past Shaw, past his old self, the Confess card. A desk sergeant, a form, one sentence. Abrams is freed. The only white dawn. Closes on the booking photo. On the lamp print, the last caption has a name written in. |
 | **Half truth** | Crane's confession goes in as written, without him. Abrams is freed, and the Courier prints it. Kessler stands in the crowd at the gate, the only one looking at the camera. The clock is still running |
 | **Silenced** | He saves Crane from the nobody, hears it all, and makes sure nobody else does. Abrams dies at six. Dawn doesn't come for him again. Closes on his reflection under the pier |
 | **Burned** | Crane is dead. He takes the negative from the Deacon and burns it with his own lighter. The Deacon watches him fail the test and says nothing. Abrams dies. Closes on his face lit from below |
@@ -359,7 +359,7 @@ A few panels each, closing on the photo in Look.md. What frees Abrams is Crane's
 | **Too many loops** | The seventh night ends with nothing settled. Shaw remembers all of it now, and means to put the night right, his way, for as long as it takes. Closes on the contact sheet and his red X |
 
 ## Open
-- The lines marked (proposal) in topics 5 to 7, to confirm or change
+- Shaw's slip in stage 1: whether he names Crane, or says what Crane was
 - **For the writing chat:** move Moreau's full crack speech to the naming step and give him, Vivian and Whitcomb a first confession with a hole in it; add lies 10 to 12 to the lies table; the Flashback's seven narration sets; the witness events; the plain line under the lamp after the seventh scene
 - **For Gameplay.md:** how the case board's "who" slot takes his photo at two clues; what the two witness choices give in play; that suspects have two confessions (with a hole, and naming him)
 - The look of the credit stamp and the pencil captions (the look chat)
