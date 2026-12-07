@@ -40,3 +40,28 @@ Tone: 1940s San Francisco noir, hard-boiled, spare; Kessler is an unreliable nar
 
 Write it into a new project doc, time-loop-noir/Writing.md, section by section, and show me each section as you finish it. Ask me questions as lettered options with your pick marked (I answer like "1. a 2. b"), especially on story calls the docs leave open. Don't decide those yourself. Never put my name in anything.
 ```
+
+## 3. Loose ends: open decisions and small art gaps
+
+```
+Darkroom loose ends. Settle the open design questions for Darkroom (the time-loop noir deckbuilder in this project), then fill the small art gaps. None of this blocks Prototype 1 (the one-loop build), so nothing here should change the Prototype 1 brief.
+
+Read first: Gameplay.md (Open, Known risks, "Enemies get stronger every loop", "Suspect move lists", "Loop 3 and loop 5 moves", "Night map"), Night map layout.md ("Reserved rows for later places"), Concept v1.md (the case, the final fight, the ending map), Look.md (color scheme, Card template, Night map screen, Drafts, Open), Contact sheets.md and Writing.md (Story calls).
+
+Part 1: decisions. Ask me in batches, as lettered options with your pick marked (I answer like "1. a 2. b"). Don't decide these yourself.
+1. Whether Guilt needs a way down, now that the chapel only removes cards and everyone passes the Flashback. Check it against the ending map: a fair amount of Nerve growth should still leave the clean endings reachable.
+2. Whether the +10% per loop and the loop 3 and loop 5 moves also apply to the mini bosses (Iron Mike Coyle, the Choirboy) and the final boss.
+3. The loop 3 and loop 5 moves for Vivian Lark, Lyle Whitcomb, the Deacon and the random nobody, in the same style as Moreau's.
+4. Where the later story places sit on the night map (waterfront, hotel bar, Courier building, jazz club, police precinct, the fixed chapel): keep their reserved rows, or move to random rows each night like Moreau's studio and the pub.
+Save each batch to Gameplay.md (and Night map layout.md for the map), with the options not picked under Superseded. Other chats edit these docs too, so re-read before each save and merge.
+
+Part 2: art, on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). Follow Look.md. Ask before anything that changes the look.
+1. The Flashback stop: its pin on the night map (Look.md's draft idea is a bone-paper print, since it's the past) and its scene. Writing.md's story calls say each relive plays the next unseen beat of the forgery night.
+2. The night map's cash scrap and deck envelope, which are still placeholders.
+3. A loupe for the contact sheets (needs a photo).
+4. Card art for Regret, Smoke and Envelope, exported like the others (the art window only, 352 by 248, card-<name>.webp).
+5. Finish the Contact sheet to Proof sheet rename: Gameplay.md and Look.md still say Contact sheet for the card, and the art file needs re-exporting as card-proof-sheet.webp.
+License free Adobe Stock assets without asking; ask before any paid one. If Stock licensing or downloads are blocked, say so and build from photos already licensed.
+
+Re-read the live canvas.json before every publish and merge, since other chats publish to it. Never use native dropdown menus in any board. Never put my name in anything. When a part is done, sync it into the GD repo (branch darkroom: docs in darkroom/docs/, boards and images in darkroom/art/) and tell me.
+```
