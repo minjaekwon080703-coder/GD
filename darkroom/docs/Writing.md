@@ -3,6 +3,7 @@
 The words for Darkroom's next build (after Prototype 1, which has no dialogue). Written December 7, 2026. The story and the case are in **Concept v1.md**, the systems in **Gameplay.md**, the fonts and colors in **Look.md**, and the card names in **Card pool.md**. **Every line here is a draft:** cut, rewrite or retune any of it.
 
 ## Rules for the words
+- **Where the narration sits** (decided December 7, 2026): on **a typed strip across the foot of the screen**, at every stop (Look.md, Stop screens). Options not picked: a page of his notebook; a caption on the stop's print.
 - **Fonts:** everything here is long text in **Courier Prime**, so it can use any punctuation, unless it's marked as a button or label. **Buttons and stop names** (Boston Traffic) use no colon, comma, apostrophe, parentheses or accents. **Names and headlines** (28 Days Later) use letters, digits and spaces only.
 - **The voice is the only white text in the game.** Everything else is light grey on black, or dark ink on paper.
 - **Kessler never says where the matchbook came from.** Other people may say it. He brushes them off.
@@ -891,7 +892,6 @@ The old partner: academy classmates, twenty years, and three years of silence (S
 - **When the final call comes** on the Silent dawn path (a fixed time, the next phone booth after Crane dies, or a call at the precinct steps)
 - **What the choice calls do in play** (WHERE or WHAT, GO or LET THEM WAIT)
 - **The Guilt thresholds** for the low, middle and high tiers (set once the endings are numbered)
-- **Where the narration sits on screen** (a typed strip at the foot of the screen, a page of his notebook, or a caption on the stop's print)
 - **Narration for the witness stop**, once that stop is designed (it's still a draft in Gameplay.md)
 - **The clue tags on his lies** (section 2), set when the final fight is written
 - **Still to write from Story.md** (all seven topics are in): lies 10 to 12 and their narration lines; the stop people's lines about Abrams and his pencil captions; Shaw's stage 1 arrival and slip; Crane's confession; the two witness events; the seven Flashback scenes and the plain line after them (section 5); the nine endings (section 6)

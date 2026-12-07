@@ -257,6 +257,14 @@
    "h": 960,
    "title": "Kessler's old self: the denial",
    "is_interactive": true
+  },
+  "Screen-stops.dc.html": {
+   "x": 0,
+   "y": 7560,
+   "w": 1280,
+   "h": 720,
+   "title": "Screen: stops",
+   "is_interactive": true
   }
  },
  "order": [
@@ -291,7 +299,8 @@
   "Card-collection.dc.html",
   "Flashback.dc.html",
   "Puppet-old-self.dc.html",
-  "Puppet-old-self-table.dc.html"
+  "Puppet-old-self-table.dc.html",
+  "Screen-stops.dc.html"
  ],
  "notes": {
   "photoslot": {
@@ -466,7 +475,21 @@
    "y": 2610,
    "w": 1680,
    "fill": "gray",
-   "text": "Kessler's old self (final boss), two boards. Built December 7, 2026 from Kessler's own puppet: the brawl is his exact rig (Kessler rig.md) mirrored to face left; the denial is front-facing and waist up, behind the table, cut from the front-on noir figure (Adobe Stock #143525437) with Kessler's fists (#356050861) and pointing hand (#546611543). No new photos. Print: pitch black, with what used to be the light patches printed as red halftone, bone torn borders on the hat, head and hands and a red cut edge on the rest. DENIAL BREAKS pastes Kessler's own grey pieces on in three stages: hands, forearms and shins; then the coat, arms and legs; the head and hat last. Moves are stand-ins until the final fight has a move list (brawl: Jab, Lean on him, Take a hit; denial: Deny it, Lean in, Take a hit). HALF GRIT on the brawl board turns him into the patchwork giant (halfway through the brawl): he hunches and swells, and four extra arms cut from Kessler's own arms, two in the black print and two in his grey print, unfold from his shoulders. The younger man from new photos was dropped: he stays Kessler's silhouette. Each puppet is two sheets (the black print and Kessler's grey print). Rig doc: time-loop-noir/puppets/Old self rig.md."
+   "text": "Kessler's old self (final boss), two boards. Built December 7, 2026 from Kessler's own puppet: the brawl is his exact rig (Kessler rig.md) mirrored to face left; the denial is front-facing and waist up, behind the table, cut from the front-on noir figure (Adobe Stock #143525437) with Kessler's fists (#356050861) and pointing hand (#546611543). No new photos. Print: pitch black, with what used to be the light patches printed as red halftone and a red cut edge on every piece (no bone borders). DENIAL BREAKS pastes Kessler's own grey pieces on in three stages: hands, forearms and shins; then the coat, arms and legs; the head and hat last. Moves are stand-ins until the final fight has a move list (brawl: Jab, Lean on him, Take a hit; denial: Deny it, Lean in, Take a hit). HALF GRIT on the brawl board turns him into the slim, tall giant (halfway through the brawl): a second puppet cut from Kessler's pieces stretched lengthwise only (legs 1.55x, body 1.4x and narrowed, arms 2.1x; head, hat and hands man-sized), about 1.4x the man's height, crouched almost on all fours so he stays on the board: back level, knees folded up under him, head up, his long arms reaching forward like a spider's front legs with the elbows high and the fists on the floor. Two more arms are planted beside them, one black reaching under his belly and one in Kessler's grey print. The giant is printed all black, with no red and no bone borders, the old light patches as a dark grey halftone, and his coat stops at the thigh. The younger man from new photos was dropped: he stays Kessler's silhouette. Each puppet is two sheets (the black print and Kessler's grey print). Rig doc: time-loop-noir/puppets/Old self rig.md."
+  },
+  "screenstitle": {
+   "x": 0,
+   "y": 7300,
+   "text": "Screens",
+   "kind": "title1",
+   "maxW": 1740
+  },
+  "stopsnotes": {
+   "x": 1360,
+   "y": 7560,
+   "w": 380,
+   "fill": "gray",
+   "text": "Stop screens (Look.md, Stop screens). First person at the counter: the place as torn photo strips, the keeper waist up behind a counter strip under a low lamp, the choices as paper strips on the left, his arrival line typed on the strip at the foot, the clock and the stop's [10 MIN] stamp. Cash, Heat, the deck and the pocket show only where the stop reads them.\n\nPlay mode: the strips along the top pick the stop (a mockup control). Pawn shop: click the cards, items and keepsakes to buy them; the slips under the cage are the informant (A TIP, PAY HIM OFF, SHARPEN IT, which spreads the deck to pick a Dirty card). Diner: COFFEE puts a ticket stub in the pocket. Chapel: pick a card from the spread, SET IT DOWN leaves it on the rail; Lean on him lights the white flame. Doctor: PATCH UP balls the Wounds up into the bucket. Gym and darkroom: pick a card, see it before and after, UPGRADE or DEVELOP; SECOND ONE for 10 more minutes. Evidence room: pick one of the three boxes and TAKE IT (you must). Quiet booth: the notice tears as he sits down; AT HEAT 0 shows the tip. Pub: GOSSIP, CARDS, BAR FIGHT or MOREAU, one of them.\n\nStand-ins: every keeper is a stand-in cut from parts already printed (heads and torsos from the parts bin; the front-facing keeper puppets aren't built yet). No new photos: the pawn cage is torn grey paper bars, the doctor's tray and bucket are the developing tray, the evidence boxes are cut from the archive shelves print, the booth is the pub print darkened, the keepsakes for sale are the wall clock (pocket watch) and the notepad (notebook), and the .38 is a newsprint parcel. Small prints (diner, chapel, pub) are enlarged and soft. Upgrades shown only for cards with drafted upgrades (Hook, Body shot, Old photo, Bright lamp, Brace, Grudge, Cheap shot)."
   }
  },
  "designSystems": []
