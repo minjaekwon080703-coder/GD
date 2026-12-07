@@ -11,6 +11,7 @@ docs/
   Look.md                 colours, the collage and handled-paper rules, fonts, puppets, every screen
   Gameplay.md             deck, keepsakes, fights, enemies, the night map, time, Heat, cash, the loop
   Card pool.md            Kessler's 77 reward cards and the memory cards
+  Contact sheets.md       the in-game collection (contact sheets of every card)
   Prototype 1 brief.md    the first playable build: one street fight + one interrogation
   puppets/                each puppet's rig and cut list (Kessler, the dock heavy, Felix Moreau, and the six street enemies)
 puppets/
