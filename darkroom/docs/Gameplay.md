@@ -729,7 +729,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - "Vivian's moves add hidden Guilt" → **Guilt stays in your hands** (double Guilt for Dirty cards against her; Regret). Options not picked: her moves adding Guilt directly; no Guilt link at all.
 - Moreau options not picked: Sweating 2 for each lie cancelled; double bonus damage on cancelled lies.
 - Whitcomb options not picked: an envelope that heals his Composure; no bribes at all.
-- Deacon options not picked: two phases (the guards, then the talk); guards who step in only below half Composure.
+- Deacon options not picked: two phases (the guards, then the talk); guards who step in only below half Composure; a third bodyguard at the chapel too from loop 3 (the phone call's "only two men go with him" would need rewording).
 - Warned-suspect options not picked: +25% Composure with no spreading; opening with two told lies.
 - "Memory cards: you start the next loop with them" → **memory cards join only their own fights.** Options not picked: in your deck all night (with or without burning a dead one to draw another); dirty catches making memories, or only tag-matched Evidence counting; one memory per suspect that grows, or a new one for every catch; memories as plain 1-Nerve Evidence, or firing on their own; clue memories as Evidence in every interrogation (against anyone, or only their own suspect); no Deduction for Kessler; the nobody's memory turning into plain Opportunity Evidence, or working on the new killer.
 - Memory card detail options not picked: no Hold, or Hold that Fades by turn 3; clue memories as Openers, or drawn without Hold; memories counting as Evidence, with or without darkroom upgrades.
