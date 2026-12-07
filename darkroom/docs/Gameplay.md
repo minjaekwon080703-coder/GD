@@ -312,7 +312,7 @@ The pub's bar fight is always a dock thug.
 | The random nobody | **Shout for help** joins the mix (15%, once a fight): a dock thug runs in; street cards hit the thug, and while he stands the nobody's lie blocks 4 more | **Knows the way out** (always on): Bolt gets him away in 1 turn instead of 2 |
 
 - Moreau's other odds shrink to fit Burn the negatives. His lies stay the same, so loop 5 still has two lies to catch and memories still work.
-- **The other suspects follow Moreau's pattern** (decided December 7, 2026): a move that joins at loop 3 shrinks the other odds to fit (or slots into the cycle), the loop 5 rule is always on, and **their lies never change**, so memory cards keep working. Vivian's cycle from loop 3: Silence → Hard look → His last story → He was a good man → Composes herself. **His last story is a temptation:** Dirty cards get cheaper against the one suspect who doubles their Guilt (it's Edmund's unfinished story about Kessler). The Deacon's third guard sits in at the chapel too, and gets the +10% a loop like the other two. The nobody's dock thug is a plain dock thug at that loop's strength; when the nobody breaks, he runs.
+- **The other suspects follow Moreau's pattern** (decided December 7, 2026): a move that joins at loop 3 shrinks the other odds to fit (or slots into the cycle), the loop 5 rule is always on, and **their lies never change**, so memory cards keep working. Vivian's cycle from loop 3: Silence → Hard look → His last story → He was a good man → Composes herself. **His last story is a temptation:** Dirty cards get cheaper against the one suspect who doubles their Guilt (it's Edmund's unfinished story about Kessler). The Deacon's third guard sits in only in the jazz club's back room: at the chapel he still has two, so the late route stays the easier way in. The third guard gets the +10% a loop like the other two. The nobody's dock thug is a plain dock thug at that loop's strength; when the nobody breaks, he runs.
 - **The mini bosses get no new moves**, only the +10% a loop, and **the final boss doesn't scale by loop** (decided December 7, 2026; see Enemies get stronger every loop).
 
 **Iron Mike Coyle** (waterfront mini boss) · Grit 90 (+10% a loop: 144 at loop 7) · cycle: Hook → Iron grip → Rally → Haymaker
@@ -409,7 +409,7 @@ Decided on December 6, 2026: Composure, moves and the rules under each list. The
 | Leverage (Push back) | Adds a Doubt to your deck |
 
 - **Two bodyguards:** Grit 30 each; odds: Swing 60% (6 minutes), Grab 40% (one card in your next hand can't be played). When the Deacon breaks, they fold and the fight is won.
-- **Loop 3 and loop 5:** Another chair at the table (a third bodyguard), then Absolution (see Loop 3 and loop 5 moves).
+- **Loop 3 and loop 5:** Another chair at the table (a third bodyguard, in the jazz club's back room only), then Absolution (see Loop 3 and loop 5 moves).
 
 **The random nobody** (Opportunity) · Composure 24 · odds
 | Move | Odds | Effect |

@@ -158,7 +158,7 @@ def cross_examine():
 @card
 def bribe(): return photo(123804334,crop=(0.0,0.0,0.8,1),pitch=4.5,contrast=1.3)
 @card
-def contact_sheet():
+def proof_sheet():
     c=photo(482296092,crop=(0.0,0.4,1,0.95),pitch=3,contrast=1.0,neg=True)
     for x,id in [(62,'walker'),(176,'forged'),(290,'pier')]:
         p=load(id).convert('RGB'); p=ImageOps.fit(p,(96,70)).convert('RGBA'); put(c,p,x,124,shadow=False)

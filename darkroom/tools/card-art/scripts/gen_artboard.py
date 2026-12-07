@@ -4,9 +4,9 @@ ID=json.load(open('scripts/ids.json'))
 secs=[
 ('STARTING DECK  12 CARDS  6 PRINTS','jab lean-in keep-cool matchbook deja-vu lean-on-him'),
 ('STREET  33','hook body-shot uppercut bar-brawl chase-him-down slip-the-punch clinch one-two combination double-up flurry follow-through last-call pay-in-blood cheap-shot broken-bottle rhythm guard-up pound-away clear-the-room spite grudge play-possum corner-man brass-knuckles boot-to-the-ribs killer-instinct haymaker scar-tissue tire-iron trench-coat lights-out last-round'),
-('INTERROGATION  27','cold-stare old-photo hotel-register love-letter bright-lamp press-him read-him spot-the-lie loose-thread let-it-sink-in off-the-record threaten let-him-talk plant-evidence pattern caught-you cross-examine bribe contact-sheet dossier say-that-again breaking-point airtight-case polygraph frame-him press-pass the-whole-story'),
+('INTERROGATION  27','cold-stare old-photo hotel-register love-letter bright-lamp press-him read-him spot-the-lie loose-thread let-it-sink-in off-the-record threaten let-him-talk plant-evidence pattern caught-you cross-examine bribe proof-sheet dossier say-that-again breaking-point airtight-case polygraph frame-him press-pass the-whole-story'),
 ('BOTH  21','brace shake-it-off take-a-breath wrong-crowd old-news borrowed-time rough-him-up twice-told haunted memory-lane nothing-to-lose no-sleep-tonight no-witnesses bad-company look-the-other-way steel-nerves get-mean same-old-song second-take round-and-round second-wind'),
-('STATUS CARDS','wound doubt'),
+('STATUS CARDS','wound doubt regret smoke envelope'),
 ]
 TW,TH,GAP,COLS=200,141,24,8
 W=80+COLS*TW+(COLS-1)*GAP

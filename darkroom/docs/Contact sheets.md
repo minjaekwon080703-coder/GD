@@ -5,7 +5,7 @@ The in-game collection: every card you've come across and every enemy you've fou
 ## Decided
 
 ### What it is
-- **Contact sheets.** In a darkroom, a contact sheet is one print of every frame on a roll of film, so the collection is a stack of them. **Each page is a sheet of photo paper with every card (or enemy) printed as a numbered frame** in a grid, with the frame numbers along the film edge in Top Secret. **A magnifying loupe** lifts any frame to full size.
+- **Contact sheets.** In a darkroom, a contact sheet is one print of every frame on a roll of film, so the collection is a stack of them. **Each page is a sheet of photo paper with every card (or enemy) printed as a numbered frame** in a grid, with the frame numbers along the film edge in Top Secret. **A magnifying loupe** lifts any frame to full size: a photographer's standing loupe, seen from above as a dark ring with a lens, sitting over the frame you've picked (decided December 7, 2026).
 - **Two sets of sheets: CARDS and ENEMIES,** chosen with two paper strips at the top. One menu strip covers both.
 - **On the title menu:** **CONTACT SHEETS**, its own strip between Case board and Endings (New night · Continue · Case board · Contact sheets · Endings · Settings).
 - **Also from the pause menu during a night, to look only,** so you can plan a build or a route mid-run.
@@ -54,7 +54,7 @@ The in-game collection: every card you've come across and every enemy you've fou
 
 ## Open
 - **The random nobody's sheet:** one frame for whoever the nobody is, or a frame per kind of nobody (the drunk, the gang member, the cop). One frame for now.
-- **Mockup gaps:** no loupe prop yet (no photo licensed), no drafted upgrades for the starting deck, no art for Regret, Smoke and Envelope.
+- **Mockup gaps:** no drafted upgrades for the starting deck. **The loupe on the board is a stand-in** (a ring cut from the wall clock's bezel, since Adobe Stock's free daily limit was reached on December 7, 2026): swap in a photographer's loupe when one is licensed. Regret, Smoke and Envelope have their art now (Look.md, Card template).
 
 ## Known risks
 - **Small frames:** a whole side's cards on one sheet (33 street cards) make small frames, so the loupe carries the reading. Each frame still needs its art and name to read at a glance.
@@ -65,4 +65,5 @@ The in-game collection: every card you've come across and every enemy you've fou
 ## Superseded
 - Card options not picked (December 7, 2026): the drying line (cards on clothespins, empty clothespins for locked ones), the morgue (a newspaper's archive drawer, with blank index tabs), a card file pinned on cork; unlocking when you take a card, when you play it, or in two steps (half developed when offered, developed once played); no frame at all for locked cards, or a faint ghost of the art; only the starting deck and reward pool, or empty frames for the story cards too; the title menu only, or a tab inside the Case board; one long run in Card pool order, or tabs by paper; the upgraded side only after you've upgraded the card once, or no upgraded view; the stain as it stands at your save's Guilt; no extra stamps, or a line in Kessler's voice on the back of each card; wiping the sheets when the case restarts.
 - Enemy options not picked (December 7, 2026): its own menu strip, or a place inside the Case board; the frame with a name and a one-line note only, or a rap sheet with no picture; every move as soon as you've met them, or every move with its exact odds; unlocking when you beat them, or in two steps (frame when met, rap sheet when beaten); street enemies and mini bosses only, or street enemies only; a separate entry for each tougher version; no extra stamps.
+- Loupe option not picked (December 7, 2026): a vintage handheld magnifying glass with a handle.
 - Name clash options not picked (December 7, 2026): keeping both names (the card Contact sheet and the screen); renaming the screen (PROOFS).
