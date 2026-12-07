@@ -875,7 +875,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       show(t, { clock: st.clock + ev.n, minutesLost: st.minutesLost + ev.n, calm: Math.max(0, st.calm - ev.prevented) });
     } else if (ev.t === 'move') {
       const e = foe(ev.enemy), mv = e?.moves.find((m) => m.id === ev.move);
-      const a: Anim = ev.cancelled || !e || !mv ? { move: e ? oppHurt(e).move : '', ms: 700, land: 300 } : oppAnim(e, mv.kind);
+      const a: Anim = ev.cancelled || !e || !mv ? { move: e ? oppHurt(e).move : '', ms: 700, land: 300 } : oppAnim(e, mv);
       const t0 = Math.max(200, moveEnd - 350), [x, y] = stampAt(f, ev.enemy);
       at(t0, () => { oplay(ev.enemy, a); if (ev.cancelled) stamp(x, y, f.kind === 'interrogation' ? 'SAYS NOTHING' : 'STOPPED', 'word grey'); });
       impact = t0 + a.land;

@@ -90,6 +90,12 @@ Readings made up where the docs were silent:
 - The Choirboy can be fought at any hour the club is on your path, even after the Deacon has left.
 - The Choirboy's one silver card has to be taken. The Hymnal is only given if a keepsake slot is free.
 - An empty hotel bar or Courier is walked straight through, like an empty studio.
-- Suspects, the Choirboy and the bodyguards have no puppet yet: they borrow the dock heavy. Their rooms borrow the studio wall.
+- Vivian, Whitcomb and the Deacon have no puppet yet: they borrow the dock heavy. Their rooms borrow the studio wall. The bodyguards use the Deacon's men puppets, and the Choirboy borrows the random tough (a mini boss puppet with stand-in moves) until his own is made.
 
 Not built: Vivian's Dirty discount (loop 3), Whitcomb's late-edition move, the Deacon's third bodyguard and Absolution (loops 3 and 5), the waterfront, Crane, Coyle, the precinct, Shaw, the final accusation.
+
+## Opponent puppets from the boards
+
+`python3 scripts/rigs.py` lifts the puppets straight off the Design canvas boards in `../art/boards/` into `src/ui/rigs.ts` and `src/ui/rigs.css` (both generated). Run it again whenever a board changes. In the game now: hired muscle, pickpocket, knife man, crooked cop, the three corner boys, the Deacon's two men, the random tough. Each plays its own board moves (`BOARD_MOVE` in `src/ui/art.ts` says which board move goes with which enemy move). The random tough is shown at 0.37 instead of 0.44 so his hat clears the move slip.
+
+Boards not used yet, because their fights are not built: Coyle's dockhands, the random nobody (both boards), Kessler's old self (both boards).

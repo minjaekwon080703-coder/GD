@@ -24,7 +24,7 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
-  puppet: 'dock-heavy' | 'moreau' | 'placeholder';
+  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'tough';
 }
 
 export interface EncounterDef {
@@ -54,7 +54,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['knowsYourHook', { loop: 5 }]],
   },
   'hired-muscle': {
-    id: 'hired-muscle', name: 'Hired muscle', pool: 'grit', hp: [60, 85], puppet: 'dock-heavy',
+    id: 'hired-muscle', name: 'Hired muscle', pool: 'grit', hp: [60, 85], puppet: 'muscle',
     moves: [
       { id: 'shove', name: 'Shove', kind: 'swing', fx: [hit(4), { k: 'discardNext', n: 1 }], text: '4 minutes; discard one random card from your next hand' },
       { id: 'wind-up', name: 'Wind up', kind: 'other', fx: [{ k: 'windup' }], text: 'Nothing now; his next Swing hits double' },
@@ -66,7 +66,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['shrugItOff', { loop: 3 }]],
   },
   pickpocket: {
-    id: 'pickpocket', name: 'Pickpocket', pool: 'grit', hp: [22, 32], puppet: 'placeholder',
+    id: 'pickpocket', name: 'Pickpocket', pool: 'grit', hp: [22, 32], puppet: 'pick',
     moves: [
       { id: 'lift', name: 'Lift', kind: 'other', when: { untilLoop: 3 }, fx: [{ k: 'lift', n: 5 }], text: 'Takes $5 of your cash (or all you have if less)' },
       { id: 'lift', name: 'Lift', kind: 'other', when: { loop: 3 }, fx: [{ k: 'lift', n: 8 }], text: 'Takes $8 of your cash (or all you have if less)' },
@@ -78,7 +78,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     cycle: [['lift'], ['jab', { untilLate: true, untilLoop: 5 }], ['trip', { late: true, untilLoop: 5 }], ['run']],
   },
   'knife-man': {
-    id: 'knife-man', name: 'Knife man', pool: 'grit', hp: [30, 44], puppet: 'placeholder',
+    id: 'knife-man', name: 'Knife man', pool: 'grit', hp: [30, 44], puppet: 'knife',
     moves: [
       { id: 'cut', name: 'Cut', kind: 'swing', odds: 40, when: { untilLoop: 3 }, fx: [hit(4, { woundIfHurt: true })], text: "4 minutes, plus a Wound if Calm didn't stop all of it" },
       { id: 'cut', name: 'Cut', kind: 'swing', odds: 40, when: { loop: 3 }, fx: [hit(4, { woundIfHurt: true, perWound: 2 })], text: "4 minutes, +2 for each Wound in your deck, plus a Wound if Calm didn't stop all of it" },
@@ -89,7 +89,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['bleed', { loop: 5 }]],
   },
   'crooked-cop': {
-    id: 'crooked-cop', name: 'Crooked cop', pool: 'grit', hp: [45, 65], puppet: 'placeholder',
+    id: 'crooked-cop', name: 'Crooked cop', pool: 'grit', hp: [45, 65], puppet: 'cop',
     moves: [
       { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 40, fx: [hit(7)], text: '7 minutes' },
       { id: 'flash-the-badge', name: 'Flash the badge', kind: 'other', odds: 30, when: { untilLoop: 3 }, fx: [{ k: 'heat', n: 1 }], text: '+1 Heat unless you beat him this turn' },
@@ -100,7 +100,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   'corner-boy': {
-    id: 'corner-boy', name: 'Corner boy', pool: 'grit', hp: [14, 20], puppet: 'placeholder',
+    id: 'corner-boy', name: 'Corner boy', pool: 'grit', hp: [14, 20], puppet: 'boys',
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', odds: 60, fx: [hit(3)], text: '3 minutes' },
       { id: 'mouth-off', name: 'Mouth off', kind: 'other', odds: 25, when: { untilLoop: 5 }, fx: [{ k: 'mouthOff' }], text: "Next turn, every corner boy's Jab costs 2 more minutes" },
@@ -110,7 +110,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['gangUp', { late: true }]],
   },
   'deacons-man': {
-    id: 'deacons-man', name: "The Deacon's man", pool: 'grit', hp: [35, 50], puppet: 'dock-heavy',
+    id: 'deacons-man', name: "The Deacon's man", pool: 'grit', hp: [35, 50], puppet: 'men',
     moves: [
       { id: 'sap', name: 'Sap', kind: 'swing', odds: 45, fx: [hit(8)], text: '8 minutes' },
       { id: 'hold-him', name: 'Hold him', kind: 'grab', odds: 35, when: { untilLoop: 3 }, fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
@@ -168,14 +168,14 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   bodyguard: {
-    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'dock-heavy',
+    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'men',
     moves: [
       { id: 'swing', name: 'Swing', kind: 'swing', odds: 60, fx: [hit(6)], text: '6 minutes' },
       { id: 'grab', name: 'Grab', kind: 'grab', odds: 40, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
     ],
   },
   choirboy: {
-    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'dock-heavy',
+    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'tough',
     cycle: [['jab'], ['counter'], ['hook'], ['verse']],
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },

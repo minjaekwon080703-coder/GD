@@ -1,5 +1,6 @@
 // Which puppet move goes with what, and where things sit on the 1280 x 720 screen. No rules here.
 import type { CardType, Enemy, FightKind, MoveKind } from '../engine/types';
+import { RIGS, type BoardRig } from './rigs';
 import { SET, type Rig } from './set';
 
 export interface Anim { move: string; ms: number; land: number }
@@ -20,7 +21,7 @@ export const KESSLER: Record<CardType | 'dirty' | 'hurt', Anim> = {
   hurt: { move: 'hit', ms: 960, land: 0 },
 };
 
-/** The two finished opponent puppets. Everyone else borrows the dock heavy until theirs is made. */
+/** The dock heavy and Moreau come from the fight mockups (set.ts); the rest from the puppet boards (rigs.ts). */
 const THUG = {
   moves: { swing: { move: 'o-swing', ms: 1160, land: 520 }, grab: { move: 'o-grab', ms: 1460, land: 700 }, other: { move: 'o-grab', ms: 1460, land: 700 } },
   hurt: { move: 'o-hit', ms: 960, land: 0 },
@@ -31,13 +32,38 @@ const MOREAU = {
 };
 const QUIET: Anim = { move: '', ms: 700, land: 350 };
 
-export function oppAnim(e: Enemy, kind: MoveKind): Anim {
+/** Which of a board puppet's own moves plays for each of the enemy's moves ('' = he stands still). */
+const BOARD_MOVE: Record<string, Record<string, string>> = {
+  'hired-muscle': { shove: 'shove', 'wind-up': 'windup', swing: 'swing', 'bear-hug': 'bearhug', charge: 'shove' },
+  pickpocket: { lift: 'lift', jab: 'jab', trip: 'trip', run: 'run' },
+  'knife-man': { cut: 'cut', feint: 'feint', lunge: 'lunge', twist: 'twist' },
+  'crooked-cop': { nightstick: 'stick', 'flash-the-badge': 'badge', 'call-backup': 'backup', cuffs: 'cuffs' },
+  'corner-boy': { jab: 'jab', 'mouth-off': 'mouth', scatter: 'scatter' },
+  'deacons-man': { sap: 'sap', 'hold-him': 'hold', message: 'message', 'work-him-over': 'workover' },
+  bodyguard: { swing: 'sap', grab: 'hold' },
+  choirboy: { jab: 'swing', hook: 'swing', counter: 'grab', verse: '' },
+};
+const board = (e: Enemy): BoardRig | undefined => RIGS[e.puppet];
+const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
+
+export function oppAnim(e: Enemy, mv: { id: string; kind: MoveKind }): Anim {
+  const r = board(e);
+  if (r) return boardAnim(r, BOARD_MOVE[e.def]?.[mv.id] ?? '');
   const m = (e.puppet === 'moreau' ? MOREAU.moves : THUG.moves) as Record<string, Anim>;
-  if (kind === 'run' || kind === 'backup') return QUIET;
-  return m[kind] ?? m.other ?? QUIET;
+  if (mv.kind === 'run' || mv.kind === 'backup') return QUIET;
+  return m[mv.kind] ?? m.other ?? QUIET;
 }
-export const oppHurt = (e: Enemy): Anim => (e.puppet === 'moreau' ? MOREAU.hurt : THUG.hurt);
-export const rigOf = (e: Enemy): Rig => (e.puppet === 'moreau' ? SET.felix_moreau : SET.dock_thug);
+export function oppHurt(e: Enemy): Anim {
+  const r = board(e);
+  if (r) return { ...boardAnim(r, 'hit'), land: 0 };
+  return e.puppet === 'moreau' ? MOREAU.hurt : THUG.hurt;
+}
+/** The puppet's class and markup. A board with several characters (the corner boys) gives each enemy his own. */
+export function rigOf(e: Enemy): { rig: string; opp: string } {
+  const r = board(e);
+  if (r) return { rig: r.rig, opp: r.who[e.key % r.who.length]! };
+  return e.puppet === 'moreau' ? SET.felix_moreau : SET.dock_thug;
+}
 export const backOf = (kind: FightKind): Rig => (kind === 'interrogation' ? SET.felix_moreau : SET.dock_thug);
 
 /** Where the scraps sit when there is one opponent (taken from the two fight mockups). */

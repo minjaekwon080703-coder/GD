@@ -49,3 +49,4 @@ The art is not copied: the game reads images and fonts straight from `../art/` (
 - [x] **M5 the loop:** dawn and the loop summary, what resets and what stays, +10% per loop, memory cards, the remembered schedule, title screen to a new night. The TEST PANEL (bottom right of the night map): seed box, new night, replay this night, show Guilt, Nerve 3 or 4, draw 5 or 6, clock +30, cash +10, set Heat, skip to dawn, choose the next row. Loop tests, and one whole scripted night checked against a saved record (`tests/__snapshots__`).
 - [x] **After M5:** 3:15 and 6:00 marked as fixed events; Vivian Lark, Lyle Whitcomb, the Deacon (with bodyguards) and the Choirboy, each on a schedule; DRAW 1 in a fight (1 Nerve, once a turn). See `spec/README.md`.
 - [x] **M6 playtest notes:** `PLAYTEST.md`.
+- [x] **Puppets from the boards:** every street enemy now has its own puppet and moves (`scripts/rigs.py`).
