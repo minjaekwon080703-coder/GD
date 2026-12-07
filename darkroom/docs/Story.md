@@ -2,7 +2,7 @@
 
 The backstory, the people, the reveal plan and the scene list for Darkroom. Started December 7, 2026, in the story chat. The cast, the case, the Solve arc and the ending map are in **Concept v1.md**; the lines themselves are in **Writing.md**; systems are in **Gameplay.md**; the look is in **Look.md**. This doc holds **outlines and facts, not lines**: the writing chat writes the words.
 
-**What's here so far:** topic 1, the old crime; topic 2, Kessler; topic 3, the suspects as people. Still to come, in order: Sol Abrams; stage 1; the turn in stage 2 (the loop-by-loop reveal plan and the list of Kessler's lies); the scene list.
+**What's here so far:** topic 1, the old crime; topic 2, Kessler; topic 3, the suspects as people; topic 4, Sol Abrams. Still to come, in order: stage 1; the turn in stage 2 (the loop-by-loop reveal plan and the list of Kessler's lies); the scene list.
 
 **Rules that carry over:** serious and moody 1940s San Francisco noir; the supernatural stays a hint; every side character is a full person; the crime, the paper and the people are fictional; Erased stays implied. Nothing here reopens the Decided list in Concept v1.md or the Story calls in Writing.md.
 
@@ -181,10 +181,32 @@ Each page gives the take that was picked, then what follows from it. **Lines mar
 | Coyle and the Deacon | A paid favor Coyle resents |
 | Crane and Kessler | A voice on a telephone; the one name Crane leaves out |
 
+## 4. Sol Abrams (decided December 7, 2026)
+
+The player never meets him. They come to know him through what he made and who he left.
+
+### The decisions
+| Question | Decided |
+|---|---|
+| Who he is | **The night city was his family.** Middle-aged, patient, a little comic, no wife or children. He knew every counterman, barman and beat cop by name and photographed them kindly. The people at the ordinary stops are the ones who miss him |
+| How the player meets him | **Two ways. His credit on the pictures:** the prints the game is made of (the stops on the night map, the places behind the fights) carry a small stamp with his name and the Courier, so at some point in the first loops the player realizes they've been looking through his eyes. **People at the stops remember him:** the diner counterman, the pawn man, the doctor, the pub pianist each have one line, or one print of his on the wall, and each knew a slightly different man |
+| The pencil | **He is captioning his pictures.** From memory, he writes captions for photographs he took and never labeled, so the people in them aren't lost: names, corners, years. **The last one he writes is for the stolen picture: Mr. Lark, and a man who walked with him** |
+| Where the captions reach the player | **On the prints themselves.** From about loop 3, pencil captions start appearing under his credit on the stop prints. Nobody explains it. The voice only ever says he asked for a pencil (Writing.md, loop 4) |
+| What he believes about Kessler | **He still thinks Kessler is his friend.** The inspector was fooled by the photograph like everyone else, and did his honest best. He doesn't know who pays his lawyer, and guesses the boys at the Courier |
+| The radio | **Kept as a bare time hint:** one flat news line in the diner, the hour and the name, nothing about the man. Concept v1.md stays as it is |
+
+### What follows
+- **The four people in the cast who knew him** each hold a piece: Kessler tipped him off for years, Moreau admired his pictures, Vivian is trying to save him, and Edmund sent him out that night. None of them describes quite the same man.
+- **The last caption is the truth in his handwriting**, and he doesn't know what it means. Where it appears (which print, which loop) belongs to the reveal plan (topic 6).
+- **For the look chat:** a credit stamp on the stop prints, and pencil captions that appear from about loop 3. Both need a look that fits Look.md's rules (the stamp is a present-day mark; the pencil is his hand).
+- **For the writing chat:** one line about him for the diner counterman, the pawn man, the doctor and the pub pianist; and his captions, a few words each.
+
 ## Open
-- Topics 4 to 7 (see the top of this doc)
+- Topics 5 to 7 (see the top of this doc)
 - The lines marked (proposal) in topic 3, to confirm or change
-- Where the player finds out about the appeals money (topic 4 or 6)
+- Where the player finds out about the appeals money (topic 6)
+- Which print carries Abrams's last caption, and in which loop (topic 6)
+- The look of the credit stamp and the pencil captions (the look chat)
 
 ## Sources
 - California's coast was under a wartime dim-out from May 1942, with street lights shielded: sfmuseum.org/hist6/dimout.html; Wanganui Chronicle, May 14, 1942 (paperspast.natlib.govt.nz/newspapers/WC19420514.2.71)
@@ -221,3 +243,9 @@ Options not picked, by question.
 - **The Choirboy:** he knows everything and is at peace with it; or a fighter on wages.
 - **Edmund Lark:** a straight arrow who never meant to keep the deal; or a hard man who used people.
 - **Vivian and Whitcomb:** she never liked him and has suspected the speed of the sale; or no contact at all.
+- **Who Abrams is:** a family man with a wife and daughter at the prison gate; or a prickly loner whose innocence doesn't depend on being liked.
+- **How the player meets him:** what he writes passed on by the voice a piece per loop; a radio reporter outside the prison through the night.
+- **The pencil:** a letter to the man under the lamp, whoever he was; or a letter to Vivian about what Edmund said that night.
+- **Where the captions surface:** only in the endings; or nowhere but the one voice line.
+- **What he believes about Kessler:** he worked it out and stopped saying it; or he doesn't think about who.
+- **The radio:** cut, with a change to Concept v1.md.
