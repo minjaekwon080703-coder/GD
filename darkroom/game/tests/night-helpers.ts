@@ -3,7 +3,8 @@ import { lanesOf, stopAt } from '../src/engine/map';
 import { newNight, newRun, stepNight, type Night, type NightAction } from '../src/engine/night';
 
 export const SET = { nerve: 3, draw: 5 };
-export const night = (seed = 'test'): Night => newNight(newRun(), seed, SET);
+/** A fresh night with empty pockets, so the tests can count cash from $0. */
+export const night = (seed = 'test'): Night => ({ ...newNight(newRun(), seed, SET), cash: 0 });
 export const go = (n: Night, a: NightAction): Night => { const s = stepNight(n, a); if (s.error) throw new Error(s.error); return s.state; };
 export const bad = (n: Night, a: NightAction): string => stepNight(n, a).error ?? '';
 /** Put any stop on the next row of a lane and walk onto it. */

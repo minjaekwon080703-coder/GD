@@ -26,7 +26,7 @@ export const NIGHT = {
   barFightCash: 5,
   pockets: 3,
   keepsakeSlots: 4,
-  startCash: 0, // DRAFT (invented): the docs give no starting cash
+  startCash: 20, // decided: every night starts with $20
   tipRows: 3,
   lateEditionRows: 5,
   coffeeFights: 2,

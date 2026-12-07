@@ -287,7 +287,7 @@ describe('dawn', () => {
     n.run.memories = ['not-so-small']; n.run.nerveBonus = 1; n.run.guilt = 4; n.run.seen.studio = true; n.cash = 30; n.heat = 6;
     const next = nextNight(n, 'dawn');
     expect(next.run.loop).toBe(2); expect(next.run.memories).toEqual(['not-so-small']); expect(maxNerve(next)).toBe(4); expect(next.run.guilt).toBe(4);
-    expect(next.cash).toBe(0); expect(next.heat).toBe(0); expect(next.deck.length).toBe(12); expect(next.keepsakes).toEqual(['lighter']);
+    expect(next.cash).toBe(20); expect(next.heat).toBe(0); expect(next.deck.length).toBe(12); expect(next.keepsakes).toEqual(['lighter']);
     expect(next.map).not.toEqual(n.map);
     expect(visit(next, 'fight').fight!.loop).toBe(2);
   });

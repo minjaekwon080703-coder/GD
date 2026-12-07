@@ -51,7 +51,7 @@ The game follows the design docs in `../docs/` (Prototype 1 brief, Gameplay, Car
 
 Every number is in `src/data/night.ts`, marked DRAFT where invented.
 
-- Starting cash is $0.
+- Starting cash is $20 (decided, no longer a draft).
 - A studio or pub row that lands on a chokepoint row moves up one row.
 - You may walk to any lane on the next row, at 20 minutes per lane crossed (not only to a neighbour).
 - A stop's 10 minutes are charged the first time you do something there. Looking and leaving are free.
