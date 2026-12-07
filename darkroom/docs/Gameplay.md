@@ -199,7 +199,7 @@ Decided December 6, 2026. Service stops take **10 minutes**.
 | **Chapel** | **Remove 1 card** from your deck; **if it's a Dirty card, take 1 hidden Guilt off** (once a loop; decided December 7, 2026) |
 | **Doctor's back room** | **Remove every Wound** |
 | **Boxing gym** | Upgrade 1 card that works in street fights; **stay 10 more minutes to upgrade a second** |
-| **Darkroom** | Upgrade 1 card that works in interrogations; **stay 10 more minutes to upgrade a second** |
+| **Darkroom** | Upgrade 1 card that works in interrogations; **stay 10 more minutes to upgrade a second**, or to fuse two copies or push an upgraded card for a finish (any card that isn't Dirty; see Darkroom finishes, after the planned work) |
 | **Evidence room** | Pick 1 of 3 cards, at least 2 of them interrogation cards and at least 1 Evidence |
 | **Quiet booth** | **−3 Heat**; at Heat 0, a **tip** instead: flip the face-down pins in the next 3 rows |
 | **Pawn shop** | Keepsakes, cards, items; **a tip ($4): flip the face-down pins in the next 3 rows**; paying off the informant (−2 Heat for $6); upgrading a Dirty card (+1 hidden Guilt) |
@@ -215,6 +215,28 @@ Decided December 6, 2026. Service stops take **10 minutes**.
 - **The night is partly fixed:** main-case events always happen at the same time and place, **unless there has been a warning** (see Case in Concept v1.md). The map's shape, street fights and other stops change every night.
 - **No early restart:** a night always runs until dawn.
 - **Guidance:** at the start of each loop, **the voice hints at your next step**.
+
+### Darkroom finishes (fuse, push it)
+Decided December 8, 2026, from three of the picked gimmicks (Push your luck, Double exposure and print finishes), merged into one system. **Built after the planned work; numbers set then.**
+
+- **Finishes are the system:** a card can carry **one finish** on top of its upgrade. There are three, each a real darkroom accident:
+
+  | Finish | How you get it | Effect |
+  |---|---|---|
+  | **Double-exposed** | **Fuse:** two copies of the same card become one (two negatives on one print). Always works; you give up a card | Its effect repeats the first time it's played each fight |
+  | **Solarized** | **Push it** (1 in 3) | +50% to its numbers once you've lost 30 minutes this fight (the counter Against the clock cards read) |
+  | **Fogged** | **Push it** (1 in 3) | Costs 1 less, and Fades (on a 0-cost card that's a pure loss: part of the gamble) |
+
+- **Push it (over-developing):** an **upgraded** card goes back in the tray: **1 in 3 solarized, 1 in 3 fogged, 1 in 3 ruined.** A **ruined print goes black and counts as a Wound for the night**, so the doctor, the bandage, Wrong crowd and Scar tissue handle it with no new card state.
+- **Where and what it costs:** **the darkroom only**, on **any card that isn't Dirty or a memory**, street cards included (it gives street decks a reason to visit the darkroom). Fusing or pushing **uses the second-upgrade slot** (the SECOND ONE strip, 10 more minutes).
+- **Never in rewards or the pawn shop**, like upgrades. Everything resets at dawn with the deck.
+- **For the look chat:** three card looks that must not read as an Echo (a photo negative; Déjà vu's art is already double-exposed), must stay grey (solarizing brightens and fog lightens; never white) and must not hide the restamped numbers. Double-exposed as two offset positives, never inverted.
+
+### Sell out and the dead night's card
+Decided December 8, 2026. **Built after the planned work; numbers set then.**
+
+- **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **2 or 3 strong Dirty cards** (which ones is set when built). **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
+- **A card from a dead night** (from Inscryption's death cards): at dawn, pick one card from the night's deck. **Next night it's one of the three cards in your first reward**, on its plain side (no upgrades or finishes in rewards). It's offered, not given, so every night still starts from the same twelve cards. It shows in the dawn sequence's KEPT row.
 
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
@@ -545,7 +567,7 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 
 ### Flashback stop (draft details)
 - **Name clash to settle:** "Darkroom flashback" would collide with the **darkroom** stop (interrogation upgrades) and the game's title, so it's called **Flashback** for now.
-- **Seven scenes, one beat of the forgery night each** (decided December 7, 2026; see Nerve growth and Writing.md). **Still open:** what each of the seven shows, and what the Flashback does once all seven are seen. (Its numbers and place were decided December 6, 2026: see Nerve growth.)
+- **Seven scenes, one beat of the forgery night each** (decided December 7, 2026; see Nerve growth and Writing.md). **What each shows and what happens after the seventh are decided in Story.md (topic 7):** the seven beats run across both nights in order (the Larks' table, the booth, the lamp with a torn hole, Abrams handing over his camera, the Deacon's back room, Moreau's studio, the witness box, where the hole fills), and **after the seventh the chokepoint is just a street**, an ordinary walk-through under a lamp with one plain line from him. (Synced here December 8, 2026. Its numbers and place were decided December 6, 2026: see Nerve growth.)
 
 ### Night map details (draft)
 - **Ambushes on the map (proposal):** an ambush is shown on the string between two pins after it happens, so a route you know is dangerous stays marked that night.
@@ -584,10 +606,9 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 
 **From Inscryption**
 - **A talking card** (the talking Stoat): Lean on him talks in Kessler's old voice, its lines crueler as Guilt rises, giving hidden Guilt a voice you can read.
-- **Sell out** (sacrifice costs, Inscryption's blood): a Dirty-work keyword: to play the card, burn another card from your hand.
-- **Push your luck** (the survivors' campfire): push an upgraded card one step further at the gym or darkroom, with a 1 in 3 chance the print is ruined (over-developed).
-- **Double exposure** (the Mycologists): fuse two copies of the same card at the darkroom into one that does its effect twice.
-- **A card from a dead night** (death cards): at dawn, pick one card to be offered in your first reward next night.
+- **Sell out** (sacrifice costs, Inscryption's blood): **decided December 8, 2026** (see Sell out and the dead night's card).
+- **Push your luck** (the survivors' campfire) and **Double exposure** (the Mycologists): **decided December 8, 2026**, merged with print finishes as Push it and Fuse (see Darkroom finishes).
+- **A card from a dead night** (death cards): **decided December 8, 2026** (see Sell out and the dead night's card).
 - **Kessler's office between loops** (the cabin): a small puzzle room that unlocks hints or keepsakes. The biggest to build of the set.
 - **The voice as game master** (Leshy): one rule for each night, such as rain making walks longer.
 
@@ -595,7 +616,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **The case board is the accusation** (*Return of the Obra Dinn*): **decided December 7, 2026**, as one WHO slot with the three clues tied to it in white string (see Case board and accusing).
 - **His old self cuts in** (*Disco Elysium*'s inner voices): during interrogations his old self suggests something cruel, as a free Dirty card offered for one turn. **It's drawn even when your hand is full** (past the 10-card limit), so the temptation always gets through. Ties into the final boss.
 - **People remember failure** (*Hades*): suspects and Shaw react to how earlier loops went ("you look like you've done this before"). Mostly writing.
-- **Print finishes** (*Balatro*'s editions): an upgrade can leave a print **double-exposed** (its effect repeats once a fight), **solarized** (a bonus when you're low on time) or **fogged** (cheaper, but Fades). Variety without new cards.
+- **Print finishes** (*Balatro*'s editions): **decided December 8, 2026**, as the system that Fuse and Push it feed (see Darkroom finishes).
 - **A blessing at dusk** (*Slay the Spire*'s Neow): each night opens on the voice's phone call, with 1 of 3 small boons (a free upgrade, a removed card, a little cash).
 - **Bad habits** (*Darkest Dungeon*'s afflictions): at high Guilt, Kessler picks up a bad habit for the night, such as starting each fight with a Dirty card in hand, so Guilt shows through play rather than a meter.
 
@@ -660,7 +681,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 ### Loop
 | Resets at dawn | Stays |
 |---|---|
-| The clock, Heat, cash, items, keepsakes (the lighter comes back each night), Wounds, your route, **the map's shape** (split, bridge, chokepoints, the studio and pub rows, where the story places' rows start), which random stops are where, the deck (back to the starting deck), suspects' warnings | The map's rules, lanes and the story places' spacing; memory cards (including the Negative, once taken); **max Nerve gained at Flashback stops, and the Flashback scenes seen**; the case board (clues and notes you've found); Shaw's growing strength and remembered moves; **every enemy's loop strength** (+10% a loop; new moves at loops 3 and 5 for regular enemies and suspects; the mini bosses get the +10% only); **the contact sheets** (every card and enemy unlocked; see Contact sheets.md) |
+| The clock, Heat, cash, items, keepsakes (the lighter comes back each night), Wounds, your route, **the map's shape** (split, bridge, chokepoints, the studio and pub rows, where the story places' rows start), which random stops are where, the deck (back to the starting deck), suspects' warnings | The map's rules, lanes and the story places' spacing; memory cards (including the Negative, once taken); **max Nerve gained at Flashback stops, and the Flashback scenes seen**; **the card from a dead night** (offered in the first reward only); the case board (clues and notes you've found); Shaw's growing strength and remembered moves; **every enemy's loop strength** (+10% a loop; new moves at loops 3 and 5 for regular enemies and suspects; the mini bosses get the +10% only); **the contact sheets** (every card and enemy unlocked; see Contact sheets.md) |
 
 - A bad night is still useful: because main-case events are fixed, you can spend it watching them and learning, even if you can't win fights.
 
@@ -673,6 +694,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The deck drifts street-heavy:** with about 7 street fights to 4 interrogations a night (and street fights now 45% of random pins), rewards that lean toward their source and no skipping, the deck grows by about 11 cards a night, most of them street cards. That makes the thin-interrogation and dead-hand risks worse. Two levers are now set (one card in every reward can be anything, and the evidence room offers mostly interrogation cards), and chapel removals help too. Watch in playtests whether that's enough.
 - **Endless combos are allowed,** so a strong engine can win a fight in one turn. That's the fun of it, but watch whether fights stop mattering; the fallback is a minute per echo replay.
 - **The time budget is tight:** 18 stops only fit if fights average about 5 turns and about 9 net minutes lost. Slow decks will see fewer stops; watch whether that feels like pressure or punishment.
+- **The darkroom could become a must-visit** (December 8, 2026): with finishes for every non-Dirty card, a darkroom pin may beat every other service stop. Watch it; and watch that ruined prints (Wounds) don't feed the Wound pile-up below, and that double-exposed engine cards don't make fights trivial on top of echoes.
 - **Wounds pile up:** big hits, the knife man, Coyle and the Deacon's men all add Wounds that last the night, and there's no skipping and few places to remove them. A Wound-heavy night can snowball (the knife man's Bleed from loop 5 makes it worse).
 - **Ambushers act first:** at high Heat, an ambush that hits before your first turn can feel unfair. Keep their first moves readable, and watch it in playtests.
 - **Shaw copies your best card:** if your most-played card is a game-breaker, his version of it could be brutal. Keep his conversions readable and beatable.
@@ -696,14 +718,18 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out and the dead night's card. **Still to discuss, in this order:** the talking card, bad habits and his old self cutting in (together); the blessing at dusk and the voice as game master; Kessler's office; sound and music; the other playable characters
+- **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
-- **What each of the seven Flashback scenes shows**, and what the Flashback does once all seven are seen
 - **Whether the accusation stays made across loops** (the case board itself stays, so the clues do; whether the precinct stays open from then on is still to decide)
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Push your luck, Double exposure and print finishes" (three separate gimmicks) → **one system, Darkroom finishes: Fuse gives double-exposed, Push it gives solarized, fogged or ruined (1 in 3 each)**; a ruined print counts as a Wound; the darkroom only, any card but Dirty and memory cards; the second-upgrade slot; solarized is +50% once 30 minutes are lost in the fight (December 8, 2026). Options not picked: all three kept as separate systems (Push your luck needing a second upgrade for each of the 81 cards, the fused card renamed); dropping all three; a ruined print losing its upgrade, or gone for the night; both stops, by side; solarized after 5:00 am.
+- "Sell out: a Dirty-work keyword" → **on 2 or 3 strong Dirty cards, burning a real card only** (December 8, 2026). Options not picked: Wounds and Doubts counting as the burned card; dropping it.
+- "A card from a dead night: offered in your first reward" → **kept as drafted: one of the three in the first reward next night, plain side** (December 8, 2026). Options not picked: the card starting in your deck; dropping it.
+- "The Flashback's seven scenes and what happens after the seventh: open" → **synced from Story.md, topic 7** (December 8, 2026).
 - "Accusing needs 2 of the 3 clue memories; where you accuse is not said" and the draft "the case board is the accusation, with who, how and where slots" → **all 3 clues, tied with white string to a photo in one WHO slot on the case board; his photo opens the precinct, anyone else's is the wrong accusation** (December 7, 2026). His photo is still pinned at two clues. Options not picked: accusing at the precinct stop, or with an ACCUSE strip anywhere; keeping 2 of 3; pinning his photo only at the third clue, or at the first; the accusation as a record only, or as what unlocks the Confess card; wrong accusations only in stage 1, or none at all.
 - Stop screen rules, options not picked (December 7, 2026): 3 pawn-shop cards rolled like a reward, or 5; leaving an unused stop for only the walk (5 minutes); leaving the evidence room with no card; leaving the pub for the backdrops round.
 - "The loop 3 and loop 5 moves for Vivian, Whitcomb, the Deacon and the nobody: designed with them" → **decided December 7, 2026** (see Loop 3 and loop 5 moves). Options not picked: for Vivian, Turns her ring (a Stall: 6 minutes and +4 Composure) with Composes herself healing 12, or Say his name (two Regrets) with Behind the veil (Pressure deals 2 less); for Whitcomb, a $35 Envelope offered three times with one already in your opening hand, or Make a call at 10 minutes with a failed interrogation costing +5 Heat; for the Deacon, Collection plate ($8, or +2 Heat) with Leverage adding two Doubts, or Laying on of hands (two cards locked) with Nod to the boys hitting twice; for the nobody, Swings at you (6 minutes and a Wound) with Panics (always Bolts below half Composure), or Clam up at 8 minutes with his lie already told at the start.
