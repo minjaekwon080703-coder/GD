@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mickey Shaw, puppet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#202020}
+.g-shaw-root{transform-origin:420px 930px;rotate:0deg}
+.g-shaw-legF{transform-origin:390px 422.6px;rotate:3deg}
+.g-shaw-shinF{transform-origin:385.4px 663.8px;rotate:-1deg}
+.g-shaw-legN{transform-origin:450px 422.6px;rotate:-4deg}
+.g-shaw-shinN{transform-origin:457.0px 663.8px;rotate:2deg}
+.g-shaw-torso{transform-origin:420px 408.6px;rotate:-1deg}
+.g-shaw-fu{transform-origin:322px 270.2px;rotate:4deg}
+.g-shaw-ff{transform-origin:310.4px 437.2px;rotate:8deg}
+.g-shaw-fh{transform-origin:305.8px 592.7px;rotate:0deg}
+.g-shaw-head{transform-origin:420px 206.8px;rotate:2deg}
+.g-shaw-nu{transform-origin:514.0px 268.4px;rotate:6deg}
+.g-shaw-nf{transform-origin:525.6px 435.4px;rotate:18deg}
+.g-shaw-nh{transform-origin:523.3px 590.9px;rotate:-6deg}
+@keyframes i-shaw-root{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.g-shaw-root{animation:i-shaw-root 3.6s ease-in-out 0s infinite}
+@keyframes i-shaw-torso{0%,100%{rotate:-1deg}50%{rotate:-2.0deg}}
+.g-shaw-torso{animation:i-shaw-torso 3.6s ease-in-out 0s infinite}
+@keyframes i-shaw-head{0%,100%{rotate:2deg}50%{rotate:3.5deg}}
+.g-shaw-head{animation:i-shaw-head 5.2s ease-in-out -.6s infinite}
+@keyframes i-shaw-fu{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.g-shaw-fu{animation:i-shaw-fu 3.6s ease-in-out -.4s infinite}
+@keyframes i-shaw-nu{0%,100%{rotate:6deg}50%{rotate:4deg}}
+.g-shaw-nu{animation:i-shaw-nu 3.6s ease-in-out -.9s infinite}
+@keyframes i-shaw-nh{0%,100%{rotate:-6deg}50%{rotate:-10deg}}
+.g-shaw-nh{animation:i-shaw-nh 2.7s ease-in-out 0s infinite}
+@keyframes stick-shaw-legF{0%{rotate:3deg;--lift:0.0px}34%{rotate:-2deg;--lift:0.4px}52%,64%{rotate:-12deg;--lift:1.3px}100%{rotate:3deg;--lift:0.0px}}
+.stick .g-shaw-legF{animation:stick-shaw-legF 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-shinF{0%{rotate:-1deg;--lift:0.0px}34%{rotate:-1deg;--lift:0.0px}52%,64%{rotate:6deg;--lift:0.6px}100%{rotate:-1deg;--lift:0.0px}}
+.stick .g-shaw-shinF{animation:stick-shaw-shinF 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-legN{0%{rotate:-4deg;--lift:0.0px}34%{rotate:6deg;--lift:0.9px}52%,64%{rotate:16deg;--lift:1.8px}100%{rotate:-4deg;--lift:0.0px}}
+.stick .g-shaw-legN{animation:stick-shaw-legN 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-shinN{0%{rotate:2deg;--lift:0.0px}34%{rotate:2deg;--lift:0.0px}52%,64%{rotate:-6deg;--lift:0.7px}100%{rotate:2deg;--lift:0.0px}}
+.stick .g-shaw-shinN{animation:stick-shaw-shinN 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-torso{0%{rotate:-1deg;--lift:0.0px}34%{rotate:6deg;--lift:0.6px}52%,64%{rotate:-14deg;--lift:1.2px}100%{rotate:-1deg;--lift:0.0px}}
+.stick .g-shaw-torso{animation:stick-shaw-torso 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-fu{0%{rotate:4deg;--lift:0.0px}34%{rotate:14deg;--lift:0.9px}52%,64%{rotate:-14deg;--lift:1.6px}100%{rotate:4deg;--lift:0.0px}}
+.stick .g-shaw-fu{animation:stick-shaw-fu 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-ff{0%{rotate:8deg;--lift:0.0px}34%{rotate:20deg;--lift:1.1px}52%,64%{rotate:-16deg;--lift:2.2px}100%{rotate:8deg;--lift:0.0px}}
+.stick .g-shaw-ff{animation:stick-shaw-ff 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-head{0%{rotate:2deg;--lift:0.0px}34%{rotate:2deg;--lift:0.0px}52%,64%{rotate:-6deg;--lift:0.7px}100%{rotate:2deg;--lift:0.0px}}
+.stick .g-shaw-head{animation:stick-shaw-head 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-nu{0%{rotate:6deg;--lift:0.0px}34%{rotate:-96deg;--lift:7.0px}52%,64%{rotate:70deg;--lift:5.8px}100%{rotate:6deg;--lift:0.0px}}
+.stick .g-shaw-nu{animation:stick-shaw-nu 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-nf{0%{rotate:18deg;--lift:0.0px}34%{rotate:-50deg;--lift:6.1px}52%,64%{rotate:10deg;--lift:0.7px}100%{rotate:18deg;--lift:0.0px}}
+.stick .g-shaw-nf{animation:stick-shaw-nf 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-nh{0%{rotate:-6deg;--lift:0.0px}34%{rotate:-46deg;--lift:3.6px}52%,64%{rotate:30deg;--lift:3.2px}100%{rotate:-6deg;--lift:0.0px}}
+.stick .g-shaw-nh{animation:stick-shaw-nh 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes stick-shaw-root{0%{rotate:0deg;translate:0 0}34%{rotate:0deg;translate:8px 0}52%,64%{rotate:0deg;translate:-26px 0}100%{rotate:0deg;translate:0 0}}
+.stick .g-shaw-root{animation:stick-shaw-root 1.2s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes grapple-shaw-legF{0%{rotate:3deg;--lift:0.0px}28%,40%{rotate:-10deg;--lift:1.2px}58%,84%{rotate:4deg;--lift:0.1px}100%{rotate:3deg;--lift:0.0px}}
+.grapple .g-shaw-legF{animation:grapple-shaw-legF 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-shinF{0%{rotate:-1deg;--lift:0.0px}28%,40%{rotate:5deg;--lift:0.5px}58%,84%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.grapple .g-shaw-shinF{animation:grapple-shaw-shinF 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-legN{0%{rotate:-4deg;--lift:0.0px}28%,40%{rotate:14deg;--lift:1.6px}58%,84%{rotate:2deg;--lift:0.5px}100%{rotate:-4deg;--lift:0.0px}}
+.grapple .g-shaw-legN{animation:grapple-shaw-legN 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-shinN{0%{rotate:2deg;--lift:0.0px}28%,40%{rotate:-4deg;--lift:0.5px}58%,84%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.grapple .g-shaw-shinN{animation:grapple-shaw-shinN 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-torso{0%{rotate:-1deg;--lift:0.0px}28%,40%{rotate:-12deg;--lift:1.0px}58%,84%{rotate:6deg;--lift:0.6px}100%{rotate:-1deg;--lift:0.0px}}
+.grapple .g-shaw-torso{animation:grapple-shaw-torso 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-fu{0%{rotate:4deg;--lift:0.0px}28%,40%{rotate:82deg;--lift:7.0px}58%,84%{rotate:60deg;--lift:5.0px}100%{rotate:4deg;--lift:0.0px}}
+.grapple .g-shaw-fu{animation:grapple-shaw-fu 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-ff{0%{rotate:8deg;--lift:0.0px}28%,40%{rotate:10deg;--lift:0.2px}58%,84%{rotate:60deg;--lift:4.7px}100%{rotate:8deg;--lift:0.0px}}
+.grapple .g-shaw-ff{animation:grapple-shaw-ff 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-head{0%{rotate:2deg;--lift:0.0px}28%,40%{rotate:-4deg;--lift:0.5px}58%,84%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.grapple .g-shaw-head{animation:grapple-shaw-head 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-nu{0%{rotate:6deg;--lift:0.0px}28%,40%{rotate:88deg;--lift:7.0px}58%,84%{rotate:62deg;--lift:5.0px}100%{rotate:6deg;--lift:0.0px}}
+.grapple .g-shaw-nu{animation:grapple-shaw-nu 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-nf{0%{rotate:18deg;--lift:0.0px}28%,40%{rotate:4deg;--lift:1.3px}58%,84%{rotate:56deg;--lift:3.4px}100%{rotate:18deg;--lift:0.0px}}
+.grapple .g-shaw-nf{animation:grapple-shaw-nf 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-nh{0%{rotate:-6deg;--lift:0.0px}28%,40%{rotate:70deg;--lift:6.8px}58%,84%{rotate:60deg;--lift:5.9px}100%{rotate:-6deg;--lift:0.0px}}
+.grapple .g-shaw-nh{animation:grapple-shaw-nh 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes grapple-shaw-root{0%{rotate:0deg;translate:0 0}28%,40%{rotate:0deg;translate:-24px 0}58%,84%{rotate:0deg;translate:-8px 0}100%{rotate:0deg;translate:0 0}}
+.grapple .g-shaw-root{animation:grapple-shaw-root 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes charge-shaw-legF{0%{rotate:3deg;--lift:0.0px}30%{rotate:-14deg;--lift:1.5px}50%,62%{rotate:-30deg;--lift:3.0px}100%{rotate:3deg;--lift:0.0px}}
+.charge .g-shaw-legF{animation:charge-shaw-legF 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-shinF{0%{rotate:-1deg;--lift:0.0px}30%{rotate:18deg;--lift:1.7px}50%,62%{rotate:14deg;--lift:1.3px}100%{rotate:-1deg;--lift:0.0px}}
+.charge .g-shaw-shinF{animation:charge-shaw-shinF 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-legN{0%{rotate:-4deg;--lift:0.0px}30%{rotate:18deg;--lift:2.0px}50%,62%{rotate:30deg;--lift:3.1px}100%{rotate:-4deg;--lift:0.0px}}
+.charge .g-shaw-legN{animation:charge-shaw-legN 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-shinN{0%{rotate:2deg;--lift:0.0px}30%{rotate:6deg;--lift:0.4px}50%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.charge .g-shaw-shinN{animation:charge-shaw-shinN 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-torso{0%{rotate:-1deg;--lift:0.0px}30%{rotate:-10deg;--lift:0.8px}50%,62%{rotate:-32deg;--lift:2.8px}100%{rotate:-1deg;--lift:0.0px}}
+.charge .g-shaw-torso{animation:charge-shaw-torso 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-fu{0%{rotate:4deg;--lift:0.0px}30%{rotate:18deg;--lift:1.3px}50%,62%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.charge .g-shaw-fu{animation:charge-shaw-fu 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-ff{0%{rotate:8deg;--lift:0.0px}30%{rotate:60deg;--lift:4.7px}50%,62%{rotate:70deg;--lift:5.6px}100%{rotate:8deg;--lift:0.0px}}
+.charge .g-shaw-ff{animation:charge-shaw-ff 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-head{0%{rotate:2deg;--lift:0.0px}30%{rotate:8deg;--lift:0.5px}50%,62%{rotate:14deg;--lift:1.1px}100%{rotate:2deg;--lift:0.0px}}
+.charge .g-shaw-head{animation:charge-shaw-head 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-nu{0%{rotate:6deg;--lift:0.0px}30%{rotate:20deg;--lift:1.3px}50%,62%{rotate:10deg;--lift:0.4px}100%{rotate:6deg;--lift:0.0px}}
+.charge .g-shaw-nu{animation:charge-shaw-nu 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-nf{0%{rotate:18deg;--lift:0.0px}30%{rotate:60deg;--lift:3.8px}50%,62%{rotate:70deg;--lift:4.7px}100%{rotate:18deg;--lift:0.0px}}
+.charge .g-shaw-nf{animation:charge-shaw-nf 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes charge-shaw-root{0%{rotate:0deg;translate:0 0}30%{rotate:0deg;translate:14px 0}50%,62%{rotate:0deg;translate:-70px 0}100%{rotate:0deg;translate:0 0}}
+.charge .g-shaw-root{animation:charge-shaw-root 1.3s cubic-bezier(.4,0,.3,1) 0.00s 1 backwards}
+@keyframes memory-shaw-legF{0%{rotate:3deg;--lift:0.0px}22%,48%{rotate:3deg;--lift:0.0px}64%,74%{rotate:-10deg;--lift:1.2px}100%{rotate:3deg;--lift:0.0px}}
+.memory .g-shaw-legF{animation:memory-shaw-legF 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-shinF{0%{rotate:-1deg;--lift:0.0px}22%,48%{rotate:-1deg;--lift:0.0px}64%,74%{rotate:5deg;--lift:0.5px}100%{rotate:-1deg;--lift:0.0px}}
+.memory .g-shaw-shinF{animation:memory-shaw-shinF 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-legN{0%{rotate:-4deg;--lift:0.0px}22%,48%{rotate:-4deg;--lift:0.0px}64%,74%{rotate:14deg;--lift:1.6px}100%{rotate:-4deg;--lift:0.0px}}
+.memory .g-shaw-legN{animation:memory-shaw-legN 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-shinN{0%{rotate:2deg;--lift:0.0px}22%,48%{rotate:2deg;--lift:0.0px}64%,74%{rotate:-4deg;--lift:0.5px}100%{rotate:2deg;--lift:0.0px}}
+.memory .g-shaw-shinN{animation:memory-shaw-shinN 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-torso{0%{rotate:-1deg;--lift:0.0px}22%,48%{rotate:2deg;--lift:0.3px}64%,74%{rotate:-12deg;--lift:1.0px}100%{rotate:-1deg;--lift:0.0px}}
+.memory .g-shaw-torso{animation:memory-shaw-torso 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-fu{0%{rotate:4deg;--lift:0.0px}22%,48%{rotate:118deg;--lift:7.0px}64%,74%{rotate:84deg;--lift:7.0px}100%{rotate:4deg;--lift:0.0px}}
+.memory .g-shaw-fu{animation:memory-shaw-fu 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-ff{0%{rotate:8deg;--lift:0.0px}22%,48%{rotate:112deg;--lift:7.0px}64%,74%{rotate:4deg;--lift:0.4px}100%{rotate:8deg;--lift:0.0px}}
+.memory .g-shaw-ff{animation:memory-shaw-ff 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-head{0%{rotate:2deg;--lift:0.0px}22%,48%{rotate:-6deg;--lift:0.7px}64%,74%{rotate:-6deg;--lift:0.7px}100%{rotate:2deg;--lift:0.0px}}
+.memory .g-shaw-head{animation:memory-shaw-head 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-nu{0%{rotate:6deg;--lift:0.0px}22%,48%{rotate:4deg;--lift:0.2px}64%,74%{rotate:2deg;--lift:0.4px}100%{rotate:6deg;--lift:0.0px}}
+.memory .g-shaw-nu{animation:memory-shaw-nu 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-nf{0%{rotate:18deg;--lift:0.0px}22%,48%{rotate:14deg;--lift:0.4px}64%,74%{rotate:30deg;--lift:1.1px}100%{rotate:18deg;--lift:0.0px}}
+.memory .g-shaw-nf{animation:memory-shaw-nf 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes memory-shaw-root{0%{rotate:0deg;translate:0 0}22%,48%{rotate:0deg;translate:0 0}64%,74%{rotate:0deg;translate:-22px 0}100%{rotate:0deg;translate:0 0}}
+.memory .g-shaw-root{animation:memory-shaw-root 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes hit-shaw-legF{0%{rotate:3deg;--lift:0.0px}20%{rotate:-4deg;--lift:0.6px}55%{rotate:3deg;--lift:0.0px}100%{rotate:3deg;--lift:0.0px}}
+.hit .g-shaw-legF{animation:hit-shaw-legF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-shinF{0%{rotate:-1deg;--lift:0.0px}20%{rotate:5deg;--lift:0.5px}55%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.hit .g-shaw-shinF{animation:hit-shaw-shinF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-legN{0%{rotate:-4deg;--lift:0.0px}20%{rotate:7deg;--lift:1.0px}55%{rotate:-4deg;--lift:0.0px}100%{rotate:-4deg;--lift:0.0px}}
+.hit .g-shaw-legN{animation:hit-shaw-legN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-shinN{0%{rotate:2deg;--lift:0.0px}20%{rotate:6deg;--lift:0.4px}55%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.hit .g-shaw-shinN{animation:hit-shaw-shinN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-torso{0%{rotate:-1deg;--lift:0.0px}20%{rotate:11deg;--lift:1.1px}55%{rotate:4deg;--lift:0.4px}100%{rotate:-1deg;--lift:0.0px}}
+.hit .g-shaw-torso{animation:hit-shaw-torso .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-fu{0%{rotate:4deg;--lift:0.0px}20%{rotate:-18deg;--lift:2.0px}55%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.hit .g-shaw-fu{animation:hit-shaw-fu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-ff{0%{rotate:8deg;--lift:0.0px}20%{rotate:-24deg;--lift:2.9px}55%{rotate:8deg;--lift:0.0px}100%{rotate:8deg;--lift:0.0px}}
+.hit .g-shaw-ff{animation:hit-shaw-ff .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-head{0%{rotate:2deg;--lift:0.0px}20%{rotate:14deg;--lift:1.1px}55%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.hit .g-shaw-head{animation:hit-shaw-head .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-nu{0%{rotate:6deg;--lift:0.0px}20%{rotate:-22deg;--lift:2.5px}55%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.hit .g-shaw-nu{animation:hit-shaw-nu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-nf{0%{rotate:18deg;--lift:0.0px}20%{rotate:-18deg;--lift:3.2px}55%{rotate:18deg;--lift:0.0px}100%{rotate:18deg;--lift:0.0px}}
+.hit .g-shaw-nf{animation:hit-shaw-nf .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-shaw-root{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:18px 0}55%{rotate:0deg;translate:5px 0}100%{rotate:0deg;translate:0 0}}
+.hit .g-shaw-root{animation:hit-shaw-root .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.scraps{position:absolute;inset:0}
+.scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.hit .scrap{animation-name:scrap;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+.ctl:hover .strip{translate:0 -3px}.strip{transition:translate .15s ease-out}
+.ctl:focus-visible{outline:2px solid #b3b3b3;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.g,.pc,.scrap,.prop{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 800px; height: 960px; overflow: hidden; background: #202020; font-family: 'Boston Traffic', 'Courier New', monospace; color: #c5c5c5">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 55% 35%, #282828 0%, #1c1c1c 100%)"></div><img aria-hidden="true" src="../blobs/a1efd82e218c833993d8088336631227.webp" alt="" style="position: absolute; left: 30px; top: 80px; width: 740px; height: 400px; transform: rotate(-2deg) scaleX(-1); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><img aria-hidden="true" src="../blobs/b1b9b92c5233f1a2b790dcc788faee1c.webp" alt="" style="position: absolute; left: 560px; top: 260px; width: 210px; height: 420px; transform: rotate(3deg); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><div aria-hidden="true" style="position: absolute; left: 40px; top: 20px; width: 270px; transform: rotate(-3deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.7))"><div style="box-sizing: border-box; padding: 10px 14px 12px; background: #999999; clip-path: polygon(0.0% 1.0%, 4.4% 0.6%, 8.4% 1.2%, 13.9% 0.6%, 19.0% 1.4%, 25.6% 2.5%, 30.5% 2.2%, 37.3% 1.9%, 41.8% 1.3%, 46.5% 1.2%, 51.9% 2.1%, 56.9% 1.9%, 63.9% 1.8%, 67.7% 0.7%, 70.8% 1.0%, 75.5% 0.7%, 80.1% 1.5%, 86.6% 2.7%, 92.7% 0.5%, 98.7% 2.4%, 98.3% 0.0%, 98.2% 4.1%, 98.0% 8.5%, 98.6% 12.5%, 99.6% 19.7%, 98.7% 22.8%, 98.3% 28.2%, 98.6% 31.7%, 98.8% 34.9%, 98.6% 41.8%, 98.9% 45.7%, 99.5% 50.7%, 98.7% 53.7%, 99.8% 60.9%, 99.3% 64.1%, 98.7% 68.1%, 99.2% 71.1%, 98.2% 76.0%, 99.9% 80.8%, 99.7% 83.7%, 99.5% 90.2%, 99.2% 93.8%, 99.0% 99.6%, 100.0% 99.2%, 94.0% 97.4%, 90.6% 99.7%, 83.5% 98.3%, 80.5% 99.9%, 75.9% 98.9%, 70.2% 99.6%, 65.8% 97.0%, 58.8% 99.7%, 55.3% 98.1%, 50.4% 97.2%, 47.5% 99.4%, 40.8% 98.6%, 36.3% 99.2%, 29.9% 97.4%, 24.5% 99.0%, 19.8% 99.5%, 15.0% 98.2%, 10.9% 97.9%, 6.8% 98.2%, 2.1% 99.9%, 0.8% 100.0%, 1.1% 95.6%, 2.2% 89.7%, 1.1% 82.5%, 0.5% 77.2%, 1.8% 72.8%, 1.4% 66.4%, 0.1% 60.0%, 2.1% 53.4%, 0.1% 49.2%, 0.8% 45.0%, 0.8% 40.9%, 1.5% 37.1%, 1.4% 30.7%, 1.0% 23.7%, 2.2% 19.6%, 1.2% 12.8%, 0.6% 9.4%, 1.3% 2.8%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 22px; line-height: 0.95; color: #222222; letter-spacing: 1px">PRECINCT CLOSES<br>WATERFRONT CASE</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px"><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div></div></div></div><div aria-hidden="true" style="position: absolute; left: 140px; top: -60px; width: 300px; height: 240px; background: #823632; opacity: 0.14; clip-path: polygon(96.6% 50.0%, 90.1% 59.9%, 92.8% 72.5%, 86.7% 82.6%, 74.0% 84.8%, 65.0% 89.5%, 55.6% 96.1%, 44.2% 97.6%, 33.6% 93.4%, 24.9% 86.3%, 17.8% 78.5%, 11.2% 70.4%, 8.0% 60.4%, 2.6% 50.0%, 9.0% 39.9%, 14.1% 31.2%, 19.1% 22.6%, 27.2% 16.9%, 33.1% 5.5%, 44.2% 2.1%, 55.9% 1.4%, 67.3% 4.4%, 75.2% 13.5%, 80.6% 22.9%, 85.8% 31.2%, 90.7% 40.0%)"></div><div aria-hidden="true" style="position: absolute; left: -20px; top: 876px; width: 860px; height: 110px; background: #1a1a1a; clip-path: polygon(0.0% 5.1%, 3.2% 1.0%, 8.9% 3.7%, 12.1% 9.7%, 17.2% 2.5%, 19.8% 11.0%, 25.2% 9.3%, 28.1% 7.4%, 32.5% 7.4%, 37.5% 1.0%, 39.9% 10.0%, 44.2% 6.0%, 48.5% 6.8%, 53.5% 1.8%, 58.1% 4.9%, 61.4% 7.9%, 64.6% 1.3%, 70.4% 10.9%, 73.5% 7.8%, 77.7% 9.6%, 80.1% 9.8%, 83.1% 10.5%, 86.3% 9.9%, 90.4% 0.2%, 94.2% 4.8%, 96.4% 4.6%, 100.0% 0.0%, 100.0% 5.2%, 100.0% 11.0%, 100.0% 13.2%, 100.0% 16.4%, 100.0% 21.7%, 100.0% 25.6%, 100.0% 29.3%, 100.0% 32.7%, 100.0% 36.2%, 100.0% 41.9%, 100.0% 45.7%, 100.0% 51.2%, 100.0% 56.1%, 100.0% 58.8%, 100.0% 62.7%, 100.0% 65.4%, 100.0% 70.9%, 100.0% 74.4%, 100.0% 77.7%, 100.0% 82.2%, 100.0% 86.7%, 100.0% 91.2%, 100.0% 96.8%, 100.0% 99.3%, 100.0% 100.0%, 95.9% 100.0%, 92.8% 100.0%, 90.1% 100.0%, 85.2% 100.0%, 80.6% 100.0%, 77.2% 100.0%, 74.2% 100.0%, 71.9% 100.0%, 66.7% 100.0%, 62.1% 100.0%, 56.6% 100.0%, 53.5% 100.0%, 48.8% 100.0%, 46.6% 100.0%, 42.9% 100.0%, 39.2% 100.0%, 35.8% 100.0%, 30.2% 100.0%, 26.4% 100.0%, 20.8% 100.0%, 16.4% 100.0%, 13.8% 100.0%, 9.0% 100.0%, 6.0% 100.0%, 1.1% 100.0%, 0.0% 100.0%, 0.0% 94.9%, 0.0% 90.7%, 0.0% 88.2%, 0.0% 85.7%, 0.0% 82.3%, 0.0% 79.7%, 0.0% 74.3%, 0.0% 68.9%, 0.0% 64.0%, 0.0% 59.1%, 0.0% 56.5%, 0.0% 52.4%, 0.0% 47.2%, 0.0% 41.4%, 0.0% 37.3%, 0.0% 33.9%, 0.0% 29.5%, 0.0% 26.0%, 0.0% 23.2%, 0.0% 21.0%, 0.0% 18.1%, 0.0% 12.4%, 0.0% 9.3%, 0.0% 5.0%, 0.0% 1.8%)"></div><div aria-hidden="true" class="pz {{animClass}}" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px"><div aria-hidden="true" class="pm" style="position: absolute; left: 0px; top: 0px; width: 800px; height: 960px"><div aria-hidden="true" style="position: absolute; left: 250px; top: 908px; width: 340px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0))"></div><div class="g g-shaw-root"><div class="g g-shaw-legF"><div class="g g-shaw-shinF"><div class="pc shaw-shinF" style="left: 326px; top: 606px; width: 112px; height: 286px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -4px -4px / 992px 523px no-repeat"></div><div class="brad" style="left: 381.4px; top: 659.8px"></div></div><div class="pc shaw-thighF" style="left: 319px; top: 413px; width: 134px; height: 282px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -237px -4px / 992px 523px no-repeat"></div><div class="brad" style="left: 386.0px; top: 418.6px"></div></div><div class="g g-shaw-legN"><div class="g g-shaw-shinN"><div class="pc shaw-shinN" style="left: 405px; top: 606px; width: 113px; height: 286px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -120px -4px / 992px 523px no-repeat"></div><div class="brad" style="left: 453.0px; top: 659.8px"></div></div><div class="pc shaw-thighN" style="left: 387px; top: 413px; width: 141px; height: 281px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -375px -4px / 992px 523px no-repeat"></div><div class="brad" style="left: 446.0px; top: 418.6px"></div></div><div class="g g-shaw-torso"><div class="g g-shaw-fu"><div class="pc shaw-upperF" style="left: 274px; top: 242px; width: 118px; height: 225px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -791px -4px / 992px 523px no-repeat"></div><div class="g g-shaw-ff"><div class="pc shaw-foreF" style="left: 265px; top: 409px; width: 82px; height: 193px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -128px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 306.4px; top: 433.2px"></div><div class="g g-shaw-fh"><div class="pc shaw-fistF" style="left: 275px; top: 569px; width: 65px; height: 121px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -839px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 301.8px; top: 588.7px"></div></div></div></div><div class="pc shaw-torso" style="left: 286px; top: 204px; width: 267px; height: 236px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -520px -4px / 992px 523px no-repeat"></div><div class="pc shaw-badge" style="left: 346px; top: 366px; width: 80px; height: 106px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -908px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 318.0px; top: 266.2px"></div><div class="brad" style="left: 416.0px; top: 202.8px"></div><div class="g g-shaw-head"><div class="pc shaw-head" style="left: 321px; top: 46px; width: 185px; height: 179px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -304px -294px / 992px 523px no-repeat"></div></div><div class="g g-shaw-nu"><div class="pc shaw-upperN" style="left: 445px; top: 240px; width: 120px; height: 225px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -4px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 510.0px; top: 264.4px"></div><div class="g g-shaw-nf"><div class="pc shaw-foreN" style="left: 482px; top: 407px; width: 86px; height: 193px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -214px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 521.6px; top: 431.4px"></div><div class="g g-shaw-nh"><div class="pc shaw-stickN" style="left: 457px; top: 565px; width: 342px; height: 175px; background: url(../blobs/5fbe4fc61100e6ba78d1d3241d47e5ef.webp) -493px -294px / 992px 523px no-repeat"></div><div class="brad" style="left: 519.3px; top: 586.9px"></div></div></div></div></div></div><div class="scraps"><div class="scrap" style="left: 429px; top: 138px; width: 9px; height: 6px; --dx: 38px; --dy: -129px; --r: -109deg; animation-delay: 0.03s; background: #6d2b28; clip-path: polygon(88.0% 50.0%, 85.2% 79.6%, 57.7% 93.8%, 27.8% 88.4%, 11.7% 64.0%, 12.1% 36.2%, 29.6% 14.7%, 58.3% 3.1%, 74.3% 29.6%)"></div><div class="scrap" style="left: 423px; top: 150px; width: 8px; height: 8px; --dx: 119px; --dy: 81px; --r: -83deg; animation-delay: 0.03s; background: #823632; clip-path: polygon(97.0% 50.0%, 72.3% 68.7%, 57.3% 91.2%, 34.2% 77.4%, 14.5% 62.9%, 17.0% 38.0%, 33.1% 20.7%, 55.3% 19.8%, 84.2% 21.3%)"></div><div class="scrap" style="left: 436px; top: 144px; width: 14px; height: 11px; --dx: 79px; --dy: -3px; --r: -159deg; animation-delay: 0.06s; background: #823632; clip-path: polygon(89.0% 50.0%, 80.5% 75.6%, 54.8% 77.2%, 29.7% 85.1%, 3.1% 67.1%, 23.0% 40.2%, 29.7% 14.9%, 55.6% 18.2%, 82.0% 23.2%)"></div><div class="scrap" style="left: 431px; top: 135px; width: 11px; height: 10px; --dx: 71px; --dy: -36px; --r: -140deg; animation-delay: 0.08s; background: #6d2b28; clip-path: polygon(82.1% 50.0%, 80.0% 75.1%, 57.2% 90.6%, 34.3% 77.1%, 21.4% 60.4%, 5.1% 33.7%, 30.8% 16.7%, 54.9% 22.0%, 75.9% 28.3%)"></div><div class="scrap" style="left: 433px; top: 135px; width: 10px; height: 9px; --dx: 43px; --dy: -61px; --r: -7deg; animation-delay: 0.03s; background: #823632; clip-path: polygon(95.3% 50.0%, 87.5% 81.5%, 57.3% 91.6%, 27.6% 88.8%, 17.3% 61.9%, 11.1% 35.9%, 28.6% 12.9%, 55.2% 20.7%, 86.0% 19.8%)"></div><div class="scrap" style="left: 433px; top: 149px; width: 17px; height: 15px; --dx: 92px; --dy: -39px; --r: 140deg; animation-delay: 0.00s; background: #823632; clip-path: polygon(99.4% 50.0%, 80.1% 75.3%, 57.2% 90.6%, 28.0% 88.1%, 15.2% 62.7%, 11.8% 36.1%, 33.1% 20.8%, 57.4% 7.9%, 79.0% 25.7%)"></div><div class="scrap" style="left: 415px; top: 132px; width: 12px; height: 7px; --dx: 71px; --dy: -1px; --r: -144deg; animation-delay: 0.01s; background: #6d2b28; clip-path: polygon(99.5% 50.0%, 72.7% 69.0%, 56.6% 87.3%, 35.1% 75.8%, 20.5% 60.7%, 13.4% 36.7%, 25.0% 6.8%, 56.3% 14.0%, 76.3% 28.0%)"></div><div class="scrap" style="left: 429px; top: 128px; width: 14px; height: 14px; --dx: 141px; --dy: 3px; --r: 54deg; animation-delay: 0.03s; background: #823632; clip-path: polygon(89.6% 50.0%, 81.5% 76.4%, 56.2% 85.3%, 27.8% 88.4%, 22.0% 60.2%, 12.9% 36.5%, 31.1% 17.3%, 55.4% 19.6%, 87.9% 18.2%)"></div><div class="scrap" style="left: 429px; top: 135px; width: 13px; height: 14px; --dx: 58px; --dy: -49px; --r: -171deg; animation-delay: 0.08s; background: #823632; clip-path: polygon(86.4% 50.0%, 76.2% 72.0%, 56.6% 87.6%, 33.4% 78.8%, 14.9% 62.8%, 21.2% 39.5%, 34.0% 22.2%, 55.2% 20.4%, 83.9% 21.6%)"></div></div></div></div><div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 70% 60% at 90% 4%, rgba(120,43,41,0.21) 0%, rgba(120,43,41,0.08) 45%, rgba(0,0,0,0) 72%)"></div><div style="position: absolute; left: 22px; top: 838px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin: 0; padding: 8px 16px 6px; background: #b8b8b8; color: #222222; font-family: '28 Days Later', 'Courier New', monospace; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 1px; clip-path: polygon(0.0% 4.9%, 6.6% 5.7%, 15.1% 6.4%, 22.4% 0.2%, 29.5% 7.2%, 38.0% 8.2%, 43.3% 3.8%, 50.2% 5.7%, 55.3% 4.7%, 61.8% 8.3%, 68.3% 1.4%, 74.1% 4.6%, 80.6% 3.4%, 87.6% 2.2%, 95.0% 4.4%, 100.0% 0.0%, 100.0% 6.3%, 100.0% 11.6%, 100.0% 16.1%, 100.0% 20.6%, 100.0% 27.5%, 100.0% 31.2%, 100.0% 39.3%, 100.0% 43.9%, 100.0% 51.6%, 100.0% 60.2%, 100.0% 64.0%, 100.0% 69.2%, 100.0% 76.8%, 100.0% 83.7%, 100.0% 92.4%, 100.0% 98.5%, 100.0% 98.6%, 92.3% 95.1%, 85.7% 98.4%, 81.4% 92.7%, 74.6% 97.4%, 70.4% 95.9%, 62.5% 97.7%, 57.3% 94.5%, 49.5% 91.9%, 43.8% 97.9%, 38.1% 99.4%, 32.8% 98.8%, 28.1% 98.8%, 19.5% 95.8%, 10.8% 97.3%, 3.6% 94.2%, 0.0% 100.0%, 0.0% 94.0%, 0.0% 88.3%, 0.0% 81.0%, 0.0% 77.0%, 0.0% 70.2%, 0.0% 66.1%, 0.0% 57.5%, 0.0% 53.9%, 0.0% 46.8%, 0.0% 40.5%, 0.0% 34.9%, 0.0% 26.8%, 0.0% 18.3%, 0.0% 14.3%, 0.0% 7.7%, 0.0% 0.5%)">Mickey Shaw</h1></div><div style="transform: rotate(3deg); margin-left: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6))"><p style="margin: 0; padding: 6px 12px 5px; background: #a4a4a4; color: #272727; font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; letter-spacing: 1px; clip-path: polygon(1.6% 2.2%, 96.4% 2.8%, 96.2% 99.7%, 3.5% 98.0%)">[BOSS] [AFTER 3:15]</p></div></div><nav aria-label="Moves" style="position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><button class="ctl" onClick="{{stick}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.1% 0.4%, 96.0% 2.1%, 97.1% 98.4%, 0.5% 99.9%)">NIGHTSTICK</span></span></button><button class="ctl" onClick="{{grapple}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.1% 0.7%, 98.0% 2.6%, 97.6% 99.2%, 1.3% 99.7%)">GRAPPLE</span></span></button><button class="ctl" onClick="{{charge}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b2b2b2; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(1.8% 0.0%, 99.7% 1.1%, 98.7% 97.8%, 1.4% 97.6%)">SHOULDER CHARGE</span></span></button><button class="ctl" onClick="{{memory}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(3.3% 2.9%, 98.4% 1.3%, 98.0% 98.1%, 1.7% 98.2%)">I KNOW THAT TRICK</span></span></button><button class="ctl" onClick="{{hit}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(0.6% 3.7%, 96.3% 0.1%, 99.2% 98.1%, 2.9% 99.1%)">TAKE A HIT</span></span></button></nav>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 72% at 52% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%)"></div>
+<svg aria-hidden="true" width="800" height="960" viewBox="0 0 800 960" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay"><filter id="ngrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="800" height="960" filter="url(#ngrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":960}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._t) clearTimeout(this._t);
+}
+play(name, ms) {
+if (this._t) clearTimeout(this._t);
+this.setState({ anim: '' });
+requestAnimationFrame(() => {
+this.setState({ anim: name });
+this._t = setTimeout(() => this.setState({ anim: '' }), ms);
+});
+}
+renderVals() {
+const st = this.state || {};
+return {
+animClass: st.anim || '',
+stick: () => this.play('stick', 1260),
+grapple: () => this.play('grapple', 1660),
+charge: () => this.play('charge', 1360),
+memory: () => this.play('memory', 1860),
+hit: () => this.play('hit', 960),
+};
+}
+}
+</script>
+</body>
+</html>
