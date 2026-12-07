@@ -146,7 +146,7 @@ function buildSet(key: string, f: Fight | null): void {
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f);
-  setEl.innerHTML = s.back + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div><div id="opps"></div>` + s.front + s.glow +
+  setEl.innerHTML = s.back + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + (f.kind === 'interrogation' ? '<div id="opps"></div>' + s.front : s.front + '<div id="opps"></div>') + s.glow +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +

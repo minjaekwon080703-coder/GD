@@ -567,5 +567,5 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 #grain::after { content: ''; position: absolute; inset: 0; opacity: .16; mix-blend-mode: overlay; background: url(/game/cards/paper-newsprint.webp) 0 0 / 400px 600px; }
 
 /* a beaten man lies on top of the boards, never poking out underneath them */
-.opp.down-fall .o-pz { transform: translateY(-190px) rotate(86deg) translate(-10px, 30px); }
-#opps { clip-path: polygon(-100px -200px, 1400px -200px, 1400px 484px, -100px 484px); }
+.opp.down-fall .o-pz { transform: translateY(-150px) rotate(86deg) translate(-10px, 30px); }
+
