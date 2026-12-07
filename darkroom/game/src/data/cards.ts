@@ -101,7 +101,7 @@ const TABLE: CardDef[] = [
     { name: 'Caught you', type: 'pressure', cost: 2, fx: [dmg(8, per('liesCaught', [4, 6]))], text: "8 damage, +{4|6} for each lie you've cancelled this fight" },
     { name: 'Cross examine', type: 'pressure', cost: 1, family: 'plain', fx: [dmg([3, 4], { times: 3 })], text: '{3|4} damage, 3 times' },
     { name: 'Bribe', type: 'calm', dirty: 1, cost: [1, 0], family: 'dirty', kw: { fades: true, burn: true }, fx: [{ k: 'cancelMove' }], text: "The shown move doesn't happen" },
-    { name: 'Contact sheet', type: 'evidence', tag: 'any', cost: 2, kw: { burn: true }, fx: [ev('any', 0), dmg([8, 12])], text: 'Cancel the shown lie, whatever its tag. {8|12} damage' },
+    { name: 'Proof sheet', type: 'evidence', tag: 'any', cost: 2, kw: { burn: true }, fx: [ev('any', 0), dmg([8, 12])], text: 'Cancel the shown lie, whatever its tag. {8|12} damage' },
     { name: 'Dossier', type: 'habit', cost: 2, fx: [{ k: 'habit', on: 'turnStart', fx: [{ k: 'drawEvidence', n: 1 }] }], up: { kw: { opener: true } }, text: 'At the start of each turn, draw an Evidence card from your draw pile (if there is one)' },
     { name: 'Say that again', type: 'echo', cost: [1, 0], family: 'echoes', fx: [{ k: 'echoNext', type: 'evidence' }], text: 'The next Evidence card you play this turn echoes next turn' },
     { name: 'Press pass', type: 'pressure', cost: [1, 0], fx: [dmg(4), { k: 'peek', n: 2 }], text: "4 damage. See the suspect's next two moves after the shown one" },

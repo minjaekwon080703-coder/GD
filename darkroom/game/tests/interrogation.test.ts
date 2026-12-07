@@ -62,12 +62,12 @@ describe('lies', () => {
 
   it('Moreau cracks after 3 caught lies, whatever his Composure', () => {
     let f = tell(tell(moreau({ maxNerve: 6 }), 'small-lie'), 'small-lie');
-    f = shows(hand(f, 'contact-sheet', 'matchbook', 'matchbook'), 'fake-alibi');
+    f = shows(hand(f, 'proof-sheet', 'matchbook', 'matchbook'), 'fake-alibi');
     f = tweak(f, (g) => { for (const l of g.enemies[0]!.told) l.block = 99; });
     f = play(f, 'matchbook', { mode: 'tear' }); // tears down a told lie
     f = play(f, 'matchbook', { mode: 'tear' }); // and the other
     expect(f.outcome).toBeNull();
-    f = play(f, 'contact-sheet'); // cancels the shown alibi: the third
+    f = play(f, 'proof-sheet'); // cancels the shown alibi: the third
     expect(f.outcome).toBe('won');
     expect(f.enemies[0]!.gone).toBe('beaten');
     expect(fightResult(f).honestLies.sort()).toEqual(['fake-alibi', 'small-lie']);
@@ -157,11 +157,11 @@ describe('Moreau', () => {
   it('loop 3: Burn the negatives makes Evidence cost 1 more next turn', () => {
     let f = end(shows(moreau({ loop: 3 }), 'burn-the-negatives'));
     expect(f.minutesLost).toBe(8);
-    f = hand(f, 'matchbook', 'lean-in', 'contact-sheet');
+    f = hand(f, 'matchbook', 'lean-in', 'proof-sheet');
     expect(f.hand.map((c) => whyNot(f, c))).toEqual([null, null, null]);
     f = play(f, 'matchbook');
     expect(f.nerve).toBe(1);
-    expect(whyNot(f, f.hand[1]!)).toBe('Not enough Nerve'); // Contact sheet now costs 3
+    expect(whyNot(f, f.hand[1]!)).toBe('Not enough Nerve'); // Proof sheet now costs 3
   });
 });
 
