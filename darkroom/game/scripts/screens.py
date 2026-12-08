@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Lift the screen boards (../art/boards/Screen-*.dc.html) into the game. Run from darkroom/game:
+
+    python3 scripts/screens.py
+
+Each board is a 1280 x 720 template with {{values}}, <sc-if> and <sc-for>. The markup and the
+styles are copied as they are (styles are scoped to .scr-<name> so two screens can't clash);
+the game fills in the values (src/ui/screens/*.ts) through src/ui/tpl.ts.
+Writes src/ui/boards.gen.ts and src/ui/boards.gen.css."""
+import json, re, sys
+from pathlib import Path
+from rigs import blocks, element
+
+GAME = Path(__file__).resolve().parent.parent
+BOARDS = GAME.parent / 'art' / 'boards'
+# board file -> (screen id, text swaps that turn the mockup's fixed sample text into values)
+SCREENS = {
+    'Screen-reward': 'reward',
+    'Screen-stops': 'stops',
+    'Screen-deck': 'deck',
+    'Screen-case-board': 'case',
+    'Screen-dawn-and-call': 'dawn',
+    'Screen-pause-settings-endings': 'pause',
+}
+PATCH_FILE = Path(__file__).resolve().parent / 'screen_patches.json'
+
+
+def swap(text, pairs):
+    """Each old text must be there exactly once."""
+    for old, new in pairs:
+        assert text.count(old) == 1, f'found {text.count(old)} times: {old[:70]}'
+        text = text.replace(old, new)
+    return text
+
+
+def block(text, start_marker):
+    """The whole element that starts at the marker."""
+    return element(text, text.index(start_marker))
+
+
+def fix_reward(t):
+    # the clue slip, the memory card and the mini boss's drop are fixed sample text on the board
+    t = swap(t, [
+        ('[MEANS]</div><div style="margin-top: 5px', '{{clueTag}}</div><div style="margin-top: 5px'),
+        ('Moreau had the fixer and the negatives that night.', '{{clueText}}'),
+        ('<img src="{{k.src}}" alt="">', '<sc-if value="{{k.src}}"><img src="{{k.src}}" alt=""></sc-if><sc-if value="{{k.tag}}"><span class="kp-tag grey">{{k.tag}}</span></sc-if>'),
+        ('<sc-if value="{{ hasDrop }}">', '<sc-if value="{{ hasDrop }}"><sc-if value="{{dropTag}}"><div class="loot {{dropFly}}" style="position: absolute; left: 1010px; top: 440px; --tx: -780px; --ty: -380px"><span class="kp-tag grey" style="position: static; display: block">{{dropTag}}</span></div></sc-if><sc-if value="{{dropSrc}}">'),
+        ('<img src="blobs/381b9c3d6eca393a0b2b80b3cb227727.webp" alt="Coyle’s cargo hook, a keepsake he dropped"', '<img src="{{dropSrc}}" alt="A keepsake he dropped"'),
+        ('CARGO HOOK</span></div></div></div></sc-if>', '{{dropName}}</span></div></div></div></sc-if></sc-if>'),
+    ])
+    t = swap(t, [
+        ('<img class="strip" src="blobs/025d53969ac0479fea9bfab5577ceb05.webp"', '<img class="strip" src="{{skySrc}}"'),
+        ('<img class="strip" src="blobs/8ff30a0a0f742a46d90c9338bb2a411a.webp"', '<img class="strip" src="{{roomSrc}}"'),
+    ])
+    red = block(t, '<div aria-hidden="true" style="position: absolute; left: 40px; top: 60px; width: 420px')
+    t = t.replace(red, '<sc-if value="{{red}}">' + red + '</sc-if>')
+    a = t.index('<sc-if value="{{ hasMemory }}">'); b = t.index('</sc-if>', t.index('[NEW MEMORY]')) + 8
+    m = swap(t[a:b], [
+        ('<sc-if value="{{ hasMemory }}">', '<sc-for list="{{ mems }}" as="m">'),
+        ('left: 110px; top: 312px', 'left: {{m.x}}px; top: {{m.y}}px'),
+        ('[0]', '[{{m.cost}}]'), ('SMALL LIE', '{{m.name}}'), ('blobs/c2a5b54976c2480c82ec153b64124c65.webp', '{{m.art}}'),
+        ('[MEANS]', '{{m.tag}}'), ('[LOOP 1]', '[LOOP {{m.loop}}]'), ('Cancel or tear down Small lie. 12 damage. Burn.', '{{m.text}}'),
+    ])
+    return t[:a] + m[:-8] + '</sc-for>' + t[b:]
+
+
+def fix_deck(t):
+    first = block(t, '<div class="mem bone"')
+    a = t.index(first); b = t.index('<div aria-hidden="true" style="position: absolute; left: 620px; top: 584px')
+    m = swap(first, [
+        ('Memory: Not So Small, joins Moreau', '{{m.aria}}'), ('left: 190px', 'left: {{m.x}}px'), ('rotate: -3deg', 'rotate: {{m.r}}deg'),
+        ('NOT SO SMALL', '{{m.name}}'), ('blobs/c2a5b54976c2480c82ec153b64124c65.webp', '{{m.art}}'), ('[MEANS]', '{{m.tag}}'),
+        ('[LOOP 2]', '{{m.loop}}'), ('Moreau</div></div>', '{{m.who}}</div></div>'),
+    ])
+    return t[:a] + '<sc-for list="{{ mems }}" as="m">' + m + '</sc-for>\n' + t[b:]
+
+
+FIXES = {'reward': fix_reward, 'deck': fix_deck}
+
+
+def scope_sel(head, scope):
+    out = []
+    for sel in head.split(','):
+        sel = sel.strip()
+        out.append(scope if sel in ('body', ':root') else f'{scope} {sel}')
+    return ','.join(out)
+
+
+def convert(name, sid, patches):
+    src = (BOARDS / f'{name}.dc.html').read_text()
+    css_in = src[src.index('<style>') + 7:src.index('</style>')]
+    scope = f'.scr-{sid}'
+    frames = [h.split()[1] for h, _ in blocks(css_in) if h.startswith('@keyframes')]
+    def rename(text):
+        for f in sorted(frames, key=len, reverse=True):
+            text = re.sub(rf'(?<![\w-]){re.escape(f)}(?![\w-])', f'{f}--{sid}', text)
+        return text.replace('../blobs/', '/blobs/')
+    css = [f'/* ---- {name} ---- */']
+    for head, body in blocks(css_in):
+        if head.startswith('@font-face') or head == 'body': continue
+        if head.startswith('@keyframes'): css.append(f'@keyframes {head.split()[1]}--{sid}{{{body}}}')
+        elif head.startswith('@property'): css.append(f'{head}{{{body}}}')
+        elif head.startswith('@media'):
+            css.append(f'{head}{{' + ''.join(f'{scope_sel(h, scope)}{{{rename(b)}}}' for h, b in blocks(body)) + '}')
+        else: css.append(f'{scope_sel(head, scope)}{{{rename(body)}}}')
+    body = src[src.index('</helmet>') + 9:src.index('</x-dc>')]
+    root = element(body, body.index('<div'))
+    inner = root[root.index('>') + 1:-6]
+    inner = re.sub(r'<h1 [^>]*>.*?</h1>', '', inner, flags=re.S)
+    inner = re.sub(r'<p style="position: absolute; width: 1px[^>]*>.*?</p>', '', inner, flags=re.S)
+    inner = re.sub(r'<div class="lbl"[^>]*>\[MOCKUP\]</div>', '', inner)
+    inner = re.sub(r'<sc-for list="\{\{ scs \}\}".*?</sc-for>', '', inner, flags=re.S)
+    inner = re.sub(r' hint-placeholder-(val|count)="[^"]*"', '', inner)
+    inner = inner.replace('../blobs/', 'blobs/')
+    inner = re.sub(r'<div style="[^"]*">\[MOCKUP\]</div>', '', inner)
+    inner = re.sub(r'<sc-for list="\{\{ froms \}\}".*?</sc-for>', '', inner, flags=re.S)
+    # the boards draw a small sample card by hand; the game has its own card, so each one becomes a single value
+    while True:
+        m = re.search(r'<div class="fc \{\{([\w.]+)\.pcls\}\}"', inner)
+        if not m: break
+        el = element(inner, m.start())
+        inner = inner.replace(el, '{{' + m.group(1) + '}}')
+    for old, new in patches:
+        assert inner.count(old) == 1, f'{name}: patch text found {inner.count(old)} times: {old[:60]}'
+        inner = inner.replace(old, new)
+    if sid in FIXES: inner = FIXES[sid](inner)
+    files = set(re.findall(r'blobs/([0-9a-f]{32}\.\w+)', inner + '\n'.join(css)))
+    return '\n'.join(css), inner, files
+
+
+def main():
+    patches = json.loads(PATCH_FILE.read_text()) if PATCH_FILE.exists() else {}
+    css_all, tpl, used = ['/* Generated by scripts/screens.py from the Design canvas screen boards: do not edit by hand. */'], {}, set()
+    for name, sid in SCREENS.items():
+        css, inner, files = convert(name, sid, patches.get(sid, []))
+        css_all.append(css); tpl[sid] = inner; used |= files
+        keys = sorted(set(re.findall(r'\{\{ ?([\w.]+) ?\}\}', inner)))
+        print(sid, len(inner), 'bytes,', len(keys), 'values')
+    (GAME / 'src/ui/boards.gen.css').write_text('\n'.join(css_all) + '\n')
+    (GAME / 'src/ui/boards.gen.ts').write_text(
+        '// Screen templates lifted from the Design canvas boards (generated by scripts/screens.py: do not edit by hand).\n/* eslint-disable */\n'
+        f'export const BOARD: Record<string, string> = {json.dumps(tpl, indent=1)};\n'
+        f'export const BOARD_FILES: string[] = {json.dumps(sorted(used))};\n')
+    print(len(used), 'images')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

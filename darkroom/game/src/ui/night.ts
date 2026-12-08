@@ -325,7 +325,12 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   return `<div class="screen night${n.crane ? ' after' : ''}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : '') + testHtml(n, u, opts) +
-    (u.crane ? `<div class="n-315"><div>${sc('headline redink', 0, 0, -3, '[3:15]')}<p>On the waterfront, Crane is dead.<br>It happens at this minute every night, wherever you are.</p></div></div>` : '') + '</div>';
+    craneHtml(u) + '</div>';
+}
+const craneHtml = (u: NightUi): string => (u.crane ? `<div class="n-315"><div>${sc('headline redink', 0, 0, -3, '[3:15]')}<p>On the waterfront, Crane is dead.<br>It happens at this minute every night, wherever you are.</p></div></div>` : '');
+/** What stays on top while a board screen covers the night: the test panel and the 3:15 notice. */
+export function nightOverHtml(n: Night, u: NightUi, opts: NightOpts): string {
+  return n.mode.m === 'over' ? '' : `<div class="screen night over">${testHtml(n, u, opts)}${craneHtml(u)}</div>`;
 }
 
 export function nightLogHtml(n: Night, close: string): string {

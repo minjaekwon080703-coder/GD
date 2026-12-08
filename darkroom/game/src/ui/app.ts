@@ -26,8 +26,10 @@ import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { describe, type Line } from './log';
-import { newNightUi, nightHtml, nightLogHtml } from './night';
+import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
+import { boardClick, morph } from './tpl';
+import { rewardHtml, type After } from './screens/reward';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -96,6 +98,8 @@ const ui = {
   helpTab: 0,
   nerveShown: null as number | null,
   target: null as number | null,
+  /** The screen after a fight (or a won card game): it stays up until CONTINUE. */
+  after: null as After | null,
 };
 
 function fitStage(): void {
@@ -132,6 +136,15 @@ function put(name: string, html: string): HTMLElement {
   }
   if (p.html !== html) { p.el.innerHTML = html; p.html = html; }
   return p.el;
+}
+
+// A screen lifted from a board. It is changed in place (not replaced), so a card that has been
+// dealt stays where it is while something else on the screen changes.
+let boardNow = '';
+function putBoard(id: string, html: string): void {
+  const el = put('board', '');
+  if (id !== boardNow || !html) { el.innerHTML = html; boardNow = id; return; }
+  morph(el, html);
 }
 
 // ------------------------------------------------------------ the set: backdrop, puppets, clock
@@ -655,8 +668,11 @@ function overlayHtml(): string {
 // ------------------------------------------------------------ draw the screen
 let veilHtml = '';
 function render(): void {
+  // A night's fight that has played out is settled at once: the screen after it shows what it gave.
+  if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   const s = ui.sess;
-  const fight = ui.screen === 'fight' && s;
+  const cover = coverHtml();
+  const fight = ui.screen === 'fight' && s && !cover;
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '');
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
@@ -678,12 +694,14 @@ function render(): void {
       }
     }
   } else {
-    buildSet(ui.screen, null);
+    buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
+  putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
+  put('over', ui.screen === 'night' && ui.night && cover ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : '');
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
@@ -917,6 +935,52 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
   ui.lag = before;
 }
 
+// ------------------------------------------------------------ the screens from the boards
+/** The board that covers the stage right now, as [its name, its markup], or null. */
+function coverHtml(): [string, string] | null {
+  const n = ui.night;
+  if (!n) return null;
+  if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
+  return null;
+}
+const REWARD_DO = {
+  pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
+  take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
+  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
+  cont: (): void => {
+    const a = ui.after;
+    if (!a) return;
+    a.cont = true;
+    window.setTimeout(() => { if (ui.after === a) { ui.after = null; render(); } }, settings.motion ? 850 : 0);
+  },
+};
+const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
+const SHE = new Set<string>(['vivian']);
+/** A fight in a night is over: hand it to the night's rules, and set up the screen that shows what it gave. */
+function settle(): void {
+  const s = ui.sess!, n0 = ui.night!, f = s.fight, r = fightResult(f);
+  const src = n0.mode.m === 'fight' ? n0.mode.src : 'street';
+  const street = f.kind === 'street';
+  if (!nightDo({ t: 'endFight' })) return;
+  const n = ui.night!;
+  if (n.mode.m === 'over') return; // six o'clock came first
+  const mems = n.run.memories.filter((m) => !n0.run.memories.includes(m));
+  const prize = mems.find((m) => CLUE_TAG[m]) ?? null;
+  const walked = r.outcome === 'walked' || (r.outcome === 'knockedOut' && !street);
+  const heat = n.heat - n0.heat, cashGain = n.cash - n0.cash;
+  const stamp = r.paidOff ? `[PAID OFF] [+$${FIGHT.envelopeCash}]`
+    : r.outcome === 'won' ? `[${street ? 'WON' : 'BROKE'}] [${r.minutes} MIN]`
+    : walked ? `[${SHE.has(src) ? 'SHE' : 'HE'} WALKED]${heat > 0 ? ` [+${heat} HEAT]` : ''} [WARNED]`
+    : r.outcome === 'knockedOut' ? `[KNOCKED OUT] [+${FIGHT.knockoutSleep} MIN]`
+    : cashGain < 0 ? `[HE RAN] [-$${-cashGain}]` : '[THEY SCATTERED]';
+  ui.after = {
+    place: s.place, stamp, none: r.outcome !== 'won', stand: r.outcome === 'knockedOut' && street,
+    cashGain, heat, clue: prize ? { tag: CLUE_TAG[prize]!, text: `${CARDS[prize]?.name ?? prize}. Yours to keep, loop after loop.` } : null,
+    mems: mems.filter((m) => m !== prize), drop: n.drop ?? n.keepsakes.find((k) => !n0.keepsakes.includes(k)) ?? null,
+    offer: n.mode.m === 'reward' ? n.mode.cards.map((o) => ({ ...o })) : [], sel: null, taken: false, cont: false, cut: [],
+  };
+}
+
 // ------------------------------------------------------------ doing things
 function beginFight(seed: string | null): void {
   const s = seed && seed.trim() ? seed.trim() : String(Math.floor(Math.random() * 1e9));
@@ -941,7 +1005,7 @@ function replayNight(): void {
   if (!nightStart) return;
   ui.night = newNight(structuredClone(nightStart.run), nightStart.seed, { nerve: settings.nerve, draw: settings.draw });
   ui.nui = newNightUi(ui.nui.test);
-  ui.sess = null; ui.overlay = null;
+  ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
 }
 function startNight(next: boolean): void {
@@ -949,7 +1013,7 @@ function startNight(next: boolean): void {
   ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
   nightStart = { run: structuredClone(ui.night.run), seed: ui.night.seed };
   ui.nui = newNightUi(ui.nui.test);
-  ui.sess = null; ui.overlay = null;
+  ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
 }
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
@@ -972,6 +1036,11 @@ function nightDo(action: NightAction): boolean {
   } else {
     ui.sess = null; ui.screen = 'night';
     ui.burning = false; ui.picking = null;
+  }
+  if (n.mode.m === 'reward' && before.mode.m === 'stop' && !ui.after) {
+    // the sailors' card game: the same screen, at the pub's back table
+    ui.after = { place: { kind: 'room', id: 'pub', hour: 1, how: '' }, stamp: '[WON THE HAND]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+      offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   if (!before.crane && n.crane) {
@@ -1075,10 +1144,11 @@ function onClick(ev: MouseEvent): void {
   if (actName === 'veil') { if (from !== el) return; actName = 'close'; } // a click on the dark surround closes the pop-up
 
   switch (actName) {
+    case 'board': boardClick(Number(el.dataset.h)); break;
     case 'start': startNight(false); break;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
-    case 'title': ui.screen = 'title'; ui.sess = null; ui.night = null; ui.overlay = null; break;
-    case 'menu': ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
+    case 'title': ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; break;
+    case 'menu': ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
     // the night
     case 'n-walk': walkThen(el.dataset.lane!, false); break;
     case 'n-cab': walkThen(el.dataset.lane!, true); break;

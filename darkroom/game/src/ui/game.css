@@ -693,3 +693,14 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .bd-flick { animation: bd-flick 3.2s ease-in-out infinite; }
 @keyframes bd-flick { 0%, 100% { opacity: .85; } 40% { opacity: .7; } 60% { opacity: .92; } }
 @media (prefers-reduced-motion: reduce) { .bd-sway, .bd-drift, .bd-flick { animation: none !important; } }
+
+/* ---- screens lifted from the boards (src/ui/boards.gen.css holds their own styles) ---- */
+#h-board { position: absolute; left: 0; top: 0; }
+.scr { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; background: #0e0e0e; }
+.scr button { font: inherit; color: inherit; }
+.bcard { position: relative; width: calc(200px * var(--s)); height: calc(300px * var(--s)); text-align: left; }
+.bcard .cd { transform: scale(var(--s)); transform-origin: 0 0; }
+.scr .kp .kp-tag { position: absolute; left: 2px; top: 32px; width: 52px; box-sizing: border-box; padding: 4px 3px 3px; font-family: 'Boston Traffic', monospace; font-size: 8px; line-height: 9px; letter-spacing: .5px; color: #1b1b1b; text-align: center; rotate: -4deg; filter: drop-shadow(0 4px 4px rgba(0,0,0,.8)); }
+.scr .kp-tag { padding: 5px 9px 3px; font-family: 'Boston Traffic', monospace; font-size: 11px; letter-spacing: 1px; color: #1b1b1b; }
+.screen.night.over { pointer-events: none; }
+.screen.night.over > * { pointer-events: auto; }

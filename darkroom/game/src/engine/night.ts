@@ -4,7 +4,7 @@
 import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
-  AMBUSHERS, CARD_PRICE, ITEM, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
+  AMBUSHERS, CARD_PRICE, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
   type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
@@ -99,6 +99,8 @@ export interface Night {
   suspects: Record<SuspectId, { minStage: number; warned: boolean; broken: boolean }>;
   /** The Choirboy is beaten: the jazz club's back room is open. */
   choirboyDown: boolean;
+  /** A mini boss's keepsake lying at your feet while you carry four: cut one loose (or leave the new one). */
+  drop: string | null;
   /** 3:15 has passed: Crane is dead. */
   crane: boolean;
   flashbackTaken: boolean;
@@ -115,6 +117,7 @@ export type NightAction =
   | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' }
   | { t: 'endFight' }
   | { t: 'take'; i: number }
+  | { t: 'cut'; id: string }
   | { t: 'stop'; do: string; i?: number; uid?: number; id?: string; trade?: string }
   | { t: 'leave' }
   | { t: 'item'; id: string }
@@ -187,7 +190,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false } },
-    choirboyDown: false, crane: false,
+    choirboyDown: false, drop: null, crane: false,
     flashbackTaken: false, coffee: 0, ferryUsed: false,
     stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met' }, choirboy: false },
     log: [],
@@ -434,7 +437,10 @@ function endFight(n: Night): Event[] {
       n.stats.fightsWon++; n.stats.choirboy = true; n.choirboyDown = true;
       n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
       say(n, 'good', `The Choirboy is down. $${NIGHT.miniBossCash} from his pockets, and the back room is open.`);
-      if (!n.keepsakes.includes(HYMNAL) && n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(HYMNAL); say(n, 'good', 'He drops his hymnal. You keep it.'); }
+      if (!n.keepsakes.includes(HYMNAL)) {
+        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(HYMNAL); say(n, 'good', 'He drops his hymnal. You keep it.'); }
+        else { n.drop = HYMNAL; say(n, 'stop', 'He drops his hymnal, and you are carrying four keepsakes. One has to stay behind.'); }
+      }
       if (dawnCheck(n)) return [];
       n.fight = null;
       const silver = REWARD_POOL.filter((d) => d.paper === 'silver');
@@ -676,6 +682,20 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     say(n, 'head', `Test panel: ${action.do}${action.n === undefined ? '' : ` ${action.n}`}${action.kind ? ` ${action.kind}` : ''}.`);
     return done();
   }
+
+  if (action.t === 'cut') {
+    // Four keepsakes and a fifth at your feet: one of the five is left behind for the night.
+    if (!n.drop || n.mode.m === 'fight' || n.mode.m === 'over') return fail('Nothing to cut loose');
+    if (action.id !== n.drop) {
+      if (!n.keepsakes.includes(action.id)) return fail("You don't carry that");
+      n.keepsakes = n.keepsakes.filter((k) => k !== action.id);
+      n.keepsakes.push(n.drop);
+      say(n, 'stop', `You leave ${KEEPSAKE[action.id]?.name ?? action.id} behind and keep ${KEEPSAKE[n.drop]?.name ?? n.drop}.`);
+    } else say(n, 'stop', `You leave ${KEEPSAKE[n.drop]?.name ?? n.drop} where it fell.`);
+    n.drop = null;
+    return done();
+  }
+  if (action.t === 'walk') n.drop = null; // whatever was not picked up stays on the pavement
 
   switch (n.mode.m) {
     case 'over': return fail('The night is over');

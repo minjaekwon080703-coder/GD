@@ -81,3 +81,10 @@ export function placeOf(n: Night): Place {
 }
 /** The fight test menu has no night: the old two places. */
 export const testPlace = (interrogation: boolean): Place => (interrogation ? { kind: 'room', id: 'studio', hour: 1, how: '' } : { kind: 'street', id: 'docks', hour: 1, how: '[DOCKS LANE]' });
+
+/** The same place as loose pictures, for the screen after the fight. */
+export function placeArt(p: Place): { sky: string; place: string; ground: string; room: string } {
+  if (p.kind === 'room') return { sky: '', place: '', ground: '', room: B(ROOM[p.id as RoomPlace][0]) };
+  const s = STREET[p.id as StreetPlace];
+  return { sky: SKY[p.hour], place: B(s[0]), ground: B(s[1]), room: '' };
+}
