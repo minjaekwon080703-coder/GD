@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Screen: reward</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#0e0e0e}
+.grey{background:#a4a4a4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;transition:translate .15s ease-out;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7))}
+.st-b:hover,.st-b:focus-visible{translate:0 -3px}
+.st-b:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.st-in{display:block;padding:9px 12px 6px;background:#a4a4a4;font-family:'Boston Traffic','Courier New',monospace;font-size:14px;letter-spacing:1px;color:#161616;white-space:nowrap}
+.st-b.lit .st-in{background:#c4c4c4}
+.st-b.off{opacity:.38;cursor:default}
+.st-b.off:hover{translate:0 0}
+.tie{display:block;padding:4px 6px 2px;background:#8f8f8f;clip-path:polygon(8% 0,100% 6%,96% 100%,0 92%)}
+.mk{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:30px}
+.mk span{display:block;padding:5px 7px 3px;background:#5e5e5e;font-family:'Boston Traffic','Courier New',monospace;font-size:10px;letter-spacing:1px;color:#141414;white-space:nowrap;transition:translate .15s}
+.mk.on span{background:#b4b4b4}
+.mk:hover span,.mk:focus-visible span{translate:0 -2px;background:#8a8a8a}
+.mk.on:hover span{background:#b4b4b4}
+.mk:focus-visible{outline:2px solid #b4b4b4;outline-offset:2px}
+.sp{position:absolute;padding:0;border:0;background:none;cursor:pointer;width:66px;height:94px;transition:translate .18s ease-out,scale .18s;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.75))}
+.sp:hover,.sp:focus-visible{translate:0 -10px}
+.sp:focus-visible{outline:2px solid #b4b4b4;outline-offset:3px}
+.sp.sel{translate:0 -18px;scale:1.06}
+.sp.dim{opacity:.34;cursor:default}
+.sp.dim:hover{translate:0 0}
+.sp.gone{opacity:0;pointer-events:none;translate:0 -40px;transition:opacity .4s,translate .4s}
+.sp-p{display:block;width:66px;height:94px;box-sizing:border-box;padding:4px;position:relative}
+.sp-p img{display:block;width:58px;height:41px;object-fit:cover}
+.sp-n{display:block;margin-top:4px;font-family:'28 Days Later','Courier New',monospace;font-size:8.5px;line-height:10px;color:#1b1b1b;text-align:left;word-break:break-word}
+.sp-plus{position:absolute;right:3px;bottom:3px;font-family:'Top Secret','Courier New',monospace;font-size:10px;color:#151515}
+.pp-np{background:#8f8f8f url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.pp-cf{background:#adadad}
+.pp-ph{background:#353535;box-shadow:inset 0 0 0 3px #9a9a9a}
+.pp-ph .sp-n,.pp-ph .sp-plus{color:#b2b2b2}
+.pp-dirty{box-shadow:inset 0 0 0 3px rgba(122,36,32,0.55),inset 0 0 9px 4px rgba(122,36,32,0.35)}
+.pp-ph.pp-dirty{box-shadow:inset 0 0 0 3px #9a9a9a,inset 0 0 9px 6px rgba(122,36,32,0.45)}
+.pp-wound{background:#868686 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover;filter:contrast(.9)}
+.fc{position:relative;width:168px;height:252px;box-sizing:border-box;padding:0;overflow:hidden}
+.fc-cost{position:absolute;left:8px;top:8px;font-family:'Top Secret','Courier New',monospace;font-size:17px;color:#151515;white-space:nowrap}
+.fc-name{position:absolute;left:44px;top:10px;right:8px;font-family:'28 Days Later','Courier New',monospace;font-size:14px;line-height:15px;color:#151515}
+.fc-plus{position:absolute;right:6px;top:30px;font-family:'Top Secret','Courier New',monospace;font-size:18px;color:#151515;transform:rotate(-8deg)}
+.fc-win{position:absolute;left:10px;top:44px;width:148px;height:104px;overflow:hidden;background:#222}
+.fc-win img{width:100%;height:100%;object-fit:cover;display:block}
+.fc-win img.soft{filter:blur(1.2px) contrast(.85)}
+.fc-tag{position:absolute;right:4px;top:4px;font-family:'Top Secret','Courier New',monospace;font-size:11px;color:#efefef;background:rgba(10,10,10,0.55);padding:2px 4px}
+.fc-type{position:absolute;left:10px;top:154px;font-family:'Boston Traffic','Courier New',monospace;font-size:10px;letter-spacing:1px;color:#1b1b1b}
+.fc-kw{position:absolute;right:10px;top:152px;font-family:'Top Secret','Courier New',monospace;font-size:11px;color:#151515}
+.fc-rules{position:absolute;left:10px;right:10px;top:170px;font-family:'Courier Prime','Courier New',monospace;font-size:11px;line-height:13px;color:#1b1b1b}
+.fc-file{position:absolute;left:10px;bottom:6px;font-family:'Courier Prime','Courier New',monospace;font-size:7px;color:#3c3c3c;letter-spacing:.5px}
+.pp-ph .fc-name,.pp-ph .fc-cost,.pp-ph .fc-type,.pp-ph .fc-rules,.pp-ph .fc-plus,.pp-ph .fc-kw{color:#b6b6b6}
+.pp-ph .fc-win{left:6px;right:6px;width:auto}
+s.old,.old{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.75}
+.rs{font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#151515;display:inline-block;transform:rotate(-6deg);margin:0 2px}
+.pp-ph .rs{color:#c4c4c4}
+.jolt{animation:jolt .5s cubic-bezier(.2,.8,.3,1.2) 1}
+@keyframes jolt{0%{transform:translate(0,0) rotate(0)}18%{transform:translate(-14px,4px) rotate(-5deg)}40%{transform:translate(8px,-2px) rotate(3deg)}70%{transform:translate(-3px,0) rotate(-1deg)}100%{transform:none}}
+.dip{animation:dip 1.8s ease-in-out 1}
+@keyframes dip{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-210px,150px) rotate(-8deg) scale(.7)}62%{transform:translate(-210px,150px) rotate(-8deg) scale(.7)}100%{transform:none}}
+.dip .fc-win img{animation:sharpen 1.8s ease-in 1}
+@keyframes sharpen{0%,45%{filter:blur(2.2px) contrast(.7) brightness(.8)}100%{filter:none}}
+.drop{animation:drop .9s cubic-bezier(.5,0,.8,.4) 1 forwards}
+@keyframes drop{0%{transform:none;opacity:1}35%{transform:translate(0,-20px) scale(.55) rotate(30deg);opacity:1}100%{transform:translate(var(--dx),150px) scale(.35) rotate(160deg);opacity:0}}
+.rise{animation:rise .5s ease-out 1 both}
+@keyframes rise{0%{opacity:0;transform:translate(0,16px) scale(1.12)}100%{opacity:1;transform:none}}
+.flame{animation:flick 1.6s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(-2deg)}50%{transform:scale(.9,1.12) rotate(3deg)}}
+.tear{animation:tear 1.1s cubic-bezier(.4,0,.7,.5) .3s 1 both}
+@keyframes tear{0%{transform:none;opacity:1}100%{transform:translate(30px,180px) rotate(28deg);opacity:0}}
+.k-body{animation:kb 5.5s ease-in-out infinite;transform-origin:640px 560px}
+@keyframes kb{0%,100%{transform:rotate(0deg)}50%{transform:rotate(.5deg)}}
+.k-head{animation:kh 7s ease-in-out infinite}
+@keyframes kh{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-2deg)}}
+.flip{animation:flip .8s ease-in-out 1}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@media (prefers-reduced-motion: reduce){.k-body,.k-head,.flame,.jolt,.dip,.drop,.rise,.tear,.flip{animation:none !important}}
+
+.pp-sv{background:linear-gradient(135deg,#6e6e6e,#a3a3a3 28%,#7a7a7a 52%,#9c9c9c 76%,#5d5d5d);box-shadow:inset 0 0 0 7px #8c8c8c,inset 0 0 0 9px #575757}
+.pp-sv .fc-win{box-shadow:0 0 0 2px #b0b0b0}
+.rc{position:absolute;padding:0;border:0;background:none;cursor:pointer;width:168px;height:252px;transition:translate .2s ease-out,scale .2s,opacity .5s;filter:drop-shadow(0 12px 14px rgba(0,0,0,0.85))}
+.rc:hover,.rc:focus-visible{translate:0 -10px}
+.rc:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.rc.sel{translate:0 -22px;scale:1.07}
+.rc.dim{opacity:.45}
+.rc.gone{opacity:0;pointer-events:none;translate:360px 320px;scale:.3;transition:translate .7s cubic-bezier(.5,0,.7,.4),scale .7s,opacity .7s}
+.deal{animation:deal .45s cubic-bezier(.2,.7,.3,1) both}
+@keyframes deal{0%{opacity:0;transform:translate(0,120px) rotate(-8deg)}100%{opacity:1;transform:none}}
+.loot{transition:transform .8s cubic-bezier(.5,0,.6,.4),opacity .8s}
+.fly{transform:translate(var(--tx),var(--ty)) scale(.35);opacity:0}
+.kp{position:absolute;padding:0;border:0;background:none;cursor:pointer;width:56px;height:96px;z-index:4}
+.kp img{position:absolute;left:4px;top:30px;width:48px;height:56px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.8))}
+.kp .str{position:absolute;left:27px;top:0;width:1.5px;height:32px;background:#6d6d6d}
+.kp.can:hover img,.kp.can:focus-visible img{translate:0 3px}
+.kp:focus-visible{outline:2px solid #b4b4b4;outline-offset:2px}
+.kp.cut{animation:cutfall .9s cubic-bezier(.5,0,.8,.4) forwards;pointer-events:none}
+@keyframes cutfall{0%{transform:none;opacity:1}100%{transform:translate(20px,420px) rotate(70deg);opacity:0}}
+.kp.cut .str{display:none}
+.slump{position:absolute;filter:brightness(.45) contrast(1.15) drop-shadow(0 8px 10px rgba(0,0,0,0.85))}
+.bone{background:#a89e89}
+.strip{position:absolute;display:block}
+@media (prefers-reduced-motion: reduce){.deal,.kp.cut{animation:none !important}.loot,.rc{transition:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0e0e0e; font-family: 'Courier Prime', 'Courier New', monospace; color: #9d9d9d">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0">Reward screen</h1>
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0" aria-live="polite">{{say}}</p>
+<sc-if value="{{ isStreet }}" hint-placeholder-val="{{ true }}"><img class="strip" src="../blobs/025d53969ac0479fea9bfab5577ceb05.webp" alt="" aria-hidden="true" style="left: -34px; top: -10px; width: 1340px; height: 250px"><img class="strip" src="{{placeSrc}}" alt="" aria-hidden="true" style="left: -20px; top: 92px; width: 1320px; height: 370px"><img class="strip" src="{{groundSrc}}" alt="" aria-hidden="true" style="left: -25px; top: 438px; width: 1330px; height: 120px; object-fit: cover"></sc-if>
+<sc-if value="{{ isRoom }}" hint-placeholder-val="{{ false }}"><img class="strip" src="../blobs/8ff30a0a0f742a46d90c9338bb2a411a.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px"><div aria-hidden="true" style="position: absolute; left: 40px; top: 60px; width: 420px; height: 330px; background: radial-gradient(closest-side, rgba(140,28,24,0.5), rgba(140,28,24,0)); mix-blend-mode: screen; clip-path: polygon(4% 10%, 30% 0, 62% 6%, 96% 2%, 100% 40%, 92% 78%, 96% 100%, 54% 94%, 22% 100%, 0 70%)"></div></sc-if>
+<sc-if value="{{ slumpStreet }}" hint-placeholder-val="{{ true }}"><img class="slump" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 930px; top: 300px; width: 170px; height: 276px; transform: rotate(78deg); transform-origin: 50% 80%"></sc-if>
+<sc-if value="{{ standStreet }}" hint-placeholder-val="{{ false }}"><img class="slump" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 900px; top: 190px; width: 230px; height: 370px; object-fit: cover; object-position: 50% 0; transform: scaleX(-1); filter: brightness(.55) contrast(1.15) drop-shadow(0 10px 12px rgba(0,0,0,0.85))"></sc-if>
+<sc-if value="{{ slumpRoom }}" hint-placeholder-val="{{ false }}"><img class="slump" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 520px; top: 214px; width: 250px; height: 290px; object-fit: cover; object-position: 50% 0; transform: rotate(12deg) translateY(30px); transform-origin: 50% 100%"></sc-if>
+<sc-if value="{{ isRoom }}" hint-placeholder-val="{{ false }}"><img class="strip" src="../blobs/55255766a07f98ccbf7778f2bb1e739c.webp" alt="" aria-hidden="true" style="left: -30px; top: 452px; width: 1340px; height: 112px; object-fit: cover; filter: brightness(.75) drop-shadow(0 -8px 10px rgba(0,0,0,0.85))"></sc-if>
+<div aria-hidden="true" style="position: absolute; left: 588px; top: 8px; width: 104px; height: 104px; transform: rotate(4deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.75))"><img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; inset: 0; width: 104px; height: 104px"><img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 49.13px; top: 29.99px; width: 5.83px; height: 30.93px; transform-origin: 2.87px 22.01px; transform: rotate({{hd}}deg)"><img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 49.27px; top: 21.2px; width: 5.38px; height: 39px; transform-origin: 2.69px 30.79px; transform: rotate({{md}}deg)"></div>
+<div style="position: absolute; left: 580px; top: 112px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="width: 120px; box-sizing: border-box; padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(0.6% 0.9%, 50% 2.0%, 98.1% 3.2%, 98.7% 50%, 98.1% 97.0%, 50% 97.1%, 0.9% 94.4%, 0.2% 50%)"><div style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 16px; color: #151515; text-align: center; line-height: 19px">{{time}}</div></div></div>
+<div style="position: absolute; right: 34px; top: 20px; transform: rotate(2deg); filter: drop-shadow(0 5px 6px rgba(0,0,0,0.7)); z-index: 3"><div class="grey" style="padding: 9px 16px 5px; clip-path: polygon(0.8% 5.0%, 50% 0.4%, 98.4% 3.8%, 99.9% 50%, 99.2% 96.4%, 50% 99.9%, 0.1% 99.2%, 0.6% 50%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 26px; letter-spacing: 2px; color: #151515; line-height: 1">{{placeName}}</div></div></div>
+<div style="position: absolute; right: 40px; top: 72px; z-index: 3"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; line-height: 1; color: {{resultColor}}; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">{{resultStamp}}</span></div>
+<div aria-hidden="true" style="position: absolute; left: 14px; top: 6px; width: {{threadW}}px; height: 2px; background: #6d6d6d; transform: rotate(-1deg)"></div>
+<sc-for list="{{ kps }}" as="k" hint-placeholder-count="4"><button class="kp {{k.cls}}" onClick="{{k.cutIt}}" aria-label="{{k.aria}}" style="left: {{k.x}}px; top: 6px"><span class="str"></span><img src="{{k.src}}" alt=""></button></sc-for>
+<sc-if value="{{ mustCut }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 24px; top: 108px; z-index: 4"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 14px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-1deg); opacity: 0.92; white-space: nowrap">[THREAD FULL] [CUT ONE LOOSE]</span></div></sc-if>
+<sc-for list="{{ offer }}" as="o" hint-placeholder-count="3"><button class="rc deal {{o.cls}}" onClick="{{o.pick}}" aria-label="{{o.aria}}" aria-pressed="{{o.on}}" style="left: {{o.x}}px; top: 150px; rotate: {{o.r}}deg; animation-delay: {{o.d}}s"><div class="fc {{o.card.pcls}}" style="clip-path: {{o.card.edge}}">
+<div class="fc-cost"><sc-if value="{{o.card.hasCost}}" hint-placeholder-val="{{ true }}"><span class="{{o.card.costOldCls}}">[{{o.card.cost}}]</span><sc-if value="{{o.card.costUpShow}}" hint-placeholder-val="{{ false }}"> <span class="rs">[{{o.card.costUp}}]</span></sc-if></sc-if></div>
+<div class="fc-name">{{o.card.name}}</div>
+<sc-if value="{{o.card.plus}}" hint-placeholder-val="{{ false }}"><div class="fc-plus">[+]</div></sc-if>
+<div class="fc-win"><img src="{{o.card.art}}" alt="" class="{{o.card.artCls}}"><sc-if value="{{o.card.hasTag}}" hint-placeholder-val="{{ false }}"><span class="fc-tag">[{{o.card.tag}}]</span></sc-if></div>
+<div class="fc-type">{{o.card.type}}</div>
+<sc-if value="{{o.card.hasKw}}" hint-placeholder-val="{{ false }}"><div class="fc-kw">[{{o.card.kw}}]</div></sc-if>
+<div class="fc-rules"><sc-for list="{{o.card.segs}}" as="g" hint-placeholder-count="3"><span>{{g.t}}</span><sc-if value="{{g.num}}" hint-placeholder-val="{{ false }}"><span class="{{g.ocls}}">{{g.n}}</span><sc-if value="{{g.up}}" hint-placeholder-val="{{ false }}"><span class="rs">{{g.u}}</span></sc-if></sc-if></sc-for></div>
+<sc-if value="{{o.card.isFile}}" hint-placeholder-val="{{ false }}"><div class="fc-file">FILE NO ______ DATE ______</div></sc-if>
+</div></button></sc-for>
+<sc-if value="{{ showTake }}" hint-placeholder-val="{{ false }}"><button class="st-b" onClick="{{take}}" style="left: {{takeX}}px; top: 418px"><span class="st-in" style="clip-path: polygon(0.3% 0.7%, 50% 0.9%, 99.6% 1.1%, 99.2% 50%, 99.3% 96.2%, 50% 98.6%, 0.1% 94.4%, 0.4% 50%)">TAKE IT</span></button></sc-if>
+<sc-if value="{{ mustTake }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 516px; top: 426px; z-index: 3"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 14px; line-height: 1; color: #8a8a8a; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">[PICK ONE] [NO SKIPPING]</span></div></sc-if>
+<sc-if value="{{ hasClue }}" hint-placeholder-val="{{ false }}"><div class="loot {{clueFly}}" style="position: absolute; left: 90px; top: 162px; --tx: -60px; --ty: -170px; transform: rotate(-4deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div aria-hidden="true" style="position: absolute; left: 66px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: #5c5c5c; box-shadow: 0 2px 2px rgba(0,0,0,0.7)"></div><div class="grey" style="padding: 10px 14px 8px; clip-path: polygon(1.4% 2.6%, 50% 0.9%, 99.2% 2.7%, 98.6% 50%, 99.6% 98.2%, 50% 97.7%, 1.1% 97.2%, 1.8% 50%)"><div style="font-family: 'Boston Traffic', monospace; font-size: 12px; letter-spacing: 1px; color: #1b1b1b">CLUE</div><div style="margin-top: 4px; font-family: 'Top Secret', monospace; font-size: 18px; color: #efefef; background: #1c1c1c; padding: 3px 6px">[MEANS]</div><div style="margin-top: 5px; font-family: 'Courier Prime', monospace; font-size: 11px; line-height: 13px; color: #1b1b1b; width: 130px">Moreau had the fixer and the negatives that night.</div></div></div></sc-if>
+<sc-if value="{{ hasMemory }}" hint-placeholder-val="{{ false }}"><div class="loot {{clueFly}}" style="position: absolute; left: 110px; top: 312px; --tx: -80px; --ty: -320px; transform: rotate(5deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))"><div class="bone" style="width: 112px; height: 160px; box-sizing: border-box; padding: 6px; clip-path: polygon(0.00% 1.14%, 12.50% 0.69%, 25.00% 0.50%, 37.50% 2.74%, 50.00% 1.73%, 62.50% 2.07%, 75.00% 1.66%, 87.50% 1.15%, 100.00% 2.19%, 98.62% 12.50%, 98.13% 25.00%, 98.41% 37.50%, 97.99% 50.00%, 98.95% 62.50%, 99.63% 75.00%, 99.64% 87.50%, 98.26% 100.00%, 87.50% 99.50%, 75.00% 98.04%, 62.50% 98.14%, 50.00% 99.82%, 37.50% 97.65%, 25.00% 99.90%, 12.50% 97.40%, 0.00% 97.48%, 0.52% 87.50%, 1.74% 75.00%, 1.76% 62.50%, 0.30% 50.00%, 1.61% 37.50%, 0.30% 25.00%, 2.19% 12.50%)"><div style="font-family: 'Top Secret', monospace; font-size: 12px; color: #2a251c">[0]</div><div style="margin-top: 2px; font-family: '28 Days Later', monospace; font-size: 11px; color: #2a251c; line-height: 12px">SMALL LIE</div><div style="position: relative; margin-top: 4px; height: 52px; overflow: hidden"><img src="../blobs/c2a5b54976c2480c82ec153b64124c65.webp" alt="" style="width: 100%; height: 100%; object-fit: cover; filter: sepia(.5) brightness(.9) contrast(.9)"><span style="position: absolute; right: 2px; top: 2px; font-family: 'Top Secret', monospace; font-size: 9px; color: #efefef; background: rgba(10,10,10,.55); padding: 1px 3px">[MEANS]</span></div><div style="margin-top: 3px; font-family: 'Boston Traffic', monospace; font-size: 8px; letter-spacing: 1px; color: #2a251c">MEMORY  <span style="font-family: 'Top Secret', monospace">[LOOP 1]</span></div><div style="margin-top: 2px; font-family: 'Courier Prime', monospace; font-size: 8px; line-height: 9px; color: #2a251c">Cancel or tear down Small lie. 12 damage. Burn.</div></div><div style="position: absolute; left: 6px; top: 166px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 12px; line-height: 1; color: #a89e89; display: inline-block; transform: rotate(-3deg); opacity: 0.92; white-space: nowrap">[NEW MEMORY]</span></div></div></sc-if>
+<sc-if value="{{ hasCash }}" hint-placeholder-val="{{ true }}"><div class="loot {{cashFly}}" style="position: absolute; left: {{cashX}}px; top: {{cashY}}px; --tx: 560px; --ty: -420px; transform: rotate(-6deg)"><img src="../blobs/dc0945522493ca38b6b6890f90e20791.webp" alt="Cash from his pockets" style="position: absolute; left: 0px; top: 0px; width: 96px; height: 57px; transform: rotate(0deg); filter: drop-shadow(0 5px 5px rgba(0,0,0,0.75))"><div aria-hidden="true" style="position: absolute; left: 40px; top: -4px; width: 15px; height: 66px; background: #4c4c4c; transform: rotate(3deg)"></div><div style="position: absolute; left: 62px; top: 40px; transform: rotate(6deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(1.5% 1.7%, 50% 2.9%, 98.2% 2.5%, 99.5% 50%, 98.3% 96.9%, 50% 97.1%, 1.3% 98.6%, 1.1% 50%)"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">{{cashTag}}</span></div></div></div></sc-if>
+<sc-if value="{{ hasDrop }}" hint-placeholder-val="{{ false }}"><div class="loot {{dropFly}}" style="position: absolute; left: 1010px; top: 404px; --tx: -780px; --ty: -380px"><img src="../blobs/381b9c3d6eca393a0b2b80b3cb227727.webp" alt="Coyle’s cargo hook, a keepsake he dropped" style="position: absolute; left: 0px; top: 0px; width: 62px; height: 102px; transform: rotate(-14deg); filter: drop-shadow(0 6px 6px rgba(0,0,0,0.8))"><div style="position: absolute; left: 40px; top: 92px; transform: rotate(4deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(1.8% 1.9%, 50% 2.1%, 99.2% 3.5%, 98.9% 50%, 99.7% 99.7%, 50% 98.4%, 1.3% 94.4%, 1.4% 50%)"><span style="font-family: 'Boston Traffic', monospace; font-size: 11px; letter-spacing: 1px; color: #1b1b1b">CARGO HOOK</span></div></div></div></sc-if>
+<sc-if value="{{ hasHeat }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: {{heatX}}px; top: {{heatY}}px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-3deg); opacity: 0.92; white-space: nowrap">{{heatStamp}}</span></div></sc-if>
+<div class="{{envCls}}" style="position: absolute; left: 1146px; top: 560px; transform: rotate(5deg); filter: drop-shadow(0 6px 6px rgba(0,0,0,0.8))"><img src="../blobs/17ab6d0cace6b86cfc2764b83f7ec236.webp" alt="The deck, in its string-tie envelope" style="position: absolute; left: 0px; top: 0px; width: 74px; height: 104px; transform: rotate(0deg); "><div style="position: absolute; left: 16px; top: 46px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 20px; line-height: 1; color: #151515; display: inline-block; transform: rotate(-6deg); opacity: 0.92; white-space: nowrap">[{{deckCount}}]</span></div></div>
+<div style="position: absolute; left: 720px; top: 30px; transform: rotate(3deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65))"><div style="padding: 5px 9px 3px; background: #a4a4a4; clip-path: polygon(1.3% 6.0%, 50% 2.5%, 98.6% 2.3%, 99.3% 50%, 98.0% 96.8%, 50% 97.5%, 0.2% 94.4%, 1.5% 50%)"><span style="font-family: 'Boston Traffic', monospace; font-size: 11px; letter-spacing: 1px; color: #1b1b1b">CASH</span> <span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; line-height: 1; color: #151515; display: inline-block; transform: rotate(0deg); opacity: 0.92; white-space: nowrap">[${{cash}}]</span></div></div>
+<sc-if value="{{ showCont }}" hint-placeholder-val="{{ true }}"><button class="st-b {{contCls}}" onClick="{{cont}}" aria-label="{{contAria}}" style="left: 586px; top: 600px"><span class="st-in" style="clip-path: polygon(0.3% 1.5%, 50% 1.2%, 99.7% 0.5%, 98.9% 50%, 99.1% 99.3%, 50% 99.5%, 1.7% 95.7%, 0.8% 50%)">CONTINUE</span></button></sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 560px; top: 660px"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 16px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-2deg); opacity: 0.92; white-space: nowrap">[BACK TO THE MAP]</span></div></sc-if>
+<div class="lbl" style="position: absolute; left: 24px; top: 690px; font-family: 'Top Secret', monospace; font-size: 11px; color: #6a6a6a">[MOCKUP]</div>
+<sc-for list="{{ scs }}" as="c" hint-placeholder-count="6"><button class="mk {{c.cls}}" onClick="{{c.go}}" aria-pressed="{{c.on}}" style="left: {{c.x}}px; top: 684px"><span>{{c.t}}</span></button></sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 720}}'>
+
+const D = {"cards": {"jab": {"name": "JAB", "paper": "np", "side": "st", "type": "STRIKE", "cost": 1, "segs": [{"t": "6 damage.", "n": "", "u": ""}], "art": "../blobs/5ef4014d29a5fc05e48c18668f047c12.webp", "key": "jab"}, "leanin": {"name": "LEAN IN", "paper": "np", "side": "in", "type": "PRESSURE", "cost": 1, "segs": [{"t": "6 damage to Composure.", "n": "", "u": ""}], "art": "../blobs/5c1bfa7b0677f860e663ef633bc9c41e.webp", "key": "leanin"}, "keepcool": {"name": "KEEP COOL", "paper": "np", "side": "bo", "type": "CALM", "cost": 1, "segs": [{"t": "Prevent 6 minutes this turn.", "n": "", "u": ""}], "art": "../blobs/d4f21c6f016604bf0421217a76cc8fa4.webp", "key": "keepcool"}, "matchbook": {"name": "MATCHBOOK", "paper": "np", "side": "in", "type": "EVIDENCE", "cost": 1, "tag": "MEANS", "segs": [{"t": "4 damage. If the shown move is a Means lie, cancel it and deal +8.", "n": "", "u": ""}], "art": "../blobs/c2a5b54976c2480c82ec153b64124c65.webp", "key": "matchbook"}, "dejavu": {"name": "DEJA VU", "paper": "np", "side": "bo", "type": "ECHO", "cost": 1, "segs": [{"t": "Next turn, replay the last card you played this turn.", "n": "", "u": ""}], "art": "../blobs/750eb4a8530d3c421d5ede998aa4b2e8.webp", "key": "dejavu"}, "leanon": {"name": "LEAN ON HIM", "paper": "np", "side": "bo", "type": "STRIKE", "cost": 0, "dirty": true, "segs": [{"t": "10 damage.", "n": "", "u": ""}], "art": "../blobs/da9c76e42eb3d2e70da638d3a996a960.webp", "key": "leanon"}, "hook": {"name": "HOOK", "paper": "np", "side": "st", "type": "STRIKE", "cost": 1, "segs": [{"t": "", "n": "5", "u": "7"}, {"t": " damage. Dazed ", "n": "", "u": ""}, {"t": "", "n": "1", "u": "2"}, {"t": ".", "n": "", "u": ""}], "art": "../blobs/9576a0c8c120c8366922cb83d8d76fdb.webp", "key": "hook"}, "body": {"name": "BODY SHOT", "paper": "np", "side": "st", "type": "STRIKE", "cost": 1, "segs": [{"t": "", "n": "6", "u": "8"}, {"t": " damage. Winded ", "n": "", "u": ""}, {"t": "", "n": "1", "u": "2"}, {"t": ".", "n": "", "u": ""}], "art": "../blobs/a301c0316470538662eb203f5009c955.webp", "key": "body"}, "oldphoto": {"name": "OLD PHOTO", "paper": "np", "side": "in", "type": "EVIDENCE", "cost": 1, "tag": "MEANS", "segs": [{"t": "", "n": "6", "u": "8"}, {"t": " damage. If the shown move is a Means lie, cancel it and deal +", "n": "", "u": ""}, {"t": "", "n": "10", "u": "12"}, {"t": ".", "n": "", "u": ""}], "art": "../blobs/1ceef19fb35327de8c6911e4e4ddb5ab.webp", "key": "oldphoto"}, "lamp": {"name": "BRIGHT LAMP", "paper": "np", "side": "in", "type": "PRESSURE", "cost": 1, "segs": [{"t": "", "n": "4", "u": "6"}, {"t": " damage. Sweating ", "n": "", "u": ""}, {"t": "", "n": "1", "u": "2"}, {"t": ".", "n": "", "u": ""}], "art": "../blobs/6305467fd38fd753ab93144be122cacc.webp", "key": "lamp"}, "brace": {"name": "BRACE", "paper": "np", "side": "bo", "type": "CALM", "cost": 1, "costUp": 2, "segs": [{"t": "Prevent ", "n": "", "u": ""}, {"t": "", "n": "10", "u": "22"}, {"t": " minutes.", "n": "", "u": ""}], "art": "../blobs/e105526f75b35facca8d81f3ca998796.webp", "key": "brace"}, "grudge": {"name": "GRUDGE", "paper": "cf", "side": "st", "type": "STRIKE", "cost": 4, "kw": "HOLD", "segs": [{"t": "", "n": "22", "u": "28"}, {"t": " damage. Costs 1 less for every 15 minutes lost this fight.", "n": "", "u": ""}], "art": "../blobs/d0805ae15d43c706cc1007146f588745.webp", "key": "grudge"}, "cheap": {"name": "CHEAP SHOT", "paper": "np", "side": "st", "type": "STRIKE", "cost": 0, "dirty": true, "segs": [{"t": "", "n": "6", "u": "9"}, {"t": " damage. Draw 1.", "n": "", "u": ""}], "art": "../blobs/d6835d60ab15672315a83dfed4e7230f.webp", "key": "cheap"}, "wound": {"name": "WOUND", "paper": "np", "side": "", "type": "", "cost": null, "wound": true, "segs": [{"t": "", "n": "", "u": ""}], "art": "../blobs/a6e51dee0159fac93eaa8d6f340e8654.webp", "key": "wound"}, "uppercut": {"name": "UPPERCUT", "paper": "np", "side": "st", "type": "STRIKE", "cost": 2, "segs": [{"t": "14 damage.", "n": "", "u": ""}], "price": 6, "art": "../blobs/fdf4ea73606a60895fbede3140f44bb2.webp", "key": "uppercut"}, "guard": {"name": "GUARD UP", "paper": "cf", "side": "st", "type": "HABIT", "cost": 1, "segs": [{"t": "Whenever you play a Strike, prevent 2 minutes this turn.", "n": "", "u": ""}], "price": 9, "art": "../blobs/e2a78f4a6e240638c2088c5846914b66.webp", "key": "guard"}, "rhythm": {"name": "RHYTHM", "paper": "ph", "side": "st", "type": "HABIT", "cost": 1, "segs": [{"t": "The third Strike you play each turn deals double damage.", "n": "", "u": ""}], "price": 18, "art": "../blobs/795f577c5885a231de1da1b606770c18.webp", "key": "rhythm"}, "hotel": {"name": "HOTEL REGISTER", "paper": "np", "side": "in", "type": "EVIDENCE", "cost": 1, "tag": "OPPORTUNITY", "segs": [{"t": "6 damage. If the shown move is an Opportunity lie, cancel it and deal +10.", "n": "", "u": ""}], "art": "../blobs/6c8aef1b0047603e9f1f6d5625d424d5.webp", "key": "hotel"}, "lettalk": {"name": "LET HIM TALK", "paper": "cf", "side": "in", "type": "PRESSURE", "cost": 1, "segs": [{"t": "The shown move becomes a lie with the suspect\u2019s usual clue tag.", "n": "", "u": ""}], "art": "../blobs/c14475f15ed6de6b9b26c36f339caa73.webp", "key": "lettalk"}, "cross": {"name": "CROSS EXAMINE", "paper": "cf", "side": "in", "type": "PRESSURE", "cost": 1, "segs": [{"t": "3 damage, 3 times.", "n": "", "u": ""}], "art": "../blobs/985aab2e39348f33553f0ce252f934dc.webp", "key": "cross"}, "scar": {"name": "SCAR TISSUE", "paper": "ph", "side": "st", "type": "HABIT", "cost": 1, "segs": [{"t": "Wounds can be played for 0. They deal 8 damage, then Burn.", "n": "", "u": ""}], "art": "../blobs/e680da791d93a03316cc86568dd1678d.webp", "key": "scar"}, "breaking": {"name": "BREAKING POINT", "paper": "ph", "side": "in", "type": "PRESSURE", "cost": 4, "kw": "BURN", "segs": [{"t": "Damage equal to the Composure the suspect has lost this fight, +10.", "n": "", "u": ""}], "art": "../blobs/0ccd2f46b4d89106b840fef96629dfa3.webp", "key": "breaking"}, "round": {"name": "ROUND AND ROUND", "paper": "sv", "side": "bo", "type": "ECHO", "cost": 2, "kw": "BURN", "segs": [{"t": "Every card you play this turn echoes next turn.", "n": "", "u": ""}], "art": "../blobs/ea6a4dc19185aed68632e1dbbdcb6128.webp", "key": "round"}}, "edges": {"st": "polygon(0.00% 1.36%, 10.00% 1.68%, 20.00% 2.77%, 30.00% 1.40%, 40.00% 1.52%, 50.00% 1.76%, 60.00% 0.55%, 70.00% 1.54%, 80.00% 1.89%, 90.00% 2.38%, 100.00% 0.28%, 99.27% 10.00%, 99.78% 20.00%, 98.06% 30.00%, 98.34% 40.00%, 99.90% 50.00%, 97.64% 60.00%, 97.68% 70.00%, 98.43% 80.00%, 98.52% 90.00%, 99.62% 100.00%, 90.00% 99.95%, 80.00% 98.41%, 70.00% 99.82%, 60.00% 99.43%, 50.00% 99.27%, 40.00% 99.91%, 30.00% 98.61%, 20.00% 98.68%, 10.00% 97.47%, 0.00% 98.44%, 1.54% 90.00%, 1.20% 80.00%, 1.59% 70.00%, 1.10% 60.00%, 0.67% 50.00%, 2.39% 40.00%, 2.39% 30.00%, 2.02% 20.00%, 1.70% 10.00%)", "in": "polygon(0.6% 0.4%, 99.5% 0%, 100% 99.6%, 0% 100%)", "bo": "polygon(0.6% 0.4%, 50% 0%, 99.5% 0.3%, 100% 50%, 98.4% 58%, 99.6% 66%, 98.2% 75%, 99.7% 83%, 98.5% 91%, 99.4% 99.3%, 80% 98.2%, 60% 99.6%, 40% 98.4%, 20% 99.5%, 0.4% 98.6%, 0% 50%)", "": "polygon(0.00% 1.07%, 12.50% 2.45%, 25.00% 1.66%, 37.50% 2.72%, 50.00% 2.82%, 62.50% 0.29%, 75.00% 0.06%, 87.50% 3.77%, 100.00% 1.17%, 99.16% 12.50%, 96.42% 25.00%, 98.31% 37.50%, 96.99% 50.00%, 98.29% 62.50%, 97.70% 75.00%, 99.46% 87.50%, 97.71% 100.00%, 87.50% 96.09%, 75.00% 97.65%, 62.50% 96.66%, 50.00% 96.98%, 37.50% 99.71%, 25.00% 96.59%, 12.50% 97.34%, 0.00% 98.64%, 0.11% 87.50%, 3.12% 75.00%, 1.70% 62.50%, 2.59% 50.00%, 3.16% 37.50%, 2.57% 25.00%, 3.32% 12.50%)"}};
+function cardView(key, up, opt) {
+  const c = D.cards[key];
+  opt = opt || {};
+  const showUp = !!up;
+  const plus = !!opt.plus;
+  const segs = c.segs.map(g => ({ t: g.t, n: g.n, u: g.u, num: g.n !== '', up: showUp && g.u !== '', ocls: showUp && g.u !== '' ? 'old' : '' }));
+  return {
+    name: c.name, art: c.art, type: c.type, kw: c.kw || '', hasKw: !!c.kw, tag: c.tag || '', hasTag: !!c.tag,
+    cost: c.cost == null ? '' : c.cost, hasCost: c.cost != null, costUp: c.costUp || '', costUpShow: showUp && !!c.costUp, costOldCls: showUp && c.costUp ? 'old' : '',
+    plus: plus, segs: segs, edge: D.edges[c.side || ''], isFile: c.paper === 'cf',
+    pcls: (c.wound ? 'pp-wound' : 'pp-' + c.paper) + (c.dirty ? ' pp-dirty' : ''), artCls: opt.soft ? 'soft' : ''
+  };
+}
+
+const KEEP = [{"id": "lighter", "name": "The lighter", "src": "../blobs/6760d212963c178c10342184b758bc41.webp"}, {"id": "watch", "name": "The pocket watch", "src": "../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp"}, {"id": "notebook", "name": "The dead informant\u2019s notebook", "src": "../blobs/ea56a26e528ce2698b112a85270ea9fc.webp"}, {"id": "clipping", "name": "The clipping", "src": "../blobs/270051ea1c9a38672023e47228d9051e.webp"}];
+const SC = {
+  street: { t: 'STREET FIGHT', kind: 'street', place: 'AN ALLEY', placeSrc: '../blobs/6708da260ea8bbbd6d12a1d73c3757fa.webp', groundSrc: '../blobs/5c18e52041cbcd927ec22f8a5d9c15d9.webp', result: '[WON] [14 MIN]', cash: 4, heat: '[+1 HEAT]', offer: ['uppercut', 'guard', 'hook'], time: [2, 14] },
+  interrog: { t: 'INTERROGATION', kind: 'room', place: 'THE PHOTO STUDIO', result: '[BROKE] [22 MIN]', clue: true, memory: true, offer: ['hotel', 'lettalk', 'cross'], time: [12, 41] },
+  boss: { t: 'MINI BOSS', kind: 'street', place: 'THE WATERFRONT', placeSrc: '../blobs/de6029cceecd700008014ae5f8f24af2.webp', groundSrc: '../blobs/55255766a07f98ccbf7778f2bb1e739c.webp', result: '[WON] [31 MIN]', cash: 15, drop: true, full: true, offer: ['rhythm', 'scar', 'round'], time: [2, 58] },
+  ko: { t: 'KNOCKOUT', kind: 'street', place: 'AN ALLEY', placeSrc: '../blobs/6708da260ea8bbbd6d12a1d73c3757fa.webp', groundSrc: '../blobs/5c18e52041cbcd927ec22f8a5d9c15d9.webp', result: '[KNOCKED OUT] [+30 MIN]', none: true, stand: true, time: [3, 40] },
+  ran: { t: 'HE RAN', kind: 'street', place: 'AN ALLEY', placeSrc: '../blobs/6708da260ea8bbbd6d12a1d73c3757fa.webp', groundSrc: '../blobs/5c18e52041cbcd927ec22f8a5d9c15d9.webp', result: '[HE RAN] [-$5]', none: true, empty: true, lost: 5, time: [1, 26] },
+  failed: { t: 'FAILED', kind: 'room', place: 'THE PHOTO STUDIO', result: '[HE WALKED] [+3 HEAT] [WARNED]', none: true, empty: true, heat3: true, time: [12, 58] },
+};
+const ORDER = ['street', 'interrog', 'boss', 'ko', 'ran', 'failed'];
+class Component extends DCLogic {
+  st() { return this.state || {}; }
+  go(k) { this.setState({ sc: k, sel: null, taken: false, cut: {}, cont: false, done: false, n: (this.st().n || 0) + 1 }); }
+  componentDidMount() { if (!this.st().sc) this.go('street'); }
+  componentWillUnmount() { if (this._t) clearTimeout(this._t); }
+  later(ms, f) { if (this._t) clearTimeout(this._t); this._t = setTimeout(f, ms); }
+  renderVals() {
+    const s = this.st(), k = s.sc || 'street', c = SC[k], cut = s.cut || {};
+    const v = {};
+    v.isStreet = c.kind === 'street'; v.isRoom = c.kind === 'room';
+    v.placeSrc = c.placeSrc || ''; v.groundSrc = c.groundSrc || '';
+    v.slumpStreet = v.isStreet && !c.none; v.standStreet = !!c.stand; v.slumpRoom = v.isRoom && !c.none;
+    v.placeName = c.place; v.resultStamp = c.result; v.resultColor = c.none ? '#a4a4a4' : '#b4b4b4';
+    v.time = '[' + c.time[0] + ':' + String(c.time[1]).padStart(2, '0') + ' A.M.]'.replace(' A.M.', c.time[0] >= 10 && c.time[0] < 12 ? ' P.M.' : ' A.M.');
+    v.hd = (c.time[0] % 12) * 30 + c.time[1] * 0.5; v.md = c.time[1] * 6;
+    const offer = c.none ? [] : c.offer;
+    const sel = s.sel;
+    v.offer = offer.map((key, i) => ({
+      x: 340 + i * 216, r: [-3, 1, 3][i], d: (0.08 + i * 0.12).toFixed(2), card: cardView(key, false), on: sel === i,
+      cls: s.taken ? (sel === i ? 'gone' : 'dim') : sel === i ? 'sel' : sel != null ? 'dim' : '',
+      aria: D.cards[key].name + (sel === i ? ', picked' : ''),
+      pick: () => { if (this.st().taken) return; this.setState({ sel: this.st().sel === i ? null : i }); }
+    }));
+    v.showTake = sel != null && !s.taken; v.takeX = 340 + (sel || 0) * 216 + 46;
+    v.take = () => { this.setState({ taken: true }); };
+    v.mustTake = !c.none && !s.taken && sel == null;
+    v.hasClue = !!c.clue; v.hasMemory = !!c.memory;
+    v.hasCash = !!c.cash; v.cashTag = '[+$' + (c.cash || 0) + ']';
+    v.cashX = v.isRoom ? 170 : 160; v.cashY = v.isRoom ? 470 : 472;
+    v.hasDrop = !!c.drop && !c.full;
+    v.hasHeat = !!c.heat || !!c.heat3; v.heatStamp = c.heat || '[+3 HEAT]'; v.heatX = c.heat3 ? 520 : 1060; v.heatY = c.heat3 ? 300 : 500;
+    const fly = s.cont ? 'fly' : '';
+    v.clueFly = fly; v.cashFly = fly; v.dropFly = (s.cont || (c.full && Object.keys(cut).length === 0 && false)) ? 'fly' : '';
+    // keepsake thread: four carried; the boss's drop joins when you continue... it hangs as a fifth until one is cut
+    let kps = KEEP.map(x => Object.assign({}, x));
+    if (c.drop) kps.push({ id: 'hook', name: 'cargo hook', src: '../blobs/381b9c3d6eca393a0b2b80b3cb227727.webp' });
+    const alive = kps.filter(x => !cut[x.id]).length;
+    const mustCut = !!c.full && alive > 4;
+    v.mustCut = mustCut;
+    v.kps = kps.map((x, i) => ({ x: 20 + i * 60, src: x.src, cls: (cut[x.id] ? 'cut' : '') + (mustCut ? ' can' : ''),
+      aria: x.name + (mustCut ? ': cut it loose and leave it behind' : ''),
+      cutIt: () => { if (!mustCut || cut[x.id]) return; const n = Object.assign({}, cut); n[x.id] = true; this.setState({ cut: n }); } }));
+    v.threadW = 30 + kps.length * 60;
+    const ready = (c.none || s.taken) && !mustCut;
+    v.showCont = true; v.contCls = ready && !s.cont ? 'lit' : (s.cont ? 'off' : 'off');
+    v.contAria = ready ? 'Continue to the map' : (mustCut ? 'Cut one keepsake loose first' : 'Take one card first');
+    v.cont = () => { if (!ready || this.st().cont) return; this.setState({ cont: true }); this.later(900, () => this.setState({ done: true })); };
+    v.done = !!s.done;
+    v.envCls = s.taken ? 'rise' : '';
+    v.deckCount = 21 + (s.taken ? 1 : 0);
+    let cash = 34 - (c.lost || 0); if (s.cont && c.cash) cash += c.cash; v.cash = cash;
+    v.scs = ORDER.map((x, i) => ({ t: SC[x].t, x: 90 + i * 118, on: k === x, cls: k === x ? 'on' : '', go: () => this.go(x) }));
+    v.say = s.done ? 'Back to the map.' : s.taken ? 'Card taken.' : '';
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>

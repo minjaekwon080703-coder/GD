@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backdrops: rooms</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#0e0e0e}
+.grey{background:#a4a4a4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b{position:absolute;padding:0;border:0;background:none;cursor:pointer;min-height:44px;display:flex;align-items:center;transition:translate .15s ease-out;filter:drop-shadow(0 4px 5px rgba(0,0,0,0.7));z-index:4}
+.st-b:hover,.st-b:focus-visible{translate:0 -3px}
+.st-b:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.st-in{display:block;padding:9px 12px 6px;background:#6a6a6a;font-family:'Boston Traffic','Courier New',monospace;font-size:13px;letter-spacing:1px;color:#141414;white-space:nowrap}
+.st-b.lit .st-in{background:#b4b4b4 url(../blobs/d65e1671b35410d662b94876c9834d50.webp) center/cover}
+.st-b.lit{translate:0 -4px}
+.st-b.off{opacity:.35;cursor:default}
+.st-b.off:hover{translate:0 0}
+.lbl{position:absolute;font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#7a7a7a;z-index:4;white-space:nowrap}
+.strip{position:absolute;display:block;transition:opacity .35s ease-out}
+.fig{position:absolute;filter:brightness(.5) contrast(1.15) drop-shadow(0 10px 12px rgba(0,0,0,0.85));transition:opacity .3s}
+.sway{animation:sway 9s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translate(0,0) rotate(-.4deg)}50%{transform:translate(-6px,1px) rotate(-.2deg)}}
+.drift{animation:drift 14s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(10px,0)}}
+.flick{animation:flick 3.2s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.85}40%{opacity:.7}60%{opacity:.92}}
+@media (prefers-reduced-motion: reduce){.sway,.drift,.flick{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0e0e0e; font-family: 'Courier Prime', 'Courier New', monospace; color: #9d9d9d">
+<h1 style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0">Backdrops: interrogation rooms and bars</h1>
+<img class="strip sway" src="../blobs/8ff30a0a0f742a46d90c9338bb2a411a.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_studio}}">
+<img class="strip sway" src="../blobs/598d5e44f802061c4d2a8d313a1155ac.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_hotelbar}}">
+<img class="strip sway" src="../blobs/149cd72916e165008accc956174b74e4.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_courier}}">
+<img class="strip sway" src="../blobs/be4a307e6bde773f124b1c55a9cc221d.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_jazz}}">
+<img class="strip sway" src="../blobs/f2163da67527d0eb47d718cd186f031c.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_chapel}}">
+<img class="strip sway" src="../blobs/c223aadf5081f2bc2311767899dbad03.webp" alt="" aria-hidden="true" style="left: -20px; top: -14px; width: 1320px; height: 440px; opacity: {{w_pub}}">
+<sc-if value="{{ isStudio }}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" class="flick" style="position: absolute; left: 40px; top: 60px; width: 420px; height: 330px; background: radial-gradient(closest-side, rgba(140,28,24,0.55), rgba(140,28,24,0)); mix-blend-mode: screen; clip-path: polygon(4% 10%, 30% 0, 62% 6%, 96% 2%, 100% 40%, 92% 78%, 96% 100%, 54% 94%, 22% 100%, 0 70%); z-index: 1"></div><div aria-hidden="true" class="flick" style="position: absolute; left: 120px; top: 120px; width: 220px; height: 180px; background: radial-gradient(closest-side, rgba(160,34,28,0.45), rgba(160,34,28,0)); mix-blend-mode: screen; clip-path: polygon(10% 0, 90% 12%, 100% 70%, 70% 100%, 6% 88%, 0 30%); z-index: 1"></div></sc-if>
+<p style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0">{{altText}}</p>
+<div aria-hidden="true" style="position: absolute; left: 842px; top: 34px; width: 96px; height: 96px; transform: rotate(3deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.75)); z-index: 3"><img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; inset: 0; width: 96px; height: 96px"><img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 45.35px; top: 27.68px; width: 5.38px; height: 28.55px; transform-origin: 2.65px 20.32px; transform: rotate({{hd}}deg); transition: transform .55s"><img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 45.48px; top: 19.57px; width: 4.97px; height: 36.00px; transform-origin: 2.48px 28.43px; transform: rotate({{md}}deg); transition: transform .55s"></div>
+<div style="position: absolute; left: 834px; top: 132px; transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.65)); z-index: 3"><div class="grey" style="width: 112px; box-sizing: border-box; padding: 5px 9px 3px; clip-path: polygon(0.9% 1.4%, 50% 0.2%, 98.3% 1.9%, 98.4% 50%, 98.4% 94.2%, 50% 98.4%, 0.8% 97.7%, 1.2% 50%)"><div style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; color: #151515; text-align: center; line-height: 18px">[2:47 A.M.]</div></div></div>
+<sc-if value="{{ figs }}" hint-placeholder-val="{{ true }}"><img class="fig" src="../blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp" alt="" aria-hidden="true" style="left: 498px; top: 150px; width: 284px; height: 340px; object-fit: cover; object-position: 50% 0; z-index: 2"></sc-if>
+<div aria-hidden="true" style="position: absolute; left: 380px; top: 280px; width: 520px; height: 260px; background: radial-gradient(ellipse 50% 46% at 50% 86%, rgba(150,150,150,0.18), rgba(150,150,150,0) 70%); z-index: 2"></div>
+<img class="strip" src="../blobs/55255766a07f98ccbf7778f2bb1e739c.webp" alt="" aria-hidden="true" style="left: -30px; top: 452px; width: 1340px; height: 112px; object-fit: cover; filter: brightness(.75) drop-shadow(0 -8px 10px rgba(0,0,0,0.85)); z-index: 3">
+<div style="position: absolute; left: 30px; top: 24px; transform: rotate(-2deg); filter: drop-shadow(0 5px 6px rgba(0,0,0,0.7)); z-index: 3"><div class="grey" style="padding: 9px 16px 5px; clip-path: polygon(0.5% 5.4%, 50% 0.0%, 98.8% 1.7%, 98.8% 50%, 98.2% 99.0%, 50% 98.1%, 0.1% 97.7%, 0.2% 50%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 26px; letter-spacing: 2px; color: #151515; line-height: 1">{{roomName}}</div></div></div>
+<sc-if value="{{ reuse }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 40px; top: 76px; z-index: 3"><span style="font-family: 'Top Secret', 'Courier New', monospace; font-size: 14px; line-height: 1; color: #a4a4a4; display: inline-block; transform: rotate(-1deg); opacity: 0.92; white-space: nowrap">[SAME PHOTO AS THE STOP] [NEW VIEW]</span></div></sc-if>
+<div class="lbl" style="left: 30px; top: 604px">[ROOM]</div>
+<button class="st-b {{c_studio}}" onClick="{{go_studio}}" style="left: 100px; top: 590px; rotate: -1.5deg"><span class="st-in" style="clip-path: polygon(1.1% 2.0%, 50% 1.7%, 99.9% 4.9%, 98.8% 50%, 99.6% 97.9%, 50% 98.1%, 0.3% 97.6%, 1.1% 50%)">PHOTO STUDIO</span></button>
+<button class="st-b {{c_hotelbar}}" onClick="{{go_hotelbar}}" style="left: 254px; top: 590px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(1.9% 5.8%, 50% 1.8%, 98.7% 5.4%, 98.0% 50%, 98.2% 97.4%, 50% 98.8%, 0.3% 97.8%, 1.8% 50%)">HOTEL BAR</span></button>
+<button class="st-b {{c_courier}}" onClick="{{go_courier}}" style="left: 380px; top: 590px; rotate: -0.5deg"><span class="st-in" style="clip-path: polygon(0.8% 2.6%, 50% 0.7%, 98.6% 5.8%, 98.8% 50%, 99.9% 99.5%, 50% 98.8%, 0.5% 99.9%, 1.0% 50%)">THE COURIER</span></button>
+<button class="st-b {{c_jazz}}" onClick="{{go_jazz}}" style="left: 516px; top: 590px; rotate: 1.5deg"><span class="st-in" style="clip-path: polygon(0.8% 1.9%, 50% 3.0%, 99.0% 1.7%, 99.0% 50%, 98.2% 97.7%, 50% 98.3%, 0.6% 98.7%, 1.7% 50%)">JAZZ CLUB</span></button>
+<button class="st-b {{c_chapel}}" onClick="{{go_chapel}}" style="left: 640px; top: 590px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(0.0% 3.2%, 50% 0.8%, 99.9% 4.7%, 98.5% 50%, 98.5% 94.9%, 50% 100.0%, 0.6% 97.6%, 0.9% 50%)">CHAPEL</span></button>
+<button class="st-b {{c_pub}}" onClick="{{go_pub}}" style="left: 742px; top: 590px; rotate: 1deg"><span class="st-in" style="clip-path: polygon(1.3% 3.6%, 50% 2.2%, 98.2% 4.6%, 98.6% 50%, 99.1% 96.0%, 50% 97.9%, 1.1% 96.8%, 0.7% 50%)">PUB</span></button>
+<button class="st-b {{figCls}}" onClick="{{toggleFigs}}" aria-label="Show or hide the stand-in suspect" style="left: 1150px; top: 590px; rotate: -1deg"><span class="st-in" style="clip-path: polygon(1.5% 3.5%, 50% 0.1%, 98.5% 2.7%, 99.8% 50%, 99.8% 97.3%, 50% 97.0%, 1.6% 96.6%, 1.2% 50%)">FIGURES</span></button>
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.14; mix-blend-mode: overlay; z-index: 5"><filter id="bgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1280" height="720" filter="url(#bgrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1280, "height": 720}}'>
+class Component extends DCLogic {
+  state = { room: 'studio', figs: true };
+  renderVals() {
+    const s = this.state, ROOMS = [["studio", "PHOTO STUDIO", "THE PHOTO STUDIO", "MOREAU"], ["hotelbar", "HOTEL BAR", "THE HOTEL BAR", ""], ["courier", "THE COURIER", "THE COURIER BUILDING", ""], ["jazz", "JAZZ CLUB", "THE JAZZ CLUB", ""], ["chapel", "CHAPEL", "THE CHAPEL", ""], ["pub", "PUB", "THE PUB", ""]];
+    const v = { figs: s.figs, figCls: s.figs ? 'lit' : '', isStudio: s.room === 'studio', reuse: s.room === 'chapel' || s.room === 'pub', hd: 83.5, md: 282 };
+    for (const r of ROOMS) {
+      const k = r[0];
+      v['w_' + k] = s.room === k ? 1 : 0;
+      v['c_' + k] = s.room === k ? 'lit' : '';
+      v['go_' + k] = () => this.setState({ room: k });
+    }
+    v.toggleFigs = () => this.setState({ figs: !s.figs });
+    const r = ROOMS.find(x => x[0] === s.room);
+    v.roomName = r[2];
+    v.altText = 'Interrogation backdrop: ' + r[2].toLowerCase() + ', one torn back-wall strip behind the table' + (s.figs ? ', with a stand-in suspect.' : '.');
+    return v;
+  }
+}
+</script>
+</body>
+</html>

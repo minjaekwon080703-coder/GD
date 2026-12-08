@@ -206,7 +206,7 @@ What Kessler carries from loop to loop. The rules are under **Memory cards** in 
 | M8 | Nobody home | The nobody's I was home all night (Opportunity) | Opener. Hold. Cancel his I was home all night, or tear it down once told. 12 damage. Burn. Lost after a warning | The nobody's interrogation |
 
 ### Clue memories (3) and the Negative
-Kessler's own Motive, Means and Opportunity. On the case board they count toward accusing (2 of 3); as cards they work only in the final fight, against his denials in phase 1.
+Kessler's own Motive, Means and Opportunity. On the case board **all three are needed to accuse** (changed December 7, 2026, from 2 of 3; see Gameplay.md, Case board and accusing); as cards they work only in the final fight, against his denials in phase 1.
 
 | # | Card | From | Effect (draft numbers) | Works in |
 |---|---|---|---|---|

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Choirboy, puppet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#202020}
+.g-choir-root{transform-origin:420px 930px;rotate:0deg}
+.g-choir-legF{transform-origin:380px 445.6px;rotate:-10deg}
+.g-choir-shinF{transform-origin:375.6px 674.4px;rotate:6deg}
+.g-choir-legN{transform-origin:460px 445.6px;rotate:10deg}
+.g-choir-shinN{transform-origin:466.6px 674.4px;rotate:-3deg}
+.g-choir-torso{transform-origin:420px 432.4px;rotate:-3deg}
+.g-choir-fu{transform-origin:314px 240.6px;rotate:36deg}
+.g-choir-ff{transform-origin:303.0px 399.0px;rotate:128deg}
+.g-choir-fh{transform-origin:298.6px 546.4px;rotate:6deg}
+.g-choir-head{transform-origin:420px 190.4px;rotate:-4deg}
+.g-choir-nu{transform-origin:521.0px 256.6px;rotate:22deg}
+.g-choir-nf{transform-origin:532.0px 415.0px;rotate:118deg}
+.g-choir-nh{transform-origin:529.8px 562.4px;rotate:4deg}
+@keyframes i-choir-root{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 5px}}
+.g-choir-root{animation:i-choir-root 1.3s ease-in-out 0s infinite}
+@keyframes i-choir-torso{0%,100%{rotate:-3deg}50%{rotate:-4.6deg}}
+.g-choir-torso{animation:i-choir-torso 2.6s ease-in-out 0s infinite}
+@keyframes i-choir-head{0%,100%{rotate:-4deg}50%{rotate:-2.5deg}}
+.g-choir-head{animation:i-choir-head 3.8s ease-in-out -.6s infinite}
+@keyframes i-choir-fu{0%,100%{rotate:36deg}50%{rotate:38deg}}
+.g-choir-fu{animation:i-choir-fu 2.6s ease-in-out -.4s infinite}
+@keyframes i-choir-nu{0%,100%{rotate:22deg}50%{rotate:20deg}}
+.g-choir-nu{animation:i-choir-nu 2.6s ease-in-out -.9s infinite}
+@keyframes i-choir-nh{0%,100%{rotate:4deg}50%{rotate:0deg}}
+.g-choir-nh{animation:i-choir-nh 2.0s ease-in-out 0s infinite}
+@keyframes jab-choir-legF{0%{rotate:-10deg;--lift:0.0px}16%{rotate:-14deg;--lift:0.4px}32%{rotate:-10deg;--lift:0.0px}50%{rotate:-14deg;--lift:0.4px}68%,100%{rotate:-10deg;--lift:0.0px}}
+.jab .g-choir-legF{animation:jab-choir-legF 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-shinF{0%{rotate:6deg;--lift:0.0px}16%{rotate:8deg;--lift:0.2px}32%{rotate:6deg;--lift:0.0px}50%{rotate:8deg;--lift:0.2px}68%,100%{rotate:6deg;--lift:0.0px}}
+.jab .g-choir-shinF{animation:jab-choir-shinF 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-legN{0%{rotate:10deg;--lift:0.0px}16%{rotate:14deg;--lift:0.4px}32%{rotate:10deg;--lift:0.0px}50%{rotate:14deg;--lift:0.4px}68%,100%{rotate:10deg;--lift:0.0px}}
+.jab .g-choir-legN{animation:jab-choir-legN 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-torso{0%{rotate:-3deg;--lift:0.0px}16%{rotate:-10deg;--lift:0.6px}32%{rotate:-3deg;--lift:0.0px}50%{rotate:-10deg;--lift:0.6px}68%,100%{rotate:-3deg;--lift:0.0px}}
+.jab .g-choir-torso{animation:jab-choir-torso 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-head{0%{rotate:-4deg;--lift:0.0px}16%{rotate:-6deg;--lift:0.2px}32%{rotate:-4deg;--lift:0.0px}50%{rotate:-6deg;--lift:0.2px}68%,100%{rotate:-4deg;--lift:0.0px}}
+.jab .g-choir-head{animation:jab-choir-head 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nu{0%{rotate:22deg;--lift:0.0px}16%{rotate:86deg;--lift:5.8px}32%{rotate:22deg;--lift:0.0px}50%{rotate:86deg;--lift:5.8px}68%,100%{rotate:22deg;--lift:0.0px}}
+.jab .g-choir-nu{animation:jab-choir-nu 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nf{0%{rotate:118deg;--lift:0.0px}16%{rotate:4deg;--lift:7.0px}32%{rotate:118deg;--lift:0.0px}50%{rotate:4deg;--lift:7.0px}68%,100%{rotate:118deg;--lift:0.0px}}
+.jab .g-choir-nf{animation:jab-choir-nf 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nh{0%{rotate:4deg;--lift:0.0px}16%{rotate:0deg;--lift:0.4px}32%{rotate:4deg;--lift:0.0px}50%{rotate:0deg;--lift:0.4px}68%,100%{rotate:4deg;--lift:0.0px}}
+.jab .g-choir-nh{animation:jab-choir-nh 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-root{0%{rotate:0deg;translate:0 0}16%{rotate:0deg;translate:-14px 0}32%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:-18px 0}68%,100%{rotate:0deg;translate:0 0}}
+.jab .g-choir-root{animation:jab-choir-root 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes counter-choir-legF{0%{rotate:-10deg;--lift:0.0px}20%,62%{rotate:-6deg;--lift:0.4px}74%{rotate:-16deg;--lift:0.5px}100%{rotate:-10deg;--lift:0.0px}}
+.counter .g-choir-legF{animation:counter-choir-legF 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-shinF{0%{rotate:6deg;--lift:0.0px}20%,62%{rotate:6deg;--lift:0.0px}74%{rotate:8deg;--lift:0.2px}100%{rotate:6deg;--lift:0.0px}}
+.counter .g-choir-shinF{animation:counter-choir-shinF 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-legN{0%{rotate:10deg;--lift:0.0px}20%,62%{rotate:12deg;--lift:0.2px}74%{rotate:20deg;--lift:0.9px}100%{rotate:10deg;--lift:0.0px}}
+.counter .g-choir-legN{animation:counter-choir-legN 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-shinN{0%{rotate:-3deg;--lift:0.0px}20%,62%{rotate:-3deg;--lift:0.0px}74%{rotate:-6deg;--lift:0.3px}100%{rotate:-3deg;--lift:0.0px}}
+.counter .g-choir-shinN{animation:counter-choir-shinN 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-torso{0%{rotate:-3deg;--lift:0.0px}20%,62%{rotate:6deg;--lift:0.8px}74%{rotate:-16deg;--lift:1.2px}100%{rotate:-3deg;--lift:0.0px}}
+.counter .g-choir-torso{animation:counter-choir-torso 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-fu{0%{rotate:36deg;--lift:0.0px}20%,62%{rotate:48deg;--lift:1.1px}74%{rotate:30deg;--lift:0.5px}100%{rotate:36deg;--lift:0.0px}}
+.counter .g-choir-fu{animation:counter-choir-fu 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-head{0%{rotate:-4deg;--lift:0.0px}20%,62%{rotate:4deg;--lift:0.7px}74%{rotate:-6deg;--lift:0.2px}100%{rotate:-4deg;--lift:0.0px}}
+.counter .g-choir-head{animation:counter-choir-head 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nu{0%{rotate:22deg;--lift:0.0px}20%,62%{rotate:36deg;--lift:1.3px}74%{rotate:94deg;--lift:6.5px}100%{rotate:22deg;--lift:0.0px}}
+.counter .g-choir-nu{animation:counter-choir-nu 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nf{0%{rotate:118deg;--lift:0.0px}20%,62%{rotate:132deg;--lift:1.3px}74%{rotate:18deg;--lift:7.0px}100%{rotate:118deg;--lift:0.0px}}
+.counter .g-choir-nf{animation:counter-choir-nf 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nh{0%{rotate:4deg;--lift:0.0px}20%,62%{rotate:4deg;--lift:0.0px}74%{rotate:0deg;--lift:0.4px}100%{rotate:4deg;--lift:0.0px}}
+.counter .g-choir-nh{animation:counter-choir-nh 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-root{0%{rotate:0deg;translate:0 0}20%,62%{rotate:0deg;translate:10px 0}74%{rotate:0deg;translate:-22px 0}100%{rotate:0deg;translate:0 0}}
+.counter .g-choir-root{animation:counter-choir-root 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes hookp-choir-legF{0%{rotate:-10deg;--lift:0.0px}30%{rotate:-10deg;--lift:0.0px}50%,62%{rotate:-16deg;--lift:0.5px}100%{rotate:-10deg;--lift:0.0px}}
+.hookp .g-choir-legF{animation:hookp-choir-legF 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-shinF{0%{rotate:6deg;--lift:0.0px}30%{rotate:6deg;--lift:0.0px}50%,62%{rotate:8deg;--lift:0.2px}100%{rotate:6deg;--lift:0.0px}}
+.hookp .g-choir-shinF{animation:hookp-choir-shinF 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-legN{0%{rotate:10deg;--lift:0.0px}30%{rotate:10deg;--lift:0.0px}50%,62%{rotate:20deg;--lift:0.9px}100%{rotate:10deg;--lift:0.0px}}
+.hookp .g-choir-legN{animation:hookp-choir-legN 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-shinN{0%{rotate:-3deg;--lift:0.0px}30%{rotate:-3deg;--lift:0.0px}50%,62%{rotate:-6deg;--lift:0.3px}100%{rotate:-3deg;--lift:0.0px}}
+.hookp .g-choir-shinN{animation:hookp-choir-shinN 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-torso{0%{rotate:-3deg;--lift:0.0px}30%{rotate:2deg;--lift:0.4px}50%,62%{rotate:-16deg;--lift:1.2px}100%{rotate:-3deg;--lift:0.0px}}
+.hookp .g-choir-torso{animation:hookp-choir-torso 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-fu{0%{rotate:36deg;--lift:0.0px}30%{rotate:30deg;--lift:0.5px}50%,62%{rotate:30deg;--lift:0.5px}100%{rotate:36deg;--lift:0.0px}}
+.hookp .g-choir-fu{animation:hookp-choir-fu 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-ff{0%{rotate:128deg;--lift:0.0px}30%{rotate:126deg;--lift:0.2px}50%,62%{rotate:128deg;--lift:0.0px}100%{rotate:128deg;--lift:0.0px}}
+.hookp .g-choir-ff{animation:hookp-choir-ff 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-head{0%{rotate:-4deg;--lift:0.0px}30%{rotate:-2deg;--lift:0.2px}50%,62%{rotate:-6deg;--lift:0.2px}100%{rotate:-4deg;--lift:0.0px}}
+.hookp .g-choir-head{animation:hookp-choir-head 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nu{0%{rotate:22deg;--lift:0.0px}30%{rotate:14deg;--lift:0.7px}50%,62%{rotate:94deg;--lift:6.5px}100%{rotate:22deg;--lift:0.0px}}
+.hookp .g-choir-nu{animation:hookp-choir-nu 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nf{0%{rotate:118deg;--lift:0.0px}30%{rotate:132deg;--lift:1.3px}50%,62%{rotate:18deg;--lift:7.0px}100%{rotate:118deg;--lift:0.0px}}
+.hookp .g-choir-nf{animation:hookp-choir-nf 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nh{0%{rotate:4deg;--lift:0.0px}30%{rotate:4deg;--lift:0.0px}50%,62%{rotate:0deg;--lift:0.4px}100%{rotate:4deg;--lift:0.0px}}
+.hookp .g-choir-nh{animation:hookp-choir-nh 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-root{0%{rotate:0deg;translate:0 0}30%{rotate:0deg;translate:6px 0}50%,62%{rotate:0deg;translate:-24px 0}100%{rotate:0deg;translate:0 0}}
+.hookp .g-choir-root{animation:hookp-choir-root 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes verse-choir-torso{0%{rotate:-3deg;--lift:0.0px}18%{rotate:3deg;--lift:0.5px}34%{rotate:3deg;--lift:0.5px}50%{rotate:3deg;--lift:0.5px}66%{rotate:3deg;--lift:0.5px}82%{rotate:3deg;--lift:0.5px}100%{rotate:-3deg;--lift:0.0px}}
+.verse .g-choir-torso{animation:verse-choir-torso 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-fu{0%{rotate:36deg;--lift:0.0px}18%{rotate:4deg;--lift:2.9px}34%{rotate:4deg;--lift:2.9px}50%{rotate:4deg;--lift:2.9px}66%{rotate:4deg;--lift:2.9px}82%{rotate:4deg;--lift:2.9px}100%{rotate:36deg;--lift:0.0px}}
+.verse .g-choir-fu{animation:verse-choir-fu 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-ff{0%{rotate:128deg;--lift:0.0px}18%{rotate:12deg;--lift:7.0px}34%{rotate:12deg;--lift:7.0px}50%{rotate:12deg;--lift:7.0px}66%{rotate:12deg;--lift:7.0px}82%{rotate:12deg;--lift:7.0px}100%{rotate:128deg;--lift:0.0px}}
+.verse .g-choir-ff{animation:verse-choir-ff 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-fh{0%{rotate:6deg;--lift:0.0px}18%{rotate:0deg;--lift:0.5px}34%{rotate:0deg;--lift:0.5px}50%{rotate:0deg;--lift:0.5px}66%{rotate:0deg;--lift:0.5px}82%{rotate:0deg;--lift:0.5px}100%{rotate:6deg;--lift:0.0px}}
+.verse .g-choir-fh{animation:verse-choir-fh 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-head{0%{rotate:-4deg;--lift:0.0px}18%{rotate:16deg;--lift:1.8px}34%{rotate:16deg;--lift:1.8px}50%{rotate:16deg;--lift:1.8px}66%{rotate:16deg;--lift:1.8px}82%{rotate:16deg;--lift:1.8px}100%{rotate:-4deg;--lift:0.0px}}
+.verse .g-choir-head{animation:verse-choir-head 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nu{0%{rotate:22deg;--lift:0.0px}18%{rotate:8deg;--lift:1.3px}34%{rotate:8deg;--lift:1.3px}50%{rotate:8deg;--lift:1.3px}66%{rotate:8deg;--lift:1.3px}82%{rotate:8deg;--lift:1.3px}100%{rotate:22deg;--lift:0.0px}}
+.verse .g-choir-nu{animation:verse-choir-nu 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nf{0%{rotate:118deg;--lift:0.0px}18%{rotate:112deg;--lift:0.5px}34%{rotate:102deg;--lift:1.4px}50%{rotate:112deg;--lift:0.5px}66%{rotate:102deg;--lift:1.4px}82%{rotate:112deg;--lift:0.5px}100%{rotate:118deg;--lift:0.0px}}
+.verse .g-choir-nf{animation:verse-choir-nf 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nh{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}34%{rotate:-24deg;--lift:2.5px}50%{rotate:-30deg;--lift:3.1px}66%{rotate:-24deg;--lift:2.5px}82%{rotate:-30deg;--lift:3.1px}100%{rotate:4deg;--lift:0.0px}}
+.verse .g-choir-nh{animation:verse-choir-nh 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-root{0%{rotate:0deg;translate:0 0}18%,82%{rotate:0deg;translate:4px 0}100%{rotate:0deg;translate:0 0}}
+.verse .g-choir-root{animation:verse-choir-root 2.4s ease-in-out 0.00s 1 backwards}
+.verse .choir-openN{animation:verse-choir-s-openN 2.4s linear 0.00s 1 backwards}
+@keyframes verse-choir-s-openN{0%,13.9%{opacity:0}14%,90%{opacity:1}90.1%,100%{opacity:0}}
+.verse .choir-fistN{animation:verse-choir-h-fistN 2.4s linear 0.00s 1 backwards}
+@keyframes verse-choir-h-fistN{0%,13.9%{opacity:1}14%,90%{opacity:0}90.1%,100%{opacity:1}}
+@keyframes hit-choir-legF{0%{rotate:-10deg;--lift:0.0px}20%{rotate:-14deg;--lift:0.4px}55%{rotate:-10deg;--lift:0.0px}100%{rotate:-10deg;--lift:0.0px}}
+.hit .g-choir-legF{animation:hit-choir-legF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-shinF{0%{rotate:6deg;--lift:0.0px}20%{rotate:9deg;--lift:0.3px}55%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.hit .g-choir-shinF{animation:hit-choir-shinF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-legN{0%{rotate:10deg;--lift:0.0px}20%{rotate:16deg;--lift:0.5px}55%{rotate:10deg;--lift:0.0px}100%{rotate:10deg;--lift:0.0px}}
+.hit .g-choir-legN{animation:hit-choir-legN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-shinN{0%{rotate:-3deg;--lift:0.0px}20%{rotate:4deg;--lift:0.6px}55%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.hit .g-choir-shinN{animation:hit-choir-shinN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-torso{0%{rotate:-3deg;--lift:0.0px}20%{rotate:12deg;--lift:1.3px}55%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.hit .g-choir-torso{animation:hit-choir-torso .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-fu{0%{rotate:36deg;--lift:0.0px}20%{rotate:10deg;--lift:2.3px}55%{rotate:36deg;--lift:0.0px}100%{rotate:36deg;--lift:0.0px}}
+.hit .g-choir-fu{animation:hit-choir-fu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-ff{0%{rotate:128deg;--lift:0.0px}20%{rotate:80deg;--lift:4.3px}55%{rotate:128deg;--lift:0.0px}100%{rotate:128deg;--lift:0.0px}}
+.hit .g-choir-ff{animation:hit-choir-ff .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-head{0%{rotate:-4deg;--lift:0.0px}20%{rotate:15deg;--lift:1.7px}55%{rotate:2deg;--lift:0.5px}100%{rotate:-4deg;--lift:0.0px}}
+.hit .g-choir-head{animation:hit-choir-head .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-nu{0%{rotate:22deg;--lift:0.0px}20%{rotate:4deg;--lift:1.6px}55%{rotate:22deg;--lift:0.0px}100%{rotate:22deg;--lift:0.0px}}
+.hit .g-choir-nu{animation:hit-choir-nu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-nf{0%{rotate:118deg;--lift:0.0px}20%{rotate:90deg;--lift:2.5px}55%{rotate:118deg;--lift:0.0px}100%{rotate:118deg;--lift:0.0px}}
+.hit .g-choir-nf{animation:hit-choir-nf .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-root{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:18px 0}55%{rotate:0deg;translate:5px 0}100%{rotate:0deg;translate:0 0}}
+.hit .g-choir-root{animation:hit-choir-root .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+.choir-openN{opacity:0}
+
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.scraps{position:absolute;inset:0}
+.scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.hit .scrap{animation-name:scrap;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+.ctl:hover .strip{translate:0 -3px}.strip{transition:translate .15s ease-out}
+.ctl:focus-visible{outline:2px solid #b3b3b3;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.g,.pc,.scrap,.prop{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 800px; height: 960px; overflow: hidden; background: #202020; font-family: 'Boston Traffic', 'Courier New', monospace; color: #c5c5c5">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 55% 35%, #282828 0%, #1c1c1c 100%)"></div><img aria-hidden="true" src="../blobs/a1efd82e218c833993d8088336631227.webp" alt="" style="position: absolute; left: 30px; top: 80px; width: 740px; height: 400px; transform: rotate(-2deg) scaleX(-1); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><img aria-hidden="true" src="../blobs/b1b9b92c5233f1a2b790dcc788faee1c.webp" alt="" style="position: absolute; left: 560px; top: 260px; width: 210px; height: 420px; transform: rotate(3deg); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><div aria-hidden="true" style="position: absolute; left: 40px; top: 20px; width: 270px; transform: rotate(-3deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.7))"><div style="box-sizing: border-box; padding: 10px 14px 12px; background: #999999; clip-path: polygon(0.0% 0.0%, 3.3% 2.2%, 7.5% 2.1%, 14.0% 2.3%, 17.9% 1.8%, 23.3% 0.9%, 27.4% 2.7%, 33.2% 0.5%, 36.9% 1.4%, 40.3% 0.0%, 43.6% 0.1%, 48.1% 1.6%, 53.1% 0.0%, 57.5% 0.4%, 62.1% 1.3%, 66.8% 2.6%, 70.0% 2.5%, 74.8% 2.3%, 81.2% 1.0%, 85.5% 1.5%, 88.6% 2.8%, 92.5% 2.4%, 98.5% 2.5%, 98.1% 0.0%, 99.2% 5.8%, 98.4% 9.4%, 98.9% 13.9%, 99.5% 18.7%, 98.8% 22.9%, 99.8% 26.1%, 99.7% 33.2%, 98.0% 37.6%, 99.9% 42.8%, 99.8% 46.6%, 98.6% 53.7%, 99.5% 56.6%, 99.2% 59.5%, 98.1% 63.4%, 97.9% 66.2%, 100.0% 73.1%, 98.8% 77.4%, 99.2% 82.3%, 98.5% 85.5%, 97.9% 92.7%, 99.5% 98.8%, 100.0% 99.8%, 93.4% 97.7%, 86.3% 97.4%, 79.5% 99.6%, 75.0% 98.8%, 71.4% 97.8%, 67.0% 97.8%, 62.9% 99.5%, 56.0% 97.1%, 52.3% 99.5%, 46.5% 98.6%, 42.0% 97.0%, 38.8% 99.6%, 34.5% 97.7%, 28.2% 99.4%, 25.1% 99.2%, 21.7% 97.2%, 18.3% 97.4%, 11.1% 97.0%, 4.6% 97.8%, 1.2% 100.0%, 0.1% 94.1%, 1.0% 88.8%, 1.4% 82.3%, 0.0% 79.0%, 1.7% 74.3%, 0.1% 68.7%, 0.9% 65.4%, 0.4% 62.1%, 1.0% 56.4%, 1.9% 51.2%, 1.4% 47.9%, 0.1% 44.7%, 0.3% 41.4%, 1.3% 36.4%, 0.7% 29.7%, 0.4% 23.7%, 0.9% 17.0%, 0.2% 10.4%, 0.4% 5.2%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 24px; line-height: 0.95; color: #222222; letter-spacing: 1px">DEACONS CHOIR<br>SINGS AT DAWN</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px"><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div></div></div></div><div aria-hidden="true" style="position: absolute; left: 140px; top: -60px; width: 300px; height: 240px; background: #823632; opacity: 0.14; clip-path: polygon(91.1% 50.0%, 98.3% 61.9%, 89.0% 70.5%, 82.9% 79.1%, 76.2% 88.0%, 66.8% 94.3%, 56.0% 99.5%, 44.6% 94.3%, 35.3% 88.7%, 26.7% 83.8%, 15.6% 80.5%, 14.2% 68.8%, 10.7% 59.7%, 8.4% 50.0%, 4.5% 38.8%, 8.1% 28.0%, 19.9% 23.4%, 25.2% 14.1%, 33.1% 5.4%, 44.2% 2.0%, 56.0% 0.4%, 66.8% 5.8%, 78.2% 9.1%, 82.3% 21.4%, 87.8% 30.2%, 90.1% 40.1%)"></div><div aria-hidden="true" style="position: absolute; left: -20px; top: 876px; width: 860px; height: 110px; background: #1a1a1a; clip-path: polygon(0.0% 4.9%, 5.4% 6.4%, 8.7% 6.7%, 13.1% 9.9%, 16.5% 10.2%, 19.1% 6.5%, 23.4% 1.5%, 27.9% 9.0%, 33.0% 2.5%, 35.9% 9.5%, 40.9% 10.3%, 44.6% 5.7%, 47.4% 11.8%, 50.9% 0.1%, 53.3% 5.0%, 58.8% 11.2%, 63.0% 6.2%, 65.8% 9.9%, 68.5% 4.9%, 73.4% 6.2%, 79.1% 0.7%, 82.3% 9.4%, 86.2% 4.0%, 89.3% 11.9%, 92.2% 8.8%, 96.5% 11.4%, 100.0% 0.0%, 100.0% 3.6%, 100.0% 7.6%, 100.0% 11.4%, 100.0% 15.2%, 100.0% 21.0%, 100.0% 24.0%, 100.0% 28.5%, 100.0% 34.0%, 100.0% 39.1%, 100.0% 43.4%, 100.0% 48.8%, 100.0% 52.6%, 100.0% 57.5%, 100.0% 63.2%, 100.0% 68.2%, 100.0% 72.8%, 100.0% 77.1%, 100.0% 81.7%, 100.0% 87.2%, 100.0% 92.6%, 100.0% 96.0%, 100.0% 100.0%, 94.5% 100.0%, 88.7% 100.0%, 84.4% 100.0%, 81.2% 100.0%, 77.8% 100.0%, 73.2% 100.0%, 70.4% 100.0%, 64.9% 100.0%, 61.1% 100.0%, 58.7% 100.0%, 55.6% 100.0%, 53.1% 100.0%, 47.5% 100.0%, 43.2% 100.0%, 38.7% 100.0%, 35.5% 100.0%, 30.7% 100.0%, 25.9% 100.0%, 21.3% 100.0%, 16.7% 100.0%, 13.1% 100.0%, 7.4% 100.0%, 3.0% 100.0%, 0.0% 100.0%, 0.0% 95.2%, 0.0% 92.7%, 0.0% 89.0%, 0.0% 83.2%, 0.0% 80.8%, 0.0% 76.2%, 0.0% 73.4%, 0.0% 69.2%, 0.0% 66.4%, 0.0% 63.4%, 0.0% 59.6%, 0.0% 57.1%, 0.0% 52.9%, 0.0% 48.9%, 0.0% 43.6%, 0.0% 41.0%, 0.0% 35.7%, 0.0% 31.8%, 0.0% 27.6%, 0.0% 22.6%, 0.0% 17.1%, 0.0% 11.5%, 0.0% 5.7%, 0.0% 2.7%)"></div><div aria-hidden="true" class="pz {{animClass}}" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px"><div aria-hidden="true" class="pm" style="position: absolute; left: 0px; top: 0px; width: 800px; height: 960px"><div aria-hidden="true" style="position: absolute; left: 250px; top: 908px; width: 340px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0))"></div><div class="g g-choir-root"><div class="g g-choir-legF"><div class="pc choir-thighF" style="left: 290px; top: 426px; width: 181px; height: 336px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -198px -4px / 995px 582px no-repeat"></div><div class="brad" style="left: 376.0px; top: 441.6px"></div><div class="g g-choir-shinF"><div class="pc choir-shinF" style="left: 266px; top: 624px; width: 162px; height: 318px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -538px -4px / 995px 582px no-repeat"></div><div class="brad" style="left: 371.6px; top: 670.4px"></div></div></div><div class="g g-choir-legN"><div class="pc choir-thighN" style="left: 365px; top: 424px; width: 190px; height: 338px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -4px -4px / 995px 582px no-repeat"></div><div class="brad" style="left: 456.0px; top: 441.6px"></div><div class="g g-choir-shinN"><div class="pc choir-shinN" style="left: 367px; top: 624px; width: 151px; height: 321px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -383px -4px / 995px 582px no-repeat"></div><div class="brad" style="left: 462.6px; top: 670.4px"></div></div></div><div class="g g-choir-torso"><div class="g g-choir-fu"><div class="pc choir-upperF" style="left: 255px; top: 210px; width: 108px; height: 232px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -4px -346px / 995px 582px no-repeat"></div><div class="g g-choir-ff"><div class="pc choir-foreF" style="left: 255px; top: 356px; width: 91px; height: 203px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -230px -346px / 995px 582px no-repeat"></div><div class="brad" style="left: 299.0px; top: 395.0px"></div><div class="g g-choir-fh"><div class="pc choir-fistF" style="left: 254px; top: 519px; width: 88px; height: 136px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -679px -346px / 995px 582px no-repeat"></div><div class="brad" style="left: 294.6px; top: 542.4px"></div></div></div></div><div class="pc choir-torso" style="left: 276px; top: 187px; width: 287px; height: 274px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -704px -4px / 995px 582px no-repeat"></div><div class="brad" style="left: 310.0px; top: 236.6px"></div><div class="brad" style="left: 416.0px; top: 186.4px"></div><div class="g g-choir-head"><div class="pc choir-head" style="left: 335px; top: 46px; width: 156px; height: 185px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -424px -346px / 995px 582px no-repeat"></div></div><div class="g g-choir-nu"><div class="pc choir-upperN" style="left: 476px; top: 231px; width: 110px; height: 227px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -116px -346px / 995px 582px no-repeat"></div><div class="brad" style="left: 517.0px; top: 252.6px"></div><div class="g g-choir-nf"><div class="pc choir-foreN" style="left: 483px; top: 372px; width: 95px; height: 203px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -325px -346px / 995px 582px no-repeat"></div><div class="brad" style="left: 528.0px; top: 411.0px"></div><div class="g g-choir-nh"><div class="pc choir-fistN" style="left: 485px; top: 534px; width: 91px; height: 143px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -584px -346px / 995px 582px no-repeat"></div><div class="pc choir-openN" style="left: 499px; top: 550px; width: 81px; height: 112px; background: url(../blobs/de551f1ad55f7835b4513c46d0ff2cb5.webp) -771px -346px / 995px 582px no-repeat"></div><div class="brad" style="left: 525.8px; top: 558.4px"></div></div></div></div></div></div><div class="scraps"><div class="scrap" style="left: 434px; top: 115px; width: 10px; height: 9px; --dx: 138px; --dy: 48px; --r: -56deg; animation-delay: 0.07s; background: #6d2b28; clip-path: polygon(91.7% 50.0%, 87.8% 81.7%, 58.0% 95.3%, 30.0% 84.7%, 19.6% 61.1%, 12.4% 36.3%, 30.7% 16.5%, 58.0% 4.7%, 80.3% 24.6%)"></div><div class="scrap" style="left: 428px; top: 129px; width: 9px; height: 8px; --dx: 117px; --dy: -107px; --r: -202deg; animation-delay: 0.02s; background: #823632; clip-path: polygon(92.4% 50.0%, 85.8% 80.0%, 57.9% 94.6%, 25.3% 92.7%, 8.4% 65.1%, 21.0% 39.4%, 31.0% 17.1%, 57.9% 5.2%, 85.7% 20.1%)"></div><div class="scrap" style="left: 422px; top: 133px; width: 10px; height: 9px; --dx: 90px; --dy: 38px; --r: -157deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(79.6% 50.0%, 75.1% 71.1%, 56.0% 84.0%, 33.2% 79.2%, 20.6% 60.7%, 17.8% 38.3%, 31.4% 17.8%, 58.6% 1.4%, 73.4% 30.4%)"></div><div class="scrap" style="left: 425px; top: 117px; width: 11px; height: 11px; --dx: 79px; --dy: 38px; --r: -201deg; animation-delay: 0.02s; background: #6d2b28; clip-path: polygon(88.4% 50.0%, 84.2% 78.7%, 58.5% 98.5%, 29.8% 84.9%, 23.6% 59.6%, 16.2% 37.7%, 30.3% 15.8%, 56.7% 12.1%, 84.0% 21.5%)"></div><div class="scrap" style="left: 417px; top: 132px; width: 15px; height: 16px; --dx: 137px; --dy: 38px; --r: 128deg; animation-delay: 0.05s; background: #823632; clip-path: polygon(97.7% 50.0%, 83.1% 77.8%, 55.0% 78.5%, 30.5% 83.8%, 18.2% 61.6%, 19.1% 38.7%, 29.5% 14.5%, 57.0% 10.4%, 76.9% 27.4%)"></div><div class="scrap" style="left: 429px; top: 121px; width: 13px; height: 13px; --dx: 48px; --dy: -82px; --r: -35deg; animation-delay: 0.00s; background: #823632; clip-path: polygon(91.8% 50.0%, 81.6% 76.5%, 57.3% 91.5%, 31.3% 82.4%, 16.6% 62.2%, 16.8% 37.9%, 28.9% 13.5%, 56.8% 11.7%, 80.2% 24.6%)"></div><div class="scrap" style="left: 411px; top: 126px; width: 14px; height: 14px; --dx: 131px; --dy: 84px; --r: -129deg; animation-delay: 0.06s; background: #6d2b28; clip-path: polygon(89.2% 50.0%, 77.4% 73.0%, 57.9% 95.0%, 26.1% 91.5%, 9.6% 64.7%, 9.2% 35.1%, 33.6% 21.6%, 54.9% 22.4%, 88.1% 18.0%)"></div><div class="scrap" style="left: 430px; top: 130px; width: 9px; height: 9px; --dx: 89px; --dy: 79px; --r: -44deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(91.1% 50.0%, 75.0% 71.0%, 55.9% 83.5%, 32.6% 80.1%, 19.6% 61.0%, 9.7% 35.3%, 33.3% 21.1%, 58.0% 4.9%, 79.2% 25.5%)"></div><div class="scrap" style="left: 430px; top: 131px; width: 16px; height: 11px; --dx: 145px; --dy: -8px; --r: 25deg; animation-delay: 0.06s; background: #823632; clip-path: polygon(99.2% 50.0%, 84.6% 79.0%, 55.6% 82.0%, 30.0% 84.6%, 23.9% 59.5%, 24.0% 40.5%, 27.6% 11.1%, 55.6% 18.3%, 83.2% 22.1%)"></div></div></div></div><div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 70% 60% at 90% 4%, rgba(120,43,41,0.21) 0%, rgba(120,43,41,0.08) 45%, rgba(0,0,0,0) 72%)"></div><div style="position: absolute; left: 22px; top: 838px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin: 0; padding: 8px 16px 6px; background: #b8b8b8; color: #222222; font-family: '28 Days Later', 'Courier New', monospace; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 1px; clip-path: polygon(0.0% 2.3%, 4.8% 4.8%, 13.3% 0.6%, 18.2% 1.9%, 25.8% 2.7%, 29.7% 4.6%, 37.8% 4.0%, 42.2% 0.1%, 48.7% 3.6%, 56.3% 3.8%, 59.8% 0.8%, 66.3% 2.8%, 72.8% 7.3%, 80.3% 1.8%, 87.2% 8.3%, 92.1% 7.0%, 97.0% 5.6%, 100.0% 0.0%, 100.0% 6.7%, 100.0% 10.4%, 100.0% 18.2%, 100.0% 24.2%, 100.0% 30.6%, 100.0% 34.7%, 100.0% 40.2%, 100.0% 47.1%, 100.0% 51.0%, 100.0% 59.2%, 100.0% 66.0%, 100.0% 73.6%, 100.0% 81.4%, 100.0% 89.4%, 100.0% 97.2%, 100.0% 98.7%, 94.5% 91.8%, 89.1% 96.6%, 81.3% 97.3%, 72.7% 94.2%, 69.3% 94.3%, 64.5% 94.1%, 56.6% 91.6%, 50.7% 99.3%, 45.1% 92.1%, 40.1% 95.3%, 34.8% 97.8%, 26.3% 98.6%, 20.6% 93.2%, 12.3% 94.1%, 5.0% 96.9%, 1.0% 98.1%, 0.0% 100.0%, 0.0% 96.4%, 0.0% 88.7%, 0.0% 81.8%, 0.0% 73.5%, 0.0% 68.9%, 0.0% 61.9%, 0.0% 58.6%, 0.0% 53.1%, 0.0% 47.5%, 0.0% 42.3%, 0.0% 34.0%, 0.0% 28.3%, 0.0% 19.9%, 0.0% 13.3%, 0.0% 9.4%, 0.0% 2.1%)">The Choirboy</h1></div><div style="transform: rotate(3deg); margin-left: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6))"><p style="margin: 0; padding: 6px 12px 5px; background: #a4a4a4; color: #272727; font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; letter-spacing: 1px; clip-path: polygon(2.2% 2.6%, 98.1% 3.6%, 99.2% 99.9%, 3.5% 97.7%)">[MINI BOSS] [THE JAZZ CLUB]</p></div></div><nav aria-label="Moves" style="position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><button class="ctl" onClick="{{jab}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(0.2% 3.7%, 96.3% 2.0%, 99.2% 99.2%, 0.3% 99.0%)">JAB</span></span></button><button class="ctl" onClick="{{counter}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(3.3% 0.6%, 98.5% 3.0%, 96.6% 96.7%, 3.8% 97.2%)">COUNTER</span></span></button><button class="ctl" onClick="{{hookp}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b2b2b2; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.3% 1.4%, 99.7% 1.6%, 99.0% 97.5%, 0.2% 99.2%)">HOOK</span></span></button><button class="ctl" onClick="{{verse}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(4.0% 0.4%, 96.1% 2.8%, 96.0% 98.5%, 3.4% 98.8%)">VERSE</span></span></button><button class="ctl" onClick="{{hit}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.6% 3.4%, 96.8% 1.5%, 96.1% 97.5%, 2.1% 96.2%)">TAKE A HIT</span></span></button></nav>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 72% at 52% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%)"></div>
+<svg aria-hidden="true" width="800" height="960" viewBox="0 0 800 960" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay"><filter id="ngrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="800" height="960" filter="url(#ngrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":960}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._t) clearTimeout(this._t);
+}
+play(name, ms) {
+if (this._t) clearTimeout(this._t);
+this.setState({ anim: '' });
+requestAnimationFrame(() => {
+this.setState({ anim: name });
+this._t = setTimeout(() => this.setState({ anim: '' }), ms);
+});
+}
+renderVals() {
+const st = this.state || {};
+return {
+animClass: st.anim || '',
+jab: () => this.play('jab', 1160),
+counter: () => this.play('counter', 1660),
+hookp: () => this.play('hookp', 1060),
+verse: () => this.play('verse', 2460),
+hit: () => this.play('hit', 960),
+};
+}
+}
+</script>
+</body>
+</html>
