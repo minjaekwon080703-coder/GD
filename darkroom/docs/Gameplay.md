@@ -95,6 +95,7 @@ Decided December 6, 2026 (the Flashback's numbers and place too, later that day)
 - **The only source is the Flashback stop:** Kessler relives a piece of the forgery night. It **costs 20 minutes and +1 hidden Guilt**, and grants the +1. Once you've taken it this loop, it does nothing for the rest of that loop.
 - **Where it is:** the Flashback sits on **one of the night's three one-lane chokepoints** (see Night map), so it **always appears and everyone walks through it**. Reliving it is optional: walking past costs only the usual 5 minutes.
 - **Seven scenes** (decided December 7, 2026): each relive plays **the next unseen scene** of the forgery night (one beat each, in order; see Writing.md), one for each loop of a full case. **Once max Nerve is at 6, reliving still plays the next scene, for 20 minutes and no Guilt**: the Guilt pays for the nerve, not the story. So the Flashback adds **at most 3 Guilt** across a whole case.
+- **A seen scene leaves a note on the case board** (decided December 8, 2026): a bone note naming the lie of his it breaks (Story.md, topic 6, The lies he tells: scenes 2, 4, 6 and 7), pinned beside that lie's suspect or place. No new rules: it ties the past to the detective work.
 - **Why this way:** the card pool's 4–6 cost finishers come online as the loops go on, while enemies get stronger every loop too (see Enemies get stronger every loop). Paying in Guilt for nerve fits a man who steadies himself by facing what he did, and it keeps the growth a choice.
 - **In Prototype 1** (the brief was rewritten to one full loop, with the Flashback in).
 
@@ -498,6 +499,8 @@ Decided December 7, 2026, with the case board screen (Look.md). This makes the *
 - **The accusation opens the precinct:** with all three clues tied to his photo, the accusation is made, and **the police precinct opens to him after 3:15**. Until then its pin can be walked past but not used.
 - **A wrong accusation:** tying the three clues to anyone else's photo (Vivian, Moreau, Whitcomb, the Deacon, Shaw or the nobody) is the wrong accusation: **the warning** fires and the killer changes (Concept v1.md), and the precinct stays shut.
 - **The clue memories stay on the board** as cards for the final fight (Memory cards); tying them to his photo doesn't spend them.
+- **Flashback notes** (December 8, 2026): each seen Flashback scene that breaks one of his lies pins a bone note on the board naming it (see Nerve growth).
+- **The board hangs on his office wall** (December 8, 2026; see Kessler's office).
 
 ### Cash and shops
 Decided on December 6, 2026. Cash resets at dawn like everything else in the night, so it's spent the night it's earned.
@@ -645,6 +648,8 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Bad habits** (*Darkest Dungeon*'s afflictions): **dropped December 8, 2026** (see Superseded).
 
 ### Other playable characters (unlock after the first solve)
+**Parked December 8, 2026:** kept as drafted ideas, with **no work until side cases (structure C, Concept v1.md) exist** to give them a case of their own. The story is Kessler's own guilt, and each one would need its own card pool, starting deck, puppets and writing.
+
 | Character | Combo advantage | Weakness | Twist |
 |---|---|---|---|
 | Walt Kessler (main) | Contradictions: catching lies | Dirty cards tempt him; Guilt | His own sin is part of the case |
@@ -745,7 +750,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Still to discuss, in this order:** sound and music (Sound.md); the other playable characters
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Sound and music** are in **Sound.md**. The Flashback scenes leave case-board notes; the other playable characters are parked until side cases exist. **Every idea on the list has now been discussed** (December 8, 2026)
 - **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
 - **The office:** its riddles, which keepsakes they unlock, and which Downtown rows its pin sits on (set when it's built, last)
 - **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
@@ -755,6 +760,8 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "The other six Flashback scenes" → **outlined in Story.md (topic 7); a seen scene also pins a bone note on the case board naming the lie it breaks** (December 8, 2026). Options not picked: a relived lie blocking less in the final fight's Denial phase; story and Nerve only.
+- "Other playable characters unlock after the first solve" → **parked until side cases exist** (December 8, 2026). Options not picked: cutting to one (the crime reporter); keeping all three as drafted; dropping them.
 - "Kessler's office between loops: a small puzzle room that unlocks hints or keepsakes" → **kept, built last: Inscryption-style riddles; unlocks hints and keepsakes, which join the pawn shop's stock, and one can be carried from 10:00 in one of the four slots; free between loops, or a face-up Downtown pin for the walk plus 10 minutes during a night; the case board hangs on its wall** (December 8, 2026). Options not picked: dropping it, with the case board on his wall; a small office with no puzzles (story objects only); keepsakes only in the pawn shop, or hints only; riddles drawn from the case (a drawer set to 3:15, the pawn ticket); visits only on certain loops; any time from the map for 5 or 10 minutes; one carried keepsake on top of the four slots, or every unlocked one.
 - "A talking card", "his old self cuts in" and "bad habits" (three ways Guilt shows in play) → **one voice, his old self's: he cuts in once per interrogation at most, with odds rising with Guilt, offering a random Dirty card from the pool at 0 Nerve with Fades (drawn past the hand limit); Lean on him speaks in that voice when drawn, silent at low Guilt** (December 8, 2026). **Bad habits dropped:** a habit switching on at high Guilt works like a meter. Options not picked: all three as drafted; his old self cutting in alone; cut-ins in every interrogation from the middle tier, or always; one fixed card of his own, or a Dirty card chosen to answer the shown move; Lean on him speaking in every tier, or only when played.
 - "A blessing at dusk: 1 of 3 small boons on the voice's call" → **from loop 2 on, the boons arrive as in-world tips, better at low Guilt; never Nerve, never Guilt off** (December 8, 2026). Options not picked: as drafted (same odds whatever the Guilt, given by the voice); dropping it; every night including loop 1.
