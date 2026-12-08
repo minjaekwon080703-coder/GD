@@ -238,6 +238,22 @@ Decided December 8, 2026. **Built after the planned work; numbers set then.**
 - **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **2 or 3 strong Dirty cards** (which ones is set when built). **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
 - **A card from a dead night** (from Inscryption's death cards): at dawn, pick one card from the night's deck. **Next night it's one of the three cards in your first reward**, on its plain side (no upgrades or finishes in rewards). It's offered, not given, so every night still starts from the same twelve cards. It shows in the dawn sequence's KEPT row.
 
+### His old self's voice (Guilt in play)
+Decided December 8, 2026, from three of the picked gimmicks: his old self cutting in and the talking card are kept as **one voice, his old self's**; bad habits are dropped. **Built after the planned work; numbers set then.**
+
+- **His old self cuts in** (from *Disco Elysium*'s inner voices): **at most once per interrogation**, with **odds that rise with hidden Guilt** (rare at low Guilt, likely at high), so the temptation grows without a visible switch. He offers **a copy of a random Dirty card from the pool, at 0 Nerve, with Fades**, **drawn even when your hand is full** (past the 10-card limit). Played, it adds its Guilt and **joins his deck in the final fight** like any Dirty card played that night. Left alone, it Fades.
+- **The talking card** (from Inscryption's Stoat): **Lean on him speaks in the same voice**, one line when it's drawn. **Silent at low Guilt**; from the middle tier it talks, crueler at high. Its silence is the reward for staying clean.
+- **For the writing chat:** Lean on him's lines (middle and high tiers) and his old self's cut-in lines, in the voice of Writing.md's high tier.
+
+### The blessing at dusk
+Decided December 8, 2026 (from Slay the Spire's Neow). **Built after the planned work; numbers set then.**
+
+- **From loop 2 on**, the 10:00 call ends with **a choice of 1 of 3 small boons:** a free upgrade, a removed card, or a little cash. Loop 1 stays the bare night for learning it.
+- **In-world, not a gift:** each boon arrives as a tip the voice passes on ("the gym on Third keeps a light on for you"), so the voice points and the city gives. The supernatural stays a hint.
+- **Better boons at low Guilt**, so clean runs get a little help against the enemies' per-loop scaling (see Known risks, Growth vs. scaling).
+- **Never Nerve** (the Flashback stays its only source) and **never Guilt off**: a card removed this way doesn't touch Guilt, even a Dirty one (the chapel stays Guilt's one way down).
+- **On screen:** the choice call's strips (Look.md, The voice's call), one per boon.
+
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
 
@@ -605,20 +621,20 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 Picked to keep, but **not a priority**: they wait until the planned work (Prototype 1, the puppets, the ending photos, the card art) is done, and stay drafts until then.
 
 **From Inscryption**
-- **A talking card** (the talking Stoat): Lean on him talks in Kessler's old voice, its lines crueler as Guilt rises, giving hidden Guilt a voice you can read.
+- **A talking card** (the talking Stoat): **decided December 8, 2026**, as his old self's voice (see His old self's voice).
 - **Sell out** (sacrifice costs, Inscryption's blood): **decided December 8, 2026** (see Sell out and the dead night's card).
 - **Push your luck** (the survivors' campfire) and **Double exposure** (the Mycologists): **decided December 8, 2026**, merged with print finishes as Push it and Fuse (see Darkroom finishes).
 - **A card from a dead night** (death cards): **decided December 8, 2026** (see Sell out and the dead night's card).
 - **Kessler's office between loops** (the cabin): a small puzzle room that unlocks hints or keepsakes. The biggest to build of the set.
-- **The voice as game master** (Leshy): one rule for each night, such as rain making walks longer.
+- **The voice as game master** (Leshy): **dropped December 8, 2026** (see Superseded).
 
 **From other games**
 - **The case board is the accusation** (*Return of the Obra Dinn*): **decided December 7, 2026**, as one WHO slot with the three clues tied to it in white string (see Case board and accusing).
-- **His old self cuts in** (*Disco Elysium*'s inner voices): during interrogations his old self suggests something cruel, as a free Dirty card offered for one turn. **It's drawn even when your hand is full** (past the 10-card limit), so the temptation always gets through. Ties into the final boss.
+- **His old self cuts in** (*Disco Elysium*'s inner voices): **decided December 8, 2026** (see His old self's voice).
 - **People remember failure** (*Hades*): suspects and Shaw react to how earlier loops went ("you look like you've done this before"). Mostly writing.
 - **Print finishes** (*Balatro*'s editions): **decided December 8, 2026**, as the system that Fuse and Push it feed (see Darkroom finishes).
-- **A blessing at dusk** (*Slay the Spire*'s Neow): each night opens on the voice's phone call, with 1 of 3 small boons (a free upgrade, a removed card, a little cash).
-- **Bad habits** (*Darkest Dungeon*'s afflictions): at high Guilt, Kessler picks up a bad habit for the night, such as starting each fight with a Dirty card in hand, so Guilt shows through play rather than a meter.
+- **A blessing at dusk** (*Slay the Spire*'s Neow): **decided December 8, 2026** (see The blessing at dusk).
+- **Bad habits** (*Darkest Dungeon*'s afflictions): **dropped December 8, 2026** (see Superseded).
 
 ### Other playable characters (unlock after the first solve)
 | Character | Combo advantage | Weakness | Twist |
@@ -695,6 +711,8 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **Endless combos are allowed,** so a strong engine can win a fight in one turn. That's the fun of it, but watch whether fights stop mattering; the fallback is a minute per echo replay.
 - **The time budget is tight:** 18 stops only fit if fights average about 5 turns and about 9 net minutes lost. Slow decks will see fewer stops; watch whether that feels like pressure or punishment.
 - **The darkroom could become a must-visit** (December 8, 2026): with finishes for every non-Dirty card, a darkroom pin may beat every other service stop. Watch it; and watch that ruined prints (Wounds) don't feed the Wound pile-up below, and that double-exposed engine cards don't make fights trivial on top of echoes.
+- **The blessing can hint at Guilt** (December 8, 2026): better boons at low Guilt mean a player who compares nights can read their tier from the call. Keep the difference small (better versions of the same three boons, not new ones).
+- **His old self's odds read Guilt too:** cut-ins that come more often at high Guilt are a signal, on purpose, but they must not feel like a meter. Keep the odds smooth rather than stepped by tier.
 - **Wounds pile up:** big hits, the knife man, Coyle and the Deacon's men all add Wounds that last the night, and there's no skipping and few places to remove them. A Wound-heavy night can snowball (the knife man's Bleed from loop 5 makes it worse).
 - **Ambushers act first:** at high Heat, an ambush that hits before your first turn can feel unfair. Keep their first moves readable, and watch it in playtests.
 - **Shaw copies your best card:** if your most-played card is a game-breaker, his version of it could be brutal. Keep his conversions readable and beatable.
@@ -718,14 +736,18 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out and the dead night's card. **Still to discuss, in this order:** the talking card, bad habits and his old self cutting in (together); the blessing at dusk and the voice as game master; Kessler's office; sound and music; the other playable characters
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card) and the blessing at dusk; bad habits and the voice as game master dropped. **Still to discuss, in this order:** Kessler's office; sound and music; the other playable characters
 - **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
+- **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
 - **Whether the accusation stays made across loops** (the case board itself stays, so the clues do; whether the precinct stays open from then on is still to decide)
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "A talking card", "his old self cuts in" and "bad habits" (three ways Guilt shows in play) → **one voice, his old self's: he cuts in once per interrogation at most, with odds rising with Guilt, offering a random Dirty card from the pool at 0 Nerve with Fades (drawn past the hand limit); Lean on him speaks in that voice when drawn, silent at low Guilt** (December 8, 2026). **Bad habits dropped:** a habit switching on at high Guilt works like a meter. Options not picked: all three as drafted; his old self cutting in alone; cut-ins in every interrogation from the middle tier, or always; one fixed card of his own, or a Dirty card chosen to answer the shown move; Lean on him speaking in every tier, or only when played.
+- "A blessing at dusk: 1 of 3 small boons on the voice's call" → **from loop 2 on, the boons arrive as in-world tips, better at low Guilt; never Nerve, never Guilt off** (December 8, 2026). Options not picked: as drafted (same odds whatever the Guilt, given by the voice); dropping it; every night including loop 1.
+- "The voice as game master: one rule a night, such as rain making walks longer" → **dropped** (December 8, 2026): the night repeating is the premise ("Same rain"; Writing.md), the map shape already varies, and a voice that sets the weather is more than a hint. Options not picked: world events instead of the voice (a fog advisory, a dock strike, a police sweep, read on the late edition); keeping it as drafted.
 - "Push your luck, Double exposure and print finishes" (three separate gimmicks) → **one system, Darkroom finishes: Fuse gives double-exposed, Push it gives solarized, fogged or ruined (1 in 3 each)**; a ruined print counts as a Wound; the darkroom only, any card but Dirty and memory cards; the second-upgrade slot; solarized is +50% once 30 minutes are lost in the fight (December 8, 2026). Options not picked: all three kept as separate systems (Push your luck needing a second upgrade for each of the 81 cards, the fused card renamed); dropping all three; a ruined print losing its upgrade, or gone for the night; both stops, by side; solarized after 5:00 am.
 - "Sell out: a Dirty-work keyword" → **on 2 or 3 strong Dirty cards, burning a real card only** (December 8, 2026). Options not picked: Wounds and Doubts counting as the burned card; dropping it.
 - "A card from a dead night: offered in your first reward" → **kept as drafted: one of the three in the first reward next night, plain side** (December 8, 2026). Options not picked: the card starting in your deck; dropping it.
