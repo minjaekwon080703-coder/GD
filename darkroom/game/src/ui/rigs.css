@@ -1275,136 +1275,150 @@
 @keyframes scrap--men{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-men .g,.rig-men .pc,.rig-men .scrap,.rig-men .prop{animation:none !important}}
 @media (prefers-reduced-motion: reduce){.rig-men .pz,.rig-men .pz *{animation:none !important}}
-/* ---- Puppet-random-tough ---- */
-.rig-tough .g-tough-root{transform-origin:440px 930px;rotate:0deg}
-.rig-tough .g-tough-legF{transform-origin:407px 445.6px;rotate:2deg}
-.rig-tough .g-tough-shinF{transform-origin:402.6px 674.4px;rotate:-1deg}
-.rig-tough .g-tough-legN{transform-origin:473px 445.6px;rotate:-3deg}
-.rig-tough .g-tough-shinN{transform-origin:479.6px 674.4px;rotate:2deg}
-.rig-tough .g-tough-torso{transform-origin:440px 432.4px;rotate:0deg}
-.rig-tough .g-tough-fu{transform-origin:318px 264.4px;rotate:5deg}
-.rig-tough .g-tough-ff{transform-origin:307.0px 422.8px;rotate:8deg}
-.rig-tough .g-tough-fh{transform-origin:302.6px 570.2px;rotate:0deg}
-.rig-tough .g-tough-head{transform-origin:440px 190.4px;rotate:0deg}
-.rig-tough .g-tough-nu{transform-origin:559.0px 256.4px;rotate:3deg}
-.rig-tough .g-tough-nf{transform-origin:570.0px 414.8px;rotate:6deg}
-.rig-tough .g-tough-nh{transform-origin:567.8px 562.2px;rotate:0deg}
-.rig-tough .g-tough-sU{transform-origin:440px 431.6px;rotate:0deg}
-.rig-tough .g-tough-sL{transform-origin:440px 541.6px;rotate:0deg}
-@keyframes i-tough-root--tough{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
-.rig-tough .g-tough-root{animation:i-tough-root--tough 3.6s ease-in-out 0s infinite}
-@keyframes i-tough-torso--tough{0%,100%{rotate:0deg}50%{rotate:-1.0deg}}
-.rig-tough .g-tough-torso{animation:i-tough-torso--tough 3.6s ease-in-out 0s infinite}
-@keyframes i-tough-head--tough{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
-.rig-tough .g-tough-head{animation:i-tough-head--tough 5.2s ease-in-out -.6s infinite}
-@keyframes i-tough-fu--tough{0%,100%{rotate:5deg}50%{rotate:7deg}}
-.rig-tough .g-tough-fu{animation:i-tough-fu--tough 3.6s ease-in-out -.4s infinite}
-@keyframes i-tough-nu--tough{0%,100%{rotate:3deg}50%{rotate:1deg}}
-.rig-tough .g-tough-nu{animation:i-tough-nu--tough 3.6s ease-in-out -.9s infinite}
-@keyframes i-tough-nh--tough{0%,100%{rotate:0deg}50%{rotate:-4deg}}
-.rig-tough .g-tough-nh{animation:i-tough-nh--tough 2.7s ease-in-out 0s infinite}
-@keyframes i-tough-sL--tough{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
-.rig-tough .g-tough-sL{animation:i-tough-sL--tough 3.9s ease-in-out -.9s infinite}
-@keyframes swing-tough-legF--tough{0%{rotate:2deg;--lift:0.0px}30%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-legF{animation:swing-tough-legF--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-shinF--tough{0%{rotate:-1deg;--lift:0.0px}30%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-shinF{animation:swing-tough-shinF--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-legN--tough{0%{rotate:-3deg;--lift:0.0px}30%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-legN{animation:swing-tough-legN--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-shinN--tough{0%{rotate:2deg;--lift:0.0px}30%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-shinN{animation:swing-tough-shinN--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-torso--tough{0%{rotate:0deg;--lift:0.0px}30%{rotate:8deg;--lift:0.7px}46%,62%{rotate:-15deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-torso{animation:swing-tough-torso--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-fu--tough{0%{rotate:5deg;--lift:0.0px}30%{rotate:14deg;--lift:0.8px}46%,62%{rotate:-24deg;--lift:2.6px}100%{rotate:5deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-fu{animation:swing-tough-fu--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-ff--tough{0%{rotate:8deg;--lift:0.0px}30%{rotate:20deg;--lift:1.1px}46%,62%{rotate:-30deg;--lift:3.4px}100%{rotate:8deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-ff{animation:swing-tough-ff--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-head--tough{0%{rotate:0deg;--lift:0.0px}30%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-head{animation:swing-tough-head--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-nu--tough{0%{rotate:3deg;--lift:0.0px}30%{rotate:-52deg;--lift:5.0px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:3deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-nu{animation:swing-tough-nu--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-nf--tough{0%{rotate:6deg;--lift:0.0px}30%{rotate:-40deg;--lift:4.1px}46%,62%{rotate:14deg;--lift:0.7px}100%{rotate:6deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-nf{animation:swing-tough-nf--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-nh--tough{0%{rotate:0deg;--lift:0.0px}30%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-nh{animation:swing-tough-nh--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-sU--tough{0%{rotate:0deg;--lift:0.0px}30%{rotate:-2.4deg;--lift:0.2px}46%,62%{rotate:4.2deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-sU{animation:swing-tough-sU--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-sL--tough{0%{rotate:0deg;--lift:0.0px}30%{rotate:3deg;--lift:0.3px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-swing .g-tough-sL{animation:swing-tough-sL--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-@keyframes swing-tough-root--tough{0%{rotate:0deg;translate:0 0}30%{rotate:0deg;translate:10px 0}46%,62%{rotate:0deg;translate:-32px 0}100%{rotate:0deg;translate:0 0}}
-.rig-tough .mv-swing .g-tough-root{animation:swing-tough-root--tough 1.2s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
-.rig-tough .mv-swing .tough-swingN{animation:swing-tough-s-swingN--tough 1.2s linear 0.00s 1 backwards}
-@keyframes swing-tough-s-swingN--tough{0%,19.9%{opacity:0}20%,80%{opacity:1}80.1%,100%{opacity:0}}
-.rig-tough .mv-swing .tough-fistN{animation:swing-tough-h-fistN--tough 1.2s linear 0.00s 1 backwards}
-@keyframes swing-tough-h-fistN--tough{0%,19.9%{opacity:1}20%,80%{opacity:0}80.1%,100%{opacity:1}}
-@keyframes grab-tough-legF--tough{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-legF{animation:grab-tough-legF--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-shinF--tough{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-shinF{animation:grab-tough-shinF--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-legN--tough{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-legN{animation:grab-tough-legN--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-shinN--tough{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-shinN{animation:grab-tough-shinN--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-torso--tough{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-torso{animation:grab-tough-torso--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-fu--tough{0%{rotate:5deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.2px}58%,80%{rotate:10deg;--lift:0.4px}100%{rotate:5deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-fu{animation:grab-tough-fu--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-ff--tough{0%{rotate:8deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.7px}58%,80%{rotate:18deg;--lift:0.9px}100%{rotate:8deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-ff{animation:grab-tough-ff--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-head--tough{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-head{animation:grab-tough-head--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-nu--tough{0%{rotate:3deg;--lift:0.0px}26%,40%{rotate:76deg;--lift:6.6px}58%,80%{rotate:34deg;--lift:2.8px}100%{rotate:3deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-nu{animation:grab-tough-nu--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-nf--tough{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.2px}58%,80%{rotate:72deg;--lift:5.9px}100%{rotate:6deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-nf{animation:grab-tough-nf--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-nh--tough{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-nh{animation:grab-tough-nh--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-sU--tough{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:3.6deg;--lift:0.3px}58%,80%{rotate:-0.3deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-sU{animation:grab-tough-sU--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-sL--tough{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-grab .g-tough-sL{animation:grab-tough-sL--tough 1.5s ease-in-out 0.00s 1 backwards}
-@keyframes grab-tough-root--tough{0%{rotate:0deg;translate:0 0}26%,40%{rotate:0deg;translate:-16px 0}58%,80%{rotate:0deg;translate:6px 0}100%{rotate:0deg;translate:0 0}}
-.rig-tough .mv-grab .g-tough-root{animation:grab-tough-root--tough 1.5s ease-in-out 0.00s 1 backwards}
-.rig-tough .mv-grab .tough-openN{animation:grab-tough-s-openN--tough 1.5s linear 0.00s 1 backwards}
-@keyframes grab-tough-s-openN--tough{0%,13.9%{opacity:0}14%,46%{opacity:1}46.1%,100%{opacity:0}}
-.rig-tough .mv-grab .tough-fistN{animation:grab-tough-h-fistN--tough 1.5s linear 0.00s 1 backwards}
-@keyframes grab-tough-h-fistN--tough{0%,13.9%{opacity:1}14%,46%{opacity:0}46.1%,100%{opacity:1}}
-@keyframes hit-tough-legF--tough{0%{rotate:2deg;--lift:0.0px}20%{rotate:-4deg;--lift:0.5px}55%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-legF{animation:hit-tough-legF--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-shinF--tough{0%{rotate:-1deg;--lift:0.0px}20%{rotate:5deg;--lift:0.5px}55%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-shinF{animation:hit-tough-shinF--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-legN--tough{0%{rotate:-3deg;--lift:0.0px}20%{rotate:7deg;--lift:0.9px}55%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-legN{animation:hit-tough-legN--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-shinN--tough{0%{rotate:2deg;--lift:0.0px}20%{rotate:6deg;--lift:0.4px}55%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-shinN{animation:hit-tough-shinN--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-torso--tough{0%{rotate:0deg;--lift:0.0px}20%{rotate:12deg;--lift:1.1px}55%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-torso{animation:hit-tough-torso--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-fu--tough{0%{rotate:5deg;--lift:0.0px}20%{rotate:-20deg;--lift:2.2px}55%{rotate:5deg;--lift:0.0px}100%{rotate:5deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-fu{animation:hit-tough-fu--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-ff--tough{0%{rotate:8deg;--lift:0.0px}20%{rotate:-28deg;--lift:3.2px}55%{rotate:8deg;--lift:0.0px}100%{rotate:8deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-ff{animation:hit-tough-ff--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-head--tough{0%{rotate:0deg;--lift:0.0px}20%{rotate:13deg;--lift:1.2px}55%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-head{animation:hit-tough-head--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-nu--tough{0%{rotate:3deg;--lift:0.0px}20%{rotate:-24deg;--lift:2.4px}55%{rotate:3deg;--lift:0.0px}100%{rotate:3deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-nu{animation:hit-tough-nu--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-nf--tough{0%{rotate:6deg;--lift:0.0px}20%{rotate:-30deg;--lift:3.2px}55%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-nf{animation:hit-tough-nf--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-sU--tough{0%{rotate:0deg;--lift:0.0px}20%{rotate:-1.6deg;--lift:0.1px}55%{rotate:-4.2deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-sU{animation:hit-tough-sU--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-sL--tough{0%{rotate:0deg;--lift:0.0px}20%{rotate:8deg;--lift:0.7px}55%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
-.rig-tough .mv-hit .g-tough-sL{animation:hit-tough-sL--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-@keyframes hit-tough-root--tough{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:18px 0}55%{rotate:0deg;translate:5px 0}100%{rotate:0deg;translate:0 0}}
-.rig-tough .mv-hit .g-tough-root{animation:hit-tough-root--tough .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
-.rig-tough .tough-openN,.rig-tough .tough-swingN{opacity:0}
+/* ---- Puppet-the-choirboy ---- */
+.rig-choir .g-choir-root{transform-origin:420px 930px;rotate:0deg}
+.rig-choir .g-choir-legF{transform-origin:380px 445.6px;rotate:-10deg}
+.rig-choir .g-choir-shinF{transform-origin:375.6px 674.4px;rotate:6deg}
+.rig-choir .g-choir-legN{transform-origin:460px 445.6px;rotate:10deg}
+.rig-choir .g-choir-shinN{transform-origin:466.6px 674.4px;rotate:-3deg}
+.rig-choir .g-choir-torso{transform-origin:420px 432.4px;rotate:-3deg}
+.rig-choir .g-choir-fu{transform-origin:314px 240.6px;rotate:36deg}
+.rig-choir .g-choir-ff{transform-origin:303.0px 399.0px;rotate:128deg}
+.rig-choir .g-choir-fh{transform-origin:298.6px 546.4px;rotate:6deg}
+.rig-choir .g-choir-head{transform-origin:420px 190.4px;rotate:-4deg}
+.rig-choir .g-choir-nu{transform-origin:521.0px 256.6px;rotate:22deg}
+.rig-choir .g-choir-nf{transform-origin:532.0px 415.0px;rotate:118deg}
+.rig-choir .g-choir-nh{transform-origin:529.8px 562.4px;rotate:4deg}
+@keyframes i-choir-root--choir{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 5px}}
+.rig-choir .g-choir-root{animation:i-choir-root--choir 1.3s ease-in-out 0s infinite}
+@keyframes i-choir-torso--choir{0%,100%{rotate:-3deg}50%{rotate:-4.6deg}}
+.rig-choir .g-choir-torso{animation:i-choir-torso--choir 2.6s ease-in-out 0s infinite}
+@keyframes i-choir-head--choir{0%,100%{rotate:-4deg}50%{rotate:-2.5deg}}
+.rig-choir .g-choir-head{animation:i-choir-head--choir 3.8s ease-in-out -.6s infinite}
+@keyframes i-choir-fu--choir{0%,100%{rotate:36deg}50%{rotate:38deg}}
+.rig-choir .g-choir-fu{animation:i-choir-fu--choir 2.6s ease-in-out -.4s infinite}
+@keyframes i-choir-nu--choir{0%,100%{rotate:22deg}50%{rotate:20deg}}
+.rig-choir .g-choir-nu{animation:i-choir-nu--choir 2.6s ease-in-out -.9s infinite}
+@keyframes i-choir-nh--choir{0%,100%{rotate:4deg}50%{rotate:0deg}}
+.rig-choir .g-choir-nh{animation:i-choir-nh--choir 2.0s ease-in-out 0s infinite}
+@keyframes jab-choir-legF--choir{0%{rotate:-10deg;--lift:0.0px}16%{rotate:-14deg;--lift:0.4px}32%{rotate:-10deg;--lift:0.0px}50%{rotate:-14deg;--lift:0.4px}68%,100%{rotate:-10deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-legF{animation:jab-choir-legF--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-shinF--choir{0%{rotate:6deg;--lift:0.0px}16%{rotate:8deg;--lift:0.2px}32%{rotate:6deg;--lift:0.0px}50%{rotate:8deg;--lift:0.2px}68%,100%{rotate:6deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-shinF{animation:jab-choir-shinF--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-legN--choir{0%{rotate:10deg;--lift:0.0px}16%{rotate:14deg;--lift:0.4px}32%{rotate:10deg;--lift:0.0px}50%{rotate:14deg;--lift:0.4px}68%,100%{rotate:10deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-legN{animation:jab-choir-legN--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-torso--choir{0%{rotate:-3deg;--lift:0.0px}16%{rotate:-10deg;--lift:0.6px}32%{rotate:-3deg;--lift:0.0px}50%{rotate:-10deg;--lift:0.6px}68%,100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-torso{animation:jab-choir-torso--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-head--choir{0%{rotate:-4deg;--lift:0.0px}16%{rotate:-6deg;--lift:0.2px}32%{rotate:-4deg;--lift:0.0px}50%{rotate:-6deg;--lift:0.2px}68%,100%{rotate:-4deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-head{animation:jab-choir-head--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nu--choir{0%{rotate:22deg;--lift:0.0px}16%{rotate:86deg;--lift:5.8px}32%{rotate:22deg;--lift:0.0px}50%{rotate:86deg;--lift:5.8px}68%,100%{rotate:22deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-nu{animation:jab-choir-nu--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nf--choir{0%{rotate:118deg;--lift:0.0px}16%{rotate:4deg;--lift:7.0px}32%{rotate:118deg;--lift:0.0px}50%{rotate:4deg;--lift:7.0px}68%,100%{rotate:118deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-nf{animation:jab-choir-nf--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-nh--choir{0%{rotate:4deg;--lift:0.0px}16%{rotate:0deg;--lift:0.4px}32%{rotate:4deg;--lift:0.0px}50%{rotate:0deg;--lift:0.4px}68%,100%{rotate:4deg;--lift:0.0px}}
+.rig-choir .mv-jab .g-choir-nh{animation:jab-choir-nh--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes jab-choir-root--choir{0%{rotate:0deg;translate:0 0}16%{rotate:0deg;translate:-14px 0}32%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:-18px 0}68%,100%{rotate:0deg;translate:0 0}}
+.rig-choir .mv-jab .g-choir-root{animation:jab-choir-root--choir 1.1s cubic-bezier(.2,.8,.3,1) 0.00s 1 backwards}
+@keyframes counter-choir-legF--choir{0%{rotate:-10deg;--lift:0.0px}20%,62%{rotate:-6deg;--lift:0.4px}74%{rotate:-16deg;--lift:0.5px}100%{rotate:-10deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-legF{animation:counter-choir-legF--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-shinF--choir{0%{rotate:6deg;--lift:0.0px}20%,62%{rotate:6deg;--lift:0.0px}74%{rotate:8deg;--lift:0.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-shinF{animation:counter-choir-shinF--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-legN--choir{0%{rotate:10deg;--lift:0.0px}20%,62%{rotate:12deg;--lift:0.2px}74%{rotate:20deg;--lift:0.9px}100%{rotate:10deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-legN{animation:counter-choir-legN--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-shinN--choir{0%{rotate:-3deg;--lift:0.0px}20%,62%{rotate:-3deg;--lift:0.0px}74%{rotate:-6deg;--lift:0.3px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-shinN{animation:counter-choir-shinN--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-torso--choir{0%{rotate:-3deg;--lift:0.0px}20%,62%{rotate:6deg;--lift:0.8px}74%{rotate:-16deg;--lift:1.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-torso{animation:counter-choir-torso--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-fu--choir{0%{rotate:36deg;--lift:0.0px}20%,62%{rotate:48deg;--lift:1.1px}74%{rotate:30deg;--lift:0.5px}100%{rotate:36deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-fu{animation:counter-choir-fu--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-head--choir{0%{rotate:-4deg;--lift:0.0px}20%,62%{rotate:4deg;--lift:0.7px}74%{rotate:-6deg;--lift:0.2px}100%{rotate:-4deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-head{animation:counter-choir-head--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nu--choir{0%{rotate:22deg;--lift:0.0px}20%,62%{rotate:36deg;--lift:1.3px}74%{rotate:94deg;--lift:6.5px}100%{rotate:22deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-nu{animation:counter-choir-nu--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nf--choir{0%{rotate:118deg;--lift:0.0px}20%,62%{rotate:132deg;--lift:1.3px}74%{rotate:18deg;--lift:7.0px}100%{rotate:118deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-nf{animation:counter-choir-nf--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-nh--choir{0%{rotate:4deg;--lift:0.0px}20%,62%{rotate:4deg;--lift:0.0px}74%{rotate:0deg;--lift:0.4px}100%{rotate:4deg;--lift:0.0px}}
+.rig-choir .mv-counter .g-choir-nh{animation:counter-choir-nh--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes counter-choir-root--choir{0%{rotate:0deg;translate:0 0}20%,62%{rotate:0deg;translate:10px 0}74%{rotate:0deg;translate:-22px 0}100%{rotate:0deg;translate:0 0}}
+.rig-choir .mv-counter .g-choir-root{animation:counter-choir-root--choir 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes hookp-choir-legF--choir{0%{rotate:-10deg;--lift:0.0px}30%{rotate:-10deg;--lift:0.0px}50%,62%{rotate:-16deg;--lift:0.5px}100%{rotate:-10deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-legF{animation:hookp-choir-legF--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-shinF--choir{0%{rotate:6deg;--lift:0.0px}30%{rotate:6deg;--lift:0.0px}50%,62%{rotate:8deg;--lift:0.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-shinF{animation:hookp-choir-shinF--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-legN--choir{0%{rotate:10deg;--lift:0.0px}30%{rotate:10deg;--lift:0.0px}50%,62%{rotate:20deg;--lift:0.9px}100%{rotate:10deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-legN{animation:hookp-choir-legN--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-shinN--choir{0%{rotate:-3deg;--lift:0.0px}30%{rotate:-3deg;--lift:0.0px}50%,62%{rotate:-6deg;--lift:0.3px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-shinN{animation:hookp-choir-shinN--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-torso--choir{0%{rotate:-3deg;--lift:0.0px}30%{rotate:2deg;--lift:0.4px}50%,62%{rotate:-16deg;--lift:1.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-torso{animation:hookp-choir-torso--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-fu--choir{0%{rotate:36deg;--lift:0.0px}30%{rotate:30deg;--lift:0.5px}50%,62%{rotate:30deg;--lift:0.5px}100%{rotate:36deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-fu{animation:hookp-choir-fu--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-ff--choir{0%{rotate:128deg;--lift:0.0px}30%{rotate:126deg;--lift:0.2px}50%,62%{rotate:128deg;--lift:0.0px}100%{rotate:128deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-ff{animation:hookp-choir-ff--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-head--choir{0%{rotate:-4deg;--lift:0.0px}30%{rotate:-2deg;--lift:0.2px}50%,62%{rotate:-6deg;--lift:0.2px}100%{rotate:-4deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-head{animation:hookp-choir-head--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nu--choir{0%{rotate:22deg;--lift:0.0px}30%{rotate:14deg;--lift:0.7px}50%,62%{rotate:94deg;--lift:6.5px}100%{rotate:22deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-nu{animation:hookp-choir-nu--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nf--choir{0%{rotate:118deg;--lift:0.0px}30%{rotate:132deg;--lift:1.3px}50%,62%{rotate:18deg;--lift:7.0px}100%{rotate:118deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-nf{animation:hookp-choir-nf--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-nh--choir{0%{rotate:4deg;--lift:0.0px}30%{rotate:4deg;--lift:0.0px}50%,62%{rotate:0deg;--lift:0.4px}100%{rotate:4deg;--lift:0.0px}}
+.rig-choir .mv-hookp .g-choir-nh{animation:hookp-choir-nh--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hookp-choir-root--choir{0%{rotate:0deg;translate:0 0}30%{rotate:0deg;translate:6px 0}50%,62%{rotate:0deg;translate:-24px 0}100%{rotate:0deg;translate:0 0}}
+.rig-choir .mv-hookp .g-choir-root{animation:hookp-choir-root--choir 1s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes verse-choir-torso--choir{0%{rotate:-3deg;--lift:0.0px}18%{rotate:3deg;--lift:0.5px}34%{rotate:3deg;--lift:0.5px}50%{rotate:3deg;--lift:0.5px}66%{rotate:3deg;--lift:0.5px}82%{rotate:3deg;--lift:0.5px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-torso{animation:verse-choir-torso--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-fu--choir{0%{rotate:36deg;--lift:0.0px}18%{rotate:4deg;--lift:2.9px}34%{rotate:4deg;--lift:2.9px}50%{rotate:4deg;--lift:2.9px}66%{rotate:4deg;--lift:2.9px}82%{rotate:4deg;--lift:2.9px}100%{rotate:36deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-fu{animation:verse-choir-fu--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-ff--choir{0%{rotate:128deg;--lift:0.0px}18%{rotate:12deg;--lift:7.0px}34%{rotate:12deg;--lift:7.0px}50%{rotate:12deg;--lift:7.0px}66%{rotate:12deg;--lift:7.0px}82%{rotate:12deg;--lift:7.0px}100%{rotate:128deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-ff{animation:verse-choir-ff--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-fh--choir{0%{rotate:6deg;--lift:0.0px}18%{rotate:0deg;--lift:0.5px}34%{rotate:0deg;--lift:0.5px}50%{rotate:0deg;--lift:0.5px}66%{rotate:0deg;--lift:0.5px}82%{rotate:0deg;--lift:0.5px}100%{rotate:6deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-fh{animation:verse-choir-fh--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-head--choir{0%{rotate:-4deg;--lift:0.0px}18%{rotate:16deg;--lift:1.8px}34%{rotate:16deg;--lift:1.8px}50%{rotate:16deg;--lift:1.8px}66%{rotate:16deg;--lift:1.8px}82%{rotate:16deg;--lift:1.8px}100%{rotate:-4deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-head{animation:verse-choir-head--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nu--choir{0%{rotate:22deg;--lift:0.0px}18%{rotate:8deg;--lift:1.3px}34%{rotate:8deg;--lift:1.3px}50%{rotate:8deg;--lift:1.3px}66%{rotate:8deg;--lift:1.3px}82%{rotate:8deg;--lift:1.3px}100%{rotate:22deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-nu{animation:verse-choir-nu--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nf--choir{0%{rotate:118deg;--lift:0.0px}18%{rotate:112deg;--lift:0.5px}34%{rotate:102deg;--lift:1.4px}50%{rotate:112deg;--lift:0.5px}66%{rotate:102deg;--lift:1.4px}82%{rotate:112deg;--lift:0.5px}100%{rotate:118deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-nf{animation:verse-choir-nf--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-nh--choir{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}34%{rotate:-24deg;--lift:2.5px}50%{rotate:-30deg;--lift:3.1px}66%{rotate:-24deg;--lift:2.5px}82%{rotate:-30deg;--lift:3.1px}100%{rotate:4deg;--lift:0.0px}}
+.rig-choir .mv-verse .g-choir-nh{animation:verse-choir-nh--choir 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes verse-choir-root--choir{0%{rotate:0deg;translate:0 0}18%,82%{rotate:0deg;translate:4px 0}100%{rotate:0deg;translate:0 0}}
+.rig-choir .mv-verse .g-choir-root{animation:verse-choir-root--choir 2.4s ease-in-out 0.00s 1 backwards}
+.rig-choir .mv-verse .choir-openN{animation:verse-choir-s-openN--choir 2.4s linear 0.00s 1 backwards}
+@keyframes verse-choir-s-openN--choir{0%,13.9%{opacity:0}14%,90%{opacity:1}90.1%,100%{opacity:0}}
+.rig-choir .mv-verse .choir-fistN{animation:verse-choir-h-fistN--choir 2.4s linear 0.00s 1 backwards}
+@keyframes verse-choir-h-fistN--choir{0%,13.9%{opacity:1}14%,90%{opacity:0}90.1%,100%{opacity:1}}
+@keyframes hit-choir-legF--choir{0%{rotate:-10deg;--lift:0.0px}20%{rotate:-14deg;--lift:0.4px}55%{rotate:-10deg;--lift:0.0px}100%{rotate:-10deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-legF{animation:hit-choir-legF--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-shinF--choir{0%{rotate:6deg;--lift:0.0px}20%{rotate:9deg;--lift:0.3px}55%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-shinF{animation:hit-choir-shinF--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-legN--choir{0%{rotate:10deg;--lift:0.0px}20%{rotate:16deg;--lift:0.5px}55%{rotate:10deg;--lift:0.0px}100%{rotate:10deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-legN{animation:hit-choir-legN--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-shinN--choir{0%{rotate:-3deg;--lift:0.0px}20%{rotate:4deg;--lift:0.6px}55%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-shinN{animation:hit-choir-shinN--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-torso--choir{0%{rotate:-3deg;--lift:0.0px}20%{rotate:12deg;--lift:1.3px}55%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-torso{animation:hit-choir-torso--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-fu--choir{0%{rotate:36deg;--lift:0.0px}20%{rotate:10deg;--lift:2.3px}55%{rotate:36deg;--lift:0.0px}100%{rotate:36deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-fu{animation:hit-choir-fu--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-ff--choir{0%{rotate:128deg;--lift:0.0px}20%{rotate:80deg;--lift:4.3px}55%{rotate:128deg;--lift:0.0px}100%{rotate:128deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-ff{animation:hit-choir-ff--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-head--choir{0%{rotate:-4deg;--lift:0.0px}20%{rotate:15deg;--lift:1.7px}55%{rotate:2deg;--lift:0.5px}100%{rotate:-4deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-head{animation:hit-choir-head--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-nu--choir{0%{rotate:22deg;--lift:0.0px}20%{rotate:4deg;--lift:1.6px}55%{rotate:22deg;--lift:0.0px}100%{rotate:22deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-nu{animation:hit-choir-nu--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-nf--choir{0%{rotate:118deg;--lift:0.0px}20%{rotate:90deg;--lift:2.5px}55%{rotate:118deg;--lift:0.0px}100%{rotate:118deg;--lift:0.0px}}
+.rig-choir .mv-hit .g-choir-nf{animation:hit-choir-nf--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-choir-root--choir{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:18px 0}55%{rotate:0deg;translate:5px 0}100%{rotate:0deg;translate:0 0}}
+.rig-choir .mv-hit .g-choir-root{animation:hit-choir-root--choir .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+.rig-choir .choir-openN{opacity:0}
 @property --lift{syntax:'<length>';inherits:true;initial-value:0px}
-.rig-tough .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
-.rig-tough .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
-.rig-tough .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
-.rig-tough .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
-.rig-tough .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
-.rig-tough .scraps{position:absolute;inset:0}
-.rig-tough .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
-.rig-tough .mv-hit .scrap{animation-name:scrap--tough;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
-@keyframes scrap--tough{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
-@media (prefers-reduced-motion: reduce){.rig-tough .g,.rig-tough .pc,.rig-tough .scrap,.rig-tough .prop{animation:none !important}}
-@media (prefers-reduced-motion: reduce){.rig-tough .pz,.rig-tough .pz *{animation:none !important}}
+.rig-choir .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-choir .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-choir .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-choir .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-choir .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-choir .scraps{position:absolute;inset:0}
+.rig-choir .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-choir .mv-hit .scrap{animation-name:scrap--choir;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap--choir{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-choir .g,.rig-choir .pc,.rig-choir .scrap,.rig-choir .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-choir .pz,.rig-choir .pz *{animation:none !important}}

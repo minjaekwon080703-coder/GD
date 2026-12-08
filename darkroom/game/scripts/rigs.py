@@ -19,10 +19,10 @@ PUPPETS = {
     'Puppet-crooked-cop': ('cop', ['cop']),
     'Puppet-corner-boys': ('boys', ['boy1', 'boy2', 'boy3']),
     'Puppet-deacons-men': ('men', ['man1', 'man2']),
-    'Puppet-random-tough': ('tough', ['tough']),
+    'Puppet-the-choirboy': ('choir', ['choir']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
-SCALES = {'tough': 0.37}  # the random tough is drawn very tall: brought down so his hat clears the move slip
+SCALES = {}  # per-puppet size, when one stands too tall for the move slip
 FEET_X, FEET_Y = 965, 497.2  # where the feet stand on the 1280 x 720 stage
 
 

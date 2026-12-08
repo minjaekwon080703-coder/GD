@@ -24,7 +24,7 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
-  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'tough';
+  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir';
 }
 
 export interface EncounterDef {
@@ -175,7 +175,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   choirboy: {
-    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'tough',
+    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'choir',
     cycle: [['jab'], ['counter'], ['hook'], ['verse']],
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },

@@ -22,6 +22,7 @@ import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, t
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
+import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { describe, type Line } from './log';
@@ -64,7 +65,7 @@ function saveSettings(): void {
 
 // ------------------------------------------------------------ what the screen remembers
 /** One fight being played from the test menu. */
-interface Session { no: number; seed: string; fight: Fight; clock0: number; log: Line[] }
+interface Session { no: number; seed: string; fight: Fight; clock0: number; log: Line[]; place: Place }
 /** The numbers the screen shows. During an animation these lag behind the real fight. */
 interface EnemyV { hp: number; told: ToldLie[]; cancelled: boolean; gone: Enemy['gone'] }
 interface View {
@@ -149,8 +150,8 @@ function buildSet(key: string, f: Fight | null): void {
   fxEl.innerHTML = '';
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
-  const s = backOf(f.kind), at = spot(f);
-  setEl.innerHTML = s.back + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + s.front + '<div id="opps"></div>' + s.glow +   // street: they stand on the boards; interrogation: he sits behind the table
+  const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
@@ -927,7 +928,7 @@ function beginFight(seed: string | null): void {
     ...(enc.kind === 'interrogation' ? { warned: dev.warned, gossip: dev.gossip, memories: dev.memories ? ['not-so-small', 'alibi-in-pieces'] : [] } : {}),
   });
   const log: Line[] = [{ kind: 'seed', text: `Seed ${s}. ${enc.name}, ${dev.late ? 'after 1:00' : 'before 1:00'}, loop ${dev.loop}. Nerve ${settings.nerve}, draw ${settings.draw}.` }];
-  ui.sess = { no: ++ui.sessNo, seed: s, fight: step.state, clock0, log };
+  ui.sess = { no: ++ui.sessNo, seed: s, fight: step.state, clock0, log, place: testPlace(enc.kind === 'interrogation') };
   record(step.events);
   ui.screen = 'fight';
   ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
@@ -962,7 +963,7 @@ function nightDo(action: NightAction): boolean {
     if (before.mode.m !== 'fight') {
       // a fight starts: the fight screen takes over until it is done
       const enc = ENCOUNTERS[n.fight.encounter];
-      ui.sess = { no: ++ui.sessNo, seed: n.seed, fight: n.fight, clock0: 22 * 60 + n.clock, log: [{ kind: 'seed', text: `Seed ${n.seed}. ${enc?.name ?? ''}, loop ${n.run.loop}.` }] };
+      ui.sess = { no: ++ui.sessNo, seed: n.seed, fight: n.fight, clock0: 22 * 60 + n.clock, place: placeOf(n), log: [{ kind: 'seed', text: `Seed ${n.seed}. ${enc?.name ?? ''}, loop ${n.run.loop}.` }] };
       record(step.events);
       ui.screen = 'fight';
       ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;

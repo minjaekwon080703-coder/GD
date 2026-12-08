@@ -683,3 +683,13 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-315 .headline { left: 150px !important; top: 0 !important; scale: 1.5; }
 .n-315 p { position: absolute; left: 0; right: 0; top: 118px; margin: 0; text-align: center; font-family: var(--type); font-size: 17px; line-height: 1.5; color: #d6d6d6; }
 @keyframes n315 { 0% { opacity: 0; } 10%, 82% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Backdrops (boards Screen-backdrops-street and Screen-backdrops-rooms) */
+.bd-strip { position: absolute; display: block; transition: opacity .35s ease-out; pointer-events: none; }
+.bd-sway { animation: bd-sway 9s ease-in-out infinite; }
+@keyframes bd-sway { 0%, 100% { transform: translate(0, 0) rotate(-.4deg); } 50% { transform: translate(-6px, 1px) rotate(-.2deg); } }
+.bd-drift { animation: bd-drift 14s ease-in-out infinite; }
+@keyframes bd-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(10px, 0); } }
+.bd-flick { animation: bd-flick 3.2s ease-in-out infinite; }
+@keyframes bd-flick { 0%, 100% { opacity: .85; } 40% { opacity: .7; } 60% { opacity: .92; } }
+@media (prefers-reduced-motion: reduce) { .bd-sway, .bd-drift, .bd-flick { animation: none !important; } }

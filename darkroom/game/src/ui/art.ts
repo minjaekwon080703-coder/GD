@@ -41,7 +41,7 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'corner-boy': { jab: 'jab', 'mouth-off': 'mouth', scatter: 'scatter' },
   'deacons-man': { sap: 'sap', 'hold-him': 'hold', message: 'message', 'work-him-over': 'workover' },
   bodyguard: { swing: 'sap', grab: 'hold' },
-  choirboy: { jab: 'swing', hook: 'swing', counter: 'grab', verse: '' },
+  choirboy: { jab: 'jab', hook: 'hookp', counter: 'counter', verse: 'verse' },
 };
 const board = (e: Enemy): BoardRig | undefined => RIGS[e.puppet];
 const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
