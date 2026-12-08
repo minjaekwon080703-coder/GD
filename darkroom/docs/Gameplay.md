@@ -254,6 +254,14 @@ Decided December 8, 2026 (from Slay the Spire's Neow). **Built after the planned
 - **Never Nerve** (the Flashback stays its only source) and **never Guilt off**: a card removed this way doesn't touch Guilt, even a Dirty one (the chapel stays Guilt's one way down).
 - **On screen:** the choice call's strips (Look.md, The voice's call), one per boon.
 
+### Kessler's office
+Decided December 8, 2026 (from Inscryption's cabin). **The last thing built:** after the planned work and after every other gimmick here.
+
+- **A small room of riddles:** Inscryption-style puzzles (a safe, a cipher, a hidden compartment) that stand on their own and don't need the case. Grounded objects only, so the supernatural stays a hint.
+- **What a solved riddle unlocks:** **hints**, and **keepsakes**. An unlocked keepsake **joins what the pawn shop can sell**, and you may also **start a night carrying one unlocked keepsake**, picked before 10:00. **Only one, and it takes one of the four slots** beside the lighter, so the pawn shop and the mini bosses' drops still matter.
+- **When you can visit:** **free between loops** (after the rewind, before the 10:00 call), and **during a night as a face-up pin on Downtown** (like the studio), costing the usual walk plus **10 minutes**, like any service stop. Which rows it sits on is set with the night map when it's built (Night map layout.md).
+- **The case board hangs on his office wall.**
+
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
 
@@ -625,7 +633,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Sell out** (sacrifice costs, Inscryption's blood): **decided December 8, 2026** (see Sell out and the dead night's card).
 - **Push your luck** (the survivors' campfire) and **Double exposure** (the Mycologists): **decided December 8, 2026**, merged with print finishes as Push it and Fuse (see Darkroom finishes).
 - **A card from a dead night** (death cards): **decided December 8, 2026** (see Sell out and the dead night's card).
-- **Kessler's office between loops** (the cabin): a small puzzle room that unlocks hints or keepsakes. The biggest to build of the set.
+- **Kessler's office between loops** (the cabin): **decided December 8, 2026**, built last (see Kessler's office).
 - **The voice as game master** (Leshy): **dropped December 8, 2026** (see Superseded).
 
 **From other games**
@@ -713,6 +721,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The darkroom could become a must-visit** (December 8, 2026): with finishes for every non-Dirty card, a darkroom pin may beat every other service stop. Watch it; and watch that ruined prints (Wounds) don't feed the Wound pile-up below, and that double-exposed engine cards don't make fights trivial on top of echoes.
 - **The blessing can hint at Guilt** (December 8, 2026): better boons at low Guilt mean a player who compares nights can read their tier from the call. Keep the difference small (better versions of the same three boons, not new ones).
 - **His old self's odds read Guilt too:** cut-ins that come more often at high Guilt are a signal, on purpose, but they must not feel like a meter. Keep the odds smooth rather than stepped by tier.
+- **The office's head start** (December 8, 2026): starting a night with an unlocked keepsake makes late loops easier on top of memory cards. It's limited to one, in one of the four slots; watch that the late loops keep their bite.
 - **Wounds pile up:** big hits, the knife man, Coyle and the Deacon's men all add Wounds that last the night, and there's no skipping and few places to remove them. A Wound-heavy night can snowball (the knife man's Bleed from loop 5 makes it worse).
 - **Ambushers act first:** at high Heat, an ambush that hits before your first turn can feel unfair. Keep their first moves readable, and watch it in playtests.
 - **Shaw copies your best card:** if your most-played card is a game-breaker, his version of it could be brutal. Keep his conversions readable and beatable.
@@ -736,8 +745,9 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card) and the blessing at dusk; bad habits and the voice as game master dropped. **Still to discuss, in this order:** Kessler's office; sound and music; the other playable characters
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Still to discuss, in this order:** sound and music (Sound.md); the other playable characters
 - **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
+- **The office:** its riddles, which keepsakes they unlock, and which Downtown rows its pin sits on (set when it's built, last)
 - **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
@@ -745,6 +755,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Kessler's office between loops: a small puzzle room that unlocks hints or keepsakes" → **kept, built last: Inscryption-style riddles; unlocks hints and keepsakes, which join the pawn shop's stock, and one can be carried from 10:00 in one of the four slots; free between loops, or a face-up Downtown pin for the walk plus 10 minutes during a night; the case board hangs on its wall** (December 8, 2026). Options not picked: dropping it, with the case board on his wall; a small office with no puzzles (story objects only); keepsakes only in the pawn shop, or hints only; riddles drawn from the case (a drawer set to 3:15, the pawn ticket); visits only on certain loops; any time from the map for 5 or 10 minutes; one carried keepsake on top of the four slots, or every unlocked one.
 - "A talking card", "his old self cuts in" and "bad habits" (three ways Guilt shows in play) → **one voice, his old self's: he cuts in once per interrogation at most, with odds rising with Guilt, offering a random Dirty card from the pool at 0 Nerve with Fades (drawn past the hand limit); Lean on him speaks in that voice when drawn, silent at low Guilt** (December 8, 2026). **Bad habits dropped:** a habit switching on at high Guilt works like a meter. Options not picked: all three as drafted; his old self cutting in alone; cut-ins in every interrogation from the middle tier, or always; one fixed card of his own, or a Dirty card chosen to answer the shown move; Lean on him speaking in every tier, or only when played.
 - "A blessing at dusk: 1 of 3 small boons on the voice's call" → **from loop 2 on, the boons arrive as in-world tips, better at low Guilt; never Nerve, never Guilt off** (December 8, 2026). Options not picked: as drafted (same odds whatever the Guilt, given by the voice); dropping it; every night including loop 1.
 - "The voice as game master: one rule a night, such as rain making walks longer" → **dropped** (December 8, 2026): the night repeating is the premise ("Same rain"; Writing.md), the map shape already varies, and a voice that sets the weather is more than a hint. Options not picked: world events instead of the voice (a fog advisory, a dock strike, a police sweep, read on the late edition); keeping it as drafted.
