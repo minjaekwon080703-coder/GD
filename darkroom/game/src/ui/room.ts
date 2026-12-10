@@ -9,7 +9,8 @@
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
 import * as THREE from 'three';
 
-const ON = /[?&]room\b/.test(window.location.search);
+// The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
+const ON = !/[?&]flat\b/.test(window.location.search);
 export const roomOn = (): boolean => ON;
 
 // map pixels to table units: 100 px of the old flat map = 1 unit; the board covers x 300..1000, y -10..690
