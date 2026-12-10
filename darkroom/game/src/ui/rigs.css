@@ -173,6 +173,7 @@
 .rig-muscle .mv-hit .scrap{animation-name:scrap--muscle;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--muscle{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-muscle .g,.rig-muscle .pc,.rig-muscle .scrap,.rig-muscle .prop{animation:none !important}}
+.rig-muscle .g-muscle-nu{translate:18px 0}
 @media (prefers-reduced-motion: reduce){.rig-muscle .pz,.rig-muscle .pz *{animation:none !important}}
 /* ---- Puppet-pickpocket ---- */
 .rig-pick .g-pick-root{transform-origin:430px 930px;rotate:0deg}
@@ -1274,6 +1275,10 @@
 .rig-men .mv-hit .scrap{animation-name:scrap--men;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--men{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-men .g,.rig-men .pc,.rig-men .scrap,.rig-men .prop{animation:none !important}}
+.rig-men .g-man1-nu{translate:22px 0}
+.rig-men .g-man2-nu{translate:22px 0}
+.rig-men .g-man1-head{translate:-6px 6px}
+.rig-men .g-man2-head{translate:-6px 6px}
 @media (prefers-reduced-motion: reduce){.rig-men .pz,.rig-men .pz *{animation:none !important}}
 /* ---- Puppet-the-choirboy ---- */
 .rig-choir .g-choir-root{transform-origin:420px 930px;rotate:0deg}
