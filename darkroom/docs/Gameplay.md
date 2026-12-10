@@ -872,6 +872,15 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Pruitt's finishes (picked December 10, 2026, option A): an all-night court reporter.** For Pruitt the darkroom stop is a court reporter's office that types through the night, with the same rules as the darkroom finishes: **Certified copy** (fuse two copies; plays twice the first time each fight), **Read back** (+50% once the fight has gone long), **Stricken from the record** (costs 1 less but Fades). Options not picked: the courthouse night clerk's stamps (Filed, Notarized, Under seal); annotating in the law library between loops.
 - **Pruitt's Nerve (picked December 10, 2026, option A): aspirin in a tin.** A flat tin of tablets; they fill in as Nerve comes, and he shakes one out and swallows it dry with each play. Options not picked: the two columns' coins in stacks (would muddle Fees); minute ticks on a court clock (clashes with the night clock).
 - **What Pruitt carries between loops (picked December 10, 2026, option A): the record stays.** Sealed facts put on the record stay on it in every later loop, so the stay petition grows night by night until the 5:00 hearing can win. No memory cards of his own. Options not picked: prior testimony cards ("As you told me before..."); both.
+- **Pruitt's items (all 5 picked December 10, 2026; 3 pocket slots like Kessler):**
+
+  | Item | Sold at | Price | Effect |
+  |---|---|---|---|
+  | Aspirin bottle | Diner | $3 | Mid-fight, two more tablets (+2 Nerve this turn) |
+  | Taxi fare | Pawn shop | $5 | Cross to another lane with no walking time, with a witness too |
+  | Subpoena | Pawn shop | $6 | A suspect stays at their stop an extra hour instead of moving on |
+  | Iodine and gauze | Doctor | $4 | Remove 1 Wound on the spot (usable mid-fight) |
+  | The Deacon's envelope | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +5 on the Deacon column; not against mini bosses |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
