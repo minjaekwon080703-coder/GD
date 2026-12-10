@@ -336,14 +336,10 @@ export interface WalkOption { lane: Lane; stop: Stop; crossed: number; minutes: 
 /** Where you can walk from here, and what each walk costs. */
 export function walkOptions(n: Night): WalkOption[] {
   if (n.row >= n.map.rows.length) return [];
-  const ferry = n.keepsakes.includes('ferry-timetable');
   return lanesOf(n.map, n.row + 1).map((lane) => {
     const crossed = n.row === 0 || !n.lane ? 0 : lanesCrossed(n.map, n.row, n.lane, lane);
-    let minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0)) : NIGHT.walkLane;
-    let free = false;
-    if (crossed > 0 && ferry) {
-      if (!n.ferryUsed) { minutes = 0; free = true; } else minutes = Math.max(0, minutes - NIGHT.ferryDiscount);
-    }
+    const minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0)) : NIGHT.walkLane;
+    const free = false;
     return { lane, stop: stopAt(n.map, n.row + 1, lane)!, crossed, minutes, rolls: crossed > 0 ? 2 : 1, cab: crossed > 0 && n.items.includes('cab-fare'), free };
   });
 }
@@ -525,7 +521,6 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   // Only this suspect's own lie memories join.
   const lies = new Set(suspect ? ENEMIES[ENCOUNTERS[encounter]!.enemies[0]!]!.moves.flatMap((m) => (m.lie ? [m.lie.id] : [])) : []);
   let firstTurnNerve = 0;
-  if (n.keepsakes.includes('hip-flask') && n.clock < NIGHT.hipFlaskDryAt) firstTurnNerve++;
   if (n.coffee > 0) { firstTurnNerve++; n.coffee--; }
   if (matchSetDone(n.run, 'rackets') && !n.racketsUsed) { firstTurnNerve++; n.racketsUsed = true; }
   const [roll, rng] = nextFloat(n.rng);
@@ -534,7 +529,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     encounter, deck: n.deck, rng: seedRng(`${n.seed}/${n.clock}/${roll}`), minutesLeft: NIGHT.minutes - n.clock,
     late: isLate(n), loop: n.run.loop, maxNerve: maxNerve(n), drawPerTurn: n.settings.draw, ambush: src === 'ambush', cash: n.cash,
     keepsakes: n.keepsakes, firstTurnNerve, memoryPlus: n.keepsakes.includes('clipping') ? NIGHT.clippingBonus : 0,
-    extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [], guiltTier: guiltTier(n.run.guilt),
+    extraHand: [], guiltTier: guiltTier(n.run.guilt),
     ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };
@@ -1052,10 +1047,6 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       n.deck = n.deck.filter((x) => x !== c);
       s.note = `${CARDS[c.id]!.name} is gone from your deck.`;
       if (c.id === 'lean-on-him' && !n.run.once?.leanLeft) { (n.run.once ??= {}).leanLeft = true; say(n, 'stop', 'The first time you leave Lean on him on the chapel rail. The candles don’t flicker. You almost wish they had.'); }
-      if (n.keepsakes.includes('rosary')) {
-        const w = n.deck.find((x) => x.id === 'wound');
-        if (w) { n.deck = n.deck.filter((x) => x !== w); s.note += ' The rosary takes a Wound with it.'; }
-      }
       break;
     }
     case 'doctor/heal': {

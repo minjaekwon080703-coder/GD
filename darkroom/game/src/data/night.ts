@@ -40,10 +40,8 @@ export const NIGHT = {
   tipRows: 3,
   lateEditionRows: 5,
   coffeeFights: 2,
-  hipFlaskDryAt: 300, // 3:00 am
   clippingBonus: 4,
   oldBadgeUntil: 4,
-  ferryDiscount: 10,
   cardGameBet: 9,
   cardGameWin: 0.5,
   cardGameSilver: 0.1,
@@ -183,17 +181,15 @@ export const CARD_PRICE: Record<string, number> = { newsprint: 6, casefile: 9, p
 export const PRICE = { keepsake: 30, tradeIn: 15, tip: 4, payoff: 6 } as const;
 
 export interface KeepsakeDef { id: string; name: string; effect: string; text: string; inFight?: boolean }
-/** The 10 keepsakes not tied to mini bosses. The lighter is the starting one. */
+/** Kessler's 6 keepsakes not tied to mini bosses (8 with the hymnal and cargo hook). The lighter is the starting one.
+ *  Cut from 12 to 8 on December 10, 2026: the hip flask, cigarette case, ferry timetable and rosary moved to the
+ *  other playable characters (John Doe, Harold Pruitt, Nora Malone x2; Gameplay.md). */
 export const KEEPSAKES: KeepsakeDef[] = [
   { id: 'lighter', name: 'The lighter', effect: 'Burn it', text: 'Once per fight, burn a card from your hand: it is gone until the fight ends.', inFight: true },
   { id: 'pocket-watch', name: 'The pocket watch', effect: 'Rewind', text: 'Once per fight, undo a shown hit or Stall: you lose nothing, but he does the same move again next turn.', inFight: true },
   { id: 'notebook', name: "The dead informant's notebook", effect: 'Dirt on everyone', text: 'Once per interrogation, cancel or tear down any lie, whatever its clue. It makes no memory.', inFight: true },
-  { id: 'hip-flask', name: 'Hip flask', effect: '', text: '+1 Nerve on the first turn of every fight, until it runs dry at 3:00 am.' },
-  { id: 'cigarette-case', name: 'Cigarette case', effect: '', text: 'At the start of each fight, a Smoke card goes into your hand (0 Nerve, prevent 4 minutes, Fades).' },
   { id: 'old-badge', name: 'Old badge', effect: '', text: 'Street fights you choose add no Heat until Heat reaches 4.' },
   { id: 'silver-dollar', name: 'Lucky silver dollar', effect: '', text: 'Card rewards offer 4 cards instead of 3.' },
-  { id: 'ferry-timetable', name: 'Ferry timetable', effect: '', text: 'Your first lane crossing each night is free, and later crossings take 10 fewer minutes.' },
-  { id: 'rosary', name: 'Rosary', effect: '', text: 'Whenever you remove a card at the chapel, also remove a Wound.' },
   { id: 'clipping', name: 'The clipping', effect: '', text: 'Memory cards deal +4 damage.' },
 ];
 export const KEEPSAKE: Record<string, KeepsakeDef> = {

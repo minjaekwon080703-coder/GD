@@ -92,7 +92,7 @@ describe('walking', () => {
     expect(opts.every((o) => o.stop.row === n.row + 1)).toBe(true);
     expect(n.map.rows[n.row]!.every((s) => s.up)).toBe(true); // the next row turns face-up
   });
-  it('cab fare crosses for no time and no ambush roll; the ferry timetable frees the first crossing', () => {
+  it('cab fare crosses for no time and no ambush roll', () => {
     let n = go(visit(night(), 'chapel', 'docks'), { t: 'leave' });
     n.items = ['cab-fare']; n.heat = 10;
     stopAt(n.map, n.row + 1, 'downtown')!.kind = 'chapel';
@@ -100,11 +100,6 @@ describe('walking', () => {
     expect(cab.clock).toBe(n.clock); expect(cab.items).toEqual([]); expect(cab.mode.m).toBe('stop');
     expect(cab.log.some((l) => l.text.startsWith('Ambush roll'))).toBe(false);
     expect(bad(n, { t: 'walk', lane: 'docks', cab: true })).toMatch(/cab/);
-    n.items = []; n.heat = 0; n.keepsakes.push('ferry-timetable');
-    const f1 = go(n, { t: 'walk', lane: 'downtown' });
-    expect(f1.clock).toBe(n.clock); expect(f1.ferryUsed).toBe(true);
-    const f2 = go(f1, { t: 'leave' });
-    if (lanesOf(f2.map, f2.row + 1).length === 3) expect(walkOptions(f2).find((o) => o.lane === 'docks')!.minutes).toBe(10);
   });
 });
 
@@ -211,7 +206,7 @@ describe('street fights in a night', () => {
     const o = go(s, { t: 'endFight' });
     expect(o.mode.m).toBe('over'); expect(o.clock).toBe(480);
   });
-  it('wounds from a fight stay in the deck; coffee and the hip flask give Nerve on the first turn', () => {
+  it('wounds from a fight stay in the deck; coffee gives Nerve on the first turn', () => {
     const f = visit(night(), 'fight');
     f.fight!.discard.push({ uid: f.fight!.nextUid++, id: 'wound' });
     expect(go(win(f), { t: 'take', i: 0 }).deck.filter((c) => c.id === 'wound').length).toBe(1);
@@ -220,9 +215,6 @@ describe('street fights in a night', () => {
     expect(n.coffee).toBe(2); expect(n.items).toEqual([]);
     const c = visit(n, 'fight');
     expect(c.fight!.nerve).toBe(4); expect(c.coffee).toBe(1);
-    expect(visit(night(), 'fight', 'docks', (x) => x.keepsakes.push('hip-flask')).fight!.nerve).toBe(4);
-    expect(visit(night(), 'fight', 'docks', (x) => { x.keepsakes.push('hip-flask'); x.clock = 320; }).fight!.nerve).toBe(3);
-    expect(visit(night(), 'fight', 'docks', (x) => x.keepsakes.push('cigarette-case')).fight!.hand.some((h) => h.id === 'smoke')).toBe(true);
   });
 });
 

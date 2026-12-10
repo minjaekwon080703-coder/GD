@@ -9,7 +9,7 @@ import { bad, go, night, SET, visit, win } from './night-helpers';
 describe('dawn and the next loop', () => {
   it('takes cash, cards, keepsakes, items, Wounds, Heat and coffee; leaves memories, Nerve, sightings and Guilt', () => {
     const n = night('loop');
-    n.cash = 44; n.heat = 8; n.coffee = 2; n.items = ['bandage', 'coffee']; n.keepsakes = ['lighter', 'rosary', 'pocket-watch'];
+    n.cash = 44; n.heat = 8; n.coffee = 2; n.items = ['bandage', 'coffee']; n.keepsakes = ['lighter', 'old-badge', 'pocket-watch'];
     n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'hook', up: true });
     n.run.memories = ['not-so-small']; n.run.nerveBonus = 2; n.run.guilt = 5; n.run.seen = { studio: true, pub: false }; n.run.sightings = ['vivian@hotel'];
     const over = go(n, { t: 'dev', do: 'dawn' });

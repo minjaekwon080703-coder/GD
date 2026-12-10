@@ -98,13 +98,13 @@ describe('matchbook phone numbers', () => {
 describe('the four planned pieces', () => {
   it('carries one unlocked keepsake from the office shelf, every night until put back', () => {
     const n = night('carry');
-    expect(bad(n, { t: 'carry', id: 'rosary' })).toBe('Not unlocked');
-    n.run.unlocked = ['rosary'];
-    const m = go(n, { t: 'carry', id: 'rosary' });
-    expect(m.keepsakes).toEqual(['lighter', 'rosary']);
-    expect(newNight({ ...m.run, loop: 2 }, 'carry2', SET).keepsakes).toEqual(['lighter', 'rosary']);
+    expect(bad(n, { t: 'carry', id: 'old-badge' })).toBe('Not unlocked');
+    n.run.unlocked = ['old-badge'];
+    const m = go(n, { t: 'carry', id: 'old-badge' });
+    expect(m.keepsakes).toEqual(['lighter', 'old-badge']);
+    expect(newNight({ ...m.run, loop: 2 }, 'carry2', SET).keepsakes).toEqual(['lighter', 'old-badge']);
     expect(go(m, { t: 'carry', id: null }).keepsakes).toEqual(['lighter']);
-    expect(bad(visit(m, 'diner'), { t: 'carry', id: 'rosary' })).toBe('Only before you leave the office');
+    expect(bad(visit(m, 'diner'), { t: 'carry', id: 'old-badge' })).toBe('Only before you leave the office');
   });
   it('the phone booth rings: a hint, or with Heat a favor for hidden Guilt', () => {
     const a = visit(night('pb'), 'phone');

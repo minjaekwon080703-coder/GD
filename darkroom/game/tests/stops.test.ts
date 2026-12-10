@@ -18,11 +18,6 @@ describe('service stops', () => {
     expect(bad(r, { t: 'stop', do: 'remove', uid: uidOf(r, 'jab') })).toMatch(/One card/);
     expect(go(r, { t: 'leave' }).clock).toBe(15);
   });
-  it('chapel: the rosary also removes a Wound', () => {
-    const c = visit(night(), 'chapel', 'docks', (n) => { n.keepsakes.push('rosary'); n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'wound' }); });
-    const r = go(c, { t: 'stop', do: 'remove', uid: uidOf(c, 'jab') });
-    expect(r.deck.length).toBe(12); expect(r.deck.filter((x) => x.id === 'wound').length).toBe(1);
-  });
   it('doctor: removes every Wound', () => {
     const d = visit(night(), 'doctor', 'docks', (n) => { n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'wound' }); });
     const h = go(d, { t: 'stop', do: 'heal' });
@@ -148,10 +143,10 @@ describe('the pawn shop and the diner', () => {
     expect(b.cash).toBe(70); expect(b.keepsakes).toEqual(['lighter', s.keepsakes[0]]);
     const t = go(b, { t: 'stop', do: 'keepsake', i: 1, trade: 'lighter' });
     expect(t.cash).toBe(55); expect(t.keepsakes).toEqual([s.keepsakes[1], s.keepsakes[0]]);
-    const full = shop((n) => { n.keepsakes = ['lighter', 'rosary', 'clipping', 'old-badge']; });
+    const full = shop((n) => { n.keepsakes = ['lighter', 'notebook', 'clipping', 'old-badge']; });
     expect(bad(full, { t: 'stop', do: 'keepsake', i: 0 })).toMatch(/trade one in/);
-    expect(go(full, { t: 'stop', do: 'keepsake', i: 0, trade: 'rosary' }).keepsakes.length).toBe(4);
-    expect(stopOf(full).keepsakes.every((k) => !['lighter', 'rosary', 'clipping', 'old-badge'].includes(k!))).toBe(true);
+    expect(go(full, { t: 'stop', do: 'keepsake', i: 0, trade: 'notebook' }).keepsakes.length).toBe(4);
+    expect(stopOf(full).keepsakes.every((k) => !['lighter', 'notebook', 'clipping', 'old-badge'].includes(k!))).toBe(true);
     const hot = shop((n) => { n.heat = 8; });
     expect(go(hot, { t: 'stop', do: 'keepsake', i: 0 }).cash).toBe(68);
   });
