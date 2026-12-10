@@ -813,3 +813,6 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .scr-reward .rc.mini.dim { filter: brightness(.38) drop-shadow(0 8px 9px rgba(0,0,0,0.85)); }
 .rslip-back .rslip-in { padding: 18px 10px; }
 .rslip-back .rslip-in span { display: none; }
+/* People remember failure: Kessler's changed opener (typewriter) and their deja vu (italic, quieter). */
+.remember { font-family: 'Courier Prime', monospace; font-size: 18px; line-height: 24px; color: #e2d9c6; max-width: 560px; }
+.remember-them { font-style: italic; color: #b9b2a2; }
