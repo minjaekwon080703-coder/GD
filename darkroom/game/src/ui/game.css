@@ -756,3 +756,8 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .shapes-on .sc.lie > i, .shapes-on .note.lie > i {
   clip-path: polygon(.6% 3.7%, 50% 4.9%, 93% 2.5%, 99.9% 14%, 96.5% 30%, 99.5% 42%, 93.5% 55%, 99.6% 66%, 97.5% 80%, 99.9% 95.7%, 72% 99%, 67% 88%, 63% 95%, 58% 99.5%, .4% 98.3%, 3.5% 82%, .1% 70%, 2.5% 55%, .3% 40%);
 }
+/* ...and white clues get a clip (art/game/kit/clip.webp, Adobe Stock #1726978946). */
+.shapes-on .cd-clue::before, .shapes-on .tag-clue::before, .shapes-on .slip .l1 b.clue::before, .shapes-on .bubble .tg::before,
+.shapes-on .etag .does b.clue::before, .shapes-on .f-dmg.clue b::before {
+  content: ''; display: inline-block; width: 13px; height: 15px; margin-right: 3px; vertical-align: -2px;
+  background: url(/game/kit/clip.webp) center / contain no-repeat; transform: rotate(-14deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
