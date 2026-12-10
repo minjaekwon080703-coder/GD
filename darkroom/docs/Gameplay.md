@@ -660,6 +660,21 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 | Bandage | Pawn shop | $4 | **Remove 1 Wound card on the spot** (usable mid-fight) |
 | Snub-nose .38 | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +2 Heat and +1 Guilt; not against mini bosses or Shaw. If items use the card font, it's printed "Snub nose 38" |
 
+### The ending path, as built (Dec 10, 2026)
+Code: GD repo branch `claude/project-thread-mspaiw` (not merged into darkroom-game yet). Numbers marked DRAFT were invented for the build and tuned with the balance bot.
+- **The precinct** is a Downtown place (rows 14, 20, 26, 32, 38). It does nothing until the accusation is made and 3:15 has passed. Then: Shaw on the steps if he is not down tonight; past him, TURN YOURSELF IN starts the final fight. No 10-minute cost.
+- **The accusation** is made on the case board (his own photo in WHO, all three clue strings tied). It stays made across loops. A wrong photo is the warning: a different nobody kills from then on, the old nobody's memory card is lost, and the board comes down for another try. Still not built: a new random tough at the scene.
+- **Iron Mike Coyle** (waterfront, before 3:15): a boss, Grit 75 (DRAFT), with one dockhand (Grit 18, Swing 4). Every other turn another dockhand walks up, up to 3 (DRAFT). Cycle: Hook 9, Iron grip 5 + 1 card locked, Rally (dockhands +2 this turn), Haymaker 15 + Wound. Beat Coyle and the rest run. Win: $15, the cargo hook keepsake (+1 Edge in street fights), a silver print after Crane's scene. Bot (L1): 37% win with the starter deck, 63-68% with a built deck.
+- **Crane saveable on any loop** (picked: A). CARRY IT IN keeps him alive past 3:15 (the nobody does not come); SIT ON IT = Half truth; SHUT HIM UP = Silenced (+5 Guilt, DRAFT).
+- **Mickey Shaw**: walks up right after the nobody is caught (stage 1), and waits on the precinct steps after (stage 2). Grit 80, +15 each time he comes back (DRAFT). He remembers: your most-played card each night becomes one of his moves (Strike = a hit, Calm = a Guard, Echo = repeat, Habit = +2 on his hits, anything else = a lock; Dirty adds a Wound). Beat him once and stage 2 starts. Lose on the steps and he holds the door till dawn. Bot: about 92-100% on his first fight (he is a gate, not a wall; he grows each time).
+- **The final call** (picked: A) rings at 5:00 am once Crane is dead and the accusation stands, once a night: HANG UP = Silent dawn, STAY ON THE LINE = the night goes on.
+- **The Deacon's drawer**: breaking the Deacon after 3:15 with Crane dead opens a choice: CARRY IT (the Negative card), BURN IT (Burned), and at Guilt 75+ SIT IN CRANE'S CHAIR (The new fixer).
+- **The final fight** (picked: Confession needs no Guilt limit, A): Denial (Composure 80, twelve lies, two then a Lean in Stall) then Anger (Grit 100, plus every Dirty card played tonight as an 8-minute hit with a Wound, DRAFT). Clue memories cancel or tear down a lie of their tag for 15; the third clue in a turn is the accusation hit (40, DRAFT). The Negative drops every denial, then 30. The arena is the forged photo of the hill street; it tears in six pieces as he gives way, showing the negative underneath. Losing = Erased. Winning = the Confess card: CONFESS (Confession if Crane is alive, Too late if not) or PUT THE PEN DOWN (Half truth / Silent dawn).
+- **Seven loops**: dawn of loop 7 ends the case (Too many loops; Erased at Guilt 75+).
+- **Voice hints added**: after a warning; Crane saved; Shaw beaten first time; nobody caught but lost to Shaw; and (invented, DRAFT) "Three strings and one empty slot on your wall, Walter. Pin somebody to it." when all three clues are found and nothing is accused.
+- **Shaw's lines on the steps** are invented (DRAFT): "Not in there, Walt. Whatever you think you're carrying, you're not carrying it past me." The final scene's narration (the sergeant's pen) is invented too.
+- Not built yet: the content note at the start of the game, the precinct and the final fight inside the 3D room (the room thread will place them).
+
 ## Drafts (not decided yet)
 
 ### Starting deck story tie-ins (draft)
