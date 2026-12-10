@@ -143,6 +143,7 @@ export type MoveFx =
   | { k: 'backup'; enemy: string }
   | { k: 'mouthOff'; lock?: number }
   | { k: 'lawyer'; turns: number }
+  | { k: 'bolt'; turns: number } // he makes for the door: gone in this many turns unless broken (a second Bolt doesn't reset it)
   | { k: 'evidenceTax'; n: number }
   | { k: 'dirtyDiscount'; n: number } // Dirty cards cost n less next turn (His last story)
   | { k: 'lateEdition'; heat: number; need: number } // +heat unless you deal him `need` Composure damage this turn
@@ -309,6 +310,8 @@ export interface Fight {
   mouthOff: boolean;
   mouthOffNext: boolean;
   lawyerIn: number | null;
+  /** The countdown in lawyerIn is him running, not a lawyer: running out ends as 'escaped'. */
+  bolting?: boolean;
   /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
   table: boolean;
   /** Drew an extra card this turn. */

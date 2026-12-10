@@ -100,4 +100,4 @@ Not built: the waterfront, Crane, Coyle, the precinct, Shaw, the final accusatio
 
 `python3 scripts/rigs.py` lifts the puppets straight off the Design canvas boards in `../art/boards/` into `src/ui/rigs.ts` and `src/ui/rigs.css` (both generated). Run it again whenever a board changes. In the game now: hired muscle, pickpocket, knife man, crooked cop, the three corner boys, the Deacon's two men, the random tough. Each plays its own board moves (`BOARD_MOVE` in `src/ui/art.ts` says which board move goes with which enemy move). The random tough is shown at 0.37 instead of 0.44 so his hat clears the move slip.
 
-Boards not used yet, because their fights are not built: Coyle's dockhands, the random nobody (both boards), Kessler's old self (both boards).
+Boards not used yet, because their fights are not built: Coyle's dockhands, the random nobody's two standing boards, Kessler's old self (both boards). The random nobody's five table boards (Puppet-random-nobody-table-1..5) are his interrogation (encounters nobody-1..5); only the test menu reaches him until the scene stop (3:15-3:45) is built.

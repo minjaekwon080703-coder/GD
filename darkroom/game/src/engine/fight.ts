@@ -915,6 +915,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       }
       case 'mouthOff': f.mouthOffNext = true; if (x.lock) f.locksNext += x.lock; break;
       case 'lawyer': f.lawyerIn = x.turns; break;
+      case 'bolt': if (f.lawyerIn === null) { f.lawyerIn = x.turns; f.bolting = true; events.push({ t: 'note', text: `He makes for the door: he is gone in ${x.turns} ${x.turns === 1 ? 'turn' : 'turns'} unless you break him.` }); } break;
       case 'evidenceTax': f.evidenceTaxNext += x.n; break;
       case 'dirtyDiscount': f.dirtyDiscountNext = (f.dirtyDiscountNext ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: Dirty cards cost ${x.n} less next turn.` }); break;
       case 'lateEdition':
@@ -957,7 +958,7 @@ function settle(f: Fight, events: Event[]): boolean {
   if (!alive(f).length) outcome = f.paidOff ? 'won' : f.rewardLost && !f.enemies.some((e) => e.gone === 'beaten') ? 'escaped' : 'won';
   else if (f.elapsed >= f.minutesLeft) outcome = 'dawn';
   else if (f.minutesLost >= FIGHT.knockoutAt) outcome = 'knockedOut';
-  else if (f.lawyerIn !== null && f.lawyerIn <= 0) outcome = 'walked';
+  else if (f.lawyerIn !== null && f.lawyerIn <= 0) outcome = f.bolting ? 'escaped' : 'walked';
   if (!outcome) return false;
   f.outcome = outcome;
   f.phase = 'over';
