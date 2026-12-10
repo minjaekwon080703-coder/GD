@@ -857,6 +857,18 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **The lawyer's name (picked December 10, 2026, option B): Harold Pruitt.** Tired and middle-aged; the courthouse calls him **"Three-Years Pruitt"** for the appeals he keeps losing, and suspects use it. Options not picked: Ida Rosen, one of the few women at the 1948 bar; Leo Sachs, young, from Abrams's own block.
 - **Pruitt's card look (picked December 10, 2026, option B): trial transcript pages.** Pages of Abrams's 1946 trial, Q and A lines typed, with Pruitt's pencil marks in the margins. Foundation, Leading and Question cards read as Q lines, so a finished line of questioning looks like testimony on the page. Options not picked: yellow legal pad pages; stamped court exhibit tags.
 - **Pruitt's starting keepsake (picked December 10, 2026, option C): the cigarette case** (from Kessler's 12). The anonymous friend's first envelope came inside it, Kessler's own case, sent by mistake; Pruitt has carried the clue to the friend from the first minute without knowing. **Once a fight, offer a smoke: the suspect skips their next move, so no line breaks that turn.** Options not picked: his bar card; Abrams's visitor's pass.
+- **Pruitt's keepsakes (all 8 picked December 10, 2026):**
+
+  | Keepsake | Where from | Effect |
+  |---|---|---|
+  | **Cigarette case** (starting keepsake, from Kessler) | Starts every night | Once a fight, offer a smoke: the suspect skips their next move |
+  | **Law school ring** | Pawn shop | Every fight starts with a Foundation card in hand |
+  | **Half-moon spectacles** | Pawn shop | Once a fight, see the opponent's next two moves, not one |
+  | **Stenographer's pencil** | Stranger's trade | Once a fight, a broken line picks up again next turn where it stopped |
+  | **Abrams's visitor's pass** | Room riddle | Once a night, put a sealed fact on the record with a two-card line |
+  | **Moreau's loupe** | Off Moreau's table, broken cleanly | Leading cards deal +2 |
+  | **Vivian's calling card** | Off Vivian's table, broken cleanly | Walking Vivian to the pier as the witness costs no extra time |
+  | **Coyle's blackjack** | Iron Mike Coyle drops it | In street fights, lines deal full damage for the first 3 turns |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
