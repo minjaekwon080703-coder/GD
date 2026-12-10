@@ -291,3 +291,29 @@
 #room-ui .say { position: absolute; left: 50%; top: 470px; translate: -50% 0; max-width: 620px; padding: 12px 22px; background: #e9e2d0; color: #1a1612; font: 18px/1.35 var(--type, 'Courier New', monospace); clip-path: polygon(0 6%, 4% 0, 30% 4%, 62% 0, 96% 3%, 100% 10%, 98% 52%, 100% 94%, 70% 100%, 38% 96%, 6% 100%, 0 88%, 2% 45%); opacity: 0; transition: opacity .25s; }
 #room-ui .say.on { opacity: 1; }
 .room-away #room-ui { display: none !important; }
+
+/* ---- hover-note drafts (pick one): ?tip=a manila tag, ?tip=b film strip, ?tip=c grease pencil */
+.tip-a #tip .rim { inset: -6px; background: #8a7348; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+.tip-a #tip .pg { background: #cdb88c; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); padding: 12px 18px 12px 34px; }
+.tip-a #tip .pg::before { content: ''; position: absolute; left: 14px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%; background: #1c1712; box-shadow: 0 0 0 3px #a8925f; }
+.tip-a #tip span { color: #241b10; }
+.tip-a #tip { transform: rotate(-2.5deg) scale(.92); }
+.tip-a #tip.up { transform: rotate(-2.5deg) scale(1); }
+
+.tip-b #tip .rim { inset: -16px -6px; background: #0d0c0b; clip-path: none;
+  -webkit-mask: radial-gradient(circle 3.5px at 50% 7px, #0000 98%, #000) 0 0 / 16px 100% repeat-x, radial-gradient(circle 3.5px at 50% calc(100% - 7px), #0000 98%, #000) 0 0 / 16px 100% repeat-x;
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tip-b #tip .pg { background: #0d0c0b; clip-path: none; padding: 8px 16px; border-left: 1px solid #3a352d; border-right: 1px solid #3a352d; }
+.tip-b #tip span { color: #e9dcb8; letter-spacing: .03em; }
+.tip-b #tip { transform: none; }
+.tip-b #tip.up { transform: none; }
+
+.tip-c #tip { filter: none; transform: rotate(-3deg) scale(.95); }
+.tip-c #tip.up { transform: rotate(-3deg) scale(1); }
+.tip-c #tip .rim { inset: auto auto -10px -6px; width: calc(100% + 14px); height: 14px; background: #b3221a; opacity: .9;
+  clip-path: polygon(0 40%, 12% 20%, 30% 45%, 52% 15%, 70% 40%, 88% 10%, 100% 35%, 98% 70%, 80% 55%, 60% 85%, 40% 60%, 20% 90%, 3% 75%); }
+.tip-c #tip .pg { background: none; clip-path: none; padding: 2px 4px 6px; }
+.tip-c #tip span { color: #f0e6cc; font-size: 19px; font-weight: 700; text-shadow: 0 0 2px #000, 0 2px 6px #000, 0 0 14px rgba(0,0,0,.9); }
+.tip-c #tip { width: max-content; }
+.tip-c #tip .pg { background: radial-gradient(closest-side, rgba(0,0,0,.82), rgba(0,0,0,.6) 70%, transparent); padding: 10px 16px 12px; }
+.tip-c #tip .rim { inset: auto auto -4px 6px; width: calc(100% - 12px); }
