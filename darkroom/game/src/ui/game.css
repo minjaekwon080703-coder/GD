@@ -775,3 +775,19 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 
 /* story lines typing out (typer.ts): the letters still to come hold their place, unseen */
 .ty-rest { color: transparent; text-shadow: none; }
+
+/* First-person interrogation (Look.md): no Kessler on screen, the suspect across the table moved to the
+   middle, his own hands at the foot of the screen holding the cards like a poker hand. */
+.fp #rig-k { display: none; }
+.fp #opps { translate: -300px 0; }
+.fp .f-slot { transform-origin: 50% 210%; transform: rotate(var(--r)) scale(.78); }
+.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-60px) rotate(var(--r)) scale(.95); z-index: 30 !important; }
+.fp .f-slot.picked { transform: translateY(-40px) rotate(var(--r)) scale(.78); }
+.fp-hand { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)); }
+.fp-hand img { position: absolute; }
+.fp-l { left: 548px; top: 676px; width: 120px; height: 160px; rotate: 172deg; transform-origin: 60px 40px; z-index: 39; }
+.fp-l .fp-fist { left: 0; top: 0; width: 118px; height: 157px; }
+.fp-l .fp-sleeve { left: 28px; top: -230px; width: 72px; height: 286px; z-index: -1; }
+.fp-r { left: 664px; top: 690px; width: 110px; height: 150px; rotate: 204deg; transform-origin: 55px 40px; z-index: 40; }
+.fp-r .fp-fist { left: 0; top: 0; width: 101px; height: 146px; }
+.fp-r .fp-sleeve { left: 8px; top: -240px; width: 88px; height: 275px; z-index: -1; }

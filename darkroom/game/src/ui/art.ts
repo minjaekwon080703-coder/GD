@@ -72,7 +72,8 @@ export const backOf = (kind: FightKind): Rig => (kind === 'interrogation' ? SET.
 /** Where the scraps sit when there is one opponent (taken from the two fight mockups). */
 export const SPOT = {
   street: { slip: [888, 44], name: [1090, 150, 150], strip: [1094, 202], notes: [1096, 236], stamp: [952, 212], bubble: [660, 150], time: [580, 144], lost: [584, 184], stat: 'GRIT' },
-  interrogation: { slip: [892, 48], name: [1080, 210, 190], strip: [1084, 262], notes: [1086, 296], stamp: [930, 200], bubble: [660, 150], time: [726, 20], lost: [724, 110], stat: 'COMPOSURE' },
+  // first person: the suspect sits mid-screen (the set is moved 300px left), his slip on the table edge to the left, lies hanging beside him
+  interrogation: { slip: [300, 300], name: [820, 210, 190], strip: [824, 262], notes: [826, 296], stamp: [630, 200], bubble: [360, 120], time: [726, 20], lost: [724, 110], stat: 'COMPOSURE' },
 } as const;
 
 /** Where each opponent stands when there are several: how far to shift him and how big he is. */

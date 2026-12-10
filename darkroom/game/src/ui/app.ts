@@ -468,6 +468,7 @@ function pilesHtml(f: Fight): string {
 
 function handHtml(f: Fight, V: View): string {
   if (V.hold || V.over) return '';
+  if (f.kind === 'interrogation') return fpHandHtml(f);
   const n = f.hand.length, step = n > 1 ? Math.min(118, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
   return f.hand.map((c, i) => {
     const v = cardView(c, f), off = i - (n - 1) / 2, turn = off * lean;
@@ -475,6 +476,20 @@ function handHtml(f: Fight, V: View): string {
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
       ` style="left:${Math.round(532 + off * step)}px;top:412px;--r:${turn.toFixed(1)}deg;--y:${Math.round(turn * turn * 0.26)}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
+}
+
+// First person (Look.md, Interrogation screen): his own hands at the foot of the screen hold the
+// cards fanned like a poker hand; the card you point at lifts out of the fan.
+function fpHandHtml(f: Fight): string {
+  const n = f.hand.length, fan = n > 1 ? Math.min(9, 56 / (n - 1)) : 0;
+  const cards = f.hand.map((c, i) => {
+    const v = cardView(c, f), off = i - (n - 1) / 2;
+    const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
+    return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
+      ` style="left:540px;top:330px;--r:${(off * fan).toFixed(1)}deg;--y:0px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+  }).join('');
+  return '<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>' +
+    cards + '<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>';
 }
 
 function renderFight(s: Session): void {
@@ -757,7 +772,7 @@ function drawScreen(): void {
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
-  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + lookClasses();
+  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ' fp' : '') + lookClasses(); // interrogations are first person
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
