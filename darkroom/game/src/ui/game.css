@@ -751,3 +751,8 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 #stage.glow-up3 [style*="rgba(101,34,34"], #stage.glow-up3 [style*="rgba(130,54,50"], #stage.glow-up3 [style*="rgba(120,43,41"] { filter: saturate(1.35) brightness(1.08); }
 #stage.glow-up4 [style*="#823632"], #stage.glow-up4 [style*="#a04743"], #stage.glow-up4 [style*="#8b3c39"], #stage.glow-up4 [style*="#a3433f"],
 #stage.glow-up4 [style*="rgba(101,34,34"], #stage.glow-up4 [style*="rgba(130,54,50"], #stage.glow-up4 [style*="rgba(120,43,41"] { filter: saturate(1.7) brightness(1.16); }
+
+/* Shapes with colours (settings): red lies also get a cracked edge, so they read without the red. */
+.shapes-on .sc.lie > i, .shapes-on .note.lie > i {
+  clip-path: polygon(.6% 3.7%, 50% 4.9%, 93% 2.5%, 99.9% 14%, 96.5% 30%, 99.5% 42%, 93.5% 55%, 99.6% 66%, 97.5% 80%, 99.9% 95.7%, 72% 99%, 67% 88%, 63% 95%, 58% 99.5%, .4% 98.3%, 3.5% 82%, .1% 70%, 2.5% 55%, .3% 40%);
+}

@@ -714,7 +714,7 @@ let veilHtml = '';
 function lookClasses(): string {
   const f = settings.form;
   stage.style.setProperty('--glow', String([0, 0.5, 1, 1, 1][f.glow] ?? 1));
-  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '');
+  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '') + (f.shapes === 0 ? ' shapes-on' : '');
 }
 function render(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
