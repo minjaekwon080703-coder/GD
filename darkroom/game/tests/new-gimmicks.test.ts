@@ -4,7 +4,7 @@ import { CARDS } from '../src/data/cards';
 import { stepFight } from '../src/engine/fight';
 import { matchSetDone, newNight, newRun, walkOptions } from '../src/engine/night';
 import { act, begin, hand, hp, play } from './helpers';
-import { go, night, SET, visit } from './night-helpers';
+import { bad, go, night, SET, visit } from './night-helpers';
 
 describe('weather', () => {
   it('loop 1 is always clear; later loops roll clear, rain or fog', () => {
@@ -76,5 +76,21 @@ describe('the stray cat', () => {
     const got = onCat(loop3);
     expect(got.run.cat!.steps).toBe(3);
     expect(got.cash).toBe(cash + 30);
+  });
+});
+
+describe('matchbook phone numbers', () => {
+  it('a number from a collected matchbook opens a hidden side case; others ring out', () => {
+    const n = night('ph');
+    expect(n.run.side!.ids.some((id) => ['switchboard', 'room512'].includes(id))).toBe(false); // never picked at random
+    expect(bad(n, { t: 'dial', number: '4417' })).toBe('Nobody picks up'); // no jazz club matchbook yet
+    n.run.matchbooks = ['jazz'];
+    expect(bad(n, { t: 'dial', number: '1234' })).toBe('Nobody picks up');
+    const m = go(n, { t: 'dial', number: '4417' });
+    const sr = m.run.side!;
+    expect(sr.ids[sr.at + 1]).toBe('switchboard'); // comes next, after the case you're on
+    expect(bad(m, { t: 'dial', number: '4417' })).toBe('The line is dead now');
+    const done = night('ph2'); done.run.matchbooks = ['hotel']; done.run.side = { ids: ['camera'], at: 1, stage: 'done', loop: 1 };
+    expect(go(done, { t: 'dial', number: '0512' }).run.side).toMatchObject({ at: 1, stage: 'open', ids: ['camera', 'room512'] });
   });
 });

@@ -316,7 +316,7 @@ Picked December 10, 2026 (second gimmick batch, F). **Built the same day, DRAFT 
 Picked December 10, 2026 (G). **Built the same day, DRAFT rewards.** Walking into a place pockets its matchbook, **kept for good across loops**; they sit in a glass bowl on the office desk (the overlay "matchbooks").
 
 - **Three sets of three**, each paying something for good once complete: **The bars** (pub, hotel bar, jazz club): +$5 at the start of every night. **The all-nighters** (diner, pawn shop, doctor's back room): every night starts with one coffee. **The rackets** (boxing gym, quiet booth, darkroom): your first fight each night starts with +1 Nerve.
-- **Next (picked, K):** some matchbooks hide a phone number to dial on the office phone (reward being picked).
+- **Matchbook phone numbers** (picked December 10, 2026, K; reward picked: a hidden side case; built the same day, placeholder lines): **the jazz club's and the hotel bar's matchbooks have a number pencilled inside** (shown on the matchbook in the bowl). **Dialing it on the office phone** (the overlay "phone", a rotary dial) opens a **hidden side case** (The switchboard girl, Room 512) that is never picked at random and sits on top of the game's 1 to 5: the call is its note, and it comes next after the case you're on. Their rewards are bigger ($40, or the dead informant's notebook). A wrong number just rings out.
 
 ### Stances in interrogations
 Picked December 10, 2026 (I). **Built the same day, DRAFT numbers.** Three paper tabs over END TURN in interrogations; **once a turn, no Nerve**; none until you pick one. The first-person view moves with his body (closer when leaning in, higher when standing).

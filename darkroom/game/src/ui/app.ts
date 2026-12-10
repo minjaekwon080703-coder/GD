@@ -38,7 +38,7 @@ import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import * as audio from './audio';
-import { matchbookHtml, newRiddleUi, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { matchbookHtml, newRiddleUi, phoneHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -727,6 +727,7 @@ function overlayHtml(): string {
   }
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
+  if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
@@ -1507,6 +1508,16 @@ function onClick(ev: MouseEvent): void {
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
     case 'side-read': nightDo({ t: 'sideNote' }); break;
+    case 'phone-key': {
+      // The office phone: four numbers and it rings through; the call's words go in the notebook and a notice.
+      const k = el.dataset.k ?? '';
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      ui.riddle.input += k;
+      if (ui.riddle.input.length < 4) break;
+      const number = ui.riddle.input; ui.riddle = newRiddleUi();
+      if (ui.night) { const st = stepNight(ui.night, { t: 'dial', number }); if (!st.error) nightDo({ t: 'dial', number }); ui.riddle.said = st.error ? (st.error === 'Nobody picks up' ? 'It rings and rings. Nobody picks up.' : 'Dead air. Whoever it was, they’re gone.') : (st.state.log[st.state.log.length - 1]?.text ?? ''); }
+      break;
+    }
     case 'riddle-key': case 'riddle-try': {
       const which = ui.overlay?.startsWith('riddle-') ? ui.overlay.slice(7) as Riddle : null;
       if (!which) break;

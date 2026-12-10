@@ -206,6 +206,7 @@ export type NightAction =
   | { t: 'keepDead'; uid: number | null }
   | { t: 'riddle'; which: Riddle; answer?: string }
   | { t: 'sideNote' }
+  | { t: 'dial'; number: string }
   | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
@@ -308,7 +309,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   // A new game also picks its side cases, 1 to 5 of the pool, from their own seed.
   if (!n.run.side) {
     const [k, r1] = nextInt(seedRng(`${seed}/sides`), SIDE_COUNT[0], SIDE_COUNT[1]);
-    const [ids] = shuffle(r1, SIDE_CASES.map((c) => c.id));
+    const [ids] = shuffle(r1, SIDE_CASES.filter((c) => !c.hidden).map((c) => c.id));
     n.run.side = { ids: ids.slice(0, k), at: 0, stage: 'note', loop: run.loop };
   }
   // The stray cat sits on one random stop's step, past the first rows, until you've found the stash.
@@ -478,6 +479,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     (n.run.matchbooks ??= []).push(stop.kind);
     say(n, 'good', `A matchbook from the ${STOP_NAME[stop.kind].toLowerCase()} goes in your pocket.`);
     if (matchSetDone(n.run, set.id)) say(n, 'good', `${set.name}: the set is complete. ${set.gives}`);
+    const hid = SIDE_CASES.find((c) => c.hidden?.matchbook === stop.kind);
+    if (hid) say(n, 'stop', 'Inside the cover, a number in pencil, the kind of thing you write down in a hurry.');
   }
   const sid = sideNow(n.run), side = sid ? SIDE_CASE[sid] : undefined, sr = n.run.side;
   if (side && sr && sr.stage === 'open' && sr.loop < n.run.loop && stop.kind === side.clueAt) {
@@ -594,7 +597,7 @@ function endFight(n: Night): Event[] {
       else { n.cash += side.cash; n.stats.cashEarned += side.cash; }
       say(n, 'good', `${side.title}, closed. ${side.done}${keep ? '' : ` $${side.cash}.`}`);
       sr.at++;
-      sr.stage = sr.at < sr.ids.length ? 'note' : 'done';
+      sr.stage = sr.at < sr.ids.length ? (SIDE_CASE[sr.ids[sr.at]!]?.hidden ? 'open' : 'note') : 'done';
       sr.loop = n.run.loop;
     } else if (r.outcome !== 'dawn') {
       n.stats.fightsLost++;
@@ -969,6 +972,18 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       say(n, 'stop', `You leave ${KEEPSAKE[action.id]?.name ?? action.id} behind and keep ${KEEPSAKE[n.drop]?.name ?? n.drop}.`);
     } else say(n, 'stop', `You leave ${KEEPSAKE[n.drop]?.name ?? n.drop} where it fell.`);
     n.drop = null;
+    return done();
+  }
+  if (action.t === 'dial') {
+    // The office phone: a number from inside a matchbook opens a hidden side case (the call is its note).
+    if (n.mode.m !== 'map') return fail('Not now');
+    const c = SIDE_CASES.find((x) => x.hidden && x.hidden.number === action.number && n.run.matchbooks?.includes(x.hidden.matchbook));
+    if (!c) return fail('Nobody picks up');
+    const sr = (n.run.side ??= { ids: [], at: 0, stage: 'done', loop: n.run.loop });
+    if (sr.ids.includes(c.id)) return fail('The line is dead now');
+    if (sr.stage === 'done' || sr.at >= sr.ids.length) { sr.ids.push(c.id); sr.at = sr.ids.length - 1; sr.stage = 'open'; sr.loop = n.run.loop; }
+    else sr.ids.splice(sr.at + 1, 0, c.id); // it comes next, after the case you're on
+    say(n, 'stop', `${c.title}: ${c.hidden!.call}`);
     return done();
   }
   if (action.t === 'sideNote') {

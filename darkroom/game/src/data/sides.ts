@@ -16,6 +16,9 @@ export interface SideCase {
   /** What you get: a keepsake (cash if you can't carry it) or cash. */
   keepsake?: string; cash: number;
   done: string;
+  /** Hidden cases (Gameplay.md, Matchbook phone numbers): never picked at random; a number written inside one
+   *  place's matchbook opens it when dialed on the office phone. The call is its note. */
+  hidden?: { matchbook: StopKind; number: string; call: string };
 }
 
 export const SIDE_CASES: SideCase[] = [
@@ -69,6 +72,15 @@ export const SIDE_CASES: SideCase[] = [
     clueAt: 'evidence', clue: 'Evidence room: a seized-goods slip for the same three cases, sold back out by a dock man who fences at the pawn shop. Pawn shop, 3:00 to 4:00.',
     catchAt: 'pawn', from: 300, to: 360, encounter: 'dock-thug', keepsake: 'hip-flask', cash: 15,
     done: 'Mac gets his whiskey back. He fills a flask from the top shelf and slides it over. “On the house. Once.”' },
+  // ---- hidden: only through a number inside a matchbook (PLACEHOLDER lines) ----
+  { id: 'switchboard', title: 'THE SWITCHBOARD GIRL', note: 'A switchboard girl, whispering: a man has been listening in on her line, and tonight he said her name.',
+    hidden: { matchbook: 'jazz', number: '4417', call: 'A girl’s voice, very low: “You’re the one from the matchbook? He listens to every call. Find him before he finds me.”' },
+    clueAt: 'courier', clue: 'A night editor at the Courier: the man buys the early edition at the hotel bar, half past four, every morning.',
+    catchAt: 'hotel', from: 390, to: 450, encounter: 'knife-man', keepsake: 'notebook', cash: 40, done: 'The man’s notebook is full of other people’s calls. You keep it.' },
+  { id: 'room512', title: 'ROOM 512', note: 'A man who won’t give his name wants to sell what he saw on the pier, before it’s too late to matter.',
+    hidden: { matchbook: 'hotel', number: '0512', call: 'A man, out of breath: “I saw who was on the pier. Not on the phone. They’re already looking for me.”' },
+    clueAt: 'booth', clue: 'From the next booth: the man was taken to the waterfront by a cop who isn’t on duty. Half past twelve.',
+    catchAt: 'waterfront', from: 150, to: 210, encounter: 'crooked-cop', cash: 40, done: 'The witness gets on the first ferry out. He pays you in small bills and doesn’t look back.' },
 ];
 export const SIDE_CASE = Object.fromEntries(SIDE_CASES.map((c) => [c.id, c])) as Record<string, SideCase>;
 /** Each game holds between 1 and 5 side cases, from a pool of 10 (the person's answer, December 10, 2026). */
