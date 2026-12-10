@@ -869,6 +869,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | **Moreau's loupe** | Off Moreau's table, broken cleanly | Leading cards deal +2 |
   | **Vivian's calling card** | Off Vivian's table, broken cleanly | Walking Vivian to the pier as the witness costs no extra time |
   | **Coyle's blackjack** | Iron Mike Coyle drops it | In street fights, lines deal full damage for the first 3 turns |
+- **Pruitt's finishes (picked December 10, 2026, option A): an all-night court reporter.** For Pruitt the darkroom stop is a court reporter's office that types through the night, with the same rules as the darkroom finishes: **Certified copy** (fuse two copies; plays twice the first time each fight), **Read back** (+50% once the fight has gone long), **Stricken from the record** (costs 1 less but Fades). Options not picked: the courthouse night clerk's stamps (Filed, Notarized, Under seal); annotating in the law library between loops.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
