@@ -740,17 +740,25 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Bad habits** (*Darkest Dungeon*'s afflictions): **dropped December 8, 2026** (see Superseded).
 
 ### Other playable characters (unlock after the first solve)
-**Parked December 8, 2026:** kept as drafted ideas, with **no work until side cases (structure C, Concept v1.md) exist** to give them a case of their own. The story is Kessler's own guilt, and each one would need its own card pool, starting deck, puppets and writing.
+**Picked December 10, 2026 (structure A): the same night, through their eyes.** Each one plays **Kessler's night** (same map, stops, enemies and suspects, same 10:00 to 6:00 clock and **the same number of loops**), but with **their own story, their own reason to save Abrams, their own goal, their own deck and their own office-room equivalent**. **Fewer endings than Kessler's 9 is fine.** **The side cases stay the same for everyone** (the shared pool of 10). The crime reporter is **out of this roster**: see Sol Abrams, a separate game, below.
 
-| Character | Combo advantage | Weakness | Twist |
-|---|---|---|---|
-| Walt Kessler (main) | Contradictions: catching lies | Dirty cards tempt him; Guilt | His own sin is part of the case |
-| Suspended homicide cop | Strike combos; strong in street fights | Suspects distrust them, so interrogations start harder | Knows the streets |
-| Crime reporter | Evidence and deduction combos | Weak in street fights | Fits the newspaper collage; headline cards |
-| Framed suspect | Heat combos: stronger as Heat rises | Heat starts high; the police are hunting you | Blamed for the murder every loop |
+**Each character's kit, built like Kessler's:** a 12-card starting deck, a reward pool of about 80 cards in about five families, a starting keepsake (Kessler's is the lighter), a room between loops with its own riddles, and their own Guilt-like pressure (or none). Puppets (standing, table, first-person hands), card art and every suspect's lines toward them are new work for each.
 
-- **Kessler also has One-two** (chains of Strikes), so the cop needs to be clearly better at Strike combos. Decide how when the cop is designed.
-- **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo as things other cards read. The other characters could each get printed tribes of their own (for example a One-two tribe for the cop, a Headline tribe for the reporter), Inscryption-style.
+**Drafts (not decided yet):**
+
+| Character | Why they want Abrams saved | Goal tonight | Combo lean | Weakness | Room |
+|---|---|---|---|---|---|
+| Walt Kessler (main) | His own sin | See the main case | Contradictions | Dirty cards; Guilt | His office |
+| Suspended homicide inspector | Suspended by Lieutenant Shaw for pulling the Abrams file and asking about the lost evidence tag | Find Abrams's lost statement and the roll's tag, and make them reach the governor | Strike combos that **carry over between turns** (Kessler's reset every turn); printed One-two tribe | Suspects won't talk to a cop: interrogations start harder; carrying a badge they're not allowed to carry | A rented room over the boxing gym |
+| Framed suspect | Tonight the Deacon pins Crane's killing on them, every loop; Crane alive is both their alibi and Abrams's pardon | Keep Crane alive and get him talking before the police get them | Heat combos: cards grow stronger as Heat rises; hiding cards trade Heat for minutes | Heat starts high; the police hunt them on the map | A hideout (a net loft on Coyle's pier, or a flophouse) |
+| A fourth character (new, to pick) | Drafted in the thread: Abrams's appeal lawyer (paid through a blind by Kessler), a Courier copy boy, or Dewey Malone's sister | | | | |
+
+- **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
+- **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
+- **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
+
+### Sol Abrams (a separate game, like a DLC)
+**Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** Drafts are in the thread.
 
 ### Turn
 | Step | What happens |
@@ -846,7 +854,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The office:** whether it still needs a Downtown pin now that it is the walkable room, and how long a riddle takes during a night (built as no time, DRAFT)
 - **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
-- How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
+- How the suspended inspector stays distinct now that Kessler also has One-two (draft: their Strike chains carry over between turns)
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
@@ -864,6 +872,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - "People remember failure: suspects and Shaw react to how earlier loops went" → **Kessler remembers (his opener changes after a failure), suspects and street enemies only sense it with déjà vu lines from loop 5, Shaw speaks openly; writing only** (December 10, 2026). Options not picked: everyone saying it outright from loop 2; Shaw only.
 - "The other six Flashback scenes" → **outlined in Story.md (topic 7); a seen scene also pins a bone note on the case board naming the lie it breaks** (December 8, 2026). Options not picked: a relived lie blocking less in the final fight's Denial phase; story and Nerve only.
 - "Other playable characters unlock after the first solve" → **parked until side cases exist** (December 8, 2026). Options not picked: cutting to one (the crime reporter); keeping all three as drafted; dropping them.
+- "What a run as another character is" → **the same night through their eyes: own story, goal, deck, room, the same loops, fewer endings, shared side cases; the crime reporter moves out to a separate Sol Abrams game, and a new fourth character is drafted** (December 10, 2026). Options not picked: a plain character swap with the same goal; a separate after-solve mode of short cases.
 - "Kessler's office between loops: a small puzzle room that unlocks hints or keepsakes" → **kept, built last: Inscryption-style riddles; unlocks hints and keepsakes, which join the pawn shop's stock, and one can be carried from 10:00 in one of the four slots; free between loops, or a face-up Downtown pin for the walk plus 10 minutes during a night; the case board hangs on its wall** (December 8, 2026). Options not picked: dropping it, with the case board on his wall; a small office with no puzzles (story objects only); keepsakes only in the pawn shop, or hints only; riddles drawn from the case (a drawer set to 3:15, the pawn ticket); visits only on certain loops; any time from the map for 5 or 10 minutes; one carried keepsake on top of the four slots, or every unlocked one.
 - "A talking card", "his old self cuts in" and "bad habits" (three ways Guilt shows in play) → **one voice, his old self's: he cuts in once per interrogation at most, with odds rising with Guilt, offering a random Dirty card from the pool at 0 Nerve with Fades (drawn past the hand limit); Lean on him speaks in that voice when drawn, silent at low Guilt** (December 8, 2026). **Bad habits dropped:** a habit switching on at high Guilt works like a meter. Options not picked: all three as drafted; his old self cutting in alone; cut-ins in every interrogation from the middle tier, or always; one fixed card of his own, or a Dirty card chosen to answer the shown move; Lean on him speaking in every tier, or only when played.
 - "A blessing at dusk: 1 of 3 small boons on the voice's call" → **from loop 2 on, the boons arrive as in-world tips, better at low Guilt; never Nerve, never Guilt off** (December 8, 2026). Options not picked: as drafted (same odds whatever the Guilt, given by the voice); dropping it; every night including loop 1.

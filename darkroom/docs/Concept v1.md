@@ -115,7 +115,7 @@ The final split is at 3:15: **do you save Silas Crane?**
 ### Detective
 - **Walt Kessler**, a private eye (he/him) with a dark past. **He is not a good man.** His personality shows through how he talks in interrogations and how he fights.
 - **His sin:** see Case. He was partly responsible for Lark's murder and knowingly framed Abrams.
-- **Other characters:** the suspended cop, the crime reporter and the framed suspect **unlock after your first solve**, for replays and side cases. Each has an advantage in one kind of combo (see Gameplay.md).
+- **Other characters:** the suspended inspector, the framed suspect and a fourth (to draft) **unlock after your first solve**. Each plays Kessler's night through their own eyes, with their own story, goal, deck and room (decided December 10, 2026; see Gameplay.md). **Sol Abrams** gets a separate game of his own.
 - **Why he's stuck in the loop (designer-only; the game only hints):** the "something greater" holds him in the night of the execution until he feels his guilt and redeems himself.
 
 ### Look
