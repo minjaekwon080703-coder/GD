@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
@@ -774,8 +775,8 @@ function drawScreen(): void {
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ' fp' : '') + lookClasses(); // interrogations are first person
-  // the darkroom's red light grows with hidden Guilt: none at all at zero (?guilt=N in the address tries a level)
-  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', (g / (g + 4)).toFixed(3)); }
+  // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
+  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); } // full red at the worst tier
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
