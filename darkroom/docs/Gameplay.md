@@ -26,6 +26,8 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 ### Keepsakes
 Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler starts every night with the lighter.** The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **8 keepsakes in all** (cut from 12 on December 10, 2026: the hip flask, cigarette case, ferry timetable and rosary moved to other characters; see below). **The game code still has all 12 until the build catches up.**
 
+**More ways to get keepsakes (picked December 10, 2026, for every character, options B and C):** **off a broken suspect**: breaking a suspect cleanly (no Dirty catch) lets you take something off their table, one keepsake from your own pool; and **a stranger's trade**: a random face-down stop where someone offers a keepsake for a card from your deck, $10, or +2 Heat. Both draw from the character's own keepsakes. Option not picked: marked toughs (elite street fights).
+
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
 | **The lighter** (Kessler's own; the starting keepsake) | **Burn it** | Once per fight, burn a card from your hand: it's gone until the fight ends. Clears a Wound or Doubt, or a Dirty card you don't want to be tempted by. Echoes the Burned ending |
