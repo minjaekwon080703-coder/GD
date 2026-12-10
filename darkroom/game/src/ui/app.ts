@@ -29,8 +29,10 @@ import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
+import { caseHtml, newCaseUi } from './screens/case';
 import { callFor, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
+import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -47,7 +49,9 @@ const veilEl = document.getElementById('veil')!;
 const toastEl = document.getElementById('toast')!;
 
 // ------------------------------------------------------------ settings (remembered if the browser allows it)
-const settings = { nerve: FIGHT.nerve as number, draw: FIGHT.draw as number, showGuilt: false, motion: true, music: true, sfx: true, tips: true, seen: {} as Record<string, boolean> };
+const settings = { nerve: FIGHT.nerve as number, draw: FIGHT.draw as number, showGuilt: false, motion: true, music: true, sfx: true, tips: true, seen: {} as Record<string, boolean>,
+  /** The settings form's rows (board: Screen-pause-settings-endings), and the endings found so far. */
+  form: { ...FORM_DEFAULT } as FormSet, endings: [] as number[] };
 const NERVE_OPTIONS = [3, 4], DRAW_OPTIONS = [5, 6];
 function loadSettings(): void {
   try {
@@ -61,6 +65,10 @@ function loadSettings(): void {
       settings.sfx = saved.sfx !== false;
       settings.tips = saved.tips !== false;
       settings.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
+      if (saved.form && typeof saved.form === 'object') for (const k of Object.keys(FORM_DEFAULT) as (keyof FormSet)[]) { const v = saved.form[k]; if (Number.isInteger(v) && v >= 0 && v <= 4) settings.form[k] = v; }
+      else if (saved.motion === false) settings.form.motion = 2;
+      settings.motion = settings.form.motion < 2;
+      if (Array.isArray(saved.endings)) settings.endings = saved.endings.filter((x: unknown) => Number.isInteger(x));
     }
   } catch { /* no storage: the settings still work for this visit */ }
 }
@@ -104,6 +112,10 @@ const ui = {
   /** The screen after a fight (or a won card game): it stays up until CONTINUE. */
   after: null as After | null,
   deckTab: 'all' as DeckTab,
+  /** Settings were opened from the pause notebook (BACK returns there), and the ending lifted off the string. */
+  pauseBack: false, lift: null as number | null,
+  /** What is pinned and tied on the case board. */
+  caseUi: newCaseUi(),
   /** Dawn and the 10:00 call, while they play. */
   dawn: null as Dawn | null,
   /** What the voice said at ten: it stays pinned on the night map. */
@@ -483,24 +495,6 @@ function optionButtons(act: string, options: (number | string)[], current: numbe
 const onOff = (act: string, value: boolean): string => optionButtons(act, [0, 1], value ? 1 : 0, ['OFF', 'ON']);
 const closeButton = (word = 'CLOSE'): string => `<span class="btnwrap"><button class="pbtn" data-act="close">${word}</button></span>`;
 const fullScreenOn = (): boolean => !!document.fullscreenElement;
-function settingsHtml(inFight: boolean): string {
-  return '<div class="pop" style="width:470px"><h3>SETTINGS</h3><div class="body">' +
-    '<h4>SOUND</h4>' +
-    `<div class="row"><span class="what">Music</span>${onOff('set-music', settings.music)}</div>` +
-    `<div class="row"><span class="what">Sound effects</span>${onOff('set-sfx', settings.sfx)}</div>` +
-    '<div class="fine">There is no music or sound in the game yet. These two are remembered for when there is.</div>' +
-    '<h4>SCREEN</h4>' +
-    `<div class="row"><span class="what">Animations</span>${onOff('set-motion', settings.motion)}</div>` +
-    `<div class="row"><span class="what">Tutorial tips</span>${onOff('set-tips', settings.tips)}</div>` +
-    `<div class="row"><span class="what">Full screen</span>${onOff('set-full', fullScreenOn())}</div>` +
-    '<h4>TEST PANEL</h4>' +
-    `<div class="row"><span class="what">Nerve each turn</span>${optionButtons('set-nerve', NERVE_OPTIONS, settings.nerve)}</div>` +
-    `<div class="row"><span class="what">Cards drawn each turn</span>${optionButtons('set-draw', DRAW_OPTIONS, settings.draw)}</div>` +
-    `<div class="row"><span class="what">Show Guilt and Heat</span>${onOff('set-guilt', settings.showGuilt)}</div>` +
-    `<div class="fine">For testing. The game is set to ${FIGHT.nerve} Nerve and ${FIGHT.draw} cards a turn.${inFight ? ' Nerve and cards drawn apply from the next fight.' : ''}</div>` +
-    `</div><div class="foot"><span></span>${closeButton()}</div></div>`;
-}
-
 const HELP: [string, [string, string][]][] = [
   ['THE BASICS', [
     ['Your health is time.', `Every hit costs you minutes off the night. Lose ${FIGHT.knockoutAt} minutes in one fight and you are knocked out.`],
@@ -539,7 +533,7 @@ function helpHtml(): string {
   return '<div class="pop" style="width:640px"><h3>HOW TO PLAY</h3>' +
     `<div class="tabs">${HELP.map((p, i) => `<span class="btnwrap"><button class="pbtn tiny ${i === ui.helpTab ? 'on' : 'off'}" data-act="help-tab" data-n="${i}">${p[0]}</button></span>`).join('')}</div>` +
     `<div class="body helppage">${page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
-    `<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span>${closeButton()}</div></div>`;
+    `<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span><span class="what">Tutorial tips</span>${onOff('set-tips', settings.tips)}${closeButton()}</div></div>`;
 }
 
 // Shown once at the start of your first street fight and first interrogation.
@@ -590,7 +584,9 @@ function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
     '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
   const test = how.replace('data-act="open" data-what="help"', 'data-act="menu"').replace('HOW TO PLAY', 'FIGHT TEST').replace('rotate: 1deg', 'rotate: -1.5deg');
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${SET.title.replace('</nav>', `${how}${test}</nav>`)}</div>`;
+  // the gallery and the cork board open from here; CONTINUE has nothing behind it yet
+  const live = (html: string, name: string, what: string): string => html.replace(new RegExp(`data-act="soon"((?:(?!data-act=)[\\s\\S])*?>${name}<)`), `data-act="open" data-what="${what}"$1`);
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case').replace('</nav>', `${how}${test}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
@@ -655,13 +651,44 @@ function deckOverlay(): string {
   deckSeen = o!;
   return deckHtml({ ...d, mems, tab: ui.deckTab, deal }, { tab: (t) => { ui.deckTab = t; }, back: () => { ui.overlay = null; ui.deckTab = 'all'; } });
 }
+/** Leave for the title screen. */
+function toTitle(): void { dawnStop(); ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; }
+/** The pause notebook, the settings form and the endings string. */
+function pauseOverlay(view: PauseView): string {
+  const n = ui.night;
+  settings.form.full = fullScreenOn() ? 0 : 1;
+  return pauseHtml({
+    view, set: settings.form, found: settings.endings, lift: ui.lift,
+    night: n && view === 'pause' ? { loop: n.run.loop, time: stampTime(22 * 60 + n.clock), heat: n.heat, hint: ui.hint, lines: n.log.filter((l) => l.kind !== 'roll' && l.kind !== 'head').slice(-4).map((l) => l.text) } : null,
+  }, {
+    resume: () => { ui.overlay = null; },
+    deck: () => { ui.overlay = 'n-deck'; ui.deckTab = 'all'; },
+    caseBoard: () => { ui.overlay = 'case'; },
+    settings: () => { ui.overlay = 'panel'; ui.pauseBack = true; },
+    quit: toTitle,
+    back: () => { ui.overlay = view === 'settings' && ui.pauseBack ? 'pause' : null; ui.pauseBack = false; ui.lift = null; },
+    set: (key, value) => {
+      settings.form[key] = value;
+      if (key === 'motion') settings.motion = value < 2;
+      if (key === 'full') fullScreen(value === 0);
+      saveSettings();
+    },
+    lift: (i) => { ui.lift = i; },
+  });
+}
 function overlayHtml(): string {
   const o = ui.overlay, s = ui.sess;
+  if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
+  if (o === 'case') {
+    // for testing: ?clues=2 in the address puts that many clue cards on the board
+    const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
+    const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; });
+  }
   const deck = deckOverlay();
   if (deck) return deck;
   let inner = '';
-  if (o === 'panel') inner = settingsHtml(ui.screen === 'fight');
-  else if (o === 'help') inner = helpHtml();
+  if (o === 'help') inner = helpHtml();
   else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
   else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
   else if (o === 'log' && s) {
@@ -1047,7 +1074,7 @@ function startNight(next: boolean): void {
   ui.nui = newNightUi(ui.nui.test);
   ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
-  if (!next) { ui.hint = ''; dawnBegin(true); } // a case opens with the phone ringing
+  if (!next) { ui.hint = ''; ui.caseUi = newCaseUi(); dawnBegin(true); } // a case opens with the phone ringing
 }
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call
@@ -1081,12 +1108,13 @@ function dawnNext(): void {
 function dawnType(): void {
   const d = ui.dawn;
   if (!d || d.ph !== 'call') return;
-  if (d.n >= d.text.length || !settings.motion) { d.n = d.text.length; dawnTyped(); render(); return; }
+  const pace = [1.7, 1, 0.45, 0][settings.form.text] ?? 1;
+  if (d.n >= d.text.length || !settings.motion || !pace) { d.n = d.text.length; dawnTyped(); render(); return; }
   const ch = d.text[d.n]!;
   d.n++;
   const line = document.querySelector('.scr-dawn .voice')?.firstChild;
   if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
-  typeT = window.setTimeout(dawnType, ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34);
+  typeT = window.setTimeout(dawnType, (ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34) * pace);
 }
 function dawnTyped(): void {
   window.clearTimeout(dawnT);
@@ -1246,7 +1274,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     case 'start': startNight(false); break;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
-    case 'title': dawnStop(); ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; break;
+    case 'title': toTitle(); break;
     case 'menu': dawnStop(); ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
     // the night
     case 'n-walk': walkThen(el.dataset.lane!, false); break;
@@ -1314,7 +1342,7 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
-    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.burning = false; ui.picking = null; break;
+    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
@@ -1356,6 +1384,7 @@ export function startApp(): void {
       if (ui.overlay) { ui.overlay = null; ui.choice = null; }
       else if (ui.tut) ui.tut = null;
       else if (ui.picking || ui.burning) { ui.picking = null; ui.burning = false; }
+      else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; } // his notebook
       else return;
       render();
     });

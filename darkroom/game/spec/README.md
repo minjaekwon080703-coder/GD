@@ -54,11 +54,11 @@ Every number is in `src/data/night.ts`, marked DRAFT where invented.
 - Starting cash is $20 (decided, no longer a draft).
 - A studio or pub row that lands on a chokepoint row moves up one row.
 - You may walk to any lane on the next row, at 20 minutes per lane crossed (not only to a neighbour).
-- A stop's 10 minutes are charged the first time you do something there. Looking and leaving are free.
+- A stop costs 10 minutes whether you use it or not (changed December 7, 2026: leaving a service stop unused also costs the 10).
 - At the studio you choose: interrogate Moreau or walk on. An empty studio is walked straight through.
 - When you arrive at a stop, the whole next row turns face-up.
-- The evidence room uses the interrogation paper odds, and you may leave without a card.
-- Pawn shop: 3 cards at 50/40/10 newsprint/case-file/photo (no silver); one of each item, one tip and one free Dirty upgrade a visit.
+- The evidence room uses the interrogation paper odds, and you must sign one card out before you can leave (changed December 7, 2026).
+- Pawn shop: 3 cards, one each of newsprint, case-file and photo (no silver; changed December 7, 2026); one of each item, one tip and one free Dirty upgrade a visit.
 - Coffee goes in a pocket and is drunk from the map.
 - Ferry timetable: later crossings take 10 fewer minutes per walk (not per lane).
 - The silver dollar adds a fourth card to fight rewards only.

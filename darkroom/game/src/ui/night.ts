@@ -51,7 +51,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
   h += '</div><div class="n-box" style="top:478px"><h5>KEEPSAKES</h5>';
   for (const id of n.keepsakes) h += `<span class="sc note bt n-keep" title="${esc(KEEPSAKE[id]?.text ?? '')}"><i>${label(KEEPSAKE[id]?.name ?? id)}</i></span>`;
   h += '</div><div class="n-tools">' +
-    btn('open', 'DECK', ' data-what="n-deck"', 'tiny') + btn('open', 'NOTEBOOK', ' data-what="n-log"', 'tiny') + btn('open', 'SETTINGS', ' data-what="panel"', 'tiny') +
+    btn('open', 'DECK', ' data-what="n-deck"', 'tiny') + btn('open', 'CASE BOARD', ' data-what="case"', 'tiny') + btn('open', 'NOTEBOOK', ' data-what="n-log"', 'tiny') + btn('open', 'PAUSE', ' data-what="pause"', 'tiny') +
     btn('open', 'HELP', ' data-what="help"', 'tiny') + btn('title', 'QUIT', '', 'tiny off') + '</div>';
   return `${h}</div>`;
 }

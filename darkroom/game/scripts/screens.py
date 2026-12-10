@@ -111,7 +111,47 @@ def fix_dawn(t):
     return swap(t, [('width: 2214px; padding-left: 40px; --from: -1430px; --to: 510px', 'width: {{reelW}}px; padding-left: 40px; --from: {{reelFrom}}px; --to: {{reelTo}}px')])
 
 
-FIXES = {'reward': fix_reward, 'deck': fix_deck, 'stops': fix_stops, 'dawn': fix_dawn}
+def fix_pause(t):
+    # the notebook's left page is the night so far
+    t = swap(t, [
+        ('[LOOP 4]', '[LOOP {{loop}}]'), ('[2:47 A.M.]', '{{time}}'), ('[HEAT 3]', '[HEAT {{heat}}]'),
+        ('3. Moreau, the pub. Two lies caught.<br>4. Street fight, the Docks. Won.<br>5. Flashback. Scene 3.', '{{logLines}}'),
+        ("There's a man up in the Hills who still develops late. Ask him what he pasted.", '{{hint}}'),
+    ])
+    slip = block(t, '<div style="position: absolute; left: 266px; top: 440px; width: 320px; padding: 12px 14px; background: #191919;')
+    t = t.replace(slip, '<sc-if value="{{ hasHint }}">' + slip)
+    t, k = re.subn(r'(<span class="pin" style="left: 420px; top: 436px">\s*</span>)', r'\1</sc-if>', t)
+    assert k == 1
+    # the three strips that did nothing on the mockup
+    assert t.count('onClick="{{nop}}"') == 3
+    for name in ('toDeck', 'toCase', 'quit'):
+        t = t.replace('onClick="{{nop}}"', 'onClick="{{' + name + '}}"', 1)
+    # the gallery needs its own way back (the mockup's strip did that)
+    a = t.index('<sc-if value="{{ isEndings }}">'); b = t.index('<sc-if value="{{ lifted }}">', a)
+    back = ('<button class="st-b " onClick="{{back}}" style="left: 1150px; top: 660px; rotate: -1deg; z-index: 3">'
+            '<span class="st-in" style="clip-path: polygon(1.8% 1.9%, 50% 2.1%, 99.2% 3.5%, 98.9% 50%, 99.7% 99.7%, 50% 98.4%, 1.3% 94.4%, 1.4% 50%)">BACK</span></button>')
+    return t[:b] + back + t[b:]
+
+
+def fix_case(t):
+    # the stamps and scraps on the prints come from the memory cards you hold
+    t = swap(t, [('[LOOP 5] [STAGE 2]', '[LOOP {{loop}}]'), ('Small lie: caught', '{{lie_moreau}}'), ('Smooth lie: caught', '{{lie_whitcomb}}')])
+    for who, old in (('vivian', '[1 MEMORY]'), ('moreau', '[2 MEMORIES]'), ('whitcomb', '[1 MEMORY]')):
+        assert old in t
+        t = t.replace(old, '{{mem_' + who + '}}', 1)
+    t = swap(t, [('[NOT SAVED]', ''), ('[CAUGHT]', '')])
+    for who in ('moreau', 'whitcomb'):
+        scrap = block(t, t[t.rindex('<div class="lie"', 0, t.index('{{lie_' + who + '}}')):t.index('{{lie_' + who + '}}')])
+        t = t.replace(scrap, '<sc-if value="{{ lie_' + who + ' }}">' + scrap + '</sc-if>')
+    # what earlier loops taught, and the Flashback count, are not kept by the game yet
+    t, k = re.subn(r'<div[^>]*class="note bone"[^>]*>[^<]*</div>', '', t)
+    assert k == 8, k
+    # the step stamp ran off the right edge
+    t = swap(t, [('left: 1000px; top: 540px; width: 240px; z-index: 3', 'right: 30px; top: 540px; z-index: 3; text-align: right')])
+    return t
+
+
+FIXES = {'reward': fix_reward, 'deck': fix_deck, 'stops': fix_stops, 'dawn': fix_dawn, 'pause': fix_pause, 'case': fix_case}
 
 
 def scope_sel(head, scope):
