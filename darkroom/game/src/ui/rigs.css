@@ -174,6 +174,7 @@
 @keyframes scrap--muscle{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-muscle .g,.rig-muscle .pc,.rig-muscle .scrap,.rig-muscle .prop{animation:none !important}}
 .rig-muscle .g-muscle-nu{translate:18px 0}
+.rig-muscle .g-muscle-nu{translate:28px 0}
 @media (prefers-reduced-motion: reduce){.rig-muscle .pz,.rig-muscle .pz *{animation:none !important}}
 /* ---- Puppet-pickpocket ---- */
 .rig-pick .g-pick-root{transform-origin:430px 930px;rotate:0deg}
@@ -683,6 +684,7 @@
 .rig-cop .mv-hit .scrap{animation-name:scrap--cop;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--cop{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-cop .g,.rig-cop .pc,.rig-cop .scrap,.rig-cop .prop{animation:none !important}}
+.rig-cop .g-cop-nu{translate:16px 0}
 @media (prefers-reduced-motion: reduce){.rig-cop .pz,.rig-cop .pz *{animation:none !important}}
 /* ---- Puppet-corner-boys ---- */
 .rig-boys .g-boy3-root{transform-origin:580px 930px;rotate:0deg}
@@ -1279,6 +1281,8 @@
 .rig-men .g-man2-nu{translate:22px 0}
 .rig-men .g-man1-head{translate:-6px 6px}
 .rig-men .g-man2-head{translate:-6px 6px}
+.rig-men .man1-torso{scale:-1 1}
+.rig-men .man2-torso{scale:-1 1}
 @media (prefers-reduced-motion: reduce){.rig-men .pz,.rig-men .pz *{animation:none !important}}
 /* ---- Puppet-the-choirboy ---- */
 .rig-choir .g-choir-root{transform-origin:420px 930px;rotate:0deg}
@@ -1529,6 +1533,7 @@
 .rig-vivian .mv-hit .scrap{animation-name:scrap--vivian;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--vivian{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-vivian .g,.rig-vivian .pc,.rig-vivian .scrap,.rig-vivian .prop{animation:none !important}}
+.rig-vivian .g-vivian_t-head{translate:12px 0}
 @media (prefers-reduced-motion: reduce){.rig-vivian .pz,.rig-vivian .pz *{animation:none !important}}
 /* ---- Puppet-lyle-whitcomb-table ---- */
 .rig-whitcomb .g-whitcomb_t-root{transform-origin:400px 960px;rotate:0deg}
@@ -1639,6 +1644,7 @@
 .rig-whitcomb .mv-hit .scrap{animation-name:scrap--whitcomb;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--whitcomb{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-whitcomb .g,.rig-whitcomb .pc,.rig-whitcomb .scrap,.rig-whitcomb .prop{animation:none !important}}
+.rig-whitcomb .g-whitcomb_t-head{translate:0 10px}
 @media (prefers-reduced-motion: reduce){.rig-whitcomb .pz,.rig-whitcomb .pz *{animation:none !important}}
 /* ---- Puppet-the-deacon-table ---- */
 .rig-deacon .g-dguard1_t-root{transform-origin:184px 960px;rotate:0deg}
@@ -1860,4 +1866,5 @@
 .rig-deacon .mv-hit .scrap{animation-name:scrap--deacon;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
 @keyframes scrap--deacon{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-deacon .g,.rig-deacon .pc,.rig-deacon .scrap,.rig-deacon .prop{animation:none !important}}
+.rig-deacon .g-deacon_t-head{scale:.9}
 @media (prefers-reduced-motion: reduce){.rig-deacon .pz,.rig-deacon .pz *{animation:none !important}}
