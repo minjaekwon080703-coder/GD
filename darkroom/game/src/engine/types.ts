@@ -129,6 +129,8 @@ export interface CardInst {
   locked?: boolean;
   /** A darkroom finish (Gameplay.md, Darkroom finishes). Gone at dawn with the deck. */
   finish?: Finish;
+  /** Costs 0 Nerve (his old self's offer). */
+  free?: boolean;
   /** A ruined print: the card it was before it went black (it is a Wound now). */
   was?: string;
 }
@@ -265,6 +267,12 @@ export type Outcome = 'won' | 'knockedOut' | 'escaped' | 'walked' | 'dawn';
 export interface Fight {
   /** Double-exposed copies already repeated this fight (by uid). */
   doubled?: number[];
+  /** The run's Guilt tier (0 low to 3 worst), for his old self's voice. */
+  guiltTier?: number;
+  /** His old self has cut in this fight (at most once per interrogation). */
+  oldSelfDone?: boolean;
+  /** Lean on him has spoken this fight. */
+  leanSpoke?: boolean;
   kind: FightKind;
   encounter: string;
   rng: Rng;
@@ -379,6 +387,8 @@ export type Event =
   | { t: 'fled'; enemy: number }
   | { t: 'keepsake'; id: string }
   | { t: 'note'; text: string }
+  /** His old self's voice: a cut-in offering a Dirty card, or Lean on him talking when drawn. */
+  | { t: 'oldSelf'; text: string; id?: string }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =

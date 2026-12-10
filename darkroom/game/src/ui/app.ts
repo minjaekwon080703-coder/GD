@@ -1272,7 +1272,11 @@ function nightDo(action: NightAction): boolean {
 
 function record(events: Event[]): number {
   const s = ui.sess!, mark = s.log.length;
-  for (const ev of events) { const l = describe(ev, s.fight); if (l) s.log.push(l); }
+  for (const ev of events) {
+    const l = describe(ev, s.fight); if (l) s.log.push(l);
+    // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
+    if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
+  }
   return mark;
 }
 // With animations off: say what happened in a short notice (the notebook has it all).

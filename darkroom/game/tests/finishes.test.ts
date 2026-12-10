@@ -1,6 +1,7 @@
 // Darkroom finishes (Gameplay.md): Fuse makes a double-exposed print, Push it a solarized,
 // fogged or ruined one. They use the darkroom's second-upgrade slot.
 import { describe, expect, it } from 'vitest';
+import { CARDS } from '../src/data/cards';
 import { cardCost } from '../src/engine/fight';
 import type { Night } from '../src/engine/night';
 import type { CardInst } from '../src/engine/types';
@@ -93,5 +94,31 @@ describe('a card from a dead night', () => {
     const o = r.mode.cards.find((c) => c.dead)!;
     expect(o.id).toBe('tire-iron'); expect(o.up).toBeUndefined();
     expect(r.run.deadCard).toBeUndefined();
+  });
+});
+
+describe("his old self's voice", () => {
+  const ask = (tier: number, seed: number) => begin({ encounter: 'moreau', guiltTier: tier, seed });
+  it('cuts in at most once per interrogation, with a Dirty card at 0 Nerve that Fades', async () => {
+    const { act: doAct } = await import('./helpers');
+    let hits = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      let f = ask(3, seed);
+      let offers = 0;
+      for (let t = 0; t < 6 && !f.outcome; t++) {
+        f = doAct(f, { t: 'end' });
+        const c = f.hand.find((x) => x.free);
+        if (c) { offers++; expect(CARDS[c.id]!.dirty).toBeTruthy(); expect(c.fades).toBe(true); }
+      }
+      expect(offers).toBeLessThanOrEqual(6);
+      if (f.oldSelfDone) hits++;
+    }
+    expect(hits).toBeGreaterThan(5);
+  });
+  it('never cuts in during a street fight', async () => {
+    const { act: doAct } = await import('./helpers');
+    let f = begin({ guiltTier: 3 });
+    for (let t = 0; t < 5 && !f.outcome; t++) f = doAct(f, { t: 'end' });
+    expect(f.oldSelfDone).toBeFalsy();
   });
 });

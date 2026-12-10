@@ -320,7 +320,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     encounter, deck: n.deck, rng: seedRng(`${n.seed}/${n.clock}/${roll}`), minutesLeft: NIGHT.minutes - n.clock,
     late: isLate(n), loop: n.run.loop, maxNerve: maxNerve(n), drawPerTurn: n.settings.draw, ambush: src === 'ambush', cash: n.cash,
     keepsakes: n.keepsakes, firstTurnNerve, memoryPlus: n.keepsakes.includes('clipping') ? NIGHT.clippingBonus : 0,
-    extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [],
+    extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [], guiltTier: guiltTier(n.run.guilt),
     ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };

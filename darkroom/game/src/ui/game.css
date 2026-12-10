@@ -799,3 +799,6 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .fp-r { left: 664px; top: 690px; width: 110px; height: 150px; rotate: 204deg; transform-origin: 55px 40px; z-index: 40; }
 .fp-r .fp-fist { left: 0; top: 0; width: 101px; height: 146px; }
 .fp-r .fp-sleeve { left: 8px; top: -240px; width: 88px; height: 275px; z-index: -1; }
+
+/* His old self's voice (Gameplay.md): a cut-in, in his own hand, never a prompt. */
+.oldself { font-family: 'Reenie Beanie', 'Courier Prime', cursive; font-size: 26px; line-height: 28px; color: #e2d9c6; text-shadow: 0 0 6px rgba(140, 20, 20, .55); max-width: 520px; }
