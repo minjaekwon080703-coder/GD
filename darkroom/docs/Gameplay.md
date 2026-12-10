@@ -744,6 +744,8 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 
 **Each character's kit, built like Kessler's:** a 12-card starting deck, a reward pool of about 80 cards in about five families, a starting keepsake (Kessler's is the lighter), a room between loops with its own riddles, and their own Guilt-like pressure (or none). Puppets (standing, table, first-person hands), card art and every suspect's lines toward them are new work for each.
 
+**Roster (December 10, 2026): four, not three.** The inspector and the framed suspect drafts were liked; for a new character the person picked **both** the appeal lawyer and Malone's sister. **Each needs a twist as strong as Kessler's dark past and the voice** (the person, December 10): drafts in the thread.
+
 **Drafts (not decided yet):**
 
 | Character | Why they want Abrams saved | Goal tonight | Combo lean | Weakness | Room |
@@ -751,14 +753,15 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 | Walt Kessler (main) | His own sin | See the main case | Contradictions | Dirty cards; Guilt | His office |
 | Suspended homicide inspector | Suspended by Lieutenant Shaw for pulling the Abrams file and asking about the lost evidence tag | Find Abrams's lost statement and the roll's tag, and make them reach the governor | Strike combos that **carry over between turns** (Kessler's reset every turn); printed One-two tribe | Suspects won't talk to a cop: interrogations start harder; carrying a badge they're not allowed to carry | A rented room over the boxing gym |
 | Framed suspect | Tonight the Deacon pins Crane's killing on them, every loop; Crane alive is both their alibi and Abrams's pardon | Keep Crane alive and get him talking before the police get them | Heat combos: cards grow stronger as Heat rises; hiding cards trade Heat for minutes | Heat starts high; the police hunt them on the map | A hideout (a net loft on Coyle's pier, or a flophouse) |
-| A fourth character (new, to pick) | Drafted in the thread: Abrams's appeal lawyer (paid through a blind by Kessler), a Courier copy boy, or Dewey Malone's sister | | | | |
+| Abrams's appeal lawyer (picked as a fourth) | Three years of losing his appeals; paid by an anonymous friend (secretly Kessler) | A stay of execution before 6:00 | Motions and objections that buy back minutes and slow the clock | Weak in street fights | A law office full of files |
+| Dewey Malone's sister (picked as a fifth) | Malone lied in court about taking the picture and was pulled from the bay | Learn who drowned her brother | Blackmail cards built on the dead man's dirt | (to draft) | (to draft) |
 
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
 
 ### Sol Abrams (a separate game, like a DLC)
-**Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** Drafts are in the thread.
+**Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (where is still to set); no appearance at all felt anticlimactic.
 
 ### Turn
 | Step | What happens |

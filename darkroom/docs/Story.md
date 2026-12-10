@@ -183,7 +183,7 @@ Each page gives the take that was picked, then what follows from it. Everyone he
 
 ## 4. Sol Abrams (decided December 7, 2026)
 
-The player never meets him. They come to know him through what he made and who he left.
+The player never meets him. They come to know him through what he made and who he left. **Changed December 10, 2026: the player sees his silhouette, about that much and no more** (no appearance at all felt anticlimactic); where it shows is still to set.
 
 ### The decisions
 | Question | Decided |
