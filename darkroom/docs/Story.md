@@ -68,6 +68,7 @@ The backstory, the people, the reveal plan and the scene list for Darkroom. Star
 | Dewey Malone (dead) | He never took the picture | Much else |
 
 - **Note (December 10, 2026):** in **Nora Malone's game** (his sister, a playable character) Dewey is **alive**: he took the Deacon's money to vanish and she named the wrong body. Kessler never learns this; the Deacon pays for his keep. See Gameplay.md, Other playable characters.
+- **Note (December 10, 2026):** in **John Doe's game** (the framed suspect, a playable character) a drunk on the bench across from the Courier saw Kessler make the call at 2:20 in 1945, was booked at 2:55 and forgot it in a blackout. The Deacon knows, which is why he frames him for Crane. Kessler never learns who he is. See Gameplay.md, Other playable characters.
 
 ### Checks against the other docs
 - **Writing.md agrees:** the booth across from the Courier, "I gave Crane the street and the hour", Moreau's coached lies and "you held the lamp", the cop nobody's "the book says what the sergeant writes in it", Shaw's "I closed it once".
