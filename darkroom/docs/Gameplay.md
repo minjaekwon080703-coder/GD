@@ -875,6 +875,15 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **John Doe's finishes (picked December 10, 2026, option A): behind the bar.** For John the darkroom stop is an all-night bar where the bartender owes him and rewrites his napkins, with the same rules as the darkroom finishes: **A double** (fuse two copies; plays twice the first time each fight), **Neat** (keeps its sober text even when he is drunk), **On the rocks** (costs 1 less but Fades). Options not picked: scratched in the drunk tank between loops; the Courier's press room.
 - **John Doe's Nerve (picked December 10, 2026, option A): shot glasses on the bar.** A row of shot glasses fills as Nerve comes in, and each play knocks one back empty. Options not picked: nickels on the counter; cigarette butts in an ashtray.
 - **What John Doe carries between loops (picked December 10, 2026, option A): morning-after cards.** He keeps lie memories like Kessler's, but half-remembered: their sober text works in full, their drunk text is blank. The more he drinks, the less of past loops he can use. Options not picked: answered notes (a note that changed Kessler's route returns as a card, no lie memories); morning-after cards plus each blackout erasing one for good.
+- **John Doe's items (all 5 picked December 10, 2026; 3 pocket slots like Kessler):**
+
+  | Item | Sold at | Price | Effect |
+  |---|---|---|---|
+  | Black coffee | Diner | $2 | Drink -3 at once, usable mid-fight |
+  | A pint of rye | Pawn shop | $3 | Drink +3 at once, usable mid-fight |
+  | A borrowed hat | Pawn shop | $4 | The next patrol he would run into walks past him |
+  | Notepaper and an envelope | Diner | $2 | Leave a second note for Kessler at the same stop tonight |
+  | Aspirin | Diner | $3 | Remove 1 Wound card on the spot (usable mid-fight) |
 
 ### Sol Abrams (a separate game, like a DLC)
 **Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (in Flashbacks 3 and 4 and in the endings, picked December 10, 2026; see Story.md topic 4); no appearance at all felt anticlimactic.
