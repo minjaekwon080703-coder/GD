@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kessler, noir puppet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#202020}
+.g-root{transform-origin:300px 930px;rotate:0deg}
+.g-torsoBack{transform-origin:300px 440px;rotate:3deg}
+.g-flapB{transform-origin:262px 432px;rotate:3deg}
+.g-flapB2{transform-origin:258px 612px;rotate:3deg}
+.g-flapF{transform-origin:338px 432px;rotate:2deg}
+.g-flapF2{transform-origin:342px 612px;rotate:3deg}
+.g-legB{transform-origin:276px 455px;rotate:9deg}
+.g-shinB{transform-origin:270px 680px;rotate:-3deg}
+.g-legF{transform-origin:326px 455px;rotate:-12deg}
+.g-shinF{transform-origin:334px 680px;rotate:8deg}
+.g-torso{transform-origin:300px 440px;rotate:3deg}
+.g-bu{transform-origin:222px 252px;rotate:-34deg}
+.g-bf{transform-origin:214px 402px;rotate:-115deg}
+.g-bh{transform-origin:210px 537px;rotate:0deg}
+.g-head{transform-origin:300px 212px;rotate:0deg}
+.g-hat{transform-origin:298px 118px;rotate:0deg}
+.g-fu{transform-origin:368px 252px;rotate:-16deg}
+.g-ff{transform-origin:376px 402px;rotate:-119deg}
+.g-fh{transform-origin:380px 537px;rotate:7deg}
+@keyframes i-root{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 3px}}
+.g-root{animation:i-root 3.4s ease-in-out 0s infinite}
+@keyframes i-torso{0%,100%{rotate:3deg}50%{rotate:4.2deg}}
+.g-torso{animation:i-torso 3.4s ease-in-out 0s infinite}
+@keyframes i-torsoBack{0%,100%{rotate:3deg}50%{rotate:4.2deg}}
+.g-torsoBack{animation:i-torsoBack 3.4s ease-in-out 0s infinite}
+@keyframes i-head{0%,100%{rotate:-1.5deg}50%{rotate:2.2deg}}
+.g-head{animation:i-head 4.6s ease-in-out 0s infinite}
+@keyframes i-hat{0%,100%{rotate:-1.2deg}50%{rotate:1.8deg}}
+.g-hat{animation:i-hat 4.6s ease-in-out -.4s infinite}
+@keyframes i-fu{0%,100%{rotate:-16deg}50%{rotate:-19.5deg}}
+.g-fu{animation:i-fu 1.7s ease-in-out 0s infinite}
+@keyframes i-ff{0%,100%{rotate:-119deg}50%{rotate:-113deg}}
+.g-ff{animation:i-ff 1.7s ease-in-out 0s infinite}
+@keyframes i-bu{0%,100%{rotate:-34deg}50%{rotate:-37.5deg}}
+.g-bu{animation:i-bu 1.9s ease-in-out -.5s infinite}
+@keyframes i-bf{0%,100%{rotate:-115deg}50%{rotate:-109deg}}
+.g-bf{animation:i-bf 1.9s ease-in-out -.5s infinite}
+@keyframes i-flapB{0%,100%{rotate:3deg}50%{rotate:7deg}}
+.g-flapB{animation:i-flapB 2.6s ease-in-out 0s infinite}
+@keyframes i-flapB2{0%,100%{rotate:3deg}50%{rotate:9deg}}
+.g-flapB2{animation:i-flapB2 2.6s ease-in-out -.6s infinite}
+@keyframes i-flapF{0%,100%{rotate:2deg}50%{rotate:5deg}}
+.g-flapF{animation:i-flapF 2.9s ease-in-out -.3s infinite}
+@keyframes i-flapF2{0%,100%{rotate:3deg}50%{rotate:8deg}}
+.g-flapF2{animation:i-flapF2 2.9s ease-in-out -1s infinite}
+@keyframes jab-root{0%{rotate:0deg;translate:0 0}22%,55%{rotate:0deg;translate:20px 0}100%{rotate:0deg;translate:0 0}}
+.jab .g-root{animation:jab-root .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-torso{0%{rotate:3deg}22%,55%{rotate:11deg}100%{rotate:3deg}}
+.jab .g-torso{animation:jab-torso .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-torsoBack{0%{rotate:3deg}22%,55%{rotate:11deg}100%{rotate:3deg}}
+.jab .g-torsoBack{animation:jab-torsoBack .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-legB{0%{rotate:9deg}22%,55%{rotate:24deg}100%{rotate:9deg}}
+.jab .g-legB{animation:jab-legB .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-shinB{0%{rotate:-3deg}22%,55%{rotate:-4deg}100%{rotate:-3deg}}
+.jab .g-shinB{animation:jab-shinB .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-legF{0%{rotate:-12deg}22%,55%{rotate:-30deg}100%{rotate:-12deg}}
+.jab .g-legF{animation:jab-legF .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-shinF{0%{rotate:8deg}22%,55%{rotate:26deg}100%{rotate:8deg}}
+.jab .g-shinF{animation:jab-shinF .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-fu{0%{rotate:-16deg}22%,50%{rotate:-86deg}100%{rotate:-16deg}}
+.jab .g-fu{animation:jab-fu .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-ff{0%{rotate:-119deg}22%,50%{rotate:-2deg}100%{rotate:-119deg}}
+.jab .g-ff{animation:jab-ff .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-fh{0%{rotate:7deg}22%,50%{rotate:0deg}100%{rotate:7deg}}
+.jab .g-fh{animation:jab-fh .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-bu{0%{rotate:-34deg}25%,55%{rotate:-20deg}100%{rotate:-34deg}}
+.jab .g-bu{animation:jab-bu .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-bf{0%{rotate:-115deg}25%,55%{rotate:-135deg}100%{rotate:-115deg}}
+.jab .g-bf{animation:jab-bf .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-head{0%{rotate:0deg}25%,25%{rotate:5deg}100%{rotate:0deg}}
+.jab .g-head{animation:jab-head .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-hat{0%{rotate:0deg;translate:0 0}20%{rotate:-10deg;translate:0 -6px}45%{rotate:6deg;translate:0 0}70%{rotate:-2deg;translate:0 0}100%{rotate:0deg;translate:0 0}}
+.jab .g-hat{animation:jab-hat .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-flapB{0%{rotate:3deg}15%{rotate:20deg}35%{rotate:52deg}55%{rotate:44deg}80%{rotate:14deg}100%{rotate:3deg}}
+.jab .g-flapB{animation:jab-flapB .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-flapB2{0%{rotate:3deg}20%{rotate:12deg}40%{rotate:38deg}60%{rotate:30deg}85%{rotate:4deg}100%{rotate:3deg}}
+.jab .g-flapB2{animation:jab-flapB2 .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-flapF{0%{rotate:2deg}15%{rotate:16deg}35%{rotate:44deg}55%{rotate:36deg}80%{rotate:10deg}100%{rotate:2deg}}
+.jab .g-flapF{animation:jab-flapF .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes jab-flapF2{0%{rotate:3deg}20%{rotate:10deg}40%{rotate:34deg}60%{rotate:26deg}85%{rotate:3deg}100%{rotate:3deg}}
+.jab .g-flapF2{animation:jab-flapF2 .75s cubic-bezier(.2,.8,.2,1) 1}
+@keyframes lean-root{0%{rotate:0deg;translate:0 0}25%,75%{rotate:0deg;translate:10px 0}100%{rotate:0deg;translate:0 0}}
+.lean .g-root{animation:lean-root 2s ease-in-out 1}
+@keyframes lean-torso{0%{rotate:3deg}25%,75%{rotate:15deg}100%{rotate:3deg}}
+.lean .g-torso{animation:lean-torso 2s ease-in-out 1}
+@keyframes lean-torsoBack{0%{rotate:3deg}25%,75%{rotate:15deg}100%{rotate:3deg}}
+.lean .g-torsoBack{animation:lean-torsoBack 2s ease-in-out 1}
+@keyframes lean-legB{0%{rotate:9deg}25%,75%{rotate:14deg}100%{rotate:9deg}}
+.lean .g-legB{animation:lean-legB 2s ease-in-out 1}
+@keyframes lean-shinB{0%{rotate:-3deg}25%,75%{rotate:-2deg}100%{rotate:-3deg}}
+.lean .g-shinB{animation:lean-shinB 2s ease-in-out 1}
+@keyframes lean-legF{0%{rotate:-12deg}25%,75%{rotate:-16deg}100%{rotate:-12deg}}
+.lean .g-legF{animation:lean-legF 2s ease-in-out 1}
+@keyframes lean-shinF{0%{rotate:8deg}25%,75%{rotate:14deg}100%{rotate:8deg}}
+.lean .g-shinF{animation:lean-shinF 2s ease-in-out 1}
+@keyframes lean-fu{0%{rotate:-16deg}25%,75%{rotate:-55deg}100%{rotate:-16deg}}
+.lean .g-fu{animation:lean-fu 2s ease-in-out 1}
+@keyframes lean-ff{0%{rotate:-119deg}25%,75%{rotate:-38deg}100%{rotate:-119deg}}
+.lean .g-ff{animation:lean-ff 2s ease-in-out 1}
+@keyframes lean-fh{0%{rotate:7deg}25%,75%{rotate:-14deg}100%{rotate:7deg}}
+.lean .g-fh{animation:lean-fh 2s ease-in-out 1}
+@keyframes lean-bu{0%{rotate:-34deg}25%,75%{rotate:-10deg}100%{rotate:-34deg}}
+.lean .g-bu{animation:lean-bu 2s ease-in-out 1}
+@keyframes lean-bf{0%{rotate:-115deg}25%,75%{rotate:-40deg}100%{rotate:-115deg}}
+.lean .g-bf{animation:lean-bf 2s ease-in-out 1}
+@keyframes lean-head{0%{rotate:0deg}25%,75%{rotate:10deg}100%{rotate:0deg}}
+.lean .g-head{animation:lean-head 2s ease-in-out 1}
+@keyframes lean-hat{0%{rotate:0deg}25%,75%{rotate:8deg}100%{rotate:0deg}}
+.lean .g-hat{animation:lean-hat 2s ease-in-out 1}
+@keyframes lean-flapB{0%{rotate:3deg}20%{rotate:24deg}35%,75%{rotate:16deg}100%{rotate:3deg}}
+.lean .g-flapB{animation:lean-flapB 2s ease-in-out 1}
+@keyframes lean-flapB2{0%{rotate:3deg}25%{rotate:18deg}40%,75%{rotate:10deg}100%{rotate:3deg}}
+.lean .g-flapB2{animation:lean-flapB2 2s ease-in-out 1}
+@keyframes lean-flapF{0%{rotate:2deg}20%{rotate:18deg}35%,75%{rotate:12deg}100%{rotate:2deg}}
+.lean .g-flapF{animation:lean-flapF 2s ease-in-out 1}
+@keyframes lean-flapF2{0%{rotate:3deg}25%{rotate:14deg}40%,75%{rotate:8deg}100%{rotate:3deg}}
+.lean .g-flapF2{animation:lean-flapF2 2s ease-in-out 1}
+@keyframes hit-root{0%{rotate:0deg;translate:0 0}18%{rotate:0deg;translate:-30px 0}50%{rotate:0deg;translate:-8px 0}100%{rotate:0deg;translate:0 0}}
+.hit .g-root{animation:hit-root .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso{0%{rotate:3deg}18%{rotate:-16deg}50%{rotate:6deg}100%{rotate:3deg}}
+.hit .g-torso{animation:hit-torso .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torsoBack{0%{rotate:3deg}18%{rotate:-16deg}50%{rotate:6deg}100%{rotate:3deg}}
+.hit .g-torsoBack{animation:hit-torsoBack .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head{0%{rotate:0deg}15%{rotate:-20deg}45%{rotate:6deg}100%{rotate:0deg}}
+.hit .g-head{animation:hit-head .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-hat{0%{rotate:0deg;translate:0 0}30%{rotate:-40deg;translate:-30px -80px}65%{rotate:10deg;translate:0 -10px}85%,100%{rotate:0deg;translate:0 0}}
+.hit .g-hat{animation:hit-hat .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu{0%{rotate:-16deg}18%{rotate:25deg}100%{rotate:-16deg}}
+.hit .g-fu{animation:hit-fu .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff{0%{rotate:-119deg}18%{rotate:-50deg}100%{rotate:-119deg}}
+.hit .g-ff{animation:hit-ff .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-bu{0%{rotate:-34deg}18%{rotate:30deg}100%{rotate:-34deg}}
+.hit .g-bu{animation:hit-bu .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-bf{0%{rotate:-115deg}18%{rotate:-60deg}100%{rotate:-115deg}}
+.hit .g-bf{animation:hit-bf .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legB{0%{rotate:9deg}18%{rotate:-4deg}100%{rotate:9deg}}
+.hit .g-legB{animation:hit-legB .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinB{0%{rotate:-3deg}18%{rotate:4deg}100%{rotate:-3deg}}
+.hit .g-shinB{animation:hit-shinB .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legF{0%{rotate:-12deg}18%{rotate:6deg}100%{rotate:-12deg}}
+.hit .g-legF{animation:hit-legF .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF{0%{rotate:8deg}18%{rotate:10deg}100%{rotate:8deg}}
+.hit .g-shinF{animation:hit-shinF .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-flapB{0%{rotate:3deg}18%{rotate:-8deg}32%{rotate:-20deg}62%{rotate:12deg}100%{rotate:3deg}}
+.hit .g-flapB{animation:hit-flapB .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-flapB2{0%{rotate:3deg}22%{rotate:-4deg}36%{rotate:-16deg}66%{rotate:10deg}100%{rotate:3deg}}
+.hit .g-flapB2{animation:hit-flapB2 .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-flapF{0%{rotate:2deg}18%{rotate:-10deg}32%{rotate:-24deg}62%{rotate:10deg}100%{rotate:2deg}}
+.hit .g-flapF{animation:hit-flapF .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-flapF2{0%{rotate:3deg}22%{rotate:-6deg}36%{rotate:-18deg}66%{rotate:8deg}100%{rotate:3deg}}
+.hit .g-flapF2{animation:hit-flapF2 .9s cubic-bezier(.2,.7,.3,1) 1}
+
+.g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.pc{position:absolute;display:block;filter:drop-shadow(0 3px 3px rgba(0,0,0,0.7))}
+.pc-hat{filter:drop-shadow(0 7px 5px rgba(0,0,0,0.9))}
+.pf-point,.pf-jab{opacity:0}
+.lean .pf-fist{animation:lean-fist 2s linear 1}
+.lean .pf-point{animation:lean-point 2s linear 1}
+.jab .pf-fist{animation:jab-fist .75s linear 1}
+.jab .pf-jab{animation:jab-jab .75s linear 1}
+@keyframes lean-fist{0%,17%{opacity:1}18%,82%{opacity:0}83%,100%{opacity:1}}
+@keyframes lean-point{0%,17%{opacity:0}18%,82%{opacity:1}83%,100%{opacity:0}}
+@keyframes jab-fist{0%,14%{opacity:1}15%,62%{opacity:0}63%,100%{opacity:1}}
+@keyframes jab-jab{0%,14%{opacity:0}15%,62%{opacity:1}63%,100%{opacity:0}}
+.brad{position:absolute;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #8d8d8d 0, #4d4d4d 45%, #222222 100%);box-shadow:0 1px 2px rgba(0,0,0,0.8)}
+.scraps{position:absolute;inset:0}
+.scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.hit .scrap{animation:scrap .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+.ctl:hover .strip{translate:0 -3px}.strip{transition:translate .15s ease-out}
+.ctl:focus-visible{outline:2px solid #ab605b;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.g,.pc,.scrap,.jab .g,.lean .g,.hit .g,.lean .pc,.jab .pc,.hit .scrap{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 800px; height: 960px; overflow: hidden; background: #202020; font-family: 'Boston Traffic', 'Courier New', monospace; color: #c5c5c5">
+<div aria-hidden="true" style="position: absolute; left: 14px; top: 12px; width: 772px; height: 900px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6))"><div style="width: 100%; height: 100%; overflow: hidden; clip-path: polygon(0.0% 0.7%, 4.9% 0.6%, 8.9% 0.3%, 11.5% 0.3%, 15.7% 0.0%, 18.7% 1.1%, 22.9% 1.5%, 28.6% 1.6%, 32.8% 1.2%, 35.1% 1.1%, 38.0% 1.2%, 43.4% 1.3%, 46.2% 0.4%, 49.7% 0.8%, 52.1% 0.7%, 55.5% 0.2%, 59.0% 1.5%, 64.7% 1.1%, 70.2% 1.2%, 72.9% 1.0%, 77.8% 0.2%, 80.9% 1.6%, 85.1% 0.1%, 89.2% 1.5%, 93.4% 0.4%, 97.6% 0.8%, 100.0% 0.0%, 99.3% 5.5%, 99.9% 8.9%, 98.9% 14.3%, 98.7% 20.0%, 99.6% 23.2%, 99.9% 29.0%, 99.3% 34.7%, 98.8% 40.4%, 100.0% 44.3%, 99.2% 47.9%, 99.0% 52.8%, 99.8% 55.1%, 98.9% 58.2%, 98.6% 61.1%, 99.9% 66.7%, 99.5% 69.3%, 98.6% 72.0%, 99.4% 76.2%, 99.0% 79.3%, 98.9% 84.7%, 99.4% 90.1%, 99.8% 93.3%, 99.6% 97.4%, 100.0% 99.4%, 94.4% 99.4%, 89.1% 99.2%, 83.9% 99.0%, 81.0% 99.8%, 77.8% 98.6%, 73.0% 98.5%, 67.5% 99.8%, 62.4% 98.9%, 56.7% 99.1%, 53.1% 99.9%, 48.2% 99.3%, 44.9% 98.5%, 42.6% 99.2%, 37.1% 98.7%, 34.6% 98.9%, 31.5% 98.8%, 26.2% 98.5%, 21.1% 100.0%, 15.8% 99.1%, 11.1% 99.7%, 8.0% 98.5%, 3.7% 99.0%, 0.5% 99.8%, 0.4% 100.0%, 0.7% 94.3%, 0.6% 90.5%, 1.0% 88.2%, 1.3% 84.4%, 1.3% 80.6%, 0.8% 76.3%, 1.3% 72.1%, 0.1% 67.9%, 0.5% 62.9%, 0.7% 57.4%, 0.0% 52.1%, 0.0% 48.3%, 1.2% 44.2%, 0.8% 41.2%, 1.2% 35.5%, 0.8% 29.8%, 0.3% 24.5%, 0.5% 21.3%, 0.6% 18.1%, 1.3% 13.3%, 0.5% 11.1%, 0.7% 5.9%, 0.7% 1.8%)"><img src="../blobs/adf558bac95a93bbfda596419e5ef0d2.webp" alt="" style="display: block; width: 800px; height: 960px; margin: -12px 0 0 -14px"></div></div><div aria-hidden="true" style="position: absolute; left: 520px; top: -60px; width: 380px; height: 320px; background: #823632; opacity: 0.22; clip-path: polygon(92.3% 50.0%, 91.0% 59.4%, 93.8% 71.1%, 82.1% 75.6%, 76.0% 82.6%, 68.1% 87.6%, 59.6% 91.8%, 50.0% 90.3%, 40.7% 90.8%, 32.2% 86.9%, 21.4% 85.8%, 11.5% 80.7%, 13.9% 67.4%, 8.5% 59.5%, 9.7% 50.0%, 9.3% 40.7%, 13.8% 32.6%, 16.6% 23.4%, 19.3% 11.5%, 31.5% 11.7%, 39.8% 5.4%, 50.0% 8.3%, 60.9% 2.0%, 69.2% 10.1%, 79.7% 12.8%, 88.5% 19.3%, 89.4% 31.0%, 90.2% 40.8%)"></div><div aria-hidden="true" style="position: absolute; left: 600px; top: -10px; width: 230px; height: 190px; background: #a04743; opacity: 0.22; clip-path: polygon(99.5% 50.0%, 96.6% 63.7%, 84.7% 72.3%, 81.3% 86.1%, 70.5% 94.8%, 57.0% 98.6%, 43.6% 94.8%, 30.7% 92.3%, 21.5% 82.9%, 10.5% 75.4%, 3.4% 63.7%, 7.0% 50.0%, 3.3% 36.3%, 12.2% 25.7%, 21.9% 17.5%, 30.1% 6.5%, 43.1% 2.3%, 56.6% 4.1%, 70.3% 5.5%, 79.1% 16.5%, 87.6% 25.8%, 90.6% 38.1%)"></div><div aria-hidden="true" style="position: absolute; left: -20px; top: 874px; width: 860px; height: 110px; background: #202020; clip-path: polygon(0.0% 3.0%, 5.2% 7.7%, 8.8% 1.5%, 13.6% 11.9%, 16.9% 7.5%, 20.5% 0.2%, 25.9% 8.1%, 29.3% 7.6%, 34.7% 8.0%, 37.5% 3.7%, 41.0% 6.5%, 43.6% 2.6%, 46.5% 7.4%, 51.0% 3.6%, 55.5% 8.3%, 59.0% 7.8%, 61.9% 9.0%, 67.6% 11.7%, 71.0% 10.6%, 75.4% 8.6%, 80.9% 2.6%, 86.7% 6.2%, 90.7% 8.9%, 95.0% 6.3%, 98.5% 11.7%, 100.0% 0.0%, 100.0% 3.1%, 100.0% 6.8%, 100.0% 11.4%, 100.0% 14.2%, 100.0% 16.8%, 100.0% 22.0%, 100.0% 25.4%, 100.0% 28.8%, 100.0% 31.6%, 100.0% 33.9%, 100.0% 37.5%, 100.0% 42.5%, 100.0% 47.7%, 100.0% 50.2%, 100.0% 53.8%, 100.0% 56.2%, 100.0% 61.8%, 100.0% 65.5%, 100.0% 70.0%, 100.0% 72.4%, 100.0% 76.0%, 100.0% 79.1%, 100.0% 82.7%, 100.0% 87.4%, 100.0% 90.4%, 100.0% 93.7%, 100.0% 97.0%, 100.0% 100.0%, 97.7% 100.0%, 93.1% 100.0%, 88.2% 100.0%, 82.4% 100.0%, 80.1% 100.0%, 74.6% 100.0%, 71.9% 100.0%, 67.1% 100.0%, 63.3% 100.0%, 59.7% 100.0%, 56.2% 100.0%, 52.4% 100.0%, 49.5% 100.0%, 45.1% 100.0%, 41.2% 100.0%, 36.0% 100.0%, 31.1% 100.0%, 25.6% 100.0%, 20.0% 100.0%, 15.3% 100.0%, 9.9% 100.0%, 4.5% 100.0%, 0.0% 100.0%, 0.0% 97.2%, 0.0% 91.8%, 0.0% 88.0%, 0.0% 84.3%, 0.0% 80.3%, 0.0% 76.4%, 0.0% 73.2%, 0.0% 68.7%, 0.0% 66.3%, 0.0% 63.4%, 0.0% 58.1%, 0.0% 53.8%, 0.0% 51.5%, 0.0% 47.1%, 0.0% 43.6%, 0.0% 38.8%, 0.0% 35.7%, 0.0% 31.2%, 0.0% 26.3%, 0.0% 21.1%, 0.0% 16.7%, 0.0% 13.0%, 0.0% 7.4%, 0.0% 1.9%)"></div><div aria-hidden="true" style="position: absolute; left: 110px; top: 906px; width: 340px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.85), rgba(0,0,0,0))"></div><div aria-hidden="true" class="pz {{animClass}}" style="position: absolute; left: -40px; top: 0; width: 800px; height: 960px"><div class="g g-root"><div class="g g-torsoBack"><div class="g g-flapB"><img class="pc " src="../blobs/c285273a4324cf4006d5f2788d71a26d.webp" alt="" style="left: 215px; top: 419px; width: 91px; height: 228px"><div class="g g-flapB2"><img class="pc " src="../blobs/c80b6399a0f84af83e9663f7ba918c56.webp" alt="" style="left: 184px; top: 574px; width: 129px; height: 244px"></div></div><div class="g g-flapF"><img class="pc " src="../blobs/52d5cf15c4fa49fead443d42f5ec07b8.webp" alt="" style="left: 301px; top: 419px; width: 81px; height: 227px"><div class="g g-flapF2"><img class="pc " src="../blobs/e24e0bb3aa8a9dd7cf530c0068932229.webp" alt="" style="left: 307px; top: 575px; width: 158px; height: 247px"></div></div></div><div class="g g-legB"><img class="pc " src="../blobs/3b76171eff27cf8da7ede600f669b766.webp" alt="" style="left: 249px; top: 430px; width: 54px; height: 281px"><div class="g g-shinB"><img class="pc " src="../blobs/bb83e6a305773ff65cddb6be606c72ef.webp" alt="" style="left: 228px; top: 655px; width: 82px; height: 280px"></div></div><div class="g g-legF"><img class="pc " src="../blobs/c6150aa09670f565f1ed2feaf4dd2b1e.webp" alt="" style="left: 298px; top: 435px; width: 60px; height: 273px"><div class="g g-shinF"><img class="pc " src="../blobs/484746ca79725eb79e9b70680b311232.webp" alt="" style="left: 307px; top: 645px; width: 88px; height: 284px"></div></div><div class="g g-torso"><img class="pc " src="../blobs/f77ee2c740c38e68c40cd5eca7462747.webp" alt="" style="left: 257px; top: 195px; width: 97px; height: 190px"><img class="pc " src="../blobs/83bd1ddcf65efdb32b037f83ae140e28.webp" alt="" style="left: 207px; top: 193px; width: 184px; height: 258px"><div class="g g-bu"><img class="pc " src="../blobs/4915553a9baa4987416785ca8f6e2f81.webp" alt="" style="left: 199px; top: 217px; width: 50px; height: 213px"><div class="brad" style="left: 218.5px; top: 248.5px"></div><div class="g g-bf"><img class="pc " src="../blobs/c2ce8782744819dfeb8daa7214eaba1b.webp" alt="" style="left: 195px; top: 387px; width: 34px; height: 158px"><div class="g g-bh"><img class="pc " src="../blobs/cc4cd72c7a7da5e3dcc55a5d3e506d64.webp" alt="" style="left: 181px; top: 521px; width: 65px; height: 88px"></div></div></div><div class="g g-head"><img class="pc " src="../blobs/5e0006452daf99b3d55871977a09ac59.webp" alt="" style="left: 244px; top: 99px; width: 107px; height: 127px"><div class="g g-hat"><img class="pc pc-hat" src="../blobs/43fc9b97cdc7ffed59ce71288dee9b44.webp" alt="" style="left: 216px; top: 35px; width: 153px; height: 109px"></div></div><div class="g g-fu"><img class="pc " src="../blobs/4669337a87dbc3633e7f5880fab15d57.webp" alt="" style="left: 330px; top: 211px; width: 82px; height: 220px"><div class="brad" style="left: 364.5px; top: 248.5px"></div><div class="g g-ff"><img class="pc " src="../blobs/abac0c0c60d630ab0b750fa92f265eb0.webp" alt="" style="left: 360px; top: 381px; width: 39px; height: 163px"><div class="brad" style="left: 372.5px; top: 398.5px"></div><div class="g g-fh"><img class="pc pf-fist" src="../blobs/2e07dd918f36b082d4f45eb6a6a9448d.webp" alt="" style="left: 353px; top: 522px; width: 54px; height: 86px"><img class="pc pf-point" src="../blobs/46fc87dd29445019b85eda5b7505e71a.webp" alt="" style="left: 363px; top: 526px; width: 36px; height: 88px"><img class="pc pf-jab" src="../blobs/1c3a93add9b63978c2f3be6f3ec08ec5.webp" alt="" style="left: 347px; top: 520px; width: 58px; height: 85px"></div></div></div></div><div class="scraps"><div class="scrap" style="left: 326px; top: 187px; width: 10px; height: 9px; --dx: 101px; --dy: 20px; --r: 30deg; animation-delay: 0.05s; background: #6d2b28; clip-path: polygon(78.9% 50.0%, 84.4% 78.8%, 55.7% 82.5%, 32.4% 80.4%, 17.7% 61.7%, 18.2% 38.4%, 25.6% 7.7%, 57.0% 10.6%, 78.9% 25.8%)"></div><div class="scrap" style="left: 326px; top: 185px; width: 13px; height: 14px; --dx: -66px; --dy: -115px; --r: -170deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(90.3% 50.0%, 83.2% 77.9%, 56.4% 86.3%, 29.3% 85.8%, 19.1% 61.3%, 8.6% 34.9%, 33.0% 20.6%, 54.9% 22.2%, 82.8% 22.5%)"></div><div class="scrap" style="left: 314px; top: 186px; width: 10px; height: 10px; --dx: 104px; --dy: -113px; --r: 18deg; animation-delay: 0.02s; background: #823632; clip-path: polygon(77.8% 50.0%, 77.2% 72.8%, 57.1% 90.4%, 25.7% 92.0%, 22.5% 60.0%, 17.4% 38.1%, 31.0% 17.1%, 57.9% 5.1%, 79.3% 25.4%)"></div><div class="scrap" style="left: 319px; top: 196px; width: 10px; height: 10px; --dx: -27px; --dy: -73px; --r: -220deg; animation-delay: 0.07s; background: #6d2b28; clip-path: polygon(99.1% 50.0%, 77.0% 72.7%, 57.5% 92.8%, 27.1% 89.7%, 7.1% 65.6%, 11.5% 36.0%, 25.9% 8.3%, 57.7% 6.3%, 84.0% 21.5%)"></div><div class="scrap" style="left: 326px; top: 187px; width: 15px; height: 13px; --dx: 96px; --dy: 107px; --r: -219deg; animation-delay: 0.06s; background: #823632; clip-path: polygon(84.0% 50.0%, 72.7% 69.1%, 57.6% 93.0%, 29.5% 85.6%, 22.1% 60.2%, 24.0% 40.5%, 34.3% 22.8%, 58.5% 2.0%, 79.9% 24.9%)"></div><div class="scrap" style="left: 325px; top: 199px; width: 12px; height: 8px; --dx: 61px; --dy: -53px; --r: 227deg; animation-delay: 0.00s; background: #823632; clip-path: polygon(84.6% 50.0%, 82.3% 77.1%, 56.6% 87.3%, 32.0% 81.2%, 5.9% 66.1%, 6.0% 34.0%, 35.5% 24.8%, 58.5% 1.6%, 73.0% 30.7%)"></div><div class="scrap" style="left: 329px; top: 199px; width: 16px; height: 11px; --dx: 157px; --dy: 58px; --r: -14deg; animation-delay: 0.06s; background: #6d2b28; clip-path: polygon(100.0% 50.0%, 71.2% 67.8%, 55.6% 81.9%, 25.8% 91.9%, 18.0% 61.6%, 9.0% 35.1%, 28.8% 13.3%, 57.4% 8.3%, 79.2% 25.5%)"></div><div class="scrap" style="left: 307px; top: 198px; width: 17px; height: 11px; --dx: 108px; --dy: 10px; --r: -74deg; animation-delay: 0.08s; background: #823632; clip-path: polygon(84.2% 50.0%, 87.4% 81.4%, 58.1% 95.8%, 28.2% 87.8%, 13.0% 63.5%, 17.7% 38.3%, 26.9% 10.0%, 56.8% 11.3%, 85.5% 20.2%)"></div><div class="scrap" style="left: 323px; top: 186px; width: 17px; height: 14px; --dx: -97px; --dy: -138px; --r: 100deg; animation-delay: 0.01s; background: #823632; clip-path: polygon(85.5% 50.0%, 73.7% 69.9%, 58.0% 95.2%, 25.5% 92.4%, 23.2% 59.8%, 16.5% 37.8%, 33.0% 20.6%, 54.9% 22.2%, 72.7% 31.0%)"></div><div class="scrap" style="left: 328px; top: 210px; width: 16px; height: 16px; --dx: 1px; --dy: -79px; --r: 39deg; animation-delay: 0.00s; background: #6d2b28; clip-path: polygon(95.4% 50.0%, 81.5% 76.4%, 55.5% 81.2%, 27.7% 88.7%, 19.1% 61.2%, 9.1% 35.1%, 29.2% 14.0%, 54.8% 22.8%, 79.4% 25.3%)"></div></div></div></div><div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 70% 60% at 90% 4%, rgba(120,43,41,0.33) 0%, rgba(120,43,41,0.09) 45%, rgba(0,0,0,0) 72%)"></div><div style="position: absolute; left: 548px; top: 842px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin: 0; padding: 8px 16px 6px; background: #b8b8b8; color: #222222; font-family: '28 Days Later', 'Courier New', monospace; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 1px; clip-path: polygon(0.0% 0.3%, 7.5% 8.2%, 11.2% 6.5%, 16.2% 0.3%, 21.1% 6.8%, 28.7% 3.6%, 36.8% 5.7%, 45.5% 1.7%, 51.8% 6.5%, 55.4% 8.6%, 59.6% 4.9%, 66.4% 6.4%, 75.1% 8.3%, 82.0% 6.9%, 89.7% 7.6%, 95.2% 1.9%, 100.0% 0.0%, 100.0% 4.1%, 100.0% 12.8%, 100.0% 16.1%, 100.0% 20.3%, 100.0% 27.9%, 100.0% 36.5%, 100.0% 45.1%, 100.0% 52.7%, 100.0% 56.2%, 100.0% 63.8%, 100.0% 67.3%, 100.0% 71.3%, 100.0% 77.6%, 100.0% 83.3%, 100.0% 87.6%, 100.0% 95.7%, 100.0% 92.0%, 94.6% 91.6%, 90.9% 98.8%, 87.2% 99.9%, 82.1% 92.4%, 74.7% 93.9%, 68.9% 97.1%, 63.1% 95.0%, 55.7% 94.2%, 51.0% 99.2%, 43.5% 99.4%, 36.0% 93.1%, 32.2% 98.5%, 25.5% 98.5%, 17.2% 99.6%, 9.6% 92.4%, 2.1% 97.2%, 0.0% 100.0%, 0.0% 96.1%, 0.0% 91.7%, 0.0% 87.1%, 0.0% 81.5%, 0.0% 76.9%, 0.0% 71.1%, 0.0% 65.4%, 0.0% 58.9%, 0.0% 52.3%, 0.0% 47.7%, 0.0% 40.1%, 0.0% 34.9%, 0.0% 27.0%, 0.0% 18.8%, 0.0% 11.6%, 0.0% 3.6%)">Walt Kessler</h1></div><div style="transform: rotate(3deg); margin-left: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6))"><p style="margin: 0; padding: 6px 12px 5px; background: #a4a4a4; color: #272727; font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; letter-spacing: 1px; clip-path: polygon(2.1% 0.6%, 96.9% 0.4%, 97.6% 98.6%, 3.2% 97.1%)">[PRIVATE EYE]</p></div></div><nav aria-label="Moves" style="position: absolute; left: 28px; top: 22px; display: flex; gap: 10px"><button class="ctl" onClick="{{jab}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 20px; line-height: 1; clip-path: polygon(2.5% 1.6%, 98.3% 0.9%, 96.7% 99.1%, 1.1% 97.4%)">JAB</span></span></button><button class="ctl" onClick="{{lean}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 20px; line-height: 1; clip-path: polygon(1.2% 2.0%, 99.7% 1.7%, 99.8% 98.8%, 2.8% 98.9%)">LEAN IN</span></span></button><button class="ctl" onClick="{{hit}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b2b2b2; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 20px; line-height: 1; clip-path: polygon(1.6% 1.1%, 98.1% 1.6%, 99.7% 96.3%, 1.8% 98.5%)">TAKE A HIT</span></span></button></nav>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 72% at 52% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%)"></div>
+<svg aria-hidden="true" width="800" height="960" viewBox="0 0 800 960" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay"><filter id="ngrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="800" height="960" filter="url(#ngrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":960}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._t) clearTimeout(this._t);
+}
+play(name, ms) {
+if (this._t) clearTimeout(this._t);
+this.setState({ anim: '' });
+requestAnimationFrame(() => {
+this.setState({ anim: name });
+this._t = setTimeout(() => this.setState({ anim: '' }), ms);
+});
+}
+renderVals() {
+const st = this.state || {};
+return {
+animClass: st.anim || '',
+jab: () => this.play('jab', 810),
+lean: () => this.play('lean', 2060),
+hit: () => this.play('hit', 960)
+};
+}
+}
+</script>
+</body>
+</html>
