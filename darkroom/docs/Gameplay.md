@@ -766,6 +766,19 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Why the inspector is in the loop (picked December 10, 2026, option A): his hand is on the lie.** He typed the false 3:15 into the log as a cadet. The loop is that lie replaying, and everyone whose hand is on it relives the night: Kessler, Shaw and him. This is also why Shaw remembers the loops in Kessler's game. Every dawn he wakes with carbon-paper ink on his fingers. Options not picked: standing too close to Kessler when the phone rang; Abrams's unopened letter.
 - **The inspector's name (picked December 10, 2026, option B): Ray Doyle.** He joined the academy under his late mother's name so nobody would say he got in on his father's badge; few people know he is Shaw's son, which is how a lieutenant could quietly suspend his own boy. Suspects who learn who he is can turn on him mid-interrogation. Options not picked: Danny Shaw; Tom Shaw called "Typist".
 - **Ray's card look (picked December 10, 2026, option A): typed index cards.** Precinct file cards, typed on the badge side, with pencil notes scrawled on the back for the street side. Options not picked: a form and its carbon copy; pages torn from his notebook.
+- **Keepsakes for the other characters: 8 each, not 12** (the person, December 10, 2026).
+- **Ray's keepsakes (starting keepsake picked December 10, 2026; the other 7 are DRAFT, for the person to mark up):**
+
+  | Keepsake | Where from | Effect |
+  |---|---|---|
+  | **The badge he shouldn't carry** (starting keepsake) | Starts every night | **Flash it:** once a fight, a badge-side play doesn't make the suspect clam up and doesn't add to the word spreading |
+  | **His father's police whistle** | Pawn shop | Once a fight, blow it: a uniform steps in and takes one hit for him. At low Loyalty, nobody comes |
+  | **A pencil stub** | Pawn shop | Once a fight, rewrite a card: swap the numbers on its badge side and its street side for this fight |
+  | **Taped knuckles** (from the academy ring) | Pawn shop | Every fight starts with a Strike chain of 1 already going |
+  | **Call-box key** | Pawn shop | Once a night, call in from a police box: the trail shows Kessler's next stop and hour |
+  | **His mother's St. Michael medal** | Pawn shop | Once a night, the first Wound he would take is ignored |
+  | **Coyle's brass knuckles** | Iron Mike Coyle drops it | A hit no longer breaks his carried-over Strike chain |
+  | **The Choirboy's pitch pipe** | The Choirboy drops it | Once a fight, play both sides of one card (pay its cost once) |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
