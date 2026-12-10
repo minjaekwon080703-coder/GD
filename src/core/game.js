@@ -24,6 +24,7 @@ export function newGame(seed = Date.now()) {
     knowsBanjuk: false,
     nurseKnown: false,         // she tells you her name on night 2
     memoryResult: null,        // null | 'correct' | 'wrong'
+    dawnPick: null,            // the one shop item picked this dawn (an ingredient OR an upgrade)
     shift: null,
     lastSummary: null,
     history: [],
@@ -146,31 +147,57 @@ export function finishShift(game) {
   game.lastSummary = summary;
   game.history.push(summary);
   game.phase = 'dawn';
+  game.dawnPick = null;
   return summary;
 }
 
 export function shopItems(game) {
   if (game.night >= DEMO_NIGHTS) return [];
-  return SHOP.map((item) => ({
-    ...item,
-    owned: item.kind === 'upgrade' ? game.upgrades[item.id] : item.gives.every((g) => game.unlocked.includes(g)),
-    affordable: game.money >= item.price,
-  }));
+  return SHOP.map((item) => {
+    const picked = game.dawnPick === item.id;
+    const owned = !picked && (item.kind === 'upgrade'
+      ? game.upgrades[item.id]
+      : item.gives.every((g) => game.unlocked.includes(g)));
+    // Switching picks refunds the current one, so count it as spendable.
+    const refund = game.dawnPick && !picked ? SHOP.find((i) => i.id === game.dawnPick).price : 0;
+    return { ...item, owned, picked, affordable: game.money + refund >= item.price };
+  });
 }
 
+function applyItem(game, item, on) {
+  if (item.kind === 'upgrade') game.upgrades[item.id] = on;
+  else if (on) game.unlocked.push(...item.gives);
+  else game.unlocked = game.unlocked.filter((g) => !item.gives.includes(g));
+}
+
+// One pick per dawn: an ingredient OR a cart upgrade. Picking another item swaps (with a refund)
+// until you move on to the next night; picking the same item again puts it back.
 export function buyShopItem(game, itemId) {
   if (game.phase !== 'dawn') return false;
   const item = shopItems(game).find((i) => i.id === itemId);
-  if (!item || item.owned || !item.affordable) return false;
+  if (!item || item.owned) return false;
+  if (item.picked) return returnShopItem(game);
+  if (!item.affordable) return false;
+  if (game.dawnPick) returnShopItem(game);
   game.money -= item.price;
-  if (item.kind === 'upgrade') game.upgrades[item.id] = true;
-  else for (const g of item.gives) game.unlocked.push(g);
+  applyItem(game, item, true);
+  game.dawnPick = item.id;
+  return true;
+}
+
+export function returnShopItem(game) {
+  if (game.phase !== 'dawn' || !game.dawnPick) return false;
+  const item = SHOP.find((i) => i.id === game.dawnPick);
+  game.money += item.price;
+  applyItem(game, item, false);
+  game.dawnPick = null;
   return true;
 }
 
 export function nextNight(game) {
   if (game.phase !== 'dawn') return false;
   game.shift = null;
+  game.dawnPick = null;
   if (game.night >= DEMO_NIGHTS) {
     game.phase = 'ending';
     return true;

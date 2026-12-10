@@ -17,9 +17,9 @@ Korean lines are in `src/core/data.js`, so most of these are one-line changes.
 | Nurse's name | **윤희**; she says it on night 2. Until then she's "간호사" | `NURSE` in `data.js` |
 | Her lines | Written in Korean, nights 1–3 (the clues are from the plan) | `NURSE.lines` in `data.js` |
 | Prices, starting money | Start with ₩50,000. Dishes ₩2,500–4,500. Tip ₩1,000 if it fits the crowd, ₩300 if not | `data.js` |
-| Dawn shop prices | 오이 ₩110k · 간장 양념 ₩60k · 깨 ₩50k · second burner ₩150k · bigger pot ₩100k · brighter lantern ₩130k | `SHOP` in `data.js` |
+| Dawn shop prices | 오이 ₩110k · 간장 양념 + 깨 (one item) ₩110k · second burner ₩150k · bigger pot ₩100k · brighter lantern ₩130k | `SHOP` in `data.js` |
 
-Prices were tuned with `npm run sim`. After night 1 you can afford about one big item; after night 2, about two.
+Each dawn you pick **one** shop item: an ingredient or a cart upgrade. You can swap or cancel the pick (with a full refund) until you move on to the next night. 간장 양념 and 깨 are sold together as one pick, since 떡꼬치 needs both. Over the demo you get two picks out of five, so you leave three behind.
 
 ## Rules the build needed
 - **The line:** passers-by join only while the line holds fewer than 5. Nobody ever leaves it; a long line just means people walk on (shown at dawn as "줄이 길어 그냥 지나간 사람"). This is what makes speed and upgrades matter.

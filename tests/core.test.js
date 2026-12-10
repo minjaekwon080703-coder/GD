@@ -244,11 +244,35 @@ test('dawn: buying 오이 unlocks 비빔국수 for the next menu', () => {
   assert.equal(g.phase, 'dawn');
   g.money = 1e6;
   assert.equal(buyShopItem(g, 'oi'), true);
-  assert.ok(shopItems(g).find((i) => i.id === 'oi').owned);
+  assert.ok(shopItems(g).find((i) => i.id === 'oi').picked, 'picked this dawn');
   nextNight(g);
   assert.equal(g.night, 2);
   assert.ok(availableDishes(g).includes('bibim'));
   assert.equal(g.menu.length, 4, 'the menu now needs a choice');
+});
+
+test('dawn: one pick per dawn; picking another swaps it with a refund', () => {
+  const g = newGame(1);
+  startShift(g, 1);
+  playShift(g);
+  g.money = 1e6;
+  assert.equal(buyShopItem(g, 'oi'), true);
+  assert.equal(g.money, 1e6 - 110000);
+  assert.equal(buyShopItem(g, 'burner2'), true, 'switching is allowed');
+  assert.equal(g.money, 1e6 - 150000);
+  assert.equal(g.upgrades.burner2, true);
+  assert.ok(!g.unlocked.includes('oi'), '오이 was handed back');
+  assert.equal(buyShopItem(g, 'burner2'), true, 'picking it again puts it back');
+  assert.equal(g.money, 1e6);
+  assert.equal(g.upgrades.burner2, false);
+  assert.equal(buyShopItem(g, 'kkochi'), true);
+  assert.ok(g.unlocked.includes('ganjang') && g.unlocked.includes('kkae'));
+  nextNight(g);
+  assert.ok(availableDishes(g).includes('tteokkochi'));
+  startShift(g, 2);
+  playShift(g);
+  assert.equal(shopItems(g).find((i) => i.id === 'kkochi').owned, true, 'last dawn\'s pick stays');
+  assert.equal(g.dawnPick, null);
 });
 
 test('finishing early is refused; the shift ends only after 4am and the last customer', () => {

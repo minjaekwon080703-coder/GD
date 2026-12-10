@@ -44,21 +44,28 @@ export function drawDawn(app) {
   const items = shopItems(game);
   if (items.length) {
     g.text('새벽 장터', 248, 24, { font: 'bold' });
-    g.text('오늘 번 돈으로 하나 골라요', 466, 26, { font: 'small', color: PAL.dim, align: 'right' });
+    g.text('재료 또는 수레, 하나만 골라요', 466, 26, { font: 'small', color: PAL.dim, align: 'right' });
     items.forEach((item, i) => {
       const iy = 42 + i * 32;
-      g.panel(246, iy, 220, 30, item.owned ? '#2a3a30' : '#241d30', item.owned ? '#4a7a5a' : PAL.edge);
-      g.text(item.name, 252, iy + 2, { font: 'bold', color: item.owned ? PAL.green : PAL.text });
+      g.panel(246, iy, 220, 30, item.owned ? '#2a3a30' : item.picked ? '#3a2a1e' : '#241d30',
+        item.owned ? '#4a7a5a' : item.picked ? PAL.warm : PAL.edge);
+      g.text(item.name, 252, iy + 2, { font: 'bold', color: item.owned ? PAL.green : item.picked ? PAL.warm : PAL.text });
       g.text(item.kind === 'ingredient' ? '재료' : '수레', 252 + g.measure(item.name, 'bold') + 6, iy + 4, { font: 'small', color: PAL.faint });
       g.text(item.note, 252, iy + 16, { font: 'small', color: PAL.dim });
       if (item.owned) {
         g.text('있음', 458, iy + 9, { font: 'small', color: PAL.green, align: 'right' });
+      } else if (item.picked) {
+        g.text(won(item.price), 412, iy + 4, { font: 'small', color: PAL.warm, align: 'right' });
+        ui.button(g, { x: 418, y: iy + 7, w: 42, h: 16, label: '취소', font: 'small',
+          onClick: () => { if (buyShopItem(game, item.id)) app.flash(`${item.name}을(를) 되돌렸어요`); } });
       } else {
+        const swap = game.dawnPick !== null;
         g.text(won(item.price), 412, iy + 4, { font: 'small', color: item.affordable ? PAL.warm : PAL.faint, align: 'right' });
-        ui.button(g, { x: 418, y: iy + 7, w: 42, h: 16, label: '사기', font: 'small', disabled: !item.affordable,
-          onClick: () => { if (buyShopItem(game, item.id)) app.flash(`${item.name}을(를) 샀어요`); } });
+        ui.button(g, { x: 418, y: iy + 7, w: 42, h: 16, label: swap ? '바꾸기' : '고르기', font: 'small', disabled: !item.affordable,
+          onClick: () => { if (buyShopItem(game, item.id)) app.flash(`${item.name}을(를) 골랐어요`); } });
       }
     });
+    if (game.dawnPick) g.text('다음 밤으로 가기 전까지 바꿀 수 있어요', 248, 230, { font: 'small', color: PAL.dim });
     ui.button(g, { x: 366, y: 248, w: 106, h: 18, label: '다음 밤으로 ▶', primary: true, onClick: () => { nextNight(game); app.go('prep'); } });
   } else {
     g.text('윤희의 주문', 248, 24, { font: 'bold', color: PAL.mint });

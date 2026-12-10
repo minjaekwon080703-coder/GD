@@ -67,8 +67,7 @@ export const LANTERN_MULT = 1.3;
 // Dawn shop (DRAFT prices)
 export const SHOP = [
   { id: 'oi',      kind: 'ingredient', name: '오이',        price: 110000, gives: ['oi'],      note: '비빔국수를 만들 수 있어요' },
-  { id: 'ganjang', kind: 'ingredient', name: '간장 양념',   price: 60000, gives: ['ganjang'], note: '깨와 함께 떡꼬치' },
-  { id: 'kkae',    kind: 'ingredient', name: '깨',          price: 50000, gives: ['kkae'],    note: '간장 양념과 함께 떡꼬치' },
+  { id: 'kkochi',  kind: 'ingredient', name: '간장 양념 + 깨', price: 110000, gives: ['ganjang', 'kkae'], note: '떡꼬치를 만들 수 있어요' },
   { id: 'burner2', kind: 'upgrade',    name: '화구 하나 더', price: 150000, note: '두 그릇을 한 번에 끓여요' },
   { id: 'bigPot',  kind: 'upgrade',    name: '큰 육수 냄비', price: 100000, note: `국물 ${BIG_POT_CAP}국자까지` },
   { id: 'lantern', kind: 'upgrade',    name: '더 밝은 등',   price: 130000, note: '지나가던 사람이 더 들러요' },
