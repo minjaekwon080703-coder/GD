@@ -4,12 +4,6 @@ Kessler's reward cards: 81 cards you can win or buy during a night, on top of th
 
 ## Rules the cards use
 
-### Combo rework (decided December 10, 2026)
-17 cards were reworked in place (same names and art) so the things cards give have something that reads them. Numbers checked with the balance bot (game/tools/sim/cards.sim.ts); a night comes out about 8-12 minutes faster than with the old text.
-- **Statuses pay off:** Hook, Body shot, Uppercut and Bar brawl read **Dazed / Winded**; Bright lamp, Cold stare and Press him read **Sweating**; Off the record reads **Flustered**. "For each turn of" a status means more stacks, more payoff.
-- **Calm hits back:** Clinch and Off the record deal damage from your Calm; Steel nerves and Second wind turn Calm into Edge.
-- **One of a kind:** Trench coat **develops while held** (+3 Calm a turn in hand), One two **counts as two Strikes**, Lights out gets cheaper with every 2 cards played, Cross examine hits once more per lie caught, Get mean makes your next card cost 1 less, Pay in blood grows once 30 minutes are lost.
-
 ### Card fields (decided December 6, 2026)
 Taken from the Inscryption / Slay the Spire comparison: keep what a card **does**, where it **works**, what it **costs** and how **rare** it is in separate fields, so the pool can be sorted and read cleanly.
 
@@ -102,20 +96,20 @@ The **Dirty** column is hidden Guilt (never printed). **Time cost** is printed a
 
 | # | Card | Paper | Type | Dirty | Cost | Time cost | Effect | Upgraded | Family |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Hook | Newsprint | Strike | | 1 | | 5 damage (9 if he's already Dazed). Dazed 1 | 7 damage (13 if Dazed). Dazed 2 | Plain |
-| 2 | Body shot | Newsprint | Strike | | 1 | | 6 damage. If he's already Winded, draw 1. Winded 1 | 8 damage. Winded 2 | Plain |
-| 3 | Uppercut | Newsprint | Strike | | 2 | | 14 damage. Costs 1 less for each turn of Dazed on him | **Heavy:** costs 3. 26 damage | Plain |
-| 4 | Bar brawl | Newsprint | Strike | | 1 | | 5 damage to every enemy, +2 to each for every turn of Dazed on them | 7 damage | Plain |
+| 1 | Hook | Newsprint | Strike | | 1 | | 5 damage. Dazed 1 | 7 damage. Dazed 2 | Plain |
+| 2 | Body shot | Newsprint | Strike | | 1 | | 6 damage. Winded 1 | 8 damage. Winded 2 | Plain |
+| 3 | Uppercut | Newsprint | Strike | | 2 | | 14 damage | **Heavy:** costs 3. 26 damage | Plain |
+| 4 | Bar brawl | Newsprint | Strike | | 1 | | 5 damage to every enemy | 7 to every enemy | Plain |
 | 5 | Chase him down | Newsprint | Strike | | 1 | | 7 damage. If the shown move is Run, cancel it | 10 damage | Plain |
 | 6 | Slip the punch | Newsprint | Calm | | 1 | | Prevent 8 minutes. If the shown move is a Swing, Winded 1 | Prevent 11 | Plain |
-| 7 | Clinch | Newsprint | Calm | | 1 | | Prevent 6 minutes. If the shown move is Run or Call backup, cancel it. Then deal damage equal to a third of your Calm | Prevent 9 | Plain |
-| 8 | One two | Newsprint | Strike | | 1 | | 4 damage twice. Counts as two Strikes | 5 damage twice | One-two |
+| 7 | Clinch | Newsprint | Calm | | 1 | | Prevent 6 minutes. If the shown move is Run or Call backup, cancel it | Prevent 9 | Plain |
+| 8 | One two | Newsprint | Strike | | 1 | | 4 damage twice | 5 damage twice | One-two |
 | 9 | Combination | Newsprint | Strike | | 1 | | 3 damage, +3 for each other Strike you've played this turn | +4 each | One-two |
 | 10 | Double up | Newsprint | Strike | | 1 | | 4 damage. Add a Jab to your hand; it Fades | Add 2 Jabs | One-two |
 | 11 | Flurry | Newsprint | Strike | | 0 | | 3 damage. If you've played 2 or more other Strikes this turn, draw 1 | 5 damage | One-two |
 | 12 | Follow through | Newsprint | Strike | | 1 | | 5 damage. It echoes next turn | 7 damage | Echoes |
 | 13 | Last call | Newsprint | Strike | | 1 | | 4 damage, +1 for every 5 minutes lost this fight | 6 damage, +1 per 5 | Against the clock |
-| 14 | Pay in blood | Newsprint | Strike | | 0 | 6 | 12 damage (16 once you've lost 30 minutes this fight) | 16 damage (22 after 30 minutes) | Against the clock |
+| 14 | Pay in blood | Newsprint | Strike | | 0 | 6 | 12 damage | 16 damage | Against the clock |
 | 15 | Cheap shot | Newsprint | Strike | +1 | 0 | | 6 damage. Draw 1 | 9 damage | Dirty work |
 | 16 | Broken bottle | Newsprint | Strike | +1 | 1 | | 12 damage. Dazed 2. Burn | 16 damage. Dazed 3 | Dirty work |
 | 17 | Rhythm | Photo | Habit | | 1 | | The third Strike you play each turn deals double damage | Costs 0 | One-two |
@@ -132,8 +126,8 @@ The **Dirty** column is hidden Guilt (never printed). **Time cost** is printed a
 | 28 | Haymaker | Photo | Strike | | 5 | | 45 damage. Costs 1 less for each Strike you've played this turn | 56 damage | One-two |
 | 29 | Scar tissue | Photo | Habit | | 1 | | Wounds can be played for 0: they deal 8 damage, then Burn | 12 damage | Against the clock |
 | 30 | Tire iron | Photo | Strike | +1 | 2 | | 24 damage. Dazed 2 | 32 damage | Dirty work |
-| 31 | Trench coat | Newsprint | Calm | | 1 | | Hold. Prevent 6 minutes, +3 for each turn you've held it | Prevent 9 | Plain |
-| 32 | Lights out | Case-file | Strike | | 4 | | 28 damage. Costs 1 less for every 2 cards you've played this turn | 36 damage | Plain |
+| 31 | Trench coat | Newsprint | Calm | | 1 | | Hold. Prevent 6 minutes | Prevent 9 | Plain |
+| 32 | Lights out | Case-file | Strike | | 4 | | 28 damage | 36 damage | Plain |
 | 33 | Last round | Photo | Strike | | 5 | | 20 damage to every enemy. Dazed 2 to all | 26 to every enemy | Plain |
 
 ## Interrogation cards (27)
@@ -141,23 +135,23 @@ No interrogation card has a time cost, so that column is left out here.
 
 | # | Card | Paper | Type | Dirty | Tag | Cost | Effect | Upgraded | Family |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Cold stare | Newsprint | Pressure | | | 1 | 4 damage. Draw 1 (2 if he's Sweating) | 6 damage | Plain |
+| 1 | Cold stare | Newsprint | Pressure | | | 1 | 4 damage. Draw 1 | 6 damage | Plain |
 | 2 | Old photo | Newsprint | Evidence | | Means | 1 | 6 damage. If the shown move is a Means lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
 | 3 | Hotel register | Newsprint | Evidence | | Opportunity | 1 | 6 damage. If the shown move is an Opportunity lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
 | 4 | Love letter | Newsprint | Evidence | | Motive | 1 | 6 damage. If the shown move is a Motive lie, cancel it and deal +10 | 8 damage; +12 | Contradictions |
-| 5 | Bright lamp | Newsprint | Pressure | | | 1 | 4 damage, +2 for each turn of Sweating on him. Sweating 1 | 6 damage. Sweating 2 | Plain |
-| 6 | Press him | Newsprint | Pressure | | | 2 | 13 damage. Costs 1 less for each turn of Sweating on him | **Heavy:** costs 3. 24 damage | Plain |
+| 5 | Bright lamp | Newsprint | Pressure | | | 1 | 4 damage. Sweating 1 | 6 damage. Sweating 2 | Plain |
+| 6 | Press him | Newsprint | Pressure | | | 2 | 13 damage | **Heavy:** costs 3. 24 damage | Plain |
 | 7 | Read him | Newsprint | Pressure | | | 0 | See the suspect's move after the shown one. Draw 1 | Draw 2 | Contradictions |
 | 8 | Spot the lie | Newsprint | Pressure | | | 1 | 5 damage, +5 if the shown move is a lie | 7 damage, +7 | Contradictions |
 | 9 | Loose thread | Newsprint | Evidence | | None | 0 | 3 damage. If the shown move is a lie, draw an Evidence card with its tag from your draw pile | 5 damage | Contradictions |
 | 10 | Let it sink in | Newsprint | Pressure | | | 1 | 4 damage. It echoes next turn | 6 damage | Echoes |
-| 11 | Off the record | Newsprint | Calm | | | 1 | Prevent 7 minutes. If he's already Flustered, he loses Composure equal to half your Calm. Flustered 1 | Prevent 10. Flustered 2 | Plain |
+| 11 | Off the record | Newsprint | Calm | | | 1 | Prevent 7 minutes. Flustered 1 | Prevent 10. Flustered 2 | Plain |
 | 12 | Threaten | Newsprint | Pressure | +1 | | 0 | 9 damage. Sweating 1 | 12 damage. Sweating 2 | Dirty work |
 | 13 | Let him talk | Case-file | Pressure | | | 1 | The shown move becomes a lie with the suspect's usual clue tag | Also draw 1 | Contradictions |
 | 14 | Plant evidence | Case-file | Evidence | +1 | Any | 1 | Cancel the shown lie, whatever its tag. 8 damage. Burn | Costs 0 | Dirty work |
 | 15 | Pattern | Photo | Habit | | | 1 | Whenever you cancel a lie, draw 1 and gain 1 Nerve | Costs 0 | Contradictions |
 | 16 | Caught you | Case-file | Pressure | | | 2 | 8 damage, +4 for each lie you've cancelled this fight | +6 each | Contradictions |
-| 17 | Cross examine | Case-file | Pressure | | | 1 | 3 damage, 3 times, and once more for each lie you've cancelled this fight | 4 damage each | Plain |
+| 17 | Cross examine | Case-file | Pressure | | | 1 | 3 damage, 3 times | 4 damage, 3 times | Plain |
 | 18 | Bribe | Case-file | Calm | +1 | | 1 | The shown move doesn't happen. Fades. Burn | Costs 0 | Dirty work |
 | 19 | Proof sheet | Case-file | Evidence | | Any | 2 | Cancel the shown lie, whatever its tag. 8 damage. Burn | 12 damage | Contradictions |
 | 20 | Dossier | Case-file | Habit | | | 2 | At the start of each turn, draw an Evidence card from your draw pile (if there is one) | Opener | Contradictions |
@@ -187,12 +181,12 @@ No interrogation card has a time cost, so that column is left out here.
 | 13 | No witnesses | Photo | Habit | +1 | 1 | | Dirty cards cost 0 this fight | Opener | Dirty work |
 | 14 | Bad company | Case-file | Habit | | 1 | | Whenever you play a Dirty card, gain 1 Edge | Costs 0 | Dirty work |
 | 15 | Look the other way | Case-file | Calm | +1 | 0 | | Fades. Gain 2 Nerve and draw 2 | Draw 3 | Dirty work |
-| 16 | Steel nerves | Case-file | Habit | | 1 | | Gain 2 Cool. Whenever you play a Calm card, gain 1 Edge | Gain 3 Cool | Plain |
-| 17 | Get mean | Case-file | Habit | | 1 | | Gain 2 Edge. Your next card this turn costs 1 less | Gain 3 | Plain |
+| 16 | Steel nerves | Case-file | Habit | | 1 | | Gain 2 Cool | Gain 3 | Plain |
+| 17 | Get mean | Case-file | Habit | | 1 | | Gain 2 Edge | Gain 3 | Plain |
 | 18 | Same old song | Photo | Echo | | 1 | | Next turn, replay every 1-Nerve card you played this turn | Also 0-Nerve cards | Echoes |
 | 19 | Second take | Photo | Habit | | 2 | | The first card you play each turn echoes next turn | Costs 1 | Echoes |
 | 20 | Round and round | **Silver print** | Echo | | 2 | | Every card you play this turn echoes next turn. Burn | Costs 1 | Echoes |
-| 21 | Second wind | Case-file | Calm | | 4 | | Prevent 15 minutes. Gain 2 Cool, then 1 Edge for every 5 Calm you have | Prevent 20 | Plain |
+| 21 | Second wind | Case-file | Calm | | 4 | | Prevent 15 minutes. Gain 2 Edge and 2 Cool | Prevent 20 | Plain |
 
 ## Memory cards (not in the reward pool)
 What Kessler carries from loop to loop. The rules are under **Memory cards** in **Gameplay.md**: they join only their own fights, and only honest catches make them. All printed on **bone paper**, the color of the past. Their type is **Memory**: no other card reads them (Airtight case, Dossier and Say that again skip them), and they **never upgrade**. Names and numbers are drafts.

@@ -289,14 +289,46 @@ Decided December 10, 2026 (from *Hades*). **Mostly writing; built with the gimmi
 - **After the bad ending** (Too many loops), the restart's new déjà vu lines (Concept v1.md, Loop limit) use the same set.
 - **No mechanics:** nothing changes in the fight itself; the per-loop scaling and loop 3/5 moves already do that.
 - **For the writing chat:** Kessler's failure openers (per suspect: failed, got away, warned off, Crane died), the loop 5 déjà vu lines, Shaw's remembering lines.
+- **Built December 10, 2026** (first pass, placeholder lines in src/data/remember.ts): each run keeps the last failure with each suspect, the Choirboy and each street crew (beaten, walked or got away), cleared by a win or a payoff. On a **later loop** his changed opener shows as the fight opens; from loop 5 their déjà vu line follows it. **Not built yet:** Shaw's lines and the Crane-died opener (Shaw and the 3:15 scene aren't in the game yet), and the restart after the bad ending.
 
 ### Side cases
 Decided December 10, 2026 (structure C, Concept v1.md). **Built after the gimmicks; numbers set then.**
 
 - **Small cases inside the main run**, grown from the night map's **witness** and **stray clue** spots: a witness's problem or a stray clue opens a small mystery (a missing person, a stolen camera, a shakedown) that takes **a few loops** to close, since the night repeats and what you learn carries over on the case board.
+- **Shape: a small trail** (decided December 10, 2026): **a witness** tells you a problem; **a stray clue on a later loop** points to a place and an hour; **you go there and settle it** (about 2 to 3 loops). The main case in miniature, using the schedules and the case board.
+- **How many** (decided December 10, 2026): **not fixed: each game holds between 1 and 5**, picked at random from a larger pool, so replays differ. (Working assumption, not yet confirmed: one open at a time, the next opening once one closes.)
+- **On the case board** (decided December 10, 2026): **one small index card in a corner per open side case**: the witness's problem, then the clue's place and hour once found.
+- **In the office room too** (decided December 10, 2026): once read, **the note stays pinned on the wall by the door** where it came in; **the clue gets pinned beside it, with string between**. Clicking either opens the case so far.
 - **Rewards: cash or keepsakes**, never main-case clue memories, Nerve or Guilt off, so they help the run without solving the story.
 - **Kept apart from the main case** (Concept v1.md: main-case memories stay separate from general loop rewards): their notes sit on a corner of the case board, not tied to the WHO slot.
+- **Built December 10, 2026** (first pass, placeholder writing in src/data/sides.ts, DRAFT numbers): a pool of 10 (the stolen camera, the missing sister, the shakedown, the widow's watch, the ferryman's debt, the bent badge, the love letters, the fixed fight, the poor box, the barman's stock; 10 asked for by the person to reduce overlap). A new game picks 1 to 5; one is open at a time. **The note comes under the office door** (the walkable room); reading it opens the case. **On a later loop**, visiting the clue's stop (pawn shop, diner, booth, evidence room, chapel or doctor) finds the clue: a place and an hour (about an hour wide). Walking into that place in that hour starts a street fight; a win pays the case's keepsake (cash if you can't carry it) or cash, and the next note comes under the door. A loss keeps the trail open. Its corner card on the case board shows the case and, once found, the place and hour.
 - **To set when built:** how many side cases a game holds and how they're picked (random per game), how a side case opens and closes, their notes on the case board, and the other playable characters' place, since they were parked until side cases exist.
+
+### Weather at the window
+Picked December 10, 2026 (second gimmick batch, F). **Built the same day, DRAFT numbers.** Seen from the office window in the walkable room; the voice mentions rain or fog on the 10:00 call, so the rules are taught by the story.
+
+- **Each night rolls its weather** (loop 1 is always clear): clear 4, rain 4, fog 2 (weights).
+- **Clear:** you see one row further: arriving at a row flips the row after next face-up too.
+- **Rain:** each lane crossed takes **5 more minutes**, but nobody looks twice in the rain: **ambush odds are halved**.
+- **Fog:** every pin past the first row starts **face-down**, the regular places too (the office street map still flips its rows).
+
+### Matchbooks
+Picked December 10, 2026 (G). **Built the same day, DRAFT rewards.** Walking into a place pockets its matchbook, **kept for good across loops**; they sit in a glass bowl on the office desk (the overlay "matchbooks").
+
+- **Three sets of three**, each paying something for good once complete: **The bars** (pub, hotel bar, jazz club): +$5 at the start of every night. **The all-nighters** (diner, pawn shop, doctor's back room): every night starts with one coffee. **The rackets** (boxing gym, quiet booth, darkroom): your first fight each night starts with +1 Nerve.
+- **Matchbook phone numbers** (picked December 10, 2026, K; reward picked: a hidden side case; built the same day, placeholder lines): **the jazz club's and the hotel bar's matchbooks have a number pencilled inside** (shown on the matchbook in the bowl). **Dialing it on the office phone** (the overlay "phone", a rotary dial) opens a **hidden side case** (The switchboard girl, Room 512) that is never picked at random and sits on top of the game's 1 to 5: the call is its note, and it comes next after the case you're on. Their rewards are bigger ($40, or the dead informant's notebook). A wrong number just rings out.
+
+### Stances in interrogations
+Picked December 10, 2026 (I). **Built the same day, DRAFT numbers.** Three paper tabs over END TURN in interrogations; **once a turn, no Nerve**; none until you pick one. The first-person view moves with his body (closer when leaning in, higher when standing).
+
+- **Lean in:** Pressure cards deal **+2**; his hits cost you **1 more minute**.
+- **Sit back:** his hits cost **1 minute less**; Pressure cards deal **1 less**.
+- **Stand up:** Evidence cards deal **+2**; **no Calm cards**.
+
+### The stray cat
+Picked December 10, 2026 (second batch, N). **Built the same day, DRAFT numbers, placeholder lines.** A black cat sits on one stop's step each night (past the first rows; never a street fight, the Flashback or the pier). Only the pin's hover note says so ("A black cat sits on the step"); the art for the cat is still to come.
+
+- **Walk into its stop to follow it**, once a loop. The third time, it leads you to **the stash: $30 and a torn diary page that pins one suspect's hours on the case board** (the first of Vivian, Whitcomb, the Deacon not yet sighted). Then it's gone for the game.
 
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
@@ -795,6 +827,10 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Where side case notes also sit in the office room" → **pinned on the wall by the door, the clue beside the note with string** (December 10, 2026). Options not picked: a folder on his desk; in his coat on the hook.
+- "Where a side case's notes sit" → **a small index card in a corner of the case board** (December 10, 2026). Options not picked: a separate notebook page; a pin note on the night map.
+- "How many side cases a game holds" → **not fixed, 1 to 5 a game** (December 10, 2026, the person's own answer). Options not picked: 3 per game, one at a time; 1 per game; up to 2 open at once.
+- "How a side case opens and closes" → **a small trail: witness, a stray clue on a later loop, then the catch at a place and hour** (December 10, 2026). Options not picked: one culprit to catch at his place and hour; collecting three clues and bringing them back to the witness.
 - "The office riddles' rewards" → **one per riddle, more unique: the street map on the wall (6 rows face-up every night), the brass key + lucky silver dollar, a fourth pocket + the screwdriver, the clipping + a suspect's hours on the case board** (December 10, 2026). Option not picked: the first draft (two keepsakes and plain hints).
 - "Which 2 or 3 Dirty cards get Sell out" → **Tire iron, Rough him up and Frame him, at 0 Nerve plus a burned card** (December 10, 2026). Options not picked: Tire iron and Frame him only; keeping their Nerve cost with the burn on top and bigger numbers.
 - "Which gimmicks live in the walkable room" → **the office riddles and the blessing at dusk's call (the phone rings, boons are desk objects)** (December 10, 2026). Options not picked: the riddles only; the dead night's card hidden in the room as well.
