@@ -1,0 +1,1496 @@
+// The screen: drawing, clicks and animation. It only shows things and passes clicks on:
+// every rule lives in src/engine, every number in src/data.
+//
+// How the screen is put together (all inside #stage, 1280 x 720):
+//   #set   the backdrop, the paper puppets and the clock. Built once per fight, so the
+//          puppets keep breathing between clicks.
+//   #hud   everything else: lighter, notebook, move slips, piles, your hand, and the
+//          title / test menu / result screens. Redrawn after every click.
+//   #fx    things in flight: a played card, damage stamps, ash.
+//   #veil  pop-ups (the notebook, the piles, settings).
+//
+// How a click becomes animation: the rules run at once and hand back a list of events
+// (who hit whom, for how much). animate() lays those out on a timeline, and the screen
+// shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
+import { ENCOUNTERS } from '../data/enemies';
+import { FIGHT } from '../data/tuning';
+import { resolveInst, typeIn, worksIn } from '../engine/cards';
+import { shownMove } from '../engine/enemies';
+import { evidenceOptions, guards, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, type Run } from '../engine/night';
+import { seedRng } from '../engine/rng';
+import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
+import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
+import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
+import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
+import { cardHtml, cardView, looseCardHtml } from './card';
+import { describe, type Line } from './log';
+import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { SET } from './set';
+import { boardClick, morph } from './tpl';
+import { caseHtml, newCaseUi } from './screens/case';
+import { callFor, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
+import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
+import { rewardHtml, type After } from './screens/reward';
+import { hasStopBoard, stopsHtml } from './screens/stops';
+import { hasSave, loadNight, saveNight } from './save';
+import { installTips } from './tip';
+import * as audio from './audio';
+import { finishAll, typeNew, typing } from './typer';
+import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
+
+// ------------------------------------------------------------ the page
+const stage = document.getElementById('stage')!;
+stage.innerHTML = '<div id="set"></div><div id="hud"></div><div id="fx"></div>' +
+  '<div id="grain"><div class="vig"></div><svg width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true"><filter id="fgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1280" height="720" filter="url(#fgrain)"></rect></svg></div>' +
+  '<div id="veil"></div><div id="toast"></div>';
+const setEl = document.getElementById('set')!;
+const hudEl = document.getElementById('hud')!;
+const fxEl = document.getElementById('fx')!;
+const veilEl = document.getElementById('veil')!;
+const toastEl = document.getElementById('toast')!;
+
+// ------------------------------------------------------------ settings (remembered if the browser allows it)
+const settings = { nerve: FIGHT.nerve as number, draw: FIGHT.draw as number, showGuilt: false, motion: true, music: true, sfx: true, tips: true, seen: {} as Record<string, boolean>,
+  /** The settings form's rows (board: Screen-pause-settings-endings), and the endings found so far. */
+  form: { ...FORM_DEFAULT } as FormSet, endings: [] as number[] };
+const NERVE_OPTIONS = [3, 4], DRAW_OPTIONS = [5, 6];
+function loadSettings(): void {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem('darkroom-game-settings') || '{}');
+    if (saved && typeof saved === 'object') {
+      if (NERVE_OPTIONS.includes(saved.nerve)) settings.nerve = saved.nerve;
+      if (DRAW_OPTIONS.includes(saved.draw)) settings.draw = saved.draw;
+      settings.showGuilt = !!saved.showGuilt;
+      settings.motion = saved.motion !== false;
+      settings.music = saved.music !== false;
+      settings.sfx = saved.sfx !== false;
+      settings.tips = saved.tips !== false;
+      settings.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
+      if (saved.form && typeof saved.form === 'object') for (const k of Object.keys(FORM_DEFAULT) as (keyof FormSet)[]) { const v = saved.form[k]; if (Number.isInteger(v) && v >= 0 && v <= 4) settings.form[k] = v; }
+      else if (saved.motion === false) settings.form.motion = 2;
+      settings.motion = settings.form.motion < 2;
+      if (Array.isArray(saved.endings)) settings.endings = saved.endings.filter((x: unknown) => Number.isInteger(x));
+    }
+  } catch { /* no storage: the settings still work for this visit */ }
+}
+function saveSettings(): void {
+  try { window.localStorage.setItem('darkroom-game-settings', JSON.stringify(settings)); } catch { /* fine */ }
+}
+
+// ------------------------------------------------------------ what the screen remembers
+/** One fight being played from the test menu. */
+interface Session { no: number; seed: string; fight: Fight; clock0: number; log: Line[]; place: Place }
+/** The numbers the screen shows. During an animation these lag behind the real fight. */
+interface EnemyV { hp: number; told: ToldLie[]; cancelled: boolean; gone: Enemy['gone'] }
+interface View {
+  clock: number; minutesLost: number; calm: number; turn: number; lawyerIn: number | null; caught: number;
+  hold: boolean; over: Outcome | null; en: Record<number, EnemyV>; base: Fight;
+}
+interface Step { t: number; fn: () => void; done: boolean }
+interface Timeline { steps: Step[]; timers: number[]; block: boolean }
+
+const dev: DevSetup = newDevSetup();
+const ui = {
+  screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
+  night: null as Night | null,
+  nui: newNightUi(),
+  sess: null as Session | null,
+  sessNo: 0,
+  overlay: null as string | null,
+  choice: null as { uid: number; name: string; cancel: string; tear: string } | null,
+  burning: false,
+  picking: null as { uid: number; kind: 'any' | 'dead'; picks: number[] } | null,
+  seedText: '',
+  setKey: null as string | null,
+  lag: null as View | null,
+  line: null as Timeline | null,
+  flying: {} as Record<number, boolean>,
+  dealNext: false,
+  tut: null as { kind: 'street' | 'interrogation'; i: number } | null,
+  helpTab: 0,
+  nerveShown: null as number | null,
+  target: null as number | null,
+  /** The screen after a fight (or a won card game): it stays up until CONTINUE. */
+  after: null as After | null,
+  deckTab: 'all' as DeckTab,
+  /** Settings were opened from the pause notebook (BACK returns there), and the ending lifted off the string. */
+  pauseBack: false, lift: null as number | null,
+  /** What is pinned and tied on the case board. */
+  caseUi: newCaseUi(),
+  /** Dawn and the 10:00 call, while they play. */
+  dawn: null as Dawn | null,
+  /** What the voice said at ten: it stays pinned on the night map. */
+  hint: '',
+};
+
+function fitStage(): void {
+  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  stage.style.transformOrigin = '0 0';
+  stage.style.transform = `scale(${s})`;
+  stage.style.left = `${(window.innerWidth - 1280 * s) / 2}px`;
+  stage.style.top = `${(window.innerHeight - 720 * s) / 2}px`;
+}
+function showError(err: unknown): void {
+  const box = document.createElement('div');
+  box.className = 'error';
+  box.textContent = String(err instanceof Error ? err.message : err);
+  document.body.appendChild(box);
+}
+let toastTimer = 0;
+function toast(html: string, ms = 1800): void {
+  toastEl.innerHTML = html;
+  toastEl.className = 'show';
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => { toastEl.className = ''; }, ms);
+}
+function hideToast(): void { clearTimeout(toastTimer); toastEl.className = ''; }
+
+// The screen is drawn in parts; a part is only touched when its content changed,
+// so hovering and running animations aren't disturbed by an unrelated update.
+const parts: Record<string, { el: HTMLElement; html: string }> = {};
+function put(name: string, html: string): HTMLElement {
+  let p = parts[name];
+  if (!p) {
+    p = parts[name] = { el: document.createElement('div'), html: '' };
+    p.el.id = `h-${name}`;
+    hudEl.appendChild(p.el);
+  }
+  if (p.html !== html) { p.el.innerHTML = html; p.html = html; }
+  return p.el;
+}
+
+// A screen lifted from a board. It is changed in place (not replaced), so a card that has been
+// dealt stays where it is while something else on the screen changes.
+let boardNow = '';
+function putBoard(id: string, html: string): void {
+  const el = put('board', '');
+  if (id !== boardNow || !html) { el.innerHTML = html; boardNow = id; return; }
+  morph(el, html);
+}
+
+// ------------------------------------------------------------ the set: backdrop, puppets, clock
+const many = (f: Fight): boolean => f.enemies.length > 1;
+const spot = (f: Fight) => SPOT[f.kind];
+/** Where one opponent's damage stamps appear. */
+function stampAt(f: Fight, key: number): [number, number] {
+  if (!many(f)) return [spot(f).stamp[0], spot(f).stamp[1]];
+  const i = f.enemies.findIndex((e) => e.key === key), p = slot(Math.max(0, i), f.enemies.length);
+  return [FEET.x + p.dx - 40, Math.round(FEET.y - 190 * p.s)];
+}
+
+function buildSet(key: string, f: Fight | null): void {
+  if (ui.setKey === key) return;
+  ui.setKey = key;
+  fxEl.innerHTML = '';
+  ui.flying = {};
+  if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
+  const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+    '<div class="onlyfight">' +
+    '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
+    '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
+    '<img id="ck-h" src="game/kit/clock-hour.png" alt=""><img id="ck-m" src="game/kit/clock-minute.png" alt=""><div class="pin"></div></div>' +
+    sc('dark e2', at.time[0], at.time[1], 2, '', ' id="ck-time" title="The night clock. Your health is time."') +
+    sc('dark e3', 716, 66, -6, '', ' id="ck-inc" title="Minutes their shown moves will cost you, after Calm."') +
+    sc('dark', at.lost[0], at.lost[1], -1.5, '', ` id="ck-lost" title="Minutes lost in this fight. At ${FIGHT.knockoutAt} you are knocked out. The ${FIGHT.turnMinutes} minutes at the end of each turn do not count."`) +
+    '</div>';
+  syncOpps(f, null, settings.motion);
+  if (settings.motion) walkIn(key);
+}
+/** One puppet per opponent. New arrivals (backup, a fourth corner boy) are added as they come. */
+function syncOpps(f: Fight, V: View | null, walk: boolean): void {
+  const box = setEl.querySelector('#opps');
+  if (!box) return;
+  f.enemies.forEach((e, i) => {
+    let el = box.querySelector<HTMLElement>(`.oslot[data-key="${e.key}"]`);
+    if (!el) {
+      if (V && !V.en[e.key]) return; // not on stage yet
+      el = document.createElement('div');
+      el.className = 'oslot';
+      el.dataset.key = String(e.key);
+      el.innerHTML = `<div class="opp ${rigOf(e).rig}${walk && box.children.length ? ' walkin' : ''}">${rigOf(e).opp}</div>`;
+      box.appendChild(el);
+    }
+    const p = slot(i, f.enemies.length);
+    el.style.transformOrigin = `${FEET.x}px ${FEET.y}px`;
+    el.style.transform = `translateX(${p.dx}px) scale(${p.s})`;
+    const gone = V ? V.en[e.key]?.gone : e.gone;
+    const opp = el.firstElementChild as HTMLElement;
+    const want = gone === 'fled' || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
+    for (const c of ['down-walk', 'down-fall', 'down-slump']) opp.classList.toggle(c, c === want);
+  });
+  setEl.querySelector('#rig-k')?.classList.toggle('down', (V ? V.over : f.outcome) === 'knockedOut');
+}
+// The start of a fight: everyone walks on from the sides.
+const WALK_MS = 1500;
+function walkIn(key: string): void {
+  const k = setEl.querySelector('#rig-k');
+  const opps = [...setEl.querySelectorAll('.opp')];
+  k?.classList.add('walkin');
+  k?.querySelector('.pz')?.classList.add('walk');
+  for (const o of opps) { o.classList.add('walkin'); o.querySelector('.o-pz')?.classList.add('o-walk'); }
+  setTimeout(() => {
+    if (ui.setKey !== key) return;
+    k?.classList.remove('walkin');
+    k?.querySelector('.pz')?.classList.remove('walk');
+    for (const o of opps) { o.classList.remove('walkin'); o.querySelector('.o-pz')?.classList.remove('o-walk'); }
+  }, WALK_MS + 60);
+}
+
+// The grey wedge on the clock face: the minutes Calm will cover (from the mockup).
+function wedge(m0: number, mins: number): string {
+  if (mins <= 0) return 'polygon(50% 50%, 50% 50%, 50% 50%)';
+  const pts = ['50% 50%'], a0 = m0 * 6, a1 = (m0 + Math.min(mins, 59)) * 6, n = Math.max(2, Math.ceil((a1 - a0) / 5));
+  for (let i = 0; i <= n; i++) {
+    const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180, r = 41 + ((i * 37) % 5 - 2) * 0.8;
+    pts.push(`${(50 + r * Math.sin(a)).toFixed(1)}% ${(50 - r * Math.cos(a)).toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(', ')})`;
+}
+function updateSet(f: Fight, V: View): void {
+  const $ = (id: string) => document.getElementById(id)!;
+  if (!document.getElementById('clock')) return;
+  const ko = FIGHT.knockoutAt, m = V.clock % 60;
+  const hit = V.hold || V.over ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0);
+  $('ck-h').style.transform = `rotate(${V.clock * 0.5}deg)`;
+  $('ck-m').style.transform = `rotate(${V.clock * 6}deg)`;
+  $('ck-calm').style.opacity = V.calm > 0 ? '0.9' : '0';
+  $('ck-wedge').style.clipPath = wedge(m, V.calm);
+  const mid = (m + Math.max(Math.min(V.calm, 59), 1) / 2) * 6 * Math.PI / 180;
+  $('ck-calmn').style.left = `${(58 + 30 * Math.sin(mid)).toFixed(1)}px`;
+  $('ck-calmn').style.top = `${(58 - 30 * Math.cos(mid)).toFixed(1)}px`;
+  $('ck-calmn').textContent = `[${V.calm}]`;
+  $('ck-time').firstElementChild!.textContent = stampTime(V.clock);
+  $('ck-inc').firstElementChild!.textContent = hit ? `[-${hit}]` : '[0]';
+  $('ck-inc').className = `sc dark e3${hit ? '' : ' none'}`;
+  $('ck-lost').firstElementChild!.innerHTML = `LOST <b>[${V.minutesLost}]</b> OF ${ko}`;
+  $('ck-lost').className = `sc dark${V.minutesLost + hit >= ko || V.minutesLost >= ko * 0.75 ? ' danger' : ''}`;
+  syncOpps(f, V, false);
+}
+
+// ------------------------------------------------------------ what the screen shows right now
+function snapshot(s: Session): View {
+  const f = s.fight;
+  const en: Record<number, EnemyV> = {};
+  for (const e of f.enemies) en[e.key] = { hp: e.hp, told: e.told.map((l) => ({ ...l })), cancelled: e.cancelled, gone: e.gone };
+  return { clock: s.clock0 + f.elapsed, minutesLost: f.minutesLost, calm: f.calm, turn: f.turn, lawyerIn: f.lawyerIn, caught: f.caught.length, hold: false, over: f.outcome, en, base: f };
+}
+const look = (s: Session): View => ui.lag ?? snapshot(s);
+/** The opponent a card will hit: the one you picked, or the first one standing. */
+function targetOf(f: Fight): Enemy | undefined {
+  const up = f.enemies.filter((e) => !e.gone);
+  return up.find((e) => e.key === ui.target) ?? up[0];
+}
+
+// ------------------------------------------------------------ the fight, part by part
+function topHtml(s: Session): string {
+  const f = s.fight;
+  const lighter = !f.usedKeepsakes.includes('lighter');
+  const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
+  const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
+  const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
+  return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
+    `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends)."><img src="game/kit/lighter.webp" alt=""></button>` +
+    '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
+    sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag) +
+    '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole fight, every odds roll included.">' +
+    `<img src="game/kit/notebook.webp" alt=""><span class="nb-s">${last.map((l) => `<span class="l-${l.kind}">${esc(l.text)}</span>`).join('')}</span><span class="pin"></span></button>` +
+    '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
+    '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
+    (ui.night ? pocketHtml(f, ui.night) : DEV ? '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>' : '') +
+    (settings.showGuilt ? sc('note lie', 412, 78, -2, `GUILT [${f.guilt}] HEAT [${f.heat}]`, ' title="Hidden from players. Shown because the test panel says so."') : '') +
+    sc('f-28', 1280 - 24 - Math.max(248, place.length * 17 + 30), 14, 1.5, `<span style="font-size:22px;line-height:26px">${label(place)}</span>`);
+}
+
+/** In a night: the keepsakes and pocket items you can use in this fight. */
+function pocketHtml(f: Fight, n: Night): string {
+  const b: [string, string, string, boolean][] = [];
+  if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: undo the shown hit or Stall. You lose nothing, but he does the same move again next turn.', !f.usedKeepsakes.includes('pocket-watch')]);
+  if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
+  if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
+  if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
+  if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
+  return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${412 + i * 118}px;top:${44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
+}
+
+/** The second line of a move slip: what the move does besides its minutes. */
+function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; noCalm: boolean } | undefined): string {
+  const m = shownMove(e);
+  const fx = <K extends string>(k: K) => m.fx.find((x) => x.k === k) as (Extract<typeof m.fx[number], { k: K }> | undefined);
+  if (m.lie) return `BLOCKS <b>[${m.lie.block + (m.lie.perGuard ?? 0) * guards(f)}]</b> ONCE TOLD`;
+  if (inc?.wound) return 'AND A WOUND';
+  if (inc?.noCalm) return 'CALM WONT STOP IT';
+  if (fx('lawyer')) return `WALKS OUT IN <b>[${fx('lawyer')!.turns}]</b> TURNS`;
+  if (fx('lock')) return 'HOLDS DOWN ONE OF YOUR CARDS';
+  if (fx('discardNext')) return 'KNOCKS A CARD FROM YOUR NEXT HAND';
+  if (fx('windup')) return 'HIS NEXT SWING HITS DOUBLE';
+  if (fx('feint')) return 'HIS NEXT CUT IGNORES CALM';
+  if (fx('lift')) return `TAKES <b>[$${Math.min(fx('lift')!.n, f.cash)}]</b>`;
+  if (fx('run')) return 'HE RUNS  NO REWARD';
+  if (fx('backup')) return 'CALLS IN A DOCK THUG';
+  if (fx('heat')) return `HEAT <b>[+${fx('heat')!.n}]</b> UNLESS BEATEN`;
+  if (fx('mouthOff')) return 'JABS HIT HARDER NEXT TURN';
+  if (fx('evidenceTax')) return 'EVIDENCE COSTS MORE NEXT TURN';
+  if (m.kind === 'stall') return 'A STALL  MINUTES LOST';
+  return inc?.minutes ? 'MINUTES LOST' : '';
+}
+const STATUS_NOTE = { dazed: 'DAZED  TAKES HALF AGAIN', winded: 'WINDED  HITS SOFTER', sweating: 'SWEATING', flustered: 'FLUSTERED  WEAKER LIES' } as const;
+
+function oppHtml(s: Session, V: View): string {
+  const f = s.fight, base = V.base;
+  const inc = V.hold || V.over ? [] : incoming(base);
+  const target = targetOf(f);
+  let h = '';
+  const slipFor = (e: Enemy) => {
+    const b = base.enemies.find((x) => x.key === e.key);
+    if (!b || !b.queue.length || V.over) return null;
+    const m = shownMove(b), row = inc.find((r) => r.enemy === e.key), cancelled = V.en[e.key]!.cancelled;
+    const lie = cancelled ? null : shownLie(base, b) ?? (m.lie ? { tag: m.lie.tag } : null);
+    let l1 = `<span>${label(m.name)}</span>`;
+    if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
+    else if (row?.minutes) l1 += `<b>[${row.minutes}]</b>`;
+    const l2 = cancelled ? (f.kind === 'interrogation' ? 'CAUGHT  HE STAYS QUIET' : 'STOPPED') : slipLine(base, b, row);
+    return { m, l1, l2, lie: !!lie, cancelled };
+  };
+
+  if (!many(f)) {
+    const e = f.enemies[0]!, v = V.en[e.key]!, at = spot(f);
+    const sl = v.gone ? null : slipFor(e);
+    if (sl) {
+      h += `<div class="sc slip${sl.lie ? ' lie' : ''}${sl.cancelled ? ' caught' : ''}" style="left:${at.slip[0]}px;top:${at.slip[1]}px;transform:rotate(-2deg)" title="${esc(`${sl.m.name}: ${sl.m.text}`)}">` +
+        `<i><div class="l1${plain(sl.m.name).length > 12 ? ' long' : ''}">${sl.l1}</div><div class="l2">${sl.l2}</div></i></div>` + pin(at.slip[0] + 84, at.slip[1] - 2);
+    }
+    // his name, and the strip that tears shorter as he loses Grit or Composure
+    const w = Math.round(170 * Math.max(0, v.hp) / e.maxHp), out = w < at.stat.length * 9 + 52;
+    h += `<div class="sc" id="np-name" style="left:${at.name[0]}px;top:${at.name[1]}px;transform:rotate(-2deg)"><i style="min-width:${at.name[2]}px">${label(e.name)}</i></div>` +
+      `<div id="np-strip" style="left:${at.strip[0]}px;top:${at.strip[1]}px"><div class="ghost"></div><div class="left" style="width:${w}px"></div>` +
+      `<div class="what">${out ? '' : at.stat}</div><div class="num${out ? ' out' : ''}" style="left:${out ? w + 8 : w - 8}px">${out ? `[${v.hp}] ${at.stat}` : `[${v.hp}]`}</div></div>`;
+    // told lies: red cracked-paper bubbles. The first one soaks up damage first.
+    const spots = [[0, 0, -3], [-22, 96, 2], [-214, 30, 3], [-226, 124, -2]];
+    v.told.slice(0, spots.length).forEach((l, i) => {
+      const p = spots[i]!;
+      h += `<div class="bubble${i > 1 ? ' flip' : ''}" style="left:${at.bubble[0] + p[0]!}px;top:${at.bubble[1] + p[1]!}px;rotate:${p[2]}deg" title="A told lie. It blocks damage until it is used up or torn down. The oldest blocks first.">` +
+        '<div class="bg"></div><svg width="220" height="112" viewBox="0 0 220 112"><polyline points="150,4 142,22 151,30 139,48" fill="none" stroke="#2a0b0a" stroke-width="1.6"/><polyline points="12,60 26,64 30,78" fill="none" stroke="#2a0b0a" stroke-width="1.3"/></svg>' +
+        `<div class="say">${esc(l.name)}.${i === 0 && v.told.length > 1 ? ' This one blocks first.' : ''}</div>` +
+        `<span class="tg">[${l.tag.toUpperCase()}]</span><div class="bl">BLOCKS <b>[${l.block}]</b></div></div>`;
+    });
+    // notes under his strip
+    const notes: [string, string][] = [];
+    if (v.told.length > spots.length) notes.push(['bt', `AND <b>[${v.told.length - spots.length}]</b> MORE LIES`]);
+    if (V.lawyerIn !== null) notes.push(['bt lie', `LAWYER IN <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
+    if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
+    const b = base.enemies.find((x) => x.key === e.key);
+    if (b && !V.hold && !V.over) {
+      for (let a = 1; a < b.seen && a < b.queue.length; a++) {
+        const next = b.moves.find((x) => x.id === b.queue[a]);
+        if (next) notes.push([`bt${next.lie ? ' lie' : ''}`, (a === 1 ? 'THEN ' : 'AFTER THAT ') + label(next.name)]);
+      }
+      for (const st of Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]) if (b.statuses[st] > 0) notes.push(['bt neg', `${STATUS_NOTE[st]} <b>[${b.statuses[st]}]</b>`]);
+      if (b.windup) notes.push(['bt lie', 'WOUND UP']);
+      if (b.feint) notes.push(['bt lie', 'FEINTED']);
+    }
+    notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, at.notes[0] + (i % 2) * 6, at.notes[1] + i * 30, i % 2 ? -2 : 3, n[1]); });
+    return h;
+  }
+
+  // several opponents: a small tag over each head. Click a tag (or the man) to aim at him.
+  const n = f.enemies.length;
+  f.enemies.forEach((e, i) => {
+    const v = V.en[e.key];
+    if (!v || v.gone) return;
+    const p = slot(i, n), w = n >= 4 ? 132 : 150;
+    const x = Math.round(FEET.x + p.dx - w / 2 + 8), y = Math.max(44, Math.round(FEET.y - 312 * p.s - 108)) + (i % 2) * 8;
+    const sl = slipFor(e), b = base.enemies.find((q) => q.key === e.key);
+    const marks = b ? (Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]).filter((st) => b.statuses[st] > 0).map((st) => st.toUpperCase()).concat(b.windup ? ['WOUND UP'] : [], b.feint ? ['FEINTED'] : []) : [];
+    const aimed = target?.key === e.key && !V.over;
+    h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(`${sl.m.name}: ${sl.m.text}`) : ''}">` +
+      `<span class="who">${label(e.name)}<b>[${v.hp}]</b></span>` +
+      (sl ? `<span class="does">${sl.l1}</span><span class="more">${sl.l2}</span>` : '') +
+      (marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
+      (aimed ? '<span class="aimed">YOUR TARGET</span>' : '') + '</button>' +
+      `<button class="ehit" data-act="target" data-key="${e.key}" aria-label="Aim at ${esc(e.name)}" style="left:${Math.round(FEET.x + p.dx - 62 * p.s)}px;top:${Math.round(FEET.y - 310 * p.s)}px;width:${Math.round(140 * p.s)}px;height:${Math.round(310 * p.s)}px"></button>`;
+  });
+  return h;
+}
+
+function meHtml(s: Session): string {
+  const f = s.fight, notes: [string, string, string][] = [];
+  notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
+  if (f.kind === 'street') notes.push(['bt', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
+  if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
+  if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
+  if (f.strikesThisTurn) notes.push(['bt', `STRIKES <b>[${f.strikesThisTurn}]</b>`, 'Strikes played this turn.']);
+  if (f.debt) notes.push(['bt lie', `OWE <b>[${f.debt}]</b> MIN NEXT TURN`, 'Borrowed time comes due at the start of your next turn.']);
+  if (f.evidenceTax) notes.push(['bt lie', `EVIDENCE COSTS <b>[+${f.evidenceTax}]</b>`, 'This turn only.']);
+  if (f.mouthOff) notes.push(['bt lie', `JABS HIT <b>[+${FIGHT.mouthOffMinutes}]</b>`, 'The corner boys mouthed off: their Jabs cost more this turn.']);
+  for (const id of [...new Set(f.standing.map((h) => h.from))]) notes.push(['bt', `HABIT ${label(CARDS[id]?.name ?? id)}`, CARDS[id] ? resolveInst({ uid: 0, id }).text : '']);
+  for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
+  if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
+  let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
+  if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
+  if (ui.picking) {
+    h += sc('e3', 400, 372, -1.5, `<span class="f-bt" style="font-size:15px">${ui.picking.kind === 'dead' ? 'PICK A DARK CARD TO BURN' : 'PICK CARDS TO DISCARD'}  [${ui.picking.picks.length}]</span>`) +
+      '<div class="btnwrap" style="position:absolute;left:700px;top:370px;rotate:1deg"><button class="pbtn" data-act="pick-done">DONE</button></div>' +
+      '<div class="btnwrap" style="position:absolute;left:782px;top:374px;rotate:-2deg"><button class="pbtn tiny off" data-act="pick-cancel">NEVER MIND</button></div>';
+  }
+  return h;
+}
+
+// One match per point of Nerve, up to six, cut from the matchbook art. A spent match is burnt black; the one just spent burns down first.
+function matchesHtml(f: Fight): string {
+  const total = Math.max(f.maxNerve, f.nerve);
+  const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+  let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
+  for (let i = 0; i < Math.min(total, 8); i++) {
+    const spent = i >= f.nerve, fresh = spent && i < was;
+    h += `<i class="mt${spent ? ' spent' : ''}${fresh ? ' flare' : ''}" style="left:${i * (total > 6 ? 17 : 23) + [0, 3, -2, 4, 1][i % 5]!}px;top:${[2, 9, 0, 12, 5][i % 5]}px;--tilt:${[-5, 3, -1, 7, -3][i % 5]}deg"><b class="top"></b><b class="bot"></b>${fresh ? '<b class="fl"></b>' : ''}</i>`;
+  }
+  ui.nerveShown = f.nerve;
+  return h + '</button>';
+}
+
+function pilesHtml(f: Fight): string {
+  const landed = f.discard.filter((c) => !ui.flying[c.uid]);
+  let h = `<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="game/kit/envelope.webp" alt=""><span class="n">[${f.draw.length}]</span></button>` +
+    `<div class="btnwrap f-dig"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card.">DRAW <span class="d">1</span></button></div>` +
+    matchesHtml(f) + sc('nerve e3', 236, 652, -8, `<small>NERVE</small>[${f.nerve}]`, ` title="Nerve: what you spend to play cards. ${f.maxNerve} each turn."`);
+  if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[${f.burned.length}]</b></i></button>`;
+  h += '<button class="pile spike" data-act="open" data-what="discard" aria-label="Discard pile" title="The spike: your discard pile.">';
+  landed.slice(-2).forEach((c, i) => {
+    h += `<div class="mini" style="left:${6 + i * 10}px;top:${58 + i * 18}px;transform:rotate(${((c.uid * 37) % 27) - 13}deg) scale(.42)">${cardHtml(cardView(c, f), c.uid, false)}</div>`;
+  });
+  h += `<img class="nail" src="game/kit/spike.webp" alt=""><div class="base"></div><span class="n">[${landed.length}]</span></button>`;
+  return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span>END TURN</span></span></button>';
+}
+
+function handHtml(f: Fight, V: View): string {
+  if (V.hold || V.over) return '';
+  if (f.kind === 'interrogation') return fpHandHtml(f);
+  const n = f.hand.length, step = n > 1 ? Math.min(118, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
+  return f.hand.map((c, i) => {
+    const v = cardView(c, f), off = i - (n - 1) / 2, turn = off * lean;
+    const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
+    return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
+      ` style="left:${Math.round(532 + off * step)}px;top:412px;--r:${turn.toFixed(1)}deg;--y:${Math.round(turn * turn * 0.26)}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+  }).join('');
+}
+
+// First person (Look.md, Interrogation screen): his own hands at the foot of the screen hold the
+// cards fanned like a poker hand; the card you point at lifts out of the fan.
+function fpHandHtml(f: Fight): string {
+  const n = f.hand.length, fan = n > 1 ? Math.min(9, 56 / (n - 1)) : 0;
+  const cards = f.hand.map((c, i) => {
+    const v = cardView(c, f), off = i - (n - 1) / 2;
+    const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
+    return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
+      ` style="left:540px;top:330px;--r:${(off * fan).toFixed(1)}deg;--y:0px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+  }).join('');
+  return '<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>' +
+    cards + '<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>';
+}
+
+function renderFight(s: Session): void {
+  const V = look(s);
+  updateSet(s.fight, V);
+  put('top', topHtml(s));
+  put('opp', oppHtml(s, V));
+  put('me', meHtml(s));
+  put('piles', pilesHtml(s.fight));
+  put('hand', handHtml(s.fight, V)).className = ui.burning || ui.picking ? 'burning' : '';
+}
+// The hand slides in from the envelope.
+function dealIn(wait = 0): void {
+  const slots = parts.hand ? parts.hand.el.querySelectorAll<HTMLElement>('.f-slot') : [];
+  slots.forEach((el, i) => { el.style.setProperty('--d', `${wait + i * 45}ms`); el.classList.add('deal'); });
+  for (let i = 0; i < Math.min(3, slots.length); i++) audio.sfx('draw', { at: (wait + i * 90) / 1000, rate: 0.9 + Math.random() * 0.2, vol: 1 - i * 0.2 });
+}
+
+// ------------------------------------------------------------ settings, help, tutorial
+function optionButtons(act: string, options: (number | string)[], current: number | string, names?: string[]): string {
+  return options.map((n, i) => `<span class="btnwrap"><button class="pbtn tiny ${n === current ? 'on' : 'off'}" data-act="${act}" data-n="${n}">${names ? names[i] : n}</button></span>`).join('');
+}
+const onOff = (act: string, value: boolean): string => optionButtons(act, [0, 1], value ? 1 : 0, ['OFF', 'ON']);
+const closeButton = (word = 'CLOSE'): string => `<span class="btnwrap"><button class="pbtn" data-act="close">${word}</button></span>`;
+const fullScreenOn = (): boolean => !!document.fullscreenElement;
+const HELP: [string, [string, string][]][] = [
+  ['THE BASICS', [
+    ['Your health is time.', `Every hit costs you minutes off the night. Lose ${FIGHT.knockoutAt} minutes in one fight and you are knocked out.`],
+    ['Their next move', 'is on the slip above each head. The red stamp by the clock is how many minutes it will all cost you.'],
+    ['Nerve.', 'Each match is 1 Nerve. A card costs the number in its top corner. Spent matches burn down; they all come back next turn.'],
+    ['Your turn.', `Click a card to play it. Point at a card to read it. Press END TURN when you are done: the cards you did not play go to the spike, the clock moves ${FIGHT.turnMinutes} minutes, then they make their moves.`],
+    ['Calm', 'cards stop the minutes of their next moves, this turn only.'],
+  ]],
+  ['STREET FIGHT', [
+    ['Win', 'by bringing their Grit to 0.'],
+    ['More than one?', 'Click a man, or the tag over his head, to aim at him.'],
+    ['Wounds', 'are junk cards a heavy hit puts in your deck. They can not be played.'],
+    ['A grab', 'holds down one card in your next hand.'],
+    ['Torn cards', 'are street cards. In an interrogation they go dark and can not be played.'],
+  ]],
+  ['INTERROGATION', [
+    ['Win', 'by bringing his Composure to 0, or by catching him in 3 lies.'],
+    ['A red slip is a lie', 'he is about to tell. If you end the turn, it is told: it becomes a red bubble that blocks your damage, oldest bubble first.'],
+    ['Evidence', 'cards with the same clue tag as the lie (like MEANS) cancel a shown lie for full bonus damage, or tear down a told one for half.'],
+    ['A lawyer.', 'If he asks for one, a countdown starts. When it runs out he walks.'],
+    ['Cut cards', 'with straight edges are interrogation cards. In a street fight they go dark.'],
+  ]],
+  ['CARDS AND KIT', [
+    ['Strike / Pressure', 'deal damage, in the street / in an interrogation.'],
+    ['Echo', 'cards make another card play again by itself, free, at the start of your next turn.'],
+    ['Habit', 'cards stay in play for the rest of the fight.'],
+    ['A round clock stamp', 'by the cost means the card also costs that many minutes. A dashed ring means you pay them next turn.'],
+    ['Dirty', 'cards (red stain) are cheap and strong. They have a price you can not see yet.'],
+    ['The lighter', '(top left): once per fight, click it, then a card in your hand, to burn that card until the fight ends.'],
+    ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
+    ['Skip.', 'Click anywhere to skip an animation.'],
+  ]],
+  ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
+    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
+    ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21 and cognito perceptu. Trimmed and levelled for the game.'],
+  ]],
+];
+function helpHtml(): string {
+  const page = HELP[ui.helpTab] ?? HELP[0]!;
+  return '<div class="pop" style="width:640px"><h3>HOW TO PLAY</h3>' +
+    `<div class="tabs">${HELP.map((p, i) => `<span class="btnwrap"><button class="pbtn tiny ${i === ui.helpTab ? 'on' : 'off'}" data-act="help-tab" data-n="${i}">${p[0]}</button></span>`).join('')}</div>` +
+    `<div class="body helppage">${page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
+    `<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span><span class="what">Tutorial tips</span>${onOff('set-tips', settings.tips)}${closeButton()}</div></div>`;
+}
+
+// Shown once at the start of your first street fight and first interrogation.
+// Each step: the part of the screen it rings [left, top, width, height], where the note sits [left, top], the words.
+type TutStep = [number[], number[], string, string];
+function tutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] {
+  const at = spot(f);
+  const slip = many(f) ? [770, 40, 500, 110] : [at.slip[0] - 12, at.slip[1] - 14, 300, 96];
+  const foe = many(f) ? [770, 40, 500, 470] : [at.name[0] - 14, at.name[1] - 12, 214, 118];
+  if (kind === 'street') return [
+    [[566, 0, 300, 216], [420, 236], 'YOUR HEALTH IS TIME', `This is the night clock. Every hit costs you minutes. Lose ${FIGHT.knockoutAt} minutes in one fight and you are knocked out.`],
+    [slip, [380, 170], 'THEIR NEXT MOVE', 'The slip says what he will do when you end your turn. The red stamp by the clock is how many minutes it will cost you.'],
+    [[160, 530, 160, 180], [330, 330], 'NERVE', 'Each match is 1 Nerve. Playing a card burns as many matches as the number in its top corner. They all come back next turn.'],
+    [[290, 404, 700, 316], [400, 150], 'YOUR HAND', 'Click a card to play it. Point at a card to read it. A dark card belongs to the other kind of fight and can not be played here.'],
+    [foe, [380, 250], 'HOW TO WIN', 'Bring his Grit to 0. Strike cards do that. Calm cards stop the minutes of his next move.'],
+    [[996, 584, 150, 66], [640, 400], 'END TURN', `Press this when you are done. Cards you did not play go to the spike, the clock moves ${FIGHT.turnMinutes} minutes, then he makes his move.`],
+    [[8, 0, 396, 142], [300, 170], 'LIGHTER AND NOTEBOOK', 'The lighter burns one card per fight: click it, then the card. The notebook keeps everything that happened. HELP has all of this again.'],
+  ];
+  return [
+    [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in 3 lies.'],
+    [slip, [560, 170], 'LIES', 'A red slip is a lie he is about to tell. If you end the turn it is told, and becomes a red bubble that blocks your damage.'],
+    [[290, 404, 700, 316], [400, 150], 'EVIDENCE', 'An Evidence card with the same clue tag as the lie (like MEANS) cancels a shown lie for bonus damage, or tears down one he already told.'],
+    [[566, 0, 300, 150], [420, 190], 'THE CLOCK STILL RUNS', 'His stalling costs you minutes. If he asks for a lawyer, a countdown starts: break him before it runs out.'],
+  ];
+}
+function tutorialMaybe(s: Session): void {
+  const kind = s.fight.kind;
+  if (!settings.tips || settings.seen[kind]) return;
+  settings.seen[kind] = true; saveSettings();
+  const key = ui.setKey;
+  setTimeout(() => {
+    if (ui.sess !== s || ui.setKey !== key || ui.screen !== 'fight' || ui.overlay || s.fight.outcome) return;
+    ui.tut = { kind, i: 0 }; render();
+  }, settings.motion ? WALK_MS + 500 : 150);
+}
+function tutHtml(f: Fight): string {
+  const steps = tutSteps(f, ui.tut!.kind), st = steps[ui.tut!.i]!, r = st[0], last = ui.tut!.i === steps.length - 1;
+  return `<div class="coach" style="--x:${r[0]}px;--y:${r[1]}px;--w:${r[2]}px;--h:${r[3]}px"><div class="ring" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>` +
+    `<div class="sheet tutnote" style="left:${st[1][0]}px;top:${st[1][1]}px"><h3>${st[2]}</h3><p>${esc(st[3])}</p>` +
+    `<div class="foot"><span>${ui.tut!.i + 1} OF ${steps.length}</span><span>` +
+    (last ? '' : '<span class="btnwrap"><button class="pbtn tiny off" data-act="tut-skip">SKIP</button></span> ') +
+    `<span class="btnwrap"><button class="pbtn" data-act="tut-next">${last ? 'GOT IT' : 'NEXT'}</button></span></span></div></div></div>`;
+}
+
+// ------------------------------------------------------------ title and the end of a fight
+// The title screen is the darkroom from the Design canvas (the markup is in set.ts).
+/** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
+const DEV = /[?&]dev\b/.test(window.location.search);
+function titleHtml(): string {
+  const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
+    '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
+  const test = how.replace('data-act="open" data-what="help"', 'data-act="menu"').replace('HOW TO PLAY', 'FIGHT TEST').replace('rotate: 1deg', 'rotate: -1.5deg');
+  // the gallery and the cork board open from here; CONTINUE has nothing behind it yet
+  const live = (html: string, name: string, what: string): string => html.replace(new RegExp(`data-act="soon"((?:(?!data-act=)[\\s\\S])*?>${name}<)`), `data-act="open" data-what="${what}"$1`);
+  let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
+  // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
+  html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
+}
+// The layers drift a little with the mouse, as in the mockup.
+function titleDrift(ev: MouseEvent | null): void {
+  const el = document.getElementById('ttl');
+  if (!el) return;
+  const r = stage.getBoundingClientRect(), on = ev && settings.motion && settings.form.motion === 0 && r.width && r.height;
+  const x = on ? Math.max(-1, Math.min(1, (ev.clientX - r.left) / r.width * 2 - 1)) : 0;
+  const y = on ? Math.max(-1, Math.min(1, (ev.clientY - r.top) / r.height * 2 - 1)) : 0;
+  el.style.setProperty('--mx', x.toFixed(3));
+  el.style.setProperty('--my', y.toFixed(3));
+}
+
+const HEADLINE: Record<Outcome, [string, boolean]> = {
+  won: ['YOU WON', false], knockedOut: ['[KNOCKED OUT]', true], escaped: ['[HE GOT AWAY]', true], walked: ['[HE WALKS]', true], dawn: ['[SIX O CLOCK]', true],
+};
+function resultHtml(s: Session): string {
+  const f = s.fight, r = fightResult(f), [head, bad] = HEADLINE[r.outcome];
+  const cracked = f.kind === 'interrogation' && f.enemies[0]?.crackAt != null && f.caught.length >= (f.enemies[0].crackAt ?? 99) && r.outcome === 'won';
+  const added = r.newCards.map((c) => CARDS[c.id]?.name ?? c.id);
+  const facts: [string, string][] = [
+    ['Minutes lost in the fight', `${r.minutesLost} of ${FIGHT.knockoutAt}`],
+    ['Turns', String(r.turns)],
+    ['Time the fight took', `${r.minutes} min`],
+    ['Clock after', esc(clockText(s.clock0 + r.minutes + (r.outcome === 'knockedOut' && f.kind === 'street' ? FIGHT.knockoutSleep : 0)))],
+    ['Reward', r.reward ? 'Yes' : 'No'],
+    ['Cash', r.cashDelta ? `${r.cashDelta < 0 ? 'lost' : 'gained'} ${Math.abs(r.cashDelta)} dollars` : 'no change'],
+    ['Heat', `+${r.heat}`],
+    ['New in your deck', added.length ? esc(added.join(', ')) : 'Nothing'],
+    ['Seed', esc(s.seed)],
+    ['Nerve / cards drawn', `${f.maxNerve} / ${f.drawPerTurn}`],
+  ];
+  if (f.kind === 'interrogation') facts.splice(4, 0, ['Lies caught', `${f.caught.length}${cracked ? ' (he cracked)' : ''}`], ['Memory cards earned', r.honestLies.length ? esc(r.honestLies.join(', ')) : 'None']);
+  if (settings.showGuilt) facts.push(['Guilt (test panel)', `<span class="red">+${r.guilt}</span>`]);
+  const why = r.outcome === 'knockedOut' ? (f.kind === 'street' ? `In a night you would come to ${FIGHT.knockoutSleep} minutes later, with no reward.` : 'He walks out while you are down.')
+    : r.outcome === 'escaped' ? (f.usedKeepsakes.includes('snub-nose') || (ui.night && r.heat >= 2 && !r.cashDelta) ? 'You showed the gun and they scattered. No card, no cash.' : 'He ran off with what he took. No reward.') : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
+    : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : ui.night ? 'Their pockets and a card are yours.' : 'In a night, a reward is offered here.';
+  const buttons = ui.night
+    ? '<span class="btnwrap"><button class="pbtn big" data-act="n-endfight">CONTINUE</button></span><span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>'
+    : '<span class="btnwrap"><button class="pbtn big" data-act="replay">REPLAY THIS FIGHT</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="again">SAME FIGHT  NEW SEED</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>' +
+      '<span class="btnwrap"><button class="pbtn" data-act="menu">TEST MENU</button></span>';
+  return `<div class="screen">${sc(`headline${bad ? ' redink' : ''}`, 300, 60, -2, head)}` +
+    `<div class="sheet" style="left:292px;top:148px;width:640px;rotate:-.4deg"><p>${esc(ENCOUNTERS[f.encounter]?.name ?? '')}. ${esc(why)}</p>` +
+    `<div class="facts">${facts.map((x) => `<div><span>${x[0]}</span><span>${x[1]}</span></div>`).join('')}</div></div>` +
+    `<div class="rowbtns" style="left:292px;top:500px">${buttons}</div></div>`;
+}
+
+// ------------------------------------------------------------ pop-ups
+/** The deck screen: the whole deck from the map, or one pile from a fight. */
+let deckSeen = '';
+function deckOverlay(): string {
+  const o = ui.overlay, f = ui.sess?.fight ?? null, n = ui.night;
+  const mems = n ? n.run.memories : [];
+  let d: Omit<DeckShow, 'tab' | 'deal' | 'mems'> | null = null;
+  if (o === 'n-deck' && n) d = { title: 'THE DECK', sub: '[TONIGHT]', cards: n.deck, fight: null };
+  else if (o === 'draw' && f) d = { title: 'DRAW PILE', sub: '[NOT IN ORDER]', cards: f.draw, fight: f };
+  else if (o === 'discard' && f) d = { title: 'THE SPIKE', sub: '[PLAYED]', cards: f.discard, fight: f };
+  else if (o === 'burned' && f) d = { title: 'BURNED', sub: '[GONE THIS FIGHT]', cards: f.burned, fight: f };
+  if (!d) { deckSeen = ''; return ''; }
+  const deal = deckSeen !== o && settings.motion;
+  deckSeen = o!;
+  return deckHtml({ ...d, mems, tab: ui.deckTab, deal }, { tab: (t) => { ui.deckTab = t; }, back: () => { ui.overlay = null; ui.deckTab = 'all'; } });
+}
+/** Leave for the title screen. */
+function toTitle(): void { dawnStop(); ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; }
+/** The pause notebook, the settings form and the endings string. */
+function pauseOverlay(view: PauseView): string {
+  const n = ui.night;
+  settings.form.full = fullScreenOn() ? 0 : 1;
+  return pauseHtml({
+    view, set: settings.form, found: settings.endings, lift: ui.lift,
+    night: n && view === 'pause' ? { loop: n.run.loop, time: stampTime(22 * 60 + n.clock), heat: n.heat, hint: ui.hint, lines: n.log.filter((l) => l.kind !== 'roll' && l.kind !== 'head').slice(-4).map((l) => l.text) } : null,
+  }, {
+    resume: () => { ui.overlay = null; },
+    deck: () => { ui.overlay = 'n-deck'; ui.deckTab = 'all'; },
+    caseBoard: () => { ui.overlay = 'case'; },
+    settings: () => { ui.overlay = 'panel'; ui.pauseBack = true; },
+    quit: toTitle,
+    back: () => { ui.overlay = view === 'settings' && ui.pauseBack ? 'pause' : null; ui.pauseBack = false; ui.lift = null; },
+    set: (key, value) => {
+      settings.form[key] = value;
+      if (key === 'motion') settings.motion = value < 2;
+      if (key === 'full') fullScreen(value === 0);
+      if (key === 'music' || key === 'sound') audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
+      saveSettings();
+    },
+    lift: (i) => { ui.lift = i; },
+  });
+}
+function overlayHtml(): string {
+  const o = ui.overlay, s = ui.sess;
+  if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
+  if (o === 'case') {
+    // for testing: ?clues=2 in the address puts that many clue cards on the board
+    const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
+    const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; });
+  }
+  const deck = deckOverlay();
+  if (deck) return deck;
+  let inner = '';
+  if (o === 'help') inner = helpHtml();
+  else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
+  else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
+  else if (o === 'log' && s) {
+    inner = '<div class="pop nbk"><h3>NOTEBOOK  THE WHOLE FIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
+      s.log.map((l) => `<div class="l-${l.kind}"><span>${esc(l.text)}</span></div>`).join('') + '</div>' +
+      `<div class="foot"><span>Every odds roll is written down here.</span>${closeButton()}</div></div>`;
+  } else if (o === 'choice' && ui.choice) {
+    inner = `<div class="pop"><h3>${label(ui.choice.name)}  WHICH LIE</h3><div class="choice">` +
+      `<span class="btnwrap"><button class="pbtn" data-act="choose" data-pick="cancel"><b>CANCEL THE SHOWN LIE</b>He never tells it. ${esc(ui.choice.cancel)}</button></span>` +
+      `<span class="btnwrap"><button class="pbtn" data-act="choose" data-pick="tear"><b>TEAR DOWN A TOLD LIE</b>His oldest matching told lie stops blocking. ${esc(ui.choice.tear)}</button></span>` +
+      `</div><div class="foot"><span></span>${closeButton('NEVER MIND')}</div></div>`;
+  }
+  return inner ? `<div class="shade" data-act="veil">${inner}</div>` : '';
+}
+
+// ------------------------------------------------------------ draw the screen
+let veilHtml = '';
+/** The settings form's looks: LESS paper motion, screen shake off, and how strong the safelight's red tissue is. */
+function lookClasses(): string {
+  const f = settings.form;
+  stage.style.setProperty('--glow', String([0, 0.5, 1, 1, 1][f.glow] ?? 1));
+  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '') + (f.shapes === 0 ? ' shapes-on' : '');
+}
+function render(): void {
+  drawScreen();
+  typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
+  audio.setScene(soundScene());
+}
+/** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
+function soundScene(): audio.Scene {
+  const n = ui.night, d = ui.dawn;
+  if (d) return { music: null, rain: 'off', clock: 0, tick: false, hiss: d.ph === 'call' && d.rec !== 'down' && d.n > 0 }; // the line hisses once the voice starts
+  if (ui.screen === 'title' || ui.screen === 'menu') return { music: 'docks', rain: 'out', clock: 0, tick: false, hiss: false };
+  const clock = n ? n.clock : 0;
+  if (ui.screen === 'fight' && ui.sess) {
+    const over = !!ui.sess.fight.outcome && !ui.lag;
+    return { music: over ? null : ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street', rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
+  }
+  if (n && n.mode.m === 'stop') {
+    const k = n.mode.s.kind;
+    return { music: k === 'jazz' ? 'club' : k === 'pub' ? 'pub' : k === 'diner' ? 'radio' : null, rain: 'in', clock, tick: false, hiss: false };
+  }
+  if (n && n.mode.m === 'over') return { music: null, rain: 'off', clock, tick: false, hiss: false };
+  return { music: 'docks', rain: 'out', clock, tick: false, hiss: false };
+}
+function drawScreen(): void {
+  // A night's fight that has played out is settled at once: the screen after it shows what it gave.
+  if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
+  // Six o'clock with nothing left to show: the night winds back.
+  if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.after && !ui.dawn) dawnBegin(false);
+  const s = ui.sess;
+  const cover = coverHtml();
+  const fight = ui.screen === 'fight' && s && !cover;
+  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ' fp' : '') + lookClasses(); // interrogations are first person
+  if (fight) {
+    const over = !ui.lag && !!s.fight.outcome;
+    buildSet(`${s.no}`, s.fight);
+    setEl.className = over ? 'dim' : '';
+    if (over) {
+      for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
+      if (fxEl.firstChild) { fxEl.innerHTML = ''; ui.flying = {}; } // no stamps left hanging over the result
+      syncOpps(s.fight, null, false);
+      put('screen', resultHtml(s));
+      hideToast();
+    } else {
+      renderFight(s);
+      put('screen', '');
+      if (ui.dealNext) {
+        ui.dealNext = false;
+        if (settings.motion) dealIn(WALK_MS - 250); // the hand comes once they are in place
+        tutorialMaybe(s);
+      }
+    }
+  } else {
+    buildSet(cover ? 'cover' : ui.screen, null);
+    setEl.className = 'dim';
+    for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
+    hideToast();
+  }
+  putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
+  put('over', ui.screen === 'night' && ui.night && cover && !ui.dawn ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : '');
+  if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
+  const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
+  if (over !== veilHtml) {
+    const scroll = veilEl.querySelector('.body')?.scrollTop ?? 0, same = veilEl.querySelector('.pop h3')?.textContent;
+    veilEl.innerHTML = veilHtml = over;
+    const book = document.getElementById('logbook');
+    if (book) book.scrollTop = book.scrollHeight;
+    else if (same && same === veilEl.querySelector('.pop h3')?.textContent) { const b = veilEl.querySelector('.body'); if (b) b.scrollTop = scroll; }
+  }
+}
+
+// ------------------------------------------------------------ animation: puppets, stamps, cards in flight
+const moveTimers: Record<string, number> = {};
+function restart(el: Element, cls: string, ms: number, key: string): void {
+  clearTimeout(moveTimers[key]);
+  const base = el.className.split(' ')[0]!;
+  el.className = base;
+  void (el as HTMLElement).offsetWidth; // lets the same move play twice in a row
+  el.className = `${base} ${cls}`;
+  moveTimers[key] = window.setTimeout(() => { el.className = base; }, ms);
+}
+function kplay(a: Anim, negative = false): void { // Kessler; negative = an echo, shown as a photo negative
+  const pz = setEl.querySelector('#rig-k .pz');
+  const cls = `${a.move}${negative ? ' neg' : ''}`.trim();
+  if (pz && cls) restart(pz, cls, a.ms, 'k');
+  if (negative) audio.sfx('slide', { reverse: true }); // an echo: the card's sound played backwards
+}
+function oplay(key: number, a: Anim): void { // an opponent
+  const pz = setEl.querySelector(`.oslot[data-key="${key}"] .o-pz`);
+  if (pz && a.move) restart(pz, a.move, a.ms, `o${key}`);
+}
+function fxAdd(html: string, cls: string, style: string, ms: number): void {
+  const el = document.createElement('div');
+  el.className = cls;
+  el.style.cssText = style;
+  el.innerHTML = html;
+  fxEl.appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+// A stamp on a torn scrap, with paper scraps bursting out. kind: '' (red number), 'word', 'word grey', 'word clue'
+function stamp(x: number, y: number, text: string, kind = ''): void {
+  let h = '';
+  for (let i = 0; i < 8; i++) {
+    const a = rnd(0, 6.283), d = rnd(60, 105);
+    h += `<span style="--w:${Math.round(rnd(8, 14))}px;--h:${Math.round(rnd(5, 10))}px;--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px;--rr:${Math.round(rnd(-220, 220))}deg;--d:${Math.round(rnd(0, 70))}ms"></span>`;
+  }
+  fxAdd(`${h}<b>${text}</b>`, `f-dmg ${kind}`, `left:${x}px;top:${y}px`, 1650);
+  audio.sfx('stamp', { rate: 0.92 + Math.random() * 0.16 });
+  if (!kind) audio.sfx('tear', { at: 0.04, rate: 0.9 + Math.random() * 0.2 }); // a hit tears the paper
+}
+const kstamp = (text: string, kind = '', row = 0): void => stamp(302, 236 + row * 44, text, kind);
+function ash(): void {
+  let h = '';
+  const greys = ['rgba(111,111,111,.82)', 'rgba(128,128,128,.8)', 'rgba(93,93,93,.85)', 'rgba(62,62,62,.88)'];
+  for (let i = 0; i < 14; i++) {
+    h += `<span style="--x:${Math.round(rnd(0, 150))}px;--t:${Math.round(rnd(0, 90))}px;--w:${Math.round(rnd(5, 13))}px;--h:${Math.round(rnd(4, 9))}px;--dx:${Math.round(rnd(-50, 34))}px;--dy:${Math.round(rnd(125, 250))}px;--rr:${Math.round(rnd(-215, 290))}deg;--d:${Math.round(rnd(0, 245))}ms;--tint:${greys[i % 4]};--px:${Math.round(rnd(0, 100))}%;--py:${Math.round(rnd(0, 100))}%"></span>`;
+  }
+  fxAdd(h, 'f-ash', '', 1900);
+}
+// The lighter: the flames are cut from a photo of a real fire (art/game/fx, see SOURCES.md there),
+// printed grey like everything else, and the smoke is scraps of real newsprint.
+//   [picture, left, top, width, height, starts at ms, lasts ms]
+const FLAMES: [number, number, number, number, number, number, number][] = [
+  [4, -34, 196, 308, 190, 380, 1500],  // the wide base, along the card's bottom edge
+  [2, -6, 96, 150, 230, 520, 1250],    // the body, left
+  [2, 98, 104, 150, 222, 600, 1200],   // the body, right (flipped)
+  [1, 50, -34, 132, 330, 680, 1150],   // the tall tongue, up the middle
+  [1, 132, 30, 92, 250, 860, 950],     // a second tongue, right
+  [3, -30, 176, 96, 96, 460, 1000],    // small flames at the corners
+  [3, 176, 150, 104, 104, 760, 900],
+  [5, 70, 262, 130, 92, 420, 1500],    // embers under it
+];
+function fire(): void {
+  let h = '<img class="glow" src="game/fx/flame-4.webp" alt="">';
+  FLAMES.forEach(([pic, x, y, w, tall, at, ms], i) => {
+    const flip = i === 2 || i === 4 || i === 6 ? -1 : 1;
+    h += `<img class="fl" src="game/fx/flame-${pic}.webp" alt="" style="left:${x + Math.round(rnd(-6, 6))}px;top:${y}px;width:${w}px;height:${tall}px;--sx:${flip};--d:${at}ms;--ms:${ms}ms;--lean:${rnd(-5, 5).toFixed(1)}deg">`;
+  });
+  const tones = ['rgba(46,46,46,.86)', 'rgba(74,74,74,.82)', 'rgba(107,107,107,.78)', 'rgba(141,141,141,.72)'];
+  for (let i = 0; i < 10; i++) {
+    const w = Math.round(rnd(26, 58)), tall = Math.round(rnd(46, 96));
+    h += `<span style="left:${Math.round(rnd(20, 200) - w / 2)}px;top:${Math.round(rnd(60, 190))}px;width:${w}px;height:${tall}px;--tint:${tones[i % 4]};--px:${Math.round(rnd(0, 100))}%;--py:${Math.round(rnd(0, 100))}%;--d:${Math.round(rnd(900, 1700))}ms;--dx:${Math.round(rnd(-46, 46))}px;--up:${Math.round(rnd(170, 300))}px;--rr:${Math.round(rnd(-40, 40))}deg"></span>`;
+  }
+  fxAdd(h, 'f-fire', '', 2900);
+}
+// The hat hops along the string to the next pin, then the walk happens.
+let walking = false;
+function walkThen(lane: string, cab: boolean): void {
+  if (walking) return;
+  const go = (): void => {
+    walking = false;
+    const ok = nightDo({ t: 'walk', lane: lane as never, ...(cab ? { cab: true } : {}) });
+    render();
+    if (!ok || !settings.motion || ui.screen !== 'night') return;
+    document.querySelectorAll<HTMLElement>('.n-map, .n-sheet, .n-photo, .n-rew').forEach((el, i) =>
+      el.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 320, delay: i * 50, easing: 'ease-out', fill: 'backwards' }));
+  };
+  const hat = document.querySelector<HTMLElement>('.n-hat'), pin = document.querySelector<HTMLElement>(`.n-pin.next[data-lane="${lane}"]`);
+  if (!settings.motion || !hat || !pin || typeof hat.animate !== 'function') { go(); return; }
+  walking = true;
+  const dx = pin.offsetLeft + 58 - hat.offsetLeft, dy = pin.offsetTop - 24 - hat.offsetTop;
+  const at = (k: number, lift: number, tilt: number): Keyframe => ({ translate: `${(dx * k).toFixed(1)}px ${(dy * k - lift).toFixed(1)}px`, rotate: `${tilt}deg` });
+  const anim = hat.animate([at(0, 0, 8), at(0.17, 16, 0), at(0.33, 0, 12), at(0.5, 18, 2), at(0.67, 0, 13), at(0.84, 16, 3), at(1, 0, 8)], { duration: cab ? 380 : 640, easing: 'ease-in-out', fill: 'forwards' });
+  anim.onfinish = go; anim.oncancel = go;
+}
+// Remember where a card sits in the hand, so a copy of it can fly from there.
+interface Slot { uid: number; html: string; left: number; r: string; y: string }
+function grabSlot(uid: number): Slot | null {
+  const el = parts.hand?.el.querySelector<HTMLElement>(`.f-slot[data-uid="${uid}"]`);
+  return el ? { uid, html: el.innerHTML, left: parseFloat(el.style.left), r: el.style.getPropertyValue('--r'), y: el.style.getPropertyValue('--y') } : null;
+}
+// to: 'discard' (onto the spike), 'gone' (it leaves play: a Habit, or a card that burns itself), 'burn' (the lighter)
+function flyCard(sl: Slot | null, to: 'discard' | 'gone' | 'burn'): void {
+  if (!sl || !settings.motion) return;
+  let style = `left:${sl.left}px;top:412px;--r:${sl.r};--y:${sl.y};--mx:${540 - sl.left}px;--my:-232px;`;
+  if (to === 'burn') {
+    fxAdd(sl.html, 'f-slot burn', style, 2250);
+    fire();
+    setTimeout(ash, 1450);
+    return;
+  }
+  if (to === 'gone') style += `--sx:${-20 - sl.left}px;--sy:-390px;--sr:-8deg`;
+  else style += `--sx:${1068 - sl.left}px;--sy:-61px;--sr:${Math.round(rnd(-18, 18))}deg`;
+  fxAdd(sl.html, `f-slot pl${to === 'gone' ? ' gone' : ''}`, style, 1300);
+  if (to === 'discard') {
+    const key = ui.setKey;
+    ui.flying[sl.uid] = true;
+    setTimeout(() => {
+      delete ui.flying[sl.uid];
+      if (ui.setKey === key && ui.screen === 'fight' && !ui.lag) render();
+    }, 1200);
+  }
+}
+
+// Stop the running timeline and show the real numbers.
+function finishLine(): boolean {
+  const line = ui.line;
+  if (!line) return false;
+  ui.line = null;
+  line.timers.forEach(clearTimeout);
+  ui.lag = null;
+  return true;
+}
+
+// Lay the events from one click out on a timeline.
+//   before  the numbers on screen before the click (see snapshot())
+//   kind    'play' (a card) or 'end' (END TURN)
+function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'): void {
+  const f = s.fight;
+  let st = before;
+  const steps: Step[] = [];
+  const start = kind === 'play' ? 260 : 0; // a played card lifts first
+  let last = start, actAt = start, landAt = start, hits = 0, kMove: Anim | null = null;
+  let impact = 0, moveEnd = 0, endAt = -1, ghostGap = 0, cursor = start;
+  const at = (t: number, fn: () => void) => { steps.push({ t: Math.max(0, Math.round(t)), fn, done: false }); last = Math.max(last, t); };
+  const show = (t: number, change: Partial<View>, enemy?: [number, Partial<EnemyV>]) => {
+    st = { ...st, ...change };
+    if (enemy) st = { ...st, en: { ...st.en, [enemy[0]]: { ...(st.en[enemy[0]] ?? { hp: 0, told: [], cancelled: false, gone: null }), ...enemy[1] } } };
+    const now = st;
+    at(t, () => { ui.lag = now; render(); });
+  };
+  const toldNow = (key: number) => f.enemies.find((e) => e.key === key)?.told.map((l) => ({ ...l })) ?? [];
+  const foe = (key: number) => f.enemies.find((e) => e.key === key);
+
+  if (kind === 'end') show(0, { hold: true });
+  else show(0, { base: f });
+  for (const ev of events) {
+    if (ev.t === 'echo') { if (ev.when === 'replayed') ghostGap = 450; }
+    else if (ev.t === 'play') {
+      const def = CARDS[ev.id]!;
+      kMove = def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)];
+      actAt = ev.ghost ? Math.max(last, cursor) + (ghostGap || 450) : start;
+      ghostGap = 0; hits = 0;
+      landAt = actAt + kMove.land;
+      const k = kMove, neg = !!ev.ghost || def.type === 'echo';
+      at(actAt, () => kplay(k, neg));
+    } else if (ev.t === 'dmg') {
+      const t = Math.max(landAt, cursor) + hits * 230, n = hits++, [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
+      at(t, () => {
+        if (ev.n > 0) { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x + (n % 4) * 26, y + (n % 4) * 32, `[${ev.n}]`); }
+        else stamp(x + (n % 4) * 26, y + (n % 4) * 32, 'BLOCKED', 'word grey');
+      });
+      show(t, {}, [ev.enemy, { hp: ev.hp, told: toldNow(ev.enemy) }]);
+    } else if (ev.t === 'beaten') {
+      const t = Math.max(landAt, cursor) + Math.max(0, hits - 1) * 230 + 260, [x, y] = stampAt(f, ev.enemy);
+      if (f.kind === 'interrogation') at(t, () => stamp(x, y - 50, ev.cracked ? 'HE CRACKS' : 'HE TALKS', 'word clue'));
+      show(t, {}, [ev.enemy, { gone: 'beaten', hp: 0 }]);
+    } else if (ev.t === 'lie') {
+      const [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
+      if (ev.what === 'cancelled' || ev.what === 'torn') {
+        const t = Math.max(actAt, landAt - 180);
+        at(t, () => { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x - 30, y - 66, 'CAUGHT', 'word clue'); });
+        show(t, { caught: st.caught + 1 }, [ev.enemy, ev.what === 'cancelled' ? { cancelled: true } : { told: toldNow(ev.enemy) }]);
+      } else if (ev.what === 'told') show(impact, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
+      else show(landAt, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
+    } else if (ev.t === 'calm') show(actAt + (kMove?.move === 'keep' ? 700 : 150), { calm: ev.total });
+    else if (ev.t === 'lost') {
+      let t: number;
+      if (ev.enemy === undefined) { // your own costs: Pay in blood, Borrowed time, a habit
+        t = Math.max(actAt, cursor) + 150;
+        if (ev.n > 0) at(t, () => kstamp(`[-${ev.n}]`));
+      } else {
+        t = impact;
+        at(t, () => {
+          if (ev.n > 0) { kplay(KESSLER.hurt); kstamp(`[-${ev.n}]`); }
+          else kstamp('CALM HOLDS', 'word grey');
+        });
+      }
+      show(t, { clock: st.clock + ev.n, minutesLost: st.minutesLost + ev.n, calm: Math.max(0, st.calm - ev.prevented) });
+    } else if (ev.t === 'move') {
+      const e = foe(ev.enemy), mv = e?.moves.find((m) => m.id === ev.move);
+      const a: Anim = ev.cancelled || !e || !mv ? { move: e ? oppHurt(e).move : '', ms: 700, land: 300 } : oppAnim(e, mv);
+      const t0 = Math.max(200, moveEnd - 350), [x, y] = stampAt(f, ev.enemy);
+      at(t0, () => { oplay(ev.enemy, a); if (ev.cancelled) stamp(x, y, f.kind === 'interrogation' ? 'SAYS NOTHING' : 'STOPPED', 'word grey'); });
+      impact = t0 + a.land;
+      moveEnd = t0 + a.ms;
+      last = Math.max(last, impact);
+    } else if (ev.t === 'wound') at(Math.max(impact, cursor) + 200, () => kstamp('WOUND', 'word', 1));
+    else if (ev.t === 'locked') at(Math.max(last, cursor), () => kstamp('HELD DOWN', 'word grey'));
+    else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
+    else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
+    else if (ev.t === 'fled') show(impact, {}, [ev.enemy, { gone: 'fled' }]);
+    else if (ev.t === 'joined') {
+      const e = foe(ev.enemy);
+      show(impact, {}, [ev.enemy, { hp: e?.maxHp ?? 0, told: [], cancelled: false, gone: null }]);
+      at(impact + 10, () => { syncOpps(f, ui.lag, true); const [x, y] = stampAt(f, ev.enemy); stamp(x, y, 'BACKUP', 'word'); });
+    } else if (ev.t === 'turn') {
+      const t = Math.max(impact + 560, moveEnd - 250, last);
+      const en: Record<number, EnemyV> = {};
+      for (const e of f.enemies) if (st.en[e.key]) en[e.key] = { ...st.en[e.key]!, cancelled: false };
+      st = { ...st, en };
+      show(t, { hold: false, calm: 0, turn: ev.turn, lawyerIn: f.lawyerIn, base: f, clock: s.clock0 + f.elapsed - events.slice(events.indexOf(ev)).reduce((sum, x) => sum + (x.t === 'lost' ? x.n : 0), 0) });
+      at(t, () => dealIn());
+      last = t + 380;
+      cursor = t + 250; actAt = cursor; landAt = cursor;
+    } else if (ev.t === 'over') {
+      const t = Math.max(last, landAt) + 380;
+      const word = ev.outcome === 'knockedOut' ? 'KNOCKED OUT' : ev.outcome === 'walked' ? 'HE WALKS' : ev.outcome === 'escaped' ? 'HE GOT AWAY' : ev.outcome === 'dawn' ? 'SIX O CLOCK' : '';
+      if (word) at(t, () => (ev.outcome === 'knockedOut' ? kstamp(word, 'word') : stamp(spot(f).stamp[0], spot(f).stamp[1], word, 'word')));
+      show(t, { over: ev.outcome, hold: true });
+      endAt = t + 1300;
+    }
+  }
+
+  const total = endAt > 0 ? endAt : last + (kind === 'end' ? 120 : 160);
+  const line: Timeline = { steps, timers: [], block: kind === 'end' || endAt > 0 };
+  for (const step of steps) line.timers.push(window.setTimeout(() => { if (ui.line === line && !step.done) { step.done = true; step.fn(); } }, step.t));
+  line.timers.push(window.setTimeout(() => { if (ui.line === line) { finishLine(); render(); } }, total));
+  ui.line = line;
+  ui.lag = before;
+}
+
+// ------------------------------------------------------------ the screens from the boards
+/** The board that covers the stage right now, as [its name, its markup], or null. */
+function coverHtml(): [string, string] | null {
+  const n = ui.night;
+  if (!n) return null;
+  if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
+  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry)];
+  if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
+  return null;
+}
+const REWARD_DO = {
+  pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
+  take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
+  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
+  cont: (): void => {
+    const a = ui.after;
+    if (!a) return;
+    a.cont = true;
+    window.setTimeout(() => { if (ui.after === a) { ui.after = null; keepNight(); render(); } }, settings.motion ? 850 : 0);
+  },
+};
+const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
+const SHE = new Set<string>(['vivian']);
+/** A fight in a night is over: hand it to the night's rules, and set up the screen that shows what it gave. */
+function settle(): void {
+  const s = ui.sess!, n0 = ui.night!, f = s.fight, r = fightResult(f);
+  const src = n0.mode.m === 'fight' ? n0.mode.src : 'street';
+  const street = f.kind === 'street';
+  if (!nightDo({ t: 'endFight' })) return;
+  const n = ui.night!;
+  if (n.mode.m === 'over') return; // six o'clock came first
+  const mems = n.run.memories.filter((m) => !n0.run.memories.includes(m));
+  const prize = mems.find((m) => CLUE_TAG[m]) ?? null;
+  const walked = r.outcome === 'walked' || (r.outcome === 'knockedOut' && !street);
+  const heat = n.heat - n0.heat, cashGain = n.cash - n0.cash;
+  const stamp = r.paidOff ? `[PAID OFF] [+$${FIGHT.envelopeCash}]`
+    : r.outcome === 'won' ? `[${street ? 'WON' : 'BROKE'}] [${r.minutes} MIN]`
+    : walked ? `[${SHE.has(src) ? 'SHE' : 'HE'} WALKED]${heat > 0 ? ` [+${heat} HEAT]` : ''} [WARNED]`
+    : r.outcome === 'knockedOut' ? `[KNOCKED OUT] [+${FIGHT.knockoutSleep} MIN]`
+    : cashGain < 0 ? `[HE RAN] [-$${-cashGain}]` : '[THEY SCATTERED]';
+  ui.after = {
+    place: s.place, stamp, none: r.outcome !== 'won', stand: r.outcome === 'knockedOut' && street,
+    cashGain, heat, clue: prize ? { tag: CLUE_TAG[prize]!, text: `${CARDS[prize]?.name ?? prize}. Yours to keep, loop after loop.` } : null,
+    mems: mems.filter((m) => m !== prize), drop: n.drop ?? n.keepsakes.find((k) => !n0.keepsakes.includes(k)) ?? null,
+    offer: n.mode.m === 'reward' ? n.mode.cards.map((o) => ({ ...o })) : [], sel: null, taken: false, cont: false, cut: [],
+  };
+}
+
+// ------------------------------------------------------------ doing things
+function beginFight(seed: string | null): void {
+  const s = seed && seed.trim() ? seed.trim() : String(Math.floor(Math.random() * 1e9));
+  const clock0 = dev.late ? 25 * 60 : 23 * 60; // 1:00 am or 11:00 pm, as minutes since midnight
+  const enc = ENCOUNTERS[dev.encounter]!;
+  const step = startFight({
+    encounter: enc.id, deck: dev.deck.map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), rng: seedRng(s), minutesLeft: 30 * 60 - clock0,
+    late: dev.late, loop: dev.loop, ambush: dev.ambush && enc.kind === 'street', maxNerve: settings.nerve, drawPerTurn: settings.draw, cash: 20, keepsakes: ['lighter'],
+    ...(enc.kind === 'interrogation' ? { warned: dev.warned, gossip: dev.gossip, memories: dev.memories ? ['not-so-small', 'alibi-in-pieces'] : [] } : {}),
+  });
+  const log: Line[] = [{ kind: 'seed', text: `Seed ${s}. ${enc.name}, ${dev.late ? 'after 1:00' : 'before 1:00'}, loop ${dev.loop}. Nerve ${settings.nerve}, draw ${settings.draw}.` }];
+  ui.sess = { no: ++ui.sessNo, seed: s, fight: step.state, clock0, log, place: testPlace(enc.kind === 'interrogation') };
+  record(step.events);
+  ui.screen = 'fight';
+  ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
+  ui.dealNext = true;
+}
+// ------------------------------------------------------------ the night
+/** How this night began, so the test panel can play it again exactly. */
+let nightStart: { run: Run; seed: string } | null = null;
+function replayNight(): void {
+  if (!nightStart) return;
+  ui.night = newNight(structuredClone(nightStart.run), nightStart.seed, { nerve: settings.nerve, draw: settings.draw });
+  ui.nui = newNightUi(ui.nui.test);
+  ui.sess = null; ui.overlay = null; ui.after = null;
+  ui.screen = 'night';
+}
+/** Keep the night in the browser, for CONTINUE. Only while standing on the map. */
+function keepNight(): void {
+  const n = ui.night;
+  if (!n || n.mode.m !== 'map' || ui.dawn || ui.after) return;
+  saveNight({ night: n, start: nightStart, hint: ui.hint, caseUi: ui.caseUi });
+}
+/** CONTINUE: back onto the night map where the saved night left off. */
+function continueNight(): void {
+  const s = loadNight();
+  if (!s) { toast('There is no night to go back to.', 2400); return; }
+  dawnStop();
+  ui.night = s.night; nightStart = s.start; ui.hint = s.hint; ui.caseUi = s.caseUi;
+  ui.nui = newNightUi(ui.nui.test);
+  ui.sess = null; ui.overlay = null; ui.after = null;
+  ui.screen = 'night';
+}
+function startNight(next: boolean): void {
+  const seed = ui.seedText.trim() || String(Math.floor(Math.random() * 1e9));
+  ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
+  nightStart = { run: structuredClone(ui.night.run), seed: ui.night.seed };
+  ui.nui = newNightUi(ui.nui.test);
+  ui.sess = null; ui.overlay = null; ui.after = null;
+  ui.screen = 'night';
+  if (!next) { ui.hint = ''; ui.caseUi = newCaseUi(); dawnBegin(true); } // a case opens with the phone ringing
+}
+
+// ------------------------------------------------------------ dawn, the rewind and the 10:00 call
+let dawnT = 0, typeT = 0, lastKey = 0;
+const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, reel: 3400, title: 4300 };
+function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(typeT); ui.dawn = null; }
+/** Start the sequence: the whole of it at six o'clock, or only the call on the first night of a case. */
+function dawnBegin(callOnly: boolean): void {
+  const n = ui.night;
+  if (!n) return;
+  const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
+  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n) };
+  ui.overlay = null;
+  dawnEnter(ui.dawn.ph);
+}
+function dawnEnter(ph: DawnPhase): void {
+  const d = ui.dawn;
+  if (!d) return;
+  window.clearTimeout(dawnT); window.clearTimeout(typeT);
+  d.ph = ph; d.fast = false;
+  if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
+  if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; audio.sfx('phone'); dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
+  else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
+}
+function dawnNext(): void {
+  const d = ui.dawn;
+  if (!d) return;
+  dawnEnter(d.ph === 'six' ? (settings.motion ? 'reel' : 'title') : d.ph === 'reel' ? 'title' : 'call');
+  if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 900); }
+  render();
+}
+/** The voice, a letter at a time. Only the line of text is touched, so nothing else on the screen flickers. */
+function dawnType(): void {
+  const d = ui.dawn;
+  if (!d || d.ph !== 'call') return;
+  const pace = [1.7, 1, 0.45, 0][settings.form.text] ?? 1;
+  if (d.n >= d.text.length || !settings.motion || !pace) { d.n = d.text.length; dawnTyped(); render(); return; }
+  const ch = d.text[d.n]!;
+  d.n++;
+  if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); audio.typeKey(1.18); } // the voice's own key
+  if (d.n === 1) audio.setScene(soundScene());
+  const line = document.querySelector('.scr-dawn .voice')?.firstChild;
+  if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
+  typeT = window.setTimeout(dawnType, (ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34) * pace);
+}
+function dawnTyped(): void {
+  window.clearTimeout(dawnT);
+  dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
+}
+/** The receiver goes down onto the night map. */
+function dawnEnd(): void {
+  const d = ui.dawn;
+  if (!d) return;
+  dawnStop();
+  if (!d.callOnly) startNight(true);
+  ui.hint = d.hint;
+  keepNight();
+  render();
+}
+/** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
+function dawnHurry(): void {
+  const d = ui.dawn;
+  if (!d || d.noHurry) return;
+  if (d.ph === 'call') {
+    if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
+    window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
+    return;
+  }
+  if (d.ph === 'reel' && !d.fast) { d.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 800); return; }
+  window.clearTimeout(dawnT);
+  dawnNext();
+}
+
+/** Send one action to the night's rules, then show the right screen for where that leaves you. */
+function nightDo(action: NightAction): boolean {
+  const before = ui.night;
+  if (!before) return false;
+  const step = stepNight(before, action);
+  if (step.error) { toast(esc(step.error), 2400); return false; }
+  const n = ui.night = step.state;
+  if (n.mode.m === 'fight' && n.fight) {
+    if (before.mode.m !== 'fight') {
+      // a fight starts: the fight screen takes over until it is done
+      const enc = ENCOUNTERS[n.fight.encounter];
+      ui.sess = { no: ++ui.sessNo, seed: n.seed, fight: n.fight, clock0: 22 * 60 + n.clock, place: placeOf(n), log: [{ kind: 'seed', text: `Seed ${n.seed}. ${enc?.name ?? ''}, loop ${n.run.loop}.` }] };
+      record(step.events);
+      ui.screen = 'fight';
+      ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
+      ui.dealNext = true;
+    } else if (ui.sess) { ui.sess.fight = n.fight; record(step.events); }
+  } else {
+    ui.sess = null; ui.screen = 'night';
+    ui.burning = false; ui.picking = null;
+  }
+  if (n.mode.m === 'reward' && before.mode.m === 'stop' && !ui.after) {
+    // the sailors' card game: the same screen, at the pub's back table
+    ui.after = { place: { kind: 'room', id: 'pub', hour: 1, how: '' }, stamp: '[WON THE HAND]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+      offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
+  }
+  if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
+  keepNight();
+  // the map: a pin pushed into the cork, the string pulled taut
+  if (action.t === 'walk') { audio.sfx('pin', { rate: 0.95 + Math.random() * 0.1 }); audio.sfx('string', { at: 0.14 }); }
+  // a distant tower clock strikes the hour; 6:00 has its own silence
+  const h0 = Math.floor(before.clock / 60), h1 = Math.floor(n.clock / 60);
+  if (h1 > h0 && n.mode.m !== 'over') audio.strike((22 + h1) % 12 || 12);
+  if (!before.crane && n.crane) audio.sfx('bell', { at: h1 > h0 ? 1 : 0, vol: 1.3 }); // 3:15: one bell, like a missed appointment
+  if (!before.crane && n.crane) {
+    // 3:15 has just passed: say so once, across the whole board
+    ui.nui.crane = true;
+    setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200);
+  }
+  return true;
+}
+
+function record(events: Event[]): number {
+  const s = ui.sess!, mark = s.log.length;
+  for (const ev of events) { const l = describe(ev, s.fight); if (l) s.log.push(l); }
+  return mark;
+}
+// With animations off: say what happened in a short notice (the notebook has it all).
+function reportSince(s: Session, mark: number): void {
+  const lines = s.log.slice(mark).filter((l) => ['them', 'bad', 'lie', 'good', 'echo', 'hit'].includes(l.kind));
+  if (lines.length) toast(lines.slice(0, 9).map((l) => `<div${l.kind === 'bad' || l.kind === 'lie' ? ' class="bad"' : ''}>${esc(l.text)}</div>`).join(''), 2600 + 350 * lines.length);
+}
+/** Send one action to the rules, then show what happened. */
+function act(action: FightAction, slotOf: Slot | null): boolean {
+  const s = ui.sess!;
+  const before = snapshot(s);
+  let res: { state: Fight; events: Event[]; error?: string };
+  if (ui.night) {
+    const step = stepNight(ui.night, { t: 'fight', a: action });
+    if (step.error) { toast(esc(step.error)); return false; }
+    ui.night = step.state;
+    res = { state: step.state.fight!, events: step.events };
+  } else res = stepFight(s.fight, action);
+  if (res.error) { toast(esc(res.error)); return false; }
+  s.fight = res.state;
+  const mark = record(res.events);
+  if (action.t === 'lighter') { audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn'); return true; }
+  if (action.t === 'play') audio.sfx('slide', { rate: 0.95 + Math.random() * 0.1 });
+  if (action.t === 'play') {
+    const gone = res.state.habitsPlayed.some((c) => c.uid === action.uid) || res.state.burned.some((c) => c.uid === action.uid);
+    flyCard(slotOf, gone ? 'gone' : 'discard');
+  }
+  if (settings.motion) animate(s, res.events, before, action.t === 'end' ? 'end' : 'play');
+  else if (action.t === 'end') reportSince(s, mark);
+  return true;
+}
+
+function clickCard(uid: number, mode?: 'cancel' | 'tear'): void {
+  const s = ui.sess!, f = s.fight;
+  const card = f.hand.find((c) => c.uid === uid);
+  if (!card) return;
+  const sl = grabSlot(uid);
+  if (ui.burning) { ui.burning = false; act({ t: 'lighter', uid }, sl); return; }
+  if (ui.picking) {
+    const p = ui.picking;
+    if (uid === p.uid) return;
+    if (p.kind === 'dead' && worksIn(resolveInst(card).def, f.kind)) { toast('Pick a dark card: one that can not be played in this fight.'); return; }
+    if (p.picks.includes(uid)) p.picks = p.picks.filter((x) => x !== uid);
+    else if (p.kind === 'dead') p.picks = [uid];
+    else p.picks.push(uid);
+    return;
+  }
+  const why = whyNot(f, card);
+  if (why) { toast(esc(why)); return; }
+  const r = resolveInst(card), target = targetOf(f);
+  if (r.def.pick && f.hand.length > 1) { ui.picking = { uid, kind: r.def.pick, picks: [] }; return; }
+  // An Evidence card that could either cancel the shown lie or tear down a told one: ask which.
+  if (!mode && target) {
+    const ev = r.fx.find((e) => e.k === 'evidence'), mem = r.fx.find((e) => e.k === 'memory');
+    if (ev && ev.k === 'evidence') {
+      const o = evidenceOptions(f, target, ev.tag), bonus = Number(ev.bonus);
+      if (o.cancel && o.tear >= 0) { ui.choice = { uid, name: r.def.name, cancel: bonus ? `+${bonus} damage.` : '', tear: bonus ? `+${Math.floor(bonus / 2)} damage.` : '' }; ui.overlay = 'choice'; return; }
+    } else if (mem && mem.k === 'memory' && shownLie(f, target)?.id === mem.lie && target.told.some((l) => l.id === mem.lie)) {
+      ui.choice = { uid, name: r.def.name, cancel: 'Full damage.', tear: 'Half damage.' }; ui.overlay = 'choice'; return;
+    }
+  }
+  act({ t: 'play', uid, ...(target ? { target: target.key } : {}), ...(mode ? { mode } : {}) }, sl);
+}
+
+function fullScreen(on: boolean): void {
+  try {
+    const p = on ? document.documentElement.requestFullscreen() : fullScreenOn() ? document.exitFullscreen() : null;
+    p?.catch(() => toast('Full screen is not available here.', 2400));
+  } catch { toast('Full screen is not available here.', 2400); }
+}
+
+function onClick(ev: MouseEvent): void {
+  const from = ev.target as Element;
+  const el = from.closest?.('[data-act]') as HTMLElement | null;
+  if (!el || !stage.contains(el)) {
+    if (ui.line?.block && stage.contains(from)) { finishLine(); render(); } // click anywhere to skip
+    return;
+  }
+  let actName = el.dataset.act!;
+  const s = ui.sess, n = Number(el.dataset.n);
+
+  hideToast(); // any click clears the last notice
+  // A click while something is still playing out skips to the end of it first.
+  if (ui.line) {
+    const blocked = ui.line.block;
+    finishLine();
+    if (blocked) { render(); return; }
+  }
+  if (actName === 'veil') { if (from !== el) return; actName = 'close'; } // a click on the dark surround closes the pop-up
+
+  switch (actName) {
+    case 'board': boardClick(Number(el.dataset.h)); break;
+    case 'start': startNight(false); break;
+    case 'continue': continueNight(); break;
+    case 'nosave': render(); toast('There is no night to go back to yet. NEW NIGHT starts one.', 2600); return;
+    case 'soon': render(); toast('Not in the game yet.', 2600); return;
+    case 'title': toTitle(); break;
+    case 'menu': dawnStop(); ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
+    // the night
+    case 'n-walk': walkThen(el.dataset.lane!, false); break;
+    case 'n-cab': walkThen(el.dataset.lane!, true); break;
+    case 'n-wait': nightDo({ t: 'wait' }); break;
+    case 'n-leave': nightDo({ t: 'leave' }); break;
+    case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
+    case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
+    case 'n-endfight': nightDo({ t: 'endFight' }); break;
+    case 'n-next': startNight(true); break;
+    case 'n-test': ui.nui.test = !ui.nui.test; break;
+    case 'n-seednew': startNight(false); toast(`A new night. Seed ${ui.night!.seed}.`); break;
+    case 'n-replay': dawnStop(); replayNight(); toast('The same night again, from 10 pm.'); break;
+    case 'n-set':
+      if (el.dataset.what === 'guilt') settings.showGuilt = n === 1;
+      else if (el.dataset.what === 'nerve' || el.dataset.what === 'draw') { settings[el.dataset.what] = n; nightDo({ t: 'dev', do: el.dataset.what, n }); }
+      saveSettings();
+      break;
+    case 'n-dev': nightDo({ t: 'dev', do: el.dataset.do as never, ...(el.dataset.n ? { n } : {}), ...(el.dataset.kind ? { kind: el.dataset.kind as never } : {}) }); break;
+    case 'n-pick': ui.nui.pick = (el.dataset.what || null) as never; ui.nui.trade = null; break;
+    case 'n-trade': { const i = Number(el.dataset.i); ui.nui.trade = ui.nui.trade === i ? null : i; break; }
+    case 'n-none': break;
+    case 'n-stop': {
+      const d = el.dataset;
+      const ok = nightDo({ t: 'stop', do: d.do!, ...(d.i ? { i: Number(d.i) } : {}), ...(d.uid ? { uid: Number(d.uid) } : {}), ...(d.id ? { id: d.id } : {}), ...(d.trade ? { trade: d.trade } : {}) });
+      if (ok) { ui.nui.pick = null; ui.nui.trade = null; }
+      break;
+    }
+    case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-dig': act({ t: 'dig' }, null); break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
+    case 'fight': beginFight(ui.seedText); break;
+    case 'replay': if (s) beginFight(s.seed); break;
+    case 'again': beginFight(null); break;
+    // the test menu
+    case 'dev-enc': dev.encounter = el.dataset.id!; break;
+    case 'dev-late': dev.late = n === 1; break;
+    case 'dev-loop': dev.loop = n; break;
+    case 'dev-ambush': dev.ambush = n === 1; break;
+    case 'dev-warned': dev.warned = n === 1; break;
+    case 'dev-gossip': dev.gossip = n === 1; break;
+    case 'dev-mem': dev.memories = n === 1; break;
+    case 'dev-up': dev.addUp = n === 1; break;
+    case 'dev-add': dev.deck.push({ id: el.dataset.id!, ...(dev.addUp && CARDS[el.dataset.id!]?.canUpgrade !== false ? { up: true } : {}) }); break;
+    case 'dev-drop': { const i = dev.deck.map((c) => c.id).lastIndexOf(el.dataset.id!); if (i >= 0) dev.deck.splice(i, 1); break; }
+    case 'dev-reset': dev.deck = STARTING_DECK.map((id) => ({ id })); break;
+    case 'dev-art': dev.deck = REWARD_POOL.filter((c) => cardView({ uid: 0, id: c.id }, null).art).map((c) => ({ id: c.id })).concat(STARTING_DECK.map((id) => ({ id }))); break;
+    // settings
+    case 'set-nerve': settings.nerve = n; saveSettings(); break;
+    case 'set-draw': settings.draw = n; saveSettings(); break;
+    case 'set-guilt': settings.showGuilt = n === 1; saveSettings(); break;
+    case 'set-motion': settings.motion = n === 1; saveSettings(); break;
+    case 'set-music': settings.music = n === 1; saveSettings(); audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0); break;
+    case 'set-sfx': settings.sfx = n === 1; saveSettings(); audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0); break;
+    case 'set-tips': settings.tips = n === 1; if (n === 1) settings.seen = {}; saveSettings(); break;
+    case 'set-full': fullScreen(n === 1); break;
+    case 'help-tab': ui.helpTab = n; break;
+    case 'tut-next': if (ui.tut && s && ++ui.tut.i >= tutSteps(s.fight, ui.tut.kind).length) ui.tut = null; break;
+    case 'tut-skip': ui.tut = null; break;
+    case 'tut-again':
+      settings.tips = true; settings.seen = {}; ui.overlay = null;
+      if (s && ui.screen === 'fight' && !s.fight.outcome) { settings.seen[s.fight.kind] = true; ui.tut = { kind: s.fight.kind, i: 0 }; }
+      saveSettings();
+      if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
+      break;
+    case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
+    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
+    case 'close': ui.overlay = null; ui.choice = null; break;
+    case 'target': ui.target = Number(el.dataset.key); break;
+    case 'card': clickCard(Number(el.dataset.uid)); break;
+    case 'choose': { const c = ui.choice; ui.overlay = null; ui.choice = null; if (c) clickCard(c.uid, el.dataset.pick as 'cancel' | 'tear'); break; }
+    case 'pick-done': {
+      const p = ui.picking; ui.picking = null;
+      if (p && s) { const t = targetOf(s.fight); act({ t: 'play', uid: p.uid, picks: p.picks, ...(t ? { target: t.key } : {}) }, grabSlot(p.uid)); }
+      break;
+    }
+    case 'pick-cancel': ui.picking = null; break;
+    case 'lighter':
+      if (!s) break;
+      ui.picking = null;
+      if (s.fight.usedKeepsakes.includes('lighter')) toast('The lighter is spent for this fight.');
+      else if (!s.fight.hand.length) toast('No cards in your hand to burn.');
+      else ui.burning = !ui.burning;
+      break;
+    case 'end': ui.burning = false; ui.picking = null; if (s) act({ t: 'end' }, null); break;
+  }
+  render();
+}
+
+// ------------------------------------------------------------ start up
+export function startApp(): void {
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('error', (e) => showError(e.error ?? e.message));
+  try {
+    loadSettings();
+    audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
+    // browsers keep sound off until the first click or key press
+    for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });
+    // a click while a line is typing shows it whole
+    stage.addEventListener('pointerdown', () => { if (typing()) finishAll(); }, { capture: true });
+    ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
+    stage.addEventListener('click', onClick);
+    stage.addEventListener('input', (ev) => {
+      const t = ev.target as HTMLInputElement;
+      if (t?.id === 'seedbox') ui.seedText = t.value = t.value.replace(/[^0-9]/g, '');
+    });
+    stage.addEventListener('mousemove', titleDrift);
+    stage.addEventListener('mouseleave', () => titleDrift(null));
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      if (ui.overlay) { ui.overlay = null; ui.choice = null; }
+      else if (ui.tut) ui.tut = null;
+      else if (ui.picking || ui.burning) { ui.picking = null; ui.burning = false; }
+      else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; } // his notebook
+      else return;
+      render();
+    });
+    document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
+    fitStage();
+    installTips(stage);
+    render();
+  } catch (err) {
+    showError(err);
+  }
+}

@@ -1,0 +1,1 @@
+Pure rules: no screen code, no timers. State is plain data; every action is a function from state + action to new state + a list of events. `rng.ts` is the seeded random-number generator that lives inside the state.

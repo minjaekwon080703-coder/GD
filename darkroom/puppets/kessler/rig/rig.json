@@ -1,0 +1,2575 @@
+{
+ "board": {
+  "width": 800,
+  "height": 960
+ },
+ "joints": [
+  {
+   "name": "root",
+   "parent": null,
+   "pivot": [
+    300,
+    930
+   ]
+  },
+  {
+   "name": "torsoBack",
+   "parent": "root",
+   "pivot": [
+    300,
+    440
+   ]
+  },
+  {
+   "name": "tK1",
+   "parent": "torsoBack",
+   "pivot": [
+    312,
+    430
+   ]
+  },
+  {
+   "name": "tK2",
+   "parent": "tK1",
+   "pivot": [
+    312,
+    610
+   ]
+  },
+  {
+   "name": "legB",
+   "parent": "root",
+   "pivot": [
+    276,
+    455
+   ]
+  },
+  {
+   "name": "shinB",
+   "parent": "legB",
+   "pivot": [
+    270,
+    680
+   ]
+  },
+  {
+   "name": "legF",
+   "parent": "root",
+   "pivot": [
+    326,
+    455
+   ]
+  },
+  {
+   "name": "shinF",
+   "parent": "legF",
+   "pivot": [
+    334,
+    680
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "root",
+   "pivot": [
+    300,
+    440
+   ]
+  },
+  {
+   "name": "fu",
+   "parent": "torso",
+   "pivot": [
+    434,
+    262
+   ]
+  },
+  {
+   "name": "ff",
+   "parent": "fu",
+   "pivot": [
+    424,
+    408
+   ]
+  },
+  {
+   "name": "fh",
+   "parent": "ff",
+   "pivot": [
+    418,
+    541
+   ]
+  },
+  {
+   "name": "tL1",
+   "parent": "torso",
+   "pivot": [
+    274,
+    432
+   ]
+  },
+  {
+   "name": "tL2",
+   "parent": "tL1",
+   "pivot": [
+    272,
+    606
+   ]
+  },
+  {
+   "name": "tR1",
+   "parent": "torso",
+   "pivot": [
+    352,
+    432
+   ]
+  },
+  {
+   "name": "tR2",
+   "parent": "tR1",
+   "pivot": [
+    355,
+    606
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "pivot": [
+    300,
+    238
+   ]
+  },
+  {
+   "name": "hat",
+   "parent": "head",
+   "pivot": [
+    303,
+    144
+   ]
+  },
+  {
+   "name": "bu",
+   "parent": "torso",
+   "pivot": [
+    166,
+    256
+   ]
+  },
+  {
+   "name": "bf",
+   "parent": "bu",
+   "pivot": [
+    178,
+    404
+   ]
+  },
+  {
+   "name": "bh",
+   "parent": "bf",
+   "pivot": [
+    184,
+    539
+   ]
+  }
+ ],
+ "pieces": [
+  {
+   "name": "tailK2",
+   "z": 0,
+   "joint": "tK2",
+   "source": "sources/cutouts/AdobeStock_1203325538_trench-coats.jpg",
+   "poly": [
+    [
+     3202,
+     750
+    ],
+    [
+     3798,
+     750
+    ],
+    [
+     3800,
+     820
+    ],
+    [
+     3790,
+     945
+    ],
+    [
+     3500,
+     958
+    ],
+    [
+     3205,
+     946
+    ],
+    [
+     3200,
+     820
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     3500,
+     770
+    ],
+    "board": [
+     312,
+     610
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     3500,
+     950
+    ],
+    "board": [
+     312,
+     792
+    ]
+   },
+   "width_scale": 0.36,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      3500,
+      770
+     ],
+     "radius": 200
+    }
+   ],
+   "border": false,
+   "white_background": true,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.7,
+    0.14,
+    0.1
+   ],
+   "placed": {
+    "x": 202,
+    "y": 406,
+    "w": 220,
+    "h": 402
+   },
+   "asset": "/_blob/392993b85b2a29e999d86286ab3ed558"
+  },
+  {
+   "name": "tailK1",
+   "z": 1,
+   "joint": "tK1",
+   "source": "sources/cutouts/AdobeStock_1203325538_trench-coats.jpg",
+   "poly": [
+    [
+     3215,
+     560
+    ],
+    [
+     3790,
+     560
+    ],
+    [
+     3796,
+     700
+    ],
+    [
+     3798,
+     790
+    ],
+    [
+     3202,
+     790
+    ],
+    [
+     3204,
+     700
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     3500,
+     570
+    ],
+    "board": [
+     312,
+     430
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     3500,
+     770
+    ],
+    "board": [
+     312,
+     610
+    ]
+   },
+   "width_scale": 0.36,
+   "mirror": false,
+   "stretch": null,
+   "caps": [],
+   "border": false,
+   "white_background": true,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.7,
+    0.14,
+    0.1
+   ],
+   "placed": {
+    "x": 215,
+    "y": 420,
+    "w": 195,
+    "h": 210
+   },
+   "asset": "/_blob/e765336c0183cbe561544ec0c2e1f75f"
+  },
+  {
+   "name": "thighB",
+   "z": 2,
+   "joint": "legB",
+   "source": "sources/cutouts/AdobeStock_253014145_walking-man_cutout.png",
+   "poly": [
+    [
+     820,
+     980
+    ],
+    [
+     1095,
+     980
+    ],
+    [
+     1100,
+     1250
+    ],
+    [
+     1085,
+     1480
+    ],
+    [
+     1040,
+     1530
+    ],
+    [
+     930,
+     1530
+    ],
+    [
+     880,
+     1470
+    ],
+    [
+     860,
+     1300
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     950,
+     1020
+    ],
+    "board": [
+     276,
+     455
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     985,
+     1485
+    ],
+    "board": [
+     270,
+     680
+    ]
+   },
+   "width_scale": 0.44,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      985,
+      1485
+     ],
+     "radius": 62
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.74,
+    0.14,
+    0.08
+   ],
+   "placed": {
+    "x": 248,
+    "y": 430,
+    "w": 56,
+    "h": 281
+   },
+   "asset": "/_blob/e14ed542f6e9a5f7c83d3c6763692f3b"
+  },
+  {
+   "name": "shinB",
+   "z": 3,
+   "joint": "shinB",
+   "source": "sources/cutouts/AdobeStock_237138073_leaning-legs_cutout.png",
+   "poly": [
+    [
+     870,
+     760
+    ],
+    [
+     1110,
+     760
+    ],
+    [
+     1100,
+     1000
+    ],
+    [
+     1040,
+     1250
+    ],
+    [
+     1048,
+     1390
+    ],
+    [
+     1035,
+     1505
+    ],
+    [
+     782,
+     1505
+    ],
+    [
+     788,
+     1330
+    ],
+    [
+     838,
+     1250
+    ],
+    [
+     872,
+     1000
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     975,
+     790
+    ],
+    "board": [
+     270,
+     680
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     930,
+     1260
+    ],
+    "board": [
+     266,
+     845
+    ]
+   },
+   "width_scale": 0.8,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      975,
+      790
+     ],
+     "radius": 70
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.72,
+    0.14,
+    0.09
+   ],
+   "placed": {
+    "x": 228,
+    "y": 655,
+    "w": 82,
+    "h": 280
+   },
+   "asset": "/_blob/b08c7f8c032021db173964c6f70d53a9"
+  },
+  {
+   "name": "thighF",
+   "z": 4,
+   "joint": "legF",
+   "source": "sources/cutouts/AdobeStock_815047120_arms-crossed_cutout.png",
+   "poly": [
+    [
+     690,
+     1000
+    ],
+    [
+     880,
+     1000
+    ],
+    [
+     875,
+     1250
+    ],
+    [
+     860,
+     1560
+    ],
+    [
+     820,
+     1625
+    ],
+    [
+     730,
+     1625
+    ],
+    [
+     700,
+     1560
+    ],
+    [
+     690,
+     1300
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     770,
+     1040
+    ],
+    "board": [
+     326,
+     455
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     790,
+     1565
+    ],
+    "board": [
+     334,
+     680
+    ]
+   },
+   "width_scale": 0.62,
+   "mirror": true,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      790,
+      1565
+     ],
+     "radius": 64
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.7,
+    0.15,
+    0.1
+   ],
+   "placed": {
+    "x": 297,
+    "y": 435,
+    "w": 62,
+    "h": 273
+   },
+   "asset": "/_blob/8a1da030ee63f4bfec1d777c2bdaf8dd"
+  },
+  {
+   "name": "shinF",
+   "z": 5,
+   "joint": "shinF",
+   "source": "sources/cutouts/AdobeStock_815047120_arms-crossed_cutout.png",
+   "poly": [
+    [
+     700,
+     1480
+    ],
+    [
+     890,
+     1480
+    ],
+    [
+     905,
+     1700
+    ],
+    [
+     912,
+     1950
+    ],
+    [
+     935,
+     2060
+    ],
+    [
+     935,
+     2200
+    ],
+    [
+     870,
+     2235
+    ],
+    [
+     690,
+     2235
+    ],
+    [
+     675,
+     2160
+    ],
+    [
+     760,
+     2060
+    ],
+    [
+     780,
+     1950
+    ],
+    [
+     745,
+     1700
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     790,
+     1560
+    ],
+    "board": [
+     334,
+     680
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     850,
+     2040
+    ],
+    "board": [
+     340,
+     860
+    ]
+   },
+   "width_scale": 0.75,
+   "mirror": true,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      790,
+      1560
+     ],
+     "radius": 64
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.68,
+    0.15,
+    0.1
+   ],
+   "placed": {
+    "x": 307,
+    "y": 645,
+    "w": 88,
+    "h": 284
+   },
+   "asset": "/_blob/fe3c3195e545efc8fc375005eb95c8bb"
+  },
+  {
+   "name": "upperF",
+   "z": 6,
+   "joint": "fu",
+   "source": "sources/cutouts/AdobeStock_522054303_leather-coat_cutout.png",
+   "poly": [
+    [
+     3310,
+     470
+    ],
+    [
+     3430,
+     440
+    ],
+    [
+     3540,
+     450
+    ],
+    [
+     3640,
+     500
+    ],
+    [
+     3730,
+     560
+    ],
+    [
+     3790,
+     640
+    ],
+    [
+     3770,
+     710
+    ],
+    [
+     3690,
+     730
+    ],
+    [
+     3560,
+     720
+    ],
+    [
+     3440,
+     740
+    ],
+    [
+     3320,
+     760
+    ],
+    [
+     3290,
+     640
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     3360,
+     610
+    ],
+    "board": [
+     434,
+     262
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     3730,
+     650
+    ],
+    "board": [
+     424,
+     408
+    ]
+   },
+   "width_scale": 0.74,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      3360,
+      610
+     ],
+     "radius": 72
+    },
+    {
+     "centre": [
+      3730,
+      650
+     ],
+     "radius": 72
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.64,
+    0.18,
+    0.12
+   ],
+   "placed": {
+    "x": 389,
+    "y": 233,
+    "w": 96,
+    "h": 202
+   },
+   "asset": "/_blob/0eb866e49974a617622a4236580cc281"
+  },
+  {
+   "name": "foreF",
+   "z": 7,
+   "joint": "ff",
+   "source": "sources/cutouts/AdobeStock_546611543_pinstripe-pointing_cutout.png",
+   "poly": [
+    [
+     800,
+     690
+    ],
+    [
+     870,
+     695
+    ],
+    [
+     1190,
+     820
+    ],
+    [
+     1520,
+     950
+    ],
+    [
+     1660,
+     960
+    ],
+    [
+     1720,
+     1100
+    ],
+    [
+     1660,
+     1260
+    ],
+    [
+     1520,
+     1245
+    ],
+    [
+     1190,
+     1100
+    ],
+    [
+     735,
+     960
+    ],
+    [
+     745,
+     820
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1610,
+     1100
+    ],
+    "board": [
+     424,
+     408
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     790,
+     820
+    ],
+    "board": [
+     418,
+     541
+    ]
+   },
+   "width_scale": 0.9,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      1610,
+      1100
+     ],
+     "radius": 130
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.62,
+    0.18,
+    0.12
+   ],
+   "placed": {
+    "x": 398,
+    "y": 387,
+    "w": 49,
+    "h": 161
+   },
+   "asset": "/_blob/5f4973cc72637f7af2b186be3eb6bafc"
+  },
+  {
+   "name": "fistF",
+   "z": 8,
+   "joint": "fh",
+   "source": "sources/cutouts/AdobeStock_274548635_raised-fist_cutout.png",
+   "poly": [
+    [
+     990,
+     430
+    ],
+    [
+     1100,
+     400
+    ],
+    [
+     1250,
+     410
+    ],
+    [
+     1400,
+     460
+    ],
+    [
+     1500,
+     520
+    ],
+    [
+     1535,
+     760
+    ],
+    [
+     1500,
+     950
+    ],
+    [
+     1440,
+     1120
+    ],
+    [
+     1420,
+     1260
+    ],
+    [
+     1100,
+     1260
+    ],
+    [
+     1080,
+     1120
+    ],
+    [
+     1000,
+     900
+    ],
+    [
+     975,
+     700
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1255,
+     1150
+    ],
+    "board": [
+     418,
+     541
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1250,
+     430
+    ],
+    "board": [
+     419,
+     610
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      1255,
+      1150
+     ],
+     "radius": 150
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.5,
+    0.22,
+    0.16
+   ],
+   "placed": {
+    "x": 389,
+    "y": 524,
+    "w": 58,
+    "h": 88
+   },
+   "asset": "/_blob/7d3b73144f170572ff0912e53280c662"
+  },
+  {
+   "name": "pointF",
+   "z": 9,
+   "joint": "fh",
+   "source": "sources/cutouts/AdobeStock_546611543_pinstripe-pointing_cutout.png",
+   "poly": [
+    [
+     190,
+     235
+    ],
+    [
+     270,
+     245
+    ],
+    [
+     450,
+     340
+    ],
+    [
+     610,
+     420
+    ],
+    [
+     690,
+     540
+    ],
+    [
+     730,
+     700
+    ],
+    [
+     700,
+     880
+    ],
+    [
+     600,
+     890
+    ],
+    [
+     430,
+     770
+    ],
+    [
+     330,
+     650
+    ],
+    [
+     320,
+     450
+    ],
+    [
+     380,
+     420
+    ],
+    [
+     200,
+     300
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     690,
+     790
+    ],
+    "board": [
+     418,
+     541
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     205,
+     265
+    ],
+    "board": [
+     419,
+     616
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      690,
+      790
+     ],
+     "radius": 100
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.55,
+    0.2,
+    0.15
+   ],
+   "placed": {
+    "x": 401,
+    "y": 528,
+    "w": 37,
+    "h": 92
+   },
+   "asset": "/_blob/0c0e377dd0440be4cec9048a101ebb02"
+  },
+  {
+   "name": "jabF",
+   "z": 10,
+   "joint": "fh",
+   "source": "sources/cutouts/AdobeStock_356050861_fist-bump_cutout.png",
+   "poly": [
+    [
+     600,
+     380
+    ],
+    [
+     800,
+     370
+    ],
+    [
+     1000,
+     360
+    ],
+    [
+     1150,
+     380
+    ],
+    [
+     1205,
+     430
+    ],
+    [
+     1212,
+     700
+    ],
+    [
+     1150,
+     800
+    ],
+    [
+     1000,
+     850
+    ],
+    [
+     800,
+     770
+    ],
+    [
+     600,
+     750
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     690,
+     565
+    ],
+    "board": [
+     418,
+     541
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1200,
+     565
+    ],
+    "board": [
+     418,
+     607
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      690,
+      565
+     ],
+     "radius": 130
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.5,
+    0.22,
+    0.16
+   ],
+   "placed": {
+    "x": 383,
+    "y": 522,
+    "w": 62,
+    "h": 89
+   },
+   "asset": "/_blob/cc64473d6b03fedcfc5f730f58d708a7"
+  },
+  {
+   "name": "tailR2",
+   "z": 11,
+   "joint": "tR2",
+   "source": "sources/cutouts/AdobeStock_143525437_noir-figure_cutout.png",
+   "poly": [
+    [
+     916,
+     1990
+    ],
+    [
+     1200,
+     1990
+    ],
+    [
+     1240,
+     2050
+    ],
+    [
+     1300,
+     2358
+    ],
+    [
+     935,
+     2358
+    ],
+    [
+     920,
+     2150
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1058,
+     2020
+    ],
+    "board": [
+     355,
+     606
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1090,
+     2358
+    ],
+    "board": [
+     368,
+     792
+    ]
+   },
+   "width_scale": 0.5,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      1058,
+      2020
+     ],
+     "radius": 148
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.76,
+    0.13,
+    0.08
+   ],
+   "placed": {
+    "x": 312,
+    "y": 522,
+    "w": 92,
+    "h": 275
+   },
+   "asset": "/_blob/f7e4744d387d7323ed8c076c6c57b2b7"
+  },
+  {
+   "name": "tailR1",
+   "z": 12,
+   "joint": "tR1",
+   "source": "sources/cutouts/AdobeStock_143525437_noir-figure_cutout.png",
+   "poly": [
+    [
+     905,
+     1690
+    ],
+    [
+     1185,
+     1690
+    ],
+    [
+     1190,
+     1900
+    ],
+    [
+     1205,
+     2040
+    ],
+    [
+     916,
+     2040
+    ],
+    [
+     912,
+     1900
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1045,
+     1700
+    ],
+    "board": [
+     352,
+     432
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1058,
+     2020
+    ],
+    "board": [
+     355,
+     606
+    ]
+   },
+   "width_scale": 0.5,
+   "mirror": false,
+   "stretch": null,
+   "caps": [],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.76,
+    0.13,
+    0.08
+   ],
+   "placed": {
+    "x": 311,
+    "y": 422,
+    "w": 86,
+    "h": 198
+   },
+   "asset": "/_blob/ff3185e2b447aa8556c4fa8ceb0ec38b"
+  },
+  {
+   "name": "tailL2",
+   "z": 13,
+   "joint": "tL2",
+   "source": "sources/cutouts/AdobeStock_143525437_noir-figure_cutout.png",
+   "poly": [
+    [
+     402,
+     1990
+    ],
+    [
+     916,
+     1990
+    ],
+    [
+     920,
+     2150
+    ],
+    [
+     935,
+     2358
+    ],
+    [
+     250,
+     2358
+    ],
+    [
+     300,
+     2150
+    ],
+    [
+     395,
+     2060
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     658,
+     2020
+    ],
+    "board": [
+     272,
+     606
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     640,
+     2358
+    ],
+    "board": [
+     262,
+     792
+    ]
+   },
+   "width_scale": 0.5,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      658,
+      2020
+     ],
+     "radius": 258
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.78,
+    0.12,
+    0.07
+   ],
+   "placed": {
+    "x": 183,
+    "y": 461,
+    "w": 163,
+    "h": 336
+   },
+   "asset": "/_blob/e525bf8d3900e04b4e17d497a434f992"
+  },
+  {
+   "name": "tailL1",
+   "z": 14,
+   "joint": "tL1",
+   "source": "sources/cutouts/AdobeStock_143525437_noir-figure_cutout.png",
+   "poly": [
+    [
+     410,
+     1690
+    ],
+    [
+     905,
+     1690
+    ],
+    [
+     912,
+     1900
+    ],
+    [
+     916,
+     2040
+    ],
+    [
+     402,
+     2040
+    ],
+    [
+     404,
+     1900
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     660,
+     1700
+    ],
+    "board": [
+     274,
+     432
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     658,
+     2020
+    ],
+    "board": [
+     272,
+     606
+    ]
+   },
+   "width_scale": 0.5,
+   "mirror": false,
+   "stretch": null,
+   "caps": [],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.78,
+    0.12,
+    0.07
+   ],
+   "placed": {
+    "x": 200,
+    "y": 424,
+    "w": 144,
+    "h": 196
+   },
+   "asset": "/_blob/1496c1d8651f0bc471c9f4731a04b335"
+  },
+  {
+   "name": "shirt",
+   "z": 15,
+   "joint": "torso",
+   "source": "sources/cutouts/Figma_Kessler_generated_cutout.png",
+   "poly": [
+    [
+     285,
+     470
+    ],
+    [
+     480,
+     470
+    ],
+    [
+     540,
+     560
+    ],
+    [
+     520,
+     800
+    ],
+    [
+     440,
+     1010
+    ],
+    [
+     320,
+     1010
+    ],
+    [
+     290,
+     800
+    ],
+    [
+     260,
+     560
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     390,
+     480
+    ],
+    "board": [
+     300,
+     200
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     390,
+     1000
+    ],
+    "board": [
+     305,
+     380
+    ]
+   },
+   "width_scale": 1.26,
+   "mirror": false,
+   "stretch": null,
+   "caps": [],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.32,
+    0.2,
+    0.28
+   ],
+   "placed": {
+    "x": 246,
+    "y": 195,
+    "w": 122,
+    "h": 190
+   },
+   "asset": "/_blob/fd6858c6203bea02d82331b081de91c0"
+  },
+  {
+   "name": "coat",
+   "z": 16,
+   "joint": "torso",
+   "source": "sources/cutouts/AdobeStock_1203325538_trench-coats.jpg",
+   "poly": [
+    [
+     3400,
+     50
+    ],
+    [
+     3425,
+     42
+    ],
+    [
+     3610,
+     42
+    ],
+    [
+     3640,
+     100
+    ],
+    [
+     3660,
+     140
+    ],
+    [
+     3700,
+     150
+    ],
+    [
+     3740,
+     175
+    ],
+    [
+     3745,
+     210
+    ],
+    [
+     3725,
+     330
+    ],
+    [
+     3700,
+     450
+    ],
+    [
+     3690,
+     520
+    ],
+    [
+     3700,
+     590
+    ],
+    [
+     3600,
+     600
+    ],
+    [
+     3500,
+     596
+    ],
+    [
+     3380,
+     602
+    ],
+    [
+     3300,
+     590
+    ],
+    [
+     3310,
+     520
+    ],
+    [
+     3300,
+     450
+    ],
+    [
+     3285,
+     330
+    ],
+    [
+     3270,
+     210
+    ],
+    [
+     3280,
+     170
+    ],
+    [
+     3330,
+     140
+    ],
+    [
+     3370,
+     100
+    ]
+   ],
+   "hole": [
+    [
+     3458,
+     62
+    ],
+    [
+     3552,
+     62
+    ],
+    [
+     3566,
+     130
+    ],
+    [
+     3510,
+     300
+    ],
+    [
+     3448,
+     130
+    ]
+   ],
+   "fit_a": {
+    "photo": [
+     3510,
+     60
+    ],
+    "board": [
+     300,
+     202
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     3510,
+     580
+    ],
+    "board": [
+     302,
+     438
+    ]
+   },
+   "width_scale": 0.85,
+   "mirror": false,
+   "stretch": {
+    "c": 3510,
+    "knots": [
+     [
+      42,
+      1.15
+     ],
+     [
+      120,
+      1.4
+     ],
+     [
+      175,
+      1.66
+     ],
+     [
+      250,
+      1.55
+     ],
+     [
+      400,
+      1.16
+     ],
+     [
+      590,
+      0.97
+     ]
+    ]
+   },
+   "caps": [],
+   "border": false,
+   "white_background": true,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.56,
+    0.18,
+    0.15
+   ],
+   "placed": {
+    "x": 151,
+    "y": 193,
+    "w": 295,
+    "h": 257
+   },
+   "asset": "/_blob/bca2eeb9c428ccb7141fbb44621709b2"
+  },
+  {
+   "name": "head",
+   "z": 17,
+   "joint": "head",
+   "source": "sources/cutouts/Figma_Kessler_generated_cutout.png",
+   "poly": [
+    [
+     318,
+     322
+    ],
+    [
+     400,
+     286
+    ],
+    [
+     500,
+     242
+    ],
+    [
+     548,
+     222
+    ],
+    [
+     568,
+     250
+    ],
+    [
+     566,
+     300
+    ],
+    [
+     550,
+     368
+    ],
+    [
+     528,
+     420
+    ],
+    [
+     500,
+     458
+    ],
+    [
+     480,
+     476
+    ],
+    [
+     500,
+     500
+    ],
+    [
+     470,
+     520
+    ],
+    [
+     420,
+     520
+    ],
+    [
+     390,
+     500
+    ],
+    [
+     372,
+     455
+    ],
+    [
+     352,
+     476
+    ],
+    [
+     332,
+     470
+    ],
+    [
+     331,
+     455
+    ],
+    [
+     352,
+     425
+    ],
+    [
+     344,
+     400
+    ],
+    [
+     330,
+     362
+    ],
+    [
+     318,
+     336
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     450,
+     490
+    ],
+    "board": [
+     300,
+     238
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     450,
+     290
+    ],
+    "board": [
+     300,
+     154
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": true,
+   "stretch": null,
+   "caps": [],
+   "border": true,
+   "white_background": false,
+   "brim_shade": true,
+   "halftone_in_lights": false,
+   "ink": [
+    0.8,
+    0.1,
+    0.06
+   ],
+   "placed": {
+    "x": 248,
+    "y": 123,
+    "w": 108,
+    "h": 131
+   },
+   "asset": "/_blob/d43afc92dc58b7d258bf38901f0925b9"
+  },
+  {
+   "name": "hat",
+   "z": 18,
+   "joint": "hat",
+   "source": "sources/cutouts/AdobeStock_491302742_fedora_cutout.png",
+   "poly": [
+    [
+     370,
+     760
+    ],
+    [
+     740,
+     700
+    ],
+    [
+     760,
+     330
+    ],
+    [
+     1660,
+     330
+    ],
+    [
+     1680,
+     700
+    ],
+    [
+     1915,
+     760
+    ],
+    [
+     1915,
+     1270
+    ],
+    [
+     370,
+     1270
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     378,
+     1100
+    ],
+    "board": [
+     226,
+     118
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1908,
+     1100
+    ],
+    "board": [
+     380,
+     166
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": false,
+   "stretch": null,
+   "caps": [],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.44,
+    0.18,
+    0.22
+   ],
+   "placed": {
+    "x": 228,
+    "y": 56,
+    "w": 159,
+    "h": 114
+   },
+   "asset": "/_blob/f9c2986624dabd17d7134a19c198b951"
+  },
+  {
+   "name": "upperB",
+   "z": 19,
+   "joint": "bu",
+   "source": "sources/cutouts/AdobeStock_536238946_back-view-suit_cutout.png",
+   "poly": [
+    [
+     330,
+     700
+    ],
+    [
+     420,
+     715
+    ],
+    [
+     410,
+     850
+    ],
+    [
+     360,
+     980
+    ],
+    [
+     280,
+     1090
+    ],
+    [
+     210,
+     1170
+    ],
+    [
+     130,
+     1200
+    ],
+    [
+     80,
+     1150
+    ],
+    [
+     100,
+     1050
+    ],
+    [
+     170,
+     930
+    ],
+    [
+     250,
+     800
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     345,
+     780
+    ],
+    "board": [
+     166,
+     256
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     150,
+     1130
+    ],
+    "board": [
+     178,
+     404
+    ]
+   },
+   "width_scale": 0.86,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      345,
+      780
+     ],
+     "radius": 80
+    },
+    {
+     "centre": [
+      150,
+      1130
+     ],
+     "radius": 70
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.82,
+    0.11,
+    0.05
+   ],
+   "placed": {
+    "x": 158,
+    "y": 220,
+    "w": 49,
+    "h": 211
+   },
+   "asset": "/_blob/2107439dab22d1f81ca8917e1ed9f687"
+  },
+  {
+   "name": "foreB",
+   "z": 20,
+   "joint": "bf",
+   "source": "sources/cutouts/AdobeStock_496429896_black-long-sleeve_cutout.png",
+   "poly": [
+    [
+     1345,
+     1000
+    ],
+    [
+     1455,
+     990
+    ],
+    [
+     1525,
+     1330
+    ],
+    [
+     1590,
+     1660
+    ],
+    [
+     1555,
+     1722
+    ],
+    [
+     1485,
+     1722
+    ],
+    [
+     1430,
+     1520
+    ],
+    [
+     1355,
+     1240
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1400,
+     1060
+    ],
+    "board": [
+     178,
+     404
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1530,
+     1690
+    ],
+    "board": [
+     184,
+     539
+    ]
+   },
+   "width_scale": 1.08,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      1400,
+      1060
+     ],
+     "radius": 60
+    }
+   ],
+   "border": false,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.82,
+    0.11,
+    0.05
+   ],
+   "placed": {
+    "x": 161,
+    "y": 389,
+    "w": 38,
+    "h": 158
+   },
+   "asset": "/_blob/b321b88eeaf7788b456758827d8fa04d"
+  },
+  {
+   "name": "fistB",
+   "z": 21,
+   "joint": "bh",
+   "source": "sources/cutouts/AdobeStock_356050861_fist-bump_cutout.png",
+   "poly": [
+    [
+     1185,
+     400
+    ],
+    [
+     1300,
+     380
+    ],
+    [
+     1500,
+     370
+    ],
+    [
+     1700,
+     370
+    ],
+    [
+     1760,
+     420
+    ],
+    [
+     1760,
+     780
+    ],
+    [
+     1650,
+     840
+    ],
+    [
+     1450,
+     850
+    ],
+    [
+     1250,
+     820
+    ],
+    [
+     1185,
+     760
+    ],
+    [
+     1180,
+     560
+    ]
+   ],
+   "hole": null,
+   "fit_a": {
+    "photo": [
+     1690,
+     580
+    ],
+    "board": [
+     184,
+     539
+    ]
+   },
+   "fit_b": {
+    "photo": [
+     1205,
+     580
+    ],
+    "board": [
+     183,
+     605
+    ]
+   },
+   "width_scale": 1.0,
+   "mirror": false,
+   "stretch": null,
+   "caps": [
+    {
+     "centre": [
+      1690,
+      580
+     ],
+     "radius": 110
+    }
+   ],
+   "border": true,
+   "white_background": false,
+   "brim_shade": false,
+   "halftone_in_lights": true,
+   "ink": [
+    0.66,
+    0.18,
+    0.1
+   ],
+   "placed": {
+    "x": 154,
+    "y": 523,
+    "w": 65,
+    "h": 88
+   },
+   "asset": "/_blob/ede1e8de1ecccc0cffa94252901ddab0"
+  }
+ ],
+ "order": [
+  "tailK2",
+  "tailK1",
+  "thighB",
+  "shinB",
+  "thighF",
+  "shinF",
+  "upperF",
+  "foreF",
+  "fistF",
+  "pointF",
+  "jabF",
+  "tailR2",
+  "tailR1",
+  "tailL2",
+  "tailL1",
+  "shirt",
+  "coat",
+  "head",
+  "hat",
+  "upperB",
+  "foreB",
+  "fistB"
+ ],
+ "poses": {
+  "STAND": {
+   "root": 0,
+   "torsoBack": 0,
+   "torso": 0,
+   "legB": 3,
+   "shinB": -1,
+   "legF": -3,
+   "shinF": 1,
+   "bu": 0,
+   "bf": -2,
+   "bh": 0,
+   "head": 5,
+   "hat": 0,
+   "fu": 0,
+   "ff": 3,
+   "fh": 0,
+   "tK1": 0,
+   "tK2": 0,
+   "tL1": 0,
+   "tL2": 0,
+   "tR1": 0,
+   "tR2": 0
+  },
+  "JAB": {
+   "root": 0,
+   "torsoBack": 11,
+   "torso": 11,
+   "legB": 24,
+   "shinB": -4,
+   "legF": -30,
+   "shinF": 26,
+   "bu": -24,
+   "bf": -128,
+   "bh": 0,
+   "head": 4,
+   "hat": -10,
+   "fu": -86,
+   "ff": -2,
+   "fh": 0,
+   "tK1": 46,
+   "tK2": 30,
+   "tL1": 20,
+   "tL2": 22,
+   "tR1": 26,
+   "tR2": 24
+  },
+  "LEAN": {
+   "root": 0,
+   "torsoBack": 15,
+   "torso": 15,
+   "legB": 14,
+   "shinB": -2,
+   "legF": -16,
+   "shinF": 14,
+   "bu": -8,
+   "bf": -12,
+   "bh": 0,
+   "head": 10,
+   "hat": 6,
+   "fu": -55,
+   "ff": -38,
+   "fh": -14,
+   "tK1": 16,
+   "tK2": 10,
+   "tL1": 7,
+   "tL2": 6,
+   "tR1": 10,
+   "tR2": 8
+  },
+  "HIT": {
+   "root": 0,
+   "torsoBack": -16,
+   "torso": -16,
+   "legB": -4,
+   "shinB": 4,
+   "legF": 6,
+   "shinF": 10,
+   "bu": 30,
+   "bf": -60,
+   "bh": 0,
+   "head": -20,
+   "hat": -40,
+   "fu": -30,
+   "ff": -55,
+   "fh": -10,
+   "tK1": -22,
+   "tK2": -16,
+   "tL1": -14,
+   "tL2": -12,
+   "tR1": -20,
+   "tR2": -16
+  },
+  "KEEP": {
+   "root": 0,
+   "torsoBack": 2,
+   "torso": 2,
+   "legB": 3,
+   "shinB": -1,
+   "legF": -3,
+   "shinF": 1,
+   "bu": -22,
+   "bf": -92,
+   "bh": -68,
+   "head": 9,
+   "hat": 0,
+   "fu": 0,
+   "ff": 3,
+   "fh": 0,
+   "tK1": 0,
+   "tK2": 0,
+   "tL1": 0,
+   "tL2": 0,
+   "tR1": 0,
+   "tR2": 0
+  },
+  "MATCH": {
+   "root": 0,
+   "torsoBack": 3,
+   "torso": 3,
+   "legB": 3,
+   "shinB": -1,
+   "legF": -3,
+   "shinF": 1,
+   "bu": 0,
+   "bf": -2,
+   "bh": 0,
+   "head": 8,
+   "hat": 0,
+   "fu": -8,
+   "ff": -134,
+   "fh": -56,
+   "tK1": 0,
+   "tK2": 0,
+   "tL1": 0,
+   "tL2": 0,
+   "tR1": 0,
+   "tR2": 0
+  },
+  "LEANON": {
+   "root": 0,
+   "torsoBack": 12,
+   "torso": 12,
+   "legB": 12,
+   "shinB": -1,
+   "legF": -14,
+   "shinF": 12,
+   "bu": -39,
+   "bf": -78,
+   "bh": 15,
+   "head": 10,
+   "hat": 0,
+   "fu": 0,
+   "ff": 3,
+   "fh": 0,
+   "tK1": 8,
+   "tK2": 6,
+   "tL1": 4,
+   "tL2": 0,
+   "tR1": 5,
+   "tR2": 0
+  },
+  "YANK": {
+   "root": 0,
+   "torsoBack": 4,
+   "torso": 4,
+   "legB": 12,
+   "shinB": -1,
+   "legF": -14,
+   "shinF": 12,
+   "bu": -18,
+   "bf": -104,
+   "bh": 36,
+   "head": 6,
+   "hat": 0,
+   "fu": 0,
+   "ff": 3,
+   "fh": 0,
+   "tK1": 8,
+   "tK2": 6,
+   "tL1": 4,
+   "tL2": 0,
+   "tR1": 5,
+   "tR2": 0
+  }
+ },
+ "props": {
+  "CIG_TIP": [
+   350.0,
+   224.6
+  ],
+  "LIGHTER": [
+   184,
+   611
+  ],
+  "FLAME": [
+   184,
+   631
+  ],
+  "MATCHBOOK": [
+   419,
+   607
+  ]
+ },
+ "backdrop_assets": {
+  "bg_skyline": "/_blob/a1efd82e218c833993d8088336631227",
+  "bg_lamp": "/_blob/b1b9b92c5233f1a2b790dcc788faee1c"
+ }
+}

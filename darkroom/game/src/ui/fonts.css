@@ -1,0 +1,18 @@
+/* One font per kind of text (Look.md). Boston Traffic and 28 Days Later aren't in the
+   repo; if their files are missing, the monospace fallback at the end is used. */
+@font-face { font-family: 'Top Secret'; src: url('/fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Boston Traffic'; src: url('/fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: '28 Days Later'; src: url('/fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf') format('truetype'); font-display: swap; }
+/* Courier Prime is a free font (Open Font License), so it ships with the game. */
+@font-face { font-family: 'Courier Prime'; font-weight: 400; src: url('./fonts/courier-prime-regular.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Courier Prime'; font-weight: 700; src: url('./fonts/courier-prime-bold.woff2') format('woff2'); font-display: swap; }
+/* Reenie Beanie, a free handwriting font (Open Font License): the detective's own hand in the notebook. */
+@font-face { font-family: 'Reenie Beanie'; src: url('./fonts/reenie-beanie.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --hand: 'Reenie Beanie', 'Courier Prime', cursive;   /* the notebook */
+  --stamp: 'Top Secret', 'Courier New', monospace;      /* stamps and numbers */
+  --head: '28 Days Later', 'Courier New', monospace;    /* headlines and card names */
+  --label: 'Boston Traffic', 'Courier New', monospace;  /* labels and buttons */
+  --type: 'Courier Prime', 'Courier New', monospace;    /* reading text */
+}

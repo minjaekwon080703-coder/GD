@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom title screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&amp;display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#0a0a0a}
+a{color:#9d9d9d}a:hover{color:#b4b4b4}
+.strip{display:block;transition:translate .15s ease-out, filter .15s ease-out}
+.ink{display:block;padding:7px 13px 6px;font-family:'Boston Traffic','Courier New',monospace;font-size:22px;line-height:1;transition:background-color .15s ease-out, color .15s ease-out}
+.menu-btn:hover .strip,.menu-btn:focus-visible .strip,.is-current .strip{translate:0 -4px;filter:drop-shadow(0 9px 8px rgba(0,0,0,0.85))}
+.menu-btn:hover .ink,.menu-btn:focus-visible .ink{background:#b4b4b4 !important;color:#141414 !important}
+.menu-btn:focus-visible{outline:2px solid #b4b4b4;outline-offset:4px}
+.plx{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+@keyframes sway{from{rotate:-1.2deg}to{rotate:1.2deg}}
+.sway{animation:sway 4.5s ease-in-out infinite alternate}
+@keyframes swing{from{rotate:-2.5deg}to{rotate:2.5deg}}
+.swing{animation:swing 3.2s ease-in-out infinite alternate;animation-delay:-1.7s}
+@media (prefers-reduced-motion: reduce){.sway,.swing{animation:none}.plx,.strip,.ink{transition:none}}
+</style>
+</helmet>
+<div onMouseMove="{{move}}" onMouseLeave="{{leave}}" style="position: relative; width: 1280px; height: 720px; overflow: hidden; background: #0a0a0a; font-family: 'Boston Traffic', 'Courier New', monospace; color: #9d9d9d">
+
+<div class="plx" aria-hidden="true" style="position: absolute; left: -24px; top: -24px; width: 1328px; height: 768px; pointer-events: none; transform: {{roomT}}">
+<svg width="1328" height="768" viewBox="-24 -24 1328 768" style="position: absolute; left: 0; top: 0">
+<path d="M-24 -24 L8 -21 L33 -9 L62 -2 L90 2 L116 5 L148 13 L175 21 L204 24 L206 51 L203 73 L205 105 L203 124 L206 152 L207 181 L205 204 L205 231 L209 260 L203 286 L202 312 L207 339 L203 359 L208 392 L207 415 L208 438 L206 466 L182 483 L163 498 L137 515 L117 531 L92 543 L66 560 L43 575 L19 594 L-5 606 L-24 624 L-23 597 L-27 568 L-26 544 L-25 514 L-25 485 L-24 465 L-24 433 L-24 411 L-23 382 L-27 357 L-21 324 L-24 303 L-25 273 L-23 244 L-23 222 L-21 192 L-24 169 L-21 138 L-24 108 L-27 84 L-21 54 L-26 29 L-24 5 Z" fill="#0d0d0d"></path>
+<path d="M1304 -24 L1275 -15 L1250 -10 L1217 -6 L1188 -1 L1158 7 L1135 10 L1101 15 L1076 24 L1076 50 L1077 74 L1077 100 L1076 132 L1074 158 L1077 180 L1079 210 L1077 234 L1072 260 L1076 283 L1075 314 L1076 335 L1075 364 L1076 385 L1078 416 L1072 440 L1076 466 L1098 485 L1118 496 L1147 513 L1170 532 L1190 542 L1215 564 L1232 578 L1260 596 L1277 605 L1304 624 L1306 601 L1306 569 L1308 545 L1304 520 L1302 486 L1302 459 L1307 435 L1304 412 L1308 378 L1306 356 L1305 330 L1302 296 L1303 275 L1300 249 L1301 216 L1303 194 L1302 161 L1304 140 L1305 111 L1302 86 L1306 58 L1306 31 L1304 4 Z" fill="#0f0f0f"></path>
+<path d="M186 18 L216 18 L242 17 L268 17 L292 19 L317 16 L343 16 L369 22 L397 22 L427 23 L452 24 L482 20 L509 20 L536 18 L558 22 L589 22 L611 20 L644 22 L665 22 L689 19 L720 21 L749 25 L774 22 L797 22 L823 23 L857 26 L878 27 L908 22 L932 21 L960 23 L989 26 L1011 24 L1041 27 L1071 28 L1094 26 L1097 55 L1096 79 L1092 108 L1095 133 L1093 158 L1094 180 L1088 206 L1092 232 L1093 259 L1093 284 L1088 313 L1094 340 L1090 369 L1092 391 L1091 419 L1091 442 L1090 470 L1064 473 L1041 469 L1014 469 L981 466 L958 468 L932 472 L904 467 L879 468 L853 469 L824 465 L798 465 L771 471 L748 465 L721 471 L689 464 L666 469 L637 465 L610 469 L584 469 L559 469 L533 469 L505 469 L478 464 L454 463 L430 465 L401 467 L374 469 L352 468 L320 462 L299 461 L271 464 L244 468 L215 465 L190 464 L189 435 L188 415 L187 382 L192 359 L192 332 L185 304 L187 284 L190 251 L185 231 L186 203 L186 176 L189 150 L185 121 L188 98 L184 74 L186 45 Z" fill="#131313"></path>
+<path d="M170 456 L200 454 L219 454 L252 457 L274 456 L297 454 L330 457 L352 455 L379 455 L402 459 L430 462 L456 456 L483 458 L511 460 L540 456 L564 457 L586 456 L615 459 L643 458 L664 461 L695 460 L719 461 L744 464 L767 463 L799 457 L821 461 L850 457 L879 458 L903 459 L927 464 L954 463 L977 460 L1003 464 L1029 461 L1059 464 L1085 463 L1110 462 L1132 481 L1156 493 L1171 513 L1194 529 L1215 540 L1242 560 L1258 574 L1282 591 L1304 606 L1302 632 L1307 662 L1307 691 L1306 715 L1304 744 L1279 743 L1254 748 L1226 742 L1198 746 L1174 743 L1145 742 L1122 743 L1097 746 L1070 747 L1040 741 L1018 741 L992 744 L968 744 L937 745 L911 742 L887 745 L859 745 L839 745 L809 743 L786 741 L757 741 L731 748 L705 746 L680 747 L654 742 L630 742 L597 747 L577 744 L551 746 L521 747 L496 740 L469 745 L446 747 L423 740 L391 743 L364 743 L343 744 L317 745 L287 744 L266 742 L236 742 L212 742 L188 743 L159 747 L132 743 L102 743 L83 743 L53 744 L31 743 L4 747 L-24 744 L-24 716 L-26 687 L-23 660 L-27 633 L-24 606 L-3 592 L19 571 L43 558 L59 539 L83 523 L109 507 L129 492 L148 471 Z" fill="#0c0c0c"></path>
+</svg>
+
+<img src="../blobs/70f46feec91da74f8148441d30f9a7a8.webp" alt="" style="position: absolute; left: 236px; top: 128px; width: 830px; height: 338px; transform: rotate(-0.8deg); clip-path: polygon(0.0% 1.7%, 3.3% 0.9%, 6.7% 1.0%, 10.0% 1.0%, 13.3% 1.6%, 16.7% 1.5%, 20.0% 0.2%, 23.3% 0.1%, 26.7% 1.8%, 30.0% 1.2%, 33.3% 1.7%, 36.7% 0.7%, 40.0% 2.4%, 43.3% 1.6%, 46.7% 1.7%, 50.0% 2.9%, 53.3% 0.0%, 56.7% 2.8%, 60.0% 2.6%, 63.3% 1.0%, 66.7% 2.5%, 70.0% 2.4%, 73.3% 0.5%, 76.7% 0.2%, 80.0% 1.8%, 83.3% 2.4%, 86.7% 2.6%, 90.0% 0.2%, 93.3% 2.6%, 96.7% 2.0%, 100.0% 1.7%, 99.8% 12.5%, 99.6% 25.0%, 99.2% 37.5%, 99.2% 50.0%, 99.7% 62.5%, 99.5% 75.0%, 100.0% 87.5%, 100.0% 96.5%, 96.7% 97.8%, 93.3% 97.7%, 90.0% 99.1%, 86.7% 98.1%, 83.3% 96.8%, 80.0% 99.9%, 76.7% 99.8%, 73.3% 97.3%, 70.0% 98.2%, 66.7% 98.4%, 63.3% 97.8%, 60.0% 98.1%, 56.7% 97.0%, 53.3% 99.5%, 50.0% 99.0%, 46.7% 98.0%, 43.3% 97.3%, 40.0% 97.6%, 36.7% 98.9%, 33.3% 99.9%, 30.0% 98.0%, 26.7% 99.0%, 23.3% 99.7%, 20.0% 98.3%, 16.7% 99.7%, 13.3% 99.3%, 10.0% 99.2%, 6.7% 96.8%, 3.3% 97.8%, 0.0% 97.8%, 0.3% 87.5%, 0.5% 75.0%, 0.1% 62.5%, 0.5% 50.0%, 0.8% 37.5%, 0.2% 25.0%, 0.6% 12.5%); filter: drop-shadow(0 8px 10px rgba(0,0,0,0.8))">
+
+<div style="position: absolute; left: 20px; top: 150px; width: 168px; height: 178px; transform-origin: 0 50%; transform: perspective(520px) rotateY(34deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.8))">
+<img src="../blobs/d45d9f4b1fa5b052e2b7a275ba136e67.webp" alt="" style="display: block; width: 168px; height: 178px; clip-path: polygon(0.0% 0.7%, 10.0% 0.7%, 20.0% 1.1%, 30.0% 1.4%, 40.0% 0.5%, 50.0% 1.4%, 60.0% 1.4%, 70.0% 0.8%, 80.0% 0.4%, 90.0% 1.1%, 100.0% 1.4%, 97.0% 8.3%, 97.5% 16.7%, 98.9% 25.0%, 96.4% 33.3%, 98.4% 41.7%, 97.5% 50.0%, 96.4% 58.3%, 98.8% 66.7%, 98.5% 75.0%, 96.6% 83.3%, 99.6% 91.7%, 100.0% 98.8%, 90.0% 99.7%, 80.0% 99.4%, 70.0% 99.0%, 60.0% 99.4%, 50.0% 99.0%, 40.0% 99.3%, 30.0% 99.5%, 20.0% 98.9%, 10.0% 99.9%, 0.0% 98.6%, 1.7% 91.7%, 1.0% 83.3%, 2.7% 75.0%, 0.3% 66.7%, 1.7% 58.3%, 2.1% 50.0%, 1.5% 41.7%, 2.0% 33.3%, 1.6% 25.0%, 0.5% 16.7%, 1.6% 8.3%)">
+</div>
+
+<div style="position: absolute; left: 254px; top: 330px; width: 240px; height: 150px; transform: rotate(-5deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.75))">
+<div style="width: 100%; height: 100%; box-sizing: border-box; padding: 12px 14px; background: #8a8a8a; clip-path: polygon(0.0% 1.3%, 5.0% 2.4%, 10.0% 0.5%, 15.0% 2.0%, 20.0% 2.5%, 25.0% 1.6%, 30.0% 2.5%, 35.0% 2.8%, 40.0% 2.8%, 45.0% 0.2%, 50.0% 2.8%, 55.0% 2.1%, 60.0% 1.6%, 65.0% 1.9%, 70.0% 3.0%, 75.0% 1.9%, 80.0% 2.2%, 85.0% 2.2%, 90.0% 0.1%, 95.0% 2.7%, 100.0% 1.6%, 98.8% 12.5%, 99.7% 25.0%, 99.1% 37.5%, 99.7% 50.0%, 99.6% 62.5%, 98.7% 75.0%, 99.5% 87.5%, 100.0% 97.7%, 95.0% 98.4%, 90.0% 98.6%, 85.0% 99.2%, 80.0% 98.9%, 75.0% 98.3%, 70.0% 97.1%, 65.0% 97.7%, 60.0% 99.3%, 55.0% 97.0%, 50.0% 99.1%, 45.0% 99.0%, 40.0% 99.3%, 35.0% 99.4%, 30.0% 97.2%, 25.0% 98.6%, 20.0% 98.4%, 15.0% 97.1%, 10.0% 97.1%, 5.0% 98.1%, 0.0% 98.0%, 0.7% 87.5%, 0.3% 75.0%, 1.0% 62.5%, 0.1% 50.0%, 0.8% 37.5%, 0.7% 25.0%, 0.9% 12.5%); position: relative">
+<div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 22px; color: #1f1f1f; letter-spacing: 1px">LATE EDITION</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 5px"><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a; width: 70%"></div><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a"></div></div>
+<img src="../blobs/10d510ac075bd40946415931439d5b18.webp" alt="" style="display: block; width: 100%; height: 52px; object-fit: cover">
+<div style="display: flex; flex-direction: column; gap: 5px"><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a; width: 80%"></div><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a"></div><div style="height: 3px; background: #5a5a5a; width: 60%"></div><div style="height: 3px; background: #5a5a5a"></div></div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(101,34,34,0.12); mix-blend-mode: multiply"></div>
+</div>
+</div>
+
+<div style="position: absolute; left: 668px; top: 316px; width: 206px; height: 146px; transform: rotate(5deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.75))">
+<div style="width: 100%; height: 100%; box-sizing: border-box; padding: 9px 8px 8px; background: #a6a6a6; clip-path: polygon(0.0% 3.7%, 6.2% 5.8%, 12.5% 2.6%, 18.8% 3.4%, 25.0% 6.1%, 31.2% 3.0%, 37.5% 4.0%, 43.8% 6.6%, 50.0% 4.2%, 56.2% 5.9%, 62.5% 4.9%, 68.8% 0.4%, 75.0% 0.8%, 81.2% 1.4%, 87.5% 3.4%, 93.8% 3.2%, 100.0% 0.7%, 99.0% 16.7%, 99.4% 33.3%, 99.9% 50.0%, 99.1% 66.7%, 99.9% 83.3%, 100.0% 99.8%, 93.8% 99.3%, 87.5% 98.9%, 81.2% 100.0%, 75.0% 99.8%, 68.8% 98.9%, 62.5% 99.0%, 56.2% 99.7%, 50.0% 99.5%, 43.8% 98.8%, 37.5% 99.3%, 31.2% 99.0%, 25.0% 99.1%, 18.8% 99.2%, 12.5% 98.9%, 6.2% 99.9%, 0.0% 99.5%, 0.7% 83.3%, 0.1% 66.7%, 0.8% 50.0%, 0.1% 33.3%, 0.6% 16.7%); position: relative">
+<img src="../blobs/16ad7f8c5fb5a625eb8d2b6657bb1859.webp" alt="" style="display: block; width: 190px; height: 127px; clip-path: polygon(0.0% 1.8%, 6.2% 1.0%, 12.5% 0.4%, 18.8% 3.0%, 25.0% 0.7%, 31.2% 3.5%, 37.5% 0.1%, 43.8% 4.2%, 50.0% 1.7%, 56.2% 1.1%, 62.5% 3.6%, 68.8% 5.8%, 75.0% 3.7%, 81.2% 2.8%, 87.5% 5.7%, 93.8% 3.9%, 100.0% 0.9%, 100.0% 50.0%, 100.0% 100.0%, 93.8% 100.0%, 87.5% 100.0%, 81.2% 100.0%, 75.0% 100.0%, 68.8% 100.0%, 62.5% 100.0%, 56.2% 100.0%, 50.0% 100.0%, 43.8% 100.0%, 37.5% 100.0%, 31.2% 100.0%, 25.0% 100.0%, 18.8% 100.0%, 12.5% 100.0%, 6.2% 100.0%, 0.0% 100.0%, 0.0% 50.0%)">
+<div style="position: absolute; inset: 0; background: rgba(101,34,34,0.14); mix-blend-mode: multiply"></div>
+</div>
+</div>
+<div style="position: absolute; left: 746px; top: 312px; width: 54px; height: 15px; background: rgba(140,140,140,0.5); transform: rotate(-7deg); clip-path: polygon(0.0% 0.0%, 16.7% 0.0%, 33.3% 0.0%, 50.0% 0.0%, 66.7% 0.0%, 83.3% 0.0%, 100.0% 0.0%, 96.0% 33.3%, 97.4% 66.7%, 100.0% 100.0%, 83.3% 100.0%, 66.7% 100.0%, 50.0% 100.0%, 33.3% 100.0%, 16.7% 100.0%, 0.0% 100.0%, 6.0% 66.7%, 1.7% 33.3%)"></div>
+
+<div style="position: absolute; left: 930px; top: 262px; width: 116px; height: 116px; transform: rotate(-8deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.8))">
+<img src="../blobs/cdd0ccc8a4830a15941ea2795dab60a7.webp" alt="" style="position: absolute; left: 0; top: 0; width: 116px; height: 116px">
+<div style="position: absolute; left: 6px; top: 6px; width: 104px; height: 104px; border-radius: 50%; background: rgba(101,34,34,0.14); mix-blend-mode: multiply"></div>
+<img src="../blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png" alt="" style="position: absolute; left: 54.8px; top: 33.45px; width: 6.5px; height: 34.5px; transform-origin: 3.2px 24.55px; transform: rotate(97.5deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7))">
+<img src="../blobs/9d7fa22bd8b70a38b15afa6bb21fe200.png" alt="" style="position: absolute; left: 54.95px; top: 23.65px; width: 6px; height: 43.5px; transform-origin: 3.05px 34.35px; transform: rotate(90deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7))">
+<div style="position: absolute; left: 54.5px; top: 54.5px; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8d8d8d 0, #4d4d4d 45%, #222222 100%); box-shadow: 0 1px 2px rgba(0,0,0,0.8)"></div>
+</div>
+<div style="position: absolute; left: 962px; top: 254px; width: 50px; height: 15px; background: rgba(140,140,140,0.5); transform: rotate(-14deg); clip-path: polygon(0.0% 0.0%, 16.7% 0.0%, 33.3% 0.0%, 50.0% 0.0%, 66.7% 0.0%, 83.3% 0.0%, 100.0% 0.0%, 98.3% 33.3%, 99.6% 66.7%, 100.0% 100.0%, 83.3% 100.0%, 66.7% 100.0%, 50.0% 100.0%, 33.3% 100.0%, 16.7% 100.0%, 0.0% 100.0%, 1.1% 66.7%, 5.1% 33.3%)"></div>
+
+<img src="../blobs/55255766a07f98ccbf7778f2bb1e739c.webp" alt="" style="position: absolute; left: 0; top: 449px; width: 1328px; height: 225px; clip-path: polygon(0.0% 2.3%, 2.5% 2.9%, 5.0% 1.2%, 7.5% 1.7%, 10.0% 1.6%, 12.5% 0.4%, 15.0% 1.4%, 17.5% 0.5%, 20.0% 1.4%, 22.5% 2.1%, 25.0% 1.1%, 27.5% 0.6%, 30.0% 1.2%, 32.5% 2.7%, 35.0% 1.1%, 37.5% 3.0%, 40.0% 2.2%, 42.5% 1.7%, 45.0% 1.2%, 47.5% 0.8%, 50.0% 1.1%, 52.5% 2.6%, 55.0% 0.7%, 57.5% 1.9%, 60.0% 2.9%, 62.5% 2.3%, 65.0% 2.8%, 67.5% 1.3%, 70.0% 1.8%, 72.5% 2.5%, 75.0% 2.0%, 77.5% 0.4%, 80.0% 2.5%, 82.5% 1.8%, 85.0% 0.1%, 87.5% 2.2%, 90.0% 1.0%, 92.5% 0.3%, 95.0% 1.2%, 97.5% 2.1%, 100.0% 0.6%, 100.0% 50.0%, 100.0% 98.5%, 97.5% 98.1%, 95.0% 98.7%, 92.5% 98.8%, 90.0% 98.3%, 87.5% 99.0%, 85.0% 98.3%, 82.5% 98.9%, 80.0% 98.5%, 77.5% 99.3%, 75.0% 99.3%, 72.5% 99.0%, 70.0% 99.5%, 67.5% 99.4%, 65.0% 99.5%, 62.5% 99.5%, 60.0% 98.5%, 57.5% 99.6%, 55.0% 99.9%, 52.5% 98.5%, 50.0% 99.6%, 47.5% 98.9%, 45.0% 98.8%, 42.5% 98.1%, 40.0% 99.1%, 37.5% 99.4%, 35.0% 99.6%, 32.5% 99.7%, 30.0% 98.3%, 27.5% 99.0%, 25.0% 99.1%, 22.5% 98.2%, 20.0% 98.7%, 17.5% 99.4%, 15.0% 98.3%, 12.5% 98.9%, 10.0% 99.4%, 7.5% 99.7%, 5.0% 99.1%, 2.5% 99.9%, 0.0% 99.7%, 0.0% 50.0%); filter: drop-shadow(0 14px 12px rgba(0,0,0,0.9))">
+<div style="position: absolute; left: 0; top: 449px; width: 1328px; height: 60px; background: rgba(130,54,50,0.22); mix-blend-mode: multiply; clip-path: polygon(0.0% 2.0%, 2.5% 2.3%, 5.0% 1.1%, 7.5% 2.0%, 10.0% 0.7%, 12.5% 1.3%, 15.0% 1.0%, 17.5% 0.5%, 20.0% 2.6%, 22.5% 1.5%, 25.0% 1.1%, 27.5% 2.2%, 30.0% 2.4%, 32.5% 1.1%, 35.0% 0.6%, 37.5% 0.8%, 40.0% 0.1%, 42.5% 0.2%, 45.0% 1.0%, 47.5% 0.5%, 50.0% 1.2%, 52.5% 0.1%, 55.0% 2.5%, 57.5% 2.0%, 60.0% 2.5%, 62.5% 1.6%, 65.0% 0.1%, 67.5% 0.7%, 70.0% 1.2%, 72.5% 2.3%, 75.0% 1.3%, 77.5% 1.8%, 80.0% 0.5%, 82.5% 0.9%, 85.0% 2.2%, 87.5% 1.0%, 90.0% 2.0%, 92.5% 2.0%, 95.0% 1.8%, 97.5% 1.3%, 100.0% 0.6%, 100.0% 50.0%, 100.0% 100.0%, 97.5% 100.0%, 95.0% 100.0%, 92.5% 100.0%, 90.0% 100.0%, 87.5% 100.0%, 85.0% 100.0%, 82.5% 100.0%, 80.0% 100.0%, 77.5% 100.0%, 75.0% 100.0%, 72.5% 100.0%, 70.0% 100.0%, 67.5% 100.0%, 65.0% 100.0%, 62.5% 100.0%, 60.0% 100.0%, 57.5% 100.0%, 55.0% 100.0%, 52.5% 100.0%, 50.0% 100.0%, 47.5% 100.0%, 45.0% 100.0%, 42.5% 100.0%, 40.0% 100.0%, 37.5% 100.0%, 35.0% 100.0%, 32.5% 100.0%, 30.0% 100.0%, 27.5% 100.0%, 25.0% 100.0%, 22.5% 100.0%, 20.0% 100.0%, 17.5% 100.0%, 15.0% 100.0%, 12.5% 100.0%, 10.0% 100.0%, 7.5% 100.0%, 5.0% 100.0%, 2.5% 100.0%, 0.0% 100.0%, 0.0% 50.0%)"></div>
+
+<div style="position: absolute; left: 634px; top: -176px; width: 900px; height: 700px; background: #823632; opacity: {{tissueA}}; clip-path: polygon(98.5% 50.0%, 98.0% 59.0%, 96.1% 67.9%, 85.5% 72.0%, 86.7% 83.4%, 78.8% 88.1%, 71.5% 93.3%, 63.3% 96.6%, 53.9% 92.0%, 46.2% 91.4%, 36.6% 97.0%, 29.1% 92.1%, 21.8% 87.3%, 17.7% 79.4%, 9.8% 74.9%, 11.6% 64.9%, 8.7% 57.7%, 4.0% 50.0%, 4.1% 41.4%, 4.8% 32.5%, 9.7% 25.1%, 14.4% 17.5%, 22.6% 13.7%, 30.6% 11.1%, 37.6% 6.3%, 46.0% 6.9%, 54.4% 2.9%, 63.5% 2.5%, 68.2% 13.5%, 79.9% 10.4%, 80.7% 22.0%, 91.5% 24.3%, 88.2% 35.2%, 92.7% 42.0%)"></div>
+<div style="position: absolute; left: 804px; top: -46px; width: 560px; height: 440px; background: #8b3c39; opacity: {{tissueB}}; clip-path: polygon(99.8% 50.0%, 96.7% 59.9%, 91.3% 68.4%, 85.3% 75.6%, 78.7% 81.9%, 70.7% 85.8%, 63.6% 92.0%, 55.1% 98.5%, 45.8% 90.0%, 37.5% 88.4%, 28.4% 87.3%, 17.1% 86.5%, 15.2% 75.3%, 12.0% 66.9%, 9.1% 58.7%, 8.5% 50.0%, 3.6% 40.1%, 6.3% 30.6%, 10.1% 21.0%, 20.1% 16.8%, 29.2% 14.0%, 37.6% 11.9%, 45.1% 3.8%, 54.3% 9.3%, 64.4% 5.8%, 74.7% 7.3%, 82.4% 14.0%, 87.7% 22.6%, 87.8% 33.2%, 89.2% 41.7%)"></div>
+<div style="position: absolute; left: 934px; top: 54px; width: 300px; height: 240px; background: #a04743; opacity: {{tissueC}}; clip-path: polygon(88.9% 50.0%, 88.1% 60.2%, 90.2% 73.2%, 78.5% 78.5%, 72.1% 88.2%, 61.0% 91.0%, 50.0% 96.4%, 40.0% 87.1%, 26.8% 90.2%, 20.7% 79.3%, 13.1% 71.3%, 4.5% 62.2%, 4.6% 50.0%, 4.1% 37.7%, 11.5% 27.8%, 22.0% 22.0%, 30.6% 16.5%, 39.7% 11.4%, 50.0% 11.6%, 62.3% 4.2%, 69.9% 15.5%, 80.6% 19.4%, 86.2% 29.1%, 92.7% 38.6%)"></div>
+</div>
+
+<div class="plx" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; transform: {{lampT}}">
+<div style="position: absolute; left: 948px; top: 58px; width: 250px; height: 120px; background: #a04743; opacity: {{lampGlow}}; clip-path: polygon(96.1% 50.0%, 93.6% 62.8%, 83.9% 71.8%, 76.9% 81.1%, 67.8% 88.9%, 55.9% 90.7%, 43.2% 97.3%, 30.7% 92.2%, 22.7% 81.5%, 14.2% 73.0%, 9.7% 61.8%, 5.8% 50.0%, 8.7% 37.9%, 12.4% 25.8%, 21.7% 17.4%, 30.8% 8.1%, 43.9% 7.7%, 56.2% 6.8%, 69.5% 7.4%, 77.5% 18.3%, 84.1% 28.1%, 91.8% 37.7%)"></div>
+<img src="../blobs/1a64fc34f48d8a5dad3c03e1c86ec88a.webp" alt="" style="position: absolute; left: 1000px; top: 40px; width: 141px; height: 88px; transform: rotate(-3deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.85))">
+<div style="position: absolute; left: 1009px; top: 52px; width: 112px; height: 64px; background: #a3433f; opacity: 0.88; mix-blend-mode: multiply; transform: rotate(-3deg); clip-path: polygon(94.8% 50.0%, 94.8% 63.2%, 89.4% 75.3%, 80.7% 85.5%, 70.0% 93.8%, 56.8% 97.1%, 43.7% 93.7%, 30.4% 92.9%, 18.8% 86.1%, 12.3% 74.3%, 2.8% 63.8%, 0.9% 50.0%, 6.0% 37.1%, 11.3% 25.1%, 18.0% 13.1%, 29.7% 5.6%, 43.5% 4.8%, 56.6% 3.8%, 70.1% 6.0%, 80.3% 15.1%, 89.2% 24.8%, 93.3% 37.3%)"></div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; perspective: 1100px; perspective-origin: 640px 288px">
+<div class="plx" style="position: absolute; left: 40px; top: 70px; width: 1100px; height: 360px; transform-origin: 0 0; transform-style: preserve-3d; transform: {{lineT}}">
+<svg width="1100" height="200" viewBox="0 0 1100 200" style="position: absolute; left: 0; top: 0; overflow: visible"><path d="M-80 6 Q 470 150 1100 22" stroke="#565656" stroke-width="2.2" fill="none"></path></svg>
+<div class="sway" style="position: absolute; left: 22.0px; top: 27.2px; width: 220px; height: 148px; transform: translateZ(0px) rotateY(-16deg) rotateZ(9.46deg); transform-origin: 14px 0; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.75)); animation-delay: -1.0s"><div style="width: 100%; height: 100%; box-sizing: border-box; padding: 8px 8px 16px; background: #ababab; clip-path: polygon(0.0% 0.8%, 99.9% 1.1%, 99.1% 98.9%, 0.5% 99.5%); position: relative">
+<img src="../blobs/7ab5c62116d57c76e3a5d4ef333ec1d1.webp" alt="" style="display: block; width: 204px; height: 124px">
+<div style="position: absolute; inset: 0; background: rgba(101,34,34,0.13); mix-blend-mode: multiply"></div>
+</div></div><div style="position: absolute; left: 30.0px; top: 21.2px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(9.460834167818096deg) translateZ(3px); clip-path: polygon(2.7% 1.8%, 97.1% 4.9%, 96.7% 98.4%, 4.0% 96.3%)"></div><div style="position: absolute; left: 208.0px; top: 50.8px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(9.460834167818096deg) translateZ(3px); clip-path: polygon(2.9% 0.8%, 99.5% 4.8%, 99.6% 98.8%, 4.3% 97.9%)"></div>
+<div class="swing" style="position: absolute; left: 254.0px; top: 62.4px; width: 148px; height: 196px; transform: translateZ(6px) rotateY(-8deg) rotateZ(17deg); transform-origin: 8px 0; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.75))"><div style="width: 100%; height: 100%; box-sizing: border-box; padding: 10px 11px; background: #9a9a9a; color: #1c1c1c; clip-path: polygon(0.0% 0.0%, 6.2% 0.0%, 12.5% 0.0%, 18.8% 0.0%, 25.0% 0.0%, 31.2% 0.0%, 37.5% 0.0%, 43.8% 0.0%, 50.0% 0.0%, 56.2% 0.0%, 62.5% 0.0%, 68.8% 0.0%, 75.0% 0.0%, 81.2% 0.0%, 87.5% 0.0%, 93.8% 0.0%, 100.0% 0.0%, 98.6% 10.0%, 98.6% 20.0%, 99.3% 30.0%, 99.7% 40.0%, 98.6% 50.0%, 99.4% 60.0%, 99.1% 70.0%, 99.8% 80.0%, 98.8% 90.0%, 100.0% 99.8%, 93.8% 99.5%, 87.5% 99.8%, 81.2% 97.1%, 75.0% 99.6%, 68.8% 99.5%, 62.5% 98.5%, 56.2% 96.9%, 50.0% 98.6%, 43.8% 96.8%, 37.5% 99.9%, 31.2% 98.6%, 25.0% 99.4%, 18.8% 96.1%, 12.5% 96.9%, 6.2% 97.1%, 0.0% 99.7%, 0.6% 90.0%, 0.9% 80.0%, 0.0% 70.0%, 0.4% 60.0%, 1.0% 50.0%, 0.2% 40.0%, 0.9% 30.0%, 1.1% 20.0%, 0.4% 10.0%); position: relative">
+<div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 13px; letter-spacing: 1px; text-align: center; border-bottom: 1px solid #1c1c1c; padding-bottom: 3px">THE BAY COURIER</div>
+<div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 19px; line-height: 1; margin-top: 5px; text-align: center">ABRAMS TO DIE AT DAWN</div>
+<div style="font-family: 'Courier Prime', 'Courier New', monospace; font-size: 8px; text-align: center; margin-top: 4px">Photographer loses last appeal</div>
+<div style="display: flex; gap: 6px; margin-top: 7px">
+<img src="../blobs/2ae04450c628088c9939932ea04b3f74.webp" alt="" style="display: block; width: 52px; height: 47px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666; width: 80%"></div><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666; width: 60%"></div><div style="height: 3px; background: #666666"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 7px"><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666"></div><div style="height: 3px; background: #666666; width: 70%"></div><div style="height: 3px; background: #666666"></div></div>
+<div style="position: absolute; inset: 0; background: rgba(101,34,34,0.14); mix-blend-mode: multiply"></div>
+</div></div><div style="position: absolute; left: 256.0px; top: 56.4px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(17deg) translateZ(3px); clip-path: polygon(4.3% 0.8%, 97.9% 1.1%, 98.0% 99.9%, 0.9% 96.7%)"></div>
+<div class="sway" style="position: absolute; left: 598.0px; top: 74.8px; width: 172px; height: 139px; transform: translateZ(0px) rotateY(-21deg) rotateZ(-3.41deg); transform-origin: 14px 0; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.75)); animation-delay: -3.3s"><div style="width: 100%; height: 100%; box-sizing: border-box; padding: 7px 7px 15px; background: #a89e89; clip-path: polygon(0.0% 0.4%, 98.9% 0.7%, 99.4% 99.9%, 0.1% 99.2%); position: relative">
+<img src="../blobs/1174012e1de831d05b2e196ef41ddc67.webp" alt="" style="display: block; width: 158px; height: 117px">
+<div style="position: absolute; inset: 0; background: rgba(101,34,34,0.13); mix-blend-mode: multiply"></div>
+<div style="position: absolute; right: 9px; bottom: 1px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 11px; color: #74302c; transform: rotate(-5deg); opacity: 0.9">[3:15 A.M.]</div>
+</div></div><div style="position: absolute; left: 606.0px; top: 68.8px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(-3.4116091250720313deg) translateZ(3px); clip-path: polygon(3.7% 2.6%, 97.0% 1.8%, 97.3% 99.3%, 0.6% 98.6%)"></div><div style="position: absolute; left: 748.0px; top: 60.3px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(-3.4116091250720313deg) translateZ(3px); clip-path: polygon(0.6% 4.6%, 95.3% 0.4%, 100.0% 99.4%, 4.4% 97.0%)"></div>
+<div style="position: absolute; left: 899.0px; top: 43.4px; width: 12px; height: 28px; background: #5c5c5c; transform: rotate(-6deg) translateZ(3px); clip-path: polygon(1.7% 4.0%, 99.3% 1.9%, 95.8% 97.0%, 2.7% 95.5%)"></div>
+</div>
+</div>
+
+<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: {{titleT}}">
+<div style="position: absolute; left: 80px; top: 404px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: auto">
+<div style="position: relative; transform: rotate(-2deg); filter: drop-shadow(0 8px 10px rgba(0,0,0,0.8))">
+<div style="padding: 20px 26px 18px; background: #b2b2b2; clip-path: polygon(0.0% 1.3%, 4.2% 0.5%, 8.3% 0.4%, 12.5% 2.6%, 16.7% 0.6%, 20.8% 1.2%, 25.0% 0.5%, 29.2% 0.5%, 33.3% 0.0%, 37.5% 0.3%, 41.7% 1.0%, 45.8% 0.1%, 50.0% 0.5%, 54.2% 0.9%, 58.3% 1.5%, 62.5% 2.4%, 66.7% 0.1%, 70.8% 2.1%, 75.0% 1.4%, 79.2% 1.6%, 83.3% 2.9%, 87.5% 0.0%, 91.7% 1.8%, 95.8% 1.7%, 100.0% 2.1%, 99.5% 12.5%, 99.5% 25.0%, 99.1% 37.5%, 99.6% 50.0%, 99.2% 62.5%, 99.6% 75.0%, 99.8% 87.5%, 100.0% 99.9%, 95.8% 99.1%, 91.7% 99.0%, 87.5% 97.5%, 83.3% 97.4%, 79.2% 98.5%, 75.0% 98.9%, 70.8% 100.0%, 66.7% 98.5%, 62.5% 99.2%, 58.3% 98.6%, 54.2% 97.1%, 50.0% 98.7%, 45.8% 99.4%, 41.7% 97.4%, 37.5% 97.7%, 33.3% 99.0%, 29.2% 98.8%, 25.0% 99.2%, 20.8% 97.2%, 16.7% 99.2%, 12.5% 98.3%, 8.3% 99.6%, 4.2% 99.6%, 0.0% 99.3%, 0.8% 87.5%, 0.9% 75.0%, 0.7% 62.5%, 0.1% 50.0%, 0.7% 37.5%, 0.4% 25.0%, 0.2% 12.5%)">
+<h1 style="margin: 0; font-family: 'Top Secret', 'Courier New', monospace; font-weight: 400; font-size: 84px; line-height: 1.1; color: #7d2c29; letter-spacing: 2px; position: relative"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">Darkroom</span><span aria-hidden="true">[DARKROOM]</span></h1>
+</div>
+<div style="position: absolute; left: -14px; top: -6px; width: 70px; height: 15px; background: rgba(140,140,140,0.5); transform: rotate(-32deg); clip-path: polygon(0.0% 0.0%, 16.7% 0.0%, 33.3% 0.0%, 50.0% 0.0%, 66.7% 0.0%, 83.3% 0.0%, 100.0% 0.0%, 99.8% 33.3%, 99.9% 66.7%, 100.0% 100.0%, 83.3% 100.0%, 66.7% 100.0%, 50.0% 100.0%, 33.3% 100.0%, 16.7% 100.0%, 0.0% 100.0%, 4.3% 66.7%, 2.5% 33.3%)"></div>
+<div style="position: absolute; left: 560px; top: 118px; width: 64px; height: 15px; background: rgba(140,140,140,0.5); transform: rotate(-24deg); clip-path: polygon(0.0% 0.0%, 16.7% 0.0%, 33.3% 0.0%, 50.0% 0.0%, 66.7% 0.0%, 83.3% 0.0%, 100.0% 0.0%, 94.9% 33.3%, 96.7% 66.7%, 100.0% 100.0%, 83.3% 100.0%, 66.7% 100.0%, 50.0% 100.0%, 33.3% 100.0%, 16.7% 100.0%, 0.0% 100.0%, 4.6% 66.7%, 4.9% 33.3%)"></div>
+</div>
+<nav aria-label="Main menu" style="display: flex; align-items: center; gap: 12px; margin-top: 14px">
+<button class="menu-btn is-current" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #b4b4b4; color: #141414; clip-path: polygon(1.0% 2.0%, 97.7% 2.4%, 97.8% 98.3%, 2.4% 97.7%)">NEW NIGHT</span></span></button>
+<button class="menu-btn" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(2.3% 1.0%, 97.8% 2.4%, 99.7% 97.9%, 2.0% 99.4%)">CONTINUE</span></span></button>
+<button class="menu-btn" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #858585; color: #141414; clip-path: polygon(2.5% 0.7%, 99.2% 0.6%, 97.8% 98.1%, 0.8% 100.0%)">CASE BOARD</span></span></button>
+<button class="menu-btn" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="rotate: 2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #161616; color: #9d9d9d; clip-path: polygon(1.4% 0.4%, 99.8% 0.3%, 97.9% 99.1%, 0.6% 99.7%)">ENDINGS</span></span></button>
+<button class="menu-btn" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="rotate: -1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8a8a8a; color: #141414; clip-path: polygon(1.0% 1.9%, 98.6% 0.1%, 98.5% 97.6%, 0.3% 98.9%)">SETTINGS</span></span></button>
+</nav>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.78) 100%)"></div>
+
+<sc-if value="{{showGrain}}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" width="1280" height="720" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay">
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter>
+<rect width="1280" height="720" filter="url(#grain)"></rect>
+</svg>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"safelight":{"editor":"range","default":0.4,"min":0.2,"max":1,"step":0.05,"section":"Look"},"parallax":{"editor":"range","default":1,"min":0,"max":2,"step":0.1,"section":"Look"},"grain":{"editor":"boolean","default":true,"section":"Look"},"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._raf) cancelAnimationFrame(this._raf);
+}
+renderVals() {
+const s = this.props.safelight ?? 0.4;
+const p = this.props.parallax ?? 1;
+const st = this.state || {};
+const mx = st.mx || 0;
+const my = st.my || 0;
+const f = (n) => n.toFixed(2);
+const shift = (k, kY) => 'translate(' + f(-k * p * mx) + 'px, ' + f(-kY * p * my) + 'px)';
+return {
+tissueA: f(0.22 * s),
+tissueB: f(0.26 * s),
+tissueC: f(0.34 * s),
+lampGlow: f(0.2 + 0.4 * s),
+showGrain: this.props.grain ?? true,
+roomT: shift(6, 4),
+lampT: shift(10, 7),
+lineT: 'translate3d(' + f(-14 * p * mx) + 'px, ' + f(-9 * p * my) + 'px, 0) rotateY(' + f(24 + 3 * p * mx) + 'deg) rotateX(' + f(-2 * p * my) + 'deg)',
+titleT: shift(18, 10),
+trayT: shift(28, 16),
+move: (e) => {
+const el = e.currentTarget;
+if (!el) return;
+const r = el.getBoundingClientRect();
+if (!r.width || !r.height) return;
+const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+this._next = { mx: nx, my: ny };
+if (!this._raf) {
+this._raf = requestAnimationFrame(() => { this._raf = 0; this.setState(this._next); });
+}
+},
+leave: () => { this._next = { mx: 0, my: 0 }; this.setState({ mx: 0, my: 0 }); }
+};
+}
+}
+</script>
+</body>
+</html>

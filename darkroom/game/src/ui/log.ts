@@ -1,0 +1,49 @@
+// The notebook: every event of a fight written out as a line, odds rolls included.
+import { CARDS } from '../data/cards';
+import type { Event, Fight } from '../engine/types';
+
+export interface Line { kind: 'seed' | 'head' | 'roll' | 'you' | 'hit' | 'good' | 'bad' | 'lie' | 'them' | 'echo'; text: string }
+
+const OUTCOME = { won: 'You won.', knockedOut: 'Knocked out.', escaped: 'He got away.', walked: 'His lawyer came: he walked.', dawn: "Six o'clock. The night is over." };
+
+export function describe(ev: Event, f: Fight): Line | null {
+  const who = (key: number) => f.enemies.find((e) => e.key === key)?.name ?? 'He';
+  const card = (id: string) => CARDS[id]?.name ?? id;
+  switch (ev.t) {
+    case 'turn': return { kind: 'head', text: `Turn ${ev.turn}` };
+    case 'play': return ev.ghost ? { kind: 'echo', text: `Echo: ${card(ev.id)} plays again` } : { kind: 'you', text: `You play ${card(ev.id)}${ev.up ? ' +' : ''}` };
+    case 'dmg': return { kind: 'hit', text: `${who(ev.enemy)} takes ${ev.n}${ev.blocked ? ` (${ev.blocked} blocked by a lie)` : ''}: ${ev.hp} left` };
+    case 'beaten': return { kind: 'good', text: ev.cracked ? `${who(ev.enemy)} cracks: caught lying too many times` : `${who(ev.enemy)} is beaten` };
+    case 'calm': return { kind: 'you', text: `Calm +${ev.n} (${ev.total} in all)` };
+    case 'status': return { kind: 'good', text: `${who(ev.enemy)} is ${ev.s} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'buff': return { kind: 'you', text: `${ev.what === 'edge' ? 'Edge' : ev.what === 'cool' ? 'Cool' : 'Nerve'} +${ev.n}` };
+    case 'lost': return ev.n > 0
+      ? { kind: 'bad', text: `${ev.why}: you lose ${ev.n} minute${ev.n === 1 ? '' : 's'}${ev.prevented ? ` (Calm stopped ${ev.prevented})` : ''}` }
+      : { kind: 'good', text: `${ev.why}: Calm stops all of it` };
+    case 'wound': return { kind: 'bad', text: `${ev.why}: a Wound goes in your deck` };
+    case 'burn': return { kind: 'you', text: `${card(ev.id)} is burned (${ev.why})` };
+    case 'add': return { kind: 'you', text: `${card(ev.id)} is added to your ${ev.to === 'hand' ? 'hand' : 'discard pile'}` };
+    case 'lie': {
+      if (ev.what === 'told') return { kind: 'lie', text: `${who(ev.enemy)} tells a lie: ${ev.name}. It blocks the next ${ev.block} damage` };
+      if (ev.what === 'cancelled') return { kind: 'good', text: `Caught: ${ev.name} is cancelled${ev.honest === false ? ' (dirty)' : ''}` };
+      if (ev.what === 'torn') return { kind: 'good', text: `Caught: ${ev.name} is torn down${ev.honest === false ? ' (dirty)' : ''}` };
+      if (ev.what === 'made') return { kind: 'you', text: `${ev.name} is now a lie you can catch` };
+      return { kind: 'good', text: 'Every told lie is stripped away' };
+    }
+    case 'move': return { kind: 'them', text: ev.cancelled ? `${who(ev.enemy)}: ${ev.name} never happens` : `${who(ev.enemy)}: ${ev.name}` };
+    case 'roll': return { kind: 'roll', text: `Roll (${ev.what}): ${ev.odds} = ${ev.roll.toFixed(3)} = ${ev.result}` };
+    case 'locked': return { kind: 'bad', text: `${ev.uids.length} card${ev.uids.length === 1 ? '' : 's'} in your hand can't be played this turn` };
+    case 'echo': return ev.when === 'queued' ? { kind: 'echo', text: `${card(ev.id)} will echo next turn` } : null;
+    case 'peek': return { kind: 'you', text: `You see ${who(ev.enemy)}'s next moves` };
+    case 'cash': return { kind: ev.n < 0 ? 'bad' : 'good', text: `${ev.why}: ${ev.n < 0 ? '-' : '+'}$${Math.abs(ev.n)}` };
+    case 'heat': return { kind: 'bad', text: `${ev.why}: Heat +${ev.n}` };
+    case 'guilt': return null; // hidden from players (the test panel shows the total)
+    case 'joined': return { kind: 'bad', text: `${ev.name} joins the fight` };
+    case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };
+    case 'keepsake': return { kind: 'you', text: `You use the ${ev.id}` };
+    case 'note': return { kind: 'them', text: ev.text };
+    case 'over': return { kind: 'head', text: OUTCOME[ev.outcome] };
+    case 'draw': return ev.reshuffled ? { kind: 'you', text: 'The discard pile is shuffled into a new draw pile' } : null;
+    case 'discard': return null;
+  }
+}
