@@ -74,7 +74,7 @@ export const LANE_NAME: Record<Lane, string> = { docks: 'Docks', downtown: 'Down
 
 /** Random stops (face-down pins) and their weights. */
 export const STOP_WEIGHTS: [StopKind, number][] = [
-  ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7], ['phone', 5],
+  ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
 ];
 
 /** Rows kept for places that come later (the precinct). Each one still draws a random stop. */

@@ -130,3 +130,15 @@ describe('the four planned pieces', () => {
     expect(n.log.some((l) => l.text.includes('chapel rail'))).toBe(true);
   });
 });
+
+describe('the phone booth on a chokepoint', () => {
+  it('every night has exactly one, on a one-street row, so no route skips it', () => {
+    for (let i = 0; i < 10; i++) {
+      const n = night(`pbc${i}`);
+      const booths = n.map.rows.flat().filter((s) => s.kind === 'phone');
+      expect(booths.length).toBe(1);
+      expect(booths[0]!.lane).toBe('street');
+      expect(n.map.chokes).toContain(booths[0]!.row);
+    }
+  });
+});
