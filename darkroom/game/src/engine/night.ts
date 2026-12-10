@@ -52,6 +52,8 @@ export interface StopState {
   dirtyDone: boolean;
   /** What just happened here, for the screen. */
   note: string;
+  /** Heat as you walked in (the quiet booth's torn notice shows it). */
+  heatWas?: number;
 }
 
 export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | SuspectId;
@@ -345,12 +347,15 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     s.cards = rollCards(n, PAPER_ODDS.interrogation, [(d) => d.type === 'evidence', (d) => d.side !== 'street', () => true], 'Evidence room');
   }
   if (stop.kind === 'pawn') {
-    s.cards = rollCards(n, PAPER_ODDS.pawn, Array.from({ length: NIGHT.pawnCards }, () => () => true), 'Pawn shop cards').map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
+    // The shelf holds one card of each paper he sells (silver is never sold).
+    s.cards = (['newsprint', 'casefile', 'photo'] as const).flatMap((paper) => rollCards(n, [[paper, 1]], [() => true], `Pawn shop, ${paper}`)).map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
     const [mixed, rng] = shuffle(n.rng, KEEPSAKES.filter((k) => !n.keepsakes.includes(k.id)).map((k) => k.id));
     n.rng = rng;
     s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
   }
   n.mode = { m: 'stop', s };
+  // The quiet booth happens as you sit down.
+  if (stop.kind === 'booth') { s.heatWas = n.heat; stopAction(n, s, { t: 'stop', do: 'sit' }); }
   return [];
 }
 
@@ -738,7 +743,15 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         return done();
       }
       if (n.mode.m === 'stop') {
-        if (action.t === 'leave') { n.mode = { m: 'map' }; return done(); }
+        if (action.t === 'leave') {
+          const s = n.mode.s;
+          if (s.kind === 'evidence' && !s.used && s.cards.length) return fail('Sign one out first');
+          // Walking in and leaving without using the place still costs its 10 minutes.
+          if (!s.paid && SERVICE.includes(s.kind)) { s.paid = true; n.clock += NIGHT.stopMinutes; }
+          n.mode = { m: 'map' };
+          dawnCheck(n);
+          return done();
+        }
         if (action.t !== 'stop') return fail('Finish here first, or leave');
         const out = stopAction(n, n.mode.s, action);
         return typeof out === 'string' ? fail(out) : done(out);

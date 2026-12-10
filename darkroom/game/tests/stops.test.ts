@@ -9,13 +9,14 @@ const stopOf = (n: Night) => { if (n.mode.m !== 'stop') throw new Error(`not in 
 const uidOf = (n: Night, id: string): number => n.deck.find((c) => c.id === id)!.uid;
 
 describe('service stops', () => {
-  it('take 10 minutes the first time you do something, nothing if you just leave', () => {
+  it('take 10 minutes once: the first time you do something, or when you leave without doing anything', () => {
     const c = visit(night(), 'chapel');
     expect(c.clock).toBe(5);
-    expect(go(c, { t: 'leave' }).clock).toBe(5);
+    expect(go(c, { t: 'leave' }).clock).toBe(15);
     const r = go(c, { t: 'stop', do: 'remove', uid: uidOf(c, 'lean-on-him') });
     expect(r.clock).toBe(15); expect(r.deck.length).toBe(11); expect(r.deck.some((x) => x.id === 'lean-on-him')).toBe(false);
     expect(bad(r, { t: 'stop', do: 'remove', uid: uidOf(r, 'jab') })).toMatch(/One card/);
+    expect(go(r, { t: 'leave' }).clock).toBe(15);
   });
   it('chapel: the rosary also removes a Wound', () => {
     const c = visit(night(), 'chapel', 'docks', (n) => { n.keepsakes.push('rosary'); n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'wound' }); });
@@ -55,16 +56,19 @@ describe('service stops', () => {
       expect(cards.filter((c) => c.side !== 'street').length).toBeGreaterThanOrEqual(2);
     }
     const e = visit(night(), 'evidence');
+    expect(bad(e, { t: 'leave' })).toMatch(/Sign one out/); // you must take one
     const t = go(e, { t: 'stop', do: 'take', i: 0 });
     expect(t.deck.length).toBe(13); expect(t.clock).toBe(15);
     expect(bad(t, { t: 'stop', do: 'take', i: 1 })).toMatch(/One card/);
+    expect(go(t, { t: 'leave' }).mode.m).toBe('map');
   });
-  it('quiet booth: -3 Heat, or a tip at Heat 0', () => {
-    const hotBooth = go(visit(night(), 'booth', 'docks', (n) => { n.heat = 5; }), { t: 'stop', do: 'sit' });
+  it('quiet booth: it happens as you sit down. -3 Heat, or a tip at Heat 0', () => {
+    const hotBooth = visit(night(), 'booth', 'docks', (n) => { n.heat = 5; });
     expect(hotBooth.heat).toBe(2); expect(hotBooth.clock).toBe(15);
-    expect(go(visit(night(), 'booth', 'docks', (n) => { n.heat = 2; }), { t: 'stop', do: 'sit' }).heat).toBe(0);
-    const b = visit(night(), 'booth');
-    const tip = go(b, { t: 'stop', do: 'sit' });
+    expect(bad(hotBooth, { t: 'stop', do: 'sit' })).toMatch(/quiet minute/);
+    expect(go(hotBooth, { t: 'leave' }).clock).toBe(15);
+    expect(visit(night(), 'booth', 'docks', (n) => { n.heat = 2; }).heat).toBe(0);
+    const tip = visit(night(), 'booth');
     for (let r = tip.row + 1; r <= tip.row + 3; r++) expect(tip.map.rows[r - 1]!.every((s) => s.up)).toBe(true);
     expect(tip.map.rows[tip.row + 3]!.some((s) => !s.up) || tip.map.rows[tip.row + 3]!.length === 1 || tip.map.rows[tip.row + 3]!.every((s) => s.kind === 'pub' || s.kind === 'studio')).toBe(true);
   });
@@ -123,6 +127,7 @@ describe('the pawn shop and the diner', () => {
   it('sells 3 cards by paper (never silver), 2 keepsakes, the items, a tip and the payoff', () => {
     const p = shop(), s = stopOf(p);
     expect(s.cards.length).toBe(3); expect(s.keepsakes.length).toBe(2);
+    expect(s.cards.map((o) => CARDS[o.id]!.paper)).toEqual(['newsprint', 'casefile', 'photo']); // one of each paper
     for (const o of s.cards) { const paper = CARDS[o.id]!.paper; expect(paper).not.toBe('silver'); expect(o.price).toBe({ newsprint: 6, casefile: 9, photo: 18 }[paper as 'newsprint']); }
     let b = go(p, { t: 'stop', do: 'card', i: 0 });
     expect(b.cash).toBe(100 - s.cards[0]!.price!); expect(b.deck.length).toBe(13); expect(b.clock).toBe(15);

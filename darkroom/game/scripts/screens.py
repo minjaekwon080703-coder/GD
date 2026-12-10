@@ -77,7 +77,31 @@ def fix_deck(t):
     return swap(t, [('<div class="sc">{{c.v}}</div>', '{{c.v}}'), ('class="dk fan {{c.cls}}"', 'class="dk {{c.cls}}"')])
 
 
-FIXES = {'reward': fix_reward, 'deck': fix_deck}
+def fix_stops(t):
+    # the strip for flipping through the mockup is not part of the game
+    mock = block(t, '<div role="group" aria-label="Mockup: pick a stop"')
+    t = t.replace(mock, '')
+    # the two keepsakes on the pawn shop wall are whichever two he has tonight
+    for blob, width, val in (('cdd0ccc8a4830a15941ea2795dab60a7', '74px', 'watchBody'), ('ea56a26e528ce2698b112a85270ea9fc', '104px', 'bookBody')):
+        t, n = re.subn(rf'<img src="blobs/{blob}\.webp" alt="" aria-hidden="true" style="position: absolute; left: 0px; top: 0px; width: {width}[^>]*>', '{{' + val + '}}', t)
+        assert n == 1
+    t = swap(t, [
+        ('class="ks" onClick="{{buyWatch}}"', 'class="ks {{watchCls}}" onClick="{{buyWatch}}"'), ('class="ks" onClick="{{buyBook}}"', 'class="ks {{bookCls}}" onClick="{{buyBook}}"'),
+        ('POCKET WATCH</span>', '{{watchName}}</span>'), ('NOTEBOOK</span>', '{{bookName}}</span>'),
+        ('<span class="ledge-name">{{it.label}}</span>', '<span class="ledge-name">{{it.label}}</span>{{it.peek}}'),
+        ('Moreau. Opens with the small lie, every time. Then he fusses with the trays.', '{{gossipText}}'),
+        ('[SMALL LIE]', '{{gossipA}}'), ('[FUSS WITH THE TRAYS]', '{{gossipB}}'),
+        ('[HEAT {{heat0}}]', '{{heat0}}'),
+    ])
+    assert t.count('[$30]') == 2
+    t = t.replace('[$30]', '{{watchPrice}}', 1).replace('[$30]', '{{bookPrice}}', 1)
+    # the keepsake thread shows what you really carry
+    a = t.index('<div aria-hidden="true" style="position: absolute; left: 66px; top: -4px;')
+    b = t.index('<div style="position: absolute; left: 214px; top: 62px;')
+    return t[:a] + '{{thread}}' + t[b:]
+
+
+FIXES = {'reward': fix_reward, 'deck': fix_deck, 'stops': fix_stops}
 
 
 def scope_sel(head, scope):
@@ -108,7 +132,7 @@ def convert(name, sid, patches):
     body = src[src.index('</helmet>') + 9:src.index('</x-dc>')]
     root = element(body, body.index('<div'))
     inner = root[root.index('>') + 1:-6]
-    inner = re.sub(r'<h1 [^>]*>.*?</h1>', '', inner, flags=re.S)
+    inner = re.sub(r'<h1 style="position: absolute; width: 1px[^>]*>.*?</h1>', '', inner, flags=re.S)  # the hidden page title; a visible heading stays
     inner = re.sub(r'<p style="position: absolute; width: 1px[^>]*>.*?</p>', '', inner, flags=re.S)
     inner = re.sub(r'<div class="lbl"[^>]*>\[MOCKUP\]</div>', '', inner)
     inner = re.sub(r'<sc-for list="\{\{ scs \}\}".*?</sc-for>', '', inner, flags=re.S)

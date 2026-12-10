@@ -31,6 +31,7 @@ import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { rewardHtml, type After } from './screens/reward';
+import { hasStopBoard, stopsHtml } from './screens/stops';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -963,6 +964,7 @@ function coverHtml(): [string, string] | null {
   const n = ui.night;
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
+  if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
 const REWARD_DO = {

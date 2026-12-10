@@ -720,3 +720,15 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .scr .kp-tag { padding: 5px 9px 3px; font-family: 'Boston Traffic', monospace; font-size: 11px; letter-spacing: 1px; color: #1b1b1b; }
 .screen.night.over { pointer-events: none; }
 .screen.night.over > * { pointer-events: auto; }
+
+/* ---- the stop screens (board: Screen-stops) ---- */
+.scr-stops .ks.gone { display: none; }
+.scr-stops .ks.on { translate: 0 -6px; filter: brightness(1.25); }
+.scr-stops .peek { display: none; position: absolute; left: 50%; bottom: 100%; translate: -50% -10px; width: 210px; box-sizing: border-box; padding: 8px 10px 6px; background: #a4a4a4; color: #1b1b1b; font: 12px/15px 'Courier Prime', 'Courier New', monospace; text-align: left; white-space: normal; letter-spacing: 0; z-index: 9; pointer-events: none; filter: drop-shadow(0 6px 7px rgba(0,0,0,.85)); }
+.scr-stops .peek.card { width: auto; padding: 0; background: none; }
+.scr-stops button:hover > .peek, .scr-stops button:focus-visible > .peek { display: block; }
+.scr-stops .ledge:hover, .scr-stops .ks:hover { z-index: 8; }
+/* a card in an evidence box comes right out when you point at it or pick it, so all of it can be read */
+.scr-stops .offer:hover, .scr-stops .offer:focus-visible { translate: 0 -150px; z-index: 6; }
+.scr-stops .offer.sel { translate: 0 -150px; z-index: 5; }
+.scr-stops .offer.sel .bcard { outline: 3px solid #b4b4b4; outline-offset: 2px; }

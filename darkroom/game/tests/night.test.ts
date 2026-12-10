@@ -84,7 +84,7 @@ describe('walking', () => {
   it('5 minutes down a lane, 20 per lane crossed, forward only', () => {
     let n = visit(night(), 'chapel', 'docks');
     n = go(n, { t: 'leave' });
-    expect(n.clock).toBe(5);
+    expect(n.clock).toBe(15); // 5 to walk there, and the chapel's 10 even unused
     const opts = walkOptions(n);
     expect(opts.find((o) => o.lane === 'docks')!.minutes).toBe(5);
     if (opts.length === 3) { expect(opts.find((o) => o.lane === 'downtown')!.minutes).toBe(20); expect(opts.find((o) => o.lane === 'hills')!.minutes).toBe(40); }
@@ -143,7 +143,7 @@ describe('Heat and ambushes', () => {
       const w = win(a);
       expect(w.mode.m).toBe('reward');
       const t = go(w, { t: 'take', i: 0 });
-      expect(t.row).toBe(base.row + 1); expect(t.mode.m).toBe('stop'); expect(t.deck.length).toBe(13);
+      expect(t.row).toBe(base.row + 1); expect(t.mode.m).toBe('stop'); expect(t.deck.filter((c) => c.id !== 'wound').length).toBe(13); // they hit first, so a Wound may have come along
       return;
     }
     throw new Error('no ambush in 300 tries at Heat 10');

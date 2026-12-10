@@ -1,0 +1,247 @@
+// The nine places with a counter (board: Screen-stops): pawn shop, diner, chapel, doctor, gym,
+// darkroom, evidence room, quiet booth, pub. The rules are the night's (engine/night.ts); this
+// file only lays the board out from them and remembers what is picked up off the counter.
+import { CARDS } from '../../data/cards';
+import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
+import { canUpgradeAt, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import type { CardInst } from '../../engine/types';
+import { BOARD } from '../boards.gen';
+import { cardView } from '../card';
+import { fill, raw, type Vals } from '../tpl';
+import { esc, stampTime } from '../util';
+import { boardCard, KEEP_ART, keepName } from './reward';
+
+type Board = 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'dark' | 'evid' | 'booth' | 'pub';
+const BOARD_OF: Partial<Record<StopState['kind'], Board>> = { pawn: 'pawn', diner: 'diner', chapel: 'chapel', doctor: 'doctor', gym: 'gym', darkroom: 'dark', evidence: 'evid', booth: 'booth', pub: 'pub' };
+/** Does this stop have a counter screen? (The others keep the typed sheet.) */
+export const hasStopBoard = (s: StopState): boolean => !!BOARD_OF[s.kind];
+
+const FLAG: Record<Board, string> = { pawn: 'isPawn', diner: 'isDiner', chapel: 'isChapel', doctor: 'isDoctor', gym: 'isGym', dark: 'isDark', evid: 'isEvid', booth: 'isBooth', pub: 'isPub' };
+const FULL: Record<Board, string> = { pawn: 'PAWN SHOP', diner: 'ALL NIGHT DINER', chapel: 'CHAPEL', doctor: 'DOCTORS BACK ROOM', gym: 'BOXING GYM', dark: 'DARKROOM', evid: 'EVIDENCE ROOM', booth: 'QUIET BOOTH', pub: 'PUB' };
+const LINES: Record<Board, string> = {
+  pawn: 'Everything in the window belonged to somebody who needed the money more. The man in the cage sells what he hears the same way.',
+  diner: 'Java that’s been on since noon and a counterman who doesn’t talk. Close to perfect.',
+  chapel: 'Candles, and a quiet you could cut. I keep my hat on. Old habit.',
+  doctor: 'He doesn’t ask how it happened. That’s why I come here.',
+  gym: 'Sweat and liniment. The heavy bag never did anything to me, but it’s here.',
+  dark: 'Red light, trays, the smell of fixer. I never had the patience for this work.',
+  evid: 'Shelves of other people’s worst nights, in boxes. I sign for nothing.',
+  booth: 'A booth at the back and nobody asking. I let the street forget me.',
+  pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
+};
+const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
+const B = (id: string): string => `blobs/${id}.webp`;
+const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
+  'cab-fare': { src: B('0fcd47c80716b982721e53085f6fcd16'), w: 70, h: 35, css: '' },
+  'late-edition': { src: B('270051ea1c9a38672023e47228d9051e'), w: 74, h: 54, css: 'filter: grayscale(1) brightness(1.1)' },
+  bandage: { src: B('a6e51dee0159fac93eaa8d6f340e8654'), w: 64, h: 48, css: '' },
+  'snub-nose': { src: B('d65e1671b35410d662b94876c9834d50'), w: 64, h: 40, css: 'filter: brightness(0.75)' },
+};
+const PAPER_EDGE: Record<string, string> = { newsprint: '#8f8f8f', casefile: '#adadad', photo: '#353535', silver: '#353535' };
+const PP: Record<string, string> = { newsprint: 'pp-np', casefile: 'pp-cf', photo: 'pp-ph', silver: 'pp-ph', bone: 'pp-cf' };
+const NO_ART = B('c2a5b54976c2480c82ec153b64124c65');
+
+/** What the counter remembers between clicks, for the stop you are standing in. */
+interface StopUi {
+  key: string;
+  sel: number | null;      // the picked card's uid
+  sharpen: boolean;        // the pawn shop's SHARPEN IT slip is out
+  second: boolean;         // SECOND ONE was asked for
+  offer: number | null;    // the evidence box picked
+  trade: number | null;    // the wall keepsake you are trading for
+  result: string;
+  anim: string;
+  rail: { id: string; up: boolean } | null; // the card left on the chapel rail
+  woundsIn: number;
+  healed: boolean;
+  pub: '' | 'gossip' | 'lost';
+}
+let su: StopUi | null = null;
+const fresh = (key: string, n: Night): StopUi => ({ key, sel: null, sharpen: false, second: false, offer: null, trade: null, result: '', anim: '', rail: null, woundsIn: wounds(n).length, healed: false, pub: '' });
+
+const note = (text: string): string => `<span class="peek">${esc(text)}</span>`;
+function keepBody(id: string, w: number, rot: number): string {
+  const art = KEEP_ART[id], k = KEEPSAKE[id];
+  return (art ? `<img src="${art}" alt="" aria-hidden="true" style="position:absolute;left:0;top:0;width:${w}px;transform:rotate(${rot}deg);filter:drop-shadow(0 5px 6px rgba(0,0,0,.8))">`
+    : `<span class="kp-tag" style="position:absolute;left:0;top:18px;background:#a4a4a4;rotate:${rot}deg;filter:drop-shadow(0 5px 6px rgba(0,0,0,.8))">${esc(keepName(id))}</span>`) + note(k?.text ?? '');
+}
+/** The keepsakes you carry, hanging from their threads at the top left. */
+function threadHtml(n: Night): string {
+  return n.keepsakes.map((id, i) => {
+    const x = 36 + i * 50, drop = 20 + (i % 2) * 8, art = KEEP_ART[id];
+    return `<div aria-hidden="true" style="position:absolute;left:${x + 28}px;top:-4px;width:1.5px;height:${drop + 10}px;background:#6d6d6d"></div>` +
+      (art ? `<img class="${i ? 'rise' : ''}" src="${art}" alt="${esc(KEEPSAKE[id]?.name ?? id)}, a keepsake" style="position:absolute;left:${x}px;top:${drop}px;width:52px;max-height:92px;object-fit:contain;transform:rotate(${[-6, 6, -4, 5][i % 4]}deg);filter:drop-shadow(0 6px 6px rgba(0,0,0,.8))">`
+        : `<span class="kp-tag" style="position:absolute;left:${x - 2}px;top:${drop + 4}px;width:54px;box-sizing:border-box;padding:4px 3px 3px;font-size:8px;line-height:9px;text-align:center;background:#a4a4a4;rotate:${[-6, 6, -4, 5][i % 4]}deg;filter:drop-shadow(0 4px 4px rgba(0,0,0,.8))">${esc(keepName(id))}</span>`);
+  }).join('');
+}
+
+export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAction) => Night | null): string {
+  const stop = BOARD_OF[s.kind]!;
+  if (!su || su.key !== key) su = fresh(key, n);
+  const u = su;
+  const act = (a: NightAction): boolean => !!step(a);
+  const doStop = (what: string, more: Partial<Extract<NightAction, { t: 'stop' }>> = {}): boolean => act({ t: 'stop', do: what, ...more });
+  const cost = (base: number): number => price(n, base);
+  const v: Vals = {};
+  for (const k of Object.keys(FLAG) as Board[]) v[FLAG[k]] = k === stop;
+  const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
+  Object.assign(v, {
+    placeName: FULL[stop], costStamp: s.paid ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
+    cash: n.cash, heat: n.heat, showCash: stop === 'pawn' || stop === 'diner' || stop === 'pub', showHeat: stop === 'pawn',
+    showDeck: stop === 'chapel' || stop === 'gym' || stop === 'dark' || stop === 'pawn' || stop === 'doctor' || stop === 'evid', deckCount: n.deck.length,
+    thread: raw(threadHtml(n)), resultOn: !!u.result, result: u.result, rx: 900, ry: 404,
+    pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
+  });
+  const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
+  v.flame = flame; v.line = flame ? LEAN_ON : LINES[stop];
+
+  const choices: Vals[] = [];
+  const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
+  const leave = (): void => { if (act({ t: 'leave' })) su = null; };
+
+  // ----- the deck, spread along the counter -----
+  const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && u.sharpen);
+  const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
+  const canPick = (c: CardInst): boolean => {
+    if (stop === 'chapel') return !s.used;
+    if (stop === 'pawn') return !s.dirtyDone && canUpgradeAt(c, 'pawn');
+    if (stop === 'gym' || stop === 'dark') return s.upgrades < 2 && (s.upgrades === 0 || u.second) && canUpgradeAt(c, where);
+    return false;
+  };
+  const deck = n.deck, count = deck.length;
+  v.spreadOn = spreadOn;
+  v.spread = spreadOn ? deck.map((c, i) => {
+    const d = CARDS[c.id]!, view = cardView(c, null), ok = canPick(c), on = u.sel === c.uid;
+    let why = '';
+    if (!ok && (stop === 'gym' || stop === 'dark')) why = d.dirty ? ', Dirty cards are sharpened at the pawn shop' : c.up ? ', already upgraded' : ', not upgraded here';
+    if (!ok && stop === 'pawn') why = d.dirty ? ', already upgraded' : ', only Dirty cards';
+    return {
+      name: d.name.toUpperCase(), art: view.art ?? NO_ART, pcls: (c.id === 'wound' ? 'pp-wound' : PP[d.paper] ?? 'pp-np') + (d.dirty ? ' pp-dirty' : ''), plus: !!c.up,
+      x: Math.round(40 + i * ((1090 - 66) / Math.max(1, count - 1))), y: 486 + (i % 2) * 6, r: [-4, 2, -1, 3, -2][i % 5], on,
+      cls: (on ? ' sel' : '') + (!ok && !on ? ' dim' : ''), aria: d.name.toLowerCase() + (c.up ? ', upgraded' : '') + why,
+      pick: () => { if (ok) { u.sel = c.uid; u.anim = ''; u.result = ''; } },
+    };
+  }) : [];
+  const picked = u.sel == null ? undefined : deck.find((c) => c.uid === u.sel);
+  Object.assign(v, { showBefore: false, showAfter: false, showArrow: false, railOn: false, bx: 470, afterCls: '', cb: '', ca: '', cr: '' });
+  if (stop === 'chapel') {
+    if (picked && !s.used) Object.assign(v, { showBefore: true, bx: 556, cb: boardCard(picked.id, 31, !!picked.up, 0.84) });
+    if (u.rail) Object.assign(v, { railOn: true, cr: boardCard(u.rail.id, 31, u.rail.up, 0.84) });
+  } else if (picked && spreadOn) {
+    // before and after: the card as it is, and its [+] side
+    Object.assign(v, { showBefore: true, showArrow: true, showAfter: true, cb: boardCard(picked.id, 31, false, 0.84), ca: boardCard(picked.id, 31, true, 0.84), afterCls: u.anim });
+  }
+
+  // ----- each place -----
+  Object.assign(v, { shelf: [], slips: [], watchShow: false, bookShow: false, watchAria: '', bookAria: '', watchCls: 'gone', bookCls: 'gone', watchBody: '', bookBody: '', watchName: '', bookName: '', watchPrice: '', bookPrice: '', buyWatch: () => {}, buyBook: () => {} });
+  Object.assign(v, { wounds: [], boxes: [], heat0: '', tearCls: '', boothStamp: '', gameOn: false, wonOn: false, gossipOn: false, turned: '', pubOffer: [], gossipText: '', gossipA: '', gossipB: '' });
+
+  if (stop === 'pawn') {
+    const xs = [300, 410, 520, 690, 800, 900, 990], ys = [404, 410, 402, 426, 414, 420, 428], rs = [-4, 3, -2, 6, -5, 3, -7];
+    const shelf: Vals[] = s.cards.map((o, i) => {
+      const d = CARDS[o.id]!, p = cost(o.price!), poor = n.cash < p;
+      return {
+        src: cardView({ uid: 0, id: o.id }, null).art ?? NO_ART, label: d.name.toUpperCase(), w: 92, h: 64, css: `border: 4px solid ${PAPER_EDGE[d.paper] ?? '#8f8f8f'}; box-sizing: border-box`,
+        price: `[$${p}]`, cls: o.sold ? 'sold' : poor ? 'poor' : '', aria: `${d.name.toLowerCase()} card, ${p} dollars${poor ? ', not enough cash' : ''}`,
+        peek: raw(`<span class="peek card">${boardCard(o.id, 40 + i, false, 0.7).html}</span>`),
+        buy: () => { if (!o.sold && doStop('card', { i })) u.result = '[INTO THE DECK]'; },
+      };
+    });
+    for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
+      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= NIGHT.pockets, art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
+      shelf.push({
+        ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
+        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}`,
+        peek: raw(note(it.text)), buy: () => { if (!sold && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
+      });
+    }
+    v.shelf = shelf.map((it, i) => ({ ...it, x: xs[i % 7], y: ys[i % 7], r: rs[i % 7] }));
+    // the two keepsakes on the wall behind the bars
+    const full = n.keepsakes.length >= NIGHT.keepsakeSlots;
+    (['watch', 'book'] as const).forEach((slot, i) => {
+      const id = s.keepsakes[i];
+      if (!id) return;
+      const p = cost(PRICE.keepsake), name = keepName(id);
+      v[slot + 'Show'] = true; v[slot + 'Cls'] = u.trade === i ? 'on' : ''; v[slot + 'Name'] = KEEP_ART[id] ? name : ''; v[slot + 'Price'] = `[$${p}]`;
+      v[slot + 'Body'] = raw(keepBody(id, i ? 96 : 74, i ? 5 : -6));
+      v[slot + 'Aria'] = `${name.toLowerCase()} keepsake, ${p} dollars${full ? ', you carry four: trade one in' : n.cash < p ? ', not enough cash' : ''}`;
+      v[slot === 'watch' ? 'buyWatch' : 'buyBook'] = () => {
+        if (full) { u.trade = u.trade === i ? null : i; return; }
+        if (doStop('keepsake', { i })) u.result = '[ON THE THREAD]';
+      };
+    });
+    const tipP = cost(PRICE.tip), tipUsed = s.sold.includes('tip'), noHeat = n.heat <= 0, blunt = s.dirtyDone || !deck.some((c) => canUpgradeAt(c, 'pawn'));
+    Object.assign(v, { rx: 400, ry: 244 }); // clear of the ledge
+    v.slips = [
+      { t: 'A TIP', p: `[$${tipP}]`, x: 470, y: 300, r: -3, used: tipUsed, go: () => { if (!tipUsed && doStop('tip')) u.result = `[TIP ${NIGHT.tipRows} ROWS]`; } },
+      { t: 'PAY HIM OFF', p: `[$${PRICE.payoff}]`, x: 600, y: 318, r: 2, used: noHeat, go: () => { if (doStop('payoff')) u.result = `[-${NIGHT.payoffHeat} HEAT]`; } },
+      { t: 'SHARPEN IT', p: '', x: 734, y: 300, r: -2, used: blunt, go: () => { if (!blunt) { u.sharpen = !u.sharpen; u.sel = null; u.trade = null; } } },
+    ].map((x) => ({ ...x, cls: x.used ? 'used' : '', aria: x.t.toLowerCase() + (x.p ? `, ${x.p.replace(/[[\]$]/g, '')} dollars` : ', upgrade a Dirty card') }));
+    if (u.sharpen && picked && !s.dirtyDone) add('SHARPEN IT', () => { if (doStop('dirty', { uid: picked.uid })) { u.anim = 'jolt'; u.result = '[SHARPENED]'; } }, { cls: 'lit', aria: 'sharpen this card' });
+    if (u.trade != null && s.keepsakes[u.trade]) {
+      const tp = cost(PRICE.tradeIn), want = u.trade;
+      for (const own of n.keepsakes) add(`TRADE ${keepName(own)}`, () => { if (doStop('keepsake', { i: want, trade: own })) { u.trade = null; u.result = '[ON THE THREAD]'; } }, { hasP: true, p: `[$${tp}]`, aria: `hand over ${keepName(own).toLowerCase()} and ${tp} dollars` });
+    }
+    add('LEAVE', leave, { aria: 'leave the pawn shop' });
+  }
+  if (stop === 'diner') {
+    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= NIGHT.pockets;
+    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}` });
+    add('LEAVE', leave, { aria: 'leave the diner' });
+  }
+  // the people who can be found at a counter
+  const ask = (id: SuspectId): void => {
+    if (!s.who.includes(id) || suspectAt(n, id, s.kind) < 0) return;
+    const name = SUSPECTS[id].short.replace(/^The /, '').toUpperCase();
+    add(name, () => { if (doStop('question', { id })) su = null; }, { aria: `question ${SUSPECTS[id].name}` });
+  };
+  if (stop === 'chapel') {
+    if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', aria: 'remove this card from the deck' });
+    ask('vivian'); ask('deacon');
+    add('LEAVE', leave, { aria: 'leave the chapel' });
+  }
+  if (stop === 'doctor') {
+    if (u.woundsIn > 0) add('PATCH UP', () => { if (!u.healed && doStop('heal')) { u.healed = true; u.result = `[${u.woundsIn} WOUND${u.woundsIn === 1 ? '' : 'S'} GONE]`; } }, { cls: u.healed ? 'off' : 'lit', aria: 'remove every Wound' });
+    add('LEAVE', leave, { aria: 'leave the doctor' });
+    v.wounds = Array.from({ length: Math.min(u.woundsIn, 5) }, (_, i) => ({ x: 300 + i * 110, dx: 750 - (300 + i * 110), cls: u.healed ? 'drop' : '' }));
+  }
+  if (stop === 'gym' || stop === 'dark') {
+    const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
+    if (picked && canPick(picked)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
+    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
+    add('LEAVE', leave, { aria: 'leave' });
+  }
+  if (stop === 'evid') {
+    v.boxes = s.cards.map((o, i) => ({
+      x: 248 + i * 250, ox: 20 + i * 150, card: boardCard(o.id, 20 + i, !!o.up, 0.84), on: u.offer === i,
+      cls: s.used ? (o.sold ? 'taken' : 'left') : u.offer === i ? 'sel' : '', aria: `${CARDS[o.id]!.name.toLowerCase()} card`, pick: () => { if (!s.used) u.offer = i; },
+    }));
+    if (u.offer != null && !s.used) add('TAKE IT', () => { if (doStop('take', { i: u.offer! })) u.result = '[INTO THE DECK]'; }, { cls: 'lit', aria: 'take this card' });
+    if (s.used || !s.cards.length) add('LEAVE', leave, { aria: 'leave the evidence room' });
+  }
+  if (stop === 'booth') {
+    const was = s.heatWas ?? n.heat, tip = was <= 0;
+    Object.assign(v, { heat0: tip ? '' : `[HEAT ${was}]`, tearCls: tip ? '' : 'tear', boothStamp: tip ? `[TIP ${NIGHT.tipRows} ROWS]` : `[HEAT ${n.heat}]` });
+    add('LEAVE', leave, { aria: 'leave the booth' });
+  }
+  if (stop === 'pub') {
+    const lock = s.used, bet = NIGHT.cardGameBet;
+    const off = (mine: boolean): string => (lock ? (mine ? 'lit' : 'off') : '');
+    add('GOSSIP', () => { if (!lock && doStop('gossip')) { u.pub = 'gossip'; u.result = '[HE TALKS]'; } }, { cls: off(u.pub === 'gossip'), aria: 'gossip about Moreau, free' });
+    add('CARDS', () => {
+      if (lock) return;
+      // a win goes to the table with three cards on it; a loss stays here with the turned card
+      const after = step({ t: 'stop', do: 'cardgame' });
+      if (after && after.mode.m === 'stop') { u.pub = 'lost'; u.result = `[LOST $${bet}]`; } else if (after) su = null;
+    }, { hasP: true, p: `[$${bet}]`, cls: lock ? off(u.pub === 'lost') : n.cash < bet ? 'off' : '', aria: `the card game, bet ${bet} dollars` });
+    add('BAR FIGHT', () => { if (!lock && doStop('barfight')) su = null; }, { cls: off(false), aria: 'a bar fight' });
+    if (s.moreau) add('MOREAU', () => { if (!lock && doStop('interrogate')) su = null; }, { cls: off(false), aria: 'interrogate Moreau' });
+    Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: 'The barman talks. Next time you sit Moreau down, you will know how he starts.', gossipA: '[HIS FIRST 2 MOVES]' });
+    add('LEAVE', leave, { aria: 'leave the pub' });
+  }
+  choices.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });
+  v.choices = choices;
+  return fill('stops', BOARD.stops!, v);
+}
+/** The night has moved on (a fight started, the map is back): forget the counter. */
+export const forgetStop = (): void => { su = null; };
