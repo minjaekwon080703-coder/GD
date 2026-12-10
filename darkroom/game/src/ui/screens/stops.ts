@@ -3,7 +3,7 @@
 // file only lays the board out from them and remembers what is picked up off the counter.
 import { CARDS } from '../../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { canFinish, canUpgradeAt, fuseTwin, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { canFinish, canUpgradeAt, fuseTwin, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
@@ -154,10 +154,10 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       };
     });
     for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
-      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= NIGHT.pockets, art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
+      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= pocketsOf(n), art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
       shelf.push({
         ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
-        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}`,
+        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}`,
         peek: raw(note(it.text)), buy: () => { if (!sold && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
       });
     }
@@ -191,8 +191,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the pawn shop' });
   }
   if (stop === 'diner') {
-    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= NIGHT.pockets;
-    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}` });
+    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= pocketsOf(n);
+    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}` });
     add('LEAVE', leave, { aria: 'leave the diner' });
   }
   // the people who can be found at a counter

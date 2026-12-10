@@ -29,6 +29,7 @@ export const NIGHT = {
   streetCash: [2, 5] as [number, number],
   barFightCash: 5,
   pockets: 3,
+  streetMapRows: 6, // the office's street map: rows of pins face-up at the start of every night
   keepsakeSlots: 4,
   startCash: 20, // decided: every night starts with $20
   tipRows: 3,

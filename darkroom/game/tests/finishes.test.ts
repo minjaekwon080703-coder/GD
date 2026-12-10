@@ -141,3 +141,31 @@ describe('the blessing at dusk', () => {
     expect(bad(hi, { t: 'boon', pick: 'upgrade' })).toMatch(/Not tonight/);
   });
 });
+
+describe("Kessler's office riddles", () => {
+  it('open in a chain and give the office rewards for good', async () => {
+    const { nextNight, pocketsOf } = await import('../src/engine/night');
+    let n = night('office');
+    expect(bad(n, { t: 'riddle', which: 'safe', answer: '7246' })).toMatch(/budge/);
+    expect(bad(n, { t: 'riddle', which: 'crossword', answer: 'SNOW' })).toMatch(/Not that/);
+    n = go(n, { t: 'riddle', which: 'crossword', answer: 'rain' });
+    n = go(n, { t: 'riddle', which: 'safe', answer: '7246' });
+    expect(n.keepsakes).toContain('silver-dollar');
+    n = go(n, { t: 'riddle', which: 'cabinet', answer: 'c,a,d,b' });
+    expect(pocketsOf(n)).toBe(4);
+    n = go(n, { t: 'riddle', which: 'floor' });
+    expect(n.keepsakes).toContain('clipping');
+    expect(n.run.sightings.length).toBe(1);
+    const m = nextNight(n, 'office2');
+    expect(m.map.rows.slice(0, 6).every((r) => r.every((s) => s.up))).toBe(true);
+    expect(pocketsOf(m)).toBe(4);
+  });
+  it('keeps their keepsakes out of the pawn shop until solved', () => {
+    for (let i = 0; i < 15; i++) {
+      const p = visit(night(`pawn${i}`), 'pawn');
+      if (p.mode.m !== 'stop') throw new Error('no stop');
+      expect(p.mode.s.keepsakes).not.toContain('silver-dollar');
+      expect(p.mode.s.keepsakes).not.toContain('clipping');
+    }
+  });
+});

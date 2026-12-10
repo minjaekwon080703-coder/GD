@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, clockLabel, maxNerve, moreauAt, nobodyEncounter, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canUpgradeAt, clockLabel, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENEMIES } from '../data/enemies';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
@@ -43,7 +43,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     (n.coffee ? sc('note bt', 142, 318, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
     (showGuilt ? sc('note lie', 142, 346, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
   h += '<div class="n-box" style="top:366px"><h5>POCKETS</h5>';
-  for (let i = 0; i < NIGHT.pockets; i++) {
+  for (let i = 0; i < pocketsOf(n); i++) {
     const it = ITEM[n.items[i] ?? ''];
     const usable = it && (it.use === 'map' || it.use === 'both');
     h += it
@@ -235,7 +235,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       h += row(btn('n-stop', 'SIT A WHILE', ' data-do="sit"', s.used ? 'off' : ''), n.heat > 0 || s.used ? `Lie low: Heat -${NIGHT.boothHeat}.` : `Nobody is looking for you, so you hear a tip instead: the face-down pins in the next ${NIGHT.tipRows} rows turn over.`);
       break;
     case 'diner':
-      h += row(btn('n-stop', `COFFEE  ${cost(ITEM.coffee!.price)}`, ' data-do="item" data-id="coffee"', n.cash < price(n, ITEM.coffee!.price) || n.items.length >= NIGHT.pockets ? 'off' : ''), `${ITEM.coffee!.text} It goes in a pocket: drink it from the map.`);
+      h += row(btn('n-stop', `COFFEE  ${cost(ITEM.coffee!.price)}`, ' data-do="item" data-id="coffee"', n.cash < price(n, ITEM.coffee!.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), `${ITEM.coffee!.text} It goes in a pocket: drink it from the map.`);
       break;
     case 'flashback': {
       const done = n.flashbackTaken, full = n.run.nerveBonus >= NIGHT.nerveBonusCap;
@@ -258,7 +258,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       h += `<div class="fine">You can carry ${NIGHT.keepsakeSlots} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
       for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
         const sold = s.sold.includes(it.id);
-        h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= NIGHT.pockets ? 'off' : ''), esc(it.text));
+        h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));
       }
       h += '<h4>THE INFORMANT</h4>' +
         row(btn('n-stop', `A TIP  ${cost(PRICE.tip)}`, ' data-do="tip"', s.sold.includes('tip') || n.cash < price(n, PRICE.tip) ? 'off' : ''), `The face-down pins in the next ${NIGHT.tipRows} rows turn over.`) +

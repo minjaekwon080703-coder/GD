@@ -38,6 +38,8 @@ import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import * as audio from './audio';
+import { newRiddleUi, riddleHtml, riddleKey } from './screens/office';
+import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
@@ -124,6 +126,8 @@ const ui = {
   dawn: null as Dawn | null,
   /** What the voice said at ten: it stays pinned on the night map. */
   hint: '',
+  /** What is typed or set on an office riddle sheet. */
+  riddle: newRiddleUi(),
 };
 
 function fitStage(): void {
@@ -715,6 +719,7 @@ function overlayHtml(): string {
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; });
   }
+  if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
   let inner = '';
@@ -1472,7 +1477,17 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
-    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
+    case 'riddle-key': case 'riddle-try': {
+      const which = ui.overlay?.startsWith('riddle-') ? ui.overlay.slice(7) as Riddle : null;
+      if (!which) break;
+      const go = el.dataset.act === 'riddle-try' || riddleKey(which, ui.riddle, el.dataset.k ?? '') === 'try';
+      if (!go) break;
+      const answer = ui.riddle.input;
+      ui.riddle = newRiddleUi();
+      nightDo({ t: 'riddle', which, answer: answer || undefined });
+      break;
+    }
+    case 'open': ui.riddle = newRiddleUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;

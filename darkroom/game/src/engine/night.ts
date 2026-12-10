@@ -32,7 +32,25 @@ export interface Run {
   nobody?: number;
   /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. */
   deadCard?: string;
+  /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
+  office?: Riddle[];
 }
+
+// ---------- Kessler's office: four riddles in a chain ----------
+export type Riddle = 'crossword' | 'safe' | 'cabinet' | 'floor';
+export const RIDDLES: Riddle[] = ['crossword', 'safe', 'cabinet', 'floor'];
+/** The answers. The crossword's word, dialed on a letter phone, opens the safe (R-A-I-N is 7-2-4-6). */
+export const RIDDLE_ANSWER = { crossword: 'RAIN', safe: '7246', cabinet: 'c,a,d,b' } as const;
+/** The four photo frames in the cabinet, each with a clock in it (minutes after 10:00 pm). */
+export const CABINET_FRAMES: { id: string; clock: number; label: string }[] = [
+  { id: 'a', clock: 95, label: '11:35' }, { id: 'b', clock: 455, label: '5:35' }, { id: 'c', clock: 20, label: '10:20' }, { id: 'd', clock: 315, label: '3:15' },
+];
+/** Keepsakes kept out of the pawn shop until their riddle is solved. */
+export const OFFICE_KEEPSAKES: Partial<Record<Riddle, string>> = { safe: 'silver-dollar', floor: 'clipping' };
+export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r);
+/** Item pockets: three, and a fourth once the office cabinet is open. */
+export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') ? 1 : 0);
+const lockedKeepsake = (run: Run, id: string): boolean => Object.entries(OFFICE_KEEPSAKES).some(([r, k]) => k === id && !solved(run, r as Riddle));
 export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
 /** The nobody's fight for this run (nobody-1 to nobody-5). */
 export const nobodyEncounter = (run: Run): string => `nobody-${run.nobody ?? 1}`;
@@ -138,6 +156,7 @@ export type NightAction =
   | { t: 'item'; id: string }
   | { t: 'wait' }
   | { t: 'keepDead'; uid: number | null }
+  | { t: 'riddle'; which: Riddle; answer?: string }
   | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
@@ -227,6 +246,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   // A new game picks tonight's killer, from his own seed so the rest of the night rolls the same.
   if (!n.run.nobody) n.run.nobody = nextInt(seedRng(`${seed}/nobody`), 1, 5)[0];
   for (const s of n.map.rows[0]!) s.up = true; // you start next to the first row
+  if (solved(run, 'crossword')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) s.up = true; // the office's street map
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -403,7 +423,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (stop.kind === 'pawn') {
     // The shelf holds one card of each paper he sells (silver is never sold).
     s.cards = (['newsprint', 'casefile', 'photo'] as const).flatMap((paper) => rollCards(n, [[paper, 1]], [() => true], `Pawn shop, ${paper}`)).map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
-    const [mixed, rng] = shuffle(n.rng, KEEPSAKES.filter((k) => !n.keepsakes.includes(k.id)).map((k) => k.id));
+    const [mixed, rng] = shuffle(n.rng, KEEPSAKES.filter((k) => !n.keepsakes.includes(k.id) && !lockedKeepsake(n.run, k.id)).map((k) => k.id));
     n.rng = rng;
     s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
   }
@@ -694,7 +714,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       const it = ITEM[a.id ?? ''];
       if (!it || it.at !== s.kind) return 'Not sold here';
       if (s.kind === 'pawn' && s.sold.includes(it.id)) return 'Sold'; // DRAFT (invented): one of each item a visit
-      if (n.items.length >= NIGHT.pockets) return 'Your pockets are full';
+      if (n.items.length >= pocketsOf(n)) return 'Your pockets are full';
       if (!spend(price(n, it.price))) return 'Not enough cash';
       pay(); s.sold.push(it.id);
       n.items.push(it.id);
@@ -802,6 +822,27 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       say(n, 'stop', `You leave ${KEEPSAKE[action.id]?.name ?? action.id} behind and keep ${KEEPSAKE[n.drop]?.name ?? n.drop}.`);
     } else say(n, 'stop', `You leave ${KEEPSAKE[n.drop]?.name ?? n.drop} where it fell.`);
     n.drop = null;
+    return done();
+  }
+  if (action.t === 'riddle') {
+    // Kessler's office: solved from the room while standing on the map, for no time (DRAFT: invented).
+    if (n.mode.m !== 'map') return fail('Not now');
+    const at = RIDDLES.indexOf(action.which);
+    if (at < 0 || solved(n.run, action.which)) return fail('Already open');
+    if (at > 0 && !solved(n.run, RIDDLES[at - 1]!)) return fail('It won’t budge');
+    const want = (RIDDLE_ANSWER as Record<string, string>)[action.which];
+    if (want && (action.answer ?? '').toUpperCase().replace(/\s/g, '') !== want.toUpperCase()) return fail('Not that');
+    (n.run.office ??= []).push(action.which);
+    const k = OFFICE_KEEPSAKES[action.which];
+    if (k && !n.keepsakes.includes(k) && n.keepsakes.length < NIGHT.keepsakeSlots + 1) n.keepsakes.push(k);
+    if (action.which === 'crossword') say(n, 'good', 'The street map goes up on the office wall: every night now starts with the first rows of pins face-up.');
+    if (action.which === 'safe') say(n, 'good', 'The safe opens: a brass key, and a lucky silver dollar.');
+    if (action.which === 'cabinet') say(n, 'good', 'The cabinet opens: a screwdriver, and an old coat with a fourth pocket.');
+    if (action.which === 'floor') {
+      const miss = (['vivian', 'whitcomb', 'deacon'] as const).find((id) => !n.run.sightings.some((x) => x.startsWith(`${id}@`)));
+      if (miss) { const p = SUSPECTS[miss].schedule[0]!.place; n.run.sightings.push(`${miss}@${p}`); }
+      say(n, 'good', `Under the floorboard: the clipping, and an old notebook page${miss ? ` with ${SUSPECTS[miss].name}'s hours on it` : ''}.`);
+    }
     return done();
   }
   if (action.t === 'boon') {
