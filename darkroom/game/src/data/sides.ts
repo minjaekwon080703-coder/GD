@@ -1,14 +1,15 @@
 // Side cases (Gameplay.md, Side cases): small trails inside the main run. A note under the office door
 // tells you a problem; on a later loop a stray clue at a stop names a place and an hour; you go there
 // then and settle it in a street fight. Rewards are cash or a keepsake, never clues, Nerve or Guilt off.
-// PLACEHOLDER WRITING: the writing chat replaces the lines. Hours are minutes after 10:00 pm.
+// Lines written December 10, 2026: the note is the witness's own letter (a new line before the signature),
+// the clue is Kessler's pencil on it, and the close is his narration. Hours are minutes after 10:00 pm.
 import type { StopKind } from './night';
 
 export interface SideCase {
   id: string; title: string;
-  /** The note under the door: the witness and the problem. */
+  /** The note under the door, in the witness's own words; a new line before the signature. */
   note: string;
-  /** Where the stray clue turns up (a later loop than the note), and what it says. */
+  /** Where the stray clue turns up (a later loop than the note), and Kessler's pencil note of it. */
   clueAt: StopKind; clue: string;
   /** Where and when you catch them, and who. */
   catchAt: StopKind; from: number; to: number; encounter: string;
@@ -18,24 +19,36 @@ export interface SideCase {
 }
 
 export const SIDE_CASES: SideCase[] = [
-  { id: 'camera', title: 'THE STOLEN CAMERA', note: 'A press photographer, hands shaking: somebody lifted his Speed Graphic outside the Courier. "Every picture I own is in that box."',
-    clueAt: 'pawn', clue: 'His camera, on the pawn shop shelf. The ticket says it came in from a kid who drinks at the pub, most nights about one.',
-    catchAt: 'pub', from: 165, to: 225, encounter: 'pickpocket', cash: 20, done: 'The camera goes back to its owner. He pays what he can.' },
-  { id: 'sister', title: 'THE MISSING SISTER', note: 'The hatcheck girl from the hotel: her sister hasn’t been home in three nights. "She said she had a job. She never has a job."',
-    clueAt: 'diner', clue: 'The night cook remembers her: she left with two men who train at the boxing gym. They come in after half past twelve.',
-    catchAt: 'gym', from: 150, to: 210, encounter: 'hired-muscle', keepsake: 'rosary', cash: 15, done: 'The sister goes home. The hatcheck girl presses her rosary into your hand.' },
-  { id: 'shakedown', title: 'THE SHAKEDOWN', note: 'A grocer on Third: two boys come round every week for "insurance". This week they broke his window.',
-    clueAt: 'booth', clue: 'Overheard in the next booth: the boys spend their take at the all-night diner, around two.',
-    catchAt: 'diner', from: 240, to: 300, encounter: 'corner-boys', cash: 25, done: 'The boys won’t be back. The grocer’s envelope is thicker than you’d like.' },
-  { id: 'watch', title: 'THE WIDOW’S WATCH', note: 'A widow in black: her husband’s watch was taken off his body at the morgue. "It stopped when he did."',
-    clueAt: 'evidence', clue: 'The evidence log has a gap where the watch should be, signed by a man who sells to the pawn shop before half past twelve.',
-    catchAt: 'pawn', from: 90, to: 150, encounter: 'knife-man', keepsake: 'pocket-watch', cash: 15, done: 'She looks at the watch a long time, then gives it back to you. "He’d want it ticking."' },
-  { id: 'ferry', title: 'THE FERRYMAN’S DEBT', note: 'The night ferryman owes the wrong people, and they’ve started counting his fingers.',
-    clueAt: 'chapel', clue: 'The priest says the collector gets patched up at the doctor’s back room most nights, late, after half past three.',
-    catchAt: 'doctor', from: 330, to: 390, encounter: 'dock-thug', keepsake: 'ferry-timetable', cash: 15, done: 'The debt is forgotten. The ferryman gives you his timetable, every crossing underlined.' },
-  { id: 'badge', title: 'THE BENT BADGE', note: 'An old beat cop, retired: someone is shaking down his old street wearing a badge with his number on it.',
-    clueAt: 'doctor', clue: 'The doctor patched a man with a badge on his belt. He trains at the boxing gym, around four.',
-    catchAt: 'gym', from: 360, to: 420, encounter: 'crooked-cop', keepsake: 'old-badge', cash: 15, done: 'You take the badge back. The old cop says to keep it: "It still opens a few doors."' },
+  { id: 'camera', title: 'THE STOLEN CAMERA',
+    note: 'Mr. Kessler,\nSomebody lifted my Speed Graphic outside the Courier tonight. Every picture I own is in that box. The desk sergeant laughed at me. They say you don’t.\nB. Hirsch, Courier staff',
+    clueAt: 'pawn', clue: 'Pawn shop: his camera on the shelf. Ticket says a kid who drinks at the pub. Pub, 12:45 to 1:45.',
+    catchAt: 'pub', from: 165, to: 225, encounter: 'pickpocket', cash: 20,
+    done: 'The camera goes home in its box. He checks the film before he thanks me. Smart man.' },
+  { id: 'sister', title: 'THE MISSING SISTER',
+    note: 'Mister Kessler,\nMy sister Rosie ain’t been home in three nights. She said she had a job. Rosie never has a job. The police say girls run off. Not Rosie. Please.\nDot, hatcheck at the hotel',
+    clueAt: 'diner', clue: 'Night cook saw Rosie leave with two from the boxing gym. Gym, 12:30 to 1:30.',
+    catchAt: 'gym', from: 150, to: 210, encounter: 'hired-muscle', keepsake: 'rosary', cash: 15,
+    done: 'Rosie goes home in a cab I pay for. Dot presses a rosary into my hand and won’t take it back.' },
+  { id: 'shakedown', title: 'THE SHAKEDOWN',
+    note: 'Mr. Kessler,\nTwo boys come to my store on Third every week for “insurance.” This week they put a brick through my window. My wife says don’t write to a policeman. I am writing anyway.\nA. Russo, Russo’s Grocery',
+    clueAt: 'booth', clue: 'Next booth over: two boys bragging about Third Street. They spend it at the diner. Diner, 2:00 to 3:00.',
+    catchAt: 'diner', from: 240, to: 300, encounter: 'corner-boys', cash: 25,
+    done: 'The boys won’t be back on Third. Russo’s envelope is thicker than it ought to be. I take it anyway.' },
+  { id: 'watch', title: 'THE WIDOW’S WATCH',
+    note: 'Inspector,\nMy husband’s watch was taken from him at the city morgue. It stopped when his heart did. I should like it back, stopped or not. No one downtown answers my letters.\nMrs. H. Feld',
+    clueAt: 'evidence', clue: 'Evidence log: a gap where the watch was, signed by a man who sells to the pawn shop. Pawn shop, 11:30 to 12:30.',
+    catchAt: 'pawn', from: 90, to: 150, encounter: 'knife-man', keepsake: 'pocket-watch', cash: 15,
+    done: 'She holds the watch a long time. Then she winds it and gives it to me. “He’d want it ticking.”' },
+  { id: 'ferry', title: 'THE FERRYMAN’S DEBT',
+    note: 'Kessler,\nI owe some fellas and now they’re counting my fingers. Nine left. I run the last ferry out. Ask anybody. Don’t ask them.\nGus',
+    clueAt: 'chapel', clue: 'The priest: their collector gets stitched up in the doctor’s back room. Doctor, 3:30 to 4:30.',
+    catchAt: 'doctor', from: 330, to: 390, encounter: 'dock-thug', keepsake: 'ferry-timetable', cash: 15,
+    done: 'The collector forgets the debt. Gus gives me his timetable, every crossing underlined in pencil.' },
+  { id: 'badge', title: 'THE BENT BADGE',
+    note: 'Inspector Kessler,\nSomebody is working my old beat on Fourth with a badge that carries my number. Shaking down the same people I used to walk home. I put thirty years into that number.\nSgt. P. Doyle, retired',
+    clueAt: 'doctor', clue: 'The doctor stitched a man with a badge on his belt. He trains at the gym. Gym, 4:00 to 5:00.',
+    catchAt: 'gym', from: 360, to: 420, encounter: 'crooked-cop', keepsake: 'old-badge', cash: 15,
+    done: 'I bring the badge back to Doyle. He turns it over and tells me to keep it. “Still opens a few doors. Maybe yours.”' },
 ];
 export const SIDE_CASE = Object.fromEntries(SIDE_CASES.map((c) => [c.id, c])) as Record<string, SideCase>;
 /** Each game holds between 1 and 5 side cases (the person's answer, December 10, 2026). */

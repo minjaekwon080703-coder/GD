@@ -821,16 +821,46 @@ function beginTurn(f: Fight, events: Event[]): void {
 
 // ---------- his old self's voice (Gameplay.md) ----------
 
-const CUT_IN = [
-  'You’re asking nicely. Since when do we ask nicely?',
-  'Go on. You remember how this part goes.',
-  'He’ll talk. They always talk. Use your hands.',
-  'Abrams didn’t get a choice either. Do it.',
-];
+/** His old self cutting in, by Guilt tier (low, middle, high, worst): tempting at first, then crueler. */
+const CUT_IN: Record<number, string[]> = {
+  0: [
+    'You’re asking nicely. Since when do we ask nicely?',
+    'This would go quicker my way. You know it would.',
+    'Just this once. Nobody keeps score in a back room.',
+  ],
+  1: [
+    'He’ll talk. They always talk, once you stop being polite about it.',
+    'He’s lying to you. Everybody in this city does. Make it cost him.',
+    'Shut the door. Nobody needs to see this part.',
+  ],
+  2: [
+    'Go on. You remember how this part goes.',
+    'Use your hands. They still know the way.',
+    'You used to get a confession before the coffee went cold.',
+  ],
+  3: [
+    'Abrams didn’t get a choice either. Do it.',
+    'This is who we are. The rest is a coat you put on.',
+    'Watch him sweat. Tell me you don’t like it.',
+  ],
+};
+/** Lean on him talking when drawn, by Guilt tier (silent at low). */
 const LEAN_LINES: Record<number, string[]> = {
-  1: ['Lean on him. It’s what you’re for.', 'One push. Nobody’s counting.'],
-  2: ['There you are. I missed you.', 'Make it hurt. You used to like this.'],
-  3: ['We were always good at this part.', 'Don’t look at me like that. You picked it up.'],
+  1: [
+    'Everybody in this town leans on somebody. Might as well be you.',
+    'He’d do worse to you and sleep fine after. Go on.',
+    'One push. Nobody in this city is counting.',
+  ],
+  2: [
+    'There you are. I wondered where you’d got to.',
+    'Remember how this feels? You used to like it.',
+    'Put your weight on him. It’s what you’re for.',
+  ],
+  3: [
+    'We built a career on this. Don’t get shy now.',
+    'Don’t look at me like that. You picked me up.',
+    'We leaned on Abrams once. Look how quiet he went.',
+  ],
 };
 
 /** At the start of a turn: Lean on him talks when drawn (middle tier up), and in an interrogation his
@@ -849,11 +879,11 @@ function oldSelfVoice(f: Fight, events: Event[]): void {
   if (roll > FIGHT.oldSelfOdds[tier as 0 | 1 | 2 | 3]) return;
   const pool = REWARD_POOL.filter((d) => d.dirty && worksIn(d, f.kind));
   if (!pool.length) return;
-  const [p, r2] = nextInt(f.rng, 0, pool.length - 1), [l, r3] = nextInt(r2, 0, CUT_IN.length - 1);
+  const [p, r2] = nextInt(f.rng, 0, pool.length - 1), lines = CUT_IN[tier] ?? CUT_IN[0]!, [l, r3] = nextInt(r2, 0, lines.length - 1);
   f.rng = r3; f.oldSelfDone = true;
   const c: CardInst = { uid: f.nextUid++, id: pool[p]!.id, temp: true, fades: true, free: true };
   f.hand.push(c); // drawn even past the hand limit
-  events.push({ t: 'oldSelf', text: CUT_IN[l]!, id: c.id }, { t: 'add', id: c.id, to: 'hand' });
+  events.push({ t: 'oldSelf', text: lines[l]!, id: c.id }, { t: 'add', id: c.id, to: 'hand' });
 }
 
 function endTurn(f: Fight, events: Event[]): void {

@@ -488,7 +488,8 @@ function remembered(n: Night, key: string): Event[] {
   const out: Event[] = [];
   const mine = lineFor(KESSLER_OPENER, key)?.[was.how] ?? KESSLER_OPENER.any![was.how];
   if (mine) out.push({ t: 'remember', who: 'kessler', text: mine });
-  if (n.run.loop >= DEJA_VU_LOOP) out.push({ t: 'remember', who: 'them', text: lineFor(DEJA_VU, key)! });
+  const face = key === 'nobody' ? DEJA_VU[`nobody-${n.run.nobody ?? 1}`] : undefined; // which of the five nobodies
+  if (n.run.loop >= DEJA_VU_LOOP) out.push({ t: 'remember', who: 'them', text: face ?? lineFor(DEJA_VU, key)! });
   return out;
 }
 
