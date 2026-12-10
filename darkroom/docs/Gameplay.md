@@ -109,15 +109,16 @@ Decided December 6, 2026. Mickey Shaw already had his own scaling; this is for e
 - **Mickey Shaw keeps his own scaling** (+15 Grit each time he comes back, plus your remembered cards).
 
 ### Time in fights
-- **Clock between turns: 3 minutes per fight turn,** on top of whatever hits and Stalls cost. It doesn't count toward "minutes lost this fight".
+- **Clock between turns: 2 minutes per fight turn** (was 3; changed December 10, 2026 so nights feel less rushed), on top of whatever hits and Stalls cost. It doesn't count toward "minutes lost this fight".
 - **The budget for a clean night** (18 stops: 13 fights including Coyle and Shaw, about 5 turns each):
 
   | Where the 480 minutes go | Minutes |
   |---|---|
   | Walking (16 steps down a lane, 2 crossings) | 120 |
   | Other stops (5, about 10 minutes each) | 50 |
-  | Fight turns (about 65, at 3 minutes each) | 195 |
+  | Fight turns (about 65, at 2 minutes each) | 130 |
   | Hits and Stalls (about 9 net per fight) | 115 |
+  | Spare (more stops, about 3 or 4) | 65 |
   | **Total** | **480** |
 
   A rough night reaches about 14 stops.
@@ -236,7 +237,7 @@ Decided December 8, 2026, from three of the picked gimmicks (Push your luck, Dou
 ### Sell out and the dead night's card
 Decided December 8, 2026. **Built after the planned work; numbers set then.**
 
-- **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **2 or 3 strong Dirty cards** (which ones is set when built). **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
+- **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **Tire iron, Rough him up and Frame him** (decided December 10, 2026: one street, one both, one interrogation), which **cost 0 Nerve**: the burned card is the price. **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
 - **A card from a dead night** (from Inscryption's death cards): at dawn, pick one card from the night's deck. **Next night it's one of the three cards in your first reward**, on its plain side (no upgrades or finishes in rewards). It's offered, not given, so every night still starts from the same twelve cards. It shows in the dawn sequence's KEPT row.
 
 ### His old self's voice (Guilt in play)
@@ -244,6 +245,7 @@ Decided December 8, 2026, from three of the picked gimmicks: his old self cuttin
 
 - **His old self cuts in** (from *Disco Elysium*'s inner voices): **at most once per interrogation**, with **odds that rise with hidden Guilt** (rare at low Guilt, likely at high), so the temptation grows without a visible switch. He offers **a copy of a random Dirty card from the pool, at 0 Nerve, with Fades**, **drawn even when your hand is full** (past the 10-card limit). Played, it adds its Guilt and **joins his deck in the final fight** like any Dirty card played that night. Left alone, it Fades.
 - **The talking card** (from Inscryption's Stoat): **Lean on him speaks in the same voice**, one line when it's drawn. **Silent at low Guilt**; from the middle tier it talks, crueler at high. Its silence is the reward for staying clean.
+- **Built December 10, 2026** (first pass, placeholder lines): cut-in odds a turn from turn 2 by Guilt tier 4 / 12 / 25 / 40% (draft numbers); the blessing's envelope $15 / $10 / $6 / $4 by tier, and only two tips (the chapel and the envelope) at high Guilt; the free upgrade is the next gym or darkroom upgrade at no time; the dead night's card is picked at 6:00 in Kessler's own words and sits in the KEPT row.
 - **For the writing chat:** Lean on him's lines (middle and high tiers) and his old self's cut-in lines, in the voice of Writing.md's high tier.
 
 ### The blessing at dusk
@@ -772,7 +774,6 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 
 ## Open
 - The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Sound and music** are in **Sound.md**. The Flashback scenes leave case-board notes; the other playable characters are parked until side cases exist. **Every idea on the list has now been discussed** (December 8, 2026). **December 10, 2026:** People remember failure, side cases, the final fight extras, the Flashback name, the flow numbers as targets, the night map drafts and the accusation across loops are all decided
-- **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
 - **The office:** its riddles, which keepsakes they unlock, and which Downtown rows its pin sits on (set when it's built, last)
 - **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
@@ -780,6 +781,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Which 2 or 3 Dirty cards get Sell out" → **Tire iron, Rough him up and Frame him, at 0 Nerve plus a burned card** (December 10, 2026). Options not picked: Tire iron and Frame him only; keeping their Nerve cost with the burn on top and bigger numbers.
 - "Which gimmicks live in the walkable room" → **the office riddles and the blessing at dusk's call (the phone rings, boons are desk objects)** (December 10, 2026). Options not picked: the riddles only; the dead night's card hidden in the room as well.
 - "Whether the accusation stays made across loops" → **it stays: the precinct opens after 3:15 on every later loop** (December 10, 2026). Options not picked: re-tying the strings each night; staying made but cuttable on the board.
 - "Night map details (draft): ambushes marked on the string; the two other chokepoints holding the story" → **no ambush marks; the two non-Flashback chokepoints hold the main story beats, else a random face-up stop** (December 10, 2026). Options not picked: both kept as drafted; both dropped.
