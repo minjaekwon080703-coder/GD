@@ -6,14 +6,14 @@ import type { Fight } from '../src/engine/types';
 import { begin, deckOf, end, hand, hp, inPile, lastEvents, play, shows, tweak } from './helpers';
 
 describe('time in fights', () => {
-  it('every turn moves the clock 3 minutes, which is not part of the knockout count', () => {
+  it('every turn moves the clock 2 minutes, which is not part of the knockout count', () => {
     let f = shows(begin(), 'grab');
     f = shows(end(f), 'swing');
-    expect(f.elapsed).toBe(3);
+    expect(f.elapsed).toBe(2);
     expect(f.minutesLost).toBe(0);
     f = end(f);
     expect(f.minutesLost).toBe(6);
-    expect(f.elapsed).toBe(3 + 3 + 6);
+    expect(f.elapsed).toBe(2 + 2 + 6);
   });
 
   it('60 minutes lost in one fight is a knockout, with no reward', () => {
@@ -22,11 +22,11 @@ describe('time in fights', () => {
     expect(f.outcome).toBe('knockedOut');
     const r = fightResult(f);
     expect(r.reward).toBe(false);
-    expect(r.minutes).toBe(55 + 3 + 6);
+    expect(r.minutes).toBe(55 + 2 + 6);
   });
 
   it('6:00 ends a fight where it stands', () => {
-    let f = shows(begin({ minutesLeft: 7 }), 'grab');
+    let f = shows(begin({ minutesLeft: 5 }), 'grab');
     f = shows(end(f), 'grab');
     expect(f.outcome).toBeNull();
     f = shows(end(f), 'grab');
