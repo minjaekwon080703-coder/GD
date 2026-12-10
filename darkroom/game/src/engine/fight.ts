@@ -135,6 +135,7 @@ export function cardCost(f: Fight, c: CardInst): number | 'X' {
   let n = r.cost;
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
   if (typeIn(r.def, f.kind) === 'evidence') n += f.evidenceTax;
+  if (r.def.dirty) n -= f.dirtyDiscount ?? 0;
   return Math.max(0, n);
 }
 
@@ -636,6 +637,7 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
     if (lie.block <= 0) e.told.shift();
   }
   e.hp -= n;
+  e.hurtTurn = (e.hurtTurn ?? 0) + n;
   events.push({ t: 'dmg', enemy: e.key, n, blocked, hp: Math.max(0, e.hp) });
   if (e.hp <= 0) beat(f, e, events);
 }
@@ -647,6 +649,15 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
   if (f.table && e.pool === 'composure') {
     // The Deacon breaks: his bodyguards fold.
     for (const g of alive(f)) { g.gone = 'fled'; events.push({ t: 'fled', enemy: g.key }); }
+  }
+  if (f.table && e.pool === 'grit') {
+    // Absolution: a bodyguard falls and the Deacon gets some of his calm back.
+    const him = alive(f).find((x) => x.pool === 'composure' && x.traits.includes('absolution'));
+    if (him) {
+      const n = Math.min(FIGHT.absolution, him.maxHp - him.hp);
+      him.hp += n;
+      events.push({ t: 'note', text: `Absolution: ${him.name} gets back ${n} Composure (${him.hp} left).` });
+    }
   }
   if (e.lifted) {
     f.cash += e.lifted;
@@ -732,6 +743,8 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.marks = [];
   f.echoNextOfType = [];
   f.evidenceTax = f.evidenceTaxNext; f.evidenceTaxNext = 0;
+  f.dirtyDiscount = f.dirtyDiscountNext ?? 0; f.dirtyDiscountNext = 0;
+  for (const e of f.enemies) e.hurtTurn = 0;
   f.firstStrikeBonus = f.nextStrikeBonus; f.nextStrikeBonus = 0;
   f.dug = false;
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0);
@@ -903,6 +916,11 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'mouthOff': f.mouthOffNext = true; if (x.lock) f.locksNext += x.lock; break;
       case 'lawyer': f.lawyerIn = x.turns; break;
       case 'evidenceTax': f.evidenceTaxNext += x.n; break;
+      case 'dirtyDiscount': f.dirtyDiscountNext = (f.dirtyDiscountNext ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: Dirty cards cost ${x.n} less next turn.` }); break;
+      case 'lateEdition':
+        if ((e.hurtTurn ?? 0) >= x.need) events.push({ t: 'note', text: `${m.name}: you kept him busy. It doesn't run.` });
+        else { f.heat += x.heat; events.push({ t: 'heat', n: x.heat, why: m.name }); }
+        break;
       case 'wound': addWound(f, m.name, events); break;
       case 'give': {
         const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : {}) };

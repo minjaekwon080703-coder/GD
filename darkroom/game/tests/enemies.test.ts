@@ -8,7 +8,7 @@ const moves = (id: string, late: boolean, loop: number) => buildEnemy(id, 0, { l
 
 describe('street enemies as data', () => {
   it('has the six regular types, the cop with a thug, the Deacon\'s men and Moreau', () => {
-    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['choirboy', 'cop-and-thug', 'corner-boys', 'crooked-cop', 'deacon', 'deacons-men', 'dock-thug', 'hired-muscle', 'knife-man', 'moreau', 'pickpocket', 'vivian', 'whitcomb']);
+    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['choirboy', 'cop-and-thug', 'corner-boys', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dock-thug', 'hired-muscle', 'knife-man', 'moreau', 'pickpocket', 'vivian', 'whitcomb']);
     expect(ENCOUNTERS['corner-boys']!.enemies.length).toBe(3);
     expect(ENCOUNTERS['deacons-men']!.enemies.length).toBe(2);
   });

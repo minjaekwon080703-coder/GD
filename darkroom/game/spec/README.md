@@ -92,7 +92,9 @@ Readings made up where the docs were silent:
 - An empty hotel bar or Courier is walked straight through, like an empty studio.
 - Vivian, Whitcomb and the Deacon have no puppet yet: they borrow the dock heavy. Their rooms borrow the studio wall. The bodyguards use the Deacon's men puppets, and the Choirboy borrows the random tough (a mini boss puppet with stand-in moves) until his own is made.
 
-Not built: Vivian's Dirty discount (loop 3), Whitcomb's late-edition move, the Deacon's third bodyguard and Absolution (loops 3 and 5), the waterfront, Crane, Coyle, the precinct, Shaw, the final accusation.
+Built since: Vivian's His last story makes Dirty cards cost 1 less Nerve on the next turn (loop 3); Whitcomb's Run it in the late edition (loop 3, 15% in his mix: +1 Heat unless he takes 10 Composure damage that turn); the Deacon's third bodyguard in the jazz club's back room (loop 3) and Absolution (loop 5: +10 Composure each time a bodyguard falls).
+
+Not built: the waterfront, Crane, Coyle, the precinct, Shaw, the final accusation.
 
 ## Opponent puppets from the boards
 

@@ -359,6 +359,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   return [];
 }
 
+/** The Deacon has a third bodyguard: from loop 3, in the jazz club's back room only. */
+export const deaconChair = (n: Night, id: SuspectId, stage: number): boolean => id === 'deacon' && n.run.loop >= NIGHT.thirdChairLoop && !!SUSPECTS.deacon.schedule[stage]?.back;
 const isSuspect = (src: FightSource): src is SuspectId => src === 'vivian' || src === 'whitcomb' || src === 'deacon';
 
 function afterFight(n: Night): Event[] {
@@ -487,7 +489,8 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
     if (dawnCheck(n)) return [];
     say(n, 'stop', `You sit down across from ${SUSPECTS[id].name}.`);
-    return begin(n, id, id, stage);
+    // Another chair at the table: from loop 3 a third bodyguard sits in, in the back room only.
+    return begin(n, deaconChair(n, id, stage) ? 'deacon-back' : id, id, stage);
   }
   if (s.kind === 'jazz' && a.do === 'choirboy') {
     if (n.choirboyDown) return 'The Choirboy is already down';

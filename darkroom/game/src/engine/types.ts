@@ -144,6 +144,8 @@ export type MoveFx =
   | { k: 'mouthOff'; lock?: number }
   | { k: 'lawyer'; turns: number }
   | { k: 'evidenceTax'; n: number }
+  | { k: 'dirtyDiscount'; n: number } // Dirty cards cost n less next turn (His last story)
+  | { k: 'lateEdition'; heat: number; need: number } // +heat unless you deal him `need` Composure damage this turn
   | { k: 'wound' }
   | { k: 'give'; card: string; to: 'deck' | 'hand'; fades?: boolean } // a card for you: a Regret, a Doubt, the Envelope
   | { k: 'heal'; n: number }
@@ -175,6 +177,7 @@ export type Trait =
   | 'bleed' // each Wound in your hand at the end of your turn costs 2 minutes
   | 'gangUp' // if three of them Jab in one turn, you also take a Wound
   | 'doubleGuilt' // Dirty cards played against her add double Guilt
+  | 'absolution' // whenever a bodyguard falls, he gets back Composure
   | 'toldBefore'; // from loop 5 he opens with his first lie already told
 
 export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }
@@ -213,6 +216,8 @@ export interface Enemy {
   madeLie: Tag | null;
   /** Cash he has lifted from you. */
   lifted: number;
+  /** Grit or Composure damage he has taken this turn (after told lies). */
+  hurtTurn?: number;
   gone: 'beaten' | 'fled' | null;
   /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
   rewind?: boolean;
@@ -298,6 +303,9 @@ export interface Fight {
   discardsNext: number;
   evidenceTax: number;
   evidenceTaxNext: number;
+  /** Dirty cards cost this much less this turn, and next turn (His last story). */
+  dirtyDiscount?: number;
+  dirtyDiscountNext?: number;
   mouthOff: boolean;
   mouthOffNext: boolean;
   lawyerIn: number | null;

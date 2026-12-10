@@ -43,6 +43,7 @@ export const NIGHT = {
   pawnCards: 3, // DRAFT (invented)
   pawnKeepsakes: 2,
   dirtyUpgradeGuilt: 1,
+  thirdChairLoop: 3, // the Deacon's third bodyguard in the back room (Another chair at the table)
   highGuilt: 8, // DRAFT (invented): from here the voice's 10:00 call adds its postscript
 } as const;
 

@@ -22,6 +22,7 @@ export const FIGHT = {
   guardSermon: 5, // each bodyguard standing adds this to a Sermon's block
   nodMinutes: 6, // Nod to the boys: each bodyguard's hit
   envelopeCash: 20,
+  absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
 } as const;
 
 /** Round the way the game always rounds: halves go down, in the player's favour for costs. */

@@ -186,7 +186,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
     else h += `<p>${n.run.sightings.includes('whitcomb@jazz') ? 'Whitcomb is not in the front room. He drinks here 2:30 am to 5:00 am.' : 'Nobody you want in the front room.'}</p>`;
     if (!n.choirboyDown) h += row(btn('n-stop', 'FIGHT THE CHOIRBOY', ' data-do="choirboy"', 'big'), 'He guards the back room. A mini boss: he counters clean Strikes, and every verse he sings makes his punches harder. Dirty cards slip past his Counter.');
     else h += '<p>The Choirboy is down. The back room door is open.</p>';
-    if (here('deacon')) h += ask('deacon', !n.choirboyDown, n.choirboyDown ? `The Deacon and two bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}` : 'The Deacon is in the back room, behind the Choirboy.');
+    if (here('deacon')) h += ask('deacon', !n.choirboyDown, n.choirboyDown ? `The Deacon and ${n.run.loop >= NIGHT.thirdChairLoop ? 'three' : 'two'} bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}` : 'The Deacon is in the back room, behind the Choirboy.');
     else if (n.choirboyDown) h += '<p>The back room is empty.</p>';
   }
   switch (s.kind) {

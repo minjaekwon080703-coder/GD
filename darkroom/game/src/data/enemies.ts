@@ -139,8 +139,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     moves: [
       { id: 'silence', name: 'Silence', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
       { id: 'hard-look', name: 'Hard look', kind: 'other', fx: [{ k: 'give', card: 'regret', to: 'deck' }], text: 'Adds a Regret to your deck' },
-      // DRAFT: the "Dirty cards cost 1 less Nerve next turn" half of this move is not built yet.
-      { id: 'last-story', name: 'His last story', kind: 'other', when: { loop: 3 }, fx: [{ k: 'give', card: 'regret', to: 'deck' }], text: 'Adds a Regret to your deck' },
+      { id: 'last-story', name: 'His last story', kind: 'other', when: { loop: 3 }, fx: [{ k: 'give', card: 'regret', to: 'deck' }, { k: 'dirtyDiscount', n: 1 }], text: 'Adds a Regret to your deck, and Dirty cards cost 1 less Nerve next turn' },
       { id: 'good-man', name: 'He was a good man', kind: 'lie', lie: { id: 'good-man', tag: 'motive', block: 12 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 12 damage' },
       { id: 'composes', name: 'Composes herself', kind: 'other', fx: [{ k: 'heal', n: 6 }], text: 'Gets back 6 Composure' },
     ],
@@ -153,10 +152,12 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'make-a-call', name: 'Make a call', kind: 'stall', odds: 25, fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
       { id: 'the-envelope', name: 'The envelope', kind: 'other', odds: 20, max: 2, fx: [{ k: 'give', card: 'envelope', to: 'hand', fades: true }], text: 'Slides an Envelope into your hand' },
       { id: 'hurry-lawyer', name: 'Hurry the lawyer', kind: 'other', odds: 15, fx: [{ k: 'hurry' }], text: 'His lawyer arrives a turn sooner' },
+      { id: 'late-edition', name: 'Run it in the late edition', kind: 'other', odds: 15, when: { loop: 3 }, fx: [{ k: 'lateEdition', heat: 1, need: 10 }], text: '+1 Heat, unless you deal him 10 Composure damage this turn' },
     ],
   },
   deacon: {
     id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'placeholder', openingLie: 'sermon-motive',
+    traits: [['absolution', { loop: 5 }]],
     cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage']],
     moves: [
       { id: 'sermon-motive', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-motive', tag: 'motive', block: 10, perGuard: 5 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
@@ -199,6 +200,8 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   vivian: { id: 'vivian', name: 'Vivian Lark', kind: 'interrogation', enemies: ['vivian'] },
   whitcomb: { id: 'whitcomb', name: 'Lyle Whitcomb', kind: 'interrogation', enemies: ['whitcomb'] },
   deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },
+  // From loop 3, in the jazz club's back room only: Another chair at the table
+  'deacon-back': { id: 'deacon-back', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard', 'bodyguard'] },
   choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
 };
 
