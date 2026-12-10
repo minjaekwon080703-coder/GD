@@ -120,7 +120,7 @@ function mapHtml(n: Night, walking: boolean): string {
       const walked = n.path.some(([r, l]) => r === row && l === s.lane);
       const state = here ? 'here' : row === n.row + 1 && walking ? 'next' : row <= n.row ? 'past' : 'far';
       pins += pinHtml(n, s, x, y, walked && !here ? 'past' : state, 'n-walk');
-      if (here) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${x + 6}px;top:${y - 62}px">`;
+      if (here) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${x + 6}px;top:${y - 62}px">`;
     }
   }
   // the road walked, in white thread
@@ -129,7 +129,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);

@@ -183,7 +183,8 @@ export function installRoom(stage: HTMLElement): void {
     }
     let nextHat: typeof hatLink = null;
     for (const el of map.querySelectorAll<HTMLImageElement>('img.n-hat')) {
-      const hat = cutout(hatTex, 0.82, 0.6);
+      const ray = el.getAttribute('src')!.includes('/ray/');
+      const hat = ray ? cutout(tex(el.getAttribute('src')!), 0.5, 0.6) : cutout(hatTex, 0.82, 0.6);
       layFlat(hat, el.offsetLeft - 138, el.offsetTop + 70, -14, 0.16);   // a little left and down, clear of the minutes tags
       next.push(hat);
       nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
