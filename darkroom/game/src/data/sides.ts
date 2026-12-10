@@ -49,7 +49,27 @@ export const SIDE_CASES: SideCase[] = [
     clueAt: 'doctor', clue: 'The doctor stitched a man with a badge on his belt. He trains at the gym. Gym, 4:00 to 5:00.',
     catchAt: 'gym', from: 360, to: 420, encounter: 'crooked-cop', keepsake: 'old-badge', cash: 15,
     done: 'I bring the badge back to Doyle. He turns it over and tells me to keep it. “Still opens a few doors. Maybe yours.”' },
+  { id: 'letters', title: 'THE LOVE LETTERS',
+    note: 'Mr. Kessler,\nSomeone has letters I wrote before I was married, and he wants a price for each one. My husband reads everything, even the things I burn. Please be discreet. I am told you can be.\nA friend, up in the Hills',
+    clueAt: 'darkroom', clue: 'Darkroom: he copied her letters for a fellow who pays cash at the diner. Diner, 4:00 to 5:00.',
+    catchAt: 'diner', from: 360, to: 420, encounter: 'cop-and-thug', cash: 25,
+    done: 'The letters go in the stove, copies and all. She pays in an envelope that smells of violets. I don’t ask her name.' },
+  { id: 'fixed', title: 'THE FIXED FIGHT',
+    note: 'Mr. Kessler,\nThey told my boy Danny to lie down in the fourth. He won’t. He says a Kowalski never lay down for anybody. They will break his hands, or worse. He is nineteen.\nMrs. M. Kowalski',
+    clueAt: 'gym', clue: 'Gym: the trainer says the men who set the fix drink at the pub after three. Pub, 3:00 to 4:00.',
+    catchAt: 'pub', from: 300, to: 360, encounter: 'corner-boys', keepsake: 'cigarette-case', cash: 15,
+    done: 'The fix is off. Danny’s mother sends his cigarette case. “He doesn’t smoke. You do.”' },
+  { id: 'poorbox', title: 'THE POOR BOX',
+    note: 'Mr. Kessler,\nSomeone is emptying our poor box. Not all at once: a little each night, as if he means to come back. I would rather he were fed than caught, but the widows on this street need it more than he does.\nFather T. Quinlan, the chapel',
+    clueAt: 'pawn', clue: 'Pawn shop: a sack of church nickels, sold by a kid with quick hands. He prays at the chapel before midnight, for luck. Chapel, 11:00 to 12:00.',
+    catchAt: 'chapel', from: 60, to: 120, encounter: 'pickpocket', cash: 15,
+    done: 'The coins go back in the box. The father won’t hear of a reward, then presses a few of them on me anyway. For luck, he says.' },
+  { id: 'stock', title: 'THE BARMAN’S STOCK',
+    note: 'Kessler,\nThree cases of the good whiskey walked out my back door. The good stuff. Not the stuff I pour for you. You want to keep drinking here, find it.\nMac, behind the bar at the pub',
+    clueAt: 'evidence', clue: 'Evidence room: a seized-goods slip for the same three cases, sold back out by a dock man who fences at the pawn shop. Pawn shop, 3:00 to 4:00.',
+    catchAt: 'pawn', from: 300, to: 360, encounter: 'dock-thug', keepsake: 'hip-flask', cash: 15,
+    done: 'Mac gets his whiskey back. He fills a flask from the top shelf and slides it over. “On the house. Once.”' },
 ];
 export const SIDE_CASE = Object.fromEntries(SIDE_CASES.map((c) => [c.id, c])) as Record<string, SideCase>;
-/** Each game holds between 1 and 5 side cases (the person's answer, December 10, 2026). */
+/** Each game holds between 1 and 5 side cases, from a pool of 10 (the person's answer, December 10, 2026). */
 export const SIDE_COUNT: [number, number] = [1, 5];

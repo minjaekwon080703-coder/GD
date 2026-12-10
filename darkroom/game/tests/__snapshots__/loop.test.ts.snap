@@ -229,8 +229,8 @@ exports[`one whole night, played by a script > comes out the same as the saved r
     "side": {
       "at": 0,
       "ids": [
-        "ferry",
         "camera",
+        "letters",
       ],
       "loop": 1,
       "stage": "note",
