@@ -332,6 +332,15 @@ Picked December 10, 2026 (second batch, N). **Built the same day, DRAFT numbers,
 
 - **Walk into its stop to follow it**, once a loop. The third time, it leads you to **the stash: $30 and a torn diary page that pins one suspect's hours on the case board** (the first of Vivian, Whitcomb, the Deacon not yet sighted). Then it's gone for the game.
 
+### Four hidden gimmicks (picked and built December 10, 2026: A, B, D, I)
+Subtle, animated, never named on screen (like weather and matchbooks). **Lines DRAFT.** Code: src/data/office-signs.ts, room.ts, sweat() in app.ts.
+
+- **Sweat bead (A):** when a suspect tells a lie (the red slip becomes a told lie), one bead of white paper runs down the side of his face. It sits at the temple, never near the eyes.
+- **Shadows on the blinds (B):** the office window has paper blinds. Every 30 to 60 seconds a shadow passes behind them: nobody on loops 1 and 2; **two men in flat caps** from loop 3, after a warning, or once a street crew has beaten you; **Shaw's wide hat** once he has come for you, and he stops in the middle a beat, as if he can see in.
+- **The photo on the table (D):** the forged hill-street print in a stand-up frame, back left on the table. Loop 1 whole; loop 2 the pasted man's edge lifts; loops 3 and 4 he is gone, a ghost of the paste's edge left; loop 5 on the lamp goes out too. **Once the accusation is made it is the honest print: one man under the lamp.**
+- **The office radio (I):** a radio (drawn paper shape, no photo licensed yet) on the filing cabinet reads the ten o'clock news about Abrams. The last sentence follows what changed: the accusation made, Shaw beaten, Crane dead last night, a wrong accusation, or just "no comment for some time" from loop 2.
+- **Content note:** a paper sheet before the title screen on the first start, and a CONTENT NOTE page under HOW TO PLAY (wording DRAFT).
+
 ### The four planned pieces (built December 10, 2026)
 Found in the plans but never built; the person said build all four. **DRAFT numbers, PLACEHOLDER lines.**
 
@@ -665,7 +674,7 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 ### The ending path, as built (Dec 10, 2026)
 Code: GD repo branch `claude/project-thread-mspaiw` (not merged into darkroom-game yet). Numbers marked DRAFT were invented for the build and tuned with the balance bot.
 - **The precinct** is a Downtown place (rows 14, 20, 26, 32, 38). It does nothing until the accusation is made and 3:15 has passed. Then: Shaw on the steps if he is not down tonight; past him, TURN YOURSELF IN starts the final fight. No 10-minute cost.
-- **The accusation** is made on the case board (his own photo in WHO, all three clue strings tied). It stays made across loops. A wrong photo is the warning: a different nobody kills from then on, the old nobody's memory card is lost, and the board comes down for another try. Still not built: a new random tough at the scene.
+- **The accusation** is made on the case board (his own photo in WHO, all three clue strings tied). It stays made across loops. A wrong photo is the warning: a different nobody kills from then on, the old nobody's memory card is lost, and the board comes down for another try. **From then on a new random tough stands over the nobody at the scene** (built December 10, 2026: one of dock thug, hired muscle, knife man, crooked cop, corner boys, or cop and thug; re-picked at each warning): a street fight first, and beating him goes straight into the questioning.
 - **Iron Mike Coyle** (waterfront, before 3:15): a boss, Grit 75 (DRAFT), with one dockhand (Grit 18, Swing 4). Every other turn another dockhand walks up, up to 3 (DRAFT). Cycle: Hook 9, Iron grip 5 + 1 card locked, Rally (dockhands +2 this turn), Haymaker 15 + Wound. Beat Coyle and the rest run. Win: $15, the cargo hook keepsake (+1 Edge in street fights), a silver print after Crane's scene. Bot (L1): 37% win with the starter deck, 63-68% with a built deck.
 - **Crane saveable on any loop** (picked: A). CARRY IT IN keeps him alive past 3:15 (the nobody does not come); SIT ON IT = Half truth; SHUT HIM UP = Silenced (+5 Guilt, DRAFT).
 - **Mickey Shaw**: walks up right after the nobody is caught (stage 1), and waits on the precinct steps after (stage 2). Grit 80, +15 each time he comes back (DRAFT). He remembers: your most-played card each night becomes one of his moves (Strike = a hit, Calm = a Guard, Echo = repeat, Habit = +2 on his hits, anything else = a lock; Dirty adds a Wound). Beat him once and stage 2 starts. Lose on the steps and he holds the door till dawn. Bot: about 92-100% on his first fight (he is a gate, not a wall; he grows each time).
