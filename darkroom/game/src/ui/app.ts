@@ -36,6 +36,7 @@ import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
+import { installTips } from './tip';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -1421,6 +1422,7 @@ export function startApp(): void {
     });
     document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
     fitStage();
+    installTips(stage);
     render();
   } catch (err) {
     showError(err);
