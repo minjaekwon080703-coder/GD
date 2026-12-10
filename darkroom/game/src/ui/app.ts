@@ -752,21 +752,37 @@ function stamp(x: number, y: number, text: string, kind = ''): void {
 const kstamp = (text: string, kind = '', row = 0): void => stamp(302, 236 + row * 44, text, kind);
 function ash(): void {
   let h = '';
-  const greys = ['#6f6f6f', '#808080', '#5d5d5d', '#3e3e3e'];
+  const greys = ['rgba(111,111,111,.82)', 'rgba(128,128,128,.8)', 'rgba(93,93,93,.85)', 'rgba(62,62,62,.88)'];
   for (let i = 0; i < 14; i++) {
-    h += `<span style="--x:${Math.round(rnd(0, 150))}px;--t:${Math.round(rnd(0, 90))}px;--w:${Math.round(rnd(5, 13))}px;--h:${Math.round(rnd(4, 9))}px;--dx:${Math.round(rnd(-50, 34))}px;--dy:${Math.round(rnd(125, 250))}px;--rr:${Math.round(rnd(-215, 290))}deg;--d:${Math.round(rnd(0, 245))}ms;background:${greys[i % 4]}"></span>`;
+    h += `<span style="--x:${Math.round(rnd(0, 150))}px;--t:${Math.round(rnd(0, 90))}px;--w:${Math.round(rnd(5, 13))}px;--h:${Math.round(rnd(4, 9))}px;--dx:${Math.round(rnd(-50, 34))}px;--dy:${Math.round(rnd(125, 250))}px;--rr:${Math.round(rnd(-215, 290))}deg;--d:${Math.round(rnd(0, 245))}ms;--tint:${greys[i % 4]};--px:${Math.round(rnd(0, 100))}%;--py:${Math.round(rnd(0, 100))}%"></span>`;
   }
   fxAdd(h, 'f-ash', '', 1900);
 }
-// The lighter: no bright flames. The card chars, and grey paper smoke curls up off it.
+// The lighter: the flames are cut from a photo of a real fire (art/game/fx, see SOURCES.md there),
+// printed grey like everything else, and the smoke is scraps of real newsprint.
+//   [picture, left, top, width, height, starts at ms, lasts ms]
+const FLAMES: [number, number, number, number, number, number, number][] = [
+  [4, -34, 196, 308, 190, 380, 1500],  // the wide base, along the card's bottom edge
+  [2, -6, 96, 150, 230, 520, 1250],    // the body, left
+  [2, 98, 104, 150, 222, 600, 1200],   // the body, right (flipped)
+  [1, 50, -34, 132, 330, 680, 1150],   // the tall tongue, up the middle
+  [1, 132, 30, 92, 250, 860, 950],     // a second tongue, right
+  [3, -30, 176, 96, 96, 460, 1000],    // small flames at the corners
+  [3, 176, 150, 104, 104, 760, 900],
+  [5, 70, 262, 130, 92, 420, 1500],    // embers under it
+];
 function fire(): void {
-  let h = '<div class="glow"></div>';
-  const tones = ['#2e2e2e', '#4a4a4a', '#6b6b6b', '#8d8d8d'];
-  for (let i = 0; i < 12; i++) {
+  let h = '<img class="glow" src="game/fx/flame-4.webp" alt="">';
+  FLAMES.forEach(([pic, x, y, w, tall, at, ms], i) => {
+    const flip = i === 2 || i === 4 || i === 6 ? -1 : 1;
+    h += `<img class="fl" src="game/fx/flame-${pic}.webp" alt="" style="left:${x + Math.round(rnd(-6, 6))}px;top:${y}px;width:${w}px;height:${tall}px;--sx:${flip};--d:${at}ms;--ms:${ms}ms;--lean:${rnd(-5, 5).toFixed(1)}deg">`;
+  });
+  const tones = ['rgba(46,46,46,.86)', 'rgba(74,74,74,.82)', 'rgba(107,107,107,.78)', 'rgba(141,141,141,.72)'];
+  for (let i = 0; i < 10; i++) {
     const w = Math.round(rnd(26, 58)), tall = Math.round(rnd(46, 96));
-    h += `<span style="left:${Math.round(rnd(20, 200) - w / 2)}px;top:${Math.round(rnd(120, 250))}px;width:${w}px;height:${tall}px;background:${tones[i % 4]};--d:${Math.round(rnd(350, 1300))}ms;--dx:${Math.round(rnd(-46, 46))}px;--up:${Math.round(rnd(170, 300))}px;--rr:${Math.round(rnd(-40, 40))}deg"></span>`;
+    h += `<span style="left:${Math.round(rnd(20, 200) - w / 2)}px;top:${Math.round(rnd(60, 190))}px;width:${w}px;height:${tall}px;--tint:${tones[i % 4]};--px:${Math.round(rnd(0, 100))}%;--py:${Math.round(rnd(0, 100))}%;--d:${Math.round(rnd(900, 1700))}ms;--dx:${Math.round(rnd(-46, 46))}px;--up:${Math.round(rnd(170, 300))}px;--rr:${Math.round(rnd(-40, 40))}deg"></span>`;
   }
-  fxAdd(h, 'f-fire', '', 2700);
+  fxAdd(h, 'f-fire', '', 2900);
 }
 // The hat hops along the string to the next pin, then the walk happens.
 let walking = false;

@@ -228,7 +228,7 @@ button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 .f-slot.burn .f-char { animation: fchar 2.2s ease-in forwards; }
 @keyframes fchar { 0%, 42% { opacity: 0; } 82%, 100% { opacity: 1; } }
 .f-ash { position: absolute; left: 560px; top: 300px; width: 160px; height: 90px; }
-.f-ash span { position: absolute; left: var(--x); top: var(--t); width: var(--w); height: var(--h); opacity: 0; clip-path: polygon(0 18%, 55% 0, 100% 35%, 82% 100%, 15% 88%); animation: fash 1.4s ease-in var(--d) forwards; }
+.f-ash span { position: absolute; left: var(--x); top: var(--t); width: var(--w); height: var(--h); opacity: 0; background: linear-gradient(var(--tint), var(--tint)), url(/game/cards/paper-newsprint.webp) var(--px) var(--py) / 400px 600px; clip-path: polygon(0 18%, 55% 0, 100% 35%, 82% 100%, 15% 88%); animation: fash 1.4s ease-in var(--d) forwards; }
 @keyframes fash { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rr)); } }
 
 /* ---------------------------------------------------------------- stamps: damage, minutes, short words */
@@ -414,13 +414,29 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .tutnote .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--label); font-size: 12px; letter-spacing: 1px; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) { #rig-k.walkin, .opp.walkin, .mt.flare, .mt.flare b { animation: none; } }
 
-/* ---------------------------------------------------------------- the lighter: char and smoke, no bright flame */
+/* ---------------------------------------------------------------- the lighter: flames cut from a photo of a real fire, smoke of real newsprint */
 .f-fire { position: absolute; left: 520px; top: 160px; width: 240px; height: 330px; pointer-events: none; z-index: 5; }
 .f-fire span { position: absolute; opacity: 0; clip-path: polygon(38% 0, 70% 9%, 86% 30%, 66% 50%, 90% 74%, 62% 100%, 26% 92%, 40% 68%, 12% 48%, 30% 24%);
+  background: linear-gradient(var(--tint), var(--tint)), url(/game/cards/paper-newsprint.webp) var(--px) var(--py) / 400px 600px;
   animation: smoke 1.5s ease-out var(--d) forwards; }
 @keyframes smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.5) rotate(0deg); } 22% { opacity: .78; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--up) * -1)) scale(1.5) rotate(var(--rr)); } }
-.f-fire .glow { position: absolute; inset: -40px -60px -20px; opacity: 0; background: radial-gradient(ellipse 50% 55% at 50% 60%, rgba(236,232,220,.34), rgba(200,196,186,.12) 46%, rgba(0,0,0,0) 72%); mix-blend-mode: screen; animation: emberglow 2.2s ease-in-out forwards; }
-@keyframes emberglow { 0%, 22% { opacity: 0; } 40% { opacity: 1; } 60% { opacity: .55; } 72% { opacity: .9; } 100% { opacity: 0; } }
+.f-fire .fl { position: absolute; opacity: 0; transform-origin: 50% 100%; mix-blend-mode: screen; filter: brightness(1.02) contrast(1.12);
+  animation: flame var(--ms) ease-in-out var(--d) forwards; }
+/* a flame comes up from its foot, leans and shivers the way the photo's tongues do, and sinks back */
+@keyframes flame {
+  0% { opacity: 0; transform: scale(calc(var(--sx) * .7), .2) rotate(0deg); }
+  14% { opacity: 1; transform: scale(calc(var(--sx) * 1.04), .92) rotate(var(--lean)); }
+  28% { opacity: .86; transform: scale(calc(var(--sx) * .94), 1.08) rotate(calc(var(--lean) * -1)) skewX(4deg); }
+  42% { opacity: 1; transform: scale(calc(var(--sx) * 1.06), .96) rotate(var(--lean)) skewX(-5deg); }
+  56% { opacity: .82; transform: scale(calc(var(--sx) * .96), 1.12) rotate(calc(var(--lean) * -.6)) skewX(3deg); }
+  70% { opacity: 1; transform: scale(calc(var(--sx) * 1.02), 1) rotate(var(--lean)) skewX(-3deg); }
+  86% { opacity: .6; transform: scale(calc(var(--sx) * .9), .7) rotate(0deg); }
+  100% { opacity: 0; transform: scale(calc(var(--sx) * .6), .2) rotate(0deg); }
+}
+/* the light it throws: the same photo, wide and out of focus */
+.f-fire .glow { position: absolute; left: -150px; top: -70px; width: 540px; height: 480px; opacity: 0; filter: blur(34px) brightness(1.2); mix-blend-mode: screen; animation: emberglow 2.4s ease-in-out forwards; }
+@keyframes emberglow { 0%, 14% { opacity: 0; } 34% { opacity: .3; } 52% { opacity: .18; } 66% { opacity: .27; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .f-fire .fl, .f-fire .glow, .f-fire span { animation-duration: .01s; } }
 
 /* ================================================================ added for the full game */
 /* a card's extra stamps */
