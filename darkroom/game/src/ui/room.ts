@@ -133,6 +133,7 @@ export function installRoom(stage: HTMLElement): void {
   const pinsGroup = new THREE.Group(); scene.add(pinsGroup);
   const hatTex = tex('game/map/hat.webp');
   let hits: Hit[] = [];
+  let hatLink: { el: HTMLElement; mesh: THREE.Object3D; x: number; z: number } | null = null;
   const pinTex = new Map<string, Promise<THREE.Texture>>();
   let building = 0;
 
@@ -165,10 +166,12 @@ export function installRoom(stage: HTMLElement): void {
       }
       next.push(g);
     }
+    let nextHat: typeof hatLink = null;
     for (const el of map.querySelectorAll<HTMLImageElement>('img.n-hat')) {
       const hat = cutout(hatTex, 0.82, 0.6);
-      layFlat(hat, el.offsetLeft + 40, el.offsetTop + 30, -8, 0.16);
+      layFlat(hat, el.offsetLeft - 138, el.offsetTop + 70, -14, 0.16);   // a little left and down, clear of the minutes tags
       next.push(hat);
+      nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
     }
     for (const el of map.querySelectorAll<HTMLElement>('.n-cab, .n-min[title]')) nextHits.push({ el, obj: flatAnchor(el), w: el.offsetWidth / PX, h: el.offsetHeight / PX, up: -1 });
     const scr = map.closest<HTMLElement>('.night');
@@ -176,6 +179,7 @@ export function installRoom(stage: HTMLElement): void {
     if (ticket !== building) return;
     pinsGroup.clear();
     for (const o of next) pinsGroup.add(o);
+    hatLink = nextHat;
     setHits(nextHits);
   }
 
@@ -193,7 +197,7 @@ export function installRoom(stage: HTMLElement): void {
       box.className = 'room-hit' + (h.up >= 0 || h.el.tagName === 'BUTTON' ? ' go' : '');
       const tip = h.el.dataset.tip ?? h.el.getAttribute('title') ?? '';
       if (tip) box.title = tip;
-      if (h.el.tagName === 'BUTTON') box.addEventListener('click', () => h.el.click());
+      if (h.el.tagName === 'BUTTON') box.addEventListener('click', () => { if (h.up >= 0 && !h.el.classList.contains('off')) startDive(h.obj); h.el.click(); });
       box.addEventListener('mouseenter', () => { hovered = h.obj; });
       box.addEventListener('mouseleave', () => { if (hovered === h.obj) hovered = null; });
       hitLayer.appendChild(box);
@@ -568,21 +572,74 @@ export function installRoom(stage: HTMLElement): void {
     }
   }
 
-  let shown = false, last = performance.now(), started = false;
+  // ---- phase 4: diving into a stop. The camera drops into the print you picked and the room goes black; the stop's
+  // own scene opens. Coming back, you rise out of the same print to your seat.
+  const fade = document.createElement('div');
+  fade.id = 'room-fade';
+  stage.appendChild(fade);
+  let dive: { from: THREE.Vector3; fromLook: THREE.Vector3; to: THREE.Vector3; toLook: THREE.Vector3; t0: number; dur: number; up?: boolean } | null = null;
+  let rise: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
+  const fadeTo = (o: number, ms: number): void => { fade.style.transition = ms ? `opacity ${ms}ms ease-out` : 'none'; fade.style.opacity = String(o); };
+  function startDive(obj: THREE.Object3D): void {
+    if (lessMotion()) return;
+    const p = new THREE.Vector3(); obj.updateMatrixWorld(); obj.getWorldPosition(p);
+    const look2 = p.clone().add(new THREE.Vector3(0, 0.45, 0));
+    const to = look2.clone().add(camPos.clone().sub(look2).normalize().multiplyScalar(0.55));
+    dive = { from: camPos.clone(), fromLook: camLook.clone(), to, toLook: look2, t0: performance.now(), dur: 640 };
+  }
+  // ---- phase 5: interrogations at the same table. You sit at its near edge and look across; the suspect (the game's
+  // own paper puppet) stands on the far side, and the place's photo hangs behind him as a big print on the wall.
+  const placeMat = new THREE.MeshStandardMaterial({ color: 0x9a948a, roughness: 0.95 });
+  const placeWall = new THREE.Mesh(new THREE.PlaneGeometry(17.6, 6.3), placeMat);
+  placeWall.position.set(0, 2.2, -7.3); placeWall.visible = false; scene.add(placeWall);
+  let placeSrc = '';
+  const ACROSS = { pos: new THREE.Vector3(0.2, 1.75, 8.6), look: new THREE.Vector3(0, 1.35, -6) };
+  const fpBack = (): HTMLImageElement | null => stage.classList.contains('fp') ? stage.querySelector<HTMLImageElement>('#set img.bd-strip') : null;
+
+  type Mode = 'map' | 'fp' | null;
+  let mode: Mode = null, last = performance.now(), started = false;
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   function frame(now: number): void {
     requestAnimationFrame(frame);
-    const on = !!stage.querySelector('.night .n-map');
-    if (on !== shown) { shown = on; document.documentElement.classList.toggle('room-live', on); }
-    if (!on) return;
-    const spot = spotNow();
+    const back = fpBack();
+    const m: Mode = stage.querySelector('.night .n-map') ? 'map' : back ? 'fp' : null;
+    if (m !== mode) {
+      const was = mode; mode = m;
+      document.documentElement.classList.toggle('room-live', m === 'map');
+      document.documentElement.classList.toggle('room-fp', m === 'fp');
+      board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
+      placeWall.visible = m === 'fp';
+      if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
+      if (m === 'map' && rise) { dive = { from: rise.pos, fromLook: rise.look, to: new THREE.Vector3(0.15, 8.6, 6.9), toLook: look.clone(), t0: now, dur: 900, up: true }; rise = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
+      if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
+    }
+    if (!mode) return;
+    if (mode === 'fp' && back && back.src !== placeSrc) {
+      placeSrc = back.src;
+      const t = tex(placeSrc); placeMat.map = t; placeMat.needsUpdate = true;
+    }
+    const spot = mode === 'fp' ? 'table' : spotNow();
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
-    if (spot === 'table') { wantPos.set(0.15 + mx * 0.35 * k, 8.6 - my * 0.25 * k, 6.9 + my * 0.25 * k); wantLook.set(look.x + mx * 0.15 * k, look.y, look.z); }
+    if (mode === 'fp') { wantPos.set(ACROSS.pos.x + mx * 0.25 * k, ACROSS.pos.y - my * 0.12 * k, ACROSS.pos.z); wantLook.set(ACROSS.look.x + mx * 0.4 * k, ACROSS.look.y, ACROSS.look.z); }
+    else if (spot === 'table') { wantPos.set(0.15 + mx * 0.35 * k, 8.6 - my * 0.25 * k, 6.9 + my * 0.25 * k); wantLook.set(look.x + mx * 0.15 * k, look.y, look.z); }
     else { wantPos.copy(SPOTS[spot].pos); wantLook.copy(SPOTS[spot].look); }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const a = lessMotion() || !started ? 1 : 1 - Math.exp(-dt / 0.16);
     started = true;
-    camPos.lerp(wantPos, a); camLook.lerp(wantLook, a);
+    if (dive) {
+      const t = Math.min(1, (now - dive.t0) / dive.dur), e = t * t * (3 - 2 * t);
+      camPos.lerpVectors(dive.from, dive.to, e); camLook.lerpVectors(dive.fromLook, dive.toLook, e);
+      if (dive.up) { if (t >= 1) dive = null; }
+      else {
+        fadeTo(Math.max(0, (t - 0.72) / 0.28), 0);
+        if (t >= 1 && now - dive.t0 > dive.dur + 120) { dive = null; fadeTo(0, 250); }
+      }   // the stop opened on the table itself (a sheet), or nothing happened: come back up
+    } else { camPos.lerp(wantPos, a); camLook.lerp(wantLook, a); }
+    // the hat walks with its HTML twin
+    if (hatLink) {
+      const m = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(getComputedStyle(hatLink.el).translate || '');
+      hatLink.mesh.position.x = hatLink.x + (m ? +m[1]! / PX : 0); hatLink.mesh.position.z = hatLink.z + (m ? +m[2]! / PX : 0);
+    }
     camera.position.copy(camPos); camera.lookAt(camLook);
     hitLayer.style.visibility = spot === 'table' ? '' : 'hidden';
     // hovered stops lift toward you

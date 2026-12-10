@@ -14,7 +14,7 @@ export function installTips(stage: HTMLElement): void {
   let anchored = false;
   const place = (ev: MouseEvent) => {
     const r = stage.getBoundingClientRect(), s = scale();
-    const w = tip.offsetWidth, h = tip.offsetHeight, gap = 26, pad = 10;
+    const w = tip.offsetWidth, h = tip.offsetHeight, gap = 38, pad = 20;
     const clampX = (x: number) => Math.min(1280 - w - pad, Math.max(pad, x)), clampY = (y: number) => Math.min(720 - h - pad, Math.max(pad, y));
     const b = on?.getBoundingClientRect();
     if (b && b.width / s < 520 && b.height / s < 420) {

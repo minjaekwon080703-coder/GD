@@ -237,3 +237,19 @@
 .room-live .less-motion #veil > :is(.scr-case, .scr-deck, .scr-pause) { animation: none; }
 /* the notebook comes out at the door: smaller and to the left, so the door shows beside it */
 .room-live #veil > .scr-pause > .ph { transform: translateX(-190px) scale(.84); transform-origin: 50% 55%; }
+/* phase 4: the black you dive through into a stop and rise out of */
+#room-fade { position: absolute; inset: 0; z-index: 45; background: #030303; opacity: 0; pointer-events: none; }
+/* phase 5: an interrogation in the room. The 3D table and lamp are drawn under the fight; the place's flat backdrop
+   becomes a print on the room's wall, and the suspect's paper puppet stands across the table. */
+.room-fp #room { display: block; }
+.room-fp #set { z-index: 6; background: none; }
+.room-fp #set > img.bd-strip, .room-fp #set > .bd-flick { visibility: hidden; }
+
+/* The magnifier (lens.ts): hold Z. The stage is drawn bigger around the pointer; this ring frames it and dims the rest. */
+#lens { position: fixed; inset: 0; z-index: 99999; pointer-events: none; display: none;
+  background: radial-gradient(circle var(--r) at var(--x) var(--y), transparent 0 calc(var(--r) - 1px), rgba(3,3,3,.86) var(--r)); }
+#lens.on { display: block; }
+#lens::after { content: ''; position: absolute; left: calc(var(--x) - var(--r) - 9px); top: calc(var(--y) - var(--r) - 9px);
+  width: calc(var(--r) * 2 + 18px); height: calc(var(--r) * 2 + 18px); border-radius: 50%; box-sizing: border-box;
+  border: 9px solid #2a241c; box-shadow: inset 0 0 0 2px #8a7a5a, inset 0 0 26px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.8); }
+.lensing #tip { display: none; }
