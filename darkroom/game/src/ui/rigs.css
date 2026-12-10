@@ -1427,3 +1427,437 @@
 @keyframes scrap--choir{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-choir .g,.rig-choir .pc,.rig-choir .scrap,.rig-choir .prop{animation:none !important}}
 @media (prefers-reduced-motion: reduce){.rig-choir .pz,.rig-choir .pz *{animation:none !important}}
+/* ---- Puppet-vivian-lark-table ---- */
+.rig-vivian .g-vivian_t-root{transform-origin:400px 960px;rotate:0deg}
+.rig-vivian .g-vivian_t-torso{transform-origin:400px 700px;rotate:0deg}
+.rig-vivian .g-vivian_t-head{transform-origin:400px 318px;rotate:0deg}
+.rig-vivian .g-vivian_t-fu{transform-origin:271.8px 364.7px;rotate:0deg}
+.rig-vivian .g-vivian_t-ff{transform-origin:228.2px 520.7px;rotate:0deg}
+.rig-vivian .g-vivian_t-fh{transform-origin:277.2px 595.4px;rotate:0deg}
+.rig-vivian .g-vivian_t-nu{transform-origin:522.6px 364.7px;rotate:0deg}
+.rig-vivian .g-vivian_t-nf{transform-origin:588.0px 520.7px;rotate:0deg}
+@keyframes i-vivian_t-torso--vivian{0%,100%{rotate:0deg}50%{rotate:0.8deg}}
+.rig-vivian .g-vivian_t-torso{animation:i-vivian_t-torso--vivian 5.2s ease-in-out 0s infinite}
+@keyframes i-vivian_t-head--vivian{0%,100%{rotate:0deg}50%{rotate:3.5deg}}
+.rig-vivian .g-vivian_t-head{animation:i-vivian_t-head--vivian 6s ease-in-out -1s infinite}
+@keyframes i-vivian_t-fu--vivian{0%,100%{rotate:0deg}50%{rotate:2deg}}
+.rig-vivian .g-vivian_t-fu{animation:i-vivian_t-fu--vivian 5.2s ease-in-out -.4s infinite}
+@keyframes i-vivian_t-nu--vivian{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.rig-vivian .g-vivian_t-nu{animation:i-vivian_t-nu--vivian 5.2s ease-in-out -.4s infinite}
+@keyframes silence-vivian_t-torso--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-torso{animation:silence-vivian_t-torso--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-head--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-head{animation:silence-vivian_t-head--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-fu--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-fu{animation:silence-vivian_t-fu--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-ff--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-ff{animation:silence-vivian_t-ff--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-nu--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-nu{animation:silence-vivian_t-nu--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-nf--vivian{0%{rotate:0deg;--lift:0.0px}30%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-silence .g-vivian_t-nf{animation:silence-vivian_t-nf--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes silence-vivian_t-root--vivian{0%{rotate:0deg;translate:0 0}30%,80%{rotate:0deg;translate:0 3px}100%{rotate:0deg;translate:0 0}}
+.rig-vivian .mv-silence .g-vivian_t-root{animation:silence-vivian_t-root--vivian 2.6s ease-in-out 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-torso--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-torso{animation:hardlook-vivian_t-torso--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-head--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-head{animation:hardlook-vivian_t-head--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-fu--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-fu{animation:hardlook-vivian_t-fu--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-ff--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-ff{animation:hardlook-vivian_t-ff--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-nu--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-nu{animation:hardlook-vivian_t-nu--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-nf--vivian{0%{rotate:0deg;--lift:0.0px}24%,74%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hardlook .g-vivian_t-nf{animation:hardlook-vivian_t-nf--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hardlook-vivian_t-root--vivian{0%{rotate:0deg;translate:0 0}24%,74%{rotate:0deg;translate:0 12px}100%{rotate:0deg;translate:0 0}}
+.rig-vivian .mv-hardlook .g-vivian_t-root{animation:hardlook-vivian_t-root--vivian 1.9s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes goodman-vivian_t-torso--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:2deg;--lift:0.2px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-torso{animation:goodman-vivian_t-torso--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-head--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-head{animation:goodman-vivian_t-head--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-fu--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-fu{animation:goodman-vivian_t-fu--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-ff--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-ff{animation:goodman-vivian_t-ff--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-fh--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-fh{animation:goodman-vivian_t-fh--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-nu--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-nu{animation:goodman-vivian_t-nu--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-nf--vivian{0%{rotate:0deg;--lift:0.0px}28%,76%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-goodman .g-vivian_t-nf{animation:goodman-vivian_t-nf--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes goodman-vivian_t-root--vivian{0%{rotate:0deg;translate:0 0}28%,76%{rotate:0deg;translate:0 -7px}100%{rotate:0deg;translate:0 0}}
+.rig-vivian .mv-goodman .g-vivian_t-root{animation:goodman-vivian_t-root--vivian 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-torso--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:3deg;--lift:0.3px}60%{rotate:-1.5deg;--lift:0.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-torso{animation:compose-vivian_t-torso--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-head--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:7deg;--lift:0.6px}60%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-head{animation:compose-vivian_t-head--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-fu--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:-6deg;--lift:0.5px}60%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-fu{animation:compose-vivian_t-fu--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-ff--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:12deg;--lift:1.1px}60%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-ff{animation:compose-vivian_t-ff--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-fh--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:10deg;--lift:0.9px}60%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-fh{animation:compose-vivian_t-fh--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-nu--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:8deg;--lift:0.7px}60%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-nu{animation:compose-vivian_t-nu--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-nf--vivian{0%{rotate:0deg;--lift:0.0px}30%{rotate:-10deg;--lift:0.9px}60%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-compose .g-vivian_t-nf{animation:compose-vivian_t-nf--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes compose-vivian_t-root--vivian{0%{rotate:0deg;translate:0 0}30%{rotate:0deg;translate:0 -5px}100%{rotate:0deg;translate:0 0}}
+.rig-vivian .mv-compose .g-vivian_t-root{animation:compose-vivian_t-root--vivian 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes hit-vivian_t-torso--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-torso{animation:hit-vivian_t-torso--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-head--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-head{animation:hit-vivian_t-head--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-fu--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-fu{animation:hit-vivian_t-fu--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-ff--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:-18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-ff{animation:hit-vivian_t-ff--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-nu--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-nu{animation:hit-vivian_t-nu--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-nf--vivian{0%{rotate:0deg;--lift:0.0px}20%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-vivian .mv-hit .g-vivian_t-nf{animation:hit-vivian_t-nf--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-vivian_t-root--vivian{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -9px}100%{rotate:0deg;translate:0 0}}
+.rig-vivian .mv-hit .g-vivian_t-root{animation:hit-vivian_t-root--vivian .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-vivian .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-vivian .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-vivian .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-vivian .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-vivian .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-vivian .scraps{position:absolute;inset:0}
+.rig-vivian .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-vivian .mv-hit .scrap{animation-name:scrap--vivian;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap--vivian{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-vivian .g,.rig-vivian .pc,.rig-vivian .scrap,.rig-vivian .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-vivian .pz,.rig-vivian .pz *{animation:none !important}}
+/* ---- Puppet-lyle-whitcomb-table ---- */
+.rig-whitcomb .g-whitcomb_t-root{transform-origin:400px 960px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-torso{transform-origin:400px 700px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-head{transform-origin:400px 350px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-fu{transform-origin:233.2px 401.7px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-ff{transform-origin:191.9px 552.0px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-lh{transform-origin:269.7px 546.6px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-nu{transform-origin:563.7px 401.7px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-nf{transform-origin:611.9px 586.8px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-rh{transform-origin:557.1px 584.6px;rotate:0deg}
+.rig-whitcomb .g-whitcomb_t-env{transform-origin:600px 330px;rotate:0deg}
+@keyframes i-whitcomb_t-torso--whitcomb{0%,100%{rotate:0deg}50%{rotate:0.8deg}}
+.rig-whitcomb .g-whitcomb_t-torso{animation:i-whitcomb_t-torso--whitcomb 4.8s ease-in-out 0s infinite}
+@keyframes i-whitcomb_t-head--whitcomb{0%,100%{rotate:0deg}50%{rotate:-2.5deg}}
+.rig-whitcomb .g-whitcomb_t-head{animation:i-whitcomb_t-head--whitcomb 6s ease-in-out -1s infinite}
+@keyframes i-whitcomb_t-ff--whitcomb{0%,100%{rotate:0deg}50%{rotate:4deg}}
+.rig-whitcomb .g-whitcomb_t-ff{animation:i-whitcomb_t-ff--whitcomb 3.1s ease-in-out -.3s infinite}
+@keyframes i-whitcomb_t-nu--whitcomb{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.rig-whitcomb .g-whitcomb_t-nu{animation:i-whitcomb_t-nu--whitcomb 4.8s ease-in-out -.6s infinite}
+@keyframes smooth-whitcomb_t-torso--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-torso{animation:smooth-whitcomb_t-torso--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-head--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:-11deg;--lift:1.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-head{animation:smooth-whitcomb_t-head--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-fu--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-fu{animation:smooth-whitcomb_t-fu--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-ff--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-ff{animation:smooth-whitcomb_t-ff--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-lh--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-lh{animation:smooth-whitcomb_t-lh--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-nu--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-nu{animation:smooth-whitcomb_t-nu--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-nf--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-nf{animation:smooth-whitcomb_t-nf--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-rh--whitcomb{0%{rotate:0deg;--lift:0.0px}30%,74%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-rh{animation:smooth-whitcomb_t-rh--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes smooth-whitcomb_t-root--whitcomb{0%{rotate:0deg;translate:0 0}30%,74%{rotate:0deg;translate:0 -4px}100%{rotate:0deg;translate:0 0}}
+.rig-whitcomb .mv-smooth .g-whitcomb_t-root{animation:smooth-whitcomb_t-root--whitcomb 1.9s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-torso--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-torso{animation:call-whitcomb_t-torso--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-head--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-head{animation:call-whitcomb_t-head--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-fu--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-fu{animation:call-whitcomb_t-fu--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-ff--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:40deg;--lift:3.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-ff{animation:call-whitcomb_t-ff--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-lh--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:-30deg;--lift:2.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-lh{animation:call-whitcomb_t-lh--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-nu--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-nu{animation:call-whitcomb_t-nu--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-nf--whitcomb{0%{rotate:0deg;--lift:0.0px}26%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-call .g-whitcomb_t-nf{animation:call-whitcomb_t-nf--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes call-whitcomb_t-root--whitcomb{0%{rotate:0deg;translate:0 0}26%,80%{rotate:0deg;translate:0 -6px}100%{rotate:0deg;translate:0 0}}
+.rig-whitcomb .mv-call .g-whitcomb_t-root{animation:call-whitcomb_t-root--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-torso--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-3deg;--lift:0.3px}58%,90%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-torso{animation:envelope-whitcomb_t-torso--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-head--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-8deg;--lift:0.7px}58%,90%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-head{animation:envelope-whitcomb_t-head--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-nu--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-14deg;--lift:1.3px}58%,90%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-nu{animation:envelope-whitcomb_t-nu--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-nf--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-40deg;--lift:3.6px}58%,90%{rotate:-26deg;--lift:2.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-nf{animation:envelope-whitcomb_t-nf--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-rh--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:30deg;--lift:2.7px}58%,90%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-rh{animation:envelope-whitcomb_t-rh--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-env--whitcomb{0%{rotate:16deg;--lift:1.4px}20%{rotate:16deg;--lift:1.4px}58%,90%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-envelope .g-whitcomb_t-env{animation:envelope-whitcomb_t-env--whitcomb 2.4s ease-in-out 0.00s 1 backwards}
+.rig-whitcomb .mv-envelope .whitcomb_t-envelope{animation:envelope-whitcomb_t-s-envelope--whitcomb 2.4s linear 0.00s 1 backwards}
+@keyframes envelope-whitcomb_t-s-envelope--whitcomb{0%,15.9%{opacity:0}16%,96%{opacity:1}96.1%,100%{opacity:0}}
+@keyframes hurry-whitcomb_t-torso--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:3deg;--lift:0.3px}56%,74%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-torso{animation:hurry-whitcomb_t-torso--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-head--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:-16deg;--lift:1.4px}56%,74%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-head{animation:hurry-whitcomb_t-head--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-fu--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:-8deg;--lift:0.7px}56%,74%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-fu{animation:hurry-whitcomb_t-fu--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-ff--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:26deg;--lift:2.3px}56%,74%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-ff{animation:hurry-whitcomb_t-ff--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-lh--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:20deg;--lift:1.8px}56%,74%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-lh{animation:hurry-whitcomb_t-lh--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-nu--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:6deg;--lift:0.5px}56%,74%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-nu{animation:hurry-whitcomb_t-nu--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-nf--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:-20deg;--lift:1.8px}56%,74%{rotate:-20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-nf{animation:hurry-whitcomb_t-nf--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hurry-whitcomb_t-rh--whitcomb{0%{rotate:0deg;--lift:0.0px}24%,40%{rotate:-16deg;--lift:1.4px}56%,74%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hurry .g-whitcomb_t-rh{animation:hurry-whitcomb_t-rh--whitcomb 2s ease-in-out 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-torso--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-torso{animation:hit-whitcomb_t-torso--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-head--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-head{animation:hit-whitcomb_t-head--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-fu--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-fu{animation:hit-whitcomb_t-fu--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-ff--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-ff{animation:hit-whitcomb_t-ff--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-nu--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-nu{animation:hit-whitcomb_t-nu--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-nf--whitcomb{0%{rotate:0deg;--lift:0.0px}20%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-nf{animation:hit-whitcomb_t-nf--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-whitcomb_t-root--whitcomb{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -9px}100%{rotate:0deg;translate:0 0}}
+.rig-whitcomb .mv-hit .g-whitcomb_t-root{animation:hit-whitcomb_t-root--whitcomb .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+.rig-whitcomb .whitcomb_t-envelope{opacity:0}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-whitcomb .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-whitcomb .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-whitcomb .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-whitcomb .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-whitcomb .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-whitcomb .scraps{position:absolute;inset:0}
+.rig-whitcomb .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-whitcomb .mv-hit .scrap{animation-name:scrap--whitcomb;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap--whitcomb{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-whitcomb .g,.rig-whitcomb .pc,.rig-whitcomb .scrap,.rig-whitcomb .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-whitcomb .pz,.rig-whitcomb .pz *{animation:none !important}}
+/* ---- Puppet-the-deacon-table ---- */
+.rig-deacon .g-dguard1_t-root{transform-origin:184px 960px;rotate:0deg}
+.rig-deacon .g-dguard1_t-torso{transform-origin:184px 600px;rotate:0deg}
+.rig-deacon .g-dguard1_t-head{transform-origin:184px 280px;rotate:0deg}
+.rig-deacon .g-dguard1_t-fu{transform-origin:97.6px 330px;rotate:0deg}
+.rig-deacon .g-dguard1_t-ff{transform-origin:83.2px 465.0px;rotate:0deg}
+.rig-deacon .g-dguard1_t-nu{transform-origin:270.4px 330px;rotate:0deg}
+.rig-deacon .g-dguard1_t-nf{transform-origin:284.8px 465.0px;rotate:0deg}
+@keyframes i-dguard1_t-torso--deacon{0%,100%{rotate:0deg}50%{rotate:-0.6deg}}
+.rig-deacon .g-dguard1_t-torso{animation:i-dguard1_t-torso--deacon 4.4s ease-in-out -0.00s infinite}
+@keyframes i-dguard1_t-head--deacon{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.rig-deacon .g-dguard1_t-head{animation:i-dguard1_t-head--deacon 5.6s ease-in-out -0.00s infinite}
+@keyframes swing-dguard1_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:-4deg;--lift:0.4px}52%,64%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard1_t-torso{animation:swing-dguard1_t-torso--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes swing-dguard1_t-head--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:4deg;--lift:0.4px}52%,64%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard1_t-head{animation:swing-dguard1_t-head--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes swing-dguard1_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:150deg;--lift:7.0px}52%,64%{rotate:30deg;--lift:2.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard1_t-fu{animation:swing-dguard1_t-fu--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes swing-dguard1_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:40deg;--lift:3.6px}52%,64%{rotate:60deg;--lift:5.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard1_t-ff{animation:swing-dguard1_t-ff--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes swing-dguard1_t-root--deacon{0%{rotate:0deg;translate:0 0}34%{rotate:0deg;translate:0 -4px}52%,64%{rotate:0deg;translate:0 10px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-swing .g-dguard1_t-root{animation:swing-dguard1_t-root--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.00s 1 backwards}
+@keyframes grab-dguard1_t-head--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard1_t-head{animation:grab-dguard1_t-head--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes grab-dguard1_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:40deg;--lift:3.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard1_t-fu{animation:grab-dguard1_t-fu--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes grab-dguard1_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-70deg;--lift:6.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard1_t-ff{animation:grab-dguard1_t-ff--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes grab-dguard1_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-40deg;--lift:3.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard1_t-nu{animation:grab-dguard1_t-nu--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes grab-dguard1_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:70deg;--lift:6.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard1_t-nf{animation:grab-dguard1_t-nf--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes grab-dguard1_t-root--deacon{0%{rotate:0deg;translate:0 0}30%,76%{rotate:0deg;translate:0 14px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-grab .g-dguard1_t-root{animation:grab-dguard1_t-root--deacon 1.5s ease-in-out 0.00s 1 backwards}
+@keyframes nod-dguard1_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}40%,80%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-dguard1_t-torso{animation:nod-dguard1_t-torso--deacon 1.6s ease-in-out 0.30s 1 backwards}
+@keyframes nod-dguard1_t-head--deacon{0%{rotate:0deg;--lift:0.0px}40%,80%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-dguard1_t-head{animation:nod-dguard1_t-head--deacon 1.6s ease-in-out 0.30s 1 backwards}
+@keyframes nod-dguard1_t-root--deacon{0%{rotate:0deg;translate:0 0}40%,80%{rotate:0deg;translate:0 8px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-nod .g-dguard1_t-root{animation:nod-dguard1_t-root--deacon 1.6s ease-in-out 0.30s 1 backwards}
+@keyframes hit-dguard1_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-torso{animation:hit-dguard1_t-torso--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-head--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-head{animation:hit-dguard1_t-head--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-fu{animation:hit-dguard1_t-fu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-ff{animation:hit-dguard1_t-ff--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-nu{animation:hit-dguard1_t-nu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard1_t-nf{animation:hit-dguard1_t-nf--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-dguard1_t-root--deacon{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -8px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-hit .g-dguard1_t-root{animation:hit-dguard1_t-root--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes fold-dguard1_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:-6deg;--lift:0.5px}}
+.rig-deacon .mv-fold .g-dguard1_t-torso{animation:fold-dguard1_t-torso--deacon 1.6s ease-out 0.00s 1 backwards}
+@keyframes fold-dguard1_t-head--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:-14deg;--lift:1.3px}}
+.rig-deacon .mv-fold .g-dguard1_t-head{animation:fold-dguard1_t-head--deacon 1.6s ease-out 0.00s 1 backwards}
+@keyframes fold-dguard1_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:-10deg;--lift:0.9px}}
+.rig-deacon .mv-fold .g-dguard1_t-fu{animation:fold-dguard1_t-fu--deacon 1.6s ease-out 0.00s 1 backwards}
+@keyframes fold-dguard1_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:10deg;--lift:0.9px}}
+.rig-deacon .mv-fold .g-dguard1_t-nu{animation:fold-dguard1_t-nu--deacon 1.6s ease-out 0.00s 1 backwards}
+@keyframes fold-dguard1_t-root--deacon{0%{rotate:0deg;translate:0 0}40%,100%{rotate:0deg;translate:0 30px}}
+.rig-deacon .mv-fold .g-dguard1_t-root{animation:fold-dguard1_t-root--deacon 1.6s ease-out 0.00s 1 backwards}
+.rig-deacon .g-dguard2_t-root{transform-origin:606px 960px;rotate:0deg}
+.rig-deacon .g-dguard2_t-torso{transform-origin:606px 600px;rotate:0deg}
+.rig-deacon .g-dguard2_t-head{transform-origin:606px 280px;rotate:0deg}
+.rig-deacon .g-dguard2_t-fu{transform-origin:519.6px 330px;rotate:0deg}
+.rig-deacon .g-dguard2_t-ff{transform-origin:505.2px 465.0px;rotate:0deg}
+.rig-deacon .g-dguard2_t-nu{transform-origin:692.4px 330px;rotate:0deg}
+.rig-deacon .g-dguard2_t-nf{transform-origin:706.8px 465.0px;rotate:0deg}
+@keyframes i-dguard2_t-torso--deacon{0%,100%{rotate:0deg}50%{rotate:0.6deg}}
+.rig-deacon .g-dguard2_t-torso{animation:i-dguard2_t-torso--deacon 4.4s ease-in-out -0.25s infinite}
+@keyframes i-dguard2_t-head--deacon{0%,100%{rotate:0deg}50%{rotate:2deg}}
+.rig-deacon .g-dguard2_t-head{animation:i-dguard2_t-head--deacon 5.6s ease-in-out -0.25s infinite}
+@keyframes swing-dguard2_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:4deg;--lift:0.4px}52%,64%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard2_t-torso{animation:swing-dguard2_t-torso--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.50s 1 backwards}
+@keyframes swing-dguard2_t-head--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:-4deg;--lift:0.4px}52%,64%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard2_t-head{animation:swing-dguard2_t-head--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.50s 1 backwards}
+@keyframes swing-dguard2_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:-150deg;--lift:7.0px}52%,64%{rotate:-30deg;--lift:2.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard2_t-nu{animation:swing-dguard2_t-nu--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.50s 1 backwards}
+@keyframes swing-dguard2_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}34%{rotate:-40deg;--lift:3.6px}52%,64%{rotate:-60deg;--lift:5.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-swing .g-dguard2_t-nf{animation:swing-dguard2_t-nf--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.50s 1 backwards}
+@keyframes swing-dguard2_t-root--deacon{0%{rotate:0deg;translate:0 0}34%{rotate:0deg;translate:0 -4px}52%,64%{rotate:0deg;translate:0 10px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-swing .g-dguard2_t-root{animation:swing-dguard2_t-root--deacon 1.1s cubic-bezier(.35,.1,.3,1) 0.50s 1 backwards}
+@keyframes grab-dguard2_t-head--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard2_t-head{animation:grab-dguard2_t-head--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes grab-dguard2_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:40deg;--lift:3.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard2_t-fu{animation:grab-dguard2_t-fu--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes grab-dguard2_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-70deg;--lift:6.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard2_t-ff{animation:grab-dguard2_t-ff--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes grab-dguard2_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-40deg;--lift:3.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard2_t-nu{animation:grab-dguard2_t-nu--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes grab-dguard2_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:70deg;--lift:6.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-grab .g-dguard2_t-nf{animation:grab-dguard2_t-nf--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes grab-dguard2_t-root--deacon{0%{rotate:0deg;translate:0 0}30%,76%{rotate:0deg;translate:0 14px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-grab .g-dguard2_t-root{animation:grab-dguard2_t-root--deacon 1.5s ease-in-out 0.50s 1 backwards}
+@keyframes nod-dguard2_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}40%,80%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-dguard2_t-torso{animation:nod-dguard2_t-torso--deacon 1.6s ease-in-out 0.80s 1 backwards}
+@keyframes nod-dguard2_t-head--deacon{0%{rotate:0deg;--lift:0.0px}40%,80%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-dguard2_t-head{animation:nod-dguard2_t-head--deacon 1.6s ease-in-out 0.80s 1 backwards}
+@keyframes nod-dguard2_t-root--deacon{0%{rotate:0deg;translate:0 0}40%,80%{rotate:0deg;translate:0 8px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-nod .g-dguard2_t-root{animation:nod-dguard2_t-root--deacon 1.6s ease-in-out 0.80s 1 backwards}
+@keyframes hit-dguard2_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-torso{animation:hit-dguard2_t-torso--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-head--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-head{animation:hit-dguard2_t-head--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-fu{animation:hit-dguard2_t-fu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-ff{animation:hit-dguard2_t-ff--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-nu{animation:hit-dguard2_t-nu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-dguard2_t-nf{animation:hit-dguard2_t-nf--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes hit-dguard2_t-root--deacon{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -8px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-hit .g-dguard2_t-root{animation:hit-dguard2_t-root--deacon .9s cubic-bezier(.2,.7,.3,1) 0.50s 1 backwards}
+@keyframes fold-dguard2_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:6deg;--lift:0.5px}}
+.rig-deacon .mv-fold .g-dguard2_t-torso{animation:fold-dguard2_t-torso--deacon 1.6s ease-out 0.50s 1 backwards}
+@keyframes fold-dguard2_t-head--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:14deg;--lift:1.3px}}
+.rig-deacon .mv-fold .g-dguard2_t-head{animation:fold-dguard2_t-head--deacon 1.6s ease-out 0.50s 1 backwards}
+@keyframes fold-dguard2_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:-10deg;--lift:0.9px}}
+.rig-deacon .mv-fold .g-dguard2_t-fu{animation:fold-dguard2_t-fu--deacon 1.6s ease-out 0.50s 1 backwards}
+@keyframes fold-dguard2_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}40%,100%{rotate:10deg;--lift:0.9px}}
+.rig-deacon .mv-fold .g-dguard2_t-nu{animation:fold-dguard2_t-nu--deacon 1.6s ease-out 0.50s 1 backwards}
+@keyframes fold-dguard2_t-root--deacon{0%{rotate:0deg;translate:0 0}40%,100%{rotate:0deg;translate:0 30px}}
+.rig-deacon .mv-fold .g-dguard2_t-root{animation:fold-dguard2_t-root--deacon 1.6s ease-out 0.50s 1 backwards}
+.rig-deacon .g-deacon_t-root{transform-origin:400px 960px;rotate:0deg}
+.rig-deacon .g-deacon_t-torso{transform-origin:400px 700px;rotate:0deg}
+.rig-deacon .g-deacon_t-head{transform-origin:400.0px 370.0px;rotate:0deg}
+.rig-deacon .g-deacon_t-fu{transform-origin:236.1px 438.9px;rotate:0deg}
+.rig-deacon .g-deacon_t-ff{transform-origin:237.7px 587.7px;rotate:0deg}
+.rig-deacon .g-deacon_t-hand{transform-origin:403.6px 626.8px;rotate:0deg}
+.rig-deacon .g-deacon_t-nu{transform-origin:508.5px 446.8px;rotate:0deg}
+.rig-deacon .g-deacon_t-nf{transform-origin:492.8px 550.1px;rotate:0deg}
+@keyframes i-deacon_t-torso--deacon{0%,100%{rotate:0deg}50%{rotate:0.8deg}}
+.rig-deacon .g-deacon_t-torso{animation:i-deacon_t-torso--deacon 5.6s ease-in-out 0s infinite}
+@keyframes i-deacon_t-head--deacon{0%,100%{rotate:0deg}50%{rotate:2.5deg}}
+.rig-deacon .g-deacon_t-head{animation:i-deacon_t-head--deacon 7s ease-in-out -1s infinite}
+@keyframes i-deacon_t-ff--deacon{0%,100%{rotate:0deg}50%{rotate:-3deg}}
+.rig-deacon .g-deacon_t-ff{animation:i-deacon_t-ff--deacon 5.6s ease-in-out -.6s infinite}
+@keyframes i-deacon_t-nu--deacon{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.rig-deacon .g-deacon_t-nu{animation:i-deacon_t-nu--deacon 5.6s ease-in-out -.3s infinite}
+@keyframes sermon-deacon_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-torso{animation:sermon-deacon_t-torso--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-head--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-head{animation:sermon-deacon_t-head--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-fu{animation:sermon-deacon_t-fu--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-ff{animation:sermon-deacon_t-ff--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-hand--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-hand{animation:sermon-deacon_t-hand--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}30%,78%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-sermon .g-deacon_t-nu{animation:sermon-deacon_t-nu--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes sermon-deacon_t-root--deacon{0%{rotate:0deg;translate:0 0}30%,78%{rotate:0deg;translate:0 -6px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-sermon .g-deacon_t-root{animation:sermon-deacon_t-root--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes nod-deacon_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}30%{rotate:3deg;--lift:0.3px}52%{rotate:-1deg;--lift:0.1px}70%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-deacon_t-torso{animation:nod-deacon_t-torso--deacon 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes nod-deacon_t-head--deacon{0%{rotate:0deg;--lift:0.0px}30%{rotate:16deg;--lift:1.4px}52%{rotate:-6deg;--lift:0.5px}70%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-deacon_t-head{animation:nod-deacon_t-head--deacon 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes nod-deacon_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}30%{rotate:-8deg;--lift:0.7px}52%{rotate:2deg;--lift:0.2px}70%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-deacon_t-nu{animation:nod-deacon_t-nu--deacon 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes nod-deacon_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}30%{rotate:10deg;--lift:0.9px}52%{rotate:0deg;--lift:0.0px}70%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-nod .g-deacon_t-nf{animation:nod-deacon_t-nf--deacon 1.6s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-torso{animation:pour-deacon_t-torso--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-head--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-head{animation:pour-deacon_t-head--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-fu{animation:pour-deacon_t-fu--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:30deg;--lift:2.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-ff{animation:pour-deacon_t-ff--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-hand--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:30deg;--lift:2.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-hand{animation:pour-deacon_t-hand--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}30%,76%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-pour .g-deacon_t-nu{animation:pour-deacon_t-nu--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes pour-deacon_t-root--deacon{0%{rotate:0deg;translate:0 0}30%,76%{rotate:0deg;translate:0 5px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-pour .g-deacon_t-root{animation:pour-deacon_t-root--deacon 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-torso{animation:leverage-deacon_t-torso--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-head--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:-9deg;--lift:0.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-head{animation:leverage-deacon_t-head--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-fu{animation:leverage-deacon_t-fu--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:26deg;--lift:2.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-ff{animation:leverage-deacon_t-ff--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-hand--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-hand{animation:leverage-deacon_t-hand--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-nu{animation:leverage-deacon_t-nu--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}26%,74%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-leverage .g-deacon_t-nf{animation:leverage-deacon_t-nf--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes leverage-deacon_t-root--deacon{0%{rotate:0deg;translate:0 0}26%,74%{rotate:0deg;translate:0 9px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-leverage .g-deacon_t-root{animation:leverage-deacon_t-root--deacon 2s ease-in-out 0.00s 1 backwards}
+@keyframes hit-deacon_t-torso--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-torso{animation:hit-deacon_t-torso--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-head--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-head{animation:hit-deacon_t-head--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-fu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-fu{animation:hit-deacon_t-fu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-ff--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-ff{animation:hit-deacon_t-ff--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-nu--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-nu{animation:hit-deacon_t-nu--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-nf--deacon{0%{rotate:0deg;--lift:0.0px}20%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-deacon .mv-hit .g-deacon_t-nf{animation:hit-deacon_t-nf--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-deacon_t-root--deacon{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -9px}100%{rotate:0deg;translate:0 0}}
+.rig-deacon .mv-hit .g-deacon_t-root{animation:hit-deacon_t-root--deacon .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-deacon .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-deacon .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-deacon .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-deacon .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-deacon .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-deacon .scraps{position:absolute;inset:0}
+.rig-deacon .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-deacon .mv-hit .scrap{animation-name:scrap--deacon;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap--deacon{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-deacon .g,.rig-deacon .pc,.rig-deacon .scrap,.rig-deacon .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-deacon .pz,.rig-deacon .pz *{animation:none !important}}

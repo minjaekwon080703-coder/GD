@@ -20,6 +20,9 @@ PUPPETS = {
     'Puppet-corner-boys': ('boys', ['boy1', 'boy2', 'boy3']),
     'Puppet-deacons-men': ('men', ['man1', 'man2']),
     'Puppet-the-choirboy': ('choir', ['choir']),
+    'Puppet-vivian-lark-table': ('vivian', ['vivian_t']),
+    'Puppet-lyle-whitcomb-table': ('whitcomb', ['whitcomb_t']),
+    'Puppet-the-deacon-table': ('deacon', ['deacon_t']),  # his two guards on this board are not used: the bodyguards stay the Deacon's men
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip

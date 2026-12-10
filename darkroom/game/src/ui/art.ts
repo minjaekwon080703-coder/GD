@@ -41,6 +41,9 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'corner-boy': { jab: 'jab', 'mouth-off': 'mouth', scatter: 'scatter' },
   'deacons-man': { sap: 'sap', 'hold-him': 'hold', message: 'message', 'work-him-over': 'workover' },
   bodyguard: { swing: 'sap', grab: 'hold' },
+  vivian: { silence: 'silence', 'hard-look': 'hardlook', 'last-story': 'goodman', 'good-man': 'goodman', composes: 'compose' },
+  whitcomb: { 'smooth-lie': 'smooth', 'make-a-call': 'call', 'the-envelope': 'envelope', 'hurry-lawyer': 'hurry', 'late-edition': 'call' },
+  deacon: { 'sermon-motive': 'sermon', 'sermon-means': 'sermon', 'sermon-opportunity': 'sermon', nod: 'nod', pour: 'pour', leverage: 'leverage' },
   choirboy: { jab: 'jab', hook: 'hookp', counter: 'counter', verse: 'verse' },
 };
 const board = (e: Enemy): BoardRig | undefined => RIGS[e.puppet];

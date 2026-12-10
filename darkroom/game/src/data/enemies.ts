@@ -24,7 +24,7 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
-  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir';
+  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon';
 }
 
 export interface EncounterDef {
@@ -133,7 +133,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- the other suspects (Gameplay.md, Suspect move lists) ----
   vivian: {
-    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'placeholder', usualTag: 'motive', openingLie: 'good-man',
+    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man',
     traits: [['doubleGuilt', {}]],
     cycle: [['silence'], ['hard-look'], ['last-story', { loop: 3 }], ['good-man'], ['composes']],
     moves: [
@@ -145,7 +145,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   whitcomb: {
-    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [45, 45], puppet: 'placeholder', usualTag: 'opportunity', openingLie: 'smooth-lie',
+    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [45, 45], puppet: 'whitcomb', usualTag: 'opportunity', openingLie: 'smooth-lie',
     lawyerAfter: [[7, { untilLoop: 5 }], [6, { loop: 5 }]],
     moves: [
       { id: 'smooth-lie', name: 'Smooth lie', kind: 'lie', odds: 40, lie: { id: 'smooth-lie', tag: 'opportunity', block: 8 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 8 damage' },
@@ -156,7 +156,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   deacon: {
-    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'placeholder', openingLie: 'sermon-motive',
+    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'deacon', openingLie: 'sermon-motive',
     traits: [['absolution', { loop: 5 }]],
     cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage']],
     moves: [
