@@ -485,8 +485,18 @@ export function installRoom(stage: HTMLElement): void {
   wall(WR - WL, 0, WB, 0); wall(WR - WL, 0, WF, Math.PI); wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2); wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2);
   // the table is a real table now: a thick top and four legs
   const tableMat = plankMat(2, 1, 0x4a3e34);
-  box(17, 0.35, 11, tableMat, 0, -0.19, 0);
-  for (const [x, z] of [[-8, -5], [8, -5], [-8, 5], [8, 5]] as const) box(0.5, -FLOOR - 0.36, 0.5, tableMat, x, (FLOOR - 0.36) / 2, z);
+  { // all card: a skirt hanging from each edge of the top with a pale cut edge, and four flat legs
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1, side: THREE.DoubleSide });
+    const skirtMat = tableMat.clone(); skirtMat.side = THREE.DoubleSide;
+    for (const [w, x, z, ry] of [[17, 0, 5.5, 0], [17, 0, -5.5, Math.PI], [11, 8.5, 0, Math.PI / 2], [11, -8.5, 0, -Math.PI / 2]] as const) {
+      const sk = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.5), skirtMat); sk.position.set(x, -0.25, z); sk.rotation.y = ry; sk.receiveShadow = true; scene.add(sk);
+      const ed = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.05), rimMat); ed.position.set(x * 1.001, -0.025, z * 1.001); ed.rotation.y = ry; scene.add(ed);
+    }
+    for (const [x, z] of [[-8, -5], [8, -5], [-8, 5], [8, 5]] as const) {
+      const leg = new THREE.Mesh(new THREE.PlaneGeometry(0.6, -FLOOR - 0.5), skirtMat); leg.position.set(x, (FLOOR - 0.5) / 2, z); leg.castShadow = true; scene.add(leg);
+      const lr = new THREE.Mesh(new THREE.PlaneGeometry(0.68, -FLOOR - 0.5), rimMat); lr.position.set(x, (FLOOR - 0.5) / 2, z - 0.01); scene.add(lr);
+    }
+  }
 
   // the case board on the back wall
   const CB = new THREE.Vector3(0, 3.7, WB + 0.08);
@@ -584,6 +594,46 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb8b8b8); g.add(c); return c;
   };
   const sway = (c: THREE.Object3D, amt = 0.04) => (k: number): void => { c.rotation.z = Math.sin(k * Math.PI * 4) * amt * (1 - k); };
+  /** A flat paper shape: dark card with a pale scissor edge, drawn once on a canvas (for things with no photo). */
+  const shape = (wPx: number, hPx: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Texture => {
+    const c = document.createElement('canvas'); c.width = wPx; c.height = hPx;
+    const g = c.getContext('2d')!;
+    g.lineJoin = 'round'; g.strokeStyle = '#d6cbb0'; g.fillStyle = '#d6cbb0'; g.lineWidth = 14; draw(g);          // the pale rim first
+    g.strokeStyle = 'rgba(0,0,0,0)'; g.lineWidth = 0;
+    const grad = g.createLinearGradient(0, 0, wPx, hPx); grad.addColorStop(0, '#4a4238'); grad.addColorStop(1, '#2c2620');
+    g.fillStyle = grad; draw(g);
+    g.globalAlpha = 0.07; g.fillStyle = '#fff'; for (let i = 0; i < 900; i++) g.fillRect((i * 97) % wPx, (i * 57) % hPx, 2, 2); g.globalAlpha = 1;   // paper grain
+    const m = document.createElement('canvas'); m.width = wPx; m.height = hPx;                       // the outline as one mask, then cut the card to it
+    const mg = m.getContext('2d')!; mg.lineJoin = 'round'; mg.fillStyle = '#000'; mg.strokeStyle = '#000'; mg.lineWidth = 14; draw(mg);
+    g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); g.globalCompositeOperation = 'source-over';
+    return canvasTex(c);
+  };
+  const hideSolids = (g: THREE.Object3D): void => g.traverse((o) => { const geo = (o as THREE.Mesh).geometry; if (geo && (geo.type === 'BoxGeometry' || (geo.type === 'CylinderGeometry' && (geo as THREE.CylinderGeometry).parameters.radiusTop > 0.05))) o.visible = false; });
+  { // the enlarger on its bench: one card shape, 4.4 wide, from the floor to above the head
+    hideSolids(enl);
+    const W = 440, H = 760, fy = (y: number): number => (4.3 - y) / 7.6 * H;      // world y to canvas y
+    const t = shape(W, H, (g) => {
+      const r = (x: number, y: number, w: number, h: number): void => { g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke(); };
+      r(20, fy(0.42), 400, fy(0.17) - fy(0.42));                                    // bench top
+      r(26, fy(0.2), 26, fy(FLOOR) - fy(0.2) - 8); r(388, fy(0.2), 26, fy(FLOOR) - fy(0.2) - 8);   // legs
+      r(130, fy(0.56), 180, fy(0.42) - fy(0.56));                                   // baseboard
+      r(212, fy(4.1), 16, fy(0.56) - fy(4.1));                                      // column
+      r(170, fy(3.5), 100, fy(2.6) - fy(3.5));                                      // head
+      g.beginPath(); g.moveTo(198, fy(2.6)); g.lineTo(242, fy(2.6)); g.lineTo(250, fy(2.1)); g.lineTo(190, fy(2.1)); g.closePath(); g.fill(); g.stroke();   // lens
+    });
+    const c = cutout(t, 4.4, 7.6); c.position.set(WL + 3.6, 4.3 - 3.8, WB + 2.95); enl.add(c);
+  }
+  { // the sink: a long card trough on legs, facing the room; the trays' dark baths stay as flat sheets
+    hideSolids(sink);
+    const W = 760, H = 400, fy = (y: number): number => (0.6 - y) / 3.9 * H;
+    const t = shape(W, H, (g) => {
+      const r = (x: number, y: number, w: number, h: number): void => { g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke(); };
+      r(14, fy(0.4), 732, fy(-0.5) - fy(0.4));                                      // the trough
+      r(30, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8); r(702, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8); r(366, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8);
+      g.beginPath(); g.moveTo(360, fy(0.4)); g.lineTo(360, fy(0.56)); g.lineTo(420, fy(0.56)); g.lineTo(420, fy(0.5)); g.lineTo(378, fy(0.5)); g.lineTo(378, fy(0.4)); g.closePath(); g.fill(); g.stroke();   // tap
+    });
+    const c = cutout(t, 7.9, 3.9); c.rotation.y = Math.PI / 2; c.position.set(SX + 1.25, 0.6 - 1.95, 0); sink.add(c);
+  }
   // a chair pushed back from the table, and a filing cabinet in the back right corner
   const chair = new THREE.Group(); scene.add(chair);
   const wood = plankMat(0.5, 0.5, 0x3c3026);
@@ -618,6 +668,7 @@ export function installRoom(stage: HTMLElement): void {
   const fogMat = new THREE.MeshBasicMaterial({ map: tex('game/back/studio-wall.webp'), color: 0xd6cfbe, transparent: true, opacity: 0.5 });
   const fog = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), fogMat); fog.rotation.y = Math.PI; fog.position.set(-4, 3.2, WF - 0.075); fog.visible = false; scene.add(fog);
   let weatherWas = '';
+  let ringAt = 0, ringSaid = false;
   const fwd = new THREE.Vector3();
   const weatherStep = (now: number): boolean => {
     const w = mode === 'map' ? stage.querySelector<HTMLElement>('.night')?.dataset.weather ?? '' : weatherWas;
@@ -663,7 +714,7 @@ export function installRoom(stage: HTMLElement): void {
   riddles.push({ obj: books, name: 'Matchbooks from around town', act: () => { anim(500, (k) => { books.position.y = 1.68 + there(k) * 0.18; }); openWhat('matchbooks'); } });
   // the telephone: the dial sheet (matchbook numbers), and later the blessing call
   const phone = cutout(tex('game/props/phone.webp'), 1.5, 1.0); phone.rotation.y = Math.PI; phone.position.set(3.95, 1.68 + 0.5, WF - 0.55); scene.add(phone);
-  riddles.push({ obj: phone, name: 'The telephone', act: () => { anim(420, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 6) * 0.05 * (1 - k); }); openWhat('phone'); } });
+  riddles.push({ obj: phone, name: 'The telephone', act: () => { anim(420, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 6) * 0.05 * (1 - k); }); openWhat(document.documentElement.classList.contains('boon-wait') ? 'boon' : 'phone'); } });
   // the keepsake shelf by the door: he takes one down before the night's first step
   const keepShelf = new THREE.Group(); keepShelf.position.set(WR - 0.12, 3.5, DZ + 6.6); keepShelf.rotation.y = -Math.PI / 2; scene.add(keepShelf);
   { const plank = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.16), plankMat(1, 0.05, 0x5a4c40)); plank.position.y = -0.08; keepShelf.add(plank);
@@ -1234,6 +1285,11 @@ export function installRoom(stage: HTMLElement): void {
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
     if (weatherStep(now)) moved = true;
+    // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
+    if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
+      ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });
+      if (!ringSaid) { ringSaid = true; say('The telephone. Behind me, on the shelf. He is not finished.'); }
+    } else if (!document.documentElement.classList.contains('boon-wait')) ringSaid = false;
     const soft = mode === 'map' && catStep(now);   // the cat needs a redraw but not new shadows
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open

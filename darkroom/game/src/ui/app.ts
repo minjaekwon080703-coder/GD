@@ -19,7 +19,7 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
-import { ENDINGS, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -32,7 +32,7 @@ import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml } from './screens/ending';
-import { BOON_TIP, callFor, canKeepAny, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
@@ -105,6 +105,8 @@ const ui = {
   sess: null as Session | null,
   sessNo: 0,
   overlay: null as string | null,
+  /** In the 3D office the blessing is not picked on the call screen: the desk telephone rings and he takes the tip there. */
+  boonWait: false, boonLeave: false,
   choice: null as { uid: number; name: string; cancel: string; tear: string } | null,
   burning: false,
   picking: null as { uid: number; kind: 'any' | 'dead' | 'sell'; picks: number[] } | null,
@@ -732,6 +734,7 @@ function overlayHtml(): string {
   }
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
+  if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
   if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
   if (o === 'call' && ui.night) return callHtml(ui.night);
   if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
@@ -794,6 +797,8 @@ function drawScreen(): void {
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
+  if (ui.boonWait && (!ui.night || ui.night.row > 0)) { ui.boonWait = false; ui.boonLeave = false; }   // he walked out on it
+  document.documentElement.classList.toggle('boon-wait', ui.boonWait && ui.screen === 'night');
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ` fp${ui.sess.fight.stance ? ` stance-${ui.sess.fight.stance}` : ''}` : '') + lookClasses(); // interrogations are first person
   // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
   { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); } // full red at the worst tier
@@ -1256,7 +1261,8 @@ function dawnType(): void {
 function dawnTyped(): void {
   window.clearTimeout(dawnT);
   const b = ui.dawn?.boon;
-  if (b && !b.pick) { b.show = true; render(); return; } // the blessing: wait for a tip to be picked
+  if (b && !b.pick && ROOM_3D && !ui.dawn?.callOnly) ui.boonWait = true; // in the 3D office he hangs up first, and the desk telephone rings for the tip
+  else if (b && !b.pick) { b.show = true; render(); return; } // the blessing: wait for a tip to be picked
   dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
 }
 /** The receiver goes down onto the night map. */
@@ -1271,6 +1277,24 @@ function dawnEnd(): void {
   render();
 }
 /** The blessing at dusk: a tip is picked. The chapel's needs a card; the others end the call. */
+const ROOM_3D = !/[?&]flat\b/.test(window.location.search);   // same test as room.ts, without loading three.js early
+/** The blessing taken at the office telephone (3D room): the same three tips as the call screen. */
+function boonRoomHtml(n: Night): string {
+  if (ui.boonLeave) return leaveHtml();
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` +
+    `<div style="position:absolute;left:300px;top:130px;width:700px;font-family:'Courier Prime',monospace;font-size:19px;line-height:28px;color:#c9c1b0">The telephone again. Same voice. “One more thing, Walter. One night. Take one.”</div>`;
+  boonsFor(n.run.guilt).forEach((b, i) => {
+    const word = b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip;
+    h += `<button data-act="boon-room" data-b="${b}" style="position:absolute;left:300px;top:${250 + i * 110}px;width:680px;min-height:84px;padding:12px 18px;border:0;text-align:left;cursor:pointer;background:#b8a98e;color:#17140f;box-shadow:0 6px 12px rgba(0,0,0,.6);rotate:${[-1, 0.8, -0.5][i]}deg;font-family:'Courier Prime',monospace;font-size:16px;line-height:22px">` +
+      `<b style="font-family:'Top Secret','Courier New',monospace;font-size:17px">${esc(word)}</b><br>${esc(BOON_TIP[b].line)}</button>`;
+  });
+  return h + `<div style="position:absolute;left:300px;top:600px">${closeButton('NOT YET')}</div></div>`;
+}
+function boonRoom(b: Boon, id?: string): void {
+  if (!ui.boonWait) return;
+  ui.boonWait = false; ui.boonLeave = false; ui.overlay = null;
+  nightDo({ t: 'boon', pick: b, ...(id ? { id } : {}) });
+}
 function boonPick(b: Boon): void {
   const d = ui.dawn;
   if (!d?.boon || d.boon.pick) return;
@@ -1561,10 +1585,11 @@ function onClick(ev: MouseEvent): void {
       break;
     }
     case 'open': ui.riddle = newRiddleUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
-    case 'close': ui.overlay = null; ui.choice = null; break;
+    case 'close': ui.overlay = null; ui.choice = null; ui.boonLeave = false; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
-    case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); break;
+    case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); else if (ui.boonWait && ui.boonLeave && el.dataset.id) boonRoom('remove', el.dataset.id); break;
+    case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') ui.boonLeave = true; else boonRoom(b); break; }
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

@@ -129,7 +129,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
-function leaveHtml(): string {
+export function leaveHtml(): string {
   const ids = [...new Set(STARTING_DECK)];
   let h = '<div style="position:absolute;inset:0;z-index:20;background:rgba(10,10,10,.96)">' +
     `<div style="position:absolute;left:320px;top:150px;width:860px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(BOON_TIP.remove.line)}</div>`;
