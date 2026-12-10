@@ -121,8 +121,16 @@ Decided December 6, 2026. Mickey Shaw already had his own scaling; this is for e
   | Spare (more stops, about 3 or 4) | 65 |
   | **Total** | **480** |
 
-  A rough night reaches about 14 stops.
+  A rough night reaches about 14 stops. Since the harder fights (December 10, 2026, see Harder fights and reward choices), the spare shrinks to roughly 25-40 minutes.
 - **Knockouts:** if one fight costs you **60 minutes** (the same count Against the clock cards read: hits, Stalls and your own costs, not the clock between turns), you're **knocked out**. The fight ends with no reward, and you wake up **30 minutes later** in the same spot. In an interrogation, the suspect **walks instead** (a failed interrogation). Prototype 1's per-fight budget becomes 60 minutes to match.
+
+### Harder fights and reward choices
+Decided December 10, 2026 (plan A: a steeper curve, more ways to change the deck). Numbers tuned with the balance bot (game/tools/sim).
+
+- **Tougher opponents:** on top of the move lists below, every street enemy has **+10% Grit**, every suspect **+15% Composure**, and every hit and Stall costs **+10% minutes** (rounded, so small hits often stay the same). Per-loop growth (+10% a loop) stacks on top. The move text shows the scaled minutes.
+- **Every reward screen has two paper slips beside the cards:** **SHARPEN ONE** (leave the cards and upgrade one card already in your deck, either side; not a Dirty card or a starter) and **CUT ONE** (leave the cards and cut one card from your deck; not a Wound, and the deck never goes below **8 cards**). Taking a card is still the default; nothing is skipped. A Dirty card cut this way doesn't take Guilt off (the chapel stays Guilt's one way down).
+- **What the bot measured** (a careful but simple player, whole nights of 11 fights): nights cost about **+25 minutes at loop 1, +35 at loop 3 and +40 at loop 5** compared with before, so the 65 spare minutes from the slower clock shrink to roughly 25-40. Early fights take about 6 more minutes in total; the late, bigger fights carry most of the extra. Using the slips saves about 6 minutes a night over always taking a card. A real player using memory cards should land lower.
+- **Watch in playtests:** whether the cop and a thug together (the hardest regular fight) now knocks too many players out, and whether CUT ONE makes the chapel feel pointless (the chapel still takes Guilt off for a Dirty card).
 
 ### Street enemies
 Move lists with numbers are under **Street enemy move lists**, below.
