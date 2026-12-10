@@ -195,6 +195,10 @@ export function installRoom(stage: HTMLElement): void {
     return o;
   }
 
+  function useHit(h: { el: HTMLElement; obj: THREE.Object3D; up: number }): void {
+    const go = h.up >= 0 && !h.el.classList.contains('off');
+    grabThen(h.obj, () => { if (go) startDive(h.obj); h.el.click(); }, go ? h.obj : undefined);
+  }
   function setHits(list: { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; up: number }[]): void {
     hitLayer.textContent = '';
     hits = list.map((h) => {
@@ -202,7 +206,7 @@ export function installRoom(stage: HTMLElement): void {
       box.className = 'room-hit' + (h.up >= 0 || h.el.tagName === 'BUTTON' ? ' go' : '');
       const tip = h.el.dataset.tip ?? h.el.getAttribute('title') ?? '';
       if (tip) box.title = tip;
-      if (h.el.tagName === 'BUTTON') box.addEventListener('click', () => { if (h.up >= 0 && !h.el.classList.contains('off')) startDive(h.obj); h.el.click(); });
+      if (h.el.tagName === 'BUTTON') box.addEventListener('click', () => useHit(h));
       box.addEventListener('mouseenter', () => { hovered = h.obj; });
       box.addEventListener('mouseleave', () => { if (hovered === h.obj) hovered = null; });
       hitLayer.appendChild(box);
@@ -416,11 +420,6 @@ export function installRoom(stage: HTMLElement): void {
       const [bx, by] = (el.style.backgroundPosition || '0px 0px').split(' ').map((v) => -parseFloat(v));
       g.globalAlpha = 0.55; g.drawImage(street, bx!, by!, 140, 97, el.offsetLeft, el.offsetTop, 140, 97); g.globalAlpha = 1;
     }
-    for (const el of map.querySelectorAll<HTMLElement>('.n-rowno')) {
-      g.fillStyle = '#a49e90'; g.font = font(13, "'Top Secret'"); g.textBaseline = 'top'; g.textAlign = 'left';
-      g.fillText(el.firstChild?.textContent ?? '', el.offsetLeft + 36, el.offsetTop);
-      const kind = el.querySelector('i')?.textContent; if (kind) { g.font = font(9, "'Boston Traffic'"); g.fillText(kind, el.offsetLeft + 36, el.offsetTop + 15); }
-    }
     for (const el of map.querySelectorAll<HTMLElement>('.n-thread')) {
       const a = angleOf(el) * Math.PI / 180, x0 = el.offsetLeft, y0 = el.offsetTop, len = el.offsetWidth;
       g.strokeStyle = el.classList.contains('red') ? '#9c2b24' : 'rgba(225,220,210,.75)'; g.lineWidth = el.classList.contains('red') ? 3.5 : 2.4;
@@ -490,16 +489,16 @@ export function installRoom(stage: HTMLElement): void {
   // the door in the right wall, your coat and hat on the hook beside it
   const DZ = -1.6;
   const doorG = new THREE.Group(); scene.add(doorG);
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.6, 2.6), plankMat(0.6, 1, 0x4a3c30)); door.position.set(WR - 0.08, FLOOR + 2.8, DZ); doorG.add(door);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 9.0, 3.8), plankMat(0.8, 1.4, 0x4a3c30)); door.position.set(WR - 0.08, FLOOR + 4.5, DZ); doorG.add(door);
   const jamb = new THREE.MeshStandardMaterial({ color: 0x1e1812, roughness: 0.9 });
-  for (const dz of [-1.42, 1.42]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.8, 0.22), jamb); j.position.set(WR - 0.1, FLOOR + 2.9, DZ + dz); doorG.add(j); }
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 3.06), jamb); lintel.position.set(WR - 0.1, FLOOR + 5.8, DZ); doorG.add(lintel);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.35, metalness: 0.6 }));
-  knob.position.set(WR - 0.2, FLOOR + 2.7, DZ + 0.95); doorG.add(knob);
-  const sign = cutout(paper(['DARKROOM', 'KEEP OUT'], 1.5, 0.7, { size: 0.22 }), 1.5, 0.7);
-  sign.rotation.set(0, -Math.PI / 2, 0.03); sign.position.set(WR - 0.16, FLOOR + 4.4, DZ); doorG.add(sign);
-  const coat = cutout(tex('game/kessler/coat.webp'), 1.5, 1.32); coat.rotation.y = -Math.PI / 2; coat.position.set(WR - 0.1, FLOOR + 3.6, DZ + 2.15); doorG.add(coat);
-  const hat = cutout(tex('game/kessler/hat.webp'), 0.8, 0.59); hat.rotation.y = -Math.PI / 2; hat.position.set(WR - 0.12, FLOOR + 4.55, DZ + 2.15); doorG.add(hat);
+  for (const dz of [-2.02, 2.02]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.2, 9.2, 0.25), jamb); j.position.set(WR - 0.1, FLOOR + 4.6, DZ + dz); doorG.add(j); }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.25, 4.3), jamb); lintel.position.set(WR - 0.1, FLOOR + 9.15, DZ); doorG.add(lintel);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.35, metalness: 0.6 }));
+  knob.position.set(WR - 0.2, FLOOR + 4.1, DZ + 1.5); doorG.add(knob);
+  const sign = cutout(paper(['DARKROOM', 'KEEP OUT'], 2.0, 0.95, { size: 0.3 }), 2.0, 0.95);
+  sign.rotation.set(0, -Math.PI / 2, 0.03); sign.position.set(WR - 0.16, FLOOR + 6.6, DZ); doorG.add(sign);
+  const coat = cutout(tex('game/kessler/coat.webp'), 3.0, 2.64); coat.rotation.y = -Math.PI / 2; coat.position.set(WR - 0.1, FLOOR + 5.4, DZ + 3.6); doorG.add(coat);
+  const hat = cutout(tex('game/kessler/hat.webp'), 1.5, 1.1); hat.rotation.y = -Math.PI / 2; hat.position.set(WR - 0.12, FLOOR + 7.3, DZ + 3.6); doorG.add(hat);
 
   // the front wall, behind you at the table: a window onto the wet street, a shelf with the night's leftovers
   const win = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshStandardMaterial({ map: tex('game/back/streetlamp.webp'), color: 0x8a8478, emissive: 0x1c1a16, roughness: 0.3 }));
@@ -509,8 +508,16 @@ export function installRoom(stage: HTMLElement): void {
   const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ['game/kit/matches.webp', 0.5, 0.7, 5.3], ['game/kit/lighter.webp', 0.4, 0.7, 6.2], ['game/kit/envelope.webp', 0.8, 1.1, 7.2]];
   for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
 
+  // KEPT FREE for later hidden things and puzzles (asked for Dec 10): the front right corner (x 8..14, z 6..12), the wall
+  // right of the door, the right half of the shelf, and the floor under the table. Don't fill them with decor.
   // ---- the rest of the room, so it doesn't stand empty. You can look at each of these with E; they only talk.
-  const looks: { obj: THREE.Object3D; name: string; line: string }[] = [];
+  const looks: { obj: THREE.Object3D; name: string; line: string; play?: () => void }[] = [];
+  // small one-shot animations: each runs for its time, then is dropped (nothing moves while nobody touches anything)
+  const tweens: { t0: number; dur: number; fn: (k: number) => void }[] = [];
+  const anim = (dur: number, fn: (k: number) => void): void => { if (lessMotion()) { fn(1); dirty = true; return; } tweens.push({ t0: performance.now(), dur, fn }); };
+  const there = (k: number): number => Math.sin(Math.min(1, k) * Math.PI);          // out and back
+  /** A pinned paper flicked by a finger: it swings on its clip and settles. */
+  const flick = (o: THREE.Object3D): void => { const z0 = o.rotation.z; anim(900, (k) => { o.rotation.z = z0 + Math.sin(k * Math.PI * 4) * 0.12 * (1 - k); }); };
   const pinned = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number, tilt = 0): THREE.Mesh => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(src), roughness: 0.7 }));
     m.position.set(x, y, z); m.rotation.set(0, ry, tilt); scene.add(m);
@@ -541,7 +548,8 @@ export function installRoom(stage: HTMLElement): void {
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 14), metal); lens.position.set(WL + 3.6, 2.35, WB + 1.5); enl.add(lens);
   const easel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshStandardMaterial({ map: tex('game/map/print-blank.webp'), roughness: 0.8 }));
   easel.rotation.x = -Math.PI / 2; easel.position.set(WL + 3.6, 0.55, WB + 1.9); enl.add(easel);
-  looks.push({ obj: enl, name: 'The enlarger', line: 'Cold. You haven\'t printed anything honest on it in a week.' });
+  looks.push({ obj: enl, name: 'The enlarger', line: 'Cold. You haven\'t printed anything honest on it in a week.', play: () => anim(2200, (k) => { enlLight.intensity = (k < 0.08 || (k > 0.14 && k < 0.9) ? 1 : 0) * 30; }) });
+  const enlLight = new THREE.SpotLight(0xfff0d0, 0, 6, 0.5, 0.5, 1); enlLight.position.set(WL + 3.6, 2.3, WB + 1.5); enlLight.target.position.set(WL + 3.6, 0, WB + 1.9); scene.add(enlLight, enlLight.target);
   // a chair pushed back from the table, and a filing cabinet in the back right corner
   const chair = new THREE.Group(); scene.add(chair);
   const wood = plankMat(0.5, 0.5, 0x3c3026);
@@ -549,19 +557,23 @@ export function installRoom(stage: HTMLElement): void {
   cb2(1.6, 0.18, 1.6, 0, -1.0, 0); cb2(1.6, 2.2, 0.16, 0, 0.1, 0.72);
   for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] as const) cb2(0.16, 2.1, 0.16, dx, FLOOR + 1.05, dz);
   chair.position.set(-6.5, 0, 9.6); chair.rotation.y = 0.5;
-  looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.' });
+  looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.', play: () => anim(700, (k) => { chair.position.z = 9.6 + there(k) * 0.5; chair.rotation.y = 0.5 + there(k) * 0.12; }) });
   const cab = new THREE.Group(); scene.add(cab);
   const steel = new THREE.MeshStandardMaterial({ color: 0x3e3a33, roughness: 0.6, metalness: 0.4 });
   const cbody = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2.2), steel); cbody.position.set(WR - 1.3, FLOOR + 3, WB + 1.4); cbody.castShadow = cbody.receiveShadow = true; cab.add(cbody);
+  const drawers: THREE.Group[] = [];
   for (let i = 0; i < 3; i++) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 0.06), steel); d.position.set(WR - 1.3, FLOOR + 1.2 + i * 1.9, WB + 2.53); cab.add(d);
-    const tag = cutout(paper([['NEGATIVES', 'BILLS', 'PEOPLE'][i]!], 0.8, 0.3, { size: 0.16 }), 0.8, 0.3); tag.position.set(WR - 1.3, FLOOR + 1.6 + i * 1.9, WB + 2.57); cab.add(tag);
+    const dg = new THREE.Group(); cab.add(dg); drawers.push(dg);
+    const d = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 0.06), steel); d.position.set(WR - 1.3, FLOOR + 1.2 + i * 1.9, WB + 2.53); dg.add(d);
+    const tag = cutout(paper([['NEGATIVES', 'BILLS', 'PEOPLE'][i]!], 0.8, 0.3, { size: 0.16 }), 0.8, 0.3); tag.position.set(WR - 1.3, FLOOR + 1.6 + i * 1.9, WB + 2.57); dg.add(tag);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.4), steel); tray.position.set(WR - 1.3, FLOOR + 1.1 + i * 1.9, WB + 1.8); dg.add(tray);
   }
-  looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.' });
+  looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.', play: () => anim(1500, (k) => { drawers[1]!.position.z = there(k) * 1.2; }) });
   // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
   const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
   looks.push({ obj: spike, name: 'A spike of receipts', line: 'Every one of them is somebody you were paid to watch.' });
-  looks.push({ obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.' });
+  looks.push({ obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.', play: () => anim(2600, (k) => { (win.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + there(k) * 9; carLight.intensity = there(k) * 55; carLight.position.x = -8 + k * 8; }) });
+  const carLight = new THREE.PointLight(0xfff4d8, 0, 14, 1.2); carLight.position.set(-4, 3.2, WF - 1); scene.add(carLight);
 
   // the case board isn't bare: the faces you've been chasing, tied with red string
   const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
@@ -653,8 +665,8 @@ export function installRoom(stage: HTMLElement): void {
   const ui3 = document.createElement('div');
   ui3.id = 'room-ui';
   ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
-    '<div class="rh rh-l"><img class="rh-sleeve" src="game/kessler/foreB.webp" alt=""><img class="rh-fist" src="game/kessler/fistB.webp" alt=""></div>' +
-    '<div class="rh rh-r"><img class="rh-sleeve" src="game/kessler/foreF.webp" alt=""><img class="rh-fist" src="game/kessler/fistF.webp" alt=""><img class="rh-point" src="game/kessler/pointF.webp" alt=""></div>' +
+    '<div class="rh rh-l"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""></div>' +
+    '<div class="rh rh-r"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""><img class="rh-point" src="game/kessler/handPoint.webp" alt=""></div>' +
     '<div class="keys">WASD walk · the view follows your cursor, push it to an edge to turn · click or E to use · Space: look down at the map</div>';
   stage.appendChild(ui3);
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
@@ -670,7 +682,7 @@ export function installRoom(stage: HTMLElement): void {
     { obj: counter, name: 'The sink: your deck, drying on the line', act: clickIn('[data-what="n-deck"]') },
     { obj: doorG, name: 'The door: pause, settings, quit', act: clickIn('[data-what="pause"]') },
     { obj: board, name: 'The map: look down at it (Space)', act: () => setTop(true) },
-    ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => say(l.line) })),
+    ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
   let sayT = 0;
@@ -681,7 +693,7 @@ export function installRoom(stage: HTMLElement): void {
     if (!top && !busy()) {
       center.set(cur.x, -cur.y); ray.setFromCamera(center, camera);
       const list: Use[] = [...fixed];
-      for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => { if (h.up >= 0 && !h.el.classList.contains('off')) startDive(h.obj); h.el.click(); } });
+      for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => useHit(h) });
       const objs = list.map((u) => u.obj);
       const hit = ray.intersectObjects(objs, true)[0];
       if (hit) { let o: THREE.Object3D | null = hit.object; while (o && !objs.includes(o)) o = o.parent; found = list.find((u) => u.obj === o) ?? null; }
@@ -709,7 +721,7 @@ export function installRoom(stage: HTMLElement): void {
     dirty = true;
     ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
   }
-  let walkT = 0, awayWas = false;
+  let walkT = 0, awayWas = false, doorOpen = 0;
   function use(): void {
     if (!aimed) return;
     ui3.classList.remove('reach'); void ui3.offsetWidth; ui3.classList.add('reach');
@@ -765,6 +777,42 @@ export function installRoom(stage: HTMLElement): void {
       }
       const s = h.box.style; s.left = `${x0}px`; s.top = `${y0}px`; s.width = `${x1 - x0}px`; s.height = `${y1 - y0}px`;
     }
+  }
+
+  // ---- on the map your hand does the work: it reaches for what you use, and carries the hat to the stop you pick
+  const handG = new THREE.Group(); handG.visible = false; scene.add(handG);
+  const handM = cutout(tex('game/kessler/handPoint.webp'), 1.5, 4.43); handM.rotation.set(-Math.PI / 2, 0, -0.25); handM.position.set(0.5, 0, 2.1); handG.add(handM);
+  let grab: { t0: number; from: THREE.Vector3; at: THREE.Vector3; to: THREE.Vector3 | null; carry: THREE.Object3D | null; cFrom: THREE.Vector3; act: (() => void) | null } | null = null;
+  const REACH = 380, CARRY = 520, BACK = 300;
+  function grabThen(obj: THREE.Object3D, act: () => void, carryTo?: THREE.Object3D): void {
+    if (grab) return;
+    if (lessMotion()) { act(); return; }
+    const at = new THREE.Vector3(); obj.updateMatrixWorld(); obj.getWorldPosition(at); at.y = Math.max(at.y, 0) + 0.35;
+    const carry = carryTo && hatLink ? hatLink.mesh : null;
+    let to: THREE.Vector3 | null = null;
+    if (carry && carryTo) { at.copy(carry.position); at.y = 0.45; to = new THREE.Vector3(); carryTo.updateMatrixWorld(); carryTo.getWorldPosition(to); to.y = 0.45; to.z += 0.35; }
+    const from = new THREE.Vector3(at.x + 2.5, 2.2, 9);
+    grab = { t0: performance.now(), from, at, to, carry, cFrom: carry ? carry.position.clone() : new THREE.Vector3(), act };
+    handG.visible = true; dirty = true;
+  }
+  /** Moves the hand along; true while it is still going (so the frame redraws). */
+  function grabStep(now: number): boolean {
+    if (!grab) return false;
+    const t = (now - grab.t0) / ((import.meta.env.DEV && (window as unknown as { __slow?: number }).__slow) || 1), ease = (k: number): number => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+    const carryMs = grab.to ? CARRY : 0;
+    if (t < REACH) handG.position.lerpVectors(grab.from, grab.at, ease(t / REACH));
+    else if (t < REACH + carryMs) {
+      const e = ease((t - REACH) / carryMs);
+      handG.position.lerpVectors(grab.at, grab.to!, e); handG.position.y += Math.sin(e * Math.PI) * 0.6;
+      if (grab.carry) { grab.carry.position.set(handG.position.x - (grab.at.x - grab.cFrom.x), 0.12 + Math.sin(e * Math.PI) * 0.6, handG.position.z - (grab.at.z - grab.cFrom.z)); }
+    } else {
+      if (grab.act) { const a = grab.act; grab.act = null; a(); }
+      const e = ease((t - REACH - carryMs) / BACK);
+      const end = grab.to ?? grab.at;
+      handG.position.lerpVectors(end, grab.from, e);
+      if (e >= 1) { handG.visible = false; grab = null; }
+    }
+    return true;
   }
 
   // ---- phase 4: diving into a stop. The camera drops into the print you picked and the room goes black; the stop's
@@ -860,6 +908,11 @@ export function installRoom(stage: HTMLElement): void {
     }
     const r = redNow(now);
     // speed: draw only when something changed (camera, a lifted stop, the walking hat, a flash, a new texture)
+    if (grabStep(now)) moved = true;
+    for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
+    // the door stands ajar while the pause notebook is open
+    const ajar = spot === 'door' ? 1 : 0;
+    if (Math.abs(ajar - doorOpen) > 0.002) { doorOpen += (ajar - doorOpen) * 0.12; door.position.z = DZ - doorOpen * 0.9; door.position.x = WR - 0.08 - doorOpen * 0.9; door.rotation.y = doorOpen * 0.7; moved = true; }
     if (!moved && !dirty && r === lastRed && !dive) return;
     if (moved || dirty) renderer.shadowMap.needsUpdate = true;
     dirty = false; lastRed = r;
