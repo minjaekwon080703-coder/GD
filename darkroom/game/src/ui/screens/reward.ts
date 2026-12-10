@@ -3,7 +3,7 @@
 // a mini boss's keepsake. Nothing is skipped: a card must be taken before CONTINUE lights.
 import { CARDS } from '../../data/cards';
 import { KEEPSAKE, NIGHT } from '../../data/night';
-import type { Night, Offer } from '../../engine/night';
+import { canRewardCut, canRewardUp, type Night, type Offer } from '../../engine/night';
 import { placeArt, placeName, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
 import { cardView, looseCardHtml } from '../card';
@@ -32,6 +32,12 @@ export interface After {
   cont: boolean;
   /** Keepsakes cut loose on this screen (they fall off the thread). */
   cut: string[];
+  /** Instead of a card: SHARPEN ONE (upgrade a card in the deck) or CUT ONE (take one out). Set while picking from the deck. */
+  pickFrom?: 'up' | 'cut' | null;
+  /** The deck card picked (by uid) while pickFrom is set. */
+  deckSel?: number | null;
+  /** What the deck choice did, kept for the stamp once it's done. */
+  did?: { uid: number; id: string; how: 'up' | 'cut' } | null;
 }
 
 const B = (id: string): string => `blobs/${id}.webp`;
@@ -46,9 +52,26 @@ export const keepName = (id: string): string => (KEEPSAKE[id]?.name ?? id).repla
 export const boardCard = (id: string, seed: number, up: boolean, scale: number): { html: string } =>
   raw(`<div class="bcard" style="--s:${scale}">${looseCardHtml(id, seed, up)}</div>`);
 
-export interface RewardDo { pick: (i: number) => void; take: () => void; cut: (id: string) => void; cont: () => void }
+export interface RewardDo {
+  pick: (i: number) => void; take: () => void; cut: (id: string) => void; cont: () => void;
+  /** Open (or close, with null) the deck for SHARPEN ONE / CUT ONE. */
+  from: (how: 'up' | 'cut' | null) => void;
+  pickDeck: (uid: number) => void;
+  /** Upgrade or cut the picked deck card. */
+  doDeck: () => void;
+}
+
+/** The two paper slips that sit beside the offered cards. */
+const SLIPS = {
+  up: { word: 'SHARPEN ONE', note: 'Leave the cards. Upgrade a card in your deck instead.', aria: 'Leave the cards and upgrade a card in your deck instead (not a Dirty card or a starter)' },
+  cut: { word: 'CUT ONE', note: 'Leave the cards. Cut a card from your deck instead.', aria: `Leave the cards and cut a card from your deck instead (not a Wound; the deck keeps at least ${NIGHT.rewardCutFloor})` },
+  back: { word: 'BACK', note: '', aria: 'Back to the cards' },
+} as const;
+const slipHtml = (k: keyof typeof SLIPS, scale: number): { html: string } =>
+  raw(`<div class="bcard rslip rslip-${k}" style="--s:${scale}"><div class="rslip-in"><b>${SLIPS[k].word}</b><span>${SLIPS[k].note}</span></div></div>`);
 
 export function rewardHtml(n: Night, a: After, on: RewardDo): string {
+  const on_ = on;
   const art = placeArt(a.place), room = a.place.kind === 'room';
   const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
   const fly = a.cont ? 'fly' : '';
@@ -68,17 +91,61 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
     const d = CARDS[id], c = cardView({ uid: 0, id }, null);
     return { x: 110 + i * 34, y: 312 + i * 14, cost: c.cost, name: (d?.name ?? id).toUpperCase(), art: c.art ?? NO_ART, tag: c.tag ? `[${c.tag.toUpperCase()}]` : '', loop: n.run.loop, text: (d?.text ?? '').replace(/[{}]/g, '').replace(/\|[^ ]*/g, '') };
   });
-  // the offered cards, dealt in a row
-  const count = a.offer.length, x0 = 556 - (count - 1) * 108;
-  v.offer = a.offer.map((o, i) => ({
-    x: x0 + i * 216, r: [-3, 1, 3, -1][i % 4], d: (0.08 + i * 0.12).toFixed(2), card: boardCard(o.id, 70 + i, !!o.up, 0.84), on: a.sel === i,
-    cls: a.taken ? (a.sel === i ? 'gone' : 'dim') : a.sel === i ? 'sel' : a.sel != null ? 'dim' : '',
-    aria: (CARDS[o.id]?.name ?? o.id) + (a.sel === i ? ', picked' : ''), pick: () => on.pick(i),
-  }));
-  v.showTake = a.sel != null && !a.taken;
-  v.takeX = x0 + (a.sel ?? 0) * 216 + 46;
-  v.take = on.take;
-  v.mustTake = count > 0 && !a.taken && a.sel == null;
+  // the offered cards, dealt in a row, then the two slips (SHARPEN ONE, CUT ONE) for a deck change instead
+  const count = a.offer.length;
+  const slips = count > 0 && !a.taken && !a.did;
+  const picking = !!a.pickFrom && !a.did;
+  const done = a.taken || !!a.did;
+  if (picking) {
+    // the deck, spread in two rows; the upgrade shows its [+] side when picked
+    const how = a.pickFrom!;
+    const deck = n.deck, total = deck.length + 1, perRow = Math.ceil(total / 2), gap = Math.min(104, Math.floor(1040 / Math.max(1, perRow - 1)));
+    const ok = (c: (typeof deck)[number]): boolean => (how === 'up' ? canRewardUp(c) : canRewardCut(n, c));
+    const items = deck.map((c, i) => {
+      const on = a.deckSel === c.uid, good = ok(c), d = CARDS[c.id];
+      const why = good ? '' : how === 'up' ? (d?.dirty ? ', Dirty: the pawn shop sharpens those' : c.up ? ', already upgraded' : ", can't be upgraded") : c.id === 'wound' ? ", a Wound: the doctor's job" : `, the deck keeps at least ${NIGHT.rewardCutFloor}`;
+      return {
+        x: 70 + (i % perRow) * gap, y: i < perRow ? 112 : 262, r: [-2, 1, 2, -1][i % 4], d: (i * 0.02).toFixed(2),
+        card: boardCard(c.id, 200 + i, on && how === 'up' ? true : !!c.up, 0.5), on,
+        cls: 'mini' + (on ? ' sel' : !good ? ' dim' : a.deckSel != null ? ' dim' : ''),
+        aria: (d?.name ?? c.id) + (c.up ? ', upgraded' : '') + why + (on ? ', picked' : ''),
+        pick: () => { if (good) on_.pickDeck(c.uid); },
+      };
+    });
+    const i = deck.length;
+    items.push({ x: 70 + (i % perRow) * gap, y: i < perRow ? 112 : 262, r: 0, d: '0', card: slipHtml('back', 0.5), on: false, cls: 'mini', aria: 'back to the cards', pick: () => on_.from(null) });
+    v.offer = items;
+    const sel = deck.findIndex((c) => c.uid === a.deckSel);
+    v.showTake = sel >= 0;
+    v.takeX = Math.min(1080, (items[sel]?.x ?? 0) + 4);
+    v.takeWord = how === 'up' ? 'UPGRADE IT' : 'CUT IT';
+    v.take = on_.doDeck;
+    v.mustTake = false;
+  } else {
+    const all = count + (slips ? 2 : 0), x0 = 556 - (all - 1) * 108;
+    v.offer = a.offer.map((o, i) => ({
+      x: x0 + i * 216, y: 150, r: [-3, 1, 3, -1][i % 4], d: (0.08 + i * 0.12).toFixed(2), card: boardCard(o.id, 70 + i, !!o.up, 0.84), on: a.sel === i,
+      cls: a.taken ? (a.sel === i ? 'gone' : 'dim') : a.did ? 'dim' : a.sel === i ? 'sel' : a.sel != null ? 'dim' : '',
+      aria: (CARDS[o.id]?.name ?? o.id) + (a.sel === i ? ', picked' : ''), pick: () => { if (!a.did) on_.pick(i); },
+    }));
+    if (slips) (['up', 'cut'] as const).forEach((k, j) => {
+      const i = count + j;
+      (v.offer as Vals[]).push({
+        x: x0 + i * 216, y: 150, r: [2, -2][j], d: (0.08 + i * 0.12).toFixed(2), card: slipHtml(k, 0.84), on: false,
+        cls: a.sel != null ? 'dim' : '', aria: SLIPS[k].aria, pick: () => on_.from(k),
+      });
+    });
+    v.showTake = a.sel != null && !a.taken && !a.did;
+    v.takeX = x0 + (a.sel ?? 0) * 216 + 46;
+    v.takeWord = 'TAKE IT';
+    v.take = on.take;
+    v.mustTake = count > 0 && !done && a.sel == null;
+  }
+  if (a.did) {
+    // the deck change done: the card sits alone, upgraded, or flies off into the dark
+    v.offer = [{ x: 556, y: 176, r: 0, d: '0', card: boardCard(a.did.id, 31, a.did.how === 'up', 0.84), on: true, cls: a.did.how === 'up' ? 'sel' : 'gone', aria: (CARDS[a.did.id]?.name ?? a.did.id) + (a.did.how === 'up' ? ', upgraded' : ', cut from the deck'), pick: () => {} }];
+    v.resultStamp = `${a.stamp} [${a.did.how === 'up' ? 'UPGRADED' : 'CUT'}: ${(CARDS[a.did.id]?.name ?? a.did.id).toUpperCase()}]`;
+  }
   // the keepsake thread: what you carry, plus a fifth that has to be settled before you go
   const waiting = n.drop, joined = a.drop && !waiting && n.keepsakes.includes(a.drop) ? a.drop : null;
   const hung = [...n.keepsakes.filter((k) => k !== joined || a.cont), ...a.cut.filter((k) => !n.keepsakes.includes(k)), ...(waiting ? [waiting] : [])];
@@ -95,9 +162,9 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
   v.dropTag = joined && !KEEP_ART[joined] ? keepName(joined) : '';
   v.dropName = joined ? keepName(joined) : '';
   v.dropFly = fly;
-  const ready = (count === 0 || a.taken) && !mustCut;
+  const ready = (count === 0 || done) && !mustCut;
   v.contCls = ready && !a.cont ? 'lit' : 'off';
-  v.contAria = ready ? 'Continue to the map' : mustCut ? 'Cut one keepsake loose first' : 'Take one card first';
+  v.contAria = ready ? 'Continue to the map' : mustCut ? 'Cut one keepsake loose first' : 'Take one card first, or sharpen or cut one in your deck';
   v.cont = () => { if (ready && !a.cont) on.cont(); };
   return fill('reward', BOARD.reward!, v);
 }

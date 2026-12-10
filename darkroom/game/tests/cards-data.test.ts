@@ -50,7 +50,7 @@ describe('the card pool as data', () => {
     expect(resolve('haymaker').cost).toBe(5);
     expect(resolve('haymaker').text).toContain('45 damage');
     expect(resolve('uppercut', true).cost).toBe(3); // a Heavy upgrade
-    expect(resolve('uppercut', true).text).toBe('26 damage');
+    expect(resolve('uppercut', true).text).toBe('26 damage. Costs 1 less for each turn of Dazed on him');
     expect(resolve('brace', true).cost).toBe(2);
     expect(resolve('dossier', true).kw.opener).toBe(true);
     expect(resolve('jab', true).up).toBe(false); // starting cards don't upgrade

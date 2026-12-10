@@ -12,5 +12,5 @@ export default defineConfig({
   define: { __CARD_ART__: JSON.stringify(cardArt) },
   publicDir: '../art',
   build: { outDir: 'dist', emptyOutDir: true },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', setupFiles: ['tests/setup.ts'] },
 });
