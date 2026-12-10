@@ -67,6 +67,8 @@ The backstory, the people, the reveal plan and the scene list for Darkroom. Star
 | Sol Abrams | Another man walked Lark there, and it was on his roll | That the man was the inspector who arrested him (it was dark, and across the street) |
 | Dewey Malone (dead) | He never took the picture | Much else |
 
+- **Note (December 10, 2026):** in **Nora Malone's game** (his sister, a playable character) Dewey is **alive**: he took the Deacon's money to vanish and she named the wrong body. Kessler never learns this; the Deacon pays for his keep. See Gameplay.md, Other playable characters.
+
 ### Checks against the other docs
 - **Writing.md agrees:** the booth across from the Courier, "I gave Crane the street and the hour", Moreau's coached lies and "you held the lamp", the cop nobody's "the book says what the sergeant writes in it", Shaw's "I closed it once".
 - **Gameplay.md:** the pocket watch is "stopped at 3:15, the night of the forgery". The forgery was made a few nights after the murder, so the watch belongs to the studio night (see topic 2: he stopped it himself).
