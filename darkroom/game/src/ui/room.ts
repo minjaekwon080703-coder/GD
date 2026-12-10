@@ -82,6 +82,7 @@ export function installRoom(stage: HTMLElement): void {
   scene.background = new THREE.Color(0x030303);
   scene.fog = new THREE.Fog(0x030303, 11, 20);
   const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
+  if (import.meta.env.DEV) (window as unknown as { __roomCam: THREE.Camera }).__roomCam = camera;   // for the test scripts
   const look = new THREE.Vector3(0.2, 0, 0.5);
 
   // ---- the table: dark planks, a front edge you can see, the room falling off into black
