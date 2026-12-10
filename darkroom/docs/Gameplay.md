@@ -330,6 +330,14 @@ Picked December 10, 2026 (second batch, N). **Built the same day, DRAFT numbers,
 
 - **Walk into its stop to follow it**, once a loop. The third time, it leads you to **the stash: $30 and a torn diary page that pins one suspect's hours on the case board** (the first of Vivian, Whitcomb, the Deacon not yet sighted). Then it's gone for the game.
 
+### The four planned pieces (built December 10, 2026)
+Found in the plans but never built; the person said build all four. **DRAFT numbers, PLACEHOLDER lines.**
+
+- **Carry one office keepsake from 10:00** (Kessler's office): keepsakes won back for good (the office riddles' silver dollar and clipping, side case keepsakes) go on **the shelf by the office door** (the overlay "shelf"). Before the first step of a night, take **one** of them; it takes a keepsake slot and **comes with him every night until put back**.
+- **The phone booth** (Map stops): **an unskippable stop on a chokepoint** (the person, December 10, 2026): every night, one of the chokepoints that isn't the Flashback's is the phone booth, so every route walks past it. (This leaves one chokepoint for a story beat, where Night map details planned two; revisit when the story beats are built.) **It rings as you walk past** (5 minutes): the voice says one true thing sideways: a hint to read a matchbook's cover (a hidden case), a stray clue, or the next 3 rows turned face-up. **At Heat 3 or more, one call in three is a favor instead:** say yes and Heat drops by 3, for **+2 hidden Guilt**; hang up and nothing happens.
+- **Starting deck story bits** (Starting deck story tie-ins): **the first suspect you sit down with notices the lighter and the matchbook** he never uses, with a line of their own (once a game). **The first time you leave Lean on him on the chapel rail**, Kessler notices, and **at the next interrogation his old self answers** ("You left me on a rail with the candles...").
+- **Stray clues from street fights** (Street fight): a won street fight has a **15%** chance of a stray clue from their pockets: it moves an open side case on to its clue, or pins a suspect's hours on the case board.
+
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
 

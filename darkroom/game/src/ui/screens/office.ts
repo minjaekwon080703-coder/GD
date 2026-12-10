@@ -5,7 +5,7 @@
 import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
 import { SIDE_CASE, SIDE_CASES } from '../../data/sides';
-import { STOP_NAME } from '../../data/night';
+import { KEEPSAKE, STOP_NAME } from '../../data/night';
 import { printOf } from '../night';
 
 export interface RiddleUi { input: string; /** What the phone said on the last call. */ said?: string }
@@ -146,4 +146,29 @@ export function phoneHtml(u: RiddleUi): string {
     key('phone-key', 'data-k="<"', 'HANG UP', 545, 600, 190) +
     (u.said ? `<div style="position:absolute;left:860px;top:250px;width:360px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:25px;line-height:28px;color:#e2d9c6">${esc(u.said)}</div>` : '');
   return h + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[PUT IT DOWN]</button></div>`;
+}
+
+// ---------- the phone booth's call (opens by itself when the booth rings). Overlay "call". ----------
+export function callHtml(n: Night): string {
+  const c = n.call;
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` + stamp('THE PHONE BOOTH', 200, 60);
+  if (!c) return h + line('The line is dead.') + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button></div>`;
+  h += `<div style="position:absolute;left:260px;top:170px;width:760px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:30px;line-height:34px;color:#e2d9c6">${esc(c.text)}</div>`;
+  if (c.favor) h += key('call-answer', 'data-yes="1"', 'SAY YES', 430, 470, 170) + key('call-answer', 'data-yes="0"', 'HANG UP', 660, 470, 170);
+  else h += key('call-answer', 'data-yes="0"', 'HANG UP', 555, 470, 170);
+  return h + '</div>';
+}
+
+// ---------- the office shelf: one unlocked keepsake goes out with him from 10:00. Overlay "shelf". ----------
+export function shelfHtml(n: Night): string {
+  const got = n.run.unlocked ?? [];
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` + stamp('THE SHELF BY THE DOOR', 200, 60) +
+    line(got.length ? 'Things I’ve won back. One can come with me tonight, if I leave room in my pockets.' : 'An empty shelf. Nothing on it worth carrying yet.', 130);
+  got.forEach((id, i) => {
+    const on = n.run.carry === id;
+    h += `<div style="position:absolute;left:${220 + (i % 4) * 230}px;top:${230 + Math.floor(i / 4) * 170}px;width:200px;font-family:'Courier Prime',monospace;font-size:14px;line-height:19px;color:#c9c1b0">` +
+      `<div style="font-family:'Top Secret','Courier New',monospace;font-size:16px;margin-bottom:6px">${esc((KEEPSAKE[id]?.name ?? id).toUpperCase())}</div>${esc(KEEPSAKE[id]?.text ?? '')}</div>` +
+      key('carry', `data-id="${on ? '' : id}"`, on ? 'PUT IT BACK' : 'TAKE IT', 220 + (i % 4) * 230, 330 + Math.floor(i / 4) * 170, 170, on ? 'background:#d8d0bd;' : '');
+  });
+  return h + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button></div>`;
 }

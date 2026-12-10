@@ -2,7 +2,7 @@
 // (Night map layout.md and Gameplay.md.) Change numbers here, not in the rules code.
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront';
 
 export const NIGHT = {
   minutes: 480, // 10:00 pm to 6:00 am
@@ -19,6 +19,9 @@ export const NIGHT = {
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
   ambushPerHeat: 0.02,
+  phoneMinutes: 5, // the phone booth: a call takes 5 minutes (DRAFT)
+  phoneFavor: [3, 2] as [number, number], // the voice's favor: Heat -3 for +2 hidden Guilt (DRAFT)
+  strayClueOdds: 0.15, // a won street fight: 15% a stray clue falls out of their pockets (DRAFT)
   rainCross: 5, // rain: each lane crossed takes 5 more minutes (DRAFT)
   rainAmbush: 0.5, // rain: ambush odds halved (DRAFT)
   heatMax: 10,
@@ -91,6 +94,7 @@ export const PLACES: { kind: PlaceKind; lane: Lane; rows: number[] }[] = [
 export const PLACE_SHIFT: [number, number] = [0, 5];
 
 export const STOP_NAME: Record<StopKind, string> = {
+  phone: 'Phone booth',
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
   hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront',

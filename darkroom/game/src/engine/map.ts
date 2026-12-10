@@ -87,13 +87,15 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
   const studio = place(places.chapel);
   const pub = place(places.waterfront); // the pub never sits on a waterfront row: it rolls that gap again
   const flashback = chokes[int(0, chokes.length - 1)]!;
+  // The phone booth sits on a chokepoint too (the person, December 10, 2026): every route walks past it.
+  const phone = chokes.find((r) => r !== flashback);
 
   const rows: Stop[][] = [];
   for (let row = 1; row <= MAP.rows; row++) {
     const stops: Stop[] = [];
     for (const lane of lanesOf(shape, row)) {
       const random = (): StopKind => { const [k, r] = pickWeighted(rng, STOP_WEIGHTS); rng = r; return k; };
-      if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : { row, lane, kind: random(), up: true }); continue; }
+      if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : row === phone ? { row, lane, kind: 'phone', up: true } : { row, lane, kind: random(), up: true }); continue; }
       if (lane === 'hills' && studio.includes(row)) { stops.push({ row, lane, kind: 'studio', up: true }); continue; }
       if (lane === 'docks' && pub.includes(row)) { stops.push({ row, lane, kind: 'pub', up: true }); continue; }
       const here = PLACES.find((x) => x.lane === lane && places[x.kind].includes(row));
