@@ -9,12 +9,26 @@ export function installTips(stage: HTMLElement): void {
 
   const scale = () => stage.getBoundingClientRect().width / 1280 || 1;
   const hide = () => { window.clearTimeout(timer); tip.classList.remove('up'); if (on && on.dataset.tip !== undefined) on.title = on.dataset.tip; on = null; };
+  // The note sits beside what you point at, never on top of it: right of it if there is room, else left,
+  // else below or above. Very large things (a whole puppet, a backdrop) fall back to following the pointer.
+  let anchored = false;
   const place = (ev: MouseEvent) => {
     const r = stage.getBoundingClientRect(), s = scale();
+    const w = tip.offsetWidth, h = tip.offsetHeight, gap = 26, pad = 10;
+    const clampX = (x: number) => Math.min(1280 - w - pad, Math.max(pad, x)), clampY = (y: number) => Math.min(720 - h - pad, Math.max(pad, y));
+    const b = on?.getBoundingClientRect();
+    if (b && b.width / s < 520 && b.height / s < 420) {
+      const L = (b.left - r.left) / s, T = (b.top - r.top) / s, R = L + b.width / s, B = T + b.height / s;
+      let x: number, y: number;
+      if (R + gap + w <= 1280 - pad) { x = R + gap; y = clampY(T + (B - T) / 2 - h / 2); }
+      else if (L - gap - w >= pad) { x = L - gap - w; y = clampY(T + (B - T) / 2 - h / 2); }
+      else if (B + gap + h <= 720 - pad) { x = clampX(L + (R - L) / 2 - w / 2); y = B + gap; }
+      else { x = clampX(L + (R - L) / 2 - w / 2); y = Math.max(pad, T - gap - h); }
+      tip.style.left = `${x}px`; tip.style.top = `${y}px`; anchored = true; return;
+    }
+    anchored = false;
     const x = (ev.clientX - r.left) / s, y = (ev.clientY - r.top) / s;
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    const left = Math.min(1280 - w - 8, Math.max(8, x + 18)), top = y + 22 + h > 712 ? Math.max(8, y - h - 14) : y + 22;
-    tip.style.left = `${left}px`; tip.style.top = `${top}px`;
+    tip.style.left = `${clampX(x + 24)}px`; tip.style.top = `${y + 28 + h > 720 - pad ? Math.max(pad, y - h - 20) : y + 28}px`;
   };
 
   stage.addEventListener('mouseover', (ev) => {
@@ -31,7 +45,7 @@ export function installTips(stage: HTMLElement): void {
     place(ev);
     timer = window.setTimeout(() => tip.classList.add('up'), 120);
   });
-  stage.addEventListener('mousemove', (ev) => { if (on) place(ev); });
+  stage.addEventListener('mousemove', (ev) => { if (on && !anchored) place(ev); });
   stage.addEventListener('mouseleave', hide);
   stage.addEventListener('mousedown', hide);
   // the stage is redrawn often: a note whose owner has gone goes with it

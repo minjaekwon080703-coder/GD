@@ -3,6 +3,20 @@ import './ui/puppets.css';
 import './ui/rigs.css';
 import './ui/boards.gen.css';
 import './ui/game.css';
+import './ui/looks.css';
 import { startApp } from './ui/app';
 
 startApp();
+
+// UI overhaul drafts: ?look=a or ?look=b in the address dresses the screens in that look.
+const look = new URLSearchParams(window.location.search).get('look');
+if (look === 'a' || look === 'b') document.documentElement.classList.add(`look-${look}`);
+// 2.5D: the layers lean and drift a little with the mouse (none when motion is turned down).
+if (look === 'a' || look === 'b') {
+  const root = document.documentElement;
+  window.addEventListener('mousemove', (ev) => {
+    if (document.getElementById('stage')?.classList.contains('less-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.style.setProperty('--mx', (ev.clientX / window.innerWidth * 2 - 1).toFixed(3));
+    root.style.setProperty('--my', (ev.clientY / window.innerHeight * 2 - 1).toFixed(3));
+  });
+}

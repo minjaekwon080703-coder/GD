@@ -1,0 +1,130 @@
+/* UI overhaul drafts, shown only with ?look=a or ?look=b in the address (see main.ts).
+   A = clean case file: big typed labels, one bright focus, a calm dark frame, fewer scraps.
+   B = darkroom desk: the fight is a print developing in a tray under the red safelight;
+       the desk props (notebook, envelope, matches, lighter, clock) are the menus. */
+
+/* ============================================================ A: clean case file */
+.look-a #set .bd-strip { filter: brightness(.36) contrast(.8) grayscale(1); }
+.look-a #grain svg { opacity: .05; }
+/* one calm frame: a dark strip on top for the numbers, one at the foot for the hand */
+.look-a #set::before, .look-a #set::after { content: ''; position: absolute; left: 0; right: 0; z-index: 5; background: #0b0b0b; }
+.look-a #set::before { top: 0; height: 74px; border-bottom: 2px solid #2b2b2b; }
+.look-a #set::after { bottom: 0; height: 196px; border-top: 2px solid #2b2b2b; background: linear-gradient(#111, #070707); }
+/* the opponent is the focus: centred, bigger, his move in one big tag over his head */
+.look-a #opps { translate: calc(-190px + var(--mx, 0) * -22px) 30px; scale: 1.08; transform-origin: 900px 500px; }
+.look-a #rig-k { translate: calc(-30px + var(--mx, 0) * -26px) 0; filter: brightness(.75); }
+.look-a #h-opp .slip { left: 600px !important; top: 92px !important; rotate: 0deg !important; }
+.look-a #h-opp .slip > i { min-width: 300px; height: auto; padding: 12px 18px; background: #d9d6cf !important; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-a #h-opp .slip .l1 { font-size: 26px; }
+.look-a #h-opp .slip .l1 b { font-size: 30px; }
+.look-a #h-opp .slip .l2 { font-size: 17px; margin-top: 6px; }
+.look-a #h-opp > .pin { display: none; }
+.look-a #np-name { left: 1010px !important; top: 92px !important; rotate: 0deg !important; }
+.look-a #np-name > i { height: auto; font-size: 30px; line-height: 36px; padding: 6px 14px; background: #d9d6cf !important; clip-path: none; }
+.look-a #np-strip { left: 1010px !important; top: 150px !important; width: 240px; height: 34px; }
+.look-a #np-strip .left { height: 34px; }
+.look-a #np-strip .what { font-size: 18px; top: 7px; } .look-a #np-strip .num { font-size: 24px; top: 4px; }
+/* top strip: clock, time and your numbers in a row, all large and level */
+.look-a #set .onlyfight { position: relative; z-index: 6; }
+.look-a #clock { display: none; }
+.look-a #ck-time { left: 30px !important; top: 18px !important; rotate: 0deg !important; }
+.look-a #ck-time > i, .look-a #ck-lost > i { font-size: 22px; line-height: 30px; padding: 4px 12px; background: #d9d6cf !important; clip-path: none; }
+.look-a #ck-lost { left: 250px !important; top: 18px !important; rotate: 0deg !important; }
+.look-a #ck-inc { left: 420px !important; top: 14px !important; }
+.look-a #h-me .note { top: 18px !important; rotate: 0deg !important; }
+.look-a #h-me .note:nth-child(1) { left: 640px !important; } .look-a #h-me .note:nth-child(2) { left: 770px !important; }
+.look-a #h-me .note > i { font-size: 20px; line-height: 30px; padding: 4px 12px; background: #d9d6cf !important; clip-path: none; }
+.look-a .f-nb, .look-a .lighter, .look-a .lt-tag, .look-a #h-top .thread, .look-a #h-top > .sc.f-28 { display: none; }
+.look-a #h-top .btnwrap { top: 18px !important; rotate: 0deg !important; }
+.look-a #h-top .btnwrap:has([data-what=panel]) { left: 1040px !important; } .look-a #h-top .btnwrap:has([data-what=help]) { left: 1180px !important; } .look-a #h-top .btnwrap:has([data-act=menu]) { display: none; }
+/* buttons: paper tags with a dark ink rule that lift and brighten */
+.look-a .pbtn, .look-a .pbtn.tiny { font-size: 18px; min-height: 38px; padding: 9px 16px 7px; background: #d9d6cf !important; color: #111; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-a .pbtn:hover { background: #f1eee6 !important; translate: 0 -4px; }
+/* the hand: bigger cards, bigger words */
+.look-a .f-slot { transform: translateY(calc(var(--y) + 4px)) rotate(calc(var(--r) * .4)) scale(.8); }
+.look-a .cd-text { font-size: 15px; line-height: 1.3; } .look-a .cd-text.long { font-size: 13.5px; }
+.look-a .cd-type { font-size: 14px; } .look-a .cd-name { font-size: 20px; }
+.look-a .f-slot:hover { transform: translateY(-60px) rotate(0deg) scale(1.08); }
+/* END TURN: a big red stamp */
+.look-a .f-end { left: 1000px !important; top: 560px !important; }
+.look-a .f-end > span { transform: rotate(-4deg); }
+.look-a .f-end > span > span { font-family: var(--stamp); font-size: 34px; padding: 12px 22px 10px; background: transparent !important; color: #b8362f; box-shadow: inset 0 0 0 4px #b8362f; clip-path: none; }
+.look-a .f-end:hover > span > span { background: rgba(184,54,47,.16) !important; }
+.look-a .nerve { left: 1010px !important; top: 650px !important; rotate: 0deg; }
+.look-a .nerve > i { background: #d9d6cf !important; font-size: 22px; clip-path: none; }
+.look-a .pile.spike { display: none; }
+
+/* ============================================================ B: darkroom desk */
+.look-b #stage { background: #1a120f url(/game/back/planks.webp) center / cover; }
+.look-b #stage::before { content: ''; position: absolute; inset: 0; background: rgba(110,40,28,.45); mix-blend-mode: multiply; }
+.look-b #set { left: 0px; top: -54px; width: 1280px; height: 520px; scale: .72; transform-origin: 0 0;
+  outline: 18px solid #d8d2c4; box-shadow: 0 30px 60px rgba(0,0,0,.9); }
+.look-b #set::after { content: ''; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(150,40,30,.0), rgba(120,30,25,.35)); mix-blend-mode: multiply; }
+/* the safelight glow over everything */
+.look-b #grain .vig { background: radial-gradient(ellipse 70% 80% at 52% 8%, rgba(190,40,30,.30), rgba(120,20,15,.15) 45%, rgba(0,0,0,.72) 100%); mix-blend-mode: normal; }
+.look-b #grain::before { content: ''; position: absolute; left: 560px; top: -18px; width: 170px; height: 106px; background: url(/game/kit/safelight.webp) center / contain no-repeat; filter: drop-shadow(0 8px 10px #000); }
+.look-b #grain svg { opacity: .1; }
+/* the clock stands on the desk, the notebook holds your numbers */
+.look-b #clock { translate: -790px 69px; scale: 1.3; }
+.look-b #ck-time { left: -222px !important; top: 250px !important; } .look-b #ck-lost { left: -222px !important; top: 300px !important; } .look-b #ck-inc { left: -100px !important; top: 60px !important; }
+.look-b #ck-time, .look-b #ck-lost { scale: 1.5; transform-origin: 0 0; }
+.look-b #ck-time > i, .look-b #ck-lost > i { font-size: 18px; line-height: 24px; }
+.look-b .f-nb { left: 20px !important; top: 396px !important; width: 180px; height: 110px; rotate: -4deg; }
+.look-b #h-me .note { left: 30px !important; rotate: -3deg !important; }
+.look-b #h-me .note:nth-child(1) { top: 430px !important; } .look-b #h-me .note:nth-child(2) { top: 466px !important; }
+.look-b #h-me .note > i { font-size: 17px; line-height: 22px; background: #e2dccd !important; }
+.look-b .lighter { left: 1170px !important; top: 380px !important; rotate: 18deg; }
+.look-b .lt-tag { left: 1120px !important; top: 492px !important; }
+.look-b #h-top .thread, .look-b #h-top > .sc.f-28 { display: none; }
+/* the opponent's move: a tag clipped to the print's edge */
+.look-b #h-opp .slip { left: 700px !important; top: 34px !important; rotate: 3deg !important; }
+.look-b #h-opp .slip > i { height: auto; padding: 10px 14px 10px 26px; background: #e2dccd !important; }
+.look-b #h-opp .slip::before { content: ''; position: absolute; left: -8px; top: -14px; width: 34px; height: 40px; background: url(/game/kit/clip.webp) center / contain no-repeat; rotate: -20deg; z-index: 2; }
+.look-b #h-opp .slip .l1 { font-size: 22px; } .look-b #h-opp .slip .l2 { font-size: 15px; }
+.look-b #h-opp > .pin { display: none; }
+.look-b #np-name { left: 1070px !important; top: 46px !important; } .look-b #np-strip { left: 1074px !important; top: 92px !important; }
+.look-b #np-name > i { background: #e2dccd !important; }
+/* menus as labels pinned to the desk edge */
+.look-b #h-top .btnwrap { top: 12px !important; }
+.look-b #h-top .btnwrap:has([data-what=panel]) { left: 24px !important; } .look-b #h-top .btnwrap:has([data-what=help]) { left: 150px !important; } .look-b #h-top .btnwrap:has([data-act=menu]) { display: none; }
+.look-b .pbtn, .look-b .pbtn.tiny { font-size: 17px; min-height: 36px; padding: 8px 14px 6px; background: #e2dccd !important; color: #1b1210; }
+.look-b .pbtn:hover { background: #fff6e4 !important; translate: 0 -4px; }
+/* your cards: prints laid out on the desk below the tray */
+.look-b .f-slot { transform: translateY(calc(var(--y) + 30px)) rotate(var(--r)) scale(.68); }
+.look-b .f-slot:hover { transform: translateY(-80px) rotate(0deg) scale(1.05); }
+.look-b .cd-text { font-size: 15px; line-height: 1.3; } .look-b .cd-text.long { font-size: 13.5px; }
+.look-b .pile.envelope { left: 40px !important; top: 560px !important; rotate: -8deg; }
+.look-b .f-dig { left: 40px !important; top: 532px !important; }
+.look-b .pile.matchrow { left: 190px !important; top: 570px !important; }
+.look-b .nerve { left: 250px !important; top: 660px !important; }
+.look-b .pile.spike { left: 1110px !important; top: 540px !important; }
+.look-b .f-end { left: 980px !important; top: 620px !important; }
+.look-b .f-end > span > span { font-size: 26px; padding: 10px 20px 8px; background: #e2dccd !important; color: #6e1d18; box-shadow: inset 0 0 0 3px #6e1d18; }
+
+/* ============================================================ 2.5D, both looks
+   Flat paper, but in layers: the far strips of the backdrop drift less than the near ones, the
+   puppets drift most, tags lean toward the mouse, and the hand lies back on the table and stands
+   up when you point at a card. Current art only, nothing redrawn. */
+:is(.look-a, .look-b) #set .bd-strip:nth-child(-n+3) { translate: calc(var(--mx, 0) * -5px) calc(var(--my, 0) * -3px); }
+:is(.look-a, .look-b) #set .bd-strip.bd-sway { translate: calc(var(--mx, 0) * -11px) calc(var(--my, 0) * -5px); }
+:is(.look-a, .look-b) #set .bd-strip:nth-child(5) { translate: calc(var(--mx, 0) * -18px) calc(var(--my, 0) * -7px); }
+.look-b #rig-k, .look-b #opps { translate: calc(var(--mx, 0) * -22px) 0; }
+/* puppets stand off the backdrop: a soft dark halo behind them */
+:is(.look-a, .look-b) #rig-k > div, :is(.look-a, .look-b) .opp { filter: drop-shadow(18px 10px 14px rgba(0,0,0,.75)); }
+/* tags lean toward the mouse */
+:is(.look-a, .look-b) #h-opp > .sc, :is(.look-a, .look-b) #h-opp > #np-strip, :is(.look-a, .look-b) #h-me .note, :is(.look-a, .look-b) #ck-time, :is(.look-a, .look-b) #ck-lost, :is(.look-a, .look-b) #h-top .btnwrap {
+  transform: perspective(700px) rotateY(calc(var(--mx, 0) * 9deg)) rotateX(calc(var(--my, 0) * -7deg)); transition: transform .2s ease-out; }
+:is(.look-a, .look-b) #h-opp > .sc > i, :is(.look-a, .look-b) #h-me .note > i { box-shadow: 0 1px 0 #fff3 inset; }
+:is(.look-a, .look-b) #h-opp > .sc { filter: drop-shadow(calc(var(--mx, 0) * -10px + 4px) 14px 12px rgba(0,0,0,.8)); }
+/* the hand lies back on the table and stands up under the pointer */
+:is(.look-a, .look-b) .f-slot { perspective: 900px; }
+:is(.look-a, .look-b) .f-slot > div { transform: rotateX(22deg); transform-origin: 50% 100%; transition: transform .2s ease-out; filter: drop-shadow(0 18px 16px rgba(0,0,0,.85)); }
+:is(.look-a, .look-b) .f-slot:hover > div, :is(.look-a, .look-b) .f-slot:focus-visible > div { transform: rotateX(0deg) translateZ(30px); }
+/* B: the print lies in the tray, tilted back on the desk, and turns a little with the mouse */
+.look-b #set { transform: perspective(2000px) rotateX(calc(9deg + var(--my, 0) * -2deg)) rotateY(calc(var(--mx, 0) * 3deg)); transform-origin: 50% 100%; }
+.look-b .f-nb, .look-b .pile.envelope, .look-b .lighter { filter: drop-shadow(10px 18px 14px rgba(0,0,0,.85)); }
+.look-b .f-nb { transform: perspective(700px) rotateX(18deg); }
+.look-b .pile.envelope { transform: perspective(700px) rotateX(24deg) rotateZ(-4deg); }
+/* A: the frame strips sit nearer than the scene: they cast a shadow onto it */
+.look-a #set::before { box-shadow: 0 10px 24px rgba(0,0,0,.85); }
+.look-a #set::after { box-shadow: 0 -10px 24px rgba(0,0,0,.85); }
