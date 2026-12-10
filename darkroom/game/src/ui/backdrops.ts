@@ -42,13 +42,21 @@ const shadow = (x: number): string => `<div style="position:absolute;left:${x}px
 // piece off it, and the real picture shows through, as a negative (Concept v1.md, decided Dec 10: look only).
 // The stage sets --torn (0 to 6): Denial tears the first three pieces, Anger the last three.
 const TEARS: [number, number, number][] = [[22, 40, 11], [70, 30, 12], [46, 62, 13], [12, 74, 12], [86, 66, 11], [52, 22, 14]];
-function tearPath(cx: number, cy: number, r: number, k: number): string {
-  const pts: string[] = [];
+/** The corners of tear k, in percent of the photograph (the 3D room cuts the same holes in its paper wall). */
+export function tearPts(k: number): [number, number][] {
+  const [cx, cy, r] = TEARS[k]!;
+  const pts: [number, number][] = [];
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2, j = 0.62 + (((i * 37 + k * 11) % 9) / 9) * 0.55; // a ragged edge, the same every time
-    pts.push(`${(cx + Math.cos(a) * r * j).toFixed(1)}% ${(cy + Math.sin(a) * r * j * 3.2).toFixed(1)}%`);
+    pts.push([cx + Math.cos(a) * r * j, cy + Math.sin(a) * r * j * 3.2]);
   }
-  return `polygon(${pts.join(',')})`;
+  return pts;
+}
+export const TEAR_COUNT = TEARS.length;
+/** The forged photograph and the ground strip under it. */
+export const FINAL_ART = (): [string, string] => [B(STREET.final[0]), B(STREET.final[1])];
+function tearPath(_cx: number, _cy: number, _r: number, k: number): string {
+  return `polygon(${tearPts(k).map(([x, y]) => `${x.toFixed(1)}% ${y.toFixed(1)}%`).join(',')})`;
 }
 function arenaHtml(p: Place): string {
   const src = B(STREET.final[0]), room = p.kind === 'room';

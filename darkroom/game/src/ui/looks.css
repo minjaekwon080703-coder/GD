@@ -244,6 +244,11 @@
 .room-fp #room { display: block; }
 .room-fp #set { z-index: 6; background: none; }
 .room-fp #set > img.bd-strip, .room-fp #set > .bd-flick { visibility: hidden; }
+.room-fp #set > .bd-tear { visibility: hidden; }
+/* the final fight's second half: the forged photograph stands as a torn paper wall in the 3D room; the fighters are drawn over it */
+.room-arena #room { display: block; }
+.room-arena #set { z-index: 6; background: none; }
+.room-arena #set > img.bd-strip, .room-arena #set > .bd-tear { visibility: hidden; }
 
 /* The magnifier (lens.ts): hold Z. The stage is drawn bigger around the pointer; this ring frames it and dims the rest. */
 #lens { position: fixed; inset: 0; z-index: 99999; pointer-events: none; display: none;
@@ -255,7 +260,7 @@
 .lensing #tip { display: none; }
 
 /* speed: the full-screen newsprint grain blends over every frame of the 3D room; the room has its own paper look, so drop it there */
-:is(.room-live, .room-fp) #grain::after, :is(.room-live, .room-fp) #grain svg { display: none; }
+:is(.room-live, .room-fp, .room-arena) #grain::after, :is(.room-live, .room-fp, .room-arena) #grain svg { display: none; }
 
 /* ---- walking in the room: your hands, the aim dot and the name of what you look at */
 #room-ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: none; }

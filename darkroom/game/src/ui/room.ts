@@ -9,6 +9,7 @@
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
 import * as THREE from 'three';
 import { footstep, sfx } from './audio';
+import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -1017,6 +1018,60 @@ export function installRoom(stage: HTMLElement): void {
   const ACROSS = { pos: new THREE.Vector3(0.2, 1.75, 8.6), look: new THREE.Vector3(0, 1.35, -6) };
   const fpBack = (): HTMLImageElement | null => stage.classList.contains('fp') ? stage.querySelector<HTMLImageElement>('#set img.bd-strip') : null;
 
+  // ---- the final fight. It is fought inside the forged photograph, so the photograph is a real sheet of paper here:
+  // a wall of it with holes torn through, and the true picture (a negative) hanging a little way behind the holes,
+  // so it slides behind them as the view leans. The game sets --torn (0 to 6) on the set as he gives way.
+  const tornWall = (w: number, h: number): { g: THREE.Group; set: (v: number) => void } => {
+    const g = new THREE.Group();
+    const CW = 1320, CH = Math.round(1320 * h / w);
+    const fc = document.createElement('canvas'); fc.width = CW; fc.height = CH;
+    const bc = document.createElement('canvas'); bc.width = CW; bc.height = CH;
+    const ft = canvasTex(fc), bt = canvasTex(bc);
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: ft, color: 0x8e8980, roughness: 0.95, transparent: true, alphaTest: 0.5 }));
+    front.receiveShadow = true; g.add(front);
+    const behind = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.04, h * 1.04), new THREE.MeshBasicMaterial({ map: bt, color: 0x848484 }));
+    behind.position.z = -0.45; g.add(behind);
+    let pic: HTMLImageElement | null = null, was = -1, want = 0;
+    const grey = (c: HTMLCanvasElement, neg: boolean): CanvasRenderingContext2D => {
+      const x = c.getContext('2d')!; x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, CW, CH);
+      if (pic && pic.naturalWidth) { x.drawImage(pic, 0, 0, CW, CH); x.globalCompositeOperation = 'saturation'; x.fillStyle = '#808080'; x.fillRect(0, 0, CW, CH);
+        if (neg) { x.globalCompositeOperation = 'difference'; x.fillStyle = '#fff'; x.fillRect(0, 0, CW, CH); } }
+      else { x.fillStyle = neg ? '#bbb' : '#444'; x.fillRect(0, 0, CW, CH); }
+      x.globalCompositeOperation = 'source-over'; return x;
+    };
+    const draw = (): void => {
+      const x = grey(fc, false);
+      for (let k = 0; k < TEAR_COUNT; k++) {
+        const a = Math.max(0, Math.min(1, want - k)); if (a <= 0) continue;
+        const pts = tearPts(k);
+        x.beginPath(); pts.forEach(([px, py], i) => { const X = px / 100 * CW, Y = py / 100 * CH; if (i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.closePath();
+        x.globalAlpha = a; x.globalCompositeOperation = 'source-over'; x.strokeStyle = '#e4dcc6'; x.lineWidth = 9; x.lineJoin = 'round'; x.stroke();   // the pale ripped edge
+        x.globalCompositeOperation = 'destination-out'; x.fill();
+      }
+      x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      ft.needsUpdate = true; dirty = true;
+    };
+    void image(FINAL_ART()[0]).then((im) => { pic = im; grey(bc, true); bt.needsUpdate = true; was = -1; draw(); });
+    return { g, set: (v) => { want = v; const q = Math.round(v * 20); if (q !== was) { was = q; draw(); } } };
+  };
+  const tornNow = (): number => +(stage.querySelector<HTMLElement>('#set')?.style.getPropertyValue('--torn') || 0) || 0;
+  let fpTorn: ReturnType<typeof tornWall> | null = null;   // behind the table, for his Denials
+  // His Anger is a street fight, in the open: the same paper wall stands at the back of a bare floor, far from the other rooms.
+  const AO = new THREE.Vector3(400, 0, 0);
+  const ARENA = { pos: new THREE.Vector3(AO.x, 1.6, 9), look: new THREE.Vector3(AO.x, 1.6, -7) };
+  let arena: { g: THREE.Group; wall: ReturnType<typeof tornWall>; lights: THREE.Light[] } | null = null;
+  const arenaMake = (): NonNullable<typeof arena> => {
+    const g = new THREE.Group(); g.position.copy(AO); scene.add(g);
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(46, 30), new THREE.MeshStandardMaterial({ map: tex(FINAL_ART()[1], [3, 5]), color: 0x6c6a66, roughness: 1 }));
+    fl.rotation.x = -Math.PI / 2; fl.position.set(0, -0.15, 4); fl.receiveShadow = true; g.add(fl);
+    const wall = tornWall(22.7, 6.4); wall.g.position.set(0, 3.03, -7); g.add(wall.g);
+    const foot = new THREE.Mesh(new THREE.PlaneGeometry(22.7, 0.07), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); foot.position.set(0, -0.11, -6.99); g.add(foot);
+    const key = new THREE.SpotLight(0xf2ead8, 420, 0, 1.0, 0.8, 1.4); key.position.set(AO.x + 3, 9, 8); key.target.position.set(AO.x, 2, -6);
+    const fill = new THREE.PointLight(0xdcd6c8, 60, 40, 1.3); fill.position.set(AO.x - 5, 4, 3);
+    scene.add(key, key.target, fill);
+    return { g, wall, lights: [key, fill] };
+  };
+
   // ---- the stops as rooms. Each counter stop (pub, diner, pawn shop...) gets a small 3D room of its own, far from the
   // darkroom so neither shows in the other: a back wall, a floor, a real counter and a few things that belong to the
   // place. The game's own counter screen (HTML) is drawn over it and turns with the camera, so buttons stay where
@@ -1241,7 +1296,7 @@ export function installRoom(stage: HTMLElement): void {
     say(stopAim.line); if (stopAim.play) stopAim.play(); else wobble(stopAim.obj)();
   });
 
-  type Mode = 'map' | 'fp' | 'stop' | null;
+  type Mode = 'map' | 'fp' | 'stop' | 'arena' | null;
   let mode: Mode = null, last = performance.now(), started = false, lastRed = -1;
   const lastLook = new THREE.Vector3();
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
@@ -1249,17 +1304,23 @@ export function installRoom(stage: HTMLElement): void {
     requestAnimationFrame(frame);
     const back = fpBack();
     const sScr = stopScr();
-    const m: Mode = sScr ? 'stop' : stage.querySelector('.night .n-map') ? 'map' : back ? 'fp' : null;
+    const tears = !!stage.querySelector('#set > .bd-tear');
+    const m: Mode = sScr ? 'stop' : stage.querySelector('.night .n-map') ? 'map' : back ? 'fp' : tears && !!stage.querySelector('#set #opps .opp, #set #opps > *') ? 'arena' : null;
     if (m !== mode) {
       const was = mode; mode = m; dirty = true;
       document.documentElement.classList.toggle('room-live', m === 'map');
       document.documentElement.classList.toggle('room-fp', m === 'fp');
       document.documentElement.classList.toggle('room-stop', m === 'stop');
+      document.documentElement.classList.toggle('room-arena', m === 'arena');
+      if (m === 'arena' && !arena) arena = arenaMake();
+      if (arena) { arena.g.visible = m === 'arena'; for (const l of arena.lights) l.visible = m === 'arena'; }
+      if (m === 'arena') { camPos.copy(ARENA.pos); camLook.copy(ARENA.look); }
       stopG.visible = stopLamp.visible = stopFill.visible = m === 'stop';
       if (m === 'stop') { camPos.copy(STOP_CAM.pos); camLook.set(SO.x, STOP_CAM.pos.y, 0); stopCur.x = stopCur.y = 0; stopAim = null; aimNote.textContent = ''; }
       if (m !== 'stop') { stopKind = ''; document.documentElement.classList.remove('room-sheet'); }
       board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
-      placeWall.visible = m === 'fp';
+      placeWall.visible = m === 'fp' && !tears;
+      if (fpTorn) fpTorn.g.visible = m === 'fp' && tears;
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
       if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
       held.clear(); cur.inside = false;
@@ -1269,11 +1330,16 @@ export function installRoom(stage: HTMLElement): void {
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
     if (!mode) return;
-    if (mode === 'fp' && back && back.src !== placeSrc) {
-      placeSrc = back.src;
-      const t = tex(placeSrc); placeMat.map = t; placeMat.needsUpdate = true;
+    if (mode === 'fp' && tears) {
+      if (!fpTorn) { fpTorn = tornWall(17.6, 6.3); fpTorn.g.position.copy(placeWall.position); scene.add(fpTorn.g); }
+      if (!fpTorn.g.visible || placeWall.visible) { fpTorn.g.visible = true; placeWall.visible = false; dirty = true; }
+      fpTorn.set(tornNow());
+    } else if (mode === 'fp' && back && (back.src !== placeSrc || !placeWall.visible)) {
+      placeSrc = back.src; placeWall.visible = true; if (fpTorn) fpTorn.g.visible = false;
+      const t = tex(placeSrc); placeMat.map = t; placeMat.needsUpdate = true; dirty = true;
     }
-    const spot = mode === 'fp' ? 'table' : spotNow();
+    if (mode === 'arena' && arena) arena.wall.set(tornNow());
+    const spot = mode === 'fp' || mode === 'arena' ? 'table' : spotNow();
     const dtW = Math.min(0.1, (now - last) / 1000);
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
     if (mode === 'stop' && sScr) {
@@ -1286,6 +1352,7 @@ export function installRoom(stage: HTMLElement): void {
       const q = lessMotion() ? 0 : 1, yw = -stopCur.x * STOP_CAM.yaw * q, pt = -stopCur.y * STOP_CAM.pitch * q;
       wantPos.copy(STOP_CAM.pos); wantLook.set(STOP_CAM.pos.x - Math.sin(yw) * 10, STOP_CAM.pos.y + Math.sin(pt) * 10, STOP_CAM.pos.z - Math.cos(yw) * 10);
     }
+    else if (mode === 'arena') { const q = lessMotion() ? 0 : 1; wantPos.set(ARENA.pos.x + mx * 0.5 * q, ARENA.pos.y - my * 0.15 * q, ARENA.pos.z); wantLook.set(ARENA.look.x + mx * 0.2 * q, ARENA.look.y, ARENA.look.z); }
     else if (mode === 'fp') { wantPos.set(ACROSS.pos.x + mx * 0.25 * k, ACROSS.pos.y - my * 0.12 * k, ACROSS.pos.z); wantLook.set(ACROSS.look.x + mx * 0.4 * k, ACROSS.look.y, ACROSS.look.z); }
     else if (spot === 'table' && top) { wantPos.set(BX, 13.4, 0.9); wantLook.set(BX, 0, 0.05); }
     else if (spot === 'table') { walk(dtW); wantPos.set(me.x, EYE, me.z); edgeTurn(dtW); const lp = lookPitch(), ly = lookYaw(), cp = Math.cos(lp); wantLook.set(me.x - Math.sin(ly) * cp, EYE + Math.sin(lp), me.z - Math.cos(ly) * cp); }
