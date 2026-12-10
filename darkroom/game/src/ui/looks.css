@@ -253,3 +253,6 @@
   width: calc(var(--r) * 2 + 18px); height: calc(var(--r) * 2 + 18px); border-radius: 50%; box-sizing: border-box;
   border: 9px solid #2a241c; box-shadow: inset 0 0 0 2px #8a7a5a, inset 0 0 26px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.8); }
 .lensing #tip { display: none; }
+
+/* speed: the full-screen newsprint grain blends over every frame of the 3D room; the room has its own paper look, so drop it there */
+:is(.room-live, .room-fp) #grain::after, :is(.room-live, .room-fp) #grain svg { display: none; }

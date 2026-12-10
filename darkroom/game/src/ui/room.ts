@@ -28,8 +28,10 @@ function image(src: string): Promise<HTMLImageElement> {
   }
   return p;
 }
+/** Set when something changed that needs drawing again (a texture arrived, the map was rebuilt). */
+let dirty = true;
 function tex(src: string, repeat?: [number, number]): THREE.Texture {
-  const t = loader.load(src);
+  const t = loader.load(src, () => { dirty = true; });
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
@@ -65,10 +67,11 @@ export function installRoom(stage: HTMLElement): void {
 
   const W = 1280, H = 720;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));   // speed: 1.5 is plenty for paper cutouts
   renderer.setSize(W, H, false);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;   // speed: shadows are redrawn only when something on the table moves
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.3;
@@ -113,11 +116,11 @@ export function installRoom(stage: HTMLElement): void {
   const target = new THREE.Object3D(); target.position.set(-0.6, 0, 0.4); scene.add(target);
   const warm = new THREE.SpotLight(0xf3e2b6, 110, 0, 0.78, 0.85, 1.6);
   warm.position.copy(lamp.position); warm.target = target; warm.castShadow = true;
-  warm.shadow.mapSize.set(2048, 2048); warm.shadow.bias = -0.0008; warm.shadow.camera.near = 1; warm.shadow.camera.far = 16;
+  warm.shadow.mapSize.set(1024, 1024); warm.shadow.bias = -0.0008; warm.shadow.camera.near = 1; warm.shadow.camera.far = 16;
   scene.add(warm);
   const red = new THREE.SpotLight(0xff2a18, 0, 0, 0.7, 0.6, 1.6);
   red.position.copy(lamp.position); red.target = target; red.castShadow = true;
-  red.shadow.mapSize.set(1024, 1024); red.shadow.bias = -0.0008; red.shadow.camera.near = 1; red.shadow.camera.far = 16;
+  red.shadow.mapSize.set(512, 512); red.shadow.bias = -0.0008; red.shadow.camera.near = 1; red.shadow.camera.far = 16;
   scene.add(red);
   // bone-yellow room light: the whole table faintly lit, warm like old paper
   scene.add(new THREE.HemisphereLight(0xe9dcb8, 0x1a140c, 0.55));
@@ -179,7 +182,7 @@ export function installRoom(stage: HTMLElement): void {
     const scr = map.closest<HTMLElement>('.night');
     if (scr) await props(scr, next, nextHits);
     if (ticket !== building) return;
-    pinsGroup.clear();
+    pinsGroup.clear(); dirty = true;
     for (const o of next) pinsGroup.add(o);
     hatLink = nextHat;
     setHits(nextHits);
@@ -438,7 +441,7 @@ export function installRoom(stage: HTMLElement): void {
       g.restore();
     }
     for (const el of map.querySelectorAll<HTMLElement>('.n-cab img')) { const im = await image(el.getAttribute('src')!); const b = el.parentElement!; g.drawImage(im, b.offsetLeft, b.offsetTop, 54, 30); }
-    underTex.needsUpdate = true;
+    underTex.needsUpdate = true; dirty = true;
   }
 
   // ---- the room around the table (phase 3): the wall with the case board behind it, the sink on the left, the door on the right.
@@ -533,7 +536,7 @@ export function installRoom(stage: HTMLElement): void {
 
   // ---- the lamp's red flashes: none at zero Guilt; more often, longer and brighter as it grows
   let flashUntil = 0, flashPeak = 0, nextFlash = performance.now() + 2000;
-  const guilt = (): number => Math.max(0, Math.min(1, parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--guilt')) || 0));
+  const guilt = (): number => Math.max(0, Math.min(1, parseFloat(document.documentElement.style.getPropertyValue('--guilt')) || 0));   // the inline value app.ts sets: no style recalculation
   const lessMotion = (): boolean => stage.classList.contains('less-motion');
   function redNow(now: number): number {
     const g = guilt();
@@ -599,14 +602,15 @@ export function installRoom(stage: HTMLElement): void {
   const fpBack = (): HTMLImageElement | null => stage.classList.contains('fp') ? stage.querySelector<HTMLImageElement>('#set img.bd-strip') : null;
 
   type Mode = 'map' | 'fp' | null;
-  let mode: Mode = null, last = performance.now(), started = false;
+  let mode: Mode = null, last = performance.now(), started = false, lastRed = -1;
+  const lastLook = new THREE.Vector3();
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   function frame(now: number): void {
     requestAnimationFrame(frame);
     const back = fpBack();
     const m: Mode = stage.querySelector('.night .n-map') ? 'map' : back ? 'fp' : null;
     if (m !== mode) {
-      const was = mode; mode = m;
+      const was = mode; mode = m; dirty = true;
       document.documentElement.classList.toggle('room-live', m === 'map');
       document.documentElement.classList.toggle('room-fp', m === 'fp');
       board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
@@ -638,22 +642,31 @@ export function installRoom(stage: HTMLElement): void {
       }   // the stop opened on the table itself (a sheet), or nothing happened: come back up
     } else { camPos.lerp(wantPos, a); camLook.lerp(wantLook, a); }
     // the hat walks with its HTML twin
-    if (hatLink) {
+    let moved = false;
+    if (hatLink && hatLink.el.getAnimations().length) {
+      moved = true;
       const m = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(getComputedStyle(hatLink.el).translate || '');
       hatLink.mesh.position.x = hatLink.x + (m ? +m[1]! / PX : 0); hatLink.mesh.position.z = hatLink.z + (m ? +m[2]! / PX : 0);
     }
-    camera.position.copy(camPos); camera.lookAt(camLook);
-    hitLayer.style.visibility = spot === 'table' ? '' : 'hidden';
+    if (camPos.distanceToSquared(camera.position) > 1e-7 || camLook.distanceToSquared(lastLook) > 1e-7) moved = true;
+    camera.position.copy(camPos); camera.lookAt(camLook); lastLook.copy(camLook);
+    const vis = spot === 'table' ? '' : 'hidden';
+    if (hitLayer.style.visibility !== vis) hitLayer.style.visibility = vis;
     // hovered stops lift toward you
     for (const h of hits) {
       if (h.up < 0 && h.up > -1.5) continue;
       if (h.up === -2) continue;
       const want = h.obj === hovered ? 1 : 0;
-      h.up += (want - h.up) * 0.2;
+      if (Math.abs(want - h.up) < 0.002) continue;
+      h.up += (want - h.up) * 0.2; moved = true;
       h.obj.position.y = 0.02 + h.up * 0.35;
       h.obj.scale.setScalar(1 + h.up * 0.12);
     }
     const r = redNow(now);
+    // speed: draw only when something changed (camera, a lifted stop, the walking hat, a flash, a new texture)
+    if (!moved && !dirty && r === lastRed && !dive) return;
+    if (moved || dirty) renderer.shadowMap.needsUpdate = true;
+    dirty = false; lastRed = r;
     red.intensity = r * 260;
     redRoom.intensity = r * 60;
     warm.intensity = 110 * (1 - r * 0.45);

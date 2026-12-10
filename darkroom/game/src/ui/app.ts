@@ -38,7 +38,6 @@ import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
-import { installRoom } from './room';
 import { installLens } from './lens';
 import * as audio from './audio';
 import { finishAll, typeNew, typing } from './typer';
@@ -1496,7 +1495,7 @@ export function startApp(): void {
     document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
     fitStage();
     installTips(stage);
-    installRoom(stage);
+    void import('./room').then((m) => m.installRoom(stage));   // speed: three.js loads after the title is up
     installLens(stage);
     render();
   } catch (err) {
