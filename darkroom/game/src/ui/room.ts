@@ -149,6 +149,7 @@ export function installRoom(stage: HTMLElement): void {
     if (!map) { pinsGroup.clear(); setHits([]); return; }
     await drawUnder(map);
     if (ticket !== building) return;
+    const nextCats: typeof cats = [];
     const next: THREE.Object3D[] = [], nextHits: { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; up: number }[] = [];
     for (const el of map.querySelectorAll<HTMLElement>('.n-pin')) {
       const t = await pinTexture(el);
@@ -160,9 +161,11 @@ export function installRoom(stage: HTMLElement): void {
       else if (el.classList.contains('far')) mat.color.setScalar(0.8);
       const g = new THREE.Group();
       g.add(card);
-      if (el.classList.contains('has-cat')) {   // the stray: a small paper cat at the corner of that stop's print
-        const cat = cutout(tex('game/props/cat.webp'), 0.36, 0.4); (cat.material as THREE.MeshStandardMaterial).color.copy(mat.color);
-        cat.position.set(0.4, el.classList.contains('next') ? 0.2 : -0.3, 0.02); g.add(cat);
+      if (el.classList.contains('has-cat')) {   // the stray: a small paper cat that wanders along the bottom of that stop's print
+        const cat = cutout(tex('game/props/cat.webp'), 0.36, 0.4); (cat.material as THREE.MeshStandardMaterial).color.copy(mat.color); cat.castShadow = false;
+        const y0 = el.classList.contains('next') ? 0.2 : -0.3;
+        cat.position.set(0.4, y0, 0.02); g.add(cat);
+        nextCats.push({ cat, y0, seed: el.offsetLeft * 0.013 + el.offsetTop * 0.007 });
       }
       if (el.classList.contains('next')) {
         // stands up off the board, leaning back on its pin
@@ -189,8 +192,27 @@ export function installRoom(stage: HTMLElement): void {
     if (ticket !== building) return;
     pinsGroup.clear(); dirty = true;
     for (const o of next) pinsGroup.add(o);
-    hatLink = nextHat;
+    hatLink = nextHat; cats = nextCats;
     setHits(nextHits);
+  }
+
+  /** The stray cat: walks a few steps along the print, sits a while, hops now and then. Paper, so it slides, bobs and flips. */
+  let cats: { cat: THREE.Mesh; y0: number; seed: number }[] = [];
+  function catStep(now: number): boolean {
+    if (!cats.length) return false;
+    for (const c of cats) {
+      const t = now / 1000 + c.seed * 10, cyc = t % 14;                 // 14 s: walk left, sit, walk right, sit
+      const walkL = Math.min(1, Math.max(0, cyc / 3)), walkR = Math.min(1, Math.max(0, (cyc - 7) / 3));
+      const ease = (k: number): number => k * k * (3 - 2 * k);
+      const x = 0.4 - ease(walkL) * 0.8 + ease(walkR) * 0.8;
+      const walking = (cyc < 3) || (cyc >= 7 && cyc < 10);
+      const hop = cyc > 5 && cyc < 5.5 ? Math.sin((cyc - 5) * 2 * Math.PI) * 0.12 : 0;   // one little hop while it sits on the left
+      c.cat.position.x = x;
+      c.cat.position.y = c.y0 + (walking ? Math.abs(Math.sin(t * 9)) * 0.03 : Math.sin(t * 1.6) * 0.006) + Math.max(0, hop);
+      c.cat.rotation.z = walking ? Math.sin(t * 9) * 0.07 : Math.sin(t * 0.8) * 0.03;
+      c.cat.scale.x = cyc < 7 ? 1 : -1;                                   // turn round to walk back
+    }
+    return true;
   }
 
   function flatAnchor(el: HTMLElement): THREE.Object3D {
@@ -1201,12 +1223,13 @@ export function installRoom(stage: HTMLElement): void {
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
     if (weatherStep(now)) moved = true;
+    const soft = mode === 'map' && catStep(now);   // the cat needs a redraw but not new shadows
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
     const ajar = spot === 'door' ? 1 : 0;
     if (ajar !== doorWas) { doorWas = ajar; sfx('door', { rate: ajar ? 1 : 1.15, vol: ajar ? 1 : 0.7 }); } // the door creaks open, and shut
     if (Math.abs(ajar - doorOpen) > 0.002) { doorOpen += (ajar - doorOpen) * 0.12; door.position.z = DZ - doorOpen * 0.9; door.position.x = WR - 0.08 - doorOpen * 0.9; door.rotation.y = doorOpen * 0.7; moved = true; }
-    if (!moved && !dirty && r === lastRed && !dive) return;
+    if (!moved && !dirty && !soft && r === lastRed && !dive) return;
     if (moved || dirty) renderer.shadowMap.needsUpdate = true;
     dirty = false; lastRed = r;
     red.intensity = r * 260;
