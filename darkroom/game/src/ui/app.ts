@@ -1067,12 +1067,31 @@ const REWARD_DO = {
   pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
   take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
   cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
+  from: (how: 'up' | 'cut' | null): void => { const a = ui.after; if (!a || a.taken || a.did) return; a.pickFrom = how; a.deckSel = null; a.sel = null; },
+  pickDeck: (uid: number): void => { const a = ui.after; if (a && a.pickFrom && !a.did) a.deckSel = a.deckSel === uid ? null : uid; },
+  doDeck: (): void => {
+    const a = ui.after, n = ui.night;
+    if (!a || !n || !a.pickFrom || a.deckSel == null || a.did) return;
+    const c = n.deck.find((x) => x.uid === a.deckSel);
+    if (c && nightDo({ t: a.pickFrom === 'up' ? 'rewardUp' : 'rewardCut', uid: c.uid })) { a.did = { uid: c.uid, id: c.id, how: a.pickFrom }; a.pickFrom = null; }
+  },
   cont: (): void => {
     const a = ui.after;
     if (!a) return;
     a.cont = true;
     window.setTimeout(() => { if (ui.after === a) { ui.after = null; keepNight(); render(); } }, settings.motion ? 850 : 0);
   },
+};
+// Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
+  startNight(false);
+  const n = ui.night!;
+  for (const id of ['hook', 'body-shot', 'cold-stare', 'brace', 'one-two']) n.deck.push({ uid: n.nextUid++, id });
+  n.mode = { m: 'reward', cards: [{ id: 'uppercut' }, { id: 'bright-lamp' }, { id: 'take-a-breath' }], why: 'You won. Take one.' };
+  ui.after = { place: placeOf(n), stamp: '[WON] [14 MIN]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+    offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
+  ui.screen = 'night';
+  render();
 };
 const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
 const SHE = new Set<string>(['vivian']);

@@ -12,8 +12,8 @@ import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/typ
 
 /** How good a fight state is for Kessler (higher is better). */
 function score(f: Fight): number {
-  if (f.outcome === 'won') return 1e6 - f.minutesLost * 10;
-  if (f.outcome && f.outcome !== 'won') return -1e6;
+  if ((f.outcome as string) === 'won') return 1e6 - f.minutesLost * 10;
+  if (f.outcome && (f.outcome as string) !== 'won') return -1e6;
   const foes = alive(f);
   const hpLeft = foes.reduce((s, e) => s + Math.max(0, e.hp), 0);
   const lost = incoming(f).reduce((s, r) => s + r.lost, 0);
@@ -63,6 +63,29 @@ export function playFight(setup: { encounter: string; deck: CardInst[]; seed: nu
 
 export const deckOf = (ids: readonly string[], upgraded = 0): CardInst[] =>
   ids.map((id, i) => ({ uid: i + 1, id, ...(i >= ids.length - upgraded && CARDS[id]!.canUpgrade !== false ? { up: true } : {}) }));
+
+/**
+ * A night's deck after `rewards` reward screens. With `choices` on, the bot uses SHARPEN ONE and CUT ONE too:
+ * it cuts a Jab when it holds 3+ of them, upgrades its best new card every third reward, and takes a card otherwise.
+ */
+export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgrades = 0): [CardInst[], Rng] {
+  const deck: CardInst[] = STARTING_DECK.map((id, i) => ({ uid: i + 1, id }));
+  let uid = deck.length + 1;
+  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver');
+  for (let i = 0; i < rewards; i++) {
+    const jabs = deck.filter((c) => c.id === 'jab');
+    const upAble = deck.filter((c) => !c.up && CARDS[c.id]!.canUpgrade !== false && !CARDS[c.id]!.dirty);
+    if (choices && i % 3 === 1 && jabs.length >= 3 && deck.length > 8) { deck.splice(deck.indexOf(jabs[0]!), 1); continue; }
+    if (choices && i % 3 === 2 && upAble.length) { upAble.sort((a, b) => value(CARDS[b.id]!) - value(CARDS[a.id]!))[0]!.up = true; continue; }
+    const offer: CardDef[] = [];
+    for (let k = 0; k < 3; k++) { let j: number; [j, rng] = nextInt(rng, 0, pool.length - 1); offer.push(pool[j]!); }
+    offer.sort((a, b) => value(b) - value(a));
+    deck.push({ uid: uid++, id: offer[0]!.id });
+  }
+  let left = stopUpgrades;
+  for (let i = deck.length - 1; i >= 0 && left > 0; i--) if (!deck[i]!.up && CARDS[deck[i]!.id]!.canUpgrade !== false && !CARDS[deck[i]!.id]!.dirty) { deck[i]!.up = true; left--; }
+  return [deck, rng];
+}
 
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
 export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed'): [CardInst[], Rng] {
