@@ -781,6 +781,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | **The Choirboy's pitch pipe** | The Choirboy drops it | Once a fight, play both sides of one card (pay its cost once) |
 - **Ray's finishes (picked December 10, 2026, option A): typewriter finishes at an all-night typing pool.** For Ray the darkroom stop is a stenographers' office, with the same rules as the darkroom finishes: **Carbon copy** (fuse two copies; plays twice the first time each fight), **Red ribbon** (retyped in red; +50% once the fight has gone long), **Struck out** (a line x'd out; costs 1 less but Fades). Options not picked: cornerman finishes at the gym; pencil notes at home between loops.
 - **Each character's Nerve gets its own look** (the person, December 10, 2026; Kessler's is matches).
+- **Ray's Nerve (picked December 10, 2026, option A): rounds in a revolver cylinder.** Six chambers, loaded as Nerve fills, spent ones clicking empty as he plays; the gun a suspended cop should have turned in. Options not picked: cigarettes in a crushed pack; typewriter keys.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
