@@ -2,7 +2,7 @@
 // (Night map layout.md and Gameplay.md.) Change numbers here, not in the rules code.
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct';
 
 export const NIGHT = {
   minutes: 480, // 10:00 pm to 6:00 am
@@ -52,6 +52,12 @@ export const NIGHT = {
   middleGuilt: 15,
   highGuilt: 45, // from here the voice's 10:00 call adds its postscript
   worstGuilt: 75,
+  // The ending path (Concept v1.md, Gameplay.md):
+  finalCallAt: 420, // DRAFT (picked as the default Dec 10, 2026): the voice's final call at 5:00 am (Crane dead, the accusation made)
+  loopLimit: 7, // about 7 loops: the seventh night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
+  shawGrit: 15, // Shaw comes back with +15 Grit each time
+  shawMemories: 7, // the most remembered moves he keeps (one a night)
+  craneScene: 5, // DRAFT (invented): Guilt for SHUT HIM UP (Silenced)
 } as const;
 
 // ---------- the map ----------
@@ -72,26 +78,26 @@ export const STOP_WEIGHTS: [StopKind, number][] = [
   ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
 ];
 
-/** Rows kept for places that come later (the precinct). Each one still draws a random stop. */
-export const RESERVED: { place: string; lane: Lane; rows: number[] }[] = [
-  { place: 'precinct', lane: 'downtown', rows: [14, 20, 26, 32, 38] },
-];
+/** Rows kept for places that come later. Each one still draws a random stop. (The precinct, the last of them, is built.) */
+export const RESERVED: { place: string; lane: Lane; rows: number[] }[] = [];
 /** The suspects' places: a pin every 6 rows in its lane (rows at a shift of 0). Each lane's rows shift by 0 to 5 every night. */
-export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel' | 'waterfront';
+export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel' | 'waterfront' | 'precinct';
 export const PLACES: { kind: PlaceKind; lane: Lane; rows: number[] }[] = [
   { kind: 'hotel', lane: 'downtown', rows: [1, 7, 13, 19, 25, 31, 37] },
   { kind: 'courier', lane: 'downtown', rows: [3, 9, 15, 21, 27, 33, 39] },
   { kind: 'jazz', lane: 'downtown', rows: [5, 11, 17, 23, 29, 35] },
   { kind: 'chapel', lane: 'hills', rows: [5, 11, 17, 23, 29, 35] },
-  // The scene from 3:15 to 3:45 (the nobody). Coyle and Crane are not built yet: before 3:15 the pier has nothing for you.
+  // Coyle's pier before 3:15 (Crane behind him), the scene from 3:15 to 3:45 (the nobody).
   { kind: 'waterfront', lane: 'docks', rows: [3, 9, 15, 21, 27, 33, 39] },
+  // The police precinct: open after 3:15 once the accusation is made (Gameplay.md). Downtown's fourth place, on its own rows.
+  { kind: 'precinct', lane: 'downtown', rows: [14, 20, 26, 32, 38] },
 ];
 export const PLACE_SHIFT: [number, number] = [0, 5];
 
 export const STOP_NAME: Record<StopKind, string> = {
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
-  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront',
+  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront', precinct: 'Police precinct',
 };
 /** Stops that take 10 minutes once you do something there. */
 export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
@@ -157,6 +163,8 @@ export const SUSPECTS: Record<SuspectId, SuspectDef> = {
 export const SUSPECT_IDS: SuspectId[] = ['vivian', 'whitcomb', 'deacon', 'nobody'];
 /** The Choirboy's keepsake. Not sold anywhere. */
 export const HYMNAL = 'hymnal';
+/** Iron Mike Coyle's keepsake. Not sold anywhere. */
+export const CARGO_HOOK = 'cargo-hook';
 
 // ---------- rewards and prices ----------
 /** Paper odds: newsprint / case-file / photo / silver. */
@@ -185,6 +193,7 @@ export const KEEPSAKES: KeepsakeDef[] = [
 export const KEEPSAKE: Record<string, KeepsakeDef> = {
   ...Object.fromEntries(KEEPSAKES.map((k) => [k.id, k])),
   hymnal: { id: 'hymnal', name: 'Hymnal', effect: '', text: 'Whenever a card echoes, prevent 2 minutes that turn. The Choirboy drops it.' },
+  'cargo-hook': { id: 'cargo-hook', name: 'Cargo hook', effect: '', text: '+1 Edge in every street fight. Iron Mike Coyle drops it.' },
 };
 
 export interface ItemDef { id: string; name: string; price: number; at: 'diner' | 'pawn'; text: string; use: 'map' | 'fight' | 'both' | 'walk' }

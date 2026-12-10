@@ -77,3 +77,17 @@ export const DEJA_VU: Record<string, string> = {
 };
 
 export const DEJA_VU_LOOP = 5;
+
+/** Shaw speaks openly (Gameplay.md): he truly remembers, so his opener names past nights outright and grows surer
+ * each time he comes for you. Index 0 is his second night, then the third, and so on (the last repeats).
+ * Written December 10, 2026 to Writing.md's Shaw: an educated cop with the street in his mouth, calls him Walt. */
+export const SHAW_REMEMBERS: string[] = [
+  'Walt. I had a dream about you last night. You came down this same street. Funny, huh?',
+  'You always come down this street. You know that? Always this street, always this hour.',
+  'I know what you’re gonna say, Walt. I knew it before you got out of the rain.',
+  'This is the part where you tell me to get out of the way. Go ahead. I know the next line too.',
+  'How many times is this? I’ve stopped counting, and you never started. That’s the difference between us.',
+  'I could do this one with my eyes shut, Walt. Some nights I think I have.',
+];
+/** Kessler's opener at the scene when Crane died on his watch last time (the nobody, 3:15). */
+export const CRANE_DIED: string = 'The pier. Last time I got here and the old man was already in the water. Not twice.';

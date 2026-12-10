@@ -30,6 +30,7 @@ export const FIGHT = {
   solarizedAfter: 30, // a solarized print is +50% once this many minutes are lost this fight
   solarizedMult: 1.5,
   oldSelfOdds: [4, 12, 25, 40], // DRAFT (invented): % a turn (from turn 2) that his old self cuts in, by Guilt tier
+  accusation: 40, // DRAFT (invented): the Accusation's extra hit in the final fight (all three clues in one turn)
   absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
 } as const;
 

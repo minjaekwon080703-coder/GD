@@ -170,11 +170,11 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'junk', { name: 'Regret', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Costs you 2 minutes each time you draw it" }), canUpgrade: false },
   // Whitcomb's bribe. Only ever in your hand while he is across the table.
   { ...make('interrogation', 'junk', 'dirty', { name: 'Envelope', type: 'calm', dirty: 2, cost: 0, kw: { fades: true }, fx: [{ k: 'envelope' }], text: 'Take it: the interrogation ends as a win with $20. No clue, no memory' }), canUpgrade: false },
-  { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },
-  { ...make('interrogation', 'bone', 'memory', { name: 'When I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Opportunity denials. 15 damage' }), canUpgrade: false },
-  { ...make('interrogation', 'bone', 'memory', { name: 'The Negative', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Taken from the Deacon. Its numbers are set with the final fight' }), canUpgrade: false },
-  // The Means clue memory. A card only in the final fight (not built yet); kept so the loop summary can show it.
-  { ...make('interrogation', 'bone', 'memory', { name: 'How I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [], text: 'Cancel or tear down one of his Means denials. 15 damage' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'motive', n: 15 }], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'When I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'opportunity', n: 15 }], text: 'Cancel or tear down one of his Opportunity denials. 15 damage' }), canUpgrade: false },
+  { ...make('interrogation', 'bone', 'memory', { name: 'The Negative', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'stripLies' }, { k: 'dmg', n: 30 }], text: 'The real picture. Every denial he has told drops, then 30 damage' }), canUpgrade: false },
+  // The Means clue memory. Like the other two, a card only in the final fight.
+  { ...make('interrogation', 'bone', 'memory', { name: 'How I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'means', n: 15 }], text: 'Cancel or tear down one of his Means denials. 15 damage' }), canUpgrade: false },
 ];
 
 export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH];

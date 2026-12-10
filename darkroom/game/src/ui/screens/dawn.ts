@@ -57,6 +57,13 @@ function hintFor(n: Night, loop: number): string {
   const has = (id: string): boolean => n.run.memories.includes(id);
   const clues = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it'].filter(has).length;
   if (loop === 1) return 'A man dies on the waterfront at a quarter past three. Be there.';
+  const r = n.run, last = loop - 1;
+  if (r.warnedLoop === last) return 'You pointed at the wrong man. The city found another one. It always does.';
+  if (n.craneSaved) return 'He talked, Walter. He named everyone but you. The precinct opens its doors after a quarter past three. Mickey will be on the steps.';
+  if (clues === 2) return 'Crane dies at a quarter past three because you once said a quarter past three. Say something else this time. Iron Mike stands in the way.';
+  if (r.stage2 && r.stage2Loop === last) return 'You caught the man who did it tonight. Now ask who did it the first time.';
+  if (!r.stage2 && n.stats.suspects.nobody === 'broken') return 'Mickey wants it closed. Ask yourself why a cop is in such a hurry to go home.';
+  if (clues >= 3 && r.accused !== 'him') return 'Three strings and one empty slot on your wall, Walter. Pin somebody to it.';
   if (clues >= 2) return 'Crane dies at a quarter past three because you once said a quarter past three. Say something else this time. Iron Mike stands in the way.';
   if (!has('the-negative') && n.run.sightings.some((s) => s.startsWith('deacon'))) return 'He kept the original, Walter. Men like him keep everything.';
   if (!has('why-i-did-it') && has('how-i-did-it')) return 'His widow keeps a table at the hotel bar until one. She kept his last story too.';

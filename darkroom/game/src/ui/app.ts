@@ -18,7 +18,7 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
-import { newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { ENDINGS, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -30,12 +30,13 @@ import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
+import { endingHtml } from './screens/ending';
 import { BOON_TIP, callFor, canKeepAny, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
-import { hasSave, loadNight, saveNight } from './save';
+import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import * as audio from './audio';
 import { newRiddleUi, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
@@ -717,7 +718,8 @@ function overlayHtml(): string {
     // for testing: ?clues=2 in the address puts that many clue cards on the board
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; }) + sideCardHtml(ui.night);
+    const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
   }
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
@@ -774,7 +776,7 @@ function drawScreen(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   // Six o'clock with nothing left to show: the night winds back.
-  if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.after && !ui.dawn) dawnBegin(false);
+  if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.night.ending && !ui.after && !ui.dawn) dawnBegin(false);
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
@@ -782,6 +784,9 @@ function drawScreen(): void {
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
+    // the final fight's forged photograph tears as he gives way: Denial the first three pieces, Anger the last three
+    const nm = ui.night?.mode, boss = s.fight.enemies[0];
+    setEl.style.setProperty('--torn', nm?.m === 'fight' && nm.src === 'final' && boss ? (nm.stage * 3 + (1 - Math.max(0, boss.hp) / boss.maxHp) * 3).toFixed(2) : '0');
     setEl.className = over ? 'dim' : '';
     if (over) {
       for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
@@ -802,7 +807,7 @@ function drawScreen(): void {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
@@ -1088,6 +1093,13 @@ const REWARD_DO = {
     window.setTimeout(() => { if (ui.after === a) { ui.after = null; keepNight(); render(); } }, settings.motion ? 850 : 0);
   },
 };
+// Dev builds only: set a night up by hand, or send it an action (for screenshots of the ending path).
+if (import.meta.env.DEV) {
+  const w = window as unknown as Record<string, unknown>;
+  w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
+  w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
+  w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
+}
 // Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
   startNight(false);
@@ -1301,6 +1313,13 @@ function nightDo(action: NightAction): boolean {
       offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
+  if (n.ending && !before.ending) {
+    // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
+    const i = ENDINGS.indexOf(n.ending);
+    if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
+    clearSave();
+    ui.sess = null; ui.screen = 'night'; ui.overlay = null;
+  }
   keepNight();
   // the map: a pin pushed into the cork, the string pulled taut
   if (action.t === 'walk') { audio.sfx('pin', { rate: 0.95 + Math.random() * 0.1 }); audio.sfx('string', { at: 0.14 }); }
@@ -1437,6 +1456,8 @@ function onClick(ev: MouseEvent): void {
     case 'n-cab': walkThen(el.dataset.lane!, true); break;
     case 'n-wait': nightDo({ t: 'wait' }); break;
     case 'n-leave': nightDo({ t: 'leave' }); break;
+    case 'e-end': toTitle(); break;
+    case 'n-scene': nightDo({ t: 'scene', pick: el.dataset.pick! }); break;
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
     case 'n-endfight': nightDo({ t: 'endFight' }); break;

@@ -16,6 +16,8 @@ const STREET = {
   bar: ['9bd17e0748895919f32c1037542ffa6c', '705fc302196d76ab93dcfe11eb732c9e', 'THE BAR'],
   precinct: ['0adfe47dbf5f18ebfb41e06e50e6c4ff', '918db507140cc41e16a2d808122ef595', 'THE PRECINCT STEPS'],
   stage: ['4a528909beb8cc1b160b5b0e2acfbcaf', '35dd0bcd4b4f0ff59a4e7d842365db01', 'THE JAZZ STAGE'],
+  // The final fight's arena: the forged photograph of the hill street (Concept v1.md). See arenaHtml.
+  final: ['65f9ea65b5de1617a65f44706f9ae3b2', 'd8b13788663939c71e9855c82e213459', 'THE PHOTOGRAPH'],
 } as const;
 const ROOM = {
   studio: ['8ff30a0a0f742a46d90c9338bb2a411a', 'THE PHOTO STUDIO'],
@@ -24,6 +26,7 @@ const ROOM = {
   jazz: ['be4a307e6bde773f124b1c55a9cc221d', 'THE JAZZ CLUB'],
   chapel: ['f2163da67527d0eb47d718cd186f031c', 'THE CHAPEL'],
   pub: ['c223aadf5081f2bc2311767899dbad03', 'THE PUB'],
+  final: ['65f9ea65b5de1617a65f44706f9ae3b2', 'THE PHOTOGRAPH'],
 } as const;
 const TABLE = B('55255766a07f98ccbf7778f2bb1e739c');
 export type StreetPlace = keyof typeof STREET;
@@ -35,8 +38,30 @@ export const BACKDROP_FILES: string[] = [...SKY, TABLE, ...Object.values(STREET)
 
 const shadow = (x: number): string => `<div style="position:absolute;left:${x}px;top:490px;width:210px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,0))"></div>`;
 
+// The final fight is fought inside the forgery: the hill street, printed flat and grey. Every hit tears a
+// piece off it, and the real picture shows through, as a negative (Concept v1.md, decided Dec 10: look only).
+// The stage sets --torn (0 to 6): Denial tears the first three pieces, Anger the last three.
+const TEARS: [number, number, number][] = [[22, 40, 11], [70, 30, 12], [46, 62, 13], [12, 74, 12], [86, 66, 11], [52, 22, 14]];
+function tearPath(cx: number, cy: number, r: number, k: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2, j = 0.62 + (((i * 37 + k * 11) % 9) / 9) * 0.55; // a ragged edge, the same every time
+    pts.push(`${(cx + Math.cos(a) * r * j).toFixed(1)}% ${(cy + Math.sin(a) * r * j * 3.2).toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(',')})`;
+}
+function arenaHtml(p: Place): string {
+  const src = B(STREET.final[0]), room = p.kind === 'room';
+  const box = room ? 'left:-20px;top:-14px;width:1320px;height:470px' : 'left:-20px;top:92px;width:1320px;height:370px';
+  const tears = TEARS.map(([x, y, r], i) => `<div class="bd-tear" aria-hidden="true" style="position:absolute;${box};background:url(${src}) center / 100% 100%;filter:invert(1) grayscale(1) contrast(1.25) drop-shadow(0 0 2px #ddd);clip-path:${tearPath(x, y, r, i)};opacity:clamp(0, calc(var(--torn, 0) - ${i}), 1);transition:opacity .5s"></div>`).join('');
+  return (room ? '' : `<img class="bd-strip" src="${SKY[0]}" alt="" style="left:-34px;top:-10px;width:1340px;height:250px;filter:grayscale(1) brightness(.5)">`) +
+    `<img class="bd-strip" src="${src}" alt="" style="${box};filter:grayscale(1) brightness(.62) contrast(1.1)">${tears}` +
+    (room ? '' : `<img class="bd-strip" src="${B(STREET.final[1])}" alt="" style="left:-25px;top:438px;width:1330px;height:120px;object-fit:cover;filter:grayscale(1) brightness(.6)">`) + shadow(158);
+}
+
 /** What stands behind Kessler and the opponents. */
 export function backHtml(p: Place): string {
+  if (p.id === 'final') return arenaHtml(p);
   if (p.kind === 'room') {
     const r = ROOM[p.id as RoomPlace];
     const red = p.id === 'studio'
@@ -65,6 +90,9 @@ export function placeOf(n: Night): Place {
   const hour = hourOf(n.clock);
   const src = n.mode.m === 'fight' ? n.mode.src : 'street';
   const stop = n.lane ? stopAt(n.map, n.row, n.lane)?.kind : undefined;
+  if (src === 'final') return n.fight?.kind === 'interrogation' ? { kind: 'room', id: 'final', hour, how: '' } : { kind: 'street', id: 'final', hour, how: '[THE PHOTOGRAPH]' };
+  if (src === 'coyle' || (src === 'shaw' && stop !== 'precinct')) return { kind: 'street', id: 'waterfront', hour, how: src === 'coyle' ? '[COYLES PIER]' : '[THE WATERFRONT]' };
+  if (src === 'shaw') return { kind: 'street', id: 'precinct', hour, how: '[THE PRECINCT STEPS]' };
   if (src === 'choirboy') return { kind: 'street', id: 'stage', hour, how: '[THE CHOIRBOY]' };
   if (src === 'bar') return { kind: 'street', id: 'bar', hour, how: '[THE PUB]' };
   if (n.fight?.kind === 'interrogation') {

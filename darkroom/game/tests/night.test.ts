@@ -31,7 +31,7 @@ describe('the map is rolled from the seed', () => {
       expect(m.rows[m.split[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'downtown', 'market', 'hills']);
       expect(m.rows[m.bridge[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'hills']);
       // random pins are face-down; the studio, the pub and chokepoints are face-up
-      const PLACE = ['hotel', 'courier', 'jazz', 'waterfront'];
+      const PLACE = ['hotel', 'courier', 'jazz', 'waterfront', 'precinct'];
       for (const s of m.rows.flat()) expect(s.up).toBe(s.lane === 'street' || s.kind === 'studio' || s.kind === 'pub' || PLACE.includes(s.kind) || (s.kind === 'chapel' && s.lane === 'hills' && m.places.chapel.includes(s.row)));
       // the suspects' places: a pin every 6 rows, each lane shifted by 0 to 5, never sharing a row
       for (const x of PLACES) {
@@ -47,11 +47,12 @@ describe('the map is rolled from the seed', () => {
     expect(rollMap(seedRng('a'))[0]).toEqual(rollMap(seedRng('a'))[0]);
     expect(rollMap(seedRng('a'))[0]).not.toEqual(rollMap(seedRng('b'))[0]);
   });
-  it('keeps the reserved rows in the data', () => {
+  it('puts the precinct on its own Downtown rows (the last reserved place, now built)', () => {
     const [m] = rollMap(seedRng('r'));
-    const pre = RESERVED.find((x) => x.place === 'precinct')!;
-    const row = pre.rows.map((r) => r + m.shift.downtown).find((r) => r <= 40 && lanesOf(m, r).includes('downtown'))!;
-    expect(stopAt(m, row, 'downtown')!.reserved).toBe('precinct');
+    expect(RESERVED).toEqual([]);
+    const row = m.places.precinct.find((r) => lanesOf(m, r).includes('downtown'))!;
+    expect(stopAt(m, row, 'downtown')!.kind).toBe('precinct');
+    expect(stopAt(m, row, 'downtown')!.up).toBe(true);
   });
   it('random stops come out near their weights', () => {
     const count: Record<string, number> = {};

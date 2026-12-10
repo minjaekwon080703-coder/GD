@@ -670,6 +670,9 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-sheet .n-note { font-family: var(--stamp); font-size: 15px; padding: 4px 0; border-top: 1px dashed rgba(30,30,30,.5); border-bottom: 1px dashed rgba(30,30,30,.5); }
 .n-sheet .n-tradein { padding-left: 22px; }
 .n-sheet .pilegrid { padding-top: 10px; }
+.n-scene .n-say { margin: 0 0 8px; } .n-scene .n-say b { font-family: var(--label); font-weight: normal; letter-spacing: 1px; }
+.n-scene .n-narr { margin: 0 0 8px; font-style: italic; color: #3a3a3a; }
+.n-scene .row:first-of-type { margin-top: 14px; }
 .n-under { cursor: pointer; border: 0; width: 100%; font-size: 11px; height: 22px; background-image: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,.8)), url(/game/cards/paper-newsprint.webp); }
 .n-under:hover { background-image: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.6)), url(/game/cards/paper-newsprint.webp); }
 .n-under.off { color: #6a6a6a; }
@@ -817,3 +820,19 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 /* People remember failure: Kessler's changed opener (typewriter) and their deja vu (italic, quieter). */
 .remember { font-family: 'Courier Prime', monospace; font-size: 18px; line-height: 24px; color: #e2d9c6; max-width: 560px; }
 .remember-them { font-style: italic; color: #b9b2a2; }
+
+/* the endings (screens/ending.ts): black, his narration panel by panel, the photo, the stamp */
+.ending { background: #050505; color: #b9b9b9; }
+.ending .e-text { position: absolute; left: 96px; top: 90px; width: 560px; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 17px; line-height: 1.55; }
+.ending .e-text p { margin: 0 0 16px; opacity: 0; animation: e-in 1.2s ease forwards; }
+.ending .e-text p b { color: #d8d8d8; font-weight: bold; }
+.ending .e-text .e-stage { font-style: italic; color: #8a8a8a; }
+.ending .e-text .e-voice { color: #fff; }
+.ending .e-photo { position: absolute; left: 730px; top: 110px; width: 440px; height: 330px; opacity: 0; animation: e-in 2s ease forwards; box-shadow: 0 14px 30px rgba(0,0,0,.9); rotate: 1.5deg; }
+.ending .e-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ending .e-stamp { position: absolute; left: 760px; top: 470px; rotate: -4deg; opacity: 0; animation: e-stamp .5s ease-out forwards; }
+.ending .e-stamp i { font-style: normal; font-family: var(--stamp); font-size: 40px; color: var(--red); letter-spacing: 1px; }
+.ending .e-end { position: absolute; right: 96px; bottom: 60px; opacity: 0; animation: e-in 1s ease forwards; }
+@keyframes e-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes e-stamp { from { opacity: 0; scale: 1.6; } to { opacity: 1; scale: 1; } }
+.less-motion .ending * { animation-duration: .01s !important; animation-delay: 0s !important; }
