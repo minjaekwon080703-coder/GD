@@ -577,12 +577,20 @@ export function installRoom(stage: HTMLElement): void {
   easel.rotation.x = -Math.PI / 2; easel.position.set(WL + 3.6, 0.55, WB + 1.9); enl.add(easel);
   looks.push({ obj: enl, name: 'The enlarger', line: 'Cold. You haven\'t printed anything honest on it in a week.', play: () => anim(2200, (k) => { enlLight.intensity = (k < 0.08 || (k > 0.14 && k < 0.9) ? 1 : 0) * 30; }) });
   const enlLight = new THREE.SpotLight(0xfff0d0, 0, 6, 0.5, 0.5, 1); enlLight.position.set(WL + 3.6, 2.3, WB + 1.5); enlLight.target.position.set(WL + 3.6, 0, WB + 1.9); scene.add(enlLight, enlLight.target);
+  // Furniture is paper too: the old solid pieces stay as unseen stand-ins (so they still block the way and take a click),
+  // and a flat cutout of a real photo stands where each one was.
+  const flatten = (g: THREE.Group, src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
+    g.traverse((o) => { if (o !== g) o.visible = false; });
+    const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb8b8b8); g.add(c); return c;
+  };
+  const sway = (c: THREE.Object3D, amt = 0.04) => (k: number): void => { c.rotation.z = Math.sin(k * Math.PI * 4) * amt * (1 - k); };
   // a chair pushed back from the table, and a filing cabinet in the back right corner
   const chair = new THREE.Group(); scene.add(chair);
   const wood = plankMat(0.5, 0.5, 0x3c3026);
   const cb2 = (w: number, h: number, d: number, x: number, y: number, z: number): void => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; chair.add(m); };
   cb2(1.6, 0.18, 1.6, 0, -1.0, 0); cb2(1.6, 2.2, 0.16, 0, 0.1, 0.72);
   for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] as const) cb2(0.16, 2.1, 0.16, dx, FLOOR + 1.05, dz);
+  flatten(chair, 'game/props/chair.webp', 1.86, 3.9, 0, FLOOR + 1.95, 0, Math.PI);
   chair.position.set(-6.5, 0, 9.6); chair.rotation.y = 0.5;
   looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.', play: () => anim(700, (k) => { chair.position.z = 9.6 + there(k) * 0.5; chair.rotation.y = 0.5 + there(k) * 0.12; }) });
   const cab = new THREE.Group(); scene.add(cab);
@@ -595,7 +603,8 @@ export function installRoom(stage: HTMLElement): void {
     const tag = cutout(paper([['NEGATIVES', 'BILLS', 'PEOPLE'][i]!], 0.8, 0.3, { size: 0.16 }), 0.8, 0.3); tag.position.set(WR - 1.3, FLOOR + 1.6 + i * 1.9, WB + 2.57); dg.add(tag);
     const tray = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.4), steel); tray.position.set(WR - 1.3, FLOOR + 1.1 + i * 1.9, WB + 1.8); dg.add(tray);
   }
-  looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.', play: () => anim(1500, (k) => { drawers[1]!.position.z = there(k) * 1.2; }) });
+  const cabCut = flatten(cab, 'game/props/filing.webp', 3.3, 6.0, WR - 1.4, FLOOR + 3.0, WB + 2.6, 0);
+  looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.', play: () => anim(1500, (k) => { sway(cabCut, 0.03)(k); }) });
   // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
   const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
   looks.push({ obj: spike, name: 'A spike of receipts', line: 'Every one of them is somebody you were paid to watch.' });
@@ -671,13 +680,15 @@ export function installRoom(stage: HTMLElement): void {
   const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.35, metalness: 0.8 }));
   dial.rotation.z = Math.PI / 2; dial.position.set(WR - 0.58, 2.3, 7.2); safe.add(dial);
   const safeHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.6), metal); safeHandle.position.set(WR - 0.58, 1.75, 7.6); safe.add(safeHandle);
-  riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, (k) => { dial.rotation.x = there(k) * 1.4; }); openRiddle('safe')(); } });
+  const safeCut = flatten(safe, 'game/props/safe.webp', 1.96, 2.5, WR - 0.1, 2.2, 7.2, -Math.PI / 2);
+  riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, sway(safeCut, 0.03)); openRiddle('safe')(); } });
   // the cabinet in the front right corner
   const corner = new THREE.Group(); scene.add(corner);
   const cBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 1.6), wood); cBody.position.set(WR - 1.6, FLOOR + 2.2, WF - 1.0); cBody.castShadow = cBody.receiveShadow = true; corner.add(cBody);
   for (const dx of [-0.66, 0.66]) { const dr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.9, 0.08), plankMat(0.4, 1, 0x4a3c30)); dr.position.set(WR - 1.6 + dx, FLOOR + 2.2, WF - 1.84); corner.add(dr); }
   const lock = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.1), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.4, metalness: 0.7 })); lock.position.set(WR - 1.6, FLOOR + 2.4, WF - 1.92); corner.add(lock);
-  riddles.push({ obj: corner, name: 'The corner cabinet', act: openRiddle('cabinet') });
+  const cornerCut = flatten(corner, 'game/props/wardrobe.webp', 3.2, 4.6, WR - 1.7, FLOOR + 2.3, WF - 1.86, Math.PI);
+  riddles.push({ obj: corner, name: 'The corner cabinet', act: () => { anim(600, sway(cornerCut, 0.02)); openRiddle('cabinet')(); } });
   // the loose floorboard under the table
   const loose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 3.2), plankMat(0.3, 1, 0x5a4a3a)); loose.position.set(-2.6, FLOOR + 0.07, 3.4); loose.rotation.set(0, 0.05, 0.03); loose.receiveShadow = true; scene.add(loose);
   riddles.push({ obj: loose, name: 'A floorboard that sits wrong', act: () => { anim(600, (k) => { loose.rotation.z = 0.03 + there(k) * 0.12; }); openRiddle('floor')(); } });

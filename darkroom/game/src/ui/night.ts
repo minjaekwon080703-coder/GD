@@ -15,7 +15,7 @@ export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null,
 export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string; hint?: string }
 
 // Stops with a photograph. The others show the blank print with their name typed on it until their photos are made.
-const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront', precinct: 'precinct' };
+const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront', precinct: 'precinct', phone: 'phone' };
 export const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
 const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
