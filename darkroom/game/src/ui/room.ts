@@ -13,8 +13,8 @@ const ON = /[?&]room\b/.test(window.location.search);
 export const roomOn = (): boolean => ON;
 
 // map pixels to table units: 100 px of the old flat map = 1 unit; the board covers x 300..1000, y -10..690
-const PX = 100, CX = 650, CY = 340, BOARD = 7;
-const wx = (px: number): number => (px - CX) / PX;
+const PX = 100, CX = 650, CY = 340, BOARD = 7, BX = 0.9;   // BX: the board sits right of centre, leaving the left of the table for your things
+const wx = (px: number): number => (px - CX) / PX + BX;
 const wz = (py: number): number => (py - CY) / PX;
 
 const loader = new THREE.TextureLoader();
@@ -70,6 +70,7 @@ export function installRoom(stage: HTMLElement): void {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3;
   const canvas = renderer.domElement;
   canvas.id = 'room';
   stage.insertBefore(canvas, stage.firstChild!.nextSibling);
@@ -80,8 +81,8 @@ export function installRoom(stage: HTMLElement): void {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x030303);
   scene.fog = new THREE.Fog(0x030303, 11, 20);
-  const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 60);
-  const look = new THREE.Vector3(0.1, 0, 0.35);
+  const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
+  const look = new THREE.Vector3(0.2, 0, 0.5);
 
   // ---- the table: dark planks, a front edge you can see, the room falling off into black
   const table = new THREE.Mesh(new THREE.PlaneGeometry(17, 11), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [1.4, 8]), color: 0x8a7a6a, roughness: 0.95 }));
@@ -91,24 +92,24 @@ export function installRoom(stage: HTMLElement): void {
 
   // ---- the board the map is drawn on, with a pale paper rim
   const rim = new THREE.Mesh(new THREE.PlaneGeometry(BOARD + 0.3, BOARD + 0.3), new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.95 }));
-  rim.rotation.x = -Math.PI / 2; rim.position.set(0, 0.006, 0); rim.receiveShadow = true; rim.castShadow = true; scene.add(rim);
+  rim.rotation.x = -Math.PI / 2; rim.position.set(BX, 0.006, 0); rim.receiveShadow = true; rim.castShadow = true; scene.add(rim);
   const under = document.createElement('canvas'); under.width = 1400; under.height = 1400;
   const underTex = canvasTex(under);
   const board = new THREE.Mesh(new THREE.PlaneGeometry(BOARD, BOARD), new THREE.MeshStandardMaterial({ map: underTex, roughness: 0.96 }));
-  board.rotation.x = -Math.PI / 2; board.position.set(0, 0.012, 0); board.receiveShadow = true; scene.add(board);
+  board.rotation.x = -Math.PI / 2; board.position.set(BX, 0.012, 0); board.receiveShadow = true; scene.add(board);
 
   // ---- the lamp on the right: the safelight hung on a stand, a warm bulb and a red one
   const lamp = new THREE.Group();
-  lamp.position.set(4.25, 2.1, 2.3); scene.add(lamp);
+  lamp.position.set(5.6, 2.3, 1.2); scene.add(lamp);
   const lampCut = cutout(tex('game/kit/safelight.webp'), 1.25, 0.78, { emissive: 0xff2a1a });
   lampCut.castShadow = false; lamp.add(lampCut);
   // it hangs on a black cord from the dark above
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 6, 6), new THREE.MeshBasicMaterial({ color: 0x080808 }));
-  cord.position.set(4.25, 2.1 + 0.35 + 3, 2.3); scene.add(cord);
+  cord.position.set(5.6, 2.3 + 0.35 + 3, 1.2); scene.add(cord);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(radial()), color: 0xff3020, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.scale.set(4, 4, 1); lamp.add(glow);
-  const target = new THREE.Object3D(); target.position.set(-0.8, 0, -0.2); scene.add(target);
-  const warm = new THREE.SpotLight(0xffe0b0, 90, 0, 0.66, 0.8, 1.6);
+  const target = new THREE.Object3D(); target.position.set(-0.6, 0, 0.4); scene.add(target);
+  const warm = new THREE.SpotLight(0xf3e2b6, 110, 0, 0.78, 0.85, 1.6);
   warm.position.copy(lamp.position); warm.target = target; warm.castShadow = true;
   warm.shadow.mapSize.set(2048, 2048); warm.shadow.bias = -0.0008; warm.shadow.camera.near = 1; warm.shadow.camera.far = 16;
   scene.add(warm);
@@ -116,10 +117,11 @@ export function installRoom(stage: HTMLElement): void {
   red.position.copy(lamp.position); red.target = target; red.castShadow = true;
   red.shadow.mapSize.set(1024, 1024); red.shadow.bias = -0.0008; red.shadow.camera.near = 1; red.shadow.camera.far = 16;
   scene.add(red);
-  scene.add(new THREE.HemisphereLight(0x8090a0, 0x100808, 0.3));
+  // bone-yellow room light: the whole table faintly lit, warm like old paper
+  scene.add(new THREE.HemisphereLight(0xe9dcb8, 0x1a140c, 0.55));
   // the cone of light in the air, faint
   const coneLen = lamp.position.distanceTo(target.position);
-  const coneGeo = new THREE.ConeGeometry(Math.tan(0.62) * coneLen, coneLen, 48, 1, true);
+  const coneGeo = new THREE.ConeGeometry(Math.tan(0.74) * coneLen, coneLen, 48, 1, true);
   coneGeo.translate(0, -coneLen / 2, 0);
   const coneMat = new THREE.MeshBasicMaterial({ color: 0xffd8a0, transparent: true, opacity: 0.03, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const cone = new THREE.Mesh(coneGeo, coneMat);
@@ -169,6 +171,9 @@ export function installRoom(stage: HTMLElement): void {
       next.push(hat);
     }
     for (const el of map.querySelectorAll<HTMLElement>('.n-cab, .n-min[title]')) nextHits.push({ el, obj: flatAnchor(el), w: el.offsetWidth / PX, h: el.offsetHeight / PX, up: -1 });
+    const scr = map.closest<HTMLElement>('.night');
+    if (scr) await props(scr, next, nextHits);
+    if (ticket !== building) return;
     pinsGroup.clear();
     for (const o of next) pinsGroup.add(o);
     setHits(nextHits);
@@ -185,7 +190,7 @@ export function installRoom(stage: HTMLElement): void {
     hitLayer.textContent = '';
     hits = list.map((h) => {
       const box = document.createElement('div');
-      box.className = 'room-hit' + (h.up >= 0 ? ' go' : '');
+      box.className = 'room-hit' + (h.up >= 0 || h.el.tagName === 'BUTTON' ? ' go' : '');
       const tip = h.el.dataset.tip ?? h.el.getAttribute('title') ?? '';
       if (tip) box.title = tip;
       if (h.el.tagName === 'BUTTON') box.addEventListener('click', () => h.el.click());
@@ -221,6 +226,173 @@ export function installRoom(stage: HTMLElement): void {
       pinTex.set(key, p);
     }
     return p;
+  }
+
+
+  // ---- your things on the table, in place of the old paper strips (phase 2). Each is a flat cutout;
+  // each one that did something still does it (its hit box clicks the old button).
+  const img = (src: string): THREE.Texture => { let t = kit.get(src); if (!t) { t = tex(src); kit.set(src, t); } return t; };
+  const kit = new Map<string, THREE.Texture>();
+  const paperCache = new Map<string, THREE.Texture>();
+  /** A torn paper slip with typed lines on it, as a texture; w and h in table units. */
+  function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign } = {}): THREE.Texture {
+    const key = JSON.stringify([lines, w, h, o]);
+    let t = paperCache.get(key);
+    if (t) return t;
+    const S = 160, c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
+    const g = c.getContext('2d')!;
+    g.fillStyle = o.bg ?? '#d9d2c1';
+    g.beginPath();
+    // a torn edge: a few wobbles along each side
+    const jag = (n: number, a: number): number => (Math.sin(n * 12.9898 + a * 78.233) * 43758.5453 % 1 + 1) % 1;
+    const cw = c.width, ch = c.height, e = 6;
+    g.moveTo(jag(1, 1) * e, jag(2, 1) * e);
+    for (let i = 1; i <= 12; i++) g.lineTo(cw * i / 12, jag(i, 2) * e);
+    for (let i = 1; i <= 6; i++) g.lineTo(cw - jag(i, 3) * e, ch * i / 6);
+    for (let i = 11; i >= 0; i--) g.lineTo(cw * i / 12, ch - jag(i, 4) * e);
+    for (let i = 5; i >= 1; i--) g.lineTo(jag(i, 5) * e, ch * i / 6);
+    g.closePath(); g.fill();
+    const size = (o.size ?? 0.2) * S;
+    g.fillStyle = o.ink ?? '#141414'; g.font = font(size, o.fam ?? "'Boston Traffic'"); g.textBaseline = 'middle'; g.textAlign = o.align ?? 'center';
+    const x = (o.align ?? 'center') === 'center' ? cw / 2 : size * 0.6;
+    lines.forEach((l, i) => g.fillText(l, x, ch / 2 + (i - (lines.length - 1) / 2) * size * 1.25, cw - size));
+    t = canvasTex(c); paperCache.set(key, t);
+    return t;
+  }
+  /** Lay something flat at table point (x, z), turned by deg; returns the mesh. */
+  function lay(t: THREE.Texture, w: number, h: number, x: number, z: number, deg: number, lift = 0.02): THREE.Mesh {
+    const m = cutout(t, w, h);
+    m.rotation.set(-Math.PI / 2, 0, -deg * Math.PI / 180); m.position.set(x, lift, z);
+    return m;
+  }
+  const strip = (el: Element | null): string => (el?.textContent ?? '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
+
+  async function props(scr: HTMLElement, out: THREE.Object3D[], hit: { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; up: number }[]): Promise<void> {
+    const side = scr.querySelector<HTMLElement>('.n-side');
+    if (!side) return;
+    const notes = [...side.querySelectorAll<HTMLElement>(':scope > .sc')].map((e) => ({ e, t: strip(e) }));
+    const find = (word: string): { e: HTMLElement; t: string } | undefined => notes.find((n) => n.t.startsWith(word));
+    const L = -5.0;   // the left of the table
+
+    // the clock, standing on its back leg, with its hands at the right time and the time typed under it
+    const clockEl = side.querySelector<HTMLElement>('.n-clock');
+    if (clockEl) {
+      const time = strip(clockEl.querySelector('b'));
+      const g = new THREE.Group();
+      const face = cutout(img('game/kit/clock-face.webp'), 1.5, 1.5); face.position.set(0, 0.75, 0); g.add(face);
+      const m = /(\d+):(\d+)\s*(AM|PM)?/i.exec(time);
+      if (m) {
+        const hr = Number(m[1]) % 12, mn = Number(m[2]);
+        const hand = (src: string, len: number, turn: number, z: number): void => {
+          const h = cutout(img(src), len * 0.19, len); h.geometry.translate(0, len * 0.36, 0);
+          h.position.set(0, 0.75, z); h.rotation.z = -turn; g.add(h);
+        };
+        hand('game/kit/clock-hour.png', 0.42, (hr + mn / 60) / 12 * Math.PI * 2, 0.01);
+        hand('game/kit/clock-minute.png', 0.6, mn / 60 * Math.PI * 2, 0.02);
+      }
+      g.position.set(L - 0.3, 0.02, -2.9); g.rotation.set(-0.55, 0.25, 0, 'YXZ');
+      out.push(g);
+      hit.push({ el: clockEl, obj: g, w: 1.5, h: 1.5, up: -2 });
+      const tag = lay(paper([time], 1.3, 0.38, { size: 0.24, fam: "'Top Secret'" }), 1.3, 0.38, L - 0.3, -1.9, -2);
+      out.push(tag);
+    }
+    // the 3:15 and 6:00 countdowns, typed on slips beside the clock
+    const crane = find('3:15'), dawn = find('6:00');
+    if (crane) { const m = lay(paper([crane.t], 1.7, 0.36, { size: 0.19, bg: crane.e.classList.contains('lie') ? '#8c2a26' : undefined, ink: crane.e.classList.contains('lie') ? '#e8e2d6' : undefined }), 1.7, 0.36, L + 1.45, -3.0, 3); out.push(m); hit.push({ el: crane.e, obj: m, w: 1.7, h: 0.36, up: -1 }); }
+    if (dawn) { const m = lay(paper([dawn.t], 1.7, 0.36, { size: 0.19 }), 1.7, 0.36, L + 1.4, -2.5, -2); out.push(m); hit.push({ el: dawn.e, obj: m, w: 1.7, h: 0.36, up: -1 }); }
+
+    // the Heat notice, as it is now: the torn wanted-notice with the number
+    const notice = side.querySelector<HTMLElement>('.n-notice');
+    if (notice) {
+      const hot = notice.classList.contains('hot');
+      const key = `notice|${strip(notice.querySelector('b'))}|${strip(notice.querySelector('i'))}|${hot}`;
+      let t = paperCache.get(key);
+      if (!t) {
+        const c = document.createElement('canvas'); c.width = 840; c.height = 384; const g = c.getContext('2d')!;
+        g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, 840, 384); g.globalAlpha = 0.45; g.drawImage(await image('game/map/notice.webp'), 0, 0, 840, 384); g.globalAlpha = 1;
+        g.fillStyle = '#161616'; g.font = font(54, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 26);
+        g.fillStyle = hot ? '#8c2a26' : '#161616'; g.font = font(130, "'Top Secret'"); g.textAlign = 'right'; g.fillText(strip(notice.querySelector('b')), 800, 10);
+        g.textAlign = 'left'; g.font = font(52, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
+        t = canvasTex(c); paperCache.set(key, t);
+      }
+      const m = lay(t, 2.3, 1.05, L + 0.1, -0.85, -2); out.push(m); hit.push({ el: notice, obj: m, w: 2.3, h: 1.05, up: -1 });
+    }
+
+    // the notebook: loop and row written in it; clicking it opens the night's notebook
+    const loop = find('LOOP'), row = find('ROW');
+    const nbBtn = side.querySelector<HTMLElement>('[data-what="n-log"]');
+    {
+      const key = `nb|${loop?.t}|${row?.t}`;
+      let t = paperCache.get(key);
+      if (!t) {
+        const c = document.createElement('canvas'); c.width = 720; c.height = 551; const g = c.getContext('2d')!;
+        g.drawImage(await image('game/kit/notebook.webp'), 0, 0);
+        g.fillStyle = '#1b1b1b'; g.font = font(64, "'Reenie Beanie'"); g.textBaseline = 'middle';
+        g.fillText(`Loop ${(loop?.t ?? '').replace('LOOP ', '')}`, 110, 250); g.fillText(`Row ${(row?.t ?? '').replace('ROW ', '')}`, 110, 340);
+        t = canvasTex(c); paperCache.set(key, t);
+      }
+      const m = lay(t, 2.0, 1.53, L - 0.1, 0.85, 3); out.push(m);
+      if (nbBtn) hit.push({ el: nbBtn, obj: m, w: 2.0, h: 1.53, up: -1 });
+    }
+
+    // cash: the bills, with the amount on the paper band round them
+    const cash = find('CASH');
+    if (cash) {
+      const bills = lay(img('game/map/bills.webp'), 1.5, 0.9, L - 0.35, 2.6, -6, 0.03); out.push(bills);
+      const band = lay(paper([cash.t.replace('CASH ', '')], 0.62, 0.36, { size: 0.24, fam: "'Top Secret'" }), 0.62, 0.36, L - 0.35, 2.6, -6, 0.05); out.push(band);
+      hit.push({ el: side.querySelector<HTMLElement>('.n-cash') ?? cash.e, obj: bills, w: 1.5, h: 0.9, up: -1 });
+    }
+    // nerve: the matchbook, with the count written on it
+    const nerve = find('NERVE');
+    if (nerve) {
+      const mb = lay(img('game/kit/matches.webp'), 0.5, 1.08, L + 1.15, 2.55, 12, 0.03); out.push(mb);
+      const tag = lay(paper([nerve.t], 1.1, 0.3, { size: 0.17 }), 1.1, 0.3, L + 1.25, 3.3, -3); out.push(tag);
+      hit.push({ el: nerve.e, obj: mb, w: 0.5, h: 1.08, up: -1 });
+    }
+    // wounds and coffee, when there are any: slips under the notebook
+    let z = 1.9;
+    for (const word of ['WOUNDS', 'COFFEE']) {
+      const n = find(word); if (!n) continue;
+      const lie = n.e.classList.contains('lie');
+      const m = lay(paper([n.t], 1.25, 0.32, { size: 0.17, bg: lie ? '#8c2a26' : undefined, ink: lie ? '#e8e2d6' : undefined }), 1.25, 0.32, L + 1.25, z, 2); out.push(m);
+      hit.push({ el: n.e, obj: m, w: 1.25, h: 0.32, up: -1 }); z += 0.38;
+    }
+
+    // keepsakes: the real thing where we have it (the lighter), a labelled tag otherwise
+    const right = 5.1;
+    const keeps = [...side.querySelectorAll<HTMLElement>('.n-keep')];
+    keeps.forEach((k, i) => {
+      const name = strip(k);
+      const x = right + (i % 2) * 0.9, zz = 2.2 + Math.floor(i / 2) * 1.0;
+      const m = /LIGHTER/.test(name) ? lay(img('game/kit/lighter.webp'), 0.45, 0.8, x, zz, 18, 0.03)
+        : lay(paper([name], 1.2, 0.3, { size: 0.15 }), 1.2, 0.3, x, zz, i % 2 ? 4 : -4);
+      out.push(m); hit.push({ el: k, obj: m, w: /LIGHTER/.test(name) ? 0.45 : 1.2, h: /LIGHTER/.test(name) ? 0.8 : 0.3, up: -1 });
+    });
+    // pockets: what you carry, as tags you click to use
+    [...side.querySelectorAll<HTMLElement>('[data-act="n-item"]')].forEach((b, i) => {
+      const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.16, bg: b.classList.contains('off') ? '#8f8a80' : undefined }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
+      out.push(m); hit.push({ el: b, obj: m, w: 1.25, h: 0.32, up: -1 });
+    });
+    // the deck: the envelope; the rest of the tools as tags along the table's front edge (they move to the wall and door in phase 3)
+    const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
+    if (deck) { const m = lay(img('game/kit/envelope.webp'), 0.95, 1.34, right + 0.55, -1.3, 8, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: 0.95, h: 1.34, up: -1 });
+      out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.15 }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
+    const tools: [string, string][] = [['[data-what="case"]', 'CASE BOARD'], ['[data-what="pause"]', 'PAUSE'], ['[data-what="help"]', 'HELP'], ['[data-act="title"]', 'QUIT']];
+    tools.forEach(([sel, name], i) => {
+      const b = side.querySelector<HTMLElement>(sel); if (!b) return;
+      const w = 0.4 + name.length * 0.14;
+      const m = lay(paper([name], w, 0.42, { size: 0.23, bg: name === 'QUIT' ? '#8f8a80' : undefined }), w, 0.42, right + 0.2 + (i % 2) * 1.5, 0.2 + Math.floor(i / 2) * 0.6, i % 2 ? 3 : -2);
+      out.push(m); hit.push({ el: b, obj: m, w, h: 0.42, up: -1 });
+    });
+    // the line about tonight's job, on a slip
+    const hint = scr.querySelector<HTMLElement>('.n-hint');
+    if (hint) {
+      const words = strip(hint).split(' '), lines: string[] = []; let line = '';
+      for (const w of words) { if ((line + ' ' + w).length > 24 && line) { lines.push(line); line = w; } else line = line ? `${line} ${w}` : w; }
+      if (line) lines.push(line);
+      const h = 0.28 + lines.length * 0.25;
+      out.push(lay(paper(lines, 2.5, h, { size: 0.17, fam: "'Courier Prime'", align: 'left' }), 2.5, h, L + 2.3, -4.6, -1.5));
+    }
   }
 
   // the board itself: felt, the street-map strips, rows, threads and the paper tags, painted once per redraw
@@ -301,10 +473,10 @@ export function installRoom(stage: HTMLElement): void {
     for (const h of hits) {
       h.obj.updateMatrixWorld();
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      const corners = h.up >= 0 ? [[-0.52, 0], [0.52, 0], [-0.52, 0.99], [0.52, 0.99]] : [[-h.w / 2, -h.h / 2], [h.w / 2, -h.h / 2], [-h.w / 2, h.h / 2], [h.w / 2, h.h / 2]];
+      const corners = h.up >= 0 || h.up === -2 ? [[-h.w / 2, 0], [h.w / 2, 0], [-h.w / 2, h.h], [h.w / 2, h.h]] : [[-h.w / 2, -h.h / 2], [h.w / 2, -h.h / 2], [-h.w / 2, h.h / 2], [h.w / 2, h.h / 2]];
       for (const [cx, cy] of corners) {
         v.set(cx!, cy!, 0);
-        if (h.up >= 0) v.applyMatrix4(h.obj.matrixWorld); else { v.set(cx!, -cy!, 0).applyMatrix4(h.obj.matrixWorld); }
+        if (h.up >= 0 || h.up === -2) v.applyMatrix4(h.obj.matrixWorld); else { v.set(cx!, -cy!, 0).applyMatrix4(h.obj.matrixWorld); }
         v.project(camera);
         const sx = (v.x + 1) / 2 * W, sy = (1 - v.y) / 2 * H;
         x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
@@ -324,7 +496,8 @@ export function installRoom(stage: HTMLElement): void {
     camera.lookAt(look.x + mx * 0.15 * k, look.y, look.z);
     // hovered stops lift toward you
     for (const h of hits) {
-      if (h.up < 0) continue;
+      if (h.up < 0 && h.up > -1.5) continue;
+      if (h.up === -2) continue;
       const want = h.obj === hovered ? 1 : 0;
       h.up += (want - h.up) * 0.2;
       h.obj.position.y = 0.02 + h.up * 0.35;
@@ -332,7 +505,7 @@ export function installRoom(stage: HTMLElement): void {
     }
     const r = redNow(now);
     red.intensity = r * 260;
-    warm.intensity = 90 * (1 - r * 0.45);
+    warm.intensity = 110 * (1 - r * 0.45);
     glow.material.opacity = r * 0.9;
     const lm = lampCut.material as THREE.MeshStandardMaterial; lm.emissiveIntensity = 1; lm.emissive.setRGB(0.06 + r * 0.55, 0.05 - r * 0.04, 0.05 - r * 0.04);
     coneMat.color.setRGB(1, 0.85 - r * 0.7, 0.63 - r * 0.55);

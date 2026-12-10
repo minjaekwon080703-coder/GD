@@ -226,3 +226,5 @@
 .room-live .night .n-map > .n-next { pointer-events: auto; }
 .room-live #hud { pointer-events: none; }
 .room-live #hud > div > :not(.night) { pointer-events: auto; }
+/* phase 2: your things are objects on the table now; the old strips stay in the page (their buttons get the clicks) but are not shown */
+.room-live .night .n-side, .room-live .night .n-map > .n-next, .room-live .night .n-hint { visibility: hidden; pointer-events: none !important; }
