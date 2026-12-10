@@ -12,6 +12,8 @@ import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
+import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, type Failure } from '../data/remember';
+import { SIDE_CASE, SIDE_CASES, SIDE_COUNT } from '../data/sides';
 
 // ---------- what a night is made of ----------
 
@@ -34,7 +36,21 @@ export interface Run {
   deadCard?: string;
   /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
   office?: Riddle[];
+  /** People remember failure: the last time someone beat him, by who ('enc:<id>' for street crews), and on which loop. */
+  failed?: Record<string, { how: Failure; loop: number }>;
+  /** Side cases (Gameplay.md): this game's cases in order, the one open now, and how far along it is. */
+  side?: SideRun;
 }
+export interface SideRun {
+  ids: string[];
+  at: number;
+  /** note: waiting under the office door; open: read; clue: the clue is found; done: all closed. */
+  stage: 'note' | 'open' | 'clue' | 'done';
+  /** The loop the stage was reached on (the clue only turns up on a later loop than the note). */
+  loop: number;
+}
+/** The side case open now (or waiting under the door), if any. */
+export const sideNow = (run: Run): string | null => (run.side && run.side.stage !== 'done' ? run.side.ids[run.side.at] ?? null : null);
 
 // ---------- Kessler's office: four riddles in a chain ----------
 export type Riddle = 'crossword' | 'safe' | 'cabinet' | 'floor';
@@ -80,7 +96,7 @@ export interface StopState {
   heatWas?: number;
 }
 
-export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | SuspectId;
+export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | SuspectId;
 export type SuspectFate = 'not met' | 'broken' | 'walked' | 'paid off';
 export type Mode =
   | { m: 'map' }
@@ -160,6 +176,7 @@ export type NightAction =
   | { t: 'wait' }
   | { t: 'keepDead'; uid: number | null }
   | { t: 'riddle'; which: Riddle; answer?: string }
+  | { t: 'sideNote' }
   | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
@@ -258,6 +275,12 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   };
   // A new game picks tonight's killer, from his own seed so the rest of the night rolls the same.
   if (!n.run.nobody) n.run.nobody = nextInt(seedRng(`${seed}/nobody`), 1, 5)[0];
+  // A new game also picks its side cases, 1 to 5 of the pool, from their own seed.
+  if (!n.run.side) {
+    const [k, r1] = nextInt(seedRng(`${seed}/sides`), SIDE_COUNT[0], SIDE_COUNT[1]);
+    const [ids] = shuffle(r1, SIDE_CASES.map((c) => c.id));
+    n.run.side = { ids: ids.slice(0, k), at: 0, stage: 'note', loop: run.loop };
+  }
   for (const s of n.map.rows[0]!) s.up = true; // you start next to the first row
   if (solved(run, 'crossword')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) s.up = true; // the office's street map
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
@@ -369,7 +392,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const step = startFight(setup);
   n.fight = step.state;
   n.mode = { m: 'fight', src, stage };
-  return step.events;
+  return [...remembered(n, failKey(src, encounter)), ...step.events];
 }
 
 function streetEncounter(n: Night, lane: Lane): string {
@@ -398,6 +421,15 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   n.stats.stops++;
   say(n, 'walk', `Row ${row}, ${LANE_NAME[lane]}: ${STOP_NAME[stop.kind]}.`);
   if (dawnCheck(n)) return [];
+  const sid = sideNow(n.run), side = sid ? SIDE_CASE[sid] : undefined, sr = n.run.side;
+  if (side && sr && sr.stage === 'open' && sr.loop < n.run.loop && stop.kind === side.clueAt) {
+    sr.stage = 'clue'; sr.loop = n.run.loop;
+    say(n, 'good', `${side.title}: ${side.clue}`);
+  }
+  if (side && sr && sr.stage === 'clue' && stop.kind === side.catchAt && n.clock >= side.from && n.clock <= side.to) {
+    say(n, 'stop', `${side.title}: they're here, right on time.`);
+    return begin(n, side.encounter, 'side');
+  }
 
   if (stop.kind === 'fight') {
     chosenFightHeat(n, 'A street fight');
@@ -458,8 +490,34 @@ function afterFight(n: Night): Event[] {
   return [];
 }
 
+/** Who a fight is with, for remembering failure: suspects and bosses by name, street crews by encounter. */
+const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' ? `enc:${encounter}` : src);
+const lineFor = <T>(table: Record<string, T>, key: string): T | undefined => table[key] ?? table.any;
+
+/** Kessler's changed opener, and from loop 5 their deja vu, if an earlier loop went badly with them. */
+function remembered(n: Night, key: string): Event[] {
+  const was = n.run.failed?.[key];
+  if (!was || was.loop >= n.run.loop) return [];
+  const out: Event[] = [];
+  const mine = lineFor(KESSLER_OPENER, key)?.[was.how] ?? KESSLER_OPENER.any![was.how];
+  if (mine) out.push({ t: 'remember', who: 'kessler', text: mine });
+  const face = key === 'nobody' ? DEJA_VU[`nobody-${n.run.nobody ?? 1}`] : undefined; // which of the five nobodies
+  if (n.run.loop >= DEJA_VU_LOOP) out.push({ t: 'remember', who: 'them', text: face ?? lineFor(DEJA_VU, key)! });
+  return out;
+}
+
+/** Write down how this fight went with them: a loss is remembered, a win (or a payoff) clears it. */
+function rememberFight(n: Night, src: FightSource, encounter: string, outcome: string, paidOff: boolean): void {
+  const key = failKey(src, encounter);
+  if (outcome === 'won' || paidOff) { if (n.run.failed) delete n.run.failed[key]; return; }
+  if (outcome === 'dawn') return;
+  const how: Failure = outcome === 'escaped' || src === 'nobody' ? 'away' : src === 'moreau' || isSuspect(src) ? 'walked' : 'beat';
+  (n.run.failed ??= {})[key] = { how, loop: n.run.loop };
+}
+
 function endFight(n: Night): Event[] {
   const f = n.fight!, mode = n.mode as Extract<Mode, { m: 'fight' }>, r = fightResult(f);
+  rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
   const name = f.enemies.length === 1 ? f.enemies[0]!.name : `${f.enemies.length} of them`;
   n.clock += r.minutes;
   n.run.guilt += r.guilt;
@@ -468,6 +526,24 @@ function endFight(n: Night): Event[] {
   for (const c of r.newCards) n.deck.push({ uid: n.nextUid++, id: c.id });
   if (r.heat) addHeat(n, r.heat, 'In the fight');
   say(n, r.outcome === 'won' ? 'good' : 'bad', `Fight with ${name}: ${r.outcome}. ${r.turns} turn${r.turns === 1 ? '' : 's'}, ${r.minutes} minutes off the clock (${r.minutesLost} lost to hits and costs).`);
+
+  if (mode.src === 'side') {
+    const side = SIDE_CASE[sideNow(n.run) ?? '']!, sr = n.run.side!;
+    if (r.outcome === 'won') {
+      n.stats.fightsWon++;
+      const keep = side.keepsake && !n.keepsakes.includes(side.keepsake) && n.keepsakes.length < NIGHT.keepsakeSlots ? side.keepsake : null;
+      if (keep) n.keepsakes.push(keep);
+      else { n.cash += side.cash; n.stats.cashEarned += side.cash; }
+      say(n, 'good', `${side.title}, closed. ${side.done}${keep ? '' : ` $${side.cash}.`}`);
+      sr.at++;
+      sr.stage = sr.at < sr.ids.length ? 'note' : 'done';
+      sr.loop = n.run.loop;
+    } else if (r.outcome !== 'dawn') {
+      n.stats.fightsLost++;
+      if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later. They're gone.`); }
+    }
+    return afterFight(n);
+  }
 
   if (mode.src === 'moreau') {
     for (const lie of r.honestLies) {
@@ -835,6 +911,14 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       say(n, 'stop', `You leave ${KEEPSAKE[action.id]?.name ?? action.id} behind and keep ${KEEPSAKE[n.drop]?.name ?? n.drop}.`);
     } else say(n, 'stop', `You leave ${KEEPSAKE[n.drop]?.name ?? n.drop} where it fell.`);
     n.drop = null;
+    return done();
+  }
+  if (action.t === 'sideNote') {
+    // The note under the office door: reading it opens the side case (Gameplay.md, Side cases).
+    const sr = n.run.side, id = sideNow(n.run);
+    if (n.mode.m !== 'map' || !sr || !id || sr.stage !== 'note') return fail('Nothing under the door');
+    sr.stage = 'open'; sr.loop = n.run.loop;
+    say(n, 'stop', `${SIDE_CASE[id]!.title}: ${SIDE_CASE[id]!.note}`);
     return done();
   }
   if (action.t === 'riddle') {

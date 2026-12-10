@@ -2,8 +2,10 @@
 // the room, from its spot: the shelf crossword, the wall safe, the corner cabinet, the loose floorboard.
 // The room opens one by setting the overlay to "riddle-<which>" (data-act="open" data-what="riddle-safe").
 // No prompts: what's written on the objects is the only guide.
-import { CABINET_FRAMES, RIDDLES, solved, type Night, type Riddle } from '../../engine/night';
+import { CABINET_FRAMES, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
+import { SIDE_CASE } from '../../data/sides';
+import { STOP_NAME } from '../../data/night';
 import { printOf } from '../night';
 
 export interface RiddleUi { input: string }
@@ -88,4 +90,29 @@ export function riddleKey(which: Riddle, u: RiddleUi, k: string): 'try' | null {
     return got.length >= 4 ? 'try' : null;
   }
   return null;
+}
+
+// ---------- side cases: the note under the office door (Gameplay.md, Side cases) ----------
+
+/** The note under the door, and once read, the case so far. Opened as the overlay "side-note". */
+export function sideNoteHtml(n: Night): string {
+  const id = sideNow(n.run), sr = n.run.side, c = id ? SIDE_CASE[id] : undefined;
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">`;
+  const shut = `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button>`;
+  if (!c || !sr) return h + line('Nothing under the door tonight. Just the draft.') + shut + '</div>';
+  h += `<div style="position:absolute;left:330px;top:90px;width:620px;min-height:300px;padding:34px 40px;rotate:-1.5deg;background:#d9d2c2;box-shadow:0 12px 30px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:18px;line-height:27px;color:#1b1b1b;white-space:pre-line">` +
+    `<div style="font-family:'Top Secret','Courier New',monospace;font-size:20px;margin-bottom:18px">${esc(c.title)}</div>${esc(c.note)}` +
+    (sr.stage === 'clue' ? `<div style="margin-top:22px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:27px;line-height:29px;color:#2a2a6a">${esc(c.clue)}</div>` : '') + '</div>';
+  if (sr.stage === 'note') h += key('side-read', '', 'TAKE IT', 565, 470, 150);
+  return h + shut + '</div>';
+}
+
+/** The small index card in a corner of the case board, for the side case that's open. */
+export function sideCardHtml(n: Night | null): string {
+  const id = n && sideNow(n.run), sr = n?.run.side, c = id ? SIDE_CASE[id] : undefined;
+  if (!c || !sr || sr.stage === 'note') return '';
+  const clock = (m: number) => { const t = 22 * 60 + m, h = Math.floor(t / 60) % 24; return `${((h + 11) % 12) + 1}:${String(t % 60).padStart(2, '0')}`; };
+  return `<div class="side-card" style="position:absolute;right:34px;top:236px;width:220px;padding:12px 14px;rotate:2deg;background:#d9d2c2;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:17px;color:#1b1b1b;z-index:5">` +
+    `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[SIDE] ${esc(c.title)}</div>` +
+    (sr.stage === 'clue' ? `<div style="font-family:'Reenie Beanie','Courier Prime',cursive;font-size:21px;line-height:21px;color:#2a2a6a">${esc(STOP_NAME[c.catchAt])}, ${clock(c.from)} to ${clock(c.to)}</div>` : '<div>No lead yet.</div>') + '</div>';
 }
