@@ -767,7 +767,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **The inspector's name (picked December 10, 2026, option B): Ray Doyle.** He joined the academy under his late mother's name so nobody would say he got in on his father's badge; few people know he is Shaw's son, which is how a lieutenant could quietly suspend his own boy. Suspects who learn who he is can turn on him mid-interrogation. Options not picked: Danny Shaw; Tom Shaw called "Typist".
 - **Ray's card look (picked December 10, 2026, option A): typed index cards.** Precinct file cards, typed on the badge side, with pencil notes scrawled on the back for the street side. Options not picked: a form and its carbon copy; pages torn from his notebook.
 - **Keepsakes for the other characters: 8 each, not 12** (the person, December 10, 2026).
-- **Ray's keepsakes (starting keepsake picked December 10, 2026; the other 7 are DRAFT, for the person to mark up):**
+- **Ray's keepsakes (all 8 picked December 10, 2026):**
 
   | Keepsake | Where from | Effect |
   |---|---|---|
