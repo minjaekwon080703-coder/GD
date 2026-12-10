@@ -16,3 +16,8 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 - `game/map/print-phone.webp`: Adobe Stock 94411107 (phone booth at night), cropped, grey, print dot. The phone booth stop's print.
 
 - silhouette.webp: Sol Abrams as a black silhouette for the endings (never his face). Made from the existing figure cutout blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp (the faceless man in hat and coat, same source as that board), filled black.
+
+## Ray Doyle (licensed Dec 10, 2026, Adobe Stock free tier; the person OK'd more licences for design)
+- `game/ray/cylinder.webp`: Adobe Stock 304106328 (revolver open, monochrome), cylinder cut out end-on. Ray's Nerve.
+- `game/ray/round.webp`: Adobe Stock 164516405 (.357 rounds in an open cylinder), one case head cut out, greyscale. A live round.
+- Licensed but not used: Adobe Stock 459116929 (fired casings, side view only).

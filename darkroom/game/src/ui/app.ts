@@ -27,6 +27,7 @@ import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
+import { selectHtml } from './screens/select';
 import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
@@ -102,6 +103,10 @@ const dev: DevSetup = newDevSetup();
 const ui = {
   /** The ending's film strip: which frame is up. */
   endF: 0,
+  /** Who the next new game is played as (the case files on the desk). */
+  hero: 'kessler' as 'kessler' | 'ray',
+  /** Ray's keepsakes that need a card: the pencil stub (rewrite) and the pitch pipe (both sides). */
+  rayPick: null as null | 'pencil' | 'pitch',
   screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
   night: null as Night | null,
   nui: newNightUi(),
@@ -301,13 +306,14 @@ function targetOf(f: Fight): Enemy | undefined {
 function topHtml(s: Session): string {
   const f = s.fight;
   const lighter = !f.usedKeepsakes.includes('lighter');
+  const ray = f.hero === 'ray'; // Ray carries no lighter: his badge works by itself (Flash it)
   const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
   return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
-    `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends)."><img src="game/kit/lighter.webp" alt=""></button>` +
+    (ray ? '' : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends)."><img src="game/kit/lighter.webp" alt=""></button>` +
     '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
-    sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag) +
+    sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag)) +
     '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole fight, every odds roll included.">' +
     `<img src="game/kit/notebook.webp" alt=""><span class="nb-s">${last.map((l) => `<span class="l-${l.kind}">${esc(l.text)}</span>`).join('')}</span><span class="pin"></span></button>` +
     '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
@@ -322,6 +328,14 @@ function pocketHtml(f: Fight, n: Night): string {
   const b: [string, string, string, boolean][] = [];
   if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: undo the shown hit or Stall. You lose nothing, but he does the same move again next turn.', !f.usedKeepsakes.includes('pocket-watch')]);
   if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
+  // Ray's keepsakes and items (Gameplay.md, Ray Doyle).
+  const fresh = (k: string): boolean => !f.usedKeepsakes.includes(k);
+  if (f.keepsakes.includes('whistle')) b.push(['f-ray" data-k="whistle', 'BLOW THE WHISTLE', 'Once a fight: somebody comes and takes the next hit for you. Depends who’s listening.', fresh('whistle')]);
+  if (f.keepsakes.includes('pencil')) b.push(['f-ray" data-k="pencil', ui.rayPick === 'pencil' ? 'PICK A CARD' : 'REWRITE', 'Once a fight: pick a card, and its badge side and street side swap numbers for this fight.', fresh('pencil')]);
+  if (f.keepsakes.includes('pitch-pipe')) b.push(['f-ray" data-k="pitch', ui.rayPick === 'pitch' ? 'PICK A CARD' : 'BOTH SIDES', 'Once a fight: play both sides of one card, paying its cost once.', fresh('pitch-pipe')]);
+  if (n.items.includes('speed-loader')) b.push(['f-item" data-id="speed-loader', 'SPEED LOADER', 'Two more in the cylinder: +2 Nerve this turn.', true]);
+  if (n.items.includes('smelling-salts')) b.push(['f-item" data-id="smelling-salts', 'SMELLING SALTS', 'Remove 1 Wound card on the spot.', true]);
+  if (n.items.includes('handcuffs') && f.kind === 'street') b.push(['f-item" data-id="handcuffs', 'HANDCUFFS', 'End this street fight at once: no card, no cash, Heat +2. Not against bosses.', true]);
   if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
@@ -452,7 +466,22 @@ function meHtml(s: Session): string {
 }
 
 // One match per point of Nerve, up to six, cut from the matchbook art. A spent match is burnt black; the one just spent burns down first.
+// Ray Doyle's Nerve (picked Dec 10, 2026): rounds in a revolver cylinder, seen end-on. One round per point of Nerve;
+// a spent chamber is empty. More than six: the spare rounds stand beside the cylinder.
+const CHAMBERS: [number, number][] = [[45.4, 21.1], [72.4, 32.7], [77.6, 61.6], [58.1, 81.4], [24.6, 64.9], [22.8, 37.9]];
+function cylinderHtml(f: Fight): string {
+  const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+  let h = `<button class="pile cylrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each round pays for 1 point of a card's cost. The cylinder is full again next turn."><img class="cyl" src="game/ray/cylinder.webp" alt="">`;
+  for (let i = 0; i < Math.min(total, 6); i++) {
+    const live = i < f.nerve, fresh = !live && i < was, [x, y] = CHAMBERS[i]!;
+    if (live || fresh) h += `<img class="rnd${fresh ? ' gone' : ''}" src="game/ray/round.webp" alt="" style="left:${x}%;top:${y}%">`;
+  }
+  for (let i = 6; i < Math.min(f.nerve, 9); i++) h += `<img class="rnd spare" src="game/ray/round.webp" alt="" style="left:${108 + (i - 6) * 16}%;top:${70 - (i - 6) * 4}%">`;
+  ui.nerveShown = f.nerve;
+  return h + '</button>';
+}
 function matchesHtml(f: Fight): string {
+  if (f.hero === 'ray') return cylinderHtml(f);
   const total = Math.max(f.maxNerve, f.nerve);
   const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
   let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
@@ -749,6 +778,7 @@ function overlayHtml(): string {
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
   }
+  if (o === 'select') return selectHtml(DEV || settings.endings.some((i) => i < ENDINGS.length));
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
@@ -1149,6 +1179,7 @@ if (import.meta.env.DEV) {
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
+  w.__drHero = (h: 'kessler' | 'ray'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
 // Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
@@ -1233,7 +1264,7 @@ function continueNight(): void {
 }
 function startNight(next: boolean): void {
   const seed = ui.seedText.trim() || String(Math.floor(Math.random() * 1e9));
-  ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
+  ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(ui.hero), seed, { nerve: settings.nerve, draw: settings.draw });
   nightStart = { run: structuredClone(ui.night.run), seed: ui.night.seed };
   ui.nui = newNightUi(ui.nui.test);
   ui.sess = null; ui.overlay = null; ui.after = null;
@@ -1262,7 +1293,8 @@ function dawnEnter(ph: DawnPhase): void {
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
   if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
   if (ph === 'keep') return; // waits for the pick
-  if (ph === 'call') { d.n = 0; d.rec = 'ring'; audio.sfx('phone'); dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
+    dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
 function dawnNext(): void {
@@ -1469,6 +1501,9 @@ function clickCard(uid: number, mode?: 'cancel' | 'tear'): void {
   if (!card) return;
   const sl = grabSlot(uid);
   if (ui.burning) { ui.burning = false; act({ t: 'lighter', uid }, sl); return; }
+  if (ui.rayPick === 'pencil') { ui.rayPick = null; act({ t: 'keep', id: 'pencil', uid }, sl); return; }
+  const both = ui.rayPick === 'pitch';
+  if (both) { ui.rayPick = null; act({ t: 'play', uid, face: 'both', ...(targetOf(f) ? { target: targetOf(f)!.key } : {}) }, sl); return; }
   if (ui.picking) {
     const p = ui.picking;
     if (uid === p.uid) return;
@@ -1532,7 +1567,10 @@ function onClick(ev: MouseEvent): void {
 
   switch (actName) {
     case 'board': boardClick(Number(el.dataset.h)); break;
-    case 'start': startNight(false); break;
+    // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
+    case 'start': ui.overlay = 'select'; break;
+    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : 'kessler'; startNight(false); break;
+    case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
     case 'content-ok': ui.overlay = null; break;
     case 'nosave': render(); toast('There is no night to go back to yet. NEW NIGHT starts one.', 2600); return;
@@ -1572,7 +1610,7 @@ function onClick(ev: MouseEvent): void {
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dig': act({ t: 'dig' }, null); break;
-    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;
     case 'again': beginFight(null); break;
@@ -1636,6 +1674,13 @@ function onClick(ev: MouseEvent): void {
     case 'close': ui.overlay = null; ui.choice = null; ui.boonLeave = false; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
+    case 'flip': if (ui.sess) { act({ t: 'flip', uid: Number(el.dataset.uid) }, null); } break;
+    case 'f-ray': {
+      const k = el.dataset.k;
+      if (k === 'whistle') act({ t: 'keep', id: 'whistle' }, null);
+      else if (k === 'pencil' || k === 'pitch') ui.rayPick = ui.rayPick === k ? null : k;
+      break;
+    }
     case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); else if (ui.boonWait && ui.boonLeave && el.dataset.id) boonRoom('remove', el.dataset.id); break;
     case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') ui.boonLeave = true; else boonRoom(b); break; }
     case 'dead-keep': {
@@ -1677,6 +1722,15 @@ export function startApp(): void {
     stage.addEventListener('pointerdown', () => { if (typing()) finishAll(); }, { capture: true });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
+    // Ray's cards: a right-click on a card in the hand turns it over.
+    stage.addEventListener('contextmenu', (ev) => {
+      const slot = (ev.target as HTMLElement).closest<HTMLElement>('[data-act="card"]');
+      const f = ui.sess?.fight;
+      if (!slot || !f || f.hero !== 'ray') return;
+      ev.preventDefault();
+      act({ t: 'flip', uid: Number(slot.dataset.uid) }, null);
+      render();
+    });
     stage.addEventListener('input', (ev) => {
       const t = ev.target as HTMLInputElement;
       if (t?.id === 'seedbox') ui.seedText = t.value = t.value.replace(/[^0-9]/g, '');

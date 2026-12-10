@@ -865,3 +865,69 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .o-pz .sweat.on-face { left: 90%; top: 0; }
 @keyframes sweat-run { 0% { opacity: 0; transform: translateY(0) scale(.4); } 14% { opacity: 1; transform: translateY(0) scale(1); } 45% { transform: translateY(12px); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(120px) scaleY(1.15); } }
 .less-motion .o-pz .sweat { animation-duration: 1.2s; }
+
+/* ---- Ray Doyle's cards: typed precinct index cards (drafts picked Dec 10, 2026) ---- */
+.cd.rc { rotate: var(--tilt); }
+.rc-pp { position: absolute; inset: 0; background: url(/game/cards/paper-casefile.webp) center/cover; filter: brightness(1.32) contrast(1.25) sepia(.18); }
+.rc-buff .rc-pp { filter: brightness(1.22) contrast(1.2) sepia(.42); }
+.rc-manila .rc-pp { filter: brightness(1.08) contrast(1.15) sepia(.75) saturate(1.1); }
+.rc-trail .rc-pp { filter: brightness(.95) contrast(1.1) sepia(.55) saturate(.8); }
+.rc-red::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: #8d1c17; opacity: .9; }
+.rc-lines { position: absolute; inset: 0; background: repeating-linear-gradient(to bottom, transparent 0 21px, rgba(70,90,130,.28) 21px 22px); background-position: 0 72px; display: none; }
+.rc-buff .rc-lines, .rc-manila .rc-lines { display: block; }
+.rc-rule { position: absolute; left: 0; right: 0; top: 66px; height: 1.5px; background: rgba(150,40,35,.55); }
+.rc-hole { position: absolute; left: 50%; bottom: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #141210; box-shadow: inset 0 1px 2px #000; }
+.rc-b { position: relative; padding: 10px 12px; color: #1d1b18; font-family: 'Courier Prime', 'Courier New', monospace; }
+.rc-head { display: flex; align-items: baseline; gap: 5px; }
+.rc-cost { font-weight: 700; font-size: 17px; }
+.rc-cost.less { color: #7d2c29; }
+.rc-nm { font-weight: 700; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.1; }
+.rc-face { font-weight: 700; font-size: 10px; letter-spacing: 2px; margin-top: 5px; display: flex; justify-content: space-between; text-transform: uppercase; }
+.rc-st { border: 1.5px solid #333; padding: 0 4px; rotate: -3deg; font-size: 9px; }
+.rc-st.red { color: #8d1c17; border-color: #8d1c17; }
+.rc-ty { margin-top: 20px; font-weight: 700; font-size: 12px; letter-spacing: 1px; }
+.rc-keys { margin-top: 3px; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+.rc-tx { margin-top: 6px; font-size: 13px; line-height: 1.45; }
+.rc-tx.long { font-size: 11.5px; line-height: 1.4; }
+.rc-tx s { opacity: .6; }
+.rc-file { position: absolute; left: 12px; right: 12px; bottom: 26px; font: 10px 'Courier Prime', monospace; color: #555; display: flex; justify-content: space-between; }
+/* the street side: the back of the card, in pencil */
+.rc-back .rc-pp { filter: brightness(1.28) sepia(.2) contrast(1.1); }
+.rc-back .rc-rule, .rc-back .rc-lines { display: none; }
+.rc-back .rc-b { font-family: 'Reenie Beanie', cursive; color: #3a3a3a; }
+.rc-back .rc-nm { font-size: 28px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.rc-back .rc-cost { font-size: 32px; font-weight: 400; }
+.rc-back .rc-face { font-size: 22px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.rc-back .rc-st { font-size: 20px; border: none; rotate: -6deg; }
+.rc-back .rc-ty { font-size: 24px; font-weight: 400; margin-top: 4px; text-decoration: underline; }
+.rc-back .rc-keys { font-size: 20px; font-weight: 400; letter-spacing: 0; }
+.rc-back .rc-tx { font-size: 23px; line-height: 1.02; }
+.rc-back .rc-tx.long { font-size: 20px; }
+.rc-smudge { position: absolute; right: 16px; top: 150px; width: 60px; height: 40px; background: radial-gradient(rgba(60,60,60,.18), transparent 70%); rotate: 20deg; }
+/* the dog-eared corner: turn the card over (a right-click does it too) */
+.rc-turn { position: absolute; right: 0; bottom: 0; width: 40px; height: 40px; background: linear-gradient(135deg, transparent 50%, #d9d2c2 50%); box-shadow: -2px -2px 4px rgba(0,0,0,.35); font: 13px 'Reenie Beanie', cursive; color: #555; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 3px 2px 0; box-sizing: border-box; cursor: pointer; }
+.rc-turn:hover { background: linear-gradient(135deg, transparent 46%, #efe8d8 46%); }
+.cd.rc.fin-double .rc-b::after { content: ''; }
+
+/* ---- who to play: two case files on the desk ---- */
+.ov.sel { position: absolute; inset: 0; z-index: 60; background: rgba(8,8,8,.86); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.sel-desk { display: flex; gap: 70px; }
+.sel-f { position: relative; width: 380px; height: 260px; border: 0; padding: 0; background: none; cursor: pointer; filter: drop-shadow(0 12px 14px rgba(0,0,0,.85)); transition: translate .15s; text-align: left; }
+.sel-f:hover:not(.sealed) { translate: 0 -8px; }
+.sel-tab { position: absolute; left: 18px; top: 0; padding: 6px 14px 4px; background: #b3a888; font: 700 11px 'Courier Prime', monospace; letter-spacing: 1px; color: #1d1b18; }
+.sel-body { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; background: #b3a888; padding: 24px 22px; box-sizing: border-box; color: #1d1b18; }
+.sel-body b { display: block; font: 700 22px 'Courier Prime', monospace; letter-spacing: 2px; }
+.sel-line { display: block; width: 210px; margin-top: 10px; font: 14px/1.35 'Courier Prime', monospace; }
+.sel-body img { position: absolute; right: 22px; bottom: 18px; width: 110px; height: 130px; object-fit: cover; border: 6px solid #e8e3d6; rotate: 4deg; filter: grayscale(1); box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+.sel-f.sealed .sel-body, .sel-f.sealed .sel-tab { filter: brightness(.55); }
+.sel-f.sealed { cursor: default; }
+.sel-seal { position: absolute; left: 50%; top: 45%; translate: -50% -50%; rotate: -12deg; padding: 4px 16px 2px; border: 3px solid #8d1c17; color: #8d1c17; font: 400 40px var(--stamp), 'Courier New', monospace; letter-spacing: 3px; }
+.sel-foot { margin-top: 40px; }
+
+/* ---- Ray's Nerve: the revolver cylinder ---- */
+.cylrow { position: absolute; left: 168px; top: 540px; width: 128px; height: 128px; background: none; border: 0; padding: 0; cursor: help; rotate: -6deg; filter: drop-shadow(0 8px 10px rgba(0,0,0,.85)); }
+.cylrow .cyl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cylrow .rnd { position: absolute; width: 23%; height: 23%; translate: -50% -50%; border-radius: 50%; filter: brightness(1.05) drop-shadow(0 1px 1px #000); }
+.cylrow .rnd.gone { animation: rnd-out .45s forwards; }
+@keyframes rnd-out { to { opacity: 0; scale: .5; } }
+.cylrow .rnd.spare { width: 20%; height: 20%; }

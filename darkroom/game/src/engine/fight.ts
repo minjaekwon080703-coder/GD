@@ -96,6 +96,8 @@ export function startFight(s: FightSetup): Step<Fight> {
     f.trail = s.trail ?? 0; f.kesslerHurt = [...(s.kesslerHurt ?? [])]; f.loyaltyTier = s.loyaltyTier ?? 1;
     f.badgeFight = 0; f.streetFight = 0; f.badgeTurn = 0; f.streetTurn = 0; f.turnBack = [];
     if (s.medal && f.keepsakes.includes('st-michael')) f.medal = true;
+    // His cards start the fight showing the side for this kind of fight: the street side on the street, the badge across a table.
+    for (const c of f.draw) if (CARDS[c.id]?.twin) c.showing = enc.kind === 'street' ? 's' : 'b';
   }
   for (const id of enc.enemies) {
     const e = buildEnemy(id, f.nextKey++, hour, (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));

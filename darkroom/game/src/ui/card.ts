@@ -2,7 +2,7 @@
 // (art/cards/card-<card id>.webp). A card without art shows an empty window.
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
-import { cardCost, whyNot } from '../engine/fight';
+import { cardCost, faceInst, faceOf, whyNot } from '../engine/fight';
 import type { CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
@@ -17,6 +17,8 @@ export interface CardV {
   usable: boolean; playable: boolean; why: string | null; art: string | null;
   /** A darkroom finish (double, solar, fog, ruined), shown as a stamp and a print look. */
   finish: string | null;
+  /** Ray Doyle's typed index cards: which side is up, the card stock, and whether it can be turned over. */
+  ray?: { face: 'b' | 's'; stock: string; two: boolean; turned: boolean };
 }
 
 const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
@@ -27,11 +29,13 @@ const TYPE_NAME: Record<CardType, string> = {
 };
 
 /** Everything the drawing needs about one copy. With a fight, it also says whether it can be played now. */
-export function cardView(c: CardInst, f: Fight | null): CardV {
+export function cardView(c0: CardInst, f: Fight | null): CardV {
+  // Ray's two-sided cards draw the side that's up; cost and "can I play it" come from that side too.
+  const c = CARDS[c0.id]?.hero === 'ray' ? faceInst(c0) : c0;
   const r = resolveInst(c), def = r.def;
   const junk = def.type === 'wound' || def.type === 'doubt';
-  const cost = f ? cardCost(f, c) : r.cost;
-  const why = f ? whyNot(f, c) : null;
+  const cost = f ? cardCost(f, c0) : r.cost;
+  const why = f ? whyNot(f, c0) : null;
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const textHtml = esc(def.text).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
   const debt = r.fx.find((e) => e.k === 'debt');
@@ -45,7 +49,29 @@ export function cardView(c: CardInst, f: Fight | null): CardV {
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : null,
     finish: c.finish ?? null,
+    ...(def.hero === 'ray' ? { ray: { face: def.face === 's' ? 's' as const : 'b' as const, stock: def.stock ?? 'white', two: !!CARDS[c0.id]?.twin && !c0.turned, turned: !!c0.turned } } : {}),
   };
+}
+
+/** Ray Doyle's card: a typed precinct index card (3x5 stood upright). Badge side typed on the front, street side in
+ *  pencil on the back. Rarity is the card stock: white, ruled buff, manila, red-edged; trail cards are on old bone stock. */
+function rayCardHtml(v: CardV, seed: number, inHand: boolean): string {
+  const ray = v.ray!, back = ray.face === 's';
+  const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
+  const r = dice(seed * 11 + 5);
+  const where = back ? 'street' : 'badge';
+  const tag = v.tag ? `<span class="rc-st${ray.stock === 'red' ? ' red' : ''}">${esc(v.tag.toUpperCase())}</span>` : ray.stock === 'red' ? '<span class="rc-st red">PRIORITY</span>' : '';
+  let h = `<div class="cd rc rc-${back ? 'back' : 'front'} rc-${ray.stock}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.2 - .6).toFixed(2)}deg">` +
+    '<div class="rc-pp"></div><div class="rc-lines"></div><div class="rc-rule"></div>' +
+    `<div class="rc-b"><div class="rc-head">${v.junk ? '' : `<span class="rc-cost${v.less ? ' less' : ''}">${back ? esc(v.cost) : `[${esc(v.cost)}]`}</span>`}` +
+    `<span class="rc-nm">${esc(back ? v.name.toLowerCase() : v.name)}${v.up ? '<em class="cd-plus">[+]</em>' : ''}</span></div>` +
+    `<div class="rc-face"><span>${ray.stock === 'trail' ? 'trail' : where}${ray.turned ? ' (turned)' : ''}</span>${tag}</div>` +
+    `<div class="rc-ty">${esc(back ? v.type.toLowerCase() : v.type.toUpperCase())}</div>` +
+    (v.keywords.length ? `<div class="rc-keys">${v.keywords.map((k) => `<span>${esc(back ? k.toLowerCase() : `[${k.toUpperCase()}]`)}</span>`).join(' ')}</div>` : '') +
+    `<div class="rc-tx${v.long ? ' long' : ''}">${v.textHtml}</div></div>` +
+    (back ? '<i class="rc-smudge"></i>' : `<div class="rc-file"><span>FORM 7-B</span><span>RD/45</span></div>`) + '<i class="rc-hole"></i>';
+  if (inHand && ray.two) h += `<span class="rc-turn" data-act="flip" data-uid="${v.uid}" title="Turn it over">turn</span>`;
+  return h + (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 
 // Torn edges: street cards are torn all round, interrogation cards are cut straight,
@@ -67,6 +93,7 @@ const PAPER_IMG = { news: 'game/cards/paper-newsprint.webp', file: 'game/cards/p
 
 /** The card is always built 200 x 300 and shrunk where it is shown smaller. */
 export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
+  if (v.ray) return rayCardHtml(v, seed, inHand);
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const name = plain(v.name);
   const r = dice(seed * 7 + 3);

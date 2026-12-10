@@ -5,6 +5,8 @@ import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
 import { boonCash, boonsFor, canKeepDead, maxNerve, type Boon, type Night } from '../../engine/night';
 import { STARTING_DECK } from '../../data/cards';
+import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
+import { loyaltyTier } from '../../data/ray-night';
 import { looseCardHtml } from '../card';
 import { placeArt, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
@@ -80,8 +82,42 @@ function hintFor(n: Night, loop: number): string {
   return 'You were late. He wasn’t.';
 }
 
+/** Ray's game has no voice. Loop 1 opens in Shaw's kitchen at 9:52; every dawn after, Ray wakes, and Shaw at the
+ *  kitchen table warns him off the thing he most needs to do next (Script - Ray Doyle, sections 1 and 2). */
+const KITCHEN = [
+  '9:52. Pop’s kitchen. He’s in his blues tonight. He hasn’t worn them since the funeral.',
+  'Shaw: They want a lieutenant at the gate at six. I’ll be home for breakfast.',
+  'Shaw: You still got the tin. Don’t show it to anybody tonight. You flash that in a back room, they shut like a clam. And they talk, Ray. Next door you knock on, they’re ready for you.',
+  'Then I won’t ask like a cop. Front of the card’s for the precinct. Typed, the way they taught us. The back’s for me.',
+  'Shaw: Walt Kessler’s out tonight. Don’t go near him. Leave the radio alone, will you. It keeps me up. Be home by six.',
+  '10:00. The door shuts. I go and find the man who put my handwriting on a lie.',
+];
+function shawWarning(n: Night, loop: number): string {
+  const rr = n.run.ray!, rooms = rr.rooms, trail = rr.trail.length, W = SHAW_WARNINGS_TEXT;
+  const say = (i: number): string => W[i]![1]!;
+  if (loop === 1) return say(0);
+  if (rr.carbon) return '(He looks at the stairs, then at his coffee. He says nothing.)';
+  if (rr.lastF2F === 'beat' || rr.lastF2F === 'bolt') return say(1);
+  if (rr.lastF2F === 'missed') return say(2);
+  if (trail < 3) return say(3);
+  if (!rr.trail.includes('r-the-chapel')) return say(4);
+  if (!rooms.includes('photo')) return say(5);
+  if (!rooms.includes('radio')) return say(6);
+  if (!rooms.includes('typewriter')) return say(7);
+  return say(8);
+}
+export function rayCallFor(n: Night, loop: number): { text: string; hint: string } {
+  const tier = loyaltyTier(n.run.ray?.loyalty ?? 70);
+  const hint = shawWarning(n, loop).replace(/^\(|\)$/g, '');
+  if (loop === 1) return { text: [...KITCHEN, RAY_BEDROOM[0]!].join('\n\n'), hint };
+  const wake = RAY_WAKE[Math.min(loop - 1, RAY_WAKE.length) - 1]!;
+  const table = SHAW_TABLE[Math.min(loop - 1, SHAW_TABLE.length) - 1]![tier]!;
+  return { text: [wake, `Shaw: ${table}`, `Shaw: ${hint}`, RAY_BEDROOM[Math.min(loop - 1, 2)]!].join('\n\n'), hint: `Shaw: ${hint}` };
+}
+
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
+  if (n.run.hero === 'ray') return rayCallFor(n, loop);
   const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
   if (WEATHER_LINE[n.weather]) lines.push(WEATHER_LINE[n.weather]!);
