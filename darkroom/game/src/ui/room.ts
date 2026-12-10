@@ -624,6 +624,15 @@ export function installRoom(stage: HTMLElement): void {
   const doorNote = cutout(tex('game/kit/envelope.webp'), 1.3, 1.8); doorNote.rotation.set(-Math.PI / 2, 0, 0.5); doorNote.position.set(WR - 1.6, FLOOR + 0.04, DZ + 0.4); doorNote.visible = false; scene.add(doorNote);
   const doorNoteBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-door');
   riddles.push({ obj: doorNote, name: 'Something slipped under the door', act: () => { anim(400, (k) => { doorNote.position.y = FLOOR + 0.04 + there(k) * 0.5; }); doorNoteBtn()?.click(); } });
+  // once read, the side case's note hangs pinned on the wall by the door; when its clue is found that is pinned beside
+  // it with string between the two. Either opens the note again. (The night screen says which: data-side.)
+  const openSide = (): void => { const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.what = 'side-note'; b.style.display = 'none'; stage.appendChild(b); b.click(); b.remove(); };
+  const sideNote = pinned('game/kit/envelope.webp', 1.2, 1.6, WR - 0.06, 2.2, DZ - 3.1, -Math.PI / 2, 0.05); sideNote.visible = false;
+  const sideClue = pinned('game/map/print-blank.webp', 1.5, 1.1, WR - 0.06, 4.6, DZ - 3.3, -Math.PI / 2, -0.06); sideClue.visible = false;
+  const sideStr = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), stringMat); sideStr.visible = false; scene.add(sideStr);
+  { const pa = new THREE.Vector3(WR - 0.1, 3.0, DZ - 3.1), pb = new THREE.Vector3(WR - 0.1, 4.05, DZ - 3.3); sideStr.scale.y = pa.distanceTo(pb); sideStr.position.copy(pa).add(pb).multiplyScalar(0.5); sideStr.lookAt(pb); sideStr.rotateX(Math.PI / 2); }
+  riddles.push({ obj: sideNote, name: 'The note from under the door', act: () => { flick(sideNote); openSide(); } });
+  riddles.push({ obj: sideClue, name: 'What the note led to', act: () => { flick(sideClue); openSide(); } });
   // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
   for (const [x, y, z] of [[0, 6.5, WB + 3.5], [WL + 4, 5.5, 0], [WR - 4.5, 4.5, 0.5], [0, 6, WF - 4]] as const) { const p = new THREE.PointLight(0xe9dcb8, 48, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
   const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
@@ -763,6 +772,7 @@ export function installRoom(stage: HTMLElement): void {
     ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
   }
   let lastStep = 0, doorWas = 0;
+  let sideWas = '';
   let walkT = 0, awayWas = false, doorOpen = 0, nudgeT = 0, didWalk = false, didTop = false;
   function use(): void {
     if (!aimed) return;
@@ -1105,6 +1115,8 @@ export function installRoom(stage: HTMLElement): void {
     }
     const r = redNow(now);
     // speed: draw only when something changed (camera, a lifted stop, the walking hat, a flash, a new texture)
+    { const sd = mode === 'map' ? stage.querySelector<HTMLElement>('.night')?.dataset.side ?? '' : sideWas;
+      if (sd !== sideWas) { sideWas = sd; sideNote.visible = sd === 'open' || sd === 'clue'; sideClue.visible = sideStr.visible = sd === 'clue'; dirty = true; } }
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
