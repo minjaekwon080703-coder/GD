@@ -506,7 +506,7 @@ export function installRoom(stage: HTMLElement): void {
   win.rotation.y = Math.PI; win.position.set(-4, 3.2, WF - 0.05); scene.add(win);
   for (const [w, h, x, y] of [[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const) box(w, h, 0.18, jamb, x, y, WF - 0.12);
   box(5, 0.16, 1, plankMat(2, 0.4, 0x4a3e34), 5.5, 1.6, WF - 0.5);
-  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ];
+  const shelfStuff: [string, number, number, number][] = [];
   for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
 
   // KEPT FREE for later hidden things and puzzles (asked for Dec 10): the front right corner (x 8..14, z 6..12), the wall
@@ -626,6 +626,17 @@ export function installRoom(stage: HTMLElement): void {
   const books = new THREE.Group(); books.position.set(5.5, 1.68, WF - 0.55); scene.add(books);
   for (const [dx, rz, hh] of [[-0.34, 0.22, 0.74], [0, -0.04, 0.82], [0.33, -0.24, 0.7]] as const) { const m = cutout(tex('game/kit/matches.webp'), hh * 0.46, hh); m.rotation.set(0, Math.PI, rz); m.position.set(dx, hh / 2, Math.abs(dx) * 0.2); books.add(m); }
   riddles.push({ obj: books, name: 'Matchbooks from around town', act: () => { anim(500, (k) => { books.position.y = 1.68 + there(k) * 0.18; }); openWhat('matchbooks'); } });
+  // the telephone: the dial sheet (matchbook numbers), and later the blessing call
+  const phone = cutout(tex('game/props/phone.webp'), 1.5, 1.0); phone.rotation.y = Math.PI; phone.position.set(3.95, 1.68 + 0.5, WF - 0.55); scene.add(phone);
+  riddles.push({ obj: phone, name: 'The telephone', act: () => { anim(420, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 6) * 0.05 * (1 - k); }); openWhat('phone'); } });
+  // the keepsake shelf by the door: he takes one down before the night's first step
+  const keepShelf = new THREE.Group(); keepShelf.position.set(WR - 0.12, 3.5, DZ + 6.6); keepShelf.rotation.y = -Math.PI / 2; scene.add(keepShelf);
+  { const plank = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.16), plankMat(1, 0.05, 0x5a4c40)); plank.position.y = -0.08; keepShelf.add(plank);
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.03), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); edge.position.set(0, 0.005, 0.01); keepShelf.add(edge);
+    const bx = cutout(tex('game/props/box.webp'), 1.0, 0.72); bx.position.set(-0.3, 0.36, 0.02); keepShelf.add(bx);
+    const cn = cutout(tex('game/props/can.webp'), 0.6, 0.6); cn.position.set(0.55, 0.3, 0.03); keepShelf.add(cn); }
+  const shelfBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-shelf');
+  riddles.push({ obj: keepShelf, name: 'The shelf by the door', act: () => { anim(450, (k) => { keepShelf.position.y = 3.5 + there(k) * 0.08; }); if (shelfBtn()) shelfBtn()!.click(); else say('Things I got back. Nothing to take down once the night has started.'); } });
   riddles.push({ obj: paperFold, name: 'The Courier, folded to the crossword', act: openRiddle('crossword') });
   // the wall safe, right of the door
   const safe = new THREE.Group(); scene.add(safe);
