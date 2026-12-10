@@ -601,8 +601,8 @@ export function installRoom(stage: HTMLElement): void {
 
   // ---- walking: WASD, the mouse turns your head, Space lifts you over the table to read the map
   const EYE = 4.0, SPEED = 6.5;
-  const me = { x: BX, z: 9.2, yaw: 0, pitch: -0.55 };
-  let top = false, locked = false, noLock = false, drag: { x: number; y: number; moved: number } | null = null;
+  const me = { x: BX, z: 9.2, yaw: 0, pitch: -0.45 };
+  let top = false;
   const held = new Set<string>();
   const solid = (x: number, z: number): boolean =>
     x < WL + 0.9 || x > WR - 0.9 || z < WB + 0.9 || z > WF - 0.9 ||
@@ -628,30 +628,26 @@ export function installRoom(stage: HTMLElement): void {
     top = on; dirty = true;
     lampCut.visible = cord.visible = cone.visible = !on;
     document.documentElement.classList.toggle('room-top', on);
-    if (on && document.pointerLockElement) document.exitPointerLock();
   }
-  document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; document.documentElement.classList.toggle('room-locked', locked); });
-  document.addEventListener('pointerlockerror', () => { noLock = true; });
-  canvas.addEventListener('mousedown', (ev) => { if (ev.button === 0 && !top && !locked) drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; });
-  window.addEventListener('mouseup', () => { setTimeout(() => { drag = null; }, 0); });
-  const turn = (dx: number, dy: number): void => {
-    me.yaw -= dx * 0.0026; me.pitch = Math.max(-1.35, Math.min(1.1, me.pitch - dy * 0.0026)); dirty = true;
-  };
-  window.addEventListener('mousemove', (ev) => {
-    if (busy() || top) return;
-    if (locked) turn(ev.movementX, ev.movementY);
-    else if (drag && (ev.buttons & 1)) { drag.moved += Math.abs(ev.movementX) + Math.abs(ev.movementY); turn(ev.movementX, ev.movementY); }
+  // the view follows the cursor: it leans toward where you point, and pushing to a screen edge keeps turning you
+  const cur = { x: 0, y: 0, inside: false };
+  stage.addEventListener('mousemove', (ev) => {
+    const r = stage.getBoundingClientRect();
+    cur.x = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / r.width) * 2 - 1));
+    cur.y = Math.max(-1, Math.min(1, ((ev.clientY - r.top) / r.height) * 2 - 1));
+    cur.inside = true;
+    if (!busy() && !top) { dirty = true; aimNoteAt(ev.clientX - r.left, ev.clientY - r.top, r.width / 1280); }
   });
-  canvas.addEventListener('click', () => {
-    if (busy() || top) return;
-    if (locked) { use(); return; }
-    if (drag && drag.moved > 6) return;                 // that was a look around, not a click
-    if (!noLock) {
-      try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => { noLock = true; use(); }); } catch { noLock = true; }
-      if (!noLock) return;
-    }
-    use();
-  });
+  stage.addEventListener('mouseleave', () => { cur.inside = false; });
+  canvas.addEventListener('click', () => { if (!busy() && !top) use(); });
+  const EDGE = 0.78;
+  function edgeTurn(dt: number): void {
+    if (!cur.inside || busy() || top) return;
+    const ex = Math.abs(cur.x) > EDGE ? Math.sign(cur.x) * (Math.abs(cur.x) - EDGE) / (1 - EDGE) : 0;
+    if (ex) { me.yaw -= ex * 1.6 * dt; dirty = true; }
+  }
+  const lookYaw = (): number => me.yaw - (lessMotion() ? 0 : cur.x * 0.5);
+  const lookPitch = (): number => Math.max(-1.45, Math.min(1.2, me.pitch - cur.y * 0.7));
 
   // ---- hands, the aim dot and the note that names what you look at
   const ui3 = document.createElement('div');
@@ -659,11 +655,13 @@ export function installRoom(stage: HTMLElement): void {
   ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
     '<div class="rh rh-l"><img class="rh-sleeve" src="game/kessler/foreB.webp" alt=""><img class="rh-fist" src="game/kessler/fistB.webp" alt=""></div>' +
     '<div class="rh rh-r"><img class="rh-sleeve" src="game/kessler/foreF.webp" alt=""><img class="rh-fist" src="game/kessler/fistF.webp" alt=""><img class="rh-point" src="game/kessler/pointF.webp" alt=""></div>' +
-    '<div class="keys">WASD walk · mouse look (click to grab the mouse, Esc to let go) · E or click to use · Space: look down at the map</div>';
+    '<div class="keys">WASD walk · the view follows your cursor, push it to an edge to turn · click or E to use · Space: look down at the map</div>';
   stage.appendChild(ui3);
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
   const ray = new THREE.Raycaster(); ray.far = 22;
   const center = new THREE.Vector2(0, 0);
+  const aimNoteEl = ui3.querySelector<HTMLElement>('.aim-note')!;
+  function aimNoteAt(x: number, y: number, k: number): void { aimNoteEl.style.left = `${x / k}px`; aimNoteEl.style.top = `${y / k + 26}px`; }
   type Use = { obj: THREE.Object3D; name: string; act: () => void };
   const clickIn = (sel: string) => (): void => { stage.querySelector<HTMLElement>(`.night ${sel}`)?.click(); };
   const fixed: Use[] = [
@@ -681,7 +679,7 @@ export function installRoom(stage: HTMLElement): void {
   function aimAt(): void {
     let found: Use | null = null;
     if (!top && !busy()) {
-      ray.setFromCamera(center, camera);
+      center.set(cur.x, -cur.y); ray.setFromCamera(center, camera);
       const list: Use[] = [...fixed];
       for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => { if (h.up >= 0 && !h.el.classList.contains('off')) startDive(h.obj); h.el.click(); } });
       const objs = list.map((u) => u.obj);
@@ -692,6 +690,7 @@ export function installRoom(stage: HTMLElement): void {
       aimed = found;
       aimNote.textContent = found?.name ?? '';
       ui3.classList.toggle('on-thing', !!found);
+      canvas.style.cursor = found ? 'pointer' : '';
       hovered = found && hits.some((h) => h.obj === found!.obj) ? found.obj : null;
     }
   }
@@ -808,7 +807,7 @@ export function installRoom(stage: HTMLElement): void {
       placeWall.visible = m === 'fp';
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
       if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
-      if (m !== 'map') { held.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
+      held.clear(); cur.inside = false;
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
     if (!mode) return;
@@ -821,7 +820,7 @@ export function installRoom(stage: HTMLElement): void {
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
     if (mode === 'fp') { wantPos.set(ACROSS.pos.x + mx * 0.25 * k, ACROSS.pos.y - my * 0.12 * k, ACROSS.pos.z); wantLook.set(ACROSS.look.x + mx * 0.4 * k, ACROSS.look.y, ACROSS.look.z); }
     else if (spot === 'table' && top) { wantPos.set(BX, 13.4, 0.9); wantLook.set(BX, 0, 0.05); }
-    else if (spot === 'table') { walk(dtW); wantPos.set(me.x, EYE, me.z); const cp = Math.cos(me.pitch); wantLook.set(me.x - Math.sin(me.yaw) * cp, EYE + Math.sin(me.pitch), me.z - Math.cos(me.yaw) * cp); }
+    else if (spot === 'table') { walk(dtW); wantPos.set(me.x, EYE, me.z); edgeTurn(dtW); const lp = lookPitch(), ly = lookYaw(), cp = Math.cos(lp); wantLook.set(me.x - Math.sin(ly) * cp, EYE + Math.sin(lp), me.z - Math.cos(ly) * cp); }
     else { wantPos.copy(SPOTS[spot].pos); wantLook.copy(SPOTS[spot].look); }
     if (riseNow && rise) { dive = { from: rise.pos, fromLook: rise.look, to: wantPos.clone(), toLook: wantLook.clone(), t0: now, dur: 900, up: true }; rise = null; riseNow = false; }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;

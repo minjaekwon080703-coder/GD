@@ -261,13 +261,12 @@
 #room-ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: none; }
 .room-live #room-ui { display: block; }
 .room-top #room-ui .rh, .room-top #room-ui .aim, .room-top #room-ui .aim-note { display: none; }
-#room-ui .aim { position: absolute; left: 637px; top: 357px; width: 6px; height: 6px; border-radius: 50%; background: rgba(233,220,184,.75); box-shadow: 0 0 0 1px rgba(0,0,0,.7); transition: transform .12s; }
+#room-ui .aim { display: none; position: absolute; left: 637px; top: 357px; width: 6px; height: 6px; border-radius: 50%; background: rgba(233,220,184,.75); box-shadow: 0 0 0 1px rgba(0,0,0,.7); transition: transform .12s; }
 #room-ui.on-thing .aim { transform: scale(1.8); background: #e9dcb8; }
-#room-ui .aim-note { position: absolute; left: 0; right: 0; top: 384px; text-align: center; }
+#room-ui .aim-note { position: absolute; left: 640px; top: 384px; translate: -50% 0; white-space: nowrap; }
 #room-ui .aim-note span { display: inline-block; font: 600 18px/1.2 var(--type, 'Courier New', monospace); letter-spacing: .04em; color: #e9dcb8; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
 #room-ui .aim-note span:empty { display: none; }
 #room-ui .keys { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 13px/1 var(--type, 'Courier New', monospace); color: rgba(233,220,184,.55); text-shadow: 0 1px 2px #000; }
-.room-locked #room-ui .keys { opacity: 0; transition: opacity 2s 3s; }
 #room-ui .rh { position: absolute; filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)) brightness(.8); transition: translate .18s ease-out; }
 #room-ui .rh img { position: absolute; }
 #room-ui .rh-l { left: 190px; top: 640px; width: 120px; height: 160px; rotate: 160deg; transform-origin: 60px 40px; }
@@ -287,7 +286,6 @@
 @keyframes rh-reach { 40% { translate: -120px -150px; scale: .82; } }
 .less-motion #room-ui .rh { animation: none !important; }
 .room-live:not(.room-top) #room { cursor: crosshair; }
-.room-locked #room { cursor: none; }
 #room-ui .say { position: absolute; left: 50%; top: 470px; translate: -50% 0; rotate: -1.5deg; max-width: 620px; padding: 12px 22px 12px 38px; background: #cdb88c; color: #241b10; font: 18px/1.35 var(--type, 'Courier New', monospace); clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); opacity: 0; transition: opacity .25s; }
 #room-ui .say.on { opacity: 1; }
 .room-away #room-ui { display: none !important; }
