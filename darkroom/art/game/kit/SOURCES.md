@@ -21,3 +21,5 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 - `game/ray/cylinder.webp`: Adobe Stock 304106328 (revolver open, monochrome), cylinder cut out end-on. Ray's Nerve.
 - `game/ray/round.webp`: Adobe Stock 164516405 (.357 rounds in an open cylinder), one case head cut out, greyscale. A live round.
 - Licensed but not used: Adobe Stock 459116929 (fired casings, side view only).
+
+- Ray Doyle puppet (Dec 10): 1173601708 (boy in grey suit: head, jacket), 1020500156 (grey suit: legs, sleeves). Free tier.

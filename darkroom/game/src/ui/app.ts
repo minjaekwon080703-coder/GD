@@ -33,6 +33,7 @@ import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
+import { RAY_SET } from './ray-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
@@ -200,14 +201,16 @@ function stampAt(f: Fight, key: number): [number, number] {
   return [FEET.x + p.dx - 40, Math.round(FEET.y - 190 * p.s)];
 }
 
-function buildSet(key: string, f: Fight | null): void {
+const rayHero = (): boolean => ui.night?.run.hero === 'ray';
+function buildSet(key0: string, f: Fight | null): void {
+  const key = key0 + (rayHero() ? ':ray' : '');
   if (ui.setKey === key) return;
   ui.setKey = key;
   fxEl.innerHTML = '';
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
-  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler" id="rig-k">${SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : ''}" id="rig-k">${rayHero() ? RAY_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
@@ -537,8 +540,9 @@ function fpHandHtml(f: Fight): string {
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
       ` style="left:540px;top:330px;--r:${(off * fan).toFixed(1)}deg;--y:0px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
-  return '<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>' +
-    cards + '<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>';
+  const sl = rayHero() ? 'game/ray/pz' : 'game/kessler';
+  return `<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="${sl}/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>` +
+    cards + `<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="${sl}/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>`;
 }
 
 function renderFight(s: Session): void {
