@@ -5,7 +5,7 @@ export const FIGHT = {
   draw: 5, // cards drawn per turn (the test panel can switch it to 6)
   maxNerveCap: 6,
   handLimit: 10,
-  turnMinutes: 3, // the clock moves this much every fight turn
+  turnMinutes: 2, // the clock moves this much every fight turn (was 3; slowed Dec 10, 2026 so nights feel less rushed)
   knockoutAt: 60, // minutes lost in one fight
   knockoutSleep: 30, // street knockout: you wake up this much later
   dazedMult: 1.5, // Dazed / Sweating: takes 50% more damage
