@@ -814,6 +814,18 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Malone's sister's name (picked December 10, 2026, option A): Nora Malone.** At the church they call her "Sister Nora", half a joke, because she's there more than the nuns; suspects use it to needle her, and Dewey is the only one who ever called her plain Nora. Options not picked: Kathleen Keane, born Malone (a war widow's name); Bridie Malone.
 - **Nora's card look (picked December 10, 2026, option A): holy cards.** Small devotional prayer cards with gilt edges and a painted, saint-style picture of the move, with her neat bookkeeper's notes on the back. Blackmail cards are the same holy cards with a dirty secret pencilled over the prayer. Options not picked: strips torn from a ledger; church offering envelopes.
 - **Nora's starting keepsake (picked December 10, 2026, option A): Dewey's funeral card.** The memorial card she had printed for the stranger she buried ("In loving memory of Dewey Malone"). **Once a fight, call in all Owed marks at half value without a blackmail card**, so no Undertow. Options not picked: the counting-room key; the rosary as her starter.
+- **Nora's keepsakes (all 8 picked December 10, 2026):**
+
+  | Keepsake | Where from | Effect |
+  |---|---|---|
+  | **Dewey's funeral card** (starting keepsake) | Starts every night | Once a fight, call in all Owed marks at half value without a blackmail card (no Undertow) |
+  | **Ferry timetable** (from Kessler) | Pawn shop | First lane crossing each night is free; crossing at a ferry stop shows Dewey's nearest trail mark |
+  | **Rosary** (from Kessler) | Pawn shop | Once a fight, lower the Undertow by 5 and keep the bay from taking a card this turn |
+  | **Her red-ink fountain pen** | Pawn shop | Every fight starts with 1 Owed mark on the opponent |
+  | **Dewey's fake press card** | A stranger's trade (the stranger's face is never shown; a hint it's Dewey) | The first card the bay takes each fight comes back next turn |
+  | **Whitcomb's cufflink** | Off Whitcomb's table, broken cleanly | Calling in Owed marks also pays $1 per mark |
+  | **Vivian's hatpin** | Off Vivian's table, broken cleanly | Once a fight, a big hit wipes only half her Owed marks |
+  | **Coyle's tide chart** | Iron Mike Coyle drops it | The bay starts taking cards at 45 Undertow instead of 30 |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
