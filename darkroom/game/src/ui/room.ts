@@ -160,6 +160,10 @@ export function installRoom(stage: HTMLElement): void {
       else if (el.classList.contains('far')) mat.color.setScalar(0.8);
       const g = new THREE.Group();
       g.add(card);
+      if (el.classList.contains('has-cat')) {   // the stray: a small paper cat at the corner of that stop's print
+        const cat = cutout(tex('game/props/cat.webp'), 0.36, 0.4); (cat.material as THREE.MeshStandardMaterial).color.copy(mat.color);
+        cat.position.set(0.4, el.classList.contains('next') ? 0.2 : -0.3, 0.02); g.add(cat);
+      }
       if (el.classList.contains('next')) {
         // stands up off the board, leaning back on its pin
         card.position.set(0, 0.495, 0);

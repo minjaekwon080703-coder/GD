@@ -11,3 +11,4 @@
 Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools/art/cutout.py` (background flooded away, grey with a warm paper tone, faint print dot, pale paper rim).
 - bottle 249591533, mug 369330872, cup 532192366, candle 76945172, gloves 168886977, medicine 170008684, phone 292444167, box 68143196, ashtray 144254062, bag 381181146 (one of four views), cross 70402568, pot 66006599, can 277933724, guitar 99801618.
 - Licensed but not used: 222664695 (pecan pie, not on a plain background).
+- cat 592264072 (the stray cat on the map), licensed Dec 10 with the person's yes.
