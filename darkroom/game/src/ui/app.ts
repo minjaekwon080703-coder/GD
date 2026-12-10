@@ -881,6 +881,17 @@ function oplay(key: number, a: Anim): void { // an opponent
   const pz = setEl.querySelector(`.oslot[data-key="${key}"] .o-pz`);
   if (pz && a.move) restart(pz, a.move, a.ms, `o${key}`);
 }
+// The sweat bead: a lie told, and one paper bead slides down his temple. Nothing on screen names it (Dec 10, 2026).
+function sweat(key: number): void {
+  const pz = setEl.querySelector<HTMLElement>(`.oslot[data-key="${key}"] .o-pz`);
+  if (!pz || !settings.motion) return;
+  // on his face part where the puppet has one, else his head part: it rides along with the head
+  const face = pz.querySelector<HTMLElement>('.pc[class*="-face"]'), head = face ?? pz.querySelector<HTMLElement>('.pc[class*="_t-head"], .pc[class*="-head"]');
+  const b = document.createElement('i');
+  b.className = `sweat${face ? ' on-face' : ''}`;
+  (head ?? pz).appendChild(b);
+  setTimeout(() => b.remove(), 2600);
+}
 function fxAdd(html: string, cls: string, style: string, ms: number): void {
   const el = document.createElement('div');
   el.className = cls;
@@ -1043,7 +1054,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
         const t = Math.max(actAt, landAt - 180);
         at(t, () => { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x - 30, y - 66, 'CAUGHT', 'word clue'); });
         show(t, { caught: st.caught + 1 }, [ev.enemy, ev.what === 'cancelled' ? { cancelled: true } : { told: toldNow(ev.enemy) }]);
-      } else if (ev.what === 'told') show(impact, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
+      } else if (ev.what === 'told') { at(impact + 120, () => sweat(ev.enemy)); show(impact, {}, [ev.enemy, { told: toldNow(ev.enemy) }]); }
       else show(landAt, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
     } else if (ev.t === 'calm') show(actAt + (kMove?.move === 'keep' ? 700 : 150), { calm: ev.total });
     else if (ev.t === 'lost') {

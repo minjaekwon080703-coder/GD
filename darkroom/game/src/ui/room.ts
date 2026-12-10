@@ -9,6 +9,7 @@
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
 import * as THREE from 'three';
 import { footstep, sfx } from './audio';
+import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -682,6 +683,100 @@ export function installRoom(stage: HTMLElement): void {
   };
   const carLight = new THREE.PointLight(0xfff4d8, 0, 14, 1.2); carLight.position.set(-4, 3.2, WF - 1); scene.add(carLight);
 
+  // ---- three small hidden things that change with the loops (gimmicks B, D and I, picked Dec 10). Nothing names them;
+  // the night map carries what they show as data attributes (data/office-signs.ts).
+  // B. Blinds over the window: paper slats, half open. Now and then a shape passes behind them: whoever is out there tonight.
+  const blinds = new THREE.Group(); blinds.position.set(-4, 3.2, WF - 0.17); scene.add(blinds);
+  { const slatT = shape(420, 26, (g) => { g.beginPath(); g.rect(8, 7, 404, 12); g.fill(); g.stroke(); });
+    for (let i = 0; i < 10; i++) { const sl = cutout(slatT, 4.4, 0.27); sl.rotation.set(0.5, Math.PI, 0); sl.position.set(0, 1.45 - i * 0.32, 0); sl.castShadow = false; blinds.add(sl); } }
+  const shadowC = document.createElement('canvas'); shadowC.width = 420; shadowC.height = 320;
+  const shadowT = canvasTex(shadowC);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false }));
+  shadow.rotation.y = Math.PI; shadow.position.set(-4, 3.2, WF - 0.24); shadow.visible = false; scene.add(shadow);
+  /** One figure's shadow, x = the middle of him in canvas px. Shaw: a wide hat and wide shoulders. The crew: flat caps. */
+  const figure = (g: CanvasRenderingContext2D, x: number, kind: string, s2 = 1): void => {
+    g.save(); g.translate(x, 320); g.scale(s2, s2);
+    g.beginPath();
+    if (kind === 'shaw') {
+      g.ellipse(0, -232, 58, 11, 0, 0, Math.PI * 2);                     // brim
+      g.rect(-30, -270, 60, 40);                                       // crown
+      g.rect(-24, -225, 48, 50);                                       // head
+      g.moveTo(-90, 0); g.lineTo(-80, -150); g.quadraticCurveTo(-60, -180, -22, -182); g.lineTo(22, -182); g.quadraticCurveTo(60, -180, 80, -150); g.lineTo(90, 0); // the coat
+    } else {
+      g.ellipse(6, -196, 34, 13, 0, Math.PI, Math.PI * 2); g.rect(-30, -197, 62, 8);   // flat cap
+      g.rect(-20, -190, 40, 42);
+      g.moveTo(-64, 0); g.lineTo(-58, -120); g.quadraticCurveTo(-44, -146, -16, -148); g.lineTo(16, -148); g.quadraticCurveTo(44, -146, 58, -120); g.lineTo(64, 0);
+    }
+    g.fill(); g.restore();
+  };
+  let passAt = 0, passKind = '', passDur = 0;
+  if (import.meta.env.DEV) (window as unknown as { __roomPass: () => void }).__roomPass = (): void => { passAt = performance.now() - 2000; };   // for the test scripts
+  const blindsStep = (now: number): boolean => {
+    const hunt = mode === 'map' ? stage.querySelector<HTMLElement>('.night')?.dataset.hunt ?? '' : '';
+    if (!hunt || lessMotion()) { if (shadow.visible) { shadow.visible = false; dirty = true; } passAt = 0; return false; }
+    if (!passAt) { passAt = now + 9000 + Math.random() * 9000; return false; }     // the first one comes soon after you're in
+    const t = now - passAt;
+    if (t < 0) return false;
+    if (!passKind) { passKind = hunt; passDur = hunt === 'shaw' ? 7000 : 4200; }
+    if (t > passDur) { shadow.visible = false; passKind = ''; passAt = now + 26000 + Math.random() * 30000; dirty = true; return true; }
+    // Shaw walks to the middle, stands there a while as if he can see in, then goes on. The crew just go by.
+    let k = t / passDur;
+    if (passKind === 'shaw') k = t < 2600 ? t / 2600 * 0.5 : t < 4400 ? 0.5 : 0.5 + (t - 4400) / 2600 * 0.5;
+    const g = shadowC.getContext('2d')!;
+    g.clearRect(0, 0, 420, 320); g.filter = 'blur(5px)'; g.fillStyle = 'rgba(6,5,4,0.66)';
+    const x = -120 + k * 660;
+    figure(g, x, passKind);
+    if (passKind === 'crew') figure(g, x - 150, 'crew', 0.92);
+    g.filter = 'none';
+    shadowT.needsUpdate = true; shadow.visible = true;
+    return true;
+  };
+
+  // D. A photograph in a stand-up frame, back left on the table: the hill-street print. It comes apart a little each loop.
+  const photoC = document.createElement('canvas'); photoC.width = 368; photoC.height = 272;
+  const photoT = canvasTex(photoC);
+  const photoG = new THREE.Group(); photoG.position.set(-7.3, 0, -4.4); photoG.rotation.y = 0.45; scene.add(photoG);
+  { const back = cutout(shape(300, 240, (g) => { g.beginPath(); g.rect(10, 10, 280, 220); g.fill(); g.stroke(); }), 1.75, 1.4); back.position.set(0, 0.72, -0.01); back.rotation.x = -0.14; photoG.add(back);
+    const leg = cutout(shape(60, 200, (g) => { g.beginPath(); g.rect(14, 8, 32, 184); g.fill(); g.stroke(); }), 0.22, 0.8); leg.position.set(0, 0.36, -0.28); leg.rotation.x = 0.5; photoG.add(leg); }
+  const print = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.07), new THREE.MeshStandardMaterial({ map: photoT, roughness: 0.6 }));
+  print.position.set(0, 0.74, 0.01); print.rotation.x = -0.14; photoG.add(print);
+  const photoLook: (typeof looks)[number] = { obj: photoG, name: 'A photograph in a frame', line: '', play: () => anim(700, (k) => { photoG.rotation.y = 0.45 + there(k) * 0.1; }) };
+  looks.push(photoLook);
+  let photoWas = '';
+  // the pasted man's outline in the print (368 x 272 px)
+  const pasted = (g: CanvasRenderingContext2D): void => { g.beginPath(); g.moveTo(128, 116); g.lineTo(170, 116); g.lineTo(166, 126); g.lineTo(178, 132); g.lineTo(180, 210); g.lineTo(160, 212); g.lineTo(160, 246); g.lineTo(136, 246); g.lineTo(136, 212); g.lineTo(122, 210); g.lineTo(126, 132); g.lineTo(136, 126); g.closePath(); };
+  const photoStep = (): void => {
+    const st = stage.querySelector<HTMLElement>('.night')?.dataset.photo ?? '';
+    if (!st || st === photoWas) return;
+    photoWas = st; photoLook.line = PHOTO_LINE[st as PhotoState] ?? '';
+    void image('game/cards/photo-two-men.webp').then((im) => {
+      const g = photoC.getContext('2d')!;
+      g.clearRect(0, 0, 368, 272); g.drawImage(im, 0, 0, 368, 272);
+      if (st === 'lifting') {           // the paste is giving: the cut-out man sits a little off his own outline
+        g.save(); pasted(g); g.clip(); g.drawImage(im, 0, 0, 368, 272); g.restore();
+        g.save(); g.translate(5, -2); g.rotate(0.02); pasted(g); g.clip(); g.drawImage(im, -5, 2, 368, 272); g.restore();
+        g.strokeStyle = 'rgba(214,203,176,0.55)'; g.lineWidth = 2; g.save(); g.translate(5, -2); g.rotate(0.02); pasted(g); g.stroke(); g.restore();
+      } else if (st === 'gone' || st === 'dark' || st === 'honest') {   // he's gone: the street behind him shows through
+        g.save(); g.translate(151, 180); g.scale(1.14, 1.08); g.translate(-151, -180); pasted(g); g.restore(); g.save(); g.clip(); g.drawImage(im, 0, 0, 368, 272, 96, 0, 368, 272); g.restore();
+        if (st !== 'honest') { g.strokeStyle = 'rgba(214,203,176,0.28)'; g.lineWidth = 2; pasted(g); g.stroke(); }   // a ghost of the paste's edge
+        if (st === 'dark') { const gr = g.createRadialGradient(292, 60, 4, 292, 60, 120); gr.addColorStop(0, 'rgba(10,9,8,0.9)'); gr.addColorStop(1, 'rgba(10,9,8,0)'); g.fillStyle = gr; g.fillRect(170, 0, 198, 200); }
+      }
+      photoT.needsUpdate = true; dirty = true;
+    });
+  };
+
+  // I. A radio on top of the filing cabinet: the ten o'clock news. Same news every loop, a few words not.
+  const radio = new THREE.Group(); radio.position.set(WR - 1.4, FLOOR + 6.0, WB + 1.6); scene.add(radio);
+  { const t = shape(300, 220, (g) => {
+      g.beginPath(); g.moveTo(14, 206); g.lineTo(14, 90); g.quadraticCurveTo(20, 14, 150, 12); g.quadraticCurveTo(280, 14, 286, 90); g.lineTo(286, 206); g.closePath(); g.fill(); g.stroke();
+    });
+    const body = cutout(t, 1.5, 1.1); body.position.set(0, 0.55, 0); radio.add(body);
+    const grille = cutout(shape(200, 120, (g) => { for (let i = 0; i < 6; i++) { g.beginPath(); g.rect(12, 10 + i * 18, 176, 8); g.fill(); g.stroke(); } }), 0.9, 0.54); grille.position.set(0, 0.62, 0.02); radio.add(grille);
+    const dial = cutout(paper(['550  700  900  1200  1600'], 1.1, 0.16, { size: 0.08 }), 1.1, 0.16); dial.position.set(0, 0.2, 0.03); radio.add(dial); }
+  const radioLook: (typeof looks)[number] = { obj: radio, name: 'The radio', line: '', play: () => anim(900, (k) => { radio.rotation.z = Math.sin(k * Math.PI * 8) * 0.012 * (1 - k); }) };
+  looks.push(radioLook);
+  const radioStep = (): void => { const r = stage.querySelector<HTMLElement>('.night')?.dataset.radio; if (r) radioLook.line = r; };
+
   // the case board isn't bare: the faces you've been chasing, tied with red string
   const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
   const fpos: THREE.Vector3[] = [];
@@ -856,7 +951,7 @@ export function installRoom(stage: HTMLElement): void {
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
   let sayT = 0;
-  function say(line: string): void { sayEl.textContent = line; sayEl.classList.add('on'); clearTimeout(sayT); sayT = window.setTimeout(() => sayEl.classList.remove('on'), 3800); }
+  function say(line: string): void { sayEl.textContent = line; sayEl.classList.add('on'); clearTimeout(sayT); sayT = window.setTimeout(() => sayEl.classList.remove('on'), Math.max(3800, line.length * 60)); }
   let aimed: Use | null = null;
   function aimAt(): void {
     let found: Use | null = null;
@@ -1285,6 +1380,8 @@ export function installRoom(stage: HTMLElement): void {
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
     if (weatherStep(now)) moved = true;
+    if (blindsStep(now)) moved = true;
+    if (mode === 'map') { photoStep(); radioStep(); }
     // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
     if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });
