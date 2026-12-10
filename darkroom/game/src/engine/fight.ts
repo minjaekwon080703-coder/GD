@@ -48,7 +48,7 @@ export function startFight(s: FightSetup): Step<Fight> {
   const events: Event[] = [];
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}) }));
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
@@ -136,6 +136,7 @@ export function cardCost(f: Fight, c: CardInst): number | 'X' {
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
   if (typeIn(r.def, f.kind) === 'evidence') n += f.evidenceTax;
   if (r.def.dirty) n -= f.dirtyDiscount ?? 0;
+  if (c.finish === 'fog') n -= 1; // a fogged print costs 1 less (and Fades)
   return Math.max(0, n);
 }
 
@@ -358,6 +359,8 @@ interface Ctx {
   mode?: 'cancel' | 'tear';
   picks: number[];
   depth: number;
+  /** A solarized print once 30 minutes are lost this fight: +50% to its numbers. */
+  solar?: boolean;
 }
 
 function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t: 'play' }>, events: Event[]): void {
@@ -390,7 +393,15 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const want = f.echoNextOfType.indexOf(type);
   if (want >= 0) { f.echoNextOfType.splice(want, 1); queueGhost(f, ghost, events); }
 
-  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0 }, events);
+  const solar = card.finish === 'solar' && f.minutesLost >= FIGHT.solarizedAfter;
+  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0, solar }, events);
+  // A double-exposed print: its effect repeats the first time it's played each fight.
+  if (card.finish === 'double' && !f.outcome && !(f.doubled ?? []).includes(card.uid)) {
+    (f.doubled ??= []).push(card.uid);
+    events.push({ t: 'note', text: `${r.def.name} is double-exposed: it plays again.` });
+    const again = tableTarget(f, card, enemyByKey(f, action.target));
+    runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: false, ghost: true, x, target: again, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: [], depth: 1 }, events);
+  }
 
   if (type === 'habit') f.habitsPlayed.push(card);
   else if (r.kw.burn) { f.burned.push(card); events.push({ t: 'burn', uid: card.uid, id: card.id, why: 'played' }); }
@@ -474,7 +485,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'calm': {
-        const n = num(e.n) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        const n = solarize(num(e.n), ctx) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
         break;
@@ -612,8 +623,11 @@ function fire(f: Fight, on: Trigger, events: Event[]): void {
 }
 
 /** How much one hit of a card deals, before the target's own defences. */
+/** A solarized print hits 50% harder once 30 minutes are lost this fight. */
+const solarize = (n: number, ctx: Ctx): number => (ctx.solar ? Math.floor(n * FIGHT.solarizedMult) : n);
+
 function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
-  let n = base + f.edge + ctx.bonus;
+  let n = solarize(base, ctx) + f.edge + ctx.bonus;
   if (ctx.type === 'strike') {
     n += flagTotal(f, 'strikePlus') + flagTotal(f, 'killerInstinct') * ctx.strikesBefore;
     if (hasFlag(f, 'rhythm') && ctx.strikesBefore === 2) n *= 2;

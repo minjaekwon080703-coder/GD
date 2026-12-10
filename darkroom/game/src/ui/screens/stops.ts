@@ -3,7 +3,7 @@
 // file only lays the board out from them and remembers what is picked up off the counter.
 import { CARDS } from '../../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { canUpgradeAt, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { canFinish, canUpgradeAt, fuseTwin, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
@@ -103,9 +103,12 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   // ----- the deck, spread along the counter -----
   const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && u.sharpen);
   const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
+  const canFinishHere = (c: CardInst): boolean => canFinish(c) && (!!c.up || !!fuseTwin(n.deck, c));
   const canPick = (c: CardInst): boolean => {
     if (stop === 'chapel') return !s.used;
     if (stop === 'pawn') return !s.dirtyDone && canUpgradeAt(c, 'pawn');
+    // The darkroom's second slot also takes a finish: Fuse (two copies) or Push it (a developed card).
+    if (stop === 'dark' && s.upgrades === 1 && u.second && canFinishHere(c)) return true;
     if (stop === 'gym' || stop === 'dark') return s.upgrades < 2 && (s.upgrades === 0 || u.second) && canUpgradeAt(c, where);
     return false;
   };
@@ -208,8 +211,12 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   if (stop === 'gym' || stop === 'dark') {
     const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
-    if (picked && canPick(picked)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
-    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
+    if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
+    if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
+      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', aria: 'fuse two copies of this card into one double-exposed print' });
+      if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', aria: 'push this print: solarized, fogged or ruined, one in three each' });
+    }
+    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
     add('LEAVE', leave, { aria: 'leave' });
   }
   if (stop === 'evid') {

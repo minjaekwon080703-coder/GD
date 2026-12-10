@@ -177,6 +177,14 @@ button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 .cd-pic { position: absolute; inset: 0; overflow: hidden; background: #1a1a1a; }
 .cd-pic img.ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cd-pic img.ph.negative { filter: grayscale(1) invert(1) brightness(.78); }
+/* Darkroom finishes (Gameplay.md): they stay grey, never white, never a negative. */
+.fin-double .cd-pic img.ph2 { transform: translate(7px, -5px) scale(1.04); opacity: .42; mix-blend-mode: screen; filter: grayscale(1); }
+.fin-solar .cd-pic img.ph { filter: grayscale(1) contrast(1.5) brightness(1.08); }
+.fin-solar .cd-pic { box-shadow: inset 0 0 0 2px #8e8e8e, inset 0 0 18px rgba(200,200,200,.35); }
+.fin-fog .cd-pic img.ph { filter: grayscale(1) contrast(.72) brightness(1.06); }
+.fin-fog .cd-fog { position: absolute; inset: 0; background: radial-gradient(120% 80% at 30% 20%, rgba(190,190,186,.55), rgba(150,150,146,.2) 60%, transparent); pointer-events: none; }
+.fin-ruined .cd-win, .fin-ruined .cd-pic { background: #050505; }
+.fin-ruined .cd-pic img { opacity: .12; }
 .cd-pic img.cut { position: absolute; left: 50%; top: 52%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.8)); }
 .cd-clue { position: absolute; right: 5px; bottom: 5px; font-family: var(--stamp); font-size: 15px; line-height: 1; color: var(--clue); transform: rotate(-7deg); opacity: .95; white-space: nowrap; }
 .cd-type { display: flex; justify-content: space-between; align-items: center; font-family: var(--label); font-size: 12px; letter-spacing: 2px; color: #262626; text-transform: uppercase; }

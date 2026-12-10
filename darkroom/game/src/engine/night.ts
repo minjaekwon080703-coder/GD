@@ -186,6 +186,16 @@ export function canUpgradeAt(c: CardInst, where: 'gym' | 'darkroom' | 'pawn'): b
   return d.side === 'both' || d.side === (where === 'gym' ? 'street' : 'interrogation');
 }
 
+/** Can this card take a darkroom finish? Not Dirty, not a memory, junk or a temp card, and one finish only. */
+export function canFinish(c: CardInst): boolean {
+  const d = CARDS[c.id];
+  return !!d && !c.finish && !c.temp && !d.dirty && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
+}
+/** The other copy a Fuse would use up (the same card, no finish). */
+export function fuseTwin(deck: CardInst[], c: CardInst): CardInst | undefined {
+  return deck.find((x) => x !== c && x.id === c.id && canFinish(x));
+}
+
 // ---------- starting a night ----------
 
 export function newNight(run: Run, seed: string, settings: NightSettings): Night {
@@ -604,6 +614,30 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       s.upgrades++;
       c.up = true;
       s.note = `${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
+      break;
+    }
+    case 'darkroom/fuse': case 'darkroom/push': {
+      // Darkroom finishes (Gameplay.md): they use the second-upgrade slot, 10 more minutes.
+      const c = card();
+      if (s.upgrades !== 1) return s.upgrades === 0 ? 'Develop one card first' : 'Two prints a visit at most';
+      if (!c || !canFinish(c)) return "That card can't take a finish";
+      const name = CARDS[c.id]!.name;
+      if (a.do === 'fuse') {
+        const twin = fuseTwin(n.deck, c);
+        if (!twin) return 'Fuse needs two copies of the same card';
+        n.deck = n.deck.filter((x) => x !== twin);
+        if (twin.up) c.up = true;
+        c.finish = 'double';
+        s.note = `Two negatives on one print: ${name} is double-exposed.`;
+      } else {
+        if (!c.up) return 'Only a developed (upgraded) card can be pushed';
+        const roll = int(n, 1, 3);
+        if (roll === 1) { c.finish = 'solar'; s.note = `${name} comes out solarized.`; }
+        else if (roll === 2) { c.finish = 'fog'; c.fades = true; s.note = `${name} comes out fogged.`; }
+        else { c.was = c.id; c.id = 'wound'; c.up = false; c.finish = 'ruined'; delete c.fades; s.note = `${name} goes black in the tray. Ruined: a Wound for the night.`; }
+      }
+      n.clock += NIGHT.secondUpgradeMinutes;
+      s.upgrades++;
       break;
     }
     case 'evidence/take': {

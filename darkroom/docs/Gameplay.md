@@ -253,7 +253,7 @@ Decided December 8, 2026 (from Slay the Spire's Neow). **Built after the planned
 - **In-world, not a gift:** each boon arrives as a tip the voice passes on ("the gym on Third keeps a light on for you"), so the voice points and the city gives. The supernatural stays a hint.
 - **Better boons at low Guilt**, so clean runs get a little help against the enemies' per-loop scaling (see Known risks, Growth vs. scaling).
 - **Never Nerve** (the Flashback stays its only source) and **never Guilt off**: a card removed this way doesn't touch Guilt, even a Dirty one (the chapel stays Guilt's one way down).
-- **On screen:** the choice call's strips (Look.md, The voice's call), one per boon.
+- **On screen** (changed December 10, 2026): the call rings on **the phone in the walkable room** (his office), and the three boons are **tips you pick up as objects on the desk**, one per boon. Introduced by the call itself, never by a tutorial prompt.
 
 ### Kessler's office
 Decided December 8, 2026 (from Inscryption's cabin). **The last thing built:** after the planned work and after every other gimmick here.
@@ -262,6 +262,7 @@ Decided December 8, 2026 (from Inscryption's cabin). **The last thing built:** a
 - **What a solved riddle unlocks:** **hints**, and **keepsakes**. An unlocked keepsake **joins what the pawn shop can sell**, and you may also **start a night carrying one unlocked keepsake**, picked before 10:00. **Only one, and it takes one of the four slots** beside the lighter, so the pawn shop and the mini bosses' drops still matter.
 - **When you can visit:** **free between loops** (after the rewind, before the 10:00 call), and **during a night as a face-up pin on Downtown** (like the studio), costing the usual walk plus **10 minutes**, like any service stop. Which rows it sits on is set with the night map when it's built (Night map layout.md).
 - **The case board hangs on his office wall.**
+- **The office is the walkable room** (decided December 10, 2026): the riddles sit hidden in its free spots (the front right corner, the wall right of the door, the right half of the shelf, under the table). Other gimmicks stay on the map and in fights, except the blessing's call (above).
 
 ### People remember failure
 Decided December 10, 2026 (from *Hades*). **Mostly writing; built with the gimmicks.** Only Shaw truly remembers the loop (Concept v1.md), so failure is carried by **Kessler**, and the others only **sense** it.
@@ -779,6 +780,7 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "Which gimmicks live in the walkable room" → **the office riddles and the blessing at dusk's call (the phone rings, boons are desk objects)** (December 10, 2026). Options not picked: the riddles only; the dead night's card hidden in the room as well.
 - "Whether the accusation stays made across loops" → **it stays: the precinct opens after 3:15 on every later loop** (December 10, 2026). Options not picked: re-tying the strings each night; staying made but cuttable on the board.
 - "Night map details (draft): ambushes marked on the string; the two other chokepoints holding the story" → **no ambush marks; the two non-Flashback chokepoints hold the main story beats, else a random face-up stop** (December 10, 2026). Options not picked: both kept as drafted; both dropped.
 - "Flashback: name clash to settle, called Flashback for now" and "Game flow in numbers (draft)" → **Flashback is the final name; the flow numbers (about 7 loops, about 18 stops a night, 12 before 3:15) are tuning targets checked after playtests** (December 10, 2026). Options not picked: renaming it Under the lamp; the numbers as hard rules.

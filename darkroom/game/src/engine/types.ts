@@ -126,7 +126,16 @@ export interface CardInst {
   fades?: boolean;
   /** Can't be played this turn (a Grab and the like). */
   locked?: boolean;
+  /** A darkroom finish (Gameplay.md, Darkroom finishes). Gone at dawn with the deck. */
+  finish?: Finish;
+  /** A ruined print: the card it was before it went black (it is a Wound now). */
+  was?: string;
 }
+
+/** double: Fuse, the effect repeats the first time it's played each fight. solar: Push it,
+ * +50% to its numbers once 30 minutes are lost this fight. fog: Push it, costs 1 less and Fades.
+ * ruined: Push it went wrong, the print went black and is a Wound for the night. */
+export type Finish = 'double' | 'solar' | 'fog' | 'ruined';
 
 // ---------- opponents ----------
 
@@ -253,6 +262,8 @@ export interface Caught { lie: string | null; honest: boolean; how: 'cancel' | '
 export type Outcome = 'won' | 'knockedOut' | 'escaped' | 'walked' | 'dawn';
 
 export interface Fight {
+  /** Double-exposed copies already repeated this fight (by uid). */
+  doubled?: number[];
   kind: FightKind;
   encounter: string;
   rng: Rng;

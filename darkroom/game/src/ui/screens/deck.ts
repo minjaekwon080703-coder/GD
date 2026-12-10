@@ -40,7 +40,7 @@ export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () 
     const def = CARDS[c.id]!, side = SIDE[def.side] ?? 'bo', shown = d.tab === 'all' || side === d.tab;
     const col = n % cols, row = Math.floor(n / cols), x = Math.round(172 + col * step), y = 70 + row * 164;
     return {
-      v: raw(`<div class="bcard" style="--s:.52">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight)}</div>`),
+      v: raw(`<div class="bcard" style="--s:.52">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight, c.finish)}</div>`),
       x, y, fx: -150 - (x - 172), fy: -40 - row * 164, d: (n * 0.03).toFixed(2),
       cls: (d.deal ? 'fan ' : '') + (shown ? '' : 'out'), aria: def.name + (c.up ? ', upgraded' : ''),
     };
