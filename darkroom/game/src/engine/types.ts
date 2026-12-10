@@ -12,7 +12,13 @@ export type CardType = 'strike' | 'pressure' | 'strike/pressure' | 'evidence' | 
 export type Paper = 'starter' | 'newsprint' | 'casefile' | 'photo' | 'silver' | 'bone' | 'junk';
 export type Tag = 'motive' | 'means' | 'opportunity' | 'none' | 'any';
 export type Status = 'dazed' | 'winded' | 'sweating' | 'flustered';
-export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' | 'clock' | 'memory' | 'junk';
+export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' | 'clock' | 'memory' | 'junk'
+  // Ray Doyle's families (Card pool - Ray Doyle.md)
+  | 'chains' | 'book' | 'offbook' | 'turnover' | 'trail';
+/** Who is playing: Kessler, or another character after the first solve (Gameplay.md, Other playable characters). */
+export type Hero = 'kessler' | 'ray';
+/** Ray's two-sided cards: the typed badge side (front) or the pencil street side (back). */
+export type Face = 'b' | 's';
 
 /** A number that may change when the card is upgraded: [normal, upgraded]. */
 export type N = number | [number, number];
@@ -29,7 +35,14 @@ export type Counter =
   | 'calmNow' // Calm you have up right now (blocks the coming moves)
   | 'cardsPlayed' // cards you've played from your hand this turn
   | 'held' // turns this copy has stayed in your hand (Hold)
-  | 'edgeNow'; // your Edge
+  | 'edgeNow' // your Edge
+  // Ray Doyle (Card pool - Ray Doyle.md):
+  | 'chain' // his held Strike chain
+  | 'trail' // trail marks found tonight
+  | 'badgeFight' | 'streetFight' // badge / street sides played this fight
+  | 'badgeTurn' | 'streetTurn' // ... this turn
+  | 'preventedTurn' // minutes your Calm has prevented this turn
+  | 'enemies'; // opponents still standing
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
 
@@ -37,9 +50,14 @@ export type Cond =
   | { shown: MoveKind[] } // the target's shown move is one of these kinds
   | { shownLie: true } // the shown move is a lie (real or made)
   | { targetHas: Status }
-  | { atLeast: [Counter, number] };
+  | { atLeast: [Counter, number] }
+  | { clammed: true } // the target has clammed up this fight (Ray)
+  | { turned: true } // this card was turned over (Ray's Turnover)
+  | { kind: FightKind }
+  | { kesslerHurt: true }; // Kessler already beat this opponent tonight (Ray's trail)
 
-export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm';
+export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
+  | 'chainBreak' | 'chain5' | 'turnover' | 'street'; // Ray
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -50,13 +68,22 @@ export type Flag =
   | 'polygraph' // every shown move is also a lie with the suspect's usual tag
   | 'dirtyFree' // Dirty cards cost 0
   | 'secondTake' // the first card played each turn echoes next turn
-  | 'nerveUp'; // +n Nerve every turn
+  | 'nerveUp' // +n Nerve every turn
+  // Ray:
+  | 'chainOnBadge' // the first badge side each turn adds 1 Chain
+  | 'chainPer1' // Strikes deal +1 per Chain instead of per 2
+  | 'idleKeep' // ending a turn without a Strike doesn't break Chain
+  | 'cleanRecord' // badge sides add no Word
+  | 'thirdBadgeFree' // every third badge side costs 0
+  | 'streetPlus' // street sides deal +n
+  | 'turnedBadgePlus' | 'turnedStreetPlus' // turned-over sides deal +n
+  | 'trailPlus'; // Trail counts +n for every card
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
-  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean }
+  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; per2?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean; upTo?: number }
   | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number } }
-  | { k: 'draw'; n: N }
+  | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number } }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
   | { k: 'edge'; n: N; per?: { c: Counter; n: N; every?: number } }
@@ -88,7 +115,16 @@ export type Effect =
   | { k: 'habit'; on: Trigger; fx: Effect[] } // lasts the fight: do fx whenever the trigger happens
   | { k: 'flag'; flag: Flag; n?: N } // lasts the fight: a standing rule
   | { k: 'envelope' } // Whitcomb's envelope: the interrogation ends, paid off
-  | { k: 'denial'; tag: Tag; n: N }; // a clue memory in the final fight: cancel or tear down one of his denials with this tag
+  | { k: 'denial'; tag: Tag; n: N } // a clue memory in the final fight: cancel or tear down one of his denials with this tag
+  // Ray:
+  | { k: 'chain'; n: N; per?: { c: Counter; n: N; every?: number } } // add to the held Strike chain
+  | { k: 'chainKeep' } // Chain doesn't break this turn
+  | { k: 'chainRestore' } // Chain goes back to what it was before it last broke
+  | { k: 'word'; n: number } // Word up or down
+  | { k: 'wordZero' }
+  | { k: 'turnHand' } // turn over every two-sided card in your hand
+  | { k: 'nerveNext'; n: N } // +n Nerve next turn
+  | { k: 'nextLieLess'; n: N }; // the target's next lie blocks n less
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -96,6 +132,7 @@ export interface Keywords {
   opener?: boolean; // always in the first hand
   fades?: boolean; // burned if still in hand at the end of the turn
   sellOut?: boolean; // to play it, burn another real card from your hand (not a Wound, Doubt or Regret)
+  turnover?: boolean; // Ray: after one side is played, it comes back next turn showing the other side
 }
 
 export interface CardDef {
@@ -123,6 +160,23 @@ export interface CardDef {
   canUpgrade?: boolean;
   /** Needs a pick from the hand when played. */
   pick?: 'any' | 'dead' | 'sell';
+  /** Whose card it is (none = Kessler's). */
+  hero?: Hero;
+  /** Ray's two-sided cards: which side this def is, and the id of the other side. The deck holds the badge id. */
+  face?: Face;
+  twin?: string;
+  /** Ray's card stock (rarity), printed as the paper: white, ruled buff, manila, red-edged. */
+  stock?: 'white' | 'buff' | 'manila' | 'red' | 'trail';
+  /** A badge side that doesn't add Word / doesn't clam the suspect up. */
+  noWord?: boolean;
+  noClam?: boolean;
+  /** A crossed-out side that can't be played (No badge tonight). */
+  blank?: boolean;
+  /** Only playable with this much Trail (Cigarette ash). */
+  needTrail?: number;
+  /** Turnover extras: the turned-over side costs 0 (Flip side) / plays twice (Coin toss). */
+  turnedFree?: boolean;
+  turnedTwice?: boolean;
 }
 
 /** One real copy of a card in a deck. */
@@ -144,6 +198,10 @@ export interface CardInst {
   was?: string;
   /** Turns this copy has stayed in the hand through Hold (Trench coat develops with it). */
   held?: number;
+  /** Ray: came back by Turnover and can only be played on this side. */
+  turned?: Face;
+  /** Ray: the face showing in the hand (the player turns it over). */
+  showing?: Face;
 }
 
 /** double: Fuse, the effect repeats the first time it's played each fight. solar: Push it,
@@ -253,6 +311,10 @@ export interface Enemy {
   guarded?: number;
   /** The last move he made (Shaw's remembered Echo repeats it). */
   lastDone?: string;
+  /** Ray's badge made him clam up: his next lie blocks this much more (or less, if negative: Lineup). */
+  clam?: number;
+  /** He has clammed up at least once this fight. */
+  clammed?: boolean;
   puppet: string;
 }
 
@@ -392,6 +454,37 @@ export interface Fight {
   cluesThisTurn?: number;
   /** Every card played from the hand this fight, by id (Shaw remembers your most-played card). */
   playedAll?: Record<string, number>;
+  // ---- Ray Doyle (Card pool - Ray Doyle.md) ----
+  hero?: Hero;
+  /** His held Strike chain: carries between turns. */
+  chain?: number;
+  /** What Chain was before it last broke (Saved by the bell). */
+  chainWas?: number;
+  /** Chain doesn't break this turn (Keep your head, Hold the line ...). */
+  chainKeep?: boolean;
+  /** Word this fight added (badge sides in interrogations); the night adds it up. */
+  word?: number;
+  /** Word at the start of the fight (from the night). */
+  wordStart?: number;
+  /** Trail marks found tonight. */
+  trail?: number;
+  badgeFight?: number; streetFight?: number; badgeTurn?: number; streetTurn?: number;
+  preventedTurn?: number;
+  /** Cards coming back next turn by Turnover. */
+  turnBack?: CardInst[];
+  /** +Nerve next turn (Coffee and cigarettes). */
+  nerveNext?: number;
+  /** Kessler beat these opponents tonight (enemy def ids), for the trail cards. */
+  kesslerHurt?: string[];
+  /** Loyalty tier (0 low, 1 middle, 2 high): the whistle brings nobody at low. */
+  loyaltyTier?: number;
+  /** A uniform will take the next hit (the whistle). */
+  uniform?: boolean;
+  /** The St. Michael medal: the first Wound tonight is ignored (and was used in this fight). */
+  medal?: boolean;
+  medalUsed?: boolean;
+  /** The pencil stub: this copy's two sides swap numbers for the fight. */
+  swapped?: number[];
 }
 
 /** Everything the screen and the logs need to know about what just happened. */
@@ -427,10 +520,20 @@ export type Event =
   /** People remember failure: Kessler's changed opener, or their uneasy deja vu (Gameplay.md). */
   | { t: 'remember'; who: 'kessler' | 'them'; text: string }
   | { t: 'stance'; s: Stance }
+  /** Ray: the held chain moved, a suspect clammed up, Word went up, a card turned over. */
+  | { t: 'chain'; n: number; broke?: boolean }
+  | { t: 'clam'; enemy: number }
+  | { t: 'word'; n: number }
+  | { t: 'turned'; uid: number }
+  /** A line spoken (Ray's own lines, the shared cast's reactions), shown like the old self's cut-ins. */
+  | { t: 'say'; who: string; text: string }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =
-  | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number }
+  | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number; face?: Face | 'both' }
+  | { t: 'flip'; uid: number } // Ray: turn a card over in the hand (free)
+  | { t: 'keep'; id: 'whistle' | 'pencil'; uid?: number } // Ray's keepsakes used in a fight
+  | { t: 'ray-item'; id: 'speed-loader' | 'smelling-salts' | 'handcuffs' }
   | { t: 'end' }
   | { t: 'stance'; s: Stance } // interrogations: lean in, sit back or stand up, once a turn, free
   | { t: 'lighter'; uid: number }

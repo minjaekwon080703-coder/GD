@@ -32,6 +32,11 @@ export const FIGHT = {
   stanceBonus: 2, // interrogation stances: Lean in = Pressure +2, Stand up = Evidence +2 (DRAFT)
   oldSelfOdds: [4, 12, 25, 40], // DRAFT (invented): % a turn (from turn 2) that his old self cuts in, by Guilt tier
   accusation: 40, // DRAFT (invented): the Accusation's extra hit in the final fight (all three clues in one turn)
+  // Ray Doyle (Card pool - Ray Doyle.md, DRAFT):
+  clamBlock: 2, // a badge side in an interrogation: the suspect's next lie blocks this much more
+  wordComposure: 1, // each Word tonight: +1 Composure at the start of every interrogation
+  speedLoader: 2, // Nerve from the speed loader
+  handcuffsHeat: 2,
   absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
 } as const;
 

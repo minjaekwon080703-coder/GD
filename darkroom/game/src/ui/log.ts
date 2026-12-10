@@ -48,5 +48,10 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'over': return { kind: 'head', text: OUTCOME[ev.outcome] };
     case 'draw': return ev.reshuffled ? { kind: 'you', text: 'The discard pile is shuffled into a new draw pile' } : null;
     case 'discard': return null;
+    case 'chain': return ev.broke ? null : { kind: 'you', text: `Chain ${ev.n}` };
+    case 'clam': return { kind: 'bad', text: `${who(ev.enemy)} clams up: the next lie blocks more` };
+    case 'word': return ev.n > 0 ? { kind: 'bad', text: 'Word spreads: a cop is asking questions tonight' } : { kind: 'good', text: 'The word on the street goes quiet' };
+    case 'turned': return { kind: 'you', text: `${card(f.hand.find((c) => c.uid === ev.uid)?.id ?? '')} comes back turned over` };
+    case 'say': return { kind: ev.who === 'ray' ? 'you' : 'them', text: `“${ev.text}”` };
   }
 }

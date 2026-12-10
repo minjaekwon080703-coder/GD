@@ -27,7 +27,7 @@ describe('the card pool as data', () => {
   });
 
   it('uses only letters, digits and spaces in card names', () => {
-    for (const c of ALL_CARDS) expect(c.name).toMatch(/^[A-Za-z0-9 ]+$/);
+    for (const c of ALL_CARDS) expect(c.name).toMatch(c.hero ? /^[A-Za-z0-9 ']+$/ : /^[A-Za-z0-9 ]+$/); // Ray's typed cards may carry an apostrophe
   });
 
   it('has the 12-card starting deck', () => {
