@@ -38,6 +38,7 @@ import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
+import { installRoom } from './room';
 import * as audio from './audio';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -1493,6 +1494,7 @@ export function startApp(): void {
     document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
     fitStage();
     installTips(stage);
+    installRoom(stage);
     render();
   } catch (err) {
     showError(err);

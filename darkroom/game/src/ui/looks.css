@@ -207,3 +207,22 @@
 .look-b #grain::before { left: 520px; top: -40px; width: 250px; height: 160px; background: url(/game/kit/safelight.webp) center / 170px 106px no-repeat, radial-gradient(ellipse 50% 45% at 50% 50%, rgba(255,70,50,calc(var(--guilt, 0) * .85)), rgba(255,40,30,0) 70%);
   filter: drop-shadow(0 8px 10px #000); }
 .look-c #grain::before { left: 290px; }
+
+/* ============================================================ the 3D table room (?room, room.ts)
+   The WebGL room sits under the HUD. On the night map the flat board is hidden (the room draws it);
+   invisible hit boxes over the cutouts take the clicks and hover notes. */
+#room { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 5; display: none; }
+#room-hits { position: absolute; inset: 0; z-index: 9; pointer-events: none; display: none; }
+.room-live #room, .room-live #room-hits { display: block; }
+.room-hit { position: absolute; pointer-events: auto; }
+.room-hit.go { cursor: pointer; }
+.room-live #set { display: none; }
+.room-live #grain .vig { opacity: .5; }
+.room-live .night { pointer-events: none; background: none; }
+.room-live .night > :not(.n-map):not(.n-board) { pointer-events: auto; }
+.room-live .night .n-board { display: none; }
+.room-live .night .n-map { pointer-events: none; }
+.room-live .night .n-map > :not(.n-next) { visibility: hidden; }
+.room-live .night .n-map > .n-next { pointer-events: auto; }
+.room-live #hud { pointer-events: none; }
+.room-live #hud > div > :not(.night) { pointer-events: auto; }
