@@ -772,10 +772,3 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
   clip-path: polygon(0% 3%, 8% 1%, 20% 4%, 33% 0%, 47% 3%, 60% 1%, 74% 4%, 87% 0%, 100% 3%, 99% 30%, 100% 58%, 99% 85%, 100% 98%, 85% 100%, 70% 97%, 55% 100%, 40% 98%, 25% 100%, 10% 97%, 0% 100%, 1% 72%, 0% 45%, 1% 18%); }
 #tip span { display: block; font-family: var(--type); font-size: 15px; line-height: 1.35; color: #161616; white-space: normal; }
 .less-motion #tip { transition: opacity .12s; }
-
-/* the magnifier (Adobe Stock #441741855) lies on the note's right edge; through its glass the words show larger */
-#tip { margin-right: 60px; }
-#tip .lens { position: absolute; border-radius: 50%; overflow: hidden; z-index: 1; box-shadow: inset 0 0 6px rgba(0,0,0,.35); }
-#tip .zoom { position: absolute; padding: 10px 14px 11px; background: #c9c8c4; box-sizing: border-box; }
-#tip .zoom span { display: block; font-family: var(--type); font-size: 15px; line-height: 1.35; color: #111; white-space: normal; }
-#tip .mag { position: absolute; z-index: 2; height: auto; transform: scaleX(-1); filter: drop-shadow(0 6px 6px rgba(0,0,0,.7)); }

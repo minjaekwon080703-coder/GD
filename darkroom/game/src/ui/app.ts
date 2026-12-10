@@ -37,6 +37,7 @@ import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
+import * as audio from './audio';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -298,7 +299,7 @@ function topHtml(s: Session): string {
     `<img src="game/kit/notebook.webp" alt=""><span class="nb-s">${last.map((l) => `<span class="l-${l.kind}">${esc(l.text)}</span>`).join('')}</span><span class="pin"></span></button>` +
     '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
     '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
-    (ui.night ? pocketHtml(f, ui.night) : '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>') +
+    (ui.night ? pocketHtml(f, ui.night) : DEV ? '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>' : '') +
     (settings.showGuilt ? sc('note lie', 412, 78, -2, `GUILT [${f.guilt}] HEAT [${f.heat}]`, ' title="Hidden from players. Shown because the test panel says so."') : '') +
     sc('f-28', 1280 - 24 - Math.max(248, place.length * 17 + 30), 14, 1.5, `<span style="font-size:22px;line-height:26px">${label(place)}</span>`);
 }
@@ -488,6 +489,7 @@ function renderFight(s: Session): void {
 function dealIn(wait = 0): void {
   const slots = parts.hand ? parts.hand.el.querySelectorAll<HTMLElement>('.f-slot') : [];
   slots.forEach((el, i) => { el.style.setProperty('--d', `${wait + i * 45}ms`); el.classList.add('deal'); });
+  for (let i = 0; i < Math.min(3, slots.length); i++) audio.sfx('draw', { at: (wait + i * 90) / 1000, rate: 0.9 + Math.random() * 0.2, vol: 1 - i * 0.2 });
 }
 
 // ------------------------------------------------------------ settings, help, tutorial
@@ -528,6 +530,10 @@ const HELP: [string, [string, string][]][] = [
     ['The lighter', '(top left): once per fight, click it, then a card in your hand, to burn that card until the fight ends.'],
     ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
     ['Skip.', 'Click anywhere to skip an animation.'],
+  ]],
+  ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
+    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
+    ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21 and cognito perceptu. Trimmed and levelled for the game.'],
   ]],
 ];
 function helpHtml(): string {
@@ -582,6 +588,8 @@ function tutHtml(f: Fight): string {
 
 // ------------------------------------------------------------ title and the end of a fight
 // The title screen is the darkroom from the Design canvas (the markup is in set.ts).
+/** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
+const DEV = /[?&]dev\b/.test(window.location.search);
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
     '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
@@ -591,7 +599,7 @@ function titleHtml(): string {
   let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
   // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
   html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${html.replace('</nav>', `${how}${test}</nav>`)}</div>`;
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
@@ -676,6 +684,7 @@ function pauseOverlay(view: PauseView): string {
       settings.form[key] = value;
       if (key === 'motion') settings.motion = value < 2;
       if (key === 'full') fullScreen(value === 0);
+      if (key === 'music' || key === 'sound') audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
       saveSettings();
     },
     lift: (i) => { ui.lift = i; },
@@ -718,6 +727,27 @@ function lookClasses(): string {
   return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '') + (f.shapes === 0 ? ' shapes-on' : '');
 }
 function render(): void {
+  drawScreen();
+  audio.setScene(soundScene());
+}
+/** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
+function soundScene(): audio.Scene {
+  const n = ui.night, d = ui.dawn;
+  if (d) return { music: null, rain: 'off', clock: 0, tick: false, hiss: d.ph === 'call' && d.rec !== 'down' && d.n > 0 }; // the line hisses once the voice starts
+  if (ui.screen === 'title' || ui.screen === 'menu') return { music: 'docks', rain: 'out', clock: 0, tick: false, hiss: false };
+  const clock = n ? n.clock : 0;
+  if (ui.screen === 'fight' && ui.sess) {
+    const over = !!ui.sess.fight.outcome && !ui.lag;
+    return { music: over ? null : ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street', rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
+  }
+  if (n && n.mode.m === 'stop') {
+    const k = n.mode.s.kind;
+    return { music: k === 'jazz' ? 'club' : k === 'pub' ? 'pub' : k === 'diner' ? 'radio' : null, rain: 'in', clock, tick: false, hiss: false };
+  }
+  if (n && n.mode.m === 'over') return { music: null, rain: 'off', clock, tick: false, hiss: false };
+  return { music: 'docks', rain: 'out', clock, tick: false, hiss: false };
+}
+function drawScreen(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   // Six o'clock with nothing left to show: the night winds back.
@@ -779,6 +809,7 @@ function kplay(a: Anim, negative = false): void { // Kessler; negative = an echo
   const pz = setEl.querySelector('#rig-k .pz');
   const cls = `${a.move}${negative ? ' neg' : ''}`.trim();
   if (pz && cls) restart(pz, cls, a.ms, 'k');
+  if (negative) audio.sfx('slide', { reverse: true }); // an echo: the card's sound played backwards
 }
 function oplay(key: number, a: Anim): void { // an opponent
   const pz = setEl.querySelector(`.oslot[data-key="${key}"] .o-pz`);
@@ -800,6 +831,8 @@ function stamp(x: number, y: number, text: string, kind = ''): void {
     h += `<span style="--w:${Math.round(rnd(8, 14))}px;--h:${Math.round(rnd(5, 10))}px;--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px;--rr:${Math.round(rnd(-220, 220))}deg;--d:${Math.round(rnd(0, 70))}ms"></span>`;
   }
   fxAdd(`${h}<b>${text}</b>`, `f-dmg ${kind}`, `left:${x}px;top:${y}px`, 1650);
+  audio.sfx('stamp', { rate: 0.92 + Math.random() * 0.16 });
+  if (!kind) audio.sfx('tear', { at: 0.04, rate: 0.9 + Math.random() * 0.2 }); // a hit tears the paper
 }
 const kstamp = (text: string, kind = '', row = 0): void => stamp(302, 236 + row * 44, text, kind);
 function ash(): void {
@@ -1105,7 +1138,7 @@ function startNight(next: boolean): void {
 }
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call
-let dawnT = 0, typeT = 0;
+let dawnT = 0, typeT = 0, lastKey = 0;
 const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, reel: 3400, title: 4300 };
 function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(typeT); ui.dawn = null; }
 /** Start the sequence: the whole of it at six o'clock, or only the call on the first night of a case. */
@@ -1122,7 +1155,9 @@ function dawnEnter(ph: DawnPhase): void {
   if (!d) return;
   window.clearTimeout(dawnT); window.clearTimeout(typeT);
   d.ph = ph; d.fast = false;
-  if (ph === 'call') { d.n = 0; d.rec = 'ring'; dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
+  if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
+  if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; audio.sfx('phone'); dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
 function dawnNext(): void {
@@ -1140,6 +1175,8 @@ function dawnType(): void {
   if (d.n >= d.text.length || !settings.motion || !pace) { d.n = d.text.length; dawnTyped(); render(); return; }
   const ch = d.text[d.n]!;
   d.n++;
+  if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); audio.typeKey(); }
+  if (d.n === 1) audio.setScene(soundScene());
   const line = document.querySelector('.scr-dawn .voice')?.firstChild;
   if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
   typeT = window.setTimeout(dawnType, (ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34) * pace);
@@ -1200,6 +1237,12 @@ function nightDo(action: NightAction): boolean {
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   keepNight();
+  // the map: a pin pushed into the cork, the string pulled taut
+  if (action.t === 'walk') { audio.sfx('pin', { rate: 0.95 + Math.random() * 0.1 }); audio.sfx('string', { at: 0.14 }); }
+  // a distant tower clock strikes the hour; 6:00 has its own silence
+  const h0 = Math.floor(before.clock / 60), h1 = Math.floor(n.clock / 60);
+  if (h1 > h0 && n.mode.m !== 'over') audio.strike((22 + h1) % 12 || 12);
+  if (!before.crane && n.crane) audio.sfx('bell', { at: h1 > h0 ? 1 : 0, vol: 1.3 }); // 3:15: one bell, like a missed appointment
   if (!before.crane && n.crane) {
     // 3:15 has just passed: say so once, across the whole board
     ui.nui.crane = true;
@@ -1232,7 +1275,8 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
   if (res.error) { toast(esc(res.error)); return false; }
   s.fight = res.state;
   const mark = record(res.events);
-  if (action.t === 'lighter') { flyCard(slotOf, 'burn'); return true; }
+  if (action.t === 'lighter') { audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn'); return true; }
+  if (action.t === 'play') audio.sfx('slide', { rate: 0.95 + Math.random() * 0.1 });
   if (action.t === 'play') {
     const gone = res.state.habitsPlayed.some((c) => c.uid === action.uid) || res.state.burned.some((c) => c.uid === action.uid);
     flyCard(slotOf, gone ? 'gone' : 'discard');
@@ -1360,8 +1404,8 @@ function onClick(ev: MouseEvent): void {
     case 'set-draw': settings.draw = n; saveSettings(); break;
     case 'set-guilt': settings.showGuilt = n === 1; saveSettings(); break;
     case 'set-motion': settings.motion = n === 1; saveSettings(); break;
-    case 'set-music': settings.music = n === 1; saveSettings(); break;
-    case 'set-sfx': settings.sfx = n === 1; saveSettings(); break;
+    case 'set-music': settings.music = n === 1; saveSettings(); audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0); break;
+    case 'set-sfx': settings.sfx = n === 1; saveSettings(); audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0); break;
     case 'set-tips': settings.tips = n === 1; if (n === 1) settings.seen = {}; saveSettings(); break;
     case 'set-full': fullScreen(n === 1); break;
     case 'help-tab': ui.helpTab = n; break;
@@ -1403,6 +1447,9 @@ export function startApp(): void {
   window.addEventListener('error', (e) => showError(e.error ?? e.message));
   try {
     loadSettings();
+    audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
+    // browsers keep sound off until the first click or key press
+    for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
     stage.addEventListener('input', (ev) => {
