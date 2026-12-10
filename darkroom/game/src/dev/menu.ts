@@ -1,7 +1,7 @@
 // The fight test menu: pick any opponent, the hour, the loop and your deck, then fight.
 // It only draws buttons; the screen code (src/ui/app.ts) acts on the clicks.
 import { ALL_CARDS, CARDS, STARTING_DECK } from '../data/cards';
-import { ENCOUNTERS } from '../data/enemies';
+import { ENCOUNTERS, ENEMIES, NOBODIES } from '../data/enemies';
 import { looseCardHtml } from '../ui/card';
 import { esc, label, sc } from '../ui/util';
 
@@ -17,7 +17,7 @@ export const newDevSetup = (): DevSetup => ({
   deck: STARTING_DECK.map((id) => ({ id })), addUp: false,
 });
 
-export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'choirboy'];
+export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'nobody-1', 'choirboy'];
 export const LOOPS = [1, 2, 3, 5, 7];
 
 const opts = (act: string, options: (number | string)[], current: number | string, names?: string[]): string =>
@@ -29,10 +29,11 @@ export function devMenuHtml(d: DevSetup, seedText: string, settings: { nerve: nu
   const up = d.deck.filter((c) => c.up).length;
   return `<div class="screen dev">${sc('headline', 60, 34, -2, 'TEST A FIGHT')}` +
     '<div class="sheet" style="left:60px;top:118px;width:560px;rotate:-.3deg"><h4>WHO</h4><div class="devgrid">' +
-    ENCOUNTER_ORDER.map((id) => `<span class="btnwrap"><button class="pbtn ${id === d.encounter ? 'on' : 'off'}" data-act="dev-enc" data-id="${id}">${label(id === 'cop-and-thug' ? 'Cop and thug' : id === 'deacon' ? 'Deacon, chapel' : id === 'deacon-back' ? 'Deacon, back room' : ENCOUNTERS[id]!.name)}</button></span>`).join('') +
+    ENCOUNTER_ORDER.map((id) => `<span class="btnwrap"><button class="pbtn ${id === d.encounter || (id === 'nobody-1' && d.encounter.startsWith('nobody-')) ? 'on' : 'off'}" data-act="dev-enc" data-id="${id}">${label(id === 'cop-and-thug' ? 'Cop and thug' : id === 'deacon' ? 'Deacon, chapel' : id === 'deacon-back' ? 'Deacon, back room' : id === 'nobody-1' ? 'The nobody' : ENCOUNTERS[id]!.name)}</button></span>`).join('') +
     '</div></div>' +
 
     '<div class="sheet" style="left:650px;top:104px;width:570px;rotate:.4deg"><h4>WHEN AND HOW</h4>' +
+    (d.encounter.startsWith('nobody-') ? `<div class="row"><span class="what">Which nobody (a new game picks one)</span>${opts('dev-nob', [1, 2, 3, 4, 5], Number(d.encounter.slice(7)), NOBODIES.map((id) => ENEMIES[id]!.name.replace(/^An? /, '').replace('dock-gang man', 'dock').replace('beat cop', 'cop').replace('cab driver', 'cab').toUpperCase()))}</div>` : '') +
     `<div class="row"><span class="what">The hour</span>${opts('dev-late', [0, 1], d.late ? 1 : 0, ['BEFORE 1 AM', 'AFTER 1 AM'])}</div>` +
     `<div class="row"><span class="what">Loop (each one after the first: +10%)</span>${opts('dev-loop', LOOPS, d.loop)}</div>` +
     (table

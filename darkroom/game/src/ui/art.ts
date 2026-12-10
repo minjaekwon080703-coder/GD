@@ -43,6 +43,11 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   bodyguard: { swing: 'sap', grab: 'hold' },
   vivian: { silence: 'silence', 'hard-look': 'hardlook', 'last-story': 'goodman', 'good-man': 'goodman', composes: 'compose' },
   whitcomb: { 'smooth-lie': 'smooth', 'make-a-call': 'call', 'the-envelope': 'envelope', 'hurry-lawyer': 'hurry', 'late-edition': 'call' },
+  'nobody-1': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
+  'nobody-2': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
+  'nobody-3': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
+  'nobody-4': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
+  'nobody-5': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
   deacon: { 'sermon-motive': 'sermon', 'sermon-means': 'sermon', 'sermon-opportunity': 'sermon', nod: 'nod', pour: 'pour', leverage: 'leverage' },
   choirboy: { jab: 'jab', hook: 'hookp', counter: 'counter', verse: 'verse' },
 };

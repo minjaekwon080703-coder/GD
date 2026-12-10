@@ -24,7 +24,7 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
-  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon';
+  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5';
 }
 
 export interface EncounterDef {
@@ -40,6 +40,19 @@ export interface EncounterDef {
 
 const hit = (n: number, o: Partial<Extract<Move['fx'][number], { k: 'hit' }>> = {}): Move['fx'][number] => ({ k: 'hit', n, ...o });
 const L = FIGHT.lateJoinOdds;
+
+/** The random nobody (Gameplay.md, The random nobody): one move list, five faces. Each game picks one of them. */
+const NOBODY_MOVES: MoveRow[] = [
+  { id: 'home-all-night', name: 'I was home all night', kind: 'lie', odds: 40, lie: { id: 'home-all-night', tag: 'opportunity', block: 6, perGuard: 4 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 6 damage, and 4 more while the dock thug stands' },
+  { id: 'clam-up', name: 'Clam up', kind: 'stall', odds: 30, fx: [{ k: 'stall', n: 5 }], text: 'A Stall: 5 minutes' },
+  { id: 'bolt', name: 'Bolt', kind: 'other', odds: 30, when: { untilLoop: 5 }, fx: [{ k: 'bolt', turns: 2 }], text: 'He gets away in 2 turns unless you break him first' },
+  { id: 'bolt-fast', name: 'Bolt', kind: 'other', odds: 30, when: { loop: 5 }, fx: [{ k: 'bolt', turns: 1 }], text: 'He knows the way out: he gets away next turn unless you break him first' },
+  { id: 'shout-for-help', name: 'Shout for help', kind: 'other', odds: 15, max: 1, when: { loop: 3 }, fx: [{ k: 'backup', enemy: 'dock-thug' }], text: 'A dock thug runs in. Street cards hit him, and while he stands the lie blocks 4 more' },
+];
+const nobody = (n: 1 | 2 | 3 | 4 | 5, name: string): EnemyDef => ({
+  id: `nobody-${n}`, name, pool: 'composure', hp: [24, 24], puppet: `nob${n}`, usualTag: 'opportunity', openingLie: 'home-all-night', moves: NOBODY_MOVES,
+});
+export const NOBODIES = ['nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5'] as const;
 
 export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   'dock-thug': {
@@ -168,6 +181,11 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'leverage', name: 'Leverage', kind: 'other', fx: [{ k: 'give', card: 'doubt', to: 'deck' }], text: 'Adds a Doubt to your deck' },
     ],
   },
+  'nobody-1': nobody(1, 'A drunk'),
+  'nobody-2': nobody(2, 'A dock-gang man'),
+  'nobody-3': nobody(3, 'A beat cop'),
+  'nobody-4': nobody(4, 'A sailor'),
+  'nobody-5': nobody(5, 'A cab driver'),
   bodyguard: {
     id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'men',
     moves: [
@@ -202,6 +220,12 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },
   // From loop 3, in the jazz club's back room only: Another chair at the table
   'deacon-back': { id: 'deacon-back', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard', 'bodyguard'] },
+  // The random nobody, caught at the scene (3:15-3:45). table: a dock thug who runs in is hit with street cards.
+  'nobody-1': { id: 'nobody-1', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-1'] },
+  'nobody-2': { id: 'nobody-2', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-2'] },
+  'nobody-3': { id: 'nobody-3', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-3'] },
+  'nobody-4': { id: 'nobody-4', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-4'] },
+  'nobody-5': { id: 'nobody-5', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-5'] },
   choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
 };
 

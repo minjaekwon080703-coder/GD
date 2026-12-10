@@ -383,7 +383,7 @@ function oppHtml(s: Session, V: View): string {
     // notes under his strip
     const notes: [string, string][] = [];
     if (v.told.length > spots.length) notes.push(['bt', `AND <b>[${v.told.length - spots.length}]</b> MORE LIES`]);
-    if (V.lawyerIn !== null) notes.push(['bt lie', `LAWYER IN <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
+    if (V.lawyerIn !== null) notes.push(['bt lie', `${V.base.bolting ? 'GONE IN' : 'LAWYER IN'} <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
     if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
     const b = base.enemies.find((x) => x.key === e.key);
     if (b && !V.hold && !V.over) {
@@ -654,7 +654,7 @@ function resultHtml(s: Session): string {
   if (f.kind === 'interrogation') facts.splice(4, 0, ['Lies caught', `${f.caught.length}${cracked ? ' (he cracked)' : ''}`], ['Memory cards earned', r.honestLies.length ? esc(r.honestLies.join(', ')) : 'None']);
   if (settings.showGuilt) facts.push(['Guilt (test panel)', `<span class="red">+${r.guilt}</span>`]);
   const why = r.outcome === 'knockedOut' ? (f.kind === 'street' ? `In a night you would come to ${FIGHT.knockoutSleep} minutes later, with no reward.` : 'He walks out while you are down.')
-    : r.outcome === 'escaped' ? (f.usedKeepsakes.includes('snub-nose') || (ui.night && r.heat >= 2 && !r.cashDelta) ? 'You showed the gun and they scattered. No card, no cash.' : 'He ran off with what he took. No reward.') : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
+    : r.outcome === 'escaped' ? (f.usedKeepsakes.includes('snub-nose') || (ui.night && r.heat >= 2 && !r.cashDelta) ? 'You showed the gun and they scattered. No card, no cash.' : (f.bolting ? 'He got out the door. A missed catch.' : 'He ran off with what he took. No reward.')) : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
     : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : ui.night ? 'Their pockets and a card are yours.' : 'In a night, a reward is offered here.';
   const buttons = ui.night
     ? '<span class="btnwrap"><button class="pbtn big" data-act="n-endfight">CONTINUE</button></span><span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>'
@@ -1413,6 +1413,7 @@ function onClick(ev: MouseEvent): void {
     case 'dev-enc': dev.encounter = el.dataset.id!; break;
     case 'dev-late': dev.late = n === 1; break;
     case 'dev-loop': dev.loop = n; break;
+    case 'dev-nob': dev.encounter = `nobody-${n}`; break;
     case 'dev-ambush': dev.ambush = n === 1; break;
     case 'dev-warned': dev.warned = n === 1; break;
     case 'dev-gossip': dev.gossip = n === 1; break;

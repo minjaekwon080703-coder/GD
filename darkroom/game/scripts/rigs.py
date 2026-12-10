@@ -23,6 +23,11 @@ PUPPETS = {
     'Puppet-vivian-lark-table': ('vivian', ['vivian_t']),
     'Puppet-lyle-whitcomb-table': ('whitcomb', ['whitcomb_t']),
     'Puppet-the-deacon-table': ('deacon', ['deacon_t']),  # his two guards on this board are not used: the bodyguards stay the Deacon's men
+    'Puppet-random-nobody-table-1': ('nob1', ['nob1_t']),
+    'Puppet-random-nobody-table-2': ('nob2', ['nob2_t']),
+    'Puppet-random-nobody-table-3': ('nob3', ['nob3_t']),
+    'Puppet-random-nobody-table-4': ('nob4', ['nob4_t']),
+    'Puppet-random-nobody-table-5': ('nob5', ['nob5_t']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip
