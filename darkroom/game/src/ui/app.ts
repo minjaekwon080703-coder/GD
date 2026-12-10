@@ -21,7 +21,7 @@ import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
-import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
+import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
@@ -40,7 +40,7 @@ import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
-import { newRiddleUi, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { matchbookHtml, newRiddleUi, phoneHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -469,6 +469,12 @@ function pilesHtml(f: Fight): string {
     h += `<div class="mini" style="left:${6 + i * 10}px;top:${58 + i * 18}px;transform:rotate(${((c.uid * 37) % 27) - 13}deg) scale(.42)">${cardHtml(cardView(c, f), c.uid, false)}</div>`;
   });
   h += `<img class="nail" src="game/kit/spike.webp" alt=""><div class="base"></div><span class="n">[${landed.length}]</span></button>`;
+  // Interrogations: how he sits at the table (Gameplay.md, Stances). Once a turn, no Nerve.
+  if (f.kind === 'interrogation') {
+    const tip: Record<Stance, string> = { lean: 'Lean in: Pressure cards deal 2 more, his words cost you 1 more minute.', sit: 'Sit back: his words cost you 1 minute less, Pressure cards deal 1 less.', stand: 'Stand up: Evidence cards deal 2 more, no Calm cards.' };
+    h += '<div class="f-stance">' + (['lean', 'sit', 'stand'] as Stance[]).map((x) =>
+      `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${tip[x]}">${x === 'lean' ? 'LEAN IN' : x === 'sit' ? 'SIT BACK' : 'STAND UP'}</button>`).join('') + '</div>';
+  }
   return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span>END TURN</span></span></button>';
 }
 
@@ -723,6 +729,8 @@ function overlayHtml(): string {
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; }) + sideCardHtml(ui.night);
   }
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
+  if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
+  if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
@@ -782,7 +790,7 @@ function drawScreen(): void {
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
-  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ' fp' : '') + lookClasses(); // interrogations are first person
+  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ` fp${ui.sess.fight.stance ? ` stance-${ui.sess.fight.stance}` : ''}` : '') + lookClasses(); // interrogations are first person
   // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
   { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); } // full red at the worst tier
   if (fight) {
@@ -1506,6 +1514,16 @@ function onClick(ev: MouseEvent): void {
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
     case 'side-read': nightDo({ t: 'sideNote' }); break;
+    case 'phone-key': {
+      // The office phone: four numbers and it rings through; the call's words go in the notebook and a notice.
+      const k = el.dataset.k ?? '';
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      ui.riddle.input += k;
+      if (ui.riddle.input.length < 4) break;
+      const number = ui.riddle.input; ui.riddle = newRiddleUi();
+      if (ui.night) { const st = stepNight(ui.night, { t: 'dial', number }); if (!st.error) nightDo({ t: 'dial', number }); ui.riddle.said = st.error ? (st.error === 'Nobody picks up' ? 'It rings and rings. Nobody picks up.' : 'Dead air. Whoever it was, they’re gone.') : (st.state.log[st.state.log.length - 1]?.text ?? ''); }
+      break;
+    }
     case 'riddle-key': case 'riddle-try': {
       const which = ui.overlay?.startsWith('riddle-') ? ui.overlay.slice(7) as Riddle : null;
       if (!which) break;
@@ -1541,6 +1559,7 @@ function onClick(ev: MouseEvent): void {
       else if (!s.fight.hand.length) toast('No cards in your hand to burn.');
       else ui.burning = !ui.burning;
       break;
+    case 'stance': if (s && el.dataset.s) act({ t: 'stance', s: el.dataset.s as Stance }, null); break;
     case 'end': ui.burning = false; ui.picking = null; if (s) act({ t: 'end' }, null); break;
   }
   render();

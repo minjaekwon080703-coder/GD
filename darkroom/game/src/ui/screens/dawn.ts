@@ -52,6 +52,11 @@ const FLAVOR: Record<number, string> = {
 };
 /** How the room works, in the voice's words on the first night (instead of a row of key hints on the screen). */
 const ROOM = 'You know this room, Walter. Four keys walk you through it: W, A, S, D. Your head turns where your hand goes. The city’s laid out on your table. Lean over it with the long bar, lift your hat, and set it down where you mean to be. Put a finger on anything worth a second thought.';
+// The voice mentions the weather, so the window and the night's rules are taught by the call (PLACEHOLDER lines).
+const WEATHER_LINE: Partial<Record<Night['weather'], string>> = {
+  rain: 'Rain tonight. Crossing town will take you longer, but nobody looks twice at a man in the rain.',
+  fog: 'Fog off the bay. You won’t see the places you know until you’re on top of them.',
+};
 const POSTSCRIPT = ['I can hear him in your voice tonight.', 'Be careful what you lean on.', 'You’re starting to sound like the man in the photograph.'];
 
 /** The hint the voice gives, by progress: the first row of Writing.md's table that fits what this build can know. */
@@ -72,6 +77,7 @@ function hintFor(n: Night, loop: number): string {
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
   const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
+  if (WEATHER_LINE[n.weather]) lines.push(WEATHER_LINE[n.weather]!);
   return { text: lines.join('\n\n'), hint };
 }
 

@@ -2,13 +2,13 @@
 // the room, from its spot: the shelf crossword, the wall safe, the corner cabinet, the loose floorboard.
 // The room opens one by setting the overlay to "riddle-<which>" (data-act="open" data-what="riddle-safe").
 // No prompts: what's written on the objects is the only guide.
-import { CABINET_FRAMES, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
+import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
-import { SIDE_CASE } from '../../data/sides';
+import { SIDE_CASE, SIDE_CASES } from '../../data/sides';
 import { STOP_NAME } from '../../data/night';
 import { printOf } from '../night';
 
-export interface RiddleUi { input: string }
+export interface RiddleUi { input: string; /** What the phone said on the last call. */ said?: string }
 export const newRiddleUi = (): RiddleUi => ({ input: '' });
 
 const DIAL: [string, string][] = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PRS'], ['8', 'TUV'], ['9', 'WXY'], ['0', 'OPER']];
@@ -115,4 +115,35 @@ export function sideCardHtml(n: Night | null): string {
   return `<div class="side-card" style="position:absolute;right:34px;top:236px;width:220px;padding:12px 14px;rotate:2deg;background:#d9d2c2;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:17px;color:#1b1b1b;z-index:5">` +
     `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[SIDE] ${esc(c.title)}</div>` +
     (sr.stage === 'clue' ? `<div style="font-family:'Reenie Beanie','Courier Prime',cursive;font-size:21px;line-height:21px;color:#2a2a6a">${esc(STOP_NAME[c.catchAt])}, ${clock(c.from)} to ${clock(c.to)}</div>` : '<div>No lead yet.</div>') + '</div>';
+}
+
+// ---------- matchbooks: the bowl on his desk (Gameplay.md, Matchbooks). Opened as the overlay "matchbooks". ----------
+export function matchbookHtml(n: Night): string {
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` +
+    line('A glass bowl on the desk, full of matchbooks. One from every place I’ve walked into.', 80);
+  MATCH_SETS.forEach((set, r) => {
+    const done = matchSetDone(n.run, set.id);
+    h += `<div style="position:absolute;left:200px;top:${170 + r * 150}px;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#c9c1b0">${esc(set.name.toUpperCase())}${done ? '  [COMPLETE]' : ''}</div>`;
+    set.kinds.forEach((k, i) => {
+      const have = !!n.run.matchbooks?.includes(k);
+      const num = have ? SIDE_CASES.find((c) => c.hidden?.matchbook === k)?.hidden?.number : undefined;
+      h += `<div style="position:absolute;left:${200 + i * 170}px;top:${200 + r * 150}px;width:150px;height:84px;rotate:${[-3, 2, -1][i]}deg;${have ? 'background:#b8a98e;box-shadow:0 6px 12px rgba(0,0,0,.6)' : 'border:2px dashed #555'};font-family:'Top Secret','Courier New',monospace;font-size:14px;line-height:84px;text-align:center;color:${have ? '#1b1b1b' : '#555'}">${have ? esc(STOP_NAME[k].toUpperCase()) : '?'}${num ? `<span style="position:absolute;right:8px;bottom:-22px;line-height:20px;font-family:'Reenie Beanie',cursive;font-size:22px;color:#c9c1b0">${num}</span>` : ''}</div>`;
+    });
+    if (done) h += `<div style="position:absolute;left:730px;top:${210 + r * 150}px;width:420px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:24px;line-height:26px;color:#c9c1b0">${esc(set.gives)}</div>`;
+  });
+  return h + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[PUT IT DOWN]</button></div>`;
+}
+
+// ---------- the office phone (Gameplay.md, Matchbook phone numbers). Opened as the overlay "phone". ----------
+export function phoneHtml(u: RiddleUi): string {
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` +
+    stamp('THE OFFICE PHONE', 200, 60) + line('Black bakelite, heavy as a brick. Four numbers gets you anywhere in this town.', 130);
+  DIAL.forEach(([d, ls], i) => {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2, x = Math.round(640 + Math.cos(a) * 150 - 32), y = Math.round(390 + Math.sin(a) * 150 - 32);
+    h += `<button data-act="phone-key" data-k="${d}" aria-label="dial ${d}" style="position:absolute;left:${x}px;top:${y}px;width:64px;height:64px;border-radius:50%;border:0;padding:0;text-align:center;cursor:pointer;background:#b9b2a2;box-shadow:inset 0 0 0 3px #2a2a2a;font-family:'Top Secret','Courier New',monospace;color:#151515"><b style="font-size:22px;display:block;line-height:26px">${d}</b><span style="font-size:10px">${ls}</span></button>`;
+  });
+  h += `<div style="position:absolute;left:575px;top:360px;width:130px;font-family:'Top Secret','Courier New',monospace;font-size:30px;text-align:center;color:#c9c1b0">${esc(u.input.padEnd(4, '_'))}</div>` +
+    key('phone-key', 'data-k="<"', 'HANG UP', 545, 600, 190) +
+    (u.said ? `<div style="position:absolute;left:860px;top:250px;width:360px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:25px;line-height:28px;color:#e2d9c6">${esc(u.said)}</div>` : '');
+  return h + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[PUT IT DOWN]</button></div>`;
 }

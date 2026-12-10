@@ -87,14 +87,15 @@ function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here'
     tip += n.run.seen[s.kind] ? `. Moreau is here ${hoursOf(s.kind)}.` : '. You have not seen Moreau here yet.';
     if (state === 'next') tip += moreauAt(n, s.kind) >= 0 ? ' He should be in now.' : n.run.seen[s.kind] ? ' He is not in now.' : '';
   }
+  if (s.up && s.cat) tip += '. A black cat sits on the step.';
   const named = s.up && !PRINT[s.kind];
   const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
     (s.up ? '' : '<b class="q">?</b>') + (named ? `<b class="nm">${label(STOP_NAME[s.kind])}</b>` : '') +
     `<span class="pin"></span><em>${s.up ? label(STOP_NAME[s.kind]) : 'FACE DOWN'}</em>`;
   const style = `left:${x - 52}px;top:${y - 38}px;rotate:${((s.row * 7 + x) % 9) - 4}deg`;
   return state === 'next'
-    ? `<button class="n-pin next${s.up ? '' : ' down'}" style="${style}" data-act="${act}" data-lane="${s.lane}" title="${esc(tip)}">${inner}</button>`
-    : `<div class="n-pin ${state}${s.up ? '' : ' down'}" style="${style}" title="${esc(tip)}">${inner}</div>`;
+    ? `<button class="n-pin next${s.up ? '' : ' down'}${s.up && s.cat ? ' has-cat' : ''}" style="${style}" data-act="${act}" data-lane="${s.lane}" title="${esc(tip)}">${inner}</button>`
+    : `<div class="n-pin ${state}${s.up ? '' : ' down'}${s.up && s.cat ? ' has-cat' : ''}" style="${style}" title="${esc(tip)}">${inner}</div>`;
 }
 function thread(x0: number, y0: number, x1: number, y1: number, cls: string): string {
   const len = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
@@ -335,7 +336,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-side="${n.run.side?.stage ?? ''}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : '') + testHtml(n, u, opts) +

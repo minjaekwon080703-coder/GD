@@ -184,6 +184,7 @@ export function incoming(f: Fight): Incoming[] {
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
+        if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
         for (let i = 0; i < (x.times ?? 1); i++) {
@@ -212,6 +213,7 @@ export function whyNot(f: Fight, c: CardInst): string | null {
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
+  if (f.kind === 'interrogation' && f.stance === 'stand' && r.def.type === 'calm') return 'Standing up: no Calm cards';
   if (r.kw.sellOut && !sellable(f, c).length) return 'Sell out: you need a real card in your hand to burn';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
@@ -270,6 +272,16 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
 
   if (action.t === 'end') {
     endTurn(f, events);
+    return { state: f, events };
+  }
+
+  if (action.t === 'stance') {
+    // Stances (Gameplay.md): only across the interrogation table, once a turn, no Nerve.
+    if (f.kind !== 'interrogation') return fail('Only across the table');
+    if (f.stance === action.s) return fail('Already');
+    if (f.stanceTurn === f.turn) return fail('Once a turn');
+    f.stance = action.s; f.stanceTurn = f.turn;
+    events.push({ t: 'stance', s: action.s });
     return { state: f, events };
   }
 
@@ -663,6 +675,9 @@ const solarize = (n: number, ctx: Ctx): number => (ctx.solar ? Math.floor(n * FI
 
 function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
   let n = solarize(base, ctx) + f.edge + ctx.bonus;
+  if (f.stance === 'lean' && (ctx.type === 'pressure' || ctx.type === 'strike/pressure')) n += FIGHT.stanceBonus;
+  if (f.stance === 'stand' && ctx.type === 'evidence') n += FIGHT.stanceBonus;
+  if (f.stance === 'sit' && (ctx.type === 'pressure' || ctx.type === 'strike/pressure')) n -= 1;
   if (ctx.type === 'strike') {
     n += flagTotal(f, 'strikePlus') + flagTotal(f, 'killerInstinct') * ctx.strikesBefore;
     if (hasFlag(f, 'rhythm') && ctx.strikesBefore === 2) n *= 2;
@@ -993,6 +1008,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
+        if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
         for (let i = 0; i < (x.times ?? 1); i++) {
           tried += n;
           const stop = noCalm ? 0 : Math.min(f.calm, x.halfCalm ? Math.floor(n / 2) : n);

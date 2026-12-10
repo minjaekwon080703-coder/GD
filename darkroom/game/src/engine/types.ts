@@ -148,6 +148,7 @@ export interface CardInst {
 /** double: Fuse, the effect repeats the first time it's played each fight. solar: Push it,
  * +50% to its numbers once 30 minutes are lost this fight. fog: Push it, costs 1 less and Fades.
  * ruined: Push it went wrong, the print went black and is a Wound for the night. */
+export type Stance = 'lean' | 'sit' | 'stand';
 export type Finish = 'double' | 'solar' | 'fog' | 'ruined';
 
 // ---------- opponents ----------
@@ -281,6 +282,10 @@ export interface Fight {
   guiltTier?: number;
   /** His old self has cut in this fight (at most once per interrogation). */
   oldSelfDone?: boolean;
+  /** Interrogations: how Kessler sits at the table (Gameplay.md, Stances). None until he picks one. */
+  stance?: Stance;
+  /** The turn the stance was last changed (once a turn). */
+  stanceTurn?: number;
   /** Lean on him has spoken this fight. */
   leanSpoke?: boolean;
   kind: FightKind;
@@ -403,11 +408,13 @@ export type Event =
   | { t: 'oldSelf'; text: string; id?: string }
   /** People remember failure: Kessler's changed opener, or their uneasy deja vu (Gameplay.md). */
   | { t: 'remember'; who: 'kessler' | 'them'; text: string }
+  | { t: 'stance'; s: Stance }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =
   | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number }
   | { t: 'end' }
+  | { t: 'stance'; s: Stance } // interrogations: lean in, sit back or stand up, once a turn, free
   | { t: 'lighter'; uid: number }
   | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
   | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook

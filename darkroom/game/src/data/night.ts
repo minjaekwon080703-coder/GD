@@ -19,6 +19,8 @@ export const NIGHT = {
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
   ambushPerHeat: 0.02,
+  rainCross: 5, // rain: each lane crossed takes 5 more minutes (DRAFT)
+  rainAmbush: 0.5, // rain: ambush odds halved (DRAFT)
   heatMax: 10,
   heatStreetFight: 1,
   heatFailedInterrogation: 3,
