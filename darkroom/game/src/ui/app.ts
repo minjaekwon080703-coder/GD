@@ -38,7 +38,7 @@ import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import * as audio from './audio';
-import { matchbookHtml, newRiddleUi, phoneHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -728,6 +728,8 @@ function overlayHtml(): string {
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
+  if (o === 'call' && ui.night) return callHtml(ui.night);
+  if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
@@ -1289,6 +1291,7 @@ function nightDo(action: NightAction): boolean {
   const step = stepNight(before, action);
   if (step.error) { toast(esc(step.error), 2400); return false; }
   const n = ui.night = step.state;
+  if (n.call && !ui.overlay) ui.overlay = 'call'; // the phone booth rings: the call comes up by itself
   if (n.mode.m === 'fight' && n.fight) {
     if (before.mode.m !== 'fight') {
       // a fight starts: the fight screen takes over until it is done
@@ -1508,6 +1511,8 @@ function onClick(ev: MouseEvent): void {
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
     case 'side-read': nightDo({ t: 'sideNote' }); break;
+    case 'call-answer': if (nightDo({ t: 'callAnswer', yes: el.dataset.yes === '1' })) ui.overlay = null; break;
+    case 'carry': nightDo({ t: 'carry', id: el.dataset.id || null }); break;
     case 'phone-key': {
       // The office phone: four numbers and it rings through; the call's words go in the notebook and a notice.
       const k = el.dataset.k ?? '';

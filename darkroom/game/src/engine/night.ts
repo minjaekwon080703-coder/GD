@@ -44,10 +44,47 @@ export interface Run {
   matchbooks?: StopKind[];
   /** The stray cat: how many loops you've followed it (one a loop), and the loop of the last one. */
   cat?: { steps: number; loop: number };
+  /** Keepsakes unlocked for good (the office riddles, side cases): one can be carried from 10:00. */
+  unlocked?: string[];
+  /** The unlocked keepsake he carries from 10:00, picked at the office shelf. */
+  carry?: string;
+  /** Story bits that play once a game: the lighter-and-matchbook question, Lean on him left at the chapel. */
+  once?: { askedLighter?: boolean; leanLeft?: boolean; leanAnswered?: boolean };
 }
 /** Follow the stray cat this many times (one a loop) and it leads you to the stash (DRAFT). */
 export const CAT_STEPS = 3;
 export const CAT_STASH = 30;
+/** A keepsake unlocked for good: the office shelf can send it out with him from 10:00. */
+function unlock(n: Night, id: string): void { if (!(n.run.unlocked ??= []).includes(id)) n.run.unlocked.push(id); }
+// The first suspect to notice the lighter and the matchbook he never uses (Gameplay.md, Starting deck story tie-ins). PLACEHOLDER lines.
+const LIGHTER_ASK: Record<string, string> = {
+  vivian: 'A lighter and a book of matches, and you never light a thing. What are you keeping them for, detective?',
+  whitcomb: 'You carry fire twice over and never use it. A man like that is saving it for something.',
+  deacon: 'Two flames in your pocket, and both of them cold. The Lord notices these things. So do I.',
+  moreau: 'Those matches. Where did you get those matches?',
+  any: 'You’ve got a lighter and a book of matches. Why carry both if you never smoke?',
+};
+
+/** A stray clue: it moves an open side case on, or pins a suspect's hours, or says nothing new. */
+function strayClue(n: Night): string | null {
+  const sid = sideNow(n.run), sr = n.run.side;
+  if (sid && sr && sr.stage === 'open') { sr.stage = 'clue'; sr.loop = n.run.loop; const c = SIDE_CASE[sid]!; return `A scrap about ${c.title.toLowerCase()}: ${c.clue}`; }
+  const miss = (['vivian', 'whitcomb', 'deacon'] as const).find((id) => !n.run.sightings.some((x) => x.startsWith(`${id}@`)));
+  if (miss) { const p = SUSPECTS[miss].schedule[0]!; n.run.sightings.push(`${miss}@${p.place}`); return `A note with ${SUSPECTS[miss].name}'s hours at the ${STOP_NAME[p.place].toLowerCase()} on it.`; }
+  return null;
+}
+
+/** What the voice says in the phone booth. One true thing, said sideways; now and then a favor. PLACEHOLDER lines. */
+function phoneCall(n: Night): { text: string; favor?: boolean } {
+  const [favorRoll, r1] = nextFloat(n.rng); n.rng = r1;
+  if (n.heat >= 3 && favorRoll < 1 / 3) return { text: '“They’re looking for you, detective. I can make them look somewhere else. You’d owe me.”', favor: true };
+  const hid = SIDE_CASES.find((c) => c.hidden && !n.run.matchbooks?.includes(c.hidden.matchbook) && !n.run.side?.ids.includes(c.id));
+  const [pick, r2] = nextInt(n.rng, 0, 2); n.rng = r2;
+  if (pick === 0 && hid) return { text: `“Ever read the inside of a matchbook from the ${STOP_NAME[hid.hidden!.matchbook].toLowerCase()}? People write the strangest things.”` };
+  if (pick <= 1) { const t = strayClue(n); if (t) return { text: `“You’re looking in the wrong places.” ${t}` }; }
+  for (const row of n.map.rows.slice(n.row, n.row + NIGHT.tipRows)) for (const s of row) s.up = true;
+  return { text: `“Look three streets ahead, detective. Then look again.” The next ${NIGHT.tipRows} rows turn face-up.` };
+}
 // What Kessler notices, the first and second time (PLACEHOLDER lines for the writing chat).
 const CAT_LINES = [
   'A black cat on the step, watching you like it knows you. It slips off down the alley before you can reach it.',
@@ -145,6 +182,8 @@ export interface Night {
   weather: Weather;
   /** The rackets' matchbook set: its first-fight Nerve is used tonight. */
   racketsUsed?: boolean;
+  /** The phone booth's call, waiting to be read (and maybe answered yes or no). */
+  call?: { text: string; favor?: boolean };
   rng: Rng;
   run: Run;
   settings: NightSettings;
@@ -207,6 +246,8 @@ export type NightAction =
   | { t: 'riddle'; which: Riddle; answer?: string }
   | { t: 'sideNote' }
   | { t: 'dial'; number: string }
+  | { t: 'callAnswer'; yes: boolean }
+  | { t: 'carry'; id: string | null }
   | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
@@ -317,6 +358,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     const spots = n.map.rows.slice(2, -2).flat().filter((s) => !s.reserved && !['fight', 'flashback', 'waterfront'].includes(s.kind));
     if (spots.length) spots[nextInt(seedRng(`${seed}/cat${run.loop}`), 0, spots.length - 1)[0]]!.cat = true;
   }
+  if (n.run.carry && n.run.unlocked?.includes(n.run.carry) && !n.keepsakes.includes(n.run.carry)) n.keepsakes.push(n.run.carry); // carried from the office shelf
   if (matchSetDone(n.run, 'bars')) n.cash += 5;
   if (matchSetDone(n.run, 'allnight')) n.coffee += 1;
   // Fog: the regular places (hotel, Courier, jazz club, chapel, studio, pub, pier) start face-down past the first row.
@@ -433,7 +475,17 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const step = startFight(setup);
   n.fight = step.state;
   n.mode = { m: 'fight', src, stage };
-  return [...remembered(n, failKey(src, encounter)), ...step.events];
+  const extra: Event[] = [];
+  const once = (n.run.once ??= {});
+  if (suspect && !once.askedLighter && n.deck.some((c) => c.id === 'matchbook')) {
+    once.askedLighter = true;
+    extra.push({ t: 'remember', who: 'them', text: LIGHTER_ASK[src] ?? LIGHTER_ASK.any! });
+  }
+  if (suspect && once.leanLeft && !once.leanAnswered) {
+    once.leanAnswered = true;
+    extra.push({ t: 'oldSelf', text: 'You left me on a rail with the candles. Cute. I’m still the hand you reach with.' });
+  }
+  return [...remembered(n, failKey(src, encounter)), ...extra, ...step.events];
 }
 
 function streetEncounter(n: Night, lane: Lane): string {
@@ -492,6 +544,14 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     return begin(n, side.encounter, 'side');
   }
 
+  if (stop.kind === 'phone') {
+    // The phone booth: it rings as you pass. The voice, cryptic; sometimes it offers a favor (Gameplay.md).
+    n.clock += NIGHT.phoneMinutes;
+    n.call = phoneCall(n);
+    say(n, 'stop', `The phone booth rings. ${n.call.text}`);
+    n.mode = { m: 'map' };
+    return [];
+  }
   if (stop.kind === 'fight') {
     chosenFightHeat(n, 'A street fight');
     return begin(n, streetEncounter(n, lane), 'street');
@@ -595,6 +655,7 @@ function endFight(n: Night): Event[] {
       const keep = side.keepsake && !n.keepsakes.includes(side.keepsake) && n.keepsakes.length < NIGHT.keepsakeSlots ? side.keepsake : null;
       if (keep) n.keepsakes.push(keep);
       else { n.cash += side.cash; n.stats.cashEarned += side.cash; }
+      if (side.keepsake) unlock(n, side.keepsake);
       say(n, 'good', `${side.title}, closed. ${side.done}${keep ? '' : ` $${side.cash}.`}`);
       sr.at++;
       sr.stage = sr.at < sr.ids.length ? (SIDE_CASE[sr.ids[sr.at]!]?.hidden ? 'open' : 'note') : 'done';
@@ -692,6 +753,11 @@ function endFight(n: Night): Event[] {
     n.cash += cash;
     n.stats.cashEarned += cash;
     say(n, 'good', `From their pockets: $${cash}.`);
+    if (mode.src === 'street' || mode.src === 'ambush') {
+      const [hit, roll, rng] = rollChance(n.rng, NIGHT.strayClueOdds); n.rng = rng;
+      say(n, 'roll', `Stray clue: ${NIGHT.strayClueOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
+      if (hit) { const t = strayClue(n); if (t) say(n, 'good', `Something else falls out of their pockets. ${t}`); }
+    }
     if (dawnCheck(n)) return [];
     n.fight = null;
     n.mode = { m: 'reward', cards: rewardCards(n, 'street'), why: 'You won. Take one.' };
@@ -786,6 +852,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       pay(); s.used = true;
       n.deck = n.deck.filter((x) => x !== c);
       s.note = `${CARDS[c.id]!.name} is gone from your deck.`;
+      if (c.id === 'lean-on-him' && !n.run.once?.leanLeft) { (n.run.once ??= {}).leanLeft = true; say(n, 'stop', 'The first time you leave Lean on him on the chapel rail. The candles don’t flicker. You almost wish they had.'); }
       if (n.keepsakes.includes('rosary')) {
         const w = n.deck.find((x) => x.id === 'wound');
         if (w) { n.deck = n.deck.filter((x) => x !== w); s.note += ' The rosary takes a Wound with it.'; }
@@ -974,6 +1041,29 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     n.drop = null;
     return done();
   }
+  if (action.t === 'callAnswer') {
+    // The phone booth's favor: say yes and the voice takes Heat off, for hidden Guilt.
+    if (!n.call) return fail('Nobody on the line');
+    const fav = n.call.favor;
+    n.call = undefined;
+    if (fav && action.yes) { addHeat(n, -NIGHT.phoneFavor[0], 'A favor on the phone'); n.run.guilt += NIGHT.phoneFavor[1]; say(n, 'stop', '“Done. Don’t thank me. You’ll pay.”'); }
+    else if (fav) say(n, 'stop', '“Suit yourself, detective.” The line clicks.');
+    return done();
+  }
+  if (action.t === 'carry') {
+    // The office shelf: one unlocked keepsake goes with him from 10:00 (it takes a slot), picked before the first step.
+    if (n.mode.m !== 'map' || n.row !== 0) return fail('Only before you leave the office');
+    if (action.id !== null && !n.run.unlocked?.includes(action.id)) return fail('Not unlocked');
+    if (n.run.carry) n.keepsakes = n.keepsakes.filter((k) => k !== n.run.carry);
+    n.run.carry = action.id ?? undefined;
+    if (action.id) {
+      if (n.keepsakes.includes(action.id)) return done();
+      if (n.keepsakes.length >= NIGHT.keepsakeSlots) return fail('Your pockets are full');
+      n.keepsakes.push(action.id);
+      say(n, 'stop', `You take ${KEEPSAKE[action.id]?.name ?? action.id} off the shelf.`);
+    }
+    return done();
+  }
   if (action.t === 'dial') {
     // The office phone: a number from inside a matchbook opens a hidden side case (the call is its note).
     if (n.mode.m !== 'map') return fail('Not now');
@@ -1005,6 +1095,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     (n.run.office ??= []).push(action.which);
     const k = OFFICE_KEEPSAKES[action.which];
     if (k && !n.keepsakes.includes(k) && n.keepsakes.length < NIGHT.keepsakeSlots + 1) n.keepsakes.push(k);
+    if (k) unlock(n, k);
     if (action.which === 'crossword') say(n, 'good', 'The street map goes up on the office wall: every night now starts with the first rows of pins face-up.');
     if (action.which === 'safe') say(n, 'good', 'The safe opens: a brass key, and a lucky silver dollar.');
     if (action.which === 'cabinet') say(n, 'good', 'The cabinet opens: a screwdriver, and an old coat with a fourth pocket.');

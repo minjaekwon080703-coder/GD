@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { stepFight } from '../src/engine/fight';
-import { matchSetDone, newNight, newRun, walkOptions } from '../src/engine/night';
+import { matchSetDone, newNight, newRun, stepNight, walkOptions } from '../src/engine/night';
 import { act, begin, hand, hp, play } from './helpers';
 import { bad, go, night, SET, visit } from './night-helpers';
 
@@ -92,5 +92,41 @@ describe('matchbook phone numbers', () => {
     expect(bad(m, { t: 'dial', number: '4417' })).toBe('The line is dead now');
     const done = night('ph2'); done.run.matchbooks = ['hotel']; done.run.side = { ids: ['camera'], at: 1, stage: 'done', loop: 1 };
     expect(go(done, { t: 'dial', number: '0512' }).run.side).toMatchObject({ at: 1, stage: 'open', ids: ['camera', 'room512'] });
+  });
+});
+
+describe('the four planned pieces', () => {
+  it('carries one unlocked keepsake from the office shelf, every night until put back', () => {
+    const n = night('carry');
+    expect(bad(n, { t: 'carry', id: 'rosary' })).toBe('Not unlocked');
+    n.run.unlocked = ['rosary'];
+    const m = go(n, { t: 'carry', id: 'rosary' });
+    expect(m.keepsakes).toEqual(['lighter', 'rosary']);
+    expect(newNight({ ...m.run, loop: 2 }, 'carry2', SET).keepsakes).toEqual(['lighter', 'rosary']);
+    expect(go(m, { t: 'carry', id: null }).keepsakes).toEqual(['lighter']);
+    expect(bad(visit(m, 'diner'), { t: 'carry', id: 'rosary' })).toBe('Only before you leave the office');
+  });
+  it('the phone booth rings: a hint, or with Heat a favor for hidden Guilt', () => {
+    const a = visit(night('pb'), 'phone');
+    expect(a.mode.m).toBe('map'); expect(a.call?.text).toBeTruthy();
+    let favor = null;
+    for (let i = 0; i < 30 && !favor; i++) { const v = visit(night(`pb${i}`), 'phone', 'docks', (x) => { x.heat = 5; }); if (v.call?.favor) favor = v; }
+    expect(favor).not.toBeNull();
+    const yes = go(favor!, { t: 'callAnswer', yes: true });
+    expect(yes.heat).toBe(favor!.heat - 3); expect(yes.run.guilt).toBe(favor!.run.guilt + 2); expect(yes.call).toBeUndefined();
+  });
+  it('the first suspect asks about the lighter and the matchbook, once a game', () => {
+    const n = visit(night('lt'), 'studio');
+    const r = stepNight(n, { t: 'stop', do: 'interrogate' });
+    expect(r.error).toBeUndefined();
+    expect(r.events.some((e) => e.t === 'remember' && e.who === 'them' && e.text.includes('matches'))).toBe(true);
+    expect(r.state.run.once?.askedLighter).toBe(true);
+  });
+  it('Lean on him left at the chapel: a line the first time, then his old self answers', () => {
+    let n = visit(night('ch'), 'chapel');
+    const lean = n.deck.find((c) => c.id === 'lean-on-him')!;
+    n = go(n, { t: 'stop', do: 'remove', uid: lean.uid });
+    expect(n.run.once?.leanLeft).toBe(true);
+    expect(n.log.some((l) => l.text.includes('chapel rail'))).toBe(true);
   });
 });
