@@ -856,3 +856,12 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .fp.stance-sit .fp-hand { translate: 0 18px; }
 .fp.stance-stand #opps { scale: .97; translate: -300px 34px; }
 .fp.stance-stand .fp-hand { translate: 0 40px; }
+
+/* The sweat bead: a lie told, and one bead of torn white paper slides down his temple (Dec 10, 2026). */
+.o-pz .sweat { position: absolute; left: 84%; top: 30%; width: 16px; height: 22px; z-index: 9; pointer-events: none;
+  background: #d9d6cc; border-radius: 50% 50% 50% 50% / 62% 62% 40% 40%; clip-path: polygon(50% 0, 78% 34%, 96% 62%, 86% 90%, 52% 100%, 14% 92%, 3% 60%, 24% 32%);
+  box-shadow: inset -2px -3px 0 rgba(0,0,0,.28); filter: drop-shadow(1px 2px 1px rgba(0,0,0,.55));
+  animation: sweat-run 2.5s cubic-bezier(.6, 0, .9, .6) forwards; }
+.o-pz .sweat.on-face { left: 90%; top: 0; }
+@keyframes sweat-run { 0% { opacity: 0; transform: translateY(0) scale(.4); } 14% { opacity: 1; transform: translateY(0) scale(1); } 45% { transform: translateY(12px); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(120px) scaleY(1.15); } }
+.less-motion .o-pz .sweat { animation-duration: 1.2s; }

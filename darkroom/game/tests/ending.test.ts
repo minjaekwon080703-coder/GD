@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { NIGHT } from '../src/data/night';
 import { begin, end, hand, hp, play, shows } from './helpers';
-import { dirtyMoves, mostPlayed, nextNight, shawMove, type Night } from '../src/engine/night';
+import { GUARDS, dirtyMoves, mostPlayed, nextNight, shawMove, type Night } from '../src/engine/night';
 import { bad, go, night, visit, win, lose } from './night-helpers';
 
 const clues = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it'];
@@ -121,6 +121,19 @@ describe('the accusation and the precinct', () => {
     expect(w.run.nobody).not.toBe(n.run.nobody);
     expect(w.run.memories).not.toContain('nobody-home');
     expect(go(n, { t: 'accuse', who: 'him' }).run.accused).toBe('him');
+  });
+
+  it('after a warning a new random tough stands over the nobody; beat him and the questioning starts', () => {
+    const n = night();
+    n.run.memories.push(...clues);
+    const w = go(n, { t: 'accuse', who: 'vivian' });
+    expect(GUARDS).toContain(w.run.guard);
+    let s = visit(at(w, 320), 'waterfront');
+    s = go(s, { t: 'stop', do: 'question', id: 'nobody' });
+    expect(s.fight!.encounter).toBe(w.run.guard);
+    s = win(s);
+    expect(s.guardDown).toBe(true);
+    expect(s.fight!.encounter).toBe(`nobody-${w.run.nobody}`);
   });
 
   it('the precinct opens only after 3:15 and after the accusation', () => {
