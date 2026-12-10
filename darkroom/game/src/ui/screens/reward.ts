@@ -8,6 +8,7 @@ import { placeArt, placeName, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
 import { cardView, looseCardHtml } from '../card';
 import { fill, raw, type Vals } from '../tpl';
+import { typed } from '../typer';
 import { stampTime } from '../util';
 
 /** What the screen needs to remember between clicks. */
@@ -56,7 +57,7 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
     slumpStreet: !room && !a.none, standStreet: !room && a.stand, slumpRoom: room && !a.none,
     hd: (h % 12) * 30 + m * 0.5, md: m * 6, time: stampTime(22 * 60 + n.clock),
     placeName: placeName(a.place), resultStamp: a.stamp, resultColor: a.none ? '#a4a4a4' : '#b4b4b4',
-    hasClue: !!a.clue, clueTag: a.clue ? `[${a.clue.tag.toUpperCase()}]` : '', clueText: a.clue?.text ?? '', clueFly: fly,
+    hasClue: !!a.clue, clueTag: a.clue ? `[${a.clue.tag.toUpperCase()}]` : '', clueText: typed(a.clue?.text ?? '', 'them'), clueFly: fly,
     hasCash: a.cashGain > 0, cashTag: `[+$${a.cashGain}]`, cashX: room ? 170 : 160, cashY: room ? 470 : 472, cashFly: fly,
     hasHeat: a.heat > 0, heatStamp: `[+${a.heat} HEAT]`, heatX: a.none ? 520 : 1060, heatY: a.none ? 300 : 500,
     envCls: a.taken ? 'rise' : '', deckCount: n.deck.length,

@@ -38,6 +38,7 @@ import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import * as audio from './audio';
+import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -728,6 +729,7 @@ function lookClasses(): string {
 }
 function render(): void {
   drawScreen();
+  typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
 /** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
@@ -1175,7 +1177,7 @@ function dawnType(): void {
   if (d.n >= d.text.length || !settings.motion || !pace) { d.n = d.text.length; dawnTyped(); render(); return; }
   const ch = d.text[d.n]!;
   d.n++;
-  if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); audio.typeKey(); }
+  if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); audio.typeKey(1.18); } // the voice's own key
   if (d.n === 1) audio.setScene(soundScene());
   const line = document.querySelector('.scr-dawn .voice')?.firstChild;
   if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
@@ -1450,6 +1452,8 @@ export function startApp(): void {
     audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
     // browsers keep sound off until the first click or key press
     for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });
+    // a click while a line is typing shows it whole
+    stage.addEventListener('pointerdown', () => { if (typing()) finishAll(); }, { capture: true });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
     stage.addEventListener('input', (ev) => {

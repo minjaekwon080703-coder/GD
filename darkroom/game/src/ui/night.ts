@@ -6,6 +6,7 @@ import { lanesOf, type Stop } from '../engine/map';
 import { canUpgradeAt, clockLabel, maxNerve, moreauAt, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
+import { typedHtml } from './typer';
 
 /** What the night screen remembers between clicks (not rules: just which list is open). */
 export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean }
@@ -266,7 +267,7 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const time = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
   return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(s.kind)}" alt="">${PRINT[s.kind] ? '' : `<b class="nm">${label(name)}</b>`}<span class="pin"></span></div>` +
-    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${esc(STOP_TEXT[s.kind])} <span class="fine">${time}</span></p>${hotNote}` +
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(STOP_TEXT[s.kind])} <span class="fine">${time}</span></p>${hotNote}` +
     (s.note ? `<p class="n-note">${esc(s.note)}</p>` : '') + stopBody(n, s, u) + '</div>' +
     `<div class="foot">${btn('n-leave', s.kind === 'studio' || s.kind === 'flashback' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
 }
@@ -274,7 +275,7 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
 // ------------------------------------------------------------ rewards and dawn
 function rewardHtml(n: Night, cards: { id: string; up?: boolean }[], why: string): string {
   const x0 = 760 - cards.length * 112;
-  return `<div class="n-stop">${sc('headline', 286, 30, -2, 'TAKE ONE')}${sc('note', 560, 52, 1.5, esc(why))}` +
+  return `<div class="n-stop">${sc('headline', 286, 30, -2, 'TAKE ONE')}${sc('note', 560, 52, 1.5, typedHtml(why))}` +
     cards.map((c, i) => `<div class="n-rew" style="left:${x0 + i * 224}px;top:150px;rotate:${[-2, 1, -1, 2][i % 4]}deg">${looseCardHtml(c.id, 70 + i, !!c.up)}` +
       `<div class="n-take">${btn('n-take', 'TAKE', ` data-i="${i}"`, 'big')}</div></div>`).join('') +
     sc('note bt', 286, 640, -1, `YOUR DECK HAS <b>[${n.deck.length}]</b> CARDS`) + '</div>';

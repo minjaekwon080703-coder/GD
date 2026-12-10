@@ -8,6 +8,7 @@ import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
 import { fill, raw, type Vals } from '../tpl';
+import { typed } from '../typer';
 import { esc, stampTime } from '../util';
 import { boardCard, KEEP_ART, keepName } from './reward';
 
@@ -93,7 +94,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = flame ? LEAN_ON : LINES[stop];
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : LINES[stop]);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
@@ -236,7 +237,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     }, { hasP: true, p: `[$${bet}]`, cls: lock ? off(u.pub === 'lost') : n.cash < bet ? 'off' : '', aria: `the card game, bet ${bet} dollars` });
     add('BAR FIGHT', () => { if (!lock && doStop('barfight')) su = null; }, { cls: off(false), aria: 'a bar fight' });
     if (s.moreau) add('MOREAU', () => { if (!lock && doStop('interrogate')) su = null; }, { cls: off(false), aria: 'interrogate Moreau' });
-    Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: 'The barman talks. Next time you sit Moreau down, you will know how he starts.', gossipA: '[HIS FIRST 2 MOVES]' });
+    Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: typed('The barman talks. Next time you sit Moreau down, you will know how he starts.'), gossipA: '[HIS FIRST 2 MOVES]' });
     add('LEAVE', leave, { aria: 'leave the pub' });
   }
   choices.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });

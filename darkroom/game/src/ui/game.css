@@ -772,3 +772,6 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
   clip-path: polygon(0% 3%, 8% 1%, 20% 4%, 33% 0%, 47% 3%, 60% 1%, 74% 4%, 87% 0%, 100% 3%, 99% 30%, 100% 58%, 99% 85%, 100% 98%, 85% 100%, 70% 97%, 55% 100%, 40% 98%, 25% 100%, 10% 97%, 0% 100%, 1% 72%, 0% 45%, 1% 18%); }
 #tip span { display: block; font-family: var(--type); font-size: 15px; line-height: 1.35; color: #161616; white-space: normal; }
 .less-motion #tip { transition: opacity .12s; }
+
+/* story lines typing out (typer.ts): the letters still to come hold their place, unseen */
+.ty-rest { color: transparent; text-shadow: none; }

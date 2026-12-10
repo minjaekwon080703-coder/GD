@@ -247,9 +247,9 @@ function reversed(b: AudioBuffer): AudioBuffer {
   return r;
 }
 
-/** One key of the typewriter (the file holds four keys, a quarter second apart). */
-export function typeKey(): void {
-  sfx('type', { from: Math.floor(Math.random() * 4) * 0.25, len: 0.13, rate: 0.94 + Math.random() * 0.12 });
+/** One key of the typewriter (the file holds four keys, a quarter second apart). pitch: each speaker's own. */
+export function typeKey(pitch = 1): void {
+  sfx('type', { from: Math.floor(Math.random() * 4) * 0.25, len: 0.13, rate: pitch * (0.94 + Math.random() * 0.12) });
 }
 /** The tower clock strikes the hour (1 to 12 strokes), far off across the city. */
 export function strike(hour: number): void {
