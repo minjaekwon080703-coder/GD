@@ -373,7 +373,7 @@ export function installRoom(stage: HTMLElement): void {
       const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.16, bg: b.classList.contains('off') ? '#8f8a80' : undefined }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
       out.push(m); hit.push({ el: b, obj: m, w: 1.25, h: 0.32, up: -1 });
     });
-    // the deck: the envelope; the rest of the tools as tags along the table's front edge (they move to the wall and door in phase 3)
+    // the deck: the envelope; the rest of the tools as tags along the table's front edge
     const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
     if (deck) { const m = lay(img('game/kit/envelope.webp'), 0.95, 1.34, right + 0.55, -1.3, 8, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: 0.95, h: 1.34, up: -1 });
       out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.15 }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
@@ -435,6 +435,89 @@ export function installRoom(stage: HTMLElement): void {
     underTex.needsUpdate = true;
   }
 
+  // ---- the room around the table (phase 3): the wall with the case board behind it, the sink on the left, the door on the right.
+  // You turn to them: the case board takes you to the wall, the deck to the sink, the notebook (pause) to the door.
+  const FLOOR = -3.2;
+  const wallMat = (rx: number, ry: number): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map: tex('game/back/studio-wall.webp', [rx, ry]), color: 0x6a6258, roughness: 0.97 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [2, 10]), color: 0x2a241e, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; scene.add(floor);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
+  back.position.set(0, FLOOR + 6, -7.5); back.receiveShadow = true; scene.add(back);
+  const leftW = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
+  leftW.rotation.y = Math.PI / 2; leftW.position.set(-12.5, FLOOR + 6, 5.5); scene.add(leftW);
+  const rightW = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
+  rightW.rotation.y = -Math.PI / 2; rightW.position.set(12.5, FLOOR + 6, 5.5); scene.add(rightW);
+
+  // the case board: felt in a pale frame, hung on the back wall; the case board screen's photos land on it
+  const CB = new THREE.Vector3(0, 3.7, -7.42);
+  const cbFrame = new THREE.Mesh(new THREE.BoxGeometry(11.9, 6.8, 0.12), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [3, 0.5]), color: 0x9a8a74, roughness: 0.9 }));
+  cbFrame.position.copy(CB); scene.add(cbFrame);
+  const cb = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 6.4), new THREE.MeshStandardMaterial({ map: tex('game/map/board.webp'), color: 0xc4bcae, roughness: 0.98 }));
+  cb.position.set(CB.x, CB.y, CB.z + 0.07); scene.add(cb);
+
+  // the sink: a long dark counter on the left wall, three trays of chemicals, prints drying on a line above
+  const SX = -11.3;
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, -FLOOR + 0.1, 9), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [1, 3]), color: 0x3a322a, roughness: 0.9 }));
+  counter.position.set(SX, (FLOOR + 0.1) / 2, 0); scene.add(counter);
+  const trayMat = new THREE.MeshStandardMaterial({ color: 0x9c968c, roughness: 0.6 });
+  const bath = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 0.12, metalness: 0.1 });
+  for (const z of [-2.6, 0, 2.6]) {
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 2.2), trayMat); tray.position.set(SX + 0.2, 0.2, z); scene.add(tray);
+    const liquid = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.0), bath); liquid.rotation.x = -Math.PI / 2; liquid.position.set(SX + 0.2, 0.31, z); scene.add(liquid);
+  }
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 10, 6), new THREE.MeshBasicMaterial({ color: 0x0c0c0c }));
+  line.rotation.x = Math.PI / 2; line.position.set(-12.2, 3.6, 0); scene.add(line);
+  ['pub', 'diner', 'waterfront', 'jazz-club', 'studio', 'chapel', 'hotel-bar'].forEach((name, i) => {
+    const z = -3.9 + i * 1.3, sag = Math.sin((i / 6) * Math.PI) * 0.12;
+    const print = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.78), new THREE.MeshStandardMaterial({ map: tex(`game/map/print-${name}.webp`), roughness: 0.6, side: THREE.DoubleSide }));
+    print.rotation.set(0, Math.PI / 2, (i % 2 ? 1 : -1) * 0.04); print.position.set(-12.15, 3.2 - sag, z); scene.add(print);
+    const clip = cutout(tex('game/kit/clip.webp'), 0.22, 0.26); clip.rotation.y = Math.PI / 2; clip.position.set(-12.12, 3.6 - sag, z); scene.add(clip);
+  });
+
+  // the door: dark planks in a frame, a sign, your coat and hat on the hook beside it
+  const DZ = -1.6;
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.6, 2.6), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [0.6, 1]), color: 0x4a3c30, roughness: 0.85 }));
+  door.position.set(12.42, FLOOR + 2.8, DZ); scene.add(door);
+  const jamb = new THREE.MeshStandardMaterial({ color: 0x1e1812, roughness: 0.9 });
+  for (const dz of [-1.42, 1.42]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.8, 0.22), jamb); j.position.set(12.4, FLOOR + 2.9, DZ + dz); scene.add(j); }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 3.06), jamb); lintel.position.set(12.4, FLOOR + 5.8, DZ); scene.add(lintel);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.35, metalness: 0.6 }));
+  knob.position.set(12.3, FLOOR + 2.7, DZ + 0.95); scene.add(knob);
+  const sign = cutout(paper(['DARKROOM', 'KEEP OUT'], 1.5, 0.7, { size: 0.22 }), 1.5, 0.7);
+  sign.rotation.set(0, -Math.PI / 2, 0.03); sign.position.set(12.34, FLOOR + 4.4, DZ); scene.add(sign);
+  const coat = cutout(tex('game/kessler/coat.webp'), 1.5, 1.32); coat.rotation.y = -Math.PI / 2; coat.position.set(12.4, FLOOR + 3.6, DZ + 2.15); scene.add(coat);
+  const hat = cutout(tex('game/kessler/hat.webp'), 0.8, 0.59); hat.rotation.y = -Math.PI / 2; hat.position.set(12.38, FLOOR + 4.55, DZ + 2.15); scene.add(hat);
+
+  // dim bone-yellow light at each place you can turn to, and the red bulb reaching the walls when it flashes
+  for (const [x, y, z] of [[0, 5.5, -3.5], [-8, 5, 0], [9.5, 3.5, 0.5]] as const) { const p = new THREE.PointLight(0xe9dcb8, 26, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
+  const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
+
+  // where the camera goes for each place
+  type Spot = 'table' | 'wall' | 'sink' | 'door';
+  const SPOTS: Record<Exclude<Spot, 'table'>, { pos: THREE.Vector3; look: THREE.Vector3 }> = {
+    wall: { pos: new THREE.Vector3(0, CB.y, 2.6), look: new THREE.Vector3(0, CB.y, CB.z) },
+    sink: { pos: new THREE.Vector3(-3.2, 3.6, 0.2), look: new THREE.Vector3(-12, 1.7, 0.2) },
+    door: { pos: new THREE.Vector3(6.6, 1.7, 4.2), look: new THREE.Vector3(12.4, 0.8, -6.4) },
+  };
+  const veil = document.getElementById('veil');
+  const spotNow = (): Spot => {
+    const s = veil?.querySelector('.scr');
+    if (!s) return 'table';
+    if (s.classList.contains('scr-case')) return 'wall';
+    if (s.classList.contains('scr-deck')) return 'sink';
+    if (s.classList.contains('scr-pause')) return 'door';
+    return 'table';
+  };
+  // arrow keys turn you: up to the wall, left to the sink, right to the door; any arrow turns you back to the table
+  window.addEventListener('keydown', (ev) => {
+    if (!document.documentElement.classList.contains('room-live') || !ev.key.startsWith('Arrow')) return;
+    if (spotNow() !== 'table') { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); ev.preventDefault(); return; }
+    if (veil?.querySelector('.scr, .pop')) return;
+    const sel = ev.key === 'ArrowUp' ? '[data-what="case"]' : ev.key === 'ArrowLeft' ? '[data-what="n-deck"]' : ev.key === 'ArrowRight' ? '[data-what="pause"]' : '';
+    const b = sel ? stage.querySelector<HTMLElement>(`.night ${sel}`) : null;
+    if (b) { b.click(); ev.preventDefault(); }
+  });
+
   // ---- redraw when the night screen changes
   let queued = false;
   const queue = (): void => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; void rebuild(); }); };
@@ -485,15 +568,23 @@ export function installRoom(stage: HTMLElement): void {
     }
   }
 
-  let shown = false;
+  let shown = false, last = performance.now(), started = false;
+  const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   function frame(now: number): void {
     requestAnimationFrame(frame);
     const on = !!stage.querySelector('.night .n-map');
     if (on !== shown) { shown = on; document.documentElement.classList.toggle('room-live', on); }
     if (!on) return;
-    const k = lessMotion() ? 0 : 1;
-    camera.position.set(0.15 + mx * 0.35 * k, 8.6 - my * 0.25 * k, 6.9 + my * 0.25 * k);
-    camera.lookAt(look.x + mx * 0.15 * k, look.y, look.z);
+    const spot = spotNow();
+    const k = lessMotion() || spot !== 'table' ? 0 : 1;
+    if (spot === 'table') { wantPos.set(0.15 + mx * 0.35 * k, 8.6 - my * 0.25 * k, 6.9 + my * 0.25 * k); wantLook.set(look.x + mx * 0.15 * k, look.y, look.z); }
+    else { wantPos.copy(SPOTS[spot].pos); wantLook.copy(SPOTS[spot].look); }
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const a = lessMotion() || !started ? 1 : 1 - Math.exp(-dt / 0.16);
+    started = true;
+    camPos.lerp(wantPos, a); camLook.lerp(wantLook, a);
+    camera.position.copy(camPos); camera.lookAt(camLook);
+    hitLayer.style.visibility = spot === 'table' ? '' : 'hidden';
     // hovered stops lift toward you
     for (const h of hits) {
       if (h.up < 0 && h.up > -1.5) continue;
@@ -505,6 +596,7 @@ export function installRoom(stage: HTMLElement): void {
     }
     const r = redNow(now);
     red.intensity = r * 260;
+    redRoom.intensity = r * 60;
     warm.intensity = 110 * (1 - r * 0.45);
     glow.material.opacity = r * 0.9;
     const lm = lampCut.material as THREE.MeshStandardMaterial; lm.emissiveIntensity = 1; lm.emissive.setRGB(0.06 + r * 0.55, 0.05 - r * 0.04, 0.05 - r * 0.04);

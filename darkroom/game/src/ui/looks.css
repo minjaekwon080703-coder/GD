@@ -228,3 +228,12 @@
 .room-live #hud > div > :not(.night) { pointer-events: auto; }
 /* phase 2: your things are objects on the table now; the old strips stay in the page (their buttons get the clicks) but are not shown */
 .room-live .night .n-side, .room-live .night .n-map > .n-next, .room-live .night .n-hint { visibility: hidden; pointer-events: none !important; }
+
+/* 3D room, phase 3: the case board, the deck and the notebook open on the wall, the sink and the door.
+   Their own dark backdrops go, so the room shows behind them; they fade in once you have turned. */
+.room-live #veil > :is(.scr-case, .scr-deck, .scr-pause) { background: transparent !important; animation: room-turn-in .4s .45s both; }
+.room-live #veil > .scr-case > img:first-child, .room-live #veil > .scr-pause > .ph > img:first-child { display: none; }
+@keyframes room-turn-in { from { opacity: 0; } }
+.room-live .less-motion #veil > :is(.scr-case, .scr-deck, .scr-pause) { animation: none; }
+/* the notebook comes out at the door: smaller and to the left, so the door shows beside it */
+.room-live #veil > .scr-pause > .ph { transform: translateX(-190px) scale(.84); transform-origin: 50% 55%; }
