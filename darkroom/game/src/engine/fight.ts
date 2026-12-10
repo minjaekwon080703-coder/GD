@@ -123,6 +123,12 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'liesCaught': return f.caught.length;
     case 'lastMoveMinutes': return f.lastMoveMinutes;
     case 'composureLost': { const e = ctx?.target ?? alive(f)[0]; return e ? e.maxHp - Math.max(0, e.hp) : 0; }
+    case 'dazed': case 'sweating': case 'winded': case 'flustered':
+      return ctx?.target ? ctx.target.statuses[c] : Math.max(0, ...alive(f).map((e) => e.statuses[c]));
+    case 'calmNow': return f.calm;
+    case 'cardsPlayed': return f.played.filter((p) => p.fromHand).length;
+    case 'held': return ctx?.held ?? 0;
+    case 'edgeNow': return f.edge;
   }
 }
 
@@ -136,6 +142,7 @@ export function cardCost(f: Fight, c: CardInst): number | 'X' {
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
   if (typeIn(r.def, f.kind) === 'evidence') n += f.evidenceTax;
   if (r.def.dirty) n -= f.dirtyDiscount ?? 0;
+  n -= f.discount ?? 0;
   return Math.max(0, n);
 }
 
@@ -358,6 +365,8 @@ interface Ctx {
   mode?: 'cancel' | 'tear';
   picks: number[];
   depth: number;
+  /** Turns the played copy stayed in hand (0 for echoes). */
+  held?: number;
 }
 
 function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t: 'play' }>, events: Event[]): void {
@@ -366,6 +375,9 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const x = cost === 'X' ? Math.max(0, Math.min(action.x ?? f.nerve, f.nerve)) : 0;
   const paid = cost === 'X' ? x : cost;
   f.nerve -= paid;
+  f.discount = 0; // Get mean's discount goes on the next card, whatever it is
+  const held = card.held ?? 0;
+  delete card.held;
   f.hand.splice(f.hand.indexOf(card), 1);
   const target = tableTarget(f, card, enemyByKey(f, action.target));
   events.push({ t: 'play', uid: card.uid, id: card.id, up: r.up, cost: paid });
@@ -390,7 +402,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const want = f.echoNextOfType.indexOf(type);
   if (want >= 0) { f.echoNextOfType.splice(want, 1); queueGhost(f, ghost, events); }
 
-  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0 }, events);
+  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0, held }, events);
 
   if (type === 'habit') f.habitsPlayed.push(card);
   else if (r.kw.burn) { f.burned.push(card); events.push({ t: 'burn', uid: card.uid, id: card.id, why: 'played' }); }
@@ -440,6 +452,7 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
     fire(f, 'strike', events);
   }
   run(f, r.fx, ctx, events);
+  if (ctx.type === 'calm') fire(f, 'calm', events);
 }
 
 function test(f: Fight, cond: Cond, ctx: Ctx): boolean {
@@ -463,18 +476,20 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'dmg': {
-        let base = num(e.n);
-        if (e.per) base += num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1));
-        const times = e.times === 'X' ? ctx.x : e.times === undefined ? 1 : num(e.times);
+        const base = num(e.n);
+        // a per-count bonus that reads the target (a status) is worked out for each target
+        const extra = (t: Enemy): number => (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, { ...ctx, target: t }) / (e.per.every ?? 1)) : 0);
+        let times = e.times === 'X' ? ctx.x : e.times === undefined ? 1 : num(e.times);
+        if (e.timesPer) times += counter(f, e.timesPer, ctx);
         for (let i = 0; i < times; i++) {
           const targets = e.all ? alive(f) : ctx.target && !ctx.target.gone ? [ctx.target] : alive(f).slice(0, 1);
-          for (const t of targets) hurt(f, t, cardDamage(f, base, ctx, t), events);
+          for (const t of targets) hurt(f, t, cardDamage(f, base + extra(t), ctx, t), events);
           ctx.bonus = 0;
         }
         break;
       }
       case 'calm': {
-        const n = num(e.n) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
         break;
@@ -499,7 +514,13 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         }
         break;
       }
-      case 'edge': f.edge += num(e.n); events.push({ t: 'buff', what: 'edge', n: num(e.n) }); break;
+      case 'edge': {
+        const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0);
+        if (n > 0) { f.edge += n; events.push({ t: 'buff', what: 'edge', n }); }
+        break;
+      }
+      case 'discountNext': f.discount = (f.discount ?? 0) + num(e.n); events.push({ t: 'note', text: `Your next card this turn costs ${num(e.n)} less.` }); break;
+      case 'extraStrike': f.strikesThisTurn += num(e.n); break;
       case 'cool': f.cool += num(e.n); events.push({ t: 'buff', what: 'cool', n: num(e.n) }); break;
       case 'nerve': f.nerve += num(e.n); events.push({ t: 'buff', what: 'nerve', n: num(e.n) }); break;
       case 'pay': lose(f, num(e.n), 0, `${resolve(ctx.card.id).def.name}`, events); break;
@@ -740,6 +761,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.calm = 0;
   f.played = [];
   f.strikesThisTurn = 0;
+  f.discount = 0;
   f.marks = [];
   f.echoNextOfType = [];
   f.evidenceTax = f.evidenceTaxNext; f.evidenceTaxNext = 0;
@@ -816,7 +838,7 @@ function endTurn(f: Fight, events: Event[]): void {
     const kw = resolveInst(c).kw;
     delete c.locked;
     if (kw.fades || c.fades) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
-    else if (kw.hold) keep.push(c);
+    else if (kw.hold) { c.held = (c.held ?? 0) + 1; keep.push(c); }
     else { f.discard.push(c); gone.push(c.uid); }
   }
   f.hand = keep;

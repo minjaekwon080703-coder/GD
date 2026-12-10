@@ -23,7 +23,13 @@ export type Counter =
   | 'minutesLost' // minutes lost this fight (hits, Stalls, your own costs; not the 3-minute ticks)
   | 'liesCaught' // lies cancelled or torn down this fight
   | 'lastMoveMinutes' // what the opponent's last move tried to cost you, before Calm
-  | 'composureLost'; // Composure the suspect has already lost this fight
+  | 'composureLost' // Composure the suspect has already lost this fight
+  // Added Dec 10, 2026 (cards with more combos):
+  | 'dazed' | 'sweating' | 'winded' | 'flustered' // turns of that status on the target (or the most on anyone, for costs)
+  | 'calmNow' // Calm you have up right now (blocks the coming moves)
+  | 'cardsPlayed' // cards you've played from your hand this turn
+  | 'held' // turns this copy has stayed in your hand (Hold)
+  | 'edgeNow'; // your Edge
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
 
@@ -33,7 +39,7 @@ export type Cond =
   | { targetHas: Status }
   | { atLeast: [Counter, number] };
 
-export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty';
+export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm';
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -48,12 +54,14 @@ export type Flag =
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
-  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number }; times?: N | 'X'; all?: boolean }
-  | { k: 'calm'; n: N }
+  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean }
+  | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number } }
   | { k: 'draw'; n: N }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
-  | { k: 'edge'; n: N }
+  | { k: 'edge'; n: N; per?: { c: Counter; n: N; every?: number } }
+  | { k: 'discountNext'; n: N } // the next card you play this turn costs n less
+  | { k: 'extraStrike'; n: N } // counts as n more Strikes played this turn (for Strike chains)
   | { k: 'cool'; n: N }
   | { k: 'nerve'; n: N }
   | { k: 'pay'; n: N } // lose minutes as your own cost
@@ -126,6 +134,8 @@ export interface CardInst {
   fades?: boolean;
   /** Can't be played this turn (a Grab and the like). */
   locked?: boolean;
+  /** Turns this copy has stayed in the hand through Hold (Trench coat develops with it). */
+  held?: number;
 }
 
 // ---------- opponents ----------
@@ -268,6 +278,8 @@ export interface Fight {
   nerve: number;
   calm: number;
   edge: number;
+  /** The next card played this turn costs this much less (Get mean). */
+  discount?: number;
   cool: number;
 
   hand: CardInst[];
