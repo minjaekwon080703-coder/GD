@@ -41,6 +41,8 @@ Changes: loudness evened out (to about -18 LUFS) and re-encoded at 96 kbps. Noth
 | `sfx/reel.mp3` | Film Projector - Reel Runs Out | Stefan021 | the rewind (sped up as it plays) | https://freesound.org/s/411981/ |
 | `sfx/phone.mp3` | Phone Old Landline Ringing | robotjay | the 10:00 call | https://freesound.org/s/275163/ |
 | `sfx/type.mp3` | Typewriter.mp3 | pakasit21 | the voice's letters typing out (four single keys) | https://freesound.org/s/138049/ |
+| `sfx/steps.mp3` | Footsteps on Wooden Floor | ftpalad | his steps on the office floorboards in the 3D room (four single steps) | https://freesound.org/s/119914/ |
+| `sfx/door.mp3` | Door - Creak | JarredGibb | the office door creaking open and shut | https://freesound.org/s/219499/ |
 | `sfx/hiss.mp3` | am band static | cognito perceptu | the phone-line hiss under the voice | https://freesound.org/s/38693/ |
 
 The sound effects were taken from Freesound's high-quality MP3 previews (no account needed), then trimmed.

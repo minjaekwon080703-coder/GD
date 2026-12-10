@@ -21,7 +21,7 @@ export interface Scene {
   /** The voice's phone line. */
   hiss: boolean;
 }
-export type Sfx = 'stamp' | 'tear' | 'draw' | 'slide' | 'pin' | 'string' | 'lighter' | 'burn' | 'bell' | 'reel' | 'phone' | 'type';
+export type Sfx = 'stamp' | 'tear' | 'draw' | 'slide' | 'pin' | 'string' | 'lighter' | 'burn' | 'bell' | 'reel' | 'phone' | 'type' | 'steps' | 'door';
 
 const TRACKS: Record<Track, string> = {
   docks: 'audio/music/night-on-the-docks-trumpet.mp3', // the sparse score: title and night map
@@ -35,7 +35,7 @@ const TRACKS: Record<Track, string> = {
 const TRACK_GAIN: Record<Track, number> = { docks: 0.8, street: 0.75, grill: 0.85, club: 0.6, pub: 0.6, radio: 0.75 };
 const SFX_GAIN: Record<Sfx, number> = {
   stamp: 0.7, tear: 0.35, draw: 0.35, slide: 0.4, pin: 0.45, string: 0.3, lighter: 0.6, burn: 0.55,
-  bell: 0.45, reel: 0.7, phone: 0.55, type: 0.22,
+  bell: 0.45, reel: 0.7, phone: 0.55, type: 0.22, steps: 0.32, door: 0.45,
 };
 const LOOPS = ['rain', 'downpour', 'tick', 'hiss'] as const;
 type Loop = (typeof LOOPS)[number];
@@ -256,6 +256,10 @@ function reversed(b: AudioBuffer): AudioBuffer {
 /** One key of the typewriter (the file holds four keys, a quarter second apart). pitch: each speaker's own. */
 export function typeKey(pitch = 1): void {
   sfx('type', { from: Math.floor(Math.random() * 4) * 0.25, len: 0.13, rate: pitch * (0.94 + Math.random() * 0.12) });
+}
+/** One footstep on the office floorboards (the file holds four steps, half a second apart). */
+export function footstep(): void {
+  sfx('steps', { from: Math.floor(Math.random() * 4) * 0.5, len: 0.42, rate: 0.92 + Math.random() * 0.16, vol: 0.8 + Math.random() * 0.3 });
 }
 /** The tower clock strikes the hour (1 to 12 strokes), far off across the city. */
 export function strike(hour: number): void {

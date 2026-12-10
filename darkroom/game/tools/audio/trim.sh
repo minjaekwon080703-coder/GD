@@ -20,3 +20,4 @@ one tick tick 1.1565 5.1208
 one bell bell 0 7.9 "afade=t=out:st=7.0:d=0.9"
 one reel reel 5 15 "afade=t=in:d=0.3,afade=t=out:st=9.4:d=0.6"
 one phone phone 0.05 3.2 "afade=t=out:st=3.0:d=0.15"
+one door door 0 1.0

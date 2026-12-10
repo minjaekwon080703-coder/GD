@@ -555,7 +555,7 @@ const HELP: [string, [string, string][]][] = [
   ]],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
-    ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21 and cognito perceptu. Trimmed and levelled for the game.'],
+    ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
   ]],
 ];
 function helpHtml(): string {
@@ -770,7 +770,8 @@ function soundScene(): audio.Scene {
     return { music: k === 'jazz' ? 'club' : k === 'pub' ? 'pub' : k === 'diner' ? 'radio' : null, rain: 'in', clock, tick: false, hiss: false };
   }
   if (n && n.mode.m === 'over') return { music: null, rain: 'off', clock, tick: false, hiss: false };
-  return { music: 'docks', rain: 'out', clock, tick: false, hiss: false };
+  // the night map: in the 3D room it is spread on his office table, so the rain is outside the window
+  return { music: 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
 }
 function drawScreen(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.

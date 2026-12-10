@@ -8,6 +8,7 @@
 // pin, thread and tag sits on the 1280 x 720 map) and mirrors it into the room, then lays invisible
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
 import * as THREE from 'three';
+import { footstep, sfx } from './audio';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -751,8 +752,12 @@ export function installRoom(stage: HTMLElement): void {
     if (!solid(me.x + dx, me.z)) me.x += dx;          // slide along whatever stops you
     if (!solid(me.x, me.z + dz)) me.z += dz;
     dirty = true;
+    // footsteps on the boards, quicker when he hurries
+    const now = performance.now(), stride = held.has('ShiftLeft') || held.has('ShiftRight') ? 360 : 520;
+    if (now - lastStep > stride) { lastStep = now; footstep(); }
     ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
   }
+  let lastStep = 0, doorWas = 0;
   let walkT = 0, awayWas = false, doorOpen = 0, nudgeT = 0, didWalk = false, didTop = false;
   function use(): void {
     if (!aimed) return;
@@ -824,6 +829,7 @@ export function installRoom(stage: HTMLElement): void {
     let to: THREE.Vector3 | null = null;
     if (carry && carryTo) { at.copy(carry.position); at.y = 0.45; to = new THREE.Vector3(); carryTo.updateMatrixWorld(); carryTo.getWorldPosition(to); to.y = 0.45; to.z += 0.35; }
     const from = new THREE.Vector3(at.x + 2.5, 2.2, 9);
+    sfx('draw', { at: REACH / 1000 - 0.05, rate: 0.85 }); // his hand takes hold of the paper
     grab = { t0: performance.now(), from, at, to, carry, cFrom: carry ? carry.position.clone() : new THREE.Vector3(), act };
     handG.visible = true; dirty = true;
   }
@@ -1098,6 +1104,7 @@ export function installRoom(stage: HTMLElement): void {
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
     const ajar = spot === 'door' ? 1 : 0;
+    if (ajar !== doorWas) { doorWas = ajar; sfx('door', { rate: ajar ? 1 : 1.15, vol: ajar ? 1 : 0.7 }); } // the door creaks open, and shut
     if (Math.abs(ajar - doorOpen) > 0.002) { doorOpen += (ajar - doorOpen) * 0.12; door.position.z = DZ - doorOpen * 0.9; door.position.x = WR - 0.08 - doorOpen * 0.9; door.rotation.y = doorOpen * 0.7; moved = true; }
     if (!moved && !dirty && r === lastRed && !dive) return;
     if (moved || dirty) renderer.shadowMap.needsUpdate = true;
