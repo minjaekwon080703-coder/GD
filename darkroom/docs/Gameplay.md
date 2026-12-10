@@ -882,6 +882,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | Iodine and gauze | Doctor | $4 | Remove 1 Wound on the spot (usable mid-fight) |
   | The Deacon's envelope | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +5 on the Deacon column; not against mini bosses |
 - **Pruitt's card families (picked December 10, 2026, option A):** **Lines** (signature: Foundation, Leading and Question steps, printed so cards can read them), **Objections** (set face-down, spring on the opponent's shown move), **Billable** (printed Deacon or Friend; feed that Fees column), **On the record** (grow with facts on the record, which carry across loops) and **Out of his depth** (street-fight cards, never halved). Rarity on the paper: carbon copy on onionskin, typed original, certified page with an embossed seal, red-ruled exhibit page. Option not picked: three families only. **The full list (12 starters, 80 rewards) is drafted in Card pool - Harold Pruitt.md.**
+- **Pruitt's card list approved as a draft** (December 10, 2026): Card pool - Harold Pruitt.md, numbers to tune in playtests.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
