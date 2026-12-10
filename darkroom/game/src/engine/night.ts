@@ -30,14 +30,34 @@ export interface Run {
   guilt: number;
   /** Which of the five nobodies is tonight's killer (1 to 5): picked once for each new game, the same every loop. */
   nobody?: number;
+  /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. */
+  deadCard?: string;
+  /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
+  office?: Riddle[];
 }
+
+// ---------- Kessler's office: four riddles in a chain ----------
+export type Riddle = 'crossword' | 'safe' | 'cabinet' | 'floor';
+export const RIDDLES: Riddle[] = ['crossword', 'safe', 'cabinet', 'floor'];
+/** The answers. The crossword's word, dialed on a letter phone, opens the safe (R-A-I-N is 7-2-4-6). */
+export const RIDDLE_ANSWER = { crossword: 'RAIN', safe: '7246', cabinet: 'c,a,d,b' } as const;
+/** The four photo frames in the cabinet, each with a clock in it (minutes after 10:00 pm). */
+export const CABINET_FRAMES: { id: string; clock: number; label: string }[] = [
+  { id: 'a', clock: 95, label: '11:35' }, { id: 'b', clock: 455, label: '5:35' }, { id: 'c', clock: 20, label: '10:20' }, { id: 'd', clock: 315, label: '3:15' },
+];
+/** Keepsakes kept out of the pawn shop until their riddle is solved. */
+export const OFFICE_KEEPSAKES: Partial<Record<Riddle, string>> = { safe: 'silver-dollar', floor: 'clipping' };
+export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r);
+/** Item pockets: three, and a fourth once the office cabinet is open. */
+export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') ? 1 : 0);
+const lockedKeepsake = (run: Run, id: string): boolean => Object.entries(OFFICE_KEEPSAKES).some(([r, k]) => k === id && !solved(run, r as Riddle));
 export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
 /** The nobody's fight for this run (nobody-1 to nobody-5). */
 export const nobodyEncounter = (run: Run): string => `nobody-${run.nobody ?? 1}`;
 
 export interface NightSettings { nerve: number; draw: number }
 
-export interface Offer { id: string; up?: boolean; price?: number; sold?: boolean }
+export interface Offer { id: string; up?: boolean; price?: number; sold?: boolean; /** The card from a dead night. */ dead?: boolean }
 
 /** A stop you are standing in. */
 export interface StopState {
@@ -110,12 +130,19 @@ export interface Night {
   /** 3:15 has passed: Crane is dead. */
   crane: boolean;
   flashbackTaken: boolean;
+  /** The blessing at dusk (loop 2 on): open until you walk; freeUpgrade waits for the next gym or darkroom. */
+  boon?: { open: boolean; freeUpgrade?: boolean };
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
   ferryUsed: boolean;
   stats: NightStats;
   log: NightLine[];
 }
+
+export type Boon = 'upgrade' | 'remove' | 'cash';
+/** The blessing at dusk: which boons the call offers, by Guilt tier (better when clean). */
+export const boonsFor = (guilt: number): Boon[] => (guiltTier(guilt) >= 2 ? ['remove', 'cash'] : ['upgrade', 'remove', 'cash']);
+export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guilt)];
 
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
@@ -128,6 +155,9 @@ export type NightAction =
   | { t: 'leave' }
   | { t: 'item'; id: string }
   | { t: 'wait' }
+  | { t: 'keepDead'; uid: number | null }
+  | { t: 'riddle'; which: Riddle; answer?: string }
+  | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
@@ -186,6 +216,16 @@ export function canUpgradeAt(c: CardInst, where: 'gym' | 'darkroom' | 'pawn'): b
   return d.side === 'both' || d.side === (where === 'gym' ? 'street' : 'interrogation');
 }
 
+/** Can this card take a darkroom finish? Not Dirty, not a memory, junk or a temp card, and one finish only. */
+export function canFinish(c: CardInst): boolean {
+  const d = CARDS[c.id];
+  return !!d && !c.finish && !c.temp && !d.dirty && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
+}
+/** The other copy a Fuse would use up (the same card, no finish). */
+export function fuseTwin(deck: CardInst[], c: CardInst): CardInst | undefined {
+  return deck.find((x) => x !== c && x.id === c.id && canFinish(x));
+}
+
 // ---------- starting a night ----------
 
 export function newNight(run: Run, seed: string, settings: NightSettings): Night {
@@ -199,13 +239,14 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
     choirboyDown: false, drop: null, crane: false,
-    flashbackTaken: false, coffee: 0, ferryUsed: false,
+    flashbackTaken: false, coffee: 0, ferryUsed: false, ...(run.loop >= 2 ? { boon: { open: true } } : {}),
     stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met', nobody: 'not met' }, choirboy: false },
     log: [],
   };
   // A new game picks tonight's killer, from his own seed so the rest of the night rolls the same.
   if (!n.run.nobody) n.run.nobody = nextInt(seedRng(`${seed}/nobody`), 1, 5)[0];
   for (const s of n.map.rows[0]!) s.up = true; // you start next to the first row
+  if (solved(run, 'crossword')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) s.up = true; // the office's street map
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -271,7 +312,21 @@ function rollCards(n: Night, odds: readonly (readonly [string, number])[], rules
 function rewardCards(n: Night, side: FightKind): Offer[] {
   const count = n.keepsakes.includes('silver-dollar') ? 4 : 3;
   const rules = Array.from({ length: count }, (_x, i) => (d: CardDef) => sideOk(d, i < 2 ? side : null));
-  return rollCards(n, PAPER_ODDS[side], rules, 'Reward offered');
+  const out = rollCards(n, PAPER_ODDS[side], rules, 'Reward offered');
+  // The card from a dead night takes the last place in the night's first reward, on its plain side.
+  const dead = n.run.deadCard;
+  if (dead && CARDS[dead]) {
+    delete n.run.deadCard;
+    if (!out.some((o) => o.id === dead)) out[out.length - 1] = { id: dead, dead: true };
+    else out.find((o) => o.id === dead)!.dead = true;
+    say(n, 'roll', `A card from a dead night comes round again: ${CARDS[dead]!.name}.`);
+  }
+  return out;
+}
+/** Which cards can come back from a dead night: real cards, not junk or memories. */
+export function canKeepDead(c: CardInst): boolean {
+  const d = CARDS[c.id];
+  return !!d && !c.temp && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
 }
 
 // ---------- fights ----------
@@ -293,7 +348,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     encounter, deck: n.deck, rng: seedRng(`${n.seed}/${n.clock}/${roll}`), minutesLeft: NIGHT.minutes - n.clock,
     late: isLate(n), loop: n.run.loop, maxNerve: maxNerve(n), drawPerTurn: n.settings.draw, ambush: src === 'ambush', cash: n.cash,
     keepsakes: n.keepsakes, firstTurnNerve, memoryPlus: n.keepsakes.includes('clipping') ? NIGHT.clippingBonus : 0,
-    extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [],
+    extraHand: n.keepsakes.includes('cigarette-case') ? ['smoke'] : [], guiltTier: guiltTier(n.run.guilt),
     ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };
@@ -368,7 +423,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (stop.kind === 'pawn') {
     // The shelf holds one card of each paper he sells (silver is never sold).
     s.cards = (['newsprint', 'casefile', 'photo'] as const).flatMap((paper) => rollCards(n, [[paper, 1]], [() => true], `Pawn shop, ${paper}`)).map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
-    const [mixed, rng] = shuffle(n.rng, KEEPSAKES.filter((k) => !n.keepsakes.includes(k.id)).map((k) => k.id));
+    const [mixed, rng] = shuffle(n.rng, KEEPSAKES.filter((k) => !n.keepsakes.includes(k.id) && !lockedKeepsake(n.run, k.id)).map((k) => k.id));
     n.rng = rng;
     s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
   }
@@ -600,10 +655,36 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       const c = card();
       if (s.upgrades >= 2) return 'Two upgrades a visit at most';
       if (!c || !canUpgradeAt(c, s.kind as 'gym' | 'darkroom')) return "That card can't be upgraded here";
-      if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
+      let lit = '';
+      if (s.upgrades === 0 && n.boon?.freeUpgrade) { s.paid = true; n.boon.freeUpgrade = false; lit = 'They kept the light on: no time lost. '; }
+      else if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
       c.up = true;
-      s.note = `${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
+      s.note = `${lit}${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
+      break;
+    }
+    case 'darkroom/fuse': case 'darkroom/push': {
+      // Darkroom finishes (Gameplay.md): they use the second-upgrade slot, 10 more minutes.
+      const c = card();
+      if (s.upgrades !== 1) return s.upgrades === 0 ? 'Develop one card first' : 'Two prints a visit at most';
+      if (!c || !canFinish(c)) return "That card can't take a finish";
+      const name = CARDS[c.id]!.name;
+      if (a.do === 'fuse') {
+        const twin = fuseTwin(n.deck, c);
+        if (!twin) return 'Fuse needs two copies of the same card';
+        n.deck = n.deck.filter((x) => x !== twin);
+        if (twin.up) c.up = true;
+        c.finish = 'double';
+        s.note = `Two negatives on one print: ${name} is double-exposed.`;
+      } else {
+        if (!c.up) return 'Only a developed (upgraded) card can be pushed';
+        const roll = int(n, 1, 3);
+        if (roll === 1) { c.finish = 'solar'; s.note = `${name} comes out solarized.`; }
+        else if (roll === 2) { c.finish = 'fog'; c.fades = true; s.note = `${name} comes out fogged.`; }
+        else { c.was = c.id; c.id = 'wound'; c.up = false; c.finish = 'ruined'; delete c.fades; s.note = `${name} goes black in the tray. Ruined: a Wound for the night.`; }
+      }
+      n.clock += NIGHT.secondUpgradeMinutes;
+      s.upgrades++;
       break;
     }
     case 'evidence/take': {
@@ -633,7 +714,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       const it = ITEM[a.id ?? ''];
       if (!it || it.at !== s.kind) return 'Not sold here';
       if (s.kind === 'pawn' && s.sold.includes(it.id)) return 'Sold'; // DRAFT (invented): one of each item a visit
-      if (n.items.length >= NIGHT.pockets) return 'Your pockets are full';
+      if (n.items.length >= pocketsOf(n)) return 'Your pockets are full';
       if (!spend(price(n, it.price))) return 'Not enough cash';
       pay(); s.sold.push(it.id);
       n.items.push(it.id);
@@ -743,10 +824,55 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     n.drop = null;
     return done();
   }
-  if (action.t === 'walk') n.drop = null; // whatever was not picked up stays on the pavement
+  if (action.t === 'riddle') {
+    // Kessler's office: solved from the room while standing on the map, for no time (DRAFT: invented).
+    if (n.mode.m !== 'map') return fail('Not now');
+    const at = RIDDLES.indexOf(action.which);
+    if (at < 0 || solved(n.run, action.which)) return fail('Already open');
+    if (at > 0 && !solved(n.run, RIDDLES[at - 1]!)) return fail('It won’t budge');
+    const want = (RIDDLE_ANSWER as Record<string, string>)[action.which];
+    if (want && (action.answer ?? '').toUpperCase().replace(/\s/g, '') !== want.toUpperCase()) return fail('Not that');
+    (n.run.office ??= []).push(action.which);
+    const k = OFFICE_KEEPSAKES[action.which];
+    if (k && !n.keepsakes.includes(k) && n.keepsakes.length < NIGHT.keepsakeSlots + 1) n.keepsakes.push(k);
+    if (action.which === 'crossword') say(n, 'good', 'The street map goes up on the office wall: every night now starts with the first rows of pins face-up.');
+    if (action.which === 'safe') say(n, 'good', 'The safe opens: a brass key, and a lucky silver dollar.');
+    if (action.which === 'cabinet') say(n, 'good', 'The cabinet opens: a screwdriver, and an old coat with a fourth pocket.');
+    if (action.which === 'floor') {
+      const miss = (['vivian', 'whitcomb', 'deacon'] as const).find((id) => !n.run.sightings.some((x) => x.startsWith(`${id}@`)));
+      if (miss) { const p = SUSPECTS[miss].schedule[0]!.place; n.run.sightings.push(`${miss}@${p}`); }
+      say(n, 'good', `Under the floorboard: the clipping, and an old notebook page${miss ? ` with ${SUSPECTS[miss].name}'s hours on it` : ''}.`);
+    }
+    return done();
+  }
+  if (action.t === 'boon') {
+    // The blessing at dusk: one tip passed on by the voice, before the first step of the night.
+    if (!n.boon?.open || n.row !== 0 || n.mode.m !== 'map') return fail('The call is over');
+    if (!boonsFor(n.run.guilt).includes(action.pick)) return fail('Not tonight');
+    if (action.pick === 'cash') { const c = boonCash(n.run.guilt); n.cash += c; say(n, 'good', `An envelope under the door: $${c}.`); }
+    else if (action.pick === 'upgrade') { n.boon.freeUpgrade = true; say(n, 'good', 'The gym and the darkroom keep a light on for you: your next upgrade there costs no time.'); }
+    else {
+      const c = n.deck.find((x) => x.id === action.id && canKeepDead(x));
+      if (!c) return fail('Pick a card to set down');
+      n.deck = n.deck.filter((x) => x !== c); // never takes Guilt off, even a Dirty card (Gameplay.md)
+      say(n, 'good', `You leave ${CARDS[c.id]!.name} behind before the night starts.`);
+    }
+    n.boon.open = false;
+    return done();
+  }
+  if (action.t === 'walk') { n.drop = null; if (n.boon) n.boon.open = false; } // whatever was not picked up stays on the pavement
 
   switch (n.mode.m) {
-    case 'over': return fail('The night is over');
+    case 'over': {
+      if (action.t !== 'keepDead') return fail('The night is over');
+      // A card from a dead night: one card of tonight's deck comes round again tomorrow.
+      if (action.uid === null) { delete n.run.deadCard; return done(); }
+      const c = n.deck.find((x) => x.uid === action.uid);
+      if (!c || !canKeepDead(c)) return fail('That one goes back with the rest');
+      n.run.deadCard = c.id;
+      say(n, 'good', `A card from a dead night: ${CARDS[c.id]!.name} will be offered in tomorrow's first reward.`);
+      return done();
+    }
 
     case 'fight': {
       const f = n.fight!;

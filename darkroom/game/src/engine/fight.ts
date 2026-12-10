@@ -1,7 +1,7 @@
 // The fight rules. Nothing here touches the screen: a fight is plain data, and every
 // action returns a new fight plus the list of events that happened.
 
-import { CARDS } from '../data/cards';
+import { CARDS, REWARD_POOL } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
@@ -39,6 +39,8 @@ export interface FightSetup {
   memoryPlus?: number;
   /** Cards put straight into the first hand (the cigarette case's Smoke). */
   extraHand?: string[];
+  /** The run's Guilt tier, 0 low to 3 worst (his old self's voice). */
+  guiltTier?: number;
 }
 
 export function startFight(s: FightSetup): Step<Fight> {
@@ -48,7 +50,7 @@ export function startFight(s: FightSetup): Step<Fight> {
   const events: Event[] = [];
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}) }));
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
@@ -65,7 +67,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     standing: [], played: [], strikesThisTurn: 0, marks: [], echoNextOfType: [], ghosts: [],
     firstStrikeBonus: 0, nextStrikeBonus: 0, debt: 0, lastMoveMinutes: 0, locksNext: 0, discardsNext: 0,
     evidenceTax: 0, evidenceTaxNext: 0, mouthOff: false, mouthOffNext: false, lawyerIn: null, table: !!enc.table, dug: false, paidOff: false,
-    firstTurnNerve: s.firstTurnNerve ?? 0, memoryPlus: s.memoryPlus ?? 0,
+    firstTurnNerve: s.firstTurnNerve ?? 0, memoryPlus: s.memoryPlus ?? 0, guiltTier: s.guiltTier ?? 0,
     keepsakes: [...(s.keepsakes ?? [])], usedKeepsakes: [], removed: [],
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
@@ -129,13 +131,14 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
 /** What a copy costs to play right now. */
 export function cardCost(f: Fight, c: CardInst): number | 'X' {
   const r = resolveInst(c);
-  if (r.def.type === 'wound') return 0;
+  if (r.def.type === 'wound' || c.free) return 0;
   if (r.cost === 'X') return 'X';
   if (r.def.dirty && hasFlag(f, 'dirtyFree')) return 0;
   let n = r.cost;
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
   if (typeIn(r.def, f.kind) === 'evidence') n += f.evidenceTax;
   if (r.def.dirty) n -= f.dirtyDiscount ?? 0;
+  if (c.finish === 'fog') n -= 1; // a fogged print costs 1 less (and Fades)
   return Math.max(0, n);
 }
 
@@ -202,12 +205,18 @@ export function whyNot(f: Fight, c: CardInst): string | null {
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
+  if (r.kw.sellOut && !sellable(f, c).length) return 'Sell out: you need a real card in your hand to burn';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
     const ok = alive(f).some((e) => shownLie(f, e)?.id === mem.lie || e.told.some((t) => t.id === mem.lie));
     if (!ok) return 'Its lie is not on the table yet';
   }
   return null;
+}
+
+/** Cards a Sell out card could burn: any other real card in hand (not a Wound, Doubt or Regret). */
+export function sellable(f: Fight, c: CardInst): CardInst[] {
+  return f.hand.filter((h) => h !== c && !['wound', 'doubt'].includes(resolveInst(h).def.type));
 }
 
 export interface FightResult {
@@ -338,6 +347,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
 
   const no = whyNot(f, card);
   if (no) return fail(no);
+  if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
   playFromHand(f, card, action, events);
   settle(f, events);
   return { state: f, events };
@@ -358,6 +368,8 @@ interface Ctx {
   mode?: 'cancel' | 'tear';
   picks: number[];
   depth: number;
+  /** A solarized print once 30 minutes are lost this fight: +50% to its numbers. */
+  solar?: boolean;
 }
 
 function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t: 'play' }>, events: Event[]): void {
@@ -380,6 +392,11 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
 
   if (r.def.timeCost) lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events);
+  // Sell out: another real card from the hand burns to pay for it.
+  if (r.kw.sellOut) {
+    const sold = f.hand.find((h) => h.uid === action.picks?.[0]);
+    if (sold) { f.hand.splice(f.hand.indexOf(sold), 1); f.burned.push(sold); events.push({ t: 'burn', uid: sold.uid, id: sold.id, why: 'sold out' }); }
+  }
   const type = typeIn(r.def, f.table && r.def.side === 'street' ? 'street' : f.kind);
   const firstFromHand = !f.played.some((p) => p.fromHand);
   const rec: Played = { uid: card.uid, id: card.id, up: r.up, cost: paid, x, target: target?.key ?? -1, fromHand: true, type };
@@ -390,7 +407,15 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const want = f.echoNextOfType.indexOf(type);
   if (want >= 0) { f.echoNextOfType.splice(want, 1); queueGhost(f, ghost, events); }
 
-  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0 }, events);
+  const solar = card.finish === 'solar' && f.minutesLost >= FIGHT.solarizedAfter;
+  runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: !!r.def.dirty, ghost: false, x, target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: action.picks ?? [], depth: 0, solar }, events);
+  // A double-exposed print: its effect repeats the first time it's played each fight.
+  if (card.finish === 'double' && !f.outcome && !(f.doubled ?? []).includes(card.uid)) {
+    (f.doubled ??= []).push(card.uid);
+    events.push({ t: 'note', text: `${r.def.name} is double-exposed: it plays again.` });
+    const again = tableTarget(f, card, enemyByKey(f, action.target));
+    runCard(f, { card: { id: card.id, up: r.up, uid: card.uid }, type, dirty: false, ghost: true, x, target: again, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: [], depth: 1 }, events);
+  }
 
   if (type === 'habit') f.habitsPlayed.push(card);
   else if (r.kw.burn) { f.burned.push(card); events.push({ t: 'burn', uid: card.uid, id: card.id, why: 'played' }); }
@@ -474,7 +499,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'calm': {
-        const n = num(e.n) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        const n = solarize(num(e.n), ctx) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
         break;
@@ -612,8 +637,11 @@ function fire(f: Fight, on: Trigger, events: Event[]): void {
 }
 
 /** How much one hit of a card deals, before the target's own defences. */
+/** A solarized print hits 50% harder once 30 minutes are lost this fight. */
+const solarize = (n: number, ctx: Ctx): number => (ctx.solar ? Math.floor(n * FIGHT.solarizedMult) : n);
+
 function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
-  let n = base + f.edge + ctx.bonus;
+  let n = solarize(base, ctx) + f.edge + ctx.bonus;
   if (ctx.type === 'strike') {
     n += flagTotal(f, 'strikePlus') + flagTotal(f, 'killerInstinct') * ctx.strikesBefore;
     if (hasFlag(f, 'rhythm') && ctx.strikesBefore === 2) n *= 2;
@@ -782,12 +810,50 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (locked.length) events.push({ t: 'locked', uids: locked });
 
   if (f.debt) { lose(f, f.debt, 0, 'Borrowed time', events); f.debt = 0; }
+  oldSelfVoice(f, events);
   fire(f, 'turnStart', events);
   // Echoes replay after the draw.
   const ghosts = f.ghosts;
   f.ghosts = [];
   for (const g of ghosts) replay(f, g, events);
   settle(f, events);
+}
+
+// ---------- his old self's voice (Gameplay.md) ----------
+
+const CUT_IN = [
+  'You’re asking nicely. Since when do we ask nicely?',
+  'Go on. You remember how this part goes.',
+  'He’ll talk. They always talk. Use your hands.',
+  'Abrams didn’t get a choice either. Do it.',
+];
+const LEAN_LINES: Record<number, string[]> = {
+  1: ['Lean on him. It’s what you’re for.', 'One push. Nobody’s counting.'],
+  2: ['There you are. I missed you.', 'Make it hurt. You used to like this.'],
+  3: ['We were always good at this part.', 'Don’t look at me like that. You picked it up.'],
+};
+
+/** At the start of a turn: Lean on him talks when drawn (middle tier up), and in an interrogation his
+ * old self may cut in, once a fight, offering a Dirty card at 0 Nerve that Fades. Odds rise with Guilt. */
+function oldSelfVoice(f: Fight, events: Event[]): void {
+  const tier = f.guiltTier ?? 0;
+  const lean = f.hand.find((c) => c.id === 'lean-on-him');
+  if (lean && tier >= 1 && !f.leanSpoke) {
+    const lines = LEAN_LINES[tier]!, [i, rng] = nextInt(f.rng, 0, lines.length - 1);
+    f.rng = rng; f.leanSpoke = true;
+    events.push({ t: 'oldSelf', text: lines[i]!, id: 'lean-on-him' });
+  }
+  if (f.kind !== 'interrogation' || f.oldSelfDone || f.turn < 2) return;
+  const [roll, r1] = nextInt(f.rng, 1, 100);
+  f.rng = r1;
+  if (roll > FIGHT.oldSelfOdds[tier as 0 | 1 | 2 | 3]) return;
+  const pool = REWARD_POOL.filter((d) => d.dirty && worksIn(d, f.kind));
+  if (!pool.length) return;
+  const [p, r2] = nextInt(f.rng, 0, pool.length - 1), [l, r3] = nextInt(r2, 0, CUT_IN.length - 1);
+  f.rng = r3; f.oldSelfDone = true;
+  const c: CardInst = { uid: f.nextUid++, id: pool[p]!.id, temp: true, fades: true, free: true };
+  f.hand.push(c); // drawn even past the hand limit
+  events.push({ t: 'oldSelf', text: CUT_IN[l]!, id: c.id }, { t: 'add', id: c.id, to: 'hand' });
 }
 
 function endTurn(f: Fight, events: Event[]): void {

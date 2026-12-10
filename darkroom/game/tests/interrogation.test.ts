@@ -105,13 +105,14 @@ describe('lies', () => {
 
   it('The whole story strips every told lie; Frame him halves what is left', () => {
     let f = tell(tell(moreau(), 'fake-alibi'), 'small-lie');
-    f = tweak(hand(f, 'the-whole-story', 'frame-him'), (g) => { g.nerve = 7; });
+    f = tweak(hand(f, 'the-whole-story', 'frame-him', 'lean-in'), (g) => { g.nerve = 7; });
     f = play(f, 'the-whole-story');
     expect(f.enemies[0]!.told.length).toBe(0);
     expect(hp(f)).toBe(11);
     expect(f.caught.length).toBe(0);
-    f = play(f, 'frame-him');
+    f = play(f, 'frame-him', { picks: [f.hand.find((c) => c.id === 'lean-in')!.uid] }); // Sell out: Lean in burns
     expect(hp(f)).toBe(6);
+    expect(f.burned.some((c) => c.id === 'lean-in')).toBe(true);
     expect(f.guilt).toBe(2);
   });
 

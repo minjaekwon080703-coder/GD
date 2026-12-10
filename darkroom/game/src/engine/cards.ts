@@ -72,7 +72,8 @@ export function keywordsOf(c: CardInst): string[] {
   const out: string[] = [];
   if (kw.opener) out.push('Opener');
   if (kw.hold) out.push('Hold');
-  if (kw.fades || c.fades) out.push('Fades');
+  if (kw.fades || c.fades || c.finish === 'fog') out.push('Fades');
   if (kw.burn) out.push('Burn');
+  if (kw.sellOut) out.unshift('Sell out');
   return out;
 }

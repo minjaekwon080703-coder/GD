@@ -295,9 +295,9 @@ describe('costs', () => {
   });
 
   it('No witnesses makes Dirty cards free; a time cost is paid in minutes', () => {
-    let f = hand(begin(), 'no-witnesses', 'tire-iron', 'pay-in-blood');
+    let f = hand(begin(), 'no-witnesses', 'broken-bottle', 'pay-in-blood');
     f = play(f, 'no-witnesses'); // Dirty itself: +1 Guilt
-    f = play(f, 'tire-iron');
+    f = play(f, 'broken-bottle');
     expect(f.nerve).toBe(2);
     expect(f.guilt).toBe(2);
     f = play(f, 'pay-in-blood');

@@ -15,7 +15,11 @@ export interface CardV {
   tag: string | null; keywords: string[]; textHtml: string; long: boolean;
   dirty: boolean; time: number; borrowed: number; up: boolean; locked: boolean; junk: boolean;
   usable: boolean; playable: boolean; why: string | null; art: string | null;
+  /** A darkroom finish (double, solar, fog, ruined), shown as a stamp and a print look. */
+  finish: string | null;
 }
+
+const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
 
 const TYPE_NAME: Record<CardType, string> = {
   strike: 'Strike', pressure: 'Pressure', 'strike/pressure': 'Strike or Pressure', evidence: 'Evidence',
@@ -36,10 +40,11 @@ export function cardView(c: CardInst, f: Fight | null): CardV {
     id: def.id, uid: c.uid, name: def.name, cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
     type: TYPE_NAME[f ? typeIn(def, f.kind) : def.type], paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
-    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: keywordsOf(c), textHtml, long: r.text.length > 78,
+    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: r.text.length > 78,
     dirty: !!def.dirty, time: def.timeCost ?? 0, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : null,
+    finish: c.finish ?? null,
   };
 }
 
@@ -66,7 +71,7 @@ export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
   const name = plain(v.name);
   const r = dice(seed * 7 + 3);
   const framed = v.paper === 'file' || v.paper === 'bone';
-  let h = `<div class="cd cd-${v.mode} cd-${v.paper === 'silver' ? 'photo cd-silver' : v.paper === 'bone' ? 'file cd-bone' : v.paper}${v.junk ? ' cd-wound' : ''}${state}">` +
+  let h = `<div class="cd cd-${v.mode} cd-${v.paper === 'silver' ? 'photo cd-silver' : v.paper === 'bone' ? 'file cd-bone' : v.paper}${v.junk ? ' cd-wound' : ''}${v.finish ? ` fin-${v.finish}` : ''}${state}">` +
     `<div class="cd-edge" style="clip-path:${edge(seed, v.mode)}"></div>` +
     `<div class="cd-in" style="clip-path:${edge(seed + 500, v.mode)}">` +
     (v.paper === 'photo' || v.paper === 'silver' ? '<div class="cd-rim"></div>' : '') +
@@ -78,6 +83,9 @@ export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
     `<span class="cd-name${name.length <= 8 ? ' n-s' : name.length > 11 ? ' n-l' : ''}">${esc(name)}${v.up ? '<em class="cd-plus">[+]</em>' : ''}</span></div>`;
 
   let pic = v.art ? `<img class="ph" src="${v.art}" alt="">` : v.junk ? '' : `<span class="cd-noart">${esc(name)}</span>`;
+  // Double-exposed: a second positive, offset, over the first (never a negative).
+  if (v.finish === 'double' && v.art) pic += `<img class="ph ph2" src="${v.art}" alt="">`;
+  if (v.finish === 'fog') pic += '<span class="cd-fog"></span>';
   if (v.tag) pic += `<span class="cd-clue">[${esc(v.tag.toUpperCase())}]</span>`;
   h += `<div class="cd-win"${framed ? ` style="transform:rotate(${(r() * 3 - 1.5).toFixed(1)}deg)"` : ''}>` +
     (framed ? '<div class="cd-print"></div>' : '') + `<div class="cd-pic">${pic}</div>` + (framed ? '<div class="cd-tape"></div>' : '') + '</div>';
@@ -97,5 +105,5 @@ export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
 }
 
 /** A card that isn't in a hand (pile lists, the deck builder). */
-export const looseCardHtml = (id: string, seed: number, up = false, f: Fight | null = null): string =>
-  cardHtml(cardView({ uid: 0, id, ...(up && CARDS[id]?.canUpgrade !== false ? { up: true } : {}) }, f), seed, false);
+export const looseCardHtml = (id: string, seed: number, up = false, f: Fight | null = null, finish?: CardInst['finish']): string =>
+  cardHtml(cardView({ uid: 0, id, ...(up && CARDS[id]?.canUpgrade !== false ? { up: true } : {}), ...(finish ? { finish } : {}) }, f), seed, false);

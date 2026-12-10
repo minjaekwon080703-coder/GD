@@ -1,0 +1,91 @@
+// Kessler's office: four riddles in a chain (Gameplay.md, Kessler's office). Each opens as a sheet over
+// the room, from its spot: the shelf crossword, the wall safe, the corner cabinet, the loose floorboard.
+// The room opens one by setting the overlay to "riddle-<which>" (data-act="open" data-what="riddle-safe").
+// No prompts: what's written on the objects is the only guide.
+import { CABINET_FRAMES, RIDDLES, solved, type Night, type Riddle } from '../../engine/night';
+import { esc } from '../util';
+import { printOf } from '../night';
+
+export interface RiddleUi { input: string }
+export const newRiddleUi = (): RiddleUi => ({ input: '' });
+
+const DIAL: [string, string][] = [['1', ''], ['2', 'ABC'], ['3', 'DEF'], ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'], ['7', 'PRS'], ['8', 'TUV'], ['9', 'WXY'], ['0', 'OPER']];
+// Where each cabinet frame was taken: places Kessler walks through on the night.
+const FRAME_PRINT = ['jazz', 'pub', 'hotel', 'waterfront'] as const;
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+const stamp = (t: string, x: number, y: number, r = -2, size = 15): string =>
+  `<div style="position:absolute;left:${x}px;top:${y}px;rotate:${r}deg;padding:5px 9px 3px;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:${size}px;color:#151515;filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))">${t}</div>`;
+const key = (act: string, data: string, t: string, x: number, y: number, w = 52, extra = ''): string =>
+  `<button data-act="${act}" ${data} style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:46px;border:0;cursor:pointer;background:#9a9a9a;font-family:'Top Secret','Courier New',monospace;font-size:18px;color:#151515;padding:0;text-align:center;clip-path:polygon(2% 4%,98% 1%,99% 96%,1% 99%);${extra}">${t}</button>`;
+const line = (t: string, y = 120): string =>
+  `<div style="position:absolute;left:200px;top:${y}px;width:880px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(t)}</div>`;
+
+/** The sheet for one riddle. */
+export function riddleHtml(n: Night, which: Riddle, u: RiddleUi): string {
+  const at = RIDDLES.indexOf(which), open = solved(n.run, which), ready = at === 0 || solved(n.run, RIDDLES[at - 1]!);
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">`;
+  const shut = `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button>`;
+  if (open) return h + line(DONE[which]) + shut + '</div>';
+  if (!ready) return h + line(STUCK[which]) + shut + '</div>';
+
+  if (which === 'crossword') {
+    h += stamp('THE BAY COURIER  ·  CROSSWORD', 200, 60, -1, 17) +
+      line('One clue is circled in pencil, in a hand I almost know: 14 Across. Falls on this city every night and never runs dry. (4)', 130) +
+      line('Under it, smaller: “Dial it.”', 190);
+    for (let i = 0; i < 4; i++) h += `<div style="position:absolute;left:${520 + i * 62}px;top:250px;width:54px;height:54px;background:#cfc8b8;box-shadow:inset 0 0 0 2px #2a2a2a;font-family:'Top Secret','Courier New',monospace;font-size:34px;line-height:58px;text-align:center;color:#151515">${esc(u.input[i] ?? '')}</div>`;
+    LETTERS.forEach((l, i) => { h += key('riddle-key', `data-k="${l}"`, l, 236 + (i % 13) * 62, 340 + Math.floor(i / 13) * 56); });
+    h += key('riddle-key', 'data-k="<"', 'RUB OUT', 470, 470, 150) + key('riddle-try', `data-which="crossword"`, 'PENCIL IT IN', 640, 470, 170);
+  }
+  if (which === 'safe') {
+    h += stamp('WALL SAFE', 200, 60) + line('A wall safe behind the coat hook. Someone glued an old telephone dial over the lock, letters and all.', 130);
+    DIAL.forEach(([d, ls], i) => {
+      const a = (i / 10) * Math.PI * 2 - Math.PI / 2, x = Math.round(640 + Math.cos(a) * 150 - 32), y = Math.round(390 + Math.sin(a) * 150 - 32);
+      h += `<button data-act="riddle-key" data-k="${d}" aria-label="dial ${d} ${ls}" style="position:absolute;left:${x}px;top:${y}px;width:64px;height:64px;border-radius:50%;border:0;padding:0;text-align:center;cursor:pointer;background:#b9b2a2;box-shadow:inset 0 0 0 3px #2a2a2a;font-family:'Top Secret','Courier New',monospace;color:#151515"><b style="font-size:22px;display:block;line-height:26px">${d}</b><span style="font-size:10px">${ls}</span></button>`;
+    });
+    h += `<div style="position:absolute;left:575px;top:360px;width:130px;font-family:'Top Secret','Courier New',monospace;font-size:30px;text-align:center;color:#c9c1b0">${esc(u.input.padEnd(4, '_'))}</div>` +
+      key('riddle-key', 'data-k="<"', 'START OVER', 545, 600, 190);
+  }
+  if (which === 'cabinet') {
+    h += stamp('CORNER CABINET', 200, 60) + line('The brass key turns. Inside, a strip of four frames cut apart, each with a clock somewhere in the picture. The strip only goes back in the sleeve one way.', 130);
+    CABINET_FRAMES.forEach((f, i) => {
+      const pos = u.input.split(',').filter(Boolean).indexOf(f.id);
+      h += `<button data-act="riddle-key" data-k="${f.id}" aria-label="frame with a clock at ${f.label}" style="position:absolute;left:${300 + i * 175}px;top:260px;width:150px;height:130px;border:0;cursor:pointer;background:#222;padding:8px;rotate:${[-2, 1, -1, 2][i]}deg;${pos >= 0 ? 'outline:3px solid #c9c1b0;' : ''}">` +
+        `<img src="${printOf(FRAME_PRINT[i]!)}" alt="" style="width:134px;height:84px;object-fit:cover;filter:grayscale(1) brightness(.8)">` +
+        `<span style="display:block;margin-top:6px;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#c9c1b0">[${f.label}]${pos >= 0 ? `  ${pos + 1}` : ''}</span></button>`;
+    });
+    h += key('riddle-key', 'data-k="<"', 'TAKE THEM BACK OUT', 520, 470, 240);
+  }
+  if (which === 'floor') {
+    h += stamp('UNDER THE TABLE', 200, 60) + line('One board under the table sits a hair higher than the rest. The screwdriver from the cabinet fits the gap.', 130) +
+      key('riddle-try', 'data-which="floor"', 'PRY IT UP', 560, 300, 170);
+  }
+  return h + shut + '</div>';
+}
+
+const DONE: Record<Riddle, string> = {
+  crossword: 'The crossword is filled in. The street map it was folded around is pinned on the wall now.',
+  safe: 'The safe hangs open. Nothing left in it but the smell of old money.',
+  cabinet: 'The cabinet is open. The strip is back in its sleeve, in order.',
+  floor: 'The board is up. Whatever was under it is in my pocket now.',
+};
+const STUCK: Record<Riddle, string> = {
+  crossword: '',
+  safe: 'A wall safe behind the coat hook. Four numbers, and I don’t have them.',
+  cabinet: 'The corner cabinet is locked. A small brass keyhole.',
+  floor: 'One board sits a hair higher than the rest. My fingers won’t get under it.',
+};
+
+/** What a tap on the sheet adds to the answer, and when it is ready to try. */
+export function riddleKey(which: Riddle, u: RiddleUi, k: string): 'try' | null {
+  if (k === '<') { u.input = ''; return null; }
+  if (which === 'crossword') { if (u.input.length < 4) u.input += k; return null; }
+  if (which === 'safe') { u.input += k; return u.input.length >= 4 ? 'try' : null; }
+  if (which === 'cabinet') {
+    const got = u.input.split(',').filter(Boolean);
+    if (!got.includes(k)) got.push(k);
+    u.input = got.join(',');
+    return got.length >= 4 ? 'try' : null;
+  }
+  return null;
+}

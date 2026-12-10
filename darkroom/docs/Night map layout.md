@@ -24,7 +24,7 @@ Lanes in order, left to right: **Docks, Downtown, (Market), Hills**. From a stop
 ## Stops
 ### Chokepoints (always face-up)
 - **One of the three is the Flashback**, picked at random each night. Everyone walks through it: **reliving it is optional** (+1 max Nerve, once a loop, kept across loops, up to 6; costs **20 minutes and +1 hidden Guilt**). Walking past costs only the 5 minutes.
-- **The other two draw a random stop, face-up,** from the random stop weights below. **Later they hold the main story events** (the case's fixed beats), once those are built.
+- **The other two draw a random stop, face-up,** from the random stop weights below. **Later they hold the main story beats** (the case's fixed beats), once those are built; on a night with no beat due they stay random face-up stops (confirmed December 10, 2026). Ambushes are not marked on the map.
 
 ### Moreau's places (always face-up)
 - **Photo studio:** Hills lane only. **Pub:** Docks lane only.

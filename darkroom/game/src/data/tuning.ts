@@ -22,6 +22,9 @@ export const FIGHT = {
   guardSermon: 5, // each bodyguard standing adds this to a Sermon's block
   nodMinutes: 6, // Nod to the boys: each bodyguard's hit
   envelopeCash: 20,
+  solarizedAfter: 30, // a solarized print is +50% once this many minutes are lost this fight
+  solarizedMult: 1.5,
+  oldSelfOdds: [4, 12, 25, 40], // DRAFT (invented): % a turn (from turn 2) that his old self cuts in, by Guilt tier
   absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
 } as const;
 

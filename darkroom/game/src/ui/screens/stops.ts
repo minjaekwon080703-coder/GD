@@ -3,7 +3,7 @@
 // file only lays the board out from them and remembers what is picked up off the counter.
 import { CARDS } from '../../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { canUpgradeAt, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { canFinish, canUpgradeAt, fuseTwin, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
@@ -30,6 +30,8 @@ const LINES: Record<Board, string> = {
   booth: 'A booth at the back and nobody asking. I let the street forget me.',
   pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
 };
+// The darkroom's second slot: the story, not a prompt, tells you about Fuse and Push it.
+const DARK_SECOND = 'Moreau told me once: lay two negatives on one sheet and you get a ghost. Leave a print in the tray too long and it comes out something else. Or it comes out black.';
 const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
 const B = (id: string): string => `blobs/${id}.webp`;
 const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
@@ -94,7 +96,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : LINES[stop]);
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : stop === 'dark' && u.second ? DARK_SECOND : LINES[stop]);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
@@ -103,9 +105,12 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   // ----- the deck, spread along the counter -----
   const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && u.sharpen);
   const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
+  const canFinishHere = (c: CardInst): boolean => canFinish(c) && (!!c.up || !!fuseTwin(n.deck, c));
   const canPick = (c: CardInst): boolean => {
     if (stop === 'chapel') return !s.used;
     if (stop === 'pawn') return !s.dirtyDone && canUpgradeAt(c, 'pawn');
+    // The darkroom's second slot also takes a finish: Fuse (two copies) or Push it (a developed card).
+    if (stop === 'dark' && s.upgrades === 1 && u.second && canFinishHere(c)) return true;
     if (stop === 'gym' || stop === 'dark') return s.upgrades < 2 && (s.upgrades === 0 || u.second) && canUpgradeAt(c, where);
     return false;
   };
@@ -149,10 +154,10 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       };
     });
     for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
-      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= NIGHT.pockets, art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
+      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= pocketsOf(n), art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
       shelf.push({
         ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
-        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}`,
+        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}`,
         peek: raw(note(it.text)), buy: () => { if (!sold && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
       });
     }
@@ -186,8 +191,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the pawn shop' });
   }
   if (stop === 'diner') {
-    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= NIGHT.pockets;
-    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= NIGHT.pockets ? ', your pockets are full' : ''}` });
+    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= pocketsOf(n);
+    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}` });
     add('LEAVE', leave, { aria: 'leave the diner' });
   }
   // the people who can be found at a counter
@@ -208,8 +213,12 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   if (stop === 'gym' || stop === 'dark') {
     const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
-    if (picked && canPick(picked)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
-    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
+    if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
+    if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
+      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', aria: 'fuse two copies of this card into one double-exposed print' });
+      if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', aria: 'push this print: solarized, fogged or ruined, one in three each' });
+    }
+    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
     add('LEAVE', leave, { aria: 'leave' });
   }
   if (stop === 'evid') {

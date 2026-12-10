@@ -1,0 +1,171 @@
+// Darkroom finishes (Gameplay.md): Fuse makes a double-exposed print, Push it a solarized,
+// fogged or ruined one. They use the darkroom's second-upgrade slot.
+import { describe, expect, it } from 'vitest';
+import { CARDS } from '../src/data/cards';
+import { cardCost } from '../src/engine/fight';
+import type { Night } from '../src/engine/night';
+import type { CardInst } from '../src/engine/types';
+import { begin, hp, play, tweak } from './helpers';
+import { bad, go, night, visit } from './night-helpers';
+
+const dark = (cards: CardInst[]): Night => visit(night(), 'darkroom', 'docks', (n) => { n.deck.push(...cards); });
+const withFinish = (f: ReturnType<typeof begin>, id: string, finish: CardInst['finish'], up = false) =>
+  tweak(f, (g) => { g.discard.push(...g.hand); g.hand = [{ uid: g.nextUid++, id, finish, ...(up ? { up: true } : {}) }]; g.baseUid = g.nextUid; g.nerve = 3; });
+
+describe('darkroom finishes: the stop', () => {
+  it('need the first upgrade done; then Fuse or Push it takes the second slot for 10 minutes', () => {
+    const d = dark([{ uid: 80, id: 'cold-stare' }, { uid: 81, id: 'cold-stare' }, { uid: 82, id: 'body-shot' }]);
+    expect(bad(d, { t: 'stop', do: 'fuse', uid: 80 })).toMatch(/Develop one card first/);
+    const u = go(d, { t: 'stop', do: 'upgrade', uid: 80 });
+    const f = go(u, { t: 'stop', do: 'fuse', uid: 80 });
+    expect(f.clock).toBe(u.clock + 10);
+    expect(f.deck.filter((c) => c.id === 'cold-stare').length).toBe(1);
+    const print = f.deck.find((c) => c.id === 'cold-stare')!;
+    expect(print.finish).toBe('double'); expect(print.up).toBe(true);
+    expect(bad(f, { t: 'stop', do: 'push', uid: 80 })).toMatch(/Two prints/);
+  });
+  it('Fuse needs a second copy; Push it needs an upgraded card; never Dirty cards', () => {
+    const d = go(dark([{ uid: 80, id: 'cold-stare' }, { uid: 81, id: 'hook' }]), { t: 'stop', do: 'upgrade', uid: 80 });
+    expect(bad(d, { t: 'stop', do: 'fuse', uid: 81 })).toMatch(/two copies/);
+    expect(bad(d, { t: 'stop', do: 'push', uid: 81 })).toMatch(/developed/);
+    const dirty = d.deck.find((c) => c.id === 'lean-on-him')!.uid;
+    expect(bad(d, { t: 'stop', do: 'push', uid: dirty })).toMatch(/can't take a finish/);
+  });
+  it('Push it comes out solarized, fogged or ruined (a Wound)', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 40 && seen.size < 3; i++) {
+      const d = go(go(visit(night(`push${i}`), 'darkroom', 'docks', (n) => { n.deck.push({ uid: 80, id: 'cold-stare' }); }), { t: 'stop', do: 'upgrade', uid: 80 }), { t: 'stop', do: 'push', uid: 80 });
+      const c = d.deck.find((x) => x.uid === 80)!;
+      seen.add(c.finish!);
+      if (c.finish === 'ruined') { expect(c.id).toBe('wound'); expect(c.was).toBe('cold-stare'); }
+    }
+    expect([...seen].sort()).toEqual(['fog', 'ruined', 'solar']);
+  });
+});
+
+describe('darkroom finishes: in a fight', () => {
+  it('double-exposed: plays twice the first time each fight', () => {
+    const f = withFinish(begin({ encounter: 'dock-thug' }), 'hook', 'double');
+    const a = play(f, 'hook');
+    expect(hp(f) - hp(a)).toBeGreaterThanOrEqual(10);
+  });
+  it('fogged: costs 1 less', () => {
+    const f = withFinish(begin(), 'hook', 'fog');
+    expect(cardCost(f, f.hand[0]!)).toBe(0);
+  });
+  it('solarized: +50% once 30 minutes are lost this fight', () => {
+    const f = withFinish(begin(), 'hook', 'solar');
+    const plain = hp(f) - hp(play(f, 'hook'));
+    const late = tweak(f, (g) => { g.minutesLost = 30; });
+    expect(hp(late) - hp(play(late, 'hook'))).toBe(Math.floor(plain * 1.5));
+  });
+});
+
+describe('Sell out', () => {
+  it('Tire iron costs 0 Nerve but burns a real card from the hand', () => {
+    const f = tweak(begin(), (g) => { g.discard.push(...g.hand); g.hand = [{ uid: 900, id: 'tire-iron' }, { uid: 901, id: 'jab' }, { uid: 902, id: 'wound' }]; g.baseUid = 903; g.nextUid = 903; g.nerve = 0; });
+    expect(() => play(f, 'tire-iron')).toThrow(/real card/);
+    expect(() => play(f, 'tire-iron', { picks: [902] })).toThrow(/real card/); // a Wound doesn't count
+    const a = play(f, 'tire-iron', { picks: [901] });
+    expect(hp(f) - hp(a)).toBeGreaterThanOrEqual(24);
+    expect(a.burned.map((c) => c.uid)).toContain(901);
+  });
+  it("can't be played with only junk beside it", () => {
+    const f = tweak(begin(), (g) => { g.discard.push(...g.hand); g.hand = [{ uid: 900, id: 'tire-iron' }, { uid: 902, id: 'wound' }]; g.baseUid = 903; g.nextUid = 903; });
+    expect(() => play(f, 'tire-iron', { picks: [902] })).toThrow(/Sell out/);
+  });
+});
+
+describe('a card from a dead night', () => {
+  it('is picked at dawn and offered in the next night\'s first reward only', async () => {
+    const { nextNight } = await import('../src/engine/night');
+    const { win: winIt } = await import('./night-helpers');
+    let n = night('dead'); n.deck.push({ uid: 80, id: 'tire-iron', up: true });
+    expect(bad(n, { t: 'keepDead', uid: 80 })).not.toBe(''); // only once the night is over
+    n = go(n, { t: 'dev', do: 'dawn' });
+
+    n = go(n, { t: 'keepDead', uid: 80 });
+    expect(n.run.deadCard).toBe('tire-iron');
+    let m = nextNight(n, 'dead2');
+    m = visit(m, 'fight');
+    expect(m.mode.m).toBe('fight');
+    const r = winIt(m);
+    if (r.mode.m !== 'reward') throw new Error('no reward');
+    const o = r.mode.cards.find((c) => c.dead)!;
+    expect(o.id).toBe('tire-iron'); expect(o.up).toBeUndefined();
+    expect(r.run.deadCard).toBeUndefined();
+  });
+});
+
+describe("his old self's voice", () => {
+  const ask = (tier: number, seed: number) => begin({ encounter: 'moreau', guiltTier: tier, seed });
+  it('cuts in at most once per interrogation, with a Dirty card at 0 Nerve that Fades', async () => {
+    const { act: doAct } = await import('./helpers');
+    let hits = 0;
+    for (let seed = 1; seed <= 30; seed++) {
+      let f = ask(3, seed);
+      let offers = 0;
+      for (let t = 0; t < 6 && !f.outcome; t++) {
+        f = doAct(f, { t: 'end' });
+        const c = f.hand.find((x) => x.free);
+        if (c) { offers++; expect(CARDS[c.id]!.dirty).toBeTruthy(); expect(c.fades).toBe(true); }
+      }
+      expect(offers).toBeLessThanOrEqual(6);
+      if (f.oldSelfDone) hits++;
+    }
+    expect(hits).toBeGreaterThan(5);
+  });
+  it('never cuts in during a street fight', async () => {
+    const { act: doAct } = await import('./helpers');
+    let f = begin({ guiltTier: 3 });
+    for (let t = 0; t < 5 && !f.outcome; t++) f = doAct(f, { t: 'end' });
+    expect(f.oldSelfDone).toBeFalsy();
+  });
+});
+
+describe('the blessing at dusk', () => {
+  it('only from loop 2, before the first walk; cash, a removal, or a free upgrade stop', async () => {
+    const { nextNight, newNight, newRun } = await import('../src/engine/night');
+    const one = newNight(newRun(), 'b', { nerve: 3, draw: 5 });
+    expect(bad(one, { t: 'boon', pick: 'cash' })).toMatch(/over/);
+    const two = { ...nextNight(one, 'b2'), cash: 0 };
+    expect(go(two, { t: 'boon', pick: 'cash' }).cash).toBe(15);
+    const r = go(two, { t: 'boon', pick: 'remove', id: 'jab' });
+    expect(r.deck.filter((c) => c.id === 'jab').length).toBe(3);
+    expect(bad(r, { t: 'boon', pick: 'cash' })).toMatch(/over/); // one boon a night
+    const u = go(two, { t: 'boon', pick: 'upgrade' });
+    const g = visit(u, 'gym', 'docks', (n) => { n.deck.push({ uid: 80, id: 'hook' }); });
+    const up = go(g, { t: 'stop', do: 'upgrade', uid: 80 });
+    expect(up.clock).toBe(g.clock); // the light was on: no 10 minutes
+    const hi = { ...two, run: { ...two.run, guilt: 50 } };
+    expect(bad(hi, { t: 'boon', pick: 'upgrade' })).toMatch(/Not tonight/);
+  });
+});
+
+describe("Kessler's office riddles", () => {
+  it('open in a chain and give the office rewards for good', async () => {
+    const { nextNight, pocketsOf } = await import('../src/engine/night');
+    let n = night('office');
+    expect(bad(n, { t: 'riddle', which: 'safe', answer: '7246' })).toMatch(/budge/);
+    expect(bad(n, { t: 'riddle', which: 'crossword', answer: 'SNOW' })).toMatch(/Not that/);
+    n = go(n, { t: 'riddle', which: 'crossword', answer: 'rain' });
+    n = go(n, { t: 'riddle', which: 'safe', answer: '7246' });
+    expect(n.keepsakes).toContain('silver-dollar');
+    n = go(n, { t: 'riddle', which: 'cabinet', answer: 'c,a,d,b' });
+    expect(pocketsOf(n)).toBe(4);
+    n = go(n, { t: 'riddle', which: 'floor' });
+    expect(n.keepsakes).toContain('clipping');
+    expect(n.run.sightings.length).toBe(1);
+    const m = nextNight(n, 'office2');
+    expect(m.map.rows.slice(0, 6).every((r) => r.every((s) => s.up))).toBe(true);
+    expect(pocketsOf(m)).toBe(4);
+  });
+  it('keeps their keepsakes out of the pawn shop until solved', () => {
+    for (let i = 0; i < 15; i++) {
+      const p = visit(night(`pawn${i}`), 'pawn');
+      if (p.mode.m !== 'stop') throw new Error('no stop');
+      expect(p.mode.s.keepsakes).not.toContain('silver-dollar');
+      expect(p.mode.s.keepsakes).not.toContain('clipping');
+    }
+  });
+});

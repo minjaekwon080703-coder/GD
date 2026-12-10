@@ -109,19 +109,28 @@ Decided December 6, 2026. Mickey Shaw already had his own scaling; this is for e
 - **Mickey Shaw keeps his own scaling** (+15 Grit each time he comes back, plus your remembered cards).
 
 ### Time in fights
-- **Clock between turns: 3 minutes per fight turn,** on top of whatever hits and Stalls cost. It doesn't count toward "minutes lost this fight".
+- **Clock between turns: 2 minutes per fight turn** (was 3; changed December 10, 2026 so nights feel less rushed), on top of whatever hits and Stalls cost. It doesn't count toward "minutes lost this fight".
 - **The budget for a clean night** (18 stops: 13 fights including Coyle and Shaw, about 5 turns each):
 
   | Where the 480 minutes go | Minutes |
   |---|---|
   | Walking (16 steps down a lane, 2 crossings) | 120 |
   | Other stops (5, about 10 minutes each) | 50 |
-  | Fight turns (about 65, at 3 minutes each) | 195 |
+  | Fight turns (about 65, at 2 minutes each) | 130 |
   | Hits and Stalls (about 9 net per fight) | 115 |
+  | Spare (more stops, about 3 or 4) | 65 |
   | **Total** | **480** |
 
-  A rough night reaches about 14 stops.
+  A rough night reaches about 14 stops. Since the harder fights (December 10, 2026, see Harder fights and reward choices), the spare shrinks to roughly 25-40 minutes.
 - **Knockouts:** if one fight costs you **60 minutes** (the same count Against the clock cards read: hits, Stalls and your own costs, not the clock between turns), you're **knocked out**. The fight ends with no reward, and you wake up **30 minutes later** in the same spot. In an interrogation, the suspect **walks instead** (a failed interrogation). Prototype 1's per-fight budget becomes 60 minutes to match.
+
+### Harder fights and reward choices
+Decided December 10, 2026 (plan A: a steeper curve, more ways to change the deck). Numbers tuned with the balance bot (game/tools/sim).
+
+- **Tougher opponents:** on top of the move lists below, every street enemy has **+10% Grit**, every suspect **+15% Composure**, and every hit and Stall costs **+10% minutes** (rounded, so small hits often stay the same). Per-loop growth (+10% a loop) stacks on top. The move text shows the scaled minutes.
+- **Every reward screen has two paper slips beside the cards:** **SHARPEN ONE** (leave the cards and upgrade one card already in your deck, either side; not a Dirty card or a starter) and **CUT ONE** (leave the cards and cut one card from your deck; not a Wound, and the deck never goes below **8 cards**). Taking a card is still the default; nothing is skipped. A Dirty card cut this way doesn't take Guilt off (the chapel stays Guilt's one way down).
+- **What the bot measured** (a careful but simple player, whole nights of 11 fights): nights cost about **+25 minutes at loop 1, +35 at loop 3 and +40 at loop 5** compared with before, so the 65 spare minutes from the slower clock shrink to roughly 25-40. Early fights take about 6 more minutes in total; the late, bigger fights carry most of the extra. Using the slips saves about 6 minutes a night over always taking a card. A real player using memory cards should land lower.
+- **Watch in playtests:** whether the cop and a thug together (the hardest regular fight) now knocks too many players out, and whether CUT ONE makes the chapel feel pointless (the chapel still takes Guilt off for a Dirty card).
 
 ### Street enemies
 Move lists with numbers are under **Street enemy move lists**, below.
@@ -236,7 +245,7 @@ Decided December 8, 2026, from three of the picked gimmicks (Push your luck, Dou
 ### Sell out and the dead night's card
 Decided December 8, 2026. **Built after the planned work; numbers set then.**
 
-- **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **2 or 3 strong Dirty cards** (which ones is set when built). **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
+- **Sell out** (a keyword, from Inscryption's blood cost): to play the card, **burn another card from your hand**. It goes on **Tire iron, Rough him up and Frame him** (decided December 10, 2026: one street, one both, one interrogation), which **cost 0 Nerve**: the burned card is the price. **The card you burn must be a real card, not a Wound, Doubt or Regret**, so the betrayal costs something and it never becomes a free Wound cleaner.
 - **A card from a dead night** (from Inscryption's death cards): at dawn, pick one card from the night's deck. **Next night it's one of the three cards in your first reward**, on its plain side (no upgrades or finishes in rewards). It's offered, not given, so every night still starts from the same twelve cards. It shows in the dawn sequence's KEPT row.
 
 ### His old self's voice (Guilt in play)
@@ -244,6 +253,7 @@ Decided December 8, 2026, from three of the picked gimmicks: his old self cuttin
 
 - **His old self cuts in** (from *Disco Elysium*'s inner voices): **at most once per interrogation**, with **odds that rise with hidden Guilt** (rare at low Guilt, likely at high), so the temptation grows without a visible switch. He offers **a copy of a random Dirty card from the pool, at 0 Nerve, with Fades**, **drawn even when your hand is full** (past the 10-card limit). Played, it adds its Guilt and **joins his deck in the final fight** like any Dirty card played that night. Left alone, it Fades.
 - **The talking card** (from Inscryption's Stoat): **Lean on him speaks in the same voice**, one line when it's drawn. **Silent at low Guilt**; from the middle tier it talks, crueler at high. Its silence is the reward for staying clean.
+- **Built December 10, 2026** (first pass, placeholder lines): cut-in odds a turn from turn 2 by Guilt tier 4 / 12 / 25 / 40% (draft numbers); the blessing's envelope $15 / $10 / $6 / $4 by tier, and only two tips (the chapel and the envelope) at high Guilt; the free upgrade is the next gym or darkroom upgrade at no time; the dead night's card is picked at 6:00 in Kessler's own words and sits in the KEPT row.
 - **For the writing chat:** Lean on him's lines (middle and high tiers) and his old self's cut-in lines, in the voice of Writing.md's high tier.
 
 ### The blessing at dusk
@@ -253,7 +263,7 @@ Decided December 8, 2026 (from Slay the Spire's Neow). **Built after the planned
 - **In-world, not a gift:** each boon arrives as a tip the voice passes on ("the gym on Third keeps a light on for you"), so the voice points and the city gives. The supernatural stays a hint.
 - **Better boons at low Guilt**, so clean runs get a little help against the enemies' per-loop scaling (see Known risks, Growth vs. scaling).
 - **Never Nerve** (the Flashback stays its only source) and **never Guilt off**: a card removed this way doesn't touch Guilt, even a Dirty one (the chapel stays Guilt's one way down).
-- **On screen:** the choice call's strips (Look.md, The voice's call), one per boon.
+- **On screen** (changed December 10, 2026): the call rings on **the phone in the walkable room** (his office), and the three boons are **tips you pick up as objects on the desk**, one per boon. Introduced by the call itself, never by a tutorial prompt.
 
 ### Kessler's office
 Decided December 8, 2026 (from Inscryption's cabin). **The last thing built:** after the planned work and after every other gimmick here.
@@ -262,6 +272,31 @@ Decided December 8, 2026 (from Inscryption's cabin). **The last thing built:** a
 - **What a solved riddle unlocks:** **hints**, and **keepsakes**. An unlocked keepsake **joins what the pawn shop can sell**, and you may also **start a night carrying one unlocked keepsake**, picked before 10:00. **Only one, and it takes one of the four slots** beside the lighter, so the pawn shop and the mini bosses' drops still matter.
 - **When you can visit:** **free between loops** (after the rewind, before the 10:00 call), and **during a night as a face-up pin on Downtown** (like the studio), costing the usual walk plus **10 minutes**, like any service stop. Which rows it sits on is set with the night map when it's built (Night map layout.md).
 - **The case board hangs on his office wall.**
+- **The four riddles, a chain** (decided December 10, 2026; each opens the next, and nothing tells you how: only what's written on the objects):
+  1. **Shelf crossword** (right half of the shelf): 14 Across, circled in pencil, "Falls on this city every night and never runs dry. (4)" with "Dial it." under it. Answer RAIN. **Reward: the street map goes up on the office wall; every night from then on starts with the first 6 rows of pins face-up.**
+  2. **Wall safe** (wall right of the door): an old letter telephone dial glued over the lock. RAIN dialed is 7246. **Reward: the brass key, and the lucky silver dollar (keepsake).**
+  3. **Corner cabinet** (front right corner, opened with the brass key): four cut-apart frames, each with a clock in the picture (11:35, 5:35, 10:20, 3:15); put back in the order of the night (10:20, 11:35, 3:15, 5:35). **Reward: a fourth item pocket, for good, and the screwdriver.**
+  4. **Loose floorboard** (under the table, pried with the screwdriver). **Reward: the clipping (keepsake), and an old notebook page that pins one suspect's hours on the case board** (the first of Vivian, Whitcomb, the Deacon not yet sighted).
+- **The two office keepsakes stay out of the pawn shop until their riddle is solved.** Solved riddles stay solved across loops. As built, a solved keepsake goes straight into a free keepsake slot. **(DRAFT, invented when built:** riddles are worked from the room while on the map, for no time.)
+- **The office is the walkable room** (decided December 10, 2026): the riddles sit hidden in its free spots (the front right corner, the wall right of the door, the right half of the shelf, under the table). Other gimmicks stay on the map and in fights, except the blessing's call (above).
+
+### People remember failure
+Decided December 10, 2026 (from *Hades*). **Mostly writing; built with the gimmicks.** Only Shaw truly remembers the loop (Concept v1.md), so failure is carried by **Kessler**, and the others only **sense** it.
+
+- **Kessler remembers:** when an earlier loop went badly with someone (you failed their interrogation, they got away, they warned off, or Crane died on your watch), **his opening narration line changes** the next time you meet them ("Last time she walked out on me. Not tonight."). One line per suspect per kind of failure, kept to the last failure only.
+- **They sense it:** from **loop 5** (when their new moves already "leak through"; Writing.md), suspects and street enemies who beat you before get an **uneasy déjà vu line** ("Have we done this before?"). They never know why, and never say "loop".
+- **Shaw speaks openly:** he remembers, so his lines name past nights outright, and grow surer each loop ("You always come down this street.").
+- **After the bad ending** (Too many loops), the restart's new déjà vu lines (Concept v1.md, Loop limit) use the same set.
+- **No mechanics:** nothing changes in the fight itself; the per-loop scaling and loop 3/5 moves already do that.
+- **For the writing chat:** Kessler's failure openers (per suspect: failed, got away, warned off, Crane died), the loop 5 déjà vu lines, Shaw's remembering lines.
+
+### Side cases
+Decided December 10, 2026 (structure C, Concept v1.md). **Built after the gimmicks; numbers set then.**
+
+- **Small cases inside the main run**, grown from the night map's **witness** and **stray clue** spots: a witness's problem or a stray clue opens a small mystery (a missing person, a stolen camera, a shakedown) that takes **a few loops** to close, since the night repeats and what you learn carries over on the case board.
+- **Rewards: cash or keepsakes**, never main-case clue memories, Nerve or Guilt off, so they help the run without solving the story.
+- **Kept apart from the main case** (Concept v1.md: main-case memories stay separate from general loop rewards): their notes sit on a corner of the case board, not tied to the WHO slot.
+- **To set when built:** how many side cases a game holds and how they're picked (random per game), how a side case opens and closes, their notes on the case board, and the other playable characters' place, since they were parked until side cases exist.
 
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
@@ -498,6 +533,7 @@ Decided December 7, 2026, with the case board screen (Look.md). This makes the *
 - **His photo goes up at two clues:** once you hold two clue memories, the WHO slot takes one more photograph, his own, and the player pins it there (Story.md, The turn, step 3). Pinning it isn't the accusation; the string from the third clue is.
 - **The accusation opens the precinct:** with all three clues tied to his photo, the accusation is made, and **the police precinct opens to him after 3:15**. Until then its pin can be walked past but not used.
 - **A wrong accusation:** tying the three clues to anyone else's photo (Vivian, Moreau, Whitcomb, the Deacon, Shaw or the nobody) is the wrong accusation: **the warning** fires and the killer changes (Concept v1.md), and the precinct stays shut.
+- **The accusation stays made across loops** (decided December 10, 2026): like the rest of the board, the strings stay, so **the precinct opens after 3:15 on every later loop**. Nothing to redo; walking in is still your choice each night.
 - **The clue memories stay on the board** as cards for the final fight (Memory cards); tying them to his photo doesn't spend them.
 - **Flashback notes** (December 8, 2026): each seen Flashback scene that breaks one of his lies pins a bone note on the board naming it (see Nerve growth).
 - **The board hangs on his office wall** (December 8, 2026; see Kessler's office).
@@ -592,15 +628,16 @@ Decided December 6, 2026. Single use, **3 pocket slots**. Prices are under Cash 
 - **Lean on him:** removing it at the chapel could get its own short scene: the first time Kessler chooses not to be that man.
 - **The lighter and the matchbook:** Kessler carries both a lighter and a matchbook he never uses. A sharp-eyed suspect could ask why.
 
-### Flashback stop (draft details)
-- **Name clash to settle:** "Darkroom flashback" would collide with the **darkroom** stop (interrogation upgrades) and the game's title, so it's called **Flashback** for now.
+### Flashback stop (details)
+- **Name: Flashback** (final, decided December 10, 2026). "Darkroom flashback" would collide with the **darkroom** stop (interrogation upgrades) and the game's title.
 - **Seven scenes, one beat of the forgery night each** (decided December 7, 2026; see Nerve growth and Writing.md). **What each shows and what happens after the seventh are decided in Story.md (topic 7):** the seven beats run across both nights in order (the Larks' table, the booth, the lamp with a torn hole, Abrams handing over his camera, the Deacon's back room, Moreau's studio, the witness box, where the hole fills), and **after the seventh the chokepoint is just a street**, an ordinary walk-through under a lamp with one plain line from him. (Synced here December 8, 2026. Its numbers and place were decided December 6, 2026: see Nerve growth.)
 
-### Night map details (draft)
-- **Ambushes on the map (proposal):** an ambush is shown on the string between two pins after it happens, so a route you know is dangerous stays marked that night.
-- **Chokepoints and the story (proposal):** once the story is built, the two chokepoints without the Flashback hold the main story events, so the case's big beats are ones every route passes through.
+### Night map details
+- **Chokepoints and the story** (decided December 10, 2026): once the story is built, **the two chokepoints without the Flashback hold the main story beats**, so the case's big beats are ones every route passes through. On a night with no beat due, they draw a random face-up stop as now (Night map layout.md).
+- **No ambush marks** (decided December 10, 2026): the map only goes forward and reshapes every night, so a marked string would never be walked again.
 
-### Game flow in numbers (draft)
+### Game flow in numbers (targets)
+**Decided December 10, 2026: these are tuning targets, checked after playtests, not hard rules.**
 - **The whole case:** about 7 loops (about 5 hours). A typical good run: loop 1 learn the night · loop 2 stage 1 · loops 3–5 stage 2 · loops 6–7 stage 3.
 - **One night:** about 18 stops; about 12 before 3:15 (end on the waterfront, through Iron Mike Coyle, to save Crane) and about 6 after (Shaw, then the suspects or your confession).
 - **One stop:** 5 in-game minutes of walking down a lane (20 per lane crossed), plus 3 in-game minutes per fight turn, plus extra minutes from hits and stalls. A clean night reaches about 18 stops; a rough one about 14.
@@ -642,7 +679,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 **From other games**
 - **The case board is the accusation** (*Return of the Obra Dinn*): **decided December 7, 2026**, as one WHO slot with the three clues tied to it in white string (see Case board and accusing).
 - **His old self cuts in** (*Disco Elysium*'s inner voices): **decided December 8, 2026** (see His old self's voice).
-- **People remember failure** (*Hades*): suspects and Shaw react to how earlier loops went ("you look like you've done this before"). Mostly writing.
+- **People remember failure** (*Hades*): **decided December 10, 2026**, as Kessler remembering and the others sensing it (see People remember failure).
 - **Print finishes** (*Balatro*'s editions): **decided December 8, 2026**, as the system that Fuse and Push it feed (see Darkroom finishes).
 - **A blessing at dusk** (*Slay the Spire*'s Neow): **decided December 8, 2026** (see The blessing at dusk).
 - **Bad habits** (*Darkest Dungeon*'s afflictions): **dropped December 8, 2026** (see Superseded).
@@ -750,16 +787,22 @@ The real starting deck is under Decided; **Prototype 1 brief.md** uses it too (s
 - The Confession path after 3:15 is packed (a stronger Shaw, then a three-phase final fight) inside about 6 stops. Keep enough time after 3:15 for all of it.
 
 ## Open
-- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Sound and music** are in **Sound.md**. The Flashback scenes leave case-board notes; the other playable characters are parked until side cases exist. **Every idea on the list has now been discussed** (December 8, 2026)
-- **Which 2 or 3 Dirty cards get Sell out** (set when it's built)
-- **The office:** its riddles, which keepsakes they unlock, and which Downtown rows its pin sits on (set when it's built, last)
+- The picked gimmicks (Inscryption and other games; see Drafts): build them after the planned work, and set their numbers then. **Decided so far** (December 8, 2026): Darkroom finishes, Sell out, the dead night's card, his old self's voice (cutting in and the talking card), the blessing at dusk and Kessler's office (built last); bad habits and the voice as game master dropped. **Sound and music** are in **Sound.md**. The Flashback scenes leave case-board notes; the other playable characters are parked until side cases exist. **Every idea on the list has now been discussed** (December 8, 2026). **December 10, 2026:** People remember failure, side cases, the final fight extras, the Flashback name, the flow numbers as targets, the night map drafts and the accusation across loops are all decided
+- **The office:** whether it still needs a Downtown pin now that it is the walkable room, and how long a riddle takes during a night (built as no time, DRAFT)
 - **For the writing chat:** Lean on him's lines and his old self's cut-in lines (see His old self's voice); the blessing's tip lines, one per boon
 - After Prototype 1 is played: Nerve and draw (3 and 5, or 4 Nerve, or 6 cards), and the answers to the brief's "What to judge" list
 - How the suspended cop stays distinct now that Kessler also has One-two (decide when the cop is designed)
-- **Whether the accusation stays made across loops** (the case board itself stays, so the clues do; whether the precinct stays open from then on is still to decide)
 - **The voice's hint "Crane saved, no confession yet"** (Writing.md) says the precinct opens after a quarter past three; with the accusation rule it may need a word about the board (the writing chat)
 
 ## Superseded
+- "The office riddles' rewards" → **one per riddle, more unique: the street map on the wall (6 rows face-up every night), the brass key + lucky silver dollar, a fourth pocket + the screwdriver, the clipping + a suspect's hours on the case board** (December 10, 2026). Option not picked: the first draft (two keepsakes and plain hints).
+- "Which 2 or 3 Dirty cards get Sell out" → **Tire iron, Rough him up and Frame him, at 0 Nerve plus a burned card** (December 10, 2026). Options not picked: Tire iron and Frame him only; keeping their Nerve cost with the burn on top and bigger numbers.
+- "Which gimmicks live in the walkable room" → **the office riddles and the blessing at dusk's call (the phone rings, boons are desk objects)** (December 10, 2026). Options not picked: the riddles only; the dead night's card hidden in the room as well.
+- "Whether the accusation stays made across loops" → **it stays: the precinct opens after 3:15 on every later loop** (December 10, 2026). Options not picked: re-tying the strings each night; staying made but cuttable on the board.
+- "Night map details (draft): ambushes marked on the string; the two other chokepoints holding the story" → **no ambush marks; the two non-Flashback chokepoints hold the main story beats, else a random face-up stop** (December 10, 2026). Options not picked: both kept as drafted; both dropped.
+- "Flashback: name clash to settle, called Flashback for now" and "Game flow in numbers (draft)" → **Flashback is the final name; the flow numbers (about 7 loops, about 18 stops a night, 12 before 3:15) are tuning targets checked after playtests** (December 10, 2026). Options not picked: renaming it Under the lamp; the numbers as hard rules.
+- "Random side cases (structure C), added later" → **small cases inside the main run, from the witness and stray-clue spots, paying cash or keepsakes** (December 10, 2026). Options not picked: a separate after-solve mode of short generated cases; both, in-run first.
+- "People remember failure: suspects and Shaw react to how earlier loops went" → **Kessler remembers (his opener changes after a failure), suspects and street enemies only sense it with déjà vu lines from loop 5, Shaw speaks openly; writing only** (December 10, 2026). Options not picked: everyone saying it outright from loop 2; Shaw only.
 - "The other six Flashback scenes" → **outlined in Story.md (topic 7); a seen scene also pins a bone note on the case board naming the lie it breaks** (December 8, 2026). Options not picked: a relived lie blocking less in the final fight's Denial phase; story and Nerve only.
 - "Other playable characters unlock after the first solve" → **parked until side cases exist** (December 8, 2026). Options not picked: cutting to one (the crime reporter); keeping all three as drafted; dropping them.
 - "Kessler's office between loops: a small puzzle room that unlocks hints or keepsakes" → **kept, built last: Inscryption-style riddles; unlocks hints and keepsakes, which join the pawn shop's stock, and one can be carried from 10:00 in one of the four slots; free between loops, or a face-up Downtown pin for the walk plus 10 minutes during a night; the case board hangs on its wall** (December 8, 2026). Options not picked: dropping it, with the case board on his wall; a small office with no puzzles (story objects only); keepsakes only in the pawn shop, or hints only; riddles drawn from the case (a drawer set to 3:15, the pawn ticket); visits only on certain loops; any time from the map for 5 or 10 minutes; one carried keepsake on top of the four slots, or every unlocked one.

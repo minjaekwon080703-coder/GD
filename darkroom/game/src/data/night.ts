@@ -14,6 +14,7 @@ export const NIGHT = {
   walkCross: 20, // per lane crossed
   stopMinutes: 10,
   secondUpgradeMinutes: 10,
+  boonCash: [15, 10, 6, 4] as const, // DRAFT (invented): the blessing's envelope by Guilt tier, low to worst
   flashbackMinutes: 20,
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
@@ -28,6 +29,7 @@ export const NIGHT = {
   streetCash: [2, 5] as [number, number],
   barFightCash: 5,
   pockets: 3,
+  streetMapRows: 6, // the office's street map: rows of pins face-up at the start of every night
   keepsakeSlots: 4,
   startCash: 20, // decided: every night starts with $20
   tipRows: 3,

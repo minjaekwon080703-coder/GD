@@ -18,8 +18,8 @@ import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
-import { evidenceOptions, guards, fightResult, incoming, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
-import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, type Run } from '../engine/night';
+import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -31,7 +31,7 @@ import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
-import { callFor, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { BOON_TIP, callFor, canKeepAny, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
@@ -40,6 +40,8 @@ import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
+import { newRiddleUi, riddleHtml, riddleKey } from './screens/office';
+import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
@@ -104,7 +106,7 @@ const ui = {
   overlay: null as string | null,
   choice: null as { uid: number; name: string; cancel: string; tear: string } | null,
   burning: false,
-  picking: null as { uid: number; kind: 'any' | 'dead'; picks: number[] } | null,
+  picking: null as { uid: number; kind: 'any' | 'dead' | 'sell'; picks: number[] } | null,
   seedText: '',
   setKey: null as string | null,
   lag: null as View | null,
@@ -126,6 +128,8 @@ const ui = {
   dawn: null as Dawn | null,
   /** What the voice said at ten: it stays pinned on the night map. */
   hint: '',
+  /** What is typed or set on an office riddle sheet. */
+  riddle: newRiddleUi(),
 };
 
 function fitStage(): void {
@@ -434,8 +438,8 @@ function meHtml(s: Session): string {
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
   if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
   if (ui.picking) {
-    h += sc('e3', 400, 372, -1.5, `<span class="f-bt" style="font-size:15px">${ui.picking.kind === 'dead' ? 'PICK A DARK CARD TO BURN' : 'PICK CARDS TO DISCARD'}  [${ui.picking.picks.length}]</span>`) +
-      '<div class="btnwrap" style="position:absolute;left:700px;top:370px;rotate:1deg"><button class="pbtn" data-act="pick-done">DONE</button></div>' +
+    h += sc('e3', 400, 372, -1.5, `<span class="f-bt" style="font-size:15px">${ui.picking.kind === 'sell' ? 'WHAT DO YOU GIVE UP FOR IT?' : ui.picking.kind === 'dead' ? 'PICK A DARK CARD TO BURN' : 'PICK CARDS TO DISCARD'}${ui.picking.kind === 'sell' ? '' : `  [${ui.picking.picks.length}]`}</span>`) +
+      (ui.picking.kind === 'sell' ? '' : '<div class="btnwrap" style="position:absolute;left:700px;top:370px;rotate:1deg"><button class="pbtn" data-act="pick-done">DONE</button></div>') +
       '<div class="btnwrap" style="position:absolute;left:782px;top:374px;rotate:-2deg"><button class="pbtn tiny off" data-act="pick-cancel">NEVER MIND</button></div>';
   }
   return h;
@@ -718,6 +722,7 @@ function overlayHtml(): string {
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; });
   }
+  if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
   let inner = '';
@@ -1064,7 +1069,7 @@ function coverHtml(): [string, string] | null {
   const n = ui.night;
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
-  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry)];
+  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry, boonPick)];
   if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
@@ -1161,14 +1166,14 @@ function startNight(next: boolean): void {
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call
 let dawnT = 0, typeT = 0, lastKey = 0;
-const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, reel: 3400, title: 4300 };
+const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, keep: 0, reel: 3400, title: 4300 };
 function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(typeT); ui.dawn = null; }
 /** Start the sequence: the whole of it at six o'clock, or only the call on the first night of a case. */
 function dawnBegin(callOnly: boolean): void {
   const n = ui.night;
   if (!n) return;
   const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
-  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n) };
+  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n), ...(!callOnly && loop >= 2 ? { boon: { show: false } } : {}) };
   ui.overlay = null;
   dawnEnter(ui.dawn.ph);
 }
@@ -1179,13 +1184,15 @@ function dawnEnter(ph: DawnPhase): void {
   d.ph = ph; d.fast = false;
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
   if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
+  if (ph === 'keep') return; // waits for the pick
   if (ph === 'call') { d.n = 0; d.rec = 'ring'; audio.sfx('phone'); dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
 function dawnNext(): void {
   const d = ui.dawn;
   if (!d) return;
-  dawnEnter(d.ph === 'six' ? (settings.motion ? 'reel' : 'title') : d.ph === 'reel' ? 'title' : 'call');
+  const afterSix = settings.motion ? 'reel' : 'title';
+  dawnEnter(d.ph === 'six' ? (!d.callOnly && ui.night && canKeepAny(ui.night) ? 'keep' : afterSix) : d.ph === 'keep' ? afterSix : d.ph === 'reel' ? 'title' : 'call');
   if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 900); }
   render();
 }
@@ -1205,6 +1212,8 @@ function dawnType(): void {
 }
 function dawnTyped(): void {
   window.clearTimeout(dawnT);
+  const b = ui.dawn?.boon;
+  if (b && !b.pick) { b.show = true; render(); return; } // the blessing: wait for a tip to be picked
   dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
 }
 /** The receiver goes down onto the night map. */
@@ -1213,14 +1222,33 @@ function dawnEnd(): void {
   if (!d) return;
   dawnStop();
   if (!d.callOnly) startNight(true);
+  if (d.boon?.pick) nightDo({ t: 'boon', pick: d.boon.pick, ...(d.boon.id ? { id: d.boon.id } : {}) });
   ui.hint = d.hint;
   keepNight();
   render();
 }
+/** The blessing at dusk: a tip is picked. The chapel's needs a card; the others end the call. */
+function boonPick(b: Boon): void {
+  const d = ui.dawn;
+  if (!d?.boon || d.boon.pick) return;
+  if (b === 'remove') { d.boon.picking = true; render(); return; }
+  boonDone(b);
+}
+function boonDone(b: Boon, id?: string): void {
+  const d = ui.dawn;
+  if (!d?.boon) return;
+  d.boon.pick = b; d.boon.picking = false; if (id) d.boon.id = id;
+  d.text += `
+${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
+  window.clearTimeout(dawnT);
+  d.rec = 'down'; render();
+  dawnT = window.setTimeout(dawnEnd, 1400);
+}
 /** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
 function dawnHurry(): void {
   const d = ui.dawn;
-  if (!d || d.noHurry) return;
+  if (!d || d.noHurry || d.ph === 'keep') return;
+  if (d.ph === 'call' && d.boon && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first
   if (d.ph === 'call') {
     if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
     window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
@@ -1275,7 +1303,11 @@ function nightDo(action: NightAction): boolean {
 
 function record(events: Event[]): number {
   const s = ui.sess!, mark = s.log.length;
-  for (const ev of events) { const l = describe(ev, s.fight); if (l) s.log.push(l); }
+  for (const ev of events) {
+    const l = describe(ev, s.fight); if (l) s.log.push(l);
+    // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
+    if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
+  }
   return mark;
 }
 // With animations off: say what happened in a short notice (the notebook has it all).
@@ -1318,6 +1350,15 @@ function clickCard(uid: number, mode?: 'cancel' | 'tear'): void {
     const p = ui.picking;
     if (uid === p.uid) return;
     if (p.kind === 'dead' && worksIn(resolveInst(card).def, f.kind)) { toast('Pick a dark card: one that can not be played in this fight.'); return; }
+    if (p.kind === 'sell') {
+      // Sell out: the card you pick burns, and the Dirty card is played at once.
+      const seller = f.hand.find((c) => c.uid === p.uid);
+      if (!seller || !sellable(f, seller).includes(card)) { toast('It has to cost you something. Not a Wound, not a Doubt.'); return; }
+      ui.picking = null;
+      const t = targetOf(f);
+      act({ t: 'play', uid: p.uid, picks: [uid], ...(t ? { target: t.key } : {}) }, grabSlot(p.uid));
+      return;
+    }
     if (p.picks.includes(uid)) p.picks = p.picks.filter((x) => x !== uid);
     else if (p.kind === 'dead') p.picks = [uid];
     else p.picks.push(uid);
@@ -1441,10 +1482,27 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
-    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
+    case 'riddle-key': case 'riddle-try': {
+      const which = ui.overlay?.startsWith('riddle-') ? ui.overlay.slice(7) as Riddle : null;
+      if (!which) break;
+      const go = el.dataset.act === 'riddle-try' || riddleKey(which, ui.riddle, el.dataset.k ?? '') === 'try';
+      if (!go) break;
+      const answer = ui.riddle.input;
+      ui.riddle = newRiddleUi();
+      nightDo({ t: 'riddle', which, answer: answer || undefined });
+      break;
+    }
+    case 'open': ui.riddle = newRiddleUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
+    case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); break;
+    case 'dead-keep': {
+      // A card from a dead night: it comes round again in tomorrow's first reward.
+      if (ui.dawn?.ph !== 'keep') break;
+      if (nightDo({ t: 'keepDead', uid: el.dataset.uid ? Number(el.dataset.uid) : null })) dawnNext();
+      break;
+    }
     case 'choose': { const c = ui.choice; ui.overlay = null; ui.choice = null; if (c) clickCard(c.uid, el.dataset.pick as 'cancel' | 'tear'); break; }
     case 'pick-done': {
       const p = ui.picking; ui.picking = null;
