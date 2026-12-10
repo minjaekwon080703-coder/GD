@@ -226,6 +226,15 @@ exports[`one whole night, played by a script > comes out the same as the saved r
       "pub": false,
       "studio": false,
     },
+    "side": {
+      "at": 0,
+      "ids": [
+        "ferry",
+        "camera",
+      ],
+      "loop": 1,
+      "stage": "note",
+    },
     "sightings": [],
   },
   "stats": {

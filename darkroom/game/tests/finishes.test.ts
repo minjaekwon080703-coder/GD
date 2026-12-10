@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { cardCost } from '../src/engine/fight';
-import { stepNight, type Night } from '../src/engine/night';
+import { nextNight, stepNight, type Night } from '../src/engine/night';
 import { lanesOf, stopAt } from '../src/engine/map';
 import type { CardInst } from '../src/engine/types';
 import { begin, hp, play, tweak } from './helpers';
@@ -196,5 +196,32 @@ describe('people remember failure', () => {
     expect(walkIn(later).events.filter((e) => e.t === 'remember').map((e) => (e as { who: string }).who)).toEqual(['kessler']);
     const late = night('rem2'); late.run.loop = 5; late.run.failed = { [key]: { how: 'beat', loop: 3 } };
     expect(walkIn(late).events.filter((e) => e.t === 'remember').map((e) => (e as { who: string }).who)).toEqual(['kessler', 'them']);
+  });
+});
+
+describe('side cases', () => {
+  it('a new game holds 1 to 5, the first waiting under the office door', () => {
+    for (let i = 0; i < 12; i++) {
+      const s = night(`sides${i}`).run.side!;
+      expect(s.ids.length).toBeGreaterThanOrEqual(1); expect(s.ids.length).toBeLessThanOrEqual(5);
+      expect(s.stage).toBe('note');
+    }
+  });
+  it('note, then a clue on a later loop, then the catch at the place and hour', () => {
+    let n = night('side'); n.run.side = { ids: ['camera', 'shakedown'], at: 0, stage: 'note', loop: 1 };
+    expect(bad(visit(n, 'pawn'), { t: 'sideNote' })).toBe('Nothing under the door'); // not while in a stop
+    n = go(n, { t: 'sideNote' });
+    expect(n.run.side!.stage).toBe('open');
+    expect(visit(n, 'pawn').run.side!.stage).toBe('open'); // same loop: the clue isn't there yet
+    let m = nextNight(n, 'side2'); m.cash = 0;
+    m = visit(m, 'pawn');
+    expect(m.run.side!.stage).toBe('clue');
+    m = go(m, { t: 'leave' });
+    expect(visit(m, 'pub', 'docks', (x) => { x.clock = 100; }).mode.m).not.toBe('fight'); // too early
+    const f = visit(m, 'pub', 'docks', (x) => { x.clock = 170; });
+    expect(f.mode).toMatchObject({ m: 'fight', src: 'side' });
+    const w = win(f);
+    expect(w.cash).toBe(20);
+    expect(w.run.side).toMatchObject({ at: 1, stage: 'note' });
   });
 });
