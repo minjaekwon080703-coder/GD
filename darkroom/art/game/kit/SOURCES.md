@@ -14,3 +14,5 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 - cat 592264072 (the stray cat on the map), licensed Dec 10 with the person's yes.
 - Office furniture cutouts (game/props), Dec 10, licensed with the person's yes: chair 251889273, safe 290384225, wardrobe (corner cabinet) 509677263, filing 169258918.
 - `game/map/print-phone.webp`: Adobe Stock 94411107 (phone booth at night), cropped, grey, print dot. The phone booth stop's print.
+
+- silhouette.webp: Sol Abrams as a black silhouette for the endings (never his face). Made from the existing figure cutout blobs/1cf8ede9ba2efbf7d589b9932e0161ac.webp (the faceless man in hat and coat, same source as that board), filled black.

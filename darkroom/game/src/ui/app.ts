@@ -31,7 +31,7 @@ import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
-import { endingHtml } from './screens/ending';
+import { endingHtml, endingLength } from './screens/ending';
 import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
@@ -99,6 +99,8 @@ interface Timeline { steps: Step[]; timers: number[]; block: boolean }
 
 const dev: DevSetup = newDevSetup();
 const ui = {
+  /** The ending's film strip: which frame is up. */
+  endF: 0,
   screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
   night: null as Night | null,
   nui: newNightUi(),
@@ -828,7 +830,7 @@ function drawScreen(): void {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow, ui.endF) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
@@ -1326,6 +1328,21 @@ function dawnHurry(): void {
   dawnNext();
 }
 
+// The ending runs frame by frame along its strip; a click moves it on at once.
+let endT = 0;
+function endingRoll(): void {
+  window.clearTimeout(endT);
+  const n = ui.night;
+  if (!n?.ending || ui.endF >= endingLength(n.ending) - 1) return;
+  endT = window.setTimeout(() => { endingNext(); render(); }, settings.motion ? 6500 : 4000);
+}
+function endingNext(): void {
+  const n = ui.night;
+  if (!n?.ending) return;
+  ui.endF = Math.min(ui.endF + 1, endingLength(n.ending) - 1);
+  endingRoll();
+}
+
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
@@ -1360,6 +1377,7 @@ function nightDo(action: NightAction): boolean {
     if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
+    ui.endF = 0; endingRoll();
   }
   keepNight();
   // the map: a pin pushed into the cork, the string pulled taut
@@ -1497,7 +1515,8 @@ function onClick(ev: MouseEvent): void {
     case 'n-cab': walkThen(el.dataset.lane!, true); break;
     case 'n-wait': nightDo({ t: 'wait' }); break;
     case 'n-leave': nightDo({ t: 'leave' }); break;
-    case 'e-end': toTitle(); break;
+    case 'e-end': window.clearTimeout(endT); toTitle(); break;
+    case 'e-next': endingNext(); break;
     case 'n-scene': nightDo({ t: 'scene', pick: el.dataset.pick! }); break;
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
