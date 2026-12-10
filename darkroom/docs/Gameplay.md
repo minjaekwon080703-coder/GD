@@ -860,6 +860,18 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **The framed suspect's name (the person, December 10, 2026): John Doe, a nobody.** No job or backstory beyond the bench in 1945; the drunk tank books him as John Doe every dawn because he gives no name. Options not picked: Jimmy Hale, the Courier's night pressman; Augie Benn, a longshoreman; Rose Kelly, a cigarette girl.
 - **John Doe's card look (picked December 10, 2026, option A): bar napkins.** Each card is a cocktail napkin with the move scrawled in pencil. When the hand flips to drunk text, the napkins take a wet glass ring, the pencil smears and the drunk words are scrawled over it. Options not picked: peeled whiskey labels; torn Courier scraps.
 - **John Doe's starting keepsake (picked December 10, 2026, option A): the hip flask.** Kessler's old flask, bought cheap from the pawn shop years ago. Once a fight, a swig: +2 Drink and draw a card. Refills at any bar stop. Options not picked: a dime for the phone; the drunk tank's property envelope.
+- **John Doe's keepsakes (all 8 picked December 10, 2026):**
+
+  | Keepsake | Where from | Effect |
+  |---|---|---|
+  | **Kessler's old hip flask** (starting keepsake) | Starts every night | Once a fight, a swig: +2 Drink and draw a card. Refills at any bar stop |
+  | **A dime for the phone** | Stranger's trade | Once a night, leave Kessler a note from any phone booth without walking to the stop |
+  | **A wristwatch stopped at 2:20** | Pawn shop | Blackouts cost 30 minutes, never 60. He doesn't know why it stopped at that minute |
+  | **Peppermints** | Diner | Once a fight, the hand reads sober text for one turn, so he is believed |
+  | **A church key** (bottle opener) | Pawn shop | The catch on drunk text is ignored on his first drunk turn each fight |
+  | **Vivian's handkerchief** | Off her table, after breaking her clean | Once a fight, one truth lands at full strength even while drunk |
+  | **Coyle's net needle** | Iron Mike Coyle drops it | Once a night, cut loose from a patrol's catch fight without losing the hour |
+  | **His own wanted poster** | Stranger's trade | Heat starts 2 lower. The face drawn on it is the wrong man |
 
 ### Sol Abrams (a separate game, like a DLC)
 **Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (in Flashbacks 3 and 4 and in the endings, picked December 10, 2026; see Story.md topic 4); no appearance at all felt anticlimactic.
