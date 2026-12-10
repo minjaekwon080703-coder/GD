@@ -135,6 +135,8 @@ export const clockLabel = (clock: number): string => {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
 };
 export const isLate = (n: Night): boolean => n.clock >= NIGHT.lateAt;
+/** Which Guilt tier the run is in: 0 low, 1 middle, 2 high, 3 the worst. */
+export const guiltTier = (guilt: number): 0 | 1 | 2 | 3 => (guilt >= NIGHT.worstGuilt ? 3 : guilt >= NIGHT.highGuilt ? 2 : guilt >= NIGHT.middleGuilt ? 1 : 0);
 export const maxNerve = (n: Night): number => Math.min(FIGHT.maxNerveCap, n.settings.nerve + n.run.nerveBonus);
 export const wounds = (n: Night): CardInst[] => n.deck.filter((c) => c.id === 'wound');
 export const hot = (n: Night): boolean => n.heat >= NIGHT.hotPricesAt;

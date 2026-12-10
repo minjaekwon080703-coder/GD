@@ -134,3 +134,10 @@ describe('one whole night, played by a script', () => {
     }).toMatchSnapshot();
   });
 });
+
+describe('Guilt tiers over the whole case', () => {
+  it('low 0-14, middle 15-44, high 45-74, worst from 75', async () => {
+    const { guiltTier } = await import('../src/engine/night');
+    expect([0, 14, 15, 44, 45, 74, 75, 120].map(guiltTier)).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+  });
+});

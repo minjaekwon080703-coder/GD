@@ -681,3 +681,4 @@
 .ttl .swing{animation:swing-ttl 3.2s ease-in-out infinite alternate;animation-delay:-1.7s}
 @media (prefers-reduced-motion: reduce){.ttl .sway,.ttl .swing{animation:none}
 .ttl .plx,.ttl .strip,.ttl .ink{transition:none}}
+.rig-moreau .o-g-head{translate:0 10px}
