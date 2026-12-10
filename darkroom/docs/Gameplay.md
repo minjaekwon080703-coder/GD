@@ -761,7 +761,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
 
 ### Sol Abrams (a separate game, like a DLC)
-**Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (where is still to set); no appearance at all felt anticlimactic.
+**Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (in Flashbacks 3 and 4 and in the endings, picked December 10, 2026; see Story.md topic 4); no appearance at all felt anticlimactic.
 
 ### Turn
 | Step | What happens |

@@ -183,7 +183,7 @@ Each page gives the take that was picked, then what follows from it. Everyone he
 
 ## 4. Sol Abrams (decided December 7, 2026)
 
-The player never meets him. They come to know him through what he made and who he left. **Changed December 10, 2026: the player sees his silhouette, about that much and no more** (no appearance at all felt anticlimactic); where it shows is still to set.
+The player never meets him. They come to know him through what he made and who he left. **Changed December 10, 2026: the player sees his silhouette, about that much and no more** (no appearance at all felt anticlimactic); **It shows in Flashbacks 3 and 4** (a black shape behind the camera across the street, then walking up relieved to hand the camera over) **and in the endings** (December 10, 2026). His face is never shown.
 
 ### The decisions
 | Question | Decided |
