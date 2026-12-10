@@ -606,6 +606,7 @@ function tutHtml(f: Fight): string {
 // The title screen is the darkroom from the Design canvas (the markup is in set.ts).
 /** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
 const DEV = /[?&]dev\b/.test(window.location.search);
+const GUILT_TRY = /[?&]guilt=\d/.test(window.location.search) ? Number(new URLSearchParams(window.location.search).get('guilt')) : null;
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
     '<span class="strip" style="rotate: 1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.7))"><span class="ink" style="background: #8d8d8d; color: #141414; clip-path: polygon(1.5% 1.2%, 98.9% 0.8%, 98.2% 98.4%, 0.9% 99.1%)">HOW TO PLAY</span></span></button>';
@@ -773,6 +774,8 @@ function drawScreen(): void {
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ' fp' : '') + lookClasses(); // interrogations are first person
+  // the darkroom's red light grows with hidden Guilt: none at all at zero (?guilt=N in the address tries a level)
+  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', (g / (g + 4)).toFixed(3)); }
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);

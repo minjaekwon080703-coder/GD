@@ -56,13 +56,14 @@
 
 /* ============================================================ B: darkroom desk */
 .look-b #stage { background: #1a120f url(/game/back/planks.webp) center / cover; }
-.look-b #stage::before { content: ''; position: absolute; inset: 0; background: rgba(110,40,28,.45); mix-blend-mode: multiply; }
+.look-b #stage::before { content: ''; position: absolute; inset: 0; background: rgba(110,40,28,.55); mix-blend-mode: multiply; opacity: var(--guilt, 0); transition: opacity 1.5s; }
 .look-b #set { left: 0px; top: -54px; width: 1280px; height: 520px; scale: .72; transform-origin: 0 0;
   outline: 18px solid #d8d2c4; box-shadow: 0 30px 60px rgba(0,0,0,.9); }
-.look-b #set::after { content: ''; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(150,40,30,.0), rgba(120,30,25,.35)); mix-blend-mode: multiply; }
+.look-b #set::after { content: ''; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(150,40,30,.0), rgba(120,30,25,.45)); mix-blend-mode: multiply; opacity: var(--guilt, 0); transition: opacity 1.5s; }
 /* the safelight glow over everything */
-.look-b #grain .vig { background: radial-gradient(ellipse 70% 80% at 52% 8%, rgba(190,40,30,.30), rgba(120,20,15,.15) 45%, rgba(0,0,0,.72) 100%); mix-blend-mode: normal; }
-.look-b #grain::before { content: ''; position: absolute; left: 560px; top: -18px; width: 170px; height: 106px; background: url(/game/kit/safelight.webp) center / contain no-repeat; filter: drop-shadow(0 8px 10px #000); }
+/* the red light is Guilt: at zero the lamp is off and the room is plain dark; it warms up as Guilt piles on */
+.look-b #grain .vig { background: radial-gradient(ellipse 70% 80% at 52% 8%, rgba(190,40,30,calc(var(--guilt, 0) * .42)), rgba(120,20,15,calc(var(--guilt, 0) * .22)) 45%, rgba(0,0,0,.74) 100%); mix-blend-mode: normal; }
+.look-b #grain::before { content: ''; position: absolute; left: 560px; top: -18px; width: 170px; height: 106px; background: url(/game/kit/safelight.webp) center / contain no-repeat; filter: grayscale(calc(1 - var(--guilt, 0))) brightness(calc(.45 + var(--guilt, 0) * .75)) drop-shadow(0 0 calc(var(--guilt, 0) * 40px) rgba(200,40,30,calc(var(--guilt, 0) * .9))) drop-shadow(0 8px 10px #000); transition: filter 1.5s; }
 .look-b #grain svg { opacity: .1; }
 /* the clock stands on the desk, the notebook holds your numbers */
 .look-b #clock { translate: -790px 69px; scale: 1.3; }
@@ -160,3 +161,49 @@
 .look-c .pile.spike { left: 1200px !important; top: 520px !important; scale: .8; }
 .look-c #grain::before { left: 330px; }
 .look-c #h-opp .slip { z-index: 41; }
+
+/* ============================================================ C on the night map (the paths)
+   The map is a board lying on the desk, tilted back in 2.5D; the next stops stand up off it on
+   their pins; the side columns are A's big level tags. */
+.look-c .night .n-board { background: none; }
+.look-c .night .n-map { overflow: visible; transform: perspective(1500px) rotateX(calc(16deg + var(--my, 0) * -2deg)) rotateY(calc(var(--mx, 0) * 3deg)); transform-origin: 650px 620px; transform-style: preserve-3d; transition: transform .3s ease-out; }
+.look-c .night .n-map::before { content: ''; position: absolute; left: 318px; top: 0; width: 664px; height: 640px; background: url(/game/map/board.webp) center / cover; outline: 14px solid #d8d2c4; outline-offset: 0; box-shadow: 0 40px 60px rgba(0,0,0,.9); filter: brightness(.95); }
+.look-c .night .n-lane { opacity: .62; }
+/* the stops you can go to next stand up off the board; the rest lie flat */
+.look-c .night .n-pin { transform: translateZ(2px); }
+.look-c .night .n-pin.next { transform: translateZ(26px) rotateX(-12deg); transform-origin: 50% 100%; filter: drop-shadow(0 18px 14px rgba(0,0,0,.85)); }
+.look-c .night .n-pin.next:hover, .look-c .night .n-pin.next:focus-visible { transform: translateZ(44px) rotateX(-18deg); scale: 1.12; translate: 0 -6px; }
+.look-c .night .n-pin em { font-size: 13px; padding: 3px 7px 2px; }
+.look-c .night .n-pin .nm { font-size: 17px; line-height: 18px; }
+.look-c .night .n-thread.red { height: 4px; }
+.look-c .night .n-hat { transform: translateZ(20px); }
+.look-c .night .n-rowno { left: 238px; font-size: 15px; color: #c8c2b4; } .look-c .night .n-rowno i { font-size: 12px; color: #a59f92; }
+.look-c .night .n-head > i { font-size: 17px; line-height: 24px; padding: 3px 10px; clip-path: none; background: #e2dccd !important; box-shadow: inset 0 0 0 2px #151515; }
+.look-c .night .n-min > i { font-size: 16px; background: #e2dccd !important; }
+/* left column: the clock, then your numbers as big level tags */
+.look-c .night .n-side { transform: perspective(900px) rotateY(calc(10deg + var(--mx, 0) * 4deg)); transform-origin: 0 50%; }
+.look-c .night .n-side .note > i { font-size: 17px; line-height: 24px; padding: 3px 10px; clip-path: none; background: #e2dccd !important; box-shadow: inset 0 0 0 2px #151515; }
+.look-c .night .n-box h5 { font-size: 15px; color: #d6d0c2; letter-spacing: 3px; }
+.look-c .night .n-empty { font-size: 13px; color: #9b9486; }
+.look-c .night .n-tools { top: 612px; gap: 8px 6px; }
+.look-c .night .n-tools .pbtn { font-size: 16px; min-height: 32px; padding: 7px 11px 5px; }
+/* right column: where next, as big tags you press */
+.look-c .night .n-next { transform: perspective(900px) rotateY(calc(-10deg + var(--mx, 0) * 4deg)); transform-origin: 100% 50%; }
+.look-c .night .n-next h5 { font-size: 17px; color: #e2dccd; }
+.look-c .night .n-next > div > span:not(.btnwrap) { font-size: 15px; color: #d6d0c2; }
+.look-c .night .n-next p { font-size: 15px; line-height: 1.45; color: #c8c2b4; }
+.look-c .night .n-hint { top: 290px; font-size: 16px; line-height: 21px; padding: 12px 14px 10px; }
+.look-b #stage:has(.night) #set { display: none; }
+.look-c .night .n-map { scale: .86; translate: 26px 34px; }
+/* the safelight over everything: a red wash whose strength is Guilt (none at zero) */
+.look-b #grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 90% at 50% 0%, #ff5a46, #c0392e 60%, #7a2219); mix-blend-mode: multiply; opacity: calc(var(--guilt, 0) * .9); transition: opacity 1.5s; }
+.look-c .night .n-map { scale: .9; translate: -8px 30px; }
+.look-c .night .n-next { left: 1000px; top: 70px; width: 268px; transform: perspective(900px) rotateY(calc(-6deg + var(--mx, 0) * 3deg)); }
+.look-c .night .n-hint { left: 1000px; top: 380px; width: 262px; }
+.look-c .night .n-side { transform: perspective(900px) rotateY(calc(6deg + var(--mx, 0) * 3deg)); }
+.look-b #grain::after { opacity: calc(var(--guilt, 0) * .72); }
+.look-b #grain::before { z-index: 2; }
+/* the lamp itself: off (grey) at zero Guilt, lit red as it grows */
+.look-b #grain::before { left: 520px; top: -40px; width: 250px; height: 160px; background: url(/game/kit/safelight.webp) center / 170px 106px no-repeat, radial-gradient(ellipse 50% 45% at 50% 50%, rgba(255,70,50,calc(var(--guilt, 0) * .85)), rgba(255,40,30,0) 70%);
+  filter: drop-shadow(0 8px 10px #000); }
+.look-c #grain::before { left: 290px; }
