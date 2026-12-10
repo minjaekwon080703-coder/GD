@@ -898,14 +898,17 @@ export function installRoom(stage: HTMLElement): void {
   // they look. You don't walk here: the view leans with the cursor, inside limits.
   const SO = new THREE.Vector3(200, 0, 0);
   const stopG = new THREE.Group(); stopG.position.copy(SO); stopG.visible = false; scene.add(stopG);
-  const sbox = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, into: THREE.Object3D = stopG): THREE.Mesh => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; into.add(m); return m; };
-  const scyl = (r: number, h: number, mat: THREE.Material, x: number, y: number, z: number, into: THREE.Object3D = stopG, r2 = r): THREE.Mesh => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, h, 14), mat); m.position.set(x, y, z); m.castShadow = true; into.add(m); return m; };
   {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), plankMat(4, 10, 0x2a241e)); fl.rotation.x = -Math.PI / 2; fl.position.set(0, -3.2, 0); fl.receiveShadow = true; stopG.add(fl);
     const bw = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), wallMat(4, 1.4)); bw.position.set(0, 3.2, -7); bw.receiveShadow = true; stopG.add(bw);
     for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), wallMat(3, 1.4)); sw.position.set(sx * 16, 3.2, 0); sw.rotation.y = -sx * Math.PI / 2; stopG.add(sw); }
-    sbox(30, 0.3, 4.4, plankMat(3, 0.6, 0x6a5848), 0, -0.15, 0.55);            // the counter top
-    sbox(30, 3.0, 4.2, plankMat(3, 1, 0x2e261f), 0, -1.7, 0.6);              // and its front
+    // The counter is card, not a block: a flat sheet on top, a sheet hanging down the front, and a pale cut edge where they meet.
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(30, 4.4), plankMat(3, 0.6, 0x6a5848)); top.rotation.x = -Math.PI / 2; top.position.set(0, 0, 0.55); top.receiveShadow = true; stopG.add(top);
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), plankMat(3, 1, 0x2e261f)); front.position.set(0, -1.6, 2.75); front.receiveShadow = true; stopG.add(front);
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.07), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); edge.position.set(0, -0.035, 2.752); stopG.add(edge);
+    const bar = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.5), plankMat(6, 0.12, 0x3a3028)); bar.position.set(0, -0.4, -6.75); stopG.add(bar);
+    const barEdge = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.06), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); barEdge.position.set(0, -0.15, -6.74); stopG.add(barEdge);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.07), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); back.rotation.x = -Math.PI / 2; back.position.set(0, 0.004, -1.62); stopG.add(back);
   }
   const stopLamp = new THREE.SpotLight(0xffd9a0, 300, 0, 1.0, 0.7, 1.4); stopLamp.position.set(SO.x + 2, 6.5, 5.5); stopLamp.target.position.set(SO.x, 1, -4); stopLamp.castShadow = true; stopLamp.shadow.mapSize.set(512, 512); scene.add(stopLamp, stopLamp.target);
   const stopFill = new THREE.PointLight(0xe9dcb8, 70, 40, 1.3); stopFill.position.set(SO.x - 4, 4.5, 2); scene.add(stopFill);
@@ -915,82 +918,119 @@ export function installRoom(stage: HTMLElement): void {
   const FOCAL = 360 / Math.tan((42 / 2) * Math.PI / 180);
   type Thing = { obj: THREE.Object3D; name: string; line: string; play?: () => void };
   let things: Thing[] = [], stopKind = '';
-  const dress = new THREE.Group(); dress.scale.x = 0.72; stopG.add(dress);
-  const glass = new THREE.MeshStandardMaterial({ color: 0x4a463c, roughness: 0.15, metalness: 0.3 });
-  const cream = new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 0.7 });
-  const brass = new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.35, metalness: 0.7 });
-  const framed = (src: string, w: number, h: number, x: number, y: number, tilt = 0): THREE.Mesh => {
-    sbox(w + 0.3, h + 0.3, 0.1, jamb, x, y, -6.9, dress).rotation.z = tilt;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(src), roughness: 0.7 })); m.position.set(x, y, -6.82); m.rotation.z = tilt; dress.add(m); return m;
-  };
-  const shelf = (x: number, y: number, w: number): void => { sbox(w, 0.14, 0.8, wood, x, y, -6.5, dress); };
-  const bottles = (x: number, y: number, n: number): THREE.Group => { const g = new THREE.Group(); dress.add(g); for (let i = 0; i < n; i++) { const h = 0.8 + (i % 3) * 0.18; scyl(0.14, h, glass, x + i * 0.42, y + h / 2, -6.5, g); scyl(0.05, 0.3, glass, x + i * 0.42, y + h + 0.15, -6.5, g); } return g; };
-  const stool = (x: number): THREE.Group => { const g = new THREE.Group(); dress.add(g); scyl(0.55, 0.16, wood, x, -0.9, 4.6, g); scyl(0.07, 2.2, metal, x, -2.1, 4.6, g); return g; };
+  const dress = new THREE.Group(); stopG.add(dress);
   const wobble = (o: THREE.Object3D, ax: 'x' | 'y' | 'z' = 'z', amt = 0.1, ms = 900) => (): void => { const r0 = o.rotation[ax]; anim(ms, (k) => { o.rotation[ax] = r0 + Math.sin(k * Math.PI * 4) * amt * (1 - k); }); };
   const hop = (o: THREE.Object3D, amt = 0.25) => (): void => { const y0 = o.position.y; anim(500, (k) => { o.position.y = y0 + there(k) * amt; }); };
+  // Everything at a stop is a flat paper cutout of a real picture, like the rest of the game: standing on the counter,
+  // lying on it, or pinned to the wall behind. No solid shapes.
+  type Where = 'stand' | 'flat' | 'wall' | 'back';
+  type PropDef = [src: string, w: number, h: number, x: number, y: number, where: Where, name: string, line: string, move?: 'hop' | 'swing' | 'spin' | 'tip'];
+  const K = 'game/kit/', M = 'game/map/', C = 'game/cards/', P = 'game/props/';
+  /** Cut-out photos made for the stops, with width over height so a prop only names its height. */
+  const CUT: Record<string, number> = { bottle: 0.398, mug: 0.84, cup: 1.477, candle: 0.2875, gloves: 0.452, medicine: 0.42, phone: 1.497, box: 1.392, ashtray: 1.646, bag: 1.3525, cross: 0.598, pot: 0.825, can: 0.985, guitar: 0.4645 };
+  const cut = (id: string, h: number, x: number, y: number, where: Where, name: string, line: string, move?: PropDef[8]): PropDef => [P + id + '.webp', h * CUT[id], h, x, y, where, name, line, move];
+  // Where things can go without hiding behind the counter screen's own paper: S = standing on the counter,
+  // B = on the back bar against the wall (low, between the big print and the counter), F = lying on the counter, TOP = the one free patch of wall up high.
+  const S = [-2.5, -1.6, 1.7, 2.6, 3.4], B = [-6.9, -5.7, -4.5, -3.3, 3.3, 4.5, 5.7, 6.9, 8.1], F = [-2.2, 2.3], TOP: [number, number] = [2.1, 6.15];
+  const STOP_PROPS: Record<string, PropDef[]> = {
+    PUB: [
+      cut('bottle', 1.45, B[0], 0, 'back', 'A bottle on the back bar', 'The label says twelve years. The bottle says last Tuesday.', 'tip'),
+      cut('bottle', 1.3, B[1], 0, 'back', 'Another bottle', 'Same stuff, different label.', 'tip'),
+      cut('bottle', 1.45, B[2], 0, 'back', 'A third', 'He waters this one. Everybody knows. Nobody says.', 'tip'),
+      cut('bottle', 1.45, B[5], 0, 'back', 'The good bottle', 'Poured rarely. Not for me.', 'tip'),
+      cut('bottle', 1.3, B[6], 0, 'back', 'A dusty bottle', 'Nobody has asked for it since the war.', 'tip'),
+      cut('mug', 0.95, S[0], 0, 'stand', 'A beer', 'Flat. It was poured for somebody who left in a hurry.', 'tip'),
+      cut('ashtray', 0.42, S[3], 0, 'stand', 'An ashtray', 'Three brands. Three people sat here tonight.', 'hop'),
+      [M + 'bills.webp', 0.9, 0.54, S[1], 0, 'flat', 'Somebody\'s change', 'Left on the bar. Nobody in here is that honest. Somebody is that drunk.', 'hop'],
+    ],
+    'ALL NIGHT DINER': [
+      cut('pot', 1.15, S[0], 0, 'stand', 'The coffee pot', 'It has been on since the war.', 'tip'),
+      cut('cup', 0.5, S[2], 0, 'stand', 'A cup', 'Lipstick on the rim. Not the waitress\'s shade.', 'hop'),
+      cut('ashtray', 0.4, S[4], 0, 'stand', 'An ashtray', 'Emptied on the hour. This is a clean place.', 'hop'),
+      cut('cup', 0.6, B[0], 0, 'back', 'Clean cups', 'Stacked for the morning shift.', 'hop'),
+      cut('cup', 0.6, B[1], 0, 'back', 'Clean cups', 'One has a chip. I always get that one.', 'hop'),
+      cut('pot', 1.3, B[5], 0, 'back', 'The spare pot', 'For when the first one finally gives up.', 'tip'),
+      [K + 'notebook.webp', 0.95, 0.73, S[1], 0, 'flat', 'The order pad', 'Coffee, coffee, coffee, eggs, coffee.', 'hop'],
+      [M + 'notice.webp', 1.7, 0.78, TOP[0], TOP[1], 'wall', 'A notice', 'NO CREDIT. Somebody underlined it twice.', 'swing'],
+    ],
+    'PAWN SHOP': [
+      cut('guitar', 1.7, B[0], 0, 'back', 'A guitar', 'Pawned by a man who swore he\'d be back Friday. Which Friday, he didn\'t say.', 'tip'),
+      cut('phone', 0.8, B[2], 0, 'back', 'A telephone, for sale', 'It doesn\'t ring. It isn\'t wired to anything.', 'hop'),
+      cut('candle', 1.3, B[5], 0, 'back', 'A brass candlestick', 'Half of a pair. The other half is in somebody\'s case file.', 'tip'),
+      cut('bag', 1.0, B[7], 0, 'back', 'A leather bag', 'Initials rubbed off the clasp. He does that himself.', 'hop'),
+      [K + 'clock-face.webp', 1.1, 1.1, TOP[0], TOP[1], 'wall', 'A pawned clock', 'Stopped. The only honest thing in the shop.', 'swing'],
+      [K + 'lighter.webp', 0.42, 0.74, S[3], 0, 'stand', 'A lighter in the tray', 'Engraved. Not to him.', 'tip'],
+      cut('box', 0.62, S[0], 0, 'stand', 'A box of rings', 'Every one of them was a promise.', 'hop'),
+    ],
+    CHAPEL: [
+      cut('cross', 1.9, B[6], 0, 'back', 'The cross', 'Plain wood. It doesn\'t ask questions either.', 'tip'),
+      cut('candle', 1.4, B[0], 0, 'back', 'A candle', 'Lit for somebody. They all are.', 'tip'),
+      cut('candle', 1.2, B[1], 0, 'back', 'A candle', 'Burned low. Somebody has been here a while.', 'tip'),
+      cut('candle', 1.4, B[2], 0, 'back', 'A candle', 'Still tall. Lit tonight.', 'tip'),
+      cut('candle', 1.25, S[0], 0, 'stand', 'A candle', 'I didn\'t light it.', 'tip'),
+      cut('box', 0.6, S[3], 0, 'stand', 'The poor box', 'It rattles. Not much.', 'hop'),
+      [K + 'matches.webp', 0.34, 0.74, S[2], 0, 'stand', 'Matches', 'For the candles. A dime in the box, on your honour.', 'tip'],
+    ],
+    'DOCTORS BACK ROOM': [
+      cut('bag', 1.05, S[0], 0, 'stand', 'His bag', 'Packed. He could leave town in the time it takes to say so.', 'hop'),
+      cut('medicine', 0.8, S[2], 0, 'stand', 'A brown bottle', 'No label. He knows which is which. I hope.', 'tip'),
+      cut('medicine', 0.68, S[3], 0, 'stand', 'A brown bottle', 'This one he keeps for himself.', 'tip'),
+      cut('medicine', 1.0, B[0], 0, 'back', 'A row of bottles', 'Brown glass, so nobody sees how little is left.', 'tip'),
+      cut('medicine', 1.15, B[1], 0, 'back', 'A row of bottles', 'Iodine. That one I know by the sting.', 'tip'),
+      cut('medicine', 1.0, B[2], 0, 'back', 'A row of bottles', 'Something for sleep. Popular.', 'tip'),
+      cut('bottle', 1.35, B[5], 0, 'back', 'The anaesthetic', 'Rye. Cheaper than ether and he shares it.', 'tip'),
+      [K + 'notebook.webp', 0.95, 0.73, S[1], 0, 'flat', 'His ledger', 'First names only. Some of them twice a week.', 'hop'],
+    ],
+    'BOXING GYM': [
+      cut('gloves', 1.6, B[0], 0, 'back', 'A pair of gloves', 'Hung up. The man who wore them got hung up too, one way or another.', 'swing'),
+      cut('gloves', 1.4, B[2], 0, 'back', 'Another pair', 'Smaller. Somebody started young.', 'swing'),
+      cut('gloves', 1.6, B[6], 0, 'back', 'The house gloves', 'Sweat from forty men. None of them champions.', 'swing'),
+      cut('medicine', 0.75, S[2], 0, 'stand', 'Liniment', 'The whole place smells of it.', 'tip'),
+      cut('mug', 0.8, S[0], 0, 'stand', 'A water mug', 'Pink at the bottom. Somebody rinsed and spat.', 'tip'),
+      [M + 'bills.webp', 0.9, 0.54, S[3], 0, 'flat', 'A bet, uncollected', 'NO BETTING, the sign says.', 'hop'],
+      [K + 'clock-face.webp', 1.1, 1.1, TOP[0], TOP[1], 'wall', 'The round clock', 'Three minutes. It always sounds like less.', 'swing'],
+    ],
+    DARKROOM: [
+      cut('medicine', 1.0, B[0], 0, 'back', 'Developer', 'Mixed strong. He likes his blacks black.', 'tip'),
+      cut('medicine', 0.85, B[1], 0, 'back', 'Stop bath', 'Smells like a pickle jar.', 'tip'),
+      cut('medicine', 1.0, B[2], 0, 'back', 'Fixer', 'What it fixes stays fixed.', 'tip'),
+      cut('can', 1.0, B[5], 0, 'back', 'A film can', 'Unlabelled. Those are the ones worth money.', 'hop'),
+      cut('can', 1.0, B[6], 0, 'back', 'A film can', 'Labelled WEDDING. It isn\'t a wedding.', 'hop'),
+      [K + 'safelight.webp', 1.4, 0.88, TOP[0], TOP[1], 'wall', 'The safelight', 'Red. Everything looks guilty under it.', 'swing'],
+      [M + 'print-blank.webp', 1.0, 0.72, S[1], 0, 'flat', 'A blank sheet', 'Nothing on it yet. Give it a minute.', 'hop'],
+      [K + 'clip.webp', 0.36, 0.45, S[3], 0, 'stand', 'A clip', 'One short on the line.', 'tip'],
+    ],
+    'EVIDENCE ROOM': [
+      cut('box', 1.0, B[0], 0, 'back', 'An evidence box', 'A name and a year. Not mine.', 'hop'),
+      cut('box', 1.0, B[1] - 0.2, 0, 'back', 'An evidence box', 'Sealed twice. Somebody was careful.', 'hop'),
+      cut('box', 1.0, B[2] - 0.4, 0, 'back', 'An evidence box', 'Lighter than it should be.', 'hop'),
+      cut('box', 1.0, B[5], 0, 'back', 'An evidence box', 'Mine isn\'t here. Yet.', 'hop'),
+      cut('box', 1.0, B[6] + 0.2, 0, 'back', 'An evidence box', 'No label at all. That takes rank.', 'hop'),
+      [K + 'notebook.webp', 0.95, 0.73, S[1], 0, 'flat', 'The sign-out ledger', 'I sign for nothing.', 'hop'],
+      cut('phone', 0.72, S[3], 0, 'stand', 'The desk telephone', 'One line, straight upstairs.', 'hop'),
+      [K + 'envelope.webp', 0.5, 0.72, S[0], 0, 'stand', 'An evidence envelope', 'Opened and glued shut again. Badly.', 'tip'],
+    ],
+    'QUIET BOOTH': [
+      cut('cup', 0.5, S[0], 0, 'stand', 'My coffee', 'Cold. I let it get that way.', 'hop'),
+      cut('ashtray', 0.42, S[3], 0, 'stand', 'The ashtray', 'All mine. I count them anyway.', 'hop'),
+      [K + 'matches.webp', 0.34, 0.74, S[2], 0, 'stand', 'A matchbook', 'Three matches left.', 'tip'],
+      cut('bottle', 1.4, B[0], 0, 'back', 'A bottle', 'Not tonight.', 'tip'),
+      cut('candle', 1.3, B[5], 0, 'back', 'A candle', 'For when the lights go. They go.', 'tip'),
+    ],
+  };
+  const BAR = -0.15;
   function dressStop(kind: string): void {
     dress.clear(); things = [];
-    const add = (obj: THREE.Object3D, name: string, line: string, play?: () => void): void => { things.push({ obj, name, line, play }); };
-    if (kind === 'PUB') {
-      shelf(-9, 3.2, 6); shelf(-9, 5.0, 6); shelf(9.5, 3.4, 5);
-      const b1 = bottles(-11.4, 3.27, 12), b2 = bottles(-11.2, 5.07, 10), b3 = bottles(7.6, 3.47, 9);
-      add(b1, 'The cheap shelf', 'The labels are all different. What\'s inside isn\'t.', wobble(b1, 'z', 0.02, 700)); add(b2, 'The top shelf', 'Dusty. Nobody in here orders up.', wobble(b2, 'z', 0.02, 700)); add(b3, 'Rum', 'The sailors\' end of the bar.', wobble(b3, 'z', 0.02, 700));
-      const s1 = stool(-6), s2 = stool(6.5); add(s1, 'A stool', 'Still warm. Somebody left in a hurry.', wobble(s1, 'y', 1.2, 1400)); add(s2, 'A stool', 'It rocks. Everything in here does.', wobble(s2, 'z', 0.08));
-      const p = framed('game/map/print-waterfront.webp', 2.6, 1.9, 4.6, 5.6, 0.03); add(p, 'A photo of the docks', 'The waterfront, before the fog was this bad.', wobble(p));
-      const tap = new THREE.Group(); dress.add(tap); scyl(0.09, 0.7, brass, -4.6, 0.35, 0.9, tap); sbox(0.1, 0.4, 0.1, wood, -4.6, 0.85, 0.9, tap).rotation.x = 0.3;
-      add(tap, 'The beer tap', 'Flat by midnight. Nobody minds.', () => anim(700, (k) => { tap.children[1]!.rotation.x = 0.3 + there(k) * 0.9; }));
-    } else if (kind === 'ALL NIGHT DINER') {
-      const pot = new THREE.Group(); dress.add(pot); scyl(0.32, 0.6, glass, -4, 0.3, 0.7, pot); scyl(0.34, 0.06, metal, -4, 0.63, 0.7, pot); sbox(0.1, 0.4, 0.3, metal, -3.6, 0.32, 0.7, pot);
-      add(pot, 'The coffee pot', 'On since noon. It could strip paint.', hop(pot));
-      const cup = new THREE.Group(); dress.add(cup); scyl(0.24, 0.3, cream, 3.4, 0.2, 1.3, cup); scyl(0.42, 0.05, cream, 3.4, 0.03, 1.3, cup); add(cup, 'A cup', 'Somebody\'s lipstick on the rim. Not my business.', hop(cup, 0.15));
-      const bell = scyl(0.3, 0.2, brass, 6, 0.1, 1.0, dress, 0.05); add(bell, 'The order bell', 'Nobody comes when it rings.', () => { hop(bell, 0.08)(); wobble(bell, 'z', 0.2, 500)(); });
-      const s1 = stool(-7), s2 = stool(-2.5), s3 = stool(7.5); add(s1, 'A stool', 'Red vinyl, split down the middle.', wobble(s1, 'y', 1.4, 1500)); add(s2, 'A stool', 'It spins. I let it.', wobble(s2, 'y', 2, 1800)); add(s3, 'A stool', 'The one by the door. A man can watch the street from it.', wobble(s3, 'y', 1, 1200));
-      shelf(9, 4.0, 6); const pies = new THREE.Group(); dress.add(pies); for (let i = 0; i < 3; i++) { scyl(0.6, 0.2, cream, 7.4 + i * 1.5, 4.18, -6.5, pies); } add(pies, 'Pie, under glass', 'Yesterday\'s. The sign says today\'s.', hop(pies, 0.1));
-    } else if (kind === 'PAWN SHOP') {
-      const bars = new THREE.Group(); dress.add(bars); for (let i = -7; i <= 7; i++) scyl(0.06, 7, metal, i * 0.9, 3.5, 0.2, bars); sbox(14, 0.2, 0.2, metal, 0, 7, 0.2, bars);
-      add(bars, 'The cage', 'He sits behind it all night. I\'ve never seen him come out.', () => anim(400, (k) => { bars.position.x = Math.sin(k * Math.PI * 6) * 0.03 * (1 - k); }));
-      shelf(-10.5, 3.6, 6); shelf(10.5, 3.8, 6);
-      const clocks = new THREE.Group(); dress.add(clocks); for (let i = 0; i < 3; i++) { const c = cutout(tex('game/kit/clock-face.webp'), 1.1, 1.1); c.position.set(-12 + i * 1.5, 4.3, -6.4); clocks.add(c); } add(clocks, 'Pawned clocks', 'Three clocks, three different times. None of them mine.', wobble(clocks, 'z', 0.03));
-      const tk = bottles(8.8, 3.87, 7); add(tk, 'Somebody\'s good glassware', 'A wedding set. One short.', wobble(tk, 'z', 0.02, 700));
-      const p = framed('game/cards/photo-old-photo.webp', 2.2, 1.6, -9.5, 6.3, -0.04); add(p, 'A photograph, for sale', 'A family. He sells those too.', wobble(p));
-    } else if (kind === 'CHAPEL') {
-      for (const x of [-9.5, -8.6, -7.7, 7.7, 8.6, 9.5]) { const c = new THREE.Group(); dress.add(c); const h = 1 + Math.abs(x % 1) * 0.8; scyl(0.14, h, cream, x, h / 2, 0.8, c); const f = cutout(tex('game/fx/flame-2.webp'), 0.3, 0.5); f.position.set(x, h + 0.25, 0.8); (f.material as THREE.MeshStandardMaterial).emissive = new THREE.Color(0xffb060); (f.material as THREE.MeshStandardMaterial).emissiveIntensity = 1.5; c.add(f);
-        add(c, 'A candle', 'Somebody lit it for somebody. Not for me.', () => anim(900, (k) => { f.scale.setScalar(1 - there(k) * 0.7); })); }
-      for (const [x, z] of [[-9, 5], [9, 5]] as const) { const pew = new THREE.Group(); dress.add(pew); sbox(8, 0.25, 1.4, wood, x, -1.6, z, pew); sbox(8, 2.4, 0.2, wood, x, -0.6, z + 0.7, pew); add(pew, 'A pew', 'Worn smooth where the knees go.', wobble(pew, 'z', 0.01, 500)); }
-      const cross = new THREE.Group(); dress.add(cross); sbox(0.3, 3, 0.2, wood, 11, 5, -6.8, cross); sbox(1.8, 0.3, 0.2, wood, 11, 5.7, -6.8, cross); add(cross, 'The cross', 'I keep my hat on. It doesn\'t seem to mind.', wobble(cross, 'z', 0.02));
-    } else if (kind === 'DOCTORS BACK ROOM') {
-      shelf(-10, 3.6, 6); shelf(-10, 5.2, 6); const j1 = bottles(-12.3, 3.67, 11), j2 = bottles(-12, 5.27, 9);
-      add(j1, 'Brown bottles', 'No labels. He knows which is which. I hope.', wobble(j1, 'z', 0.02, 700)); add(j2, 'More bottles', 'The top row is for him.', wobble(j2, 'z', 0.02, 700));
-      const tray = new THREE.Group(); dress.add(tray); sbox(2.4, 0.1, 1.4, metal, 5, 0.05, 1.0, tray); for (let i = 0; i < 4; i++) sbox(0.08, 0.06, 1.0, brass, 4.3 + i * 0.45, 0.14, 1.0, tray); add(tray, 'The steel tray', 'Clean enough. I don\'t ask what for.', hop(tray, 0.08));
-      const lamp2 = new THREE.Group(); dress.add(lamp2); scyl(0.08, 3, metal, 9, 1.5, 0.6, lamp2); scyl(0.7, 0.5, metal, 9, 3.2, 0.6, lamp2, 0.2); add(lamp2, 'His lamp', 'He turns it on my face first. Habit.', wobble(lamp2, 'z', 0.06));
-      const p = framed('game/cards/paper-newsprint.webp', 1.6, 2.2, 10, 5.4, 0.04); add(p, 'A licence, framed', 'The name on it isn\'t his.', wobble(p));
-    } else if (kind === 'BOXING GYM') {
-      const bag = new THREE.Group(); bag.position.set(-8, 8, 2); dress.add(bag); scyl(0.9, 3.6, new THREE.MeshStandardMaterial({ color: 0x3a2e26, roughness: 0.8 }), 0, -4.6, 0, bag); scyl(0.03, 3, metal, 0, -1.4, 0, bag);
-      add(bag, 'The heavy bag', 'It never did anything to me. I hit it anyway.', () => anim(2200, (k) => { bag.rotation.z = Math.sin(k * Math.PI * 5) * 0.28 * (1 - k); }));
-      const bag2 = new THREE.Group(); bag2.position.set(8.5, 8, 3); dress.add(bag2); scyl(0.45, 0.9, new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 0.7 }), 0, -3.6, 0, bag2, 0.3); scyl(0.03, 3.2, metal, 0, -1.6, 0, bag2);
-      add(bag2, 'The speed bag', 'I never had the rhythm for it.', () => anim(1400, (k) => { bag2.rotation.x = Math.sin(k * Math.PI * 12) * 0.5 * (1 - k); }));
-      const bell = scyl(0.5, 0.25, brass, 4, 5.5, -6.7, dress); bell.rotation.x = Math.PI / 2; add(bell, 'The ring bell', 'Three minutes. It always sounds like less.', wobble(bell, 'z', 0.3, 600));
-      const p = framed('game/map/print-fight.webp', 2.6, 1.9, -2.5, 5.8, -0.03); add(p, 'A fight poster', 'The man on the left won. He isn\'t on any posters now.', wobble(p));
-      const bucket = new THREE.Group(); dress.add(bucket); scyl(0.5, 0.9, metal, 6.5, 0.45, 1.1, bucket, 0.6); add(bucket, 'The spit bucket', 'I don\'t look in.', hop(bucket, 0.1));
-    } else if (kind === 'DARKROOM') {
-      for (const x of [-9, -6, 6.5]) { const t = new THREE.Group(); dress.add(t); sbox(2.2, 0.25, 1.6, cream, x, 0.12, 1.0, t); const lq = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.4), new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 0.1 })); lq.rotation.x = -Math.PI / 2; lq.position.set(x, 0.26, 1.0); t.add(lq);
-        add(t, 'A tray', 'Developer, stop, fix. I count under my breath.', () => anim(1200, (k) => { t.rotation.z = Math.sin(k * Math.PI * 4) * 0.05 * (1 - k); })); }
-      const ln = new THREE.Group(); dress.add(ln); const cord2 = scyl(0.015, 22, new THREE.MeshBasicMaterial({ color: 0x0c0c0c }), 0, 6.4, -5.5, ln); cord2.rotation.z = Math.PI / 2;
-      ['pub', 'diner', 'waterfront', 'jazz-club', 'studio', 'chapel'].forEach((nm, i) => { const pr = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.1), new THREE.MeshStandardMaterial({ map: tex(`game/map/print-${nm}.webp`), roughness: 0.6, side: THREE.DoubleSide })); pr.position.set(-10.5 + i * 4.2, 5.75, -5.5); pr.rotation.z = (i % 2 ? 1 : -1) * 0.05; ln.add(pr); });
-      add(ln, 'Prints on the line', 'Other people\'s nights, drying.', () => ln.children.slice(1).forEach((c, i) => { const r0 = c.rotation.x; anim(1200 + i * 90, (k) => { c.rotation.x = r0 + Math.sin(k * Math.PI * 4) * 0.25 * (1 - k); }); }));
-      const tm = cutout(tex('game/kit/clock-face.webp'), 1.2, 1.2); tm.position.set(10.5, 4.2, -6.8); dress.add(tm); add(tm, 'The timer', 'It ticks louder in the dark.', wobble(tm, 'z', 0.2, 700));
-    } else if (kind === 'EVIDENCE ROOM') {
-      for (const x of [-11, 11]) for (const y of [2.6, 4.4, 6.2]) { shelf(x, y, 7); const row = new THREE.Group(); dress.add(row); for (let i = 0; i < 4; i++) sbox(1.3, 1.1, 0.7, new THREE.MeshStandardMaterial({ color: 0x8a7a5e - i * 0x040404, roughness: 0.9 }), x - 2.5 + i * 1.65, y + 0.62, -6.5, row);
-        add(row, 'Boxes', 'A name and a year on each. Mine isn\'t here. Yet.', () => { const b = row.children[Math.floor(Math.random() * 4)]!; const z0 = b.position.z; anim(900, (k) => { b.position.z = z0 + there(k) * 0.6; }); }); }
-      const led = new THREE.Group(); dress.add(led); const pg = cutout(tex('game/kit/notebook.webp'), 1.6, 1.8); pg.rotation.x = -Math.PI / 2; pg.position.set(-6, 0.03, 1.2); led.add(pg); add(led, 'The sign-out ledger', 'I sign for nothing.', hop(led, 0.1));
-      const lmp = new THREE.Group(); dress.add(lmp); scyl(0.02, 3, metal, 0, 8, -1, lmp); scyl(0.6, 0.4, metal, 0, 6.4, -1, lmp, 0.15); lmp.position.set(6, 0, 0); add(lmp, 'The bare lamp', 'It hums. Everything down here does.', () => anim(1800, (k) => { lmp.rotation.z = Math.sin(k * Math.PI * 4) * 0.1 * (1 - k); }));
-    } else if (kind === 'QUIET BOOTH') {
-      const seat = new THREE.Group(); dress.add(seat); sbox(9, 3.6, 0.5, new THREE.MeshStandardMaterial({ color: 0x3a2622, roughness: 0.6 }), -9, 1.6, -6.2, seat); sbox(9, 0.5, 2, new THREE.MeshStandardMaterial({ color: 0x3a2622, roughness: 0.6 }), -9, -0.2, -5.2, seat);
-      add(seat, 'The booth', 'The leather remembers better men than me.', wobble(seat, 'z', 0.005, 400));
-      const gl = new THREE.Group(); dress.add(gl); scyl(0.22, 0.5, glass, 4, 0.25, 1.2, gl, 0.26); add(gl, 'A glass', 'Mostly ice now.', () => { hop(gl, 0.12)(); wobble(gl, 'z', 0.1, 600)(); });
-      const ash = new THREE.Group(); dress.add(ash); scyl(0.45, 0.12, metal, 7, 0.06, 1.0, ash); add(ash, 'The ashtray', 'Three brands. I smoke one of them.', hop(ash, 0.06));
-      const lp = new THREE.Group(); dress.add(lp); scyl(0.5, 0.7, new THREE.MeshStandardMaterial({ color: 0x9a3a2a, roughness: 0.6, emissive: 0x401008 }), 9.5, 2.2, -6, lp, 0.3); scyl(0.05, 1.8, brass, 9.5, 1.0, -6, lp); add(lp, 'The table lamp', 'Red shade. Everybody looks guilty under it.', wobble(lp, 'z', 0.06));
-      const p = framed('game/map/print-jazz-club.webp', 2.4, 1.8, 3, 5.6, 0.03); add(p, 'A photo on the wall', 'The band that used to play here.', wobble(p));
+    for (const [src, w, h, x, y, where, name, line, move] of STOP_PROPS[kind] ?? []) {
+      const o = cutout(tex(src), w, h);
+      (o.material as THREE.MeshStandardMaterial).color.set(where === 'stand' || where === 'flat' ? 0x7c7c7c : 0xb4b4b4);   // the lamp is close: keep the paper from burning out
+      if (where === 'wall') { o.position.set(x, y, -6.9); o.rotation.z = (x > 0 ? 1 : -1) * 0.03; const c = cutout(tex(K + 'clip.webp'), 0.26, 0.3); c.position.set(0, h / 2 + 0.02, 0.02); o.add(c); }
+      else if (where === 'back') { o.position.set(x, BAR + h / 2, -6.9 + 0.3); o.rotation.z = (x > 0 ? -1 : 1) * 0.015; }
+      else if (where === 'flat') { o.rotation.set(-Math.PI / 2, 0, (x > 0 ? -1 : 1) * 0.18); o.position.set(x, 0.03, 1.15); }
+      else { o.position.set(x, h / 2 + 0.01, 0.9); o.rotation.x = -0.08; }
+      dress.add(o);
+      const play = move === 'hop' ? hop(o, 0.2) : move === 'tip' ? wobble(o, 'z', 0.35, 700) : move === 'spin' ? wobble(o, 'y', 1.2, 1200) : wobble(o, 'z', 0.12, 900);
+      things.push({ obj: o, name, line, play });
     }
     dirty = true;
   }
