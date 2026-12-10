@@ -4,7 +4,7 @@ import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
 import { canUpgradeAt, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
-import { ENEMIES } from '../data/enemies';
+import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
 import { typedHtml } from './typer';
@@ -209,7 +209,8 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   if (s.kind === 'waterfront') {
     if (here('nobody')) {
       const who = ENEMIES[nobodyEncounter(n.run)]!.name;
-      h += ask('nobody', false, `${who}, still on the pier. Tonight’s killer, and a light interrogation: one lie, about Opportunity. Give him a chance and he bolts.`);
+      const tough = n.run.guard && !n.guardDown ? ` ${ENCOUNTERS[n.run.guard]?.name ?? 'A tough'} is standing over him: a street fight first.` : '';
+      h += ask('nobody', false, `${who}, still on the pier. Tonight’s killer, and a light interrogation: one lie, about Opportunity. Give him a chance and he bolts.${tough}`);
     } else if (n.clock < NIGHT.crane) {
       if (!n.coyleDown) h += row(btn('n-stop', 'FIGHT IRON MIKE COYLE', ' data-do="coyle"', 'big'), 'Iron Mike Coyle and a dockhand, between you and the old man. A boss: every other turn another dockhand walks up, up to three. Put Coyle down and the rest run. Beat him and you reach Crane before 3:15.');
       h += row(btn('n-stop', `WAIT FOR 3:15  ${span(NIGHT.crane - n.clock)}`, ' data-do="wait"', 'big'), 'Stand in the fog and wait. The clock runs to 3:15, and you see who comes.');

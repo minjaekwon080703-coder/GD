@@ -46,6 +46,8 @@ export interface Run {
   accused?: 'him';
   /** Wrong accusations made so far (each one is a warning: the killer changes). */
   warnings?: number;
+  /** After a warning, a new random tough stands over the new nobody at the scene (Concept v1.md). An encounter id. */
+  guard?: string;
   /** The loop of the last warning (the voice mentions it at the next dawn). */
   warnedLoop?: number;
   /** Shaw has been beaten once: stage 2 has begun. From then on he waits on the precinct steps. */
@@ -153,6 +155,8 @@ export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r
 export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') ? 1 : 0);
 const lockedKeepsake = (run: Run, id: string): boolean => Object.entries(OFFICE_KEEPSAKES).some(([r, k]) => k === id && !solved(run, r as Riddle));
 export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
+/** The toughs that can stand over a new nobody after a warning. */
+export const GUARDS = ['dock-thug', 'hired-muscle', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug'] as const;
 /** The nobody's fight for this run (nobody-1 to nobody-5). */
 export const nobodyEncounter = (run: Run): string => `nobody-${run.nobody ?? 1}`;
 
@@ -181,7 +185,7 @@ export interface StopState {
   heatWas?: number;
 }
 
-export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | 'coyle' | 'shaw' | 'final' | SuspectId;
+export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | 'coyle' | 'guard' | 'shaw' | 'final' | SuspectId;
 export type SuspectFate = 'not met' | 'broken' | 'walked' | 'paid off';
 export type Mode =
   | { m: 'map' }
@@ -246,6 +250,8 @@ export interface Night {
   ferryUsed: boolean;
   /** Iron Mike Coyle is down tonight. */
   coyleDown?: boolean;
+  /** The tough over the nobody is down tonight (after a warning). */
+  guardDown?: boolean;
   /** Crane was taken off the pier and is carrying his confession in: 3:15 passes and he lives. */
   craneSaved?: boolean;
   /** Shaw is down tonight; shawHeld: he beat you on the precinct steps, and holds the door till dawn. */
@@ -735,7 +741,7 @@ function afterFight(n: Night): Event[] {
 }
 
 /** Who a fight is with, for remembering failure: suspects and bosses by name, street crews by encounter. */
-const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' || src === 'coyle' ? `enc:${encounter}` : src);
+const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' || src === 'coyle' || src === 'guard' ? `enc:${encounter}` : src);
 const lineFor = <T>(table: Record<string, T>, key: string): T | undefined => table[key] ?? table.any;
 
 /** Kessler's changed opener, and from loop 5 their deja vu, if an earlier loop went badly with them. */
@@ -820,6 +826,24 @@ function endFight(n: Night): Event[] {
     if (r.outcome !== 'dawn') n.stats.fightsLost++;
     if (mode.stage === 1) n.shawHeld = true;
     if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later. ${mode.stage === 1 ? 'Mickey is still on the steps.' : 'Mickey has closed the case without you.'}`); }
+    return afterFight(n);
+  }
+
+  if (mode.src === 'guard') {
+    // The tough over the nobody (after a warning). Beat him and the nobody is yours to question.
+    if (r.outcome === 'won') {
+      n.stats.fightsWon++; n.guardDown = true;
+      if (dawnCheck(n)) return [];
+      const stage = suspectAt(n, 'nobody', 'waterfront');
+      if (stage >= 0) {
+        say(n, 'good', 'The tough is down. The man behind him didn’t run. You put him on a crate and sit down across from him.');
+        return begin(n, nobodyEncounter(n.run), 'nobody', stage);
+      }
+      say(n, 'bad', 'The tough is down, and the man he was paid to watch is gone into the fog.');
+    } else if (r.outcome !== 'dawn') {
+      n.stats.fightsLost++;
+      if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later on the wet boards.`); }
+    }
     return afterFight(n);
   }
 
@@ -964,6 +988,10 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     if (stage < 0 || !s.who.includes(id)) return `${SUSPECTS[id].short} is not here`;
     if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
     if (dawnCheck(n)) return [];
+    if (id === 'nobody' && n.run.guard && !n.guardDown) {
+      say(n, 'stop', `${ENCOUNTERS[n.run.guard]!.name} steps out of the fog between you and him. Somebody is paying for tonight's killer to get home.`);
+      return begin(n, n.run.guard, 'guard');
+    }
     if (id === 'nobody') {
       const enc = nobodyEncounter(n.run);
       say(n, 'stop', `${ENEMIES[enc]!.name} is still on the pier. You put him on a crate and sit down across from him.`);
@@ -1327,6 +1355,8 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     n.run.nobody = others[nextInt(seedRng(`${n.seed}/warning${n.run.warnings}`), 0, others.length - 1)[0]]!;
     n.run.memories = n.run.memories.filter((m) => m !== LIE_MEMORIES['home-all-night']);
     if (n.run.failed) delete n.run.failed.nobody;
+    const toughs = GUARDS.filter((g) => g !== n.run.guard);
+    n.run.guard = toughs[nextInt(seedRng(`${n.seed}/guard${n.run.warnings}`), 0, toughs.length - 1)[0]]!;
     say(n, 'bad', 'The wrong photograph in the WHO slot. Somewhere in the city, a different man decides tonight is the night.');
     return done();
   }
