@@ -36,9 +36,9 @@ export interface Dawn {
 
 /** The voice's tips, one per boon (Gameplay.md, The blessing at dusk). In-world: the voice points, the city gives. */
 export const BOON_TIP: Record<Boon, { strip: string; line: string }> = {
-  upgrade: { strip: 'THE GYM ON THIRD', line: 'The gym on Third keeps a light on for you tonight. So does the darkroom.' },
-  remove: { strip: 'LEAVE SOMETHING', line: 'The chapel door is open early. You could leave something there before you go.' },
-  cash: { strip: 'THE ENVELOPE', line: 'Somebody slipped an envelope under your door. Don’t ask who.' },
+  upgrade: { strip: 'THE GYM ON THIRD', line: 'The gym on Third left its light on. Somebody forgot to lock the darkroom, too.' },
+  remove: { strip: 'LEAVE SOMETHING', line: 'The chapel opens early tonight. You could leave something on the rail.' },
+  cash: { strip: 'THE ENVELOPE', line: 'There’s an envelope on your desk. Nobody came in. Count it anyway.' },
 };
 
 const FLAVOR: Record<number, string> = {

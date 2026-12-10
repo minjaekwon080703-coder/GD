@@ -100,7 +100,7 @@ export function sideNoteHtml(n: Night): string {
   let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">`;
   const shut = `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button>`;
   if (!c || !sr) return h + line('Nothing under the door tonight. Just the draft.') + shut + '</div>';
-  h += `<div style="position:absolute;left:330px;top:90px;width:620px;min-height:300px;padding:34px 40px;rotate:-1.5deg;background:#d9d2c2;box-shadow:0 12px 30px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:18px;line-height:27px;color:#1b1b1b">` +
+  h += `<div style="position:absolute;left:330px;top:90px;width:620px;min-height:300px;padding:34px 40px;rotate:-1.5deg;background:#d9d2c2;box-shadow:0 12px 30px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:18px;line-height:27px;color:#1b1b1b;white-space:pre-line">` +
     `<div style="font-family:'Top Secret','Courier New',monospace;font-size:20px;margin-bottom:18px">${esc(c.title)}</div>${esc(c.note)}` +
     (sr.stage === 'clue' ? `<div style="margin-top:22px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:27px;line-height:29px;color:#2a2a6a">${esc(c.clue)}</div>` : '') + '</div>';
   if (sr.stage === 'note') h += key('side-read', '', 'TAKE IT', 565, 470, 150);
