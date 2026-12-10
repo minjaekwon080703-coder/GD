@@ -78,11 +78,12 @@ function emit(nodes: Node[], scopes: Vals[], out: string[]): void {
   }
 }
 
-/** Fill a board's template. One board is on screen at a time, so each render starts the click list again. */
-export function fill(id: string, template: string, vals: Vals): string {
+/** Fill a board's template. Each render starts the click list again; a screen laid over another
+ *  (the deck over the map) passes fresh = false so the one underneath keeps its clicks. */
+export function fill(id: string, template: string, vals: Vals, fresh = true): string {
   let nodes = cache.get(id);
   if (!nodes) cache.set(id, nodes = parse(template));
-  handlers = [];
+  if (fresh) handlers = [];
   const out: string[] = [];
   emit(nodes, [vals], out);
   return `<div class="scr scr-${id}">${out.join('')}</div>`;

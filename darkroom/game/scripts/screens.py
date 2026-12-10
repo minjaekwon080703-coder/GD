@@ -72,7 +72,9 @@ def fix_deck(t):
         ('NOT SO SMALL', '{{m.name}}'), ('blobs/c2a5b54976c2480c82ec153b64124c65.webp', '{{m.art}}'), ('[MEANS]', '{{m.tag}}'),
         ('[LOOP 2]', '{{m.loop}}'), ('Moreau</div></div>', '{{m.who}}</div></div>'),
     ])
-    return t[:a] + '<sc-for list="{{ mems }}" as="m">' + m + '</sc-for>\n' + t[b:]
+    t = t[:a] + '<sc-for list="{{ mems }}" as="m">' + m + '</sc-for>\n' + t[b:]
+    # the game's own card goes in at its own size, and deals out only when the screen opens
+    return swap(t, [('<div class="sc">{{c.v}}</div>', '{{c.v}}'), ('class="dk fan {{c.cls}}"', 'class="dk {{c.cls}}"')])
 
 
 FIXES = {'reward': fix_reward, 'deck': fix_deck}

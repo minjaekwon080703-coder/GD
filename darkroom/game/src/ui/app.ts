@@ -29,6 +29,7 @@ import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
+import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { rewardHtml, type After } from './screens/reward';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
@@ -100,6 +101,7 @@ const ui = {
   target: null as number | null,
   /** The screen after a fight (or a won card game): it stays up until CONTINUE. */
   after: null as After | null,
+  deckTab: 'all' as DeckTab,
 };
 
 function fitStage(): void {
@@ -632,22 +634,30 @@ function resultHtml(s: Session): string {
 }
 
 // ------------------------------------------------------------ pop-ups
-function pileHtml(f: Fight | null, title: string, cards: CardInst[], note: string): string {
-  const counts: Record<string, number> = {};
-  for (const c of cards) { const k = `${c.id}${c.up ? '+' : ''}`; counts[k] = (counts[k] ?? 0) + 1; }
-  const ids = Object.keys(counts).sort((a, b) => (CARDS[a.replace('+', '')]!.name < CARDS[b.replace('+', '')]!.name ? -1 : 1));
-  return `<div class="pop"><h3>${label(title)} <span class="f-ts">[${cards.length}]</span></h3>` +
-    `<div class="body"><div class="pilegrid">${ids.length ? ids.map((k, i) => `<div class="minislot">${counts[k]! > 1 ? `<span class="count">x${counts[k]}</span>` : ''}${looseCardHtml(k.replace('+', ''), 60 + i, k.endsWith('+'), f)}</div>`).join('') : 'Empty.'}</div></div>` +
-    `<div class="foot"><span>${note}</span>${closeButton()}</div></div>`;
+/** The deck screen: the whole deck from the map, or one pile from a fight. */
+let deckSeen = '';
+function deckOverlay(): string {
+  const o = ui.overlay, f = ui.sess?.fight ?? null, n = ui.night;
+  const mems = n ? n.run.memories : [];
+  let d: Omit<DeckShow, 'tab' | 'deal' | 'mems'> | null = null;
+  if (o === 'n-deck' && n) d = { title: 'THE DECK', sub: '[TONIGHT]', cards: n.deck, fight: null };
+  else if (o === 'draw' && f) d = { title: 'DRAW PILE', sub: '[NOT IN ORDER]', cards: f.draw, fight: f };
+  else if (o === 'discard' && f) d = { title: 'THE SPIKE', sub: '[PLAYED]', cards: f.discard, fight: f };
+  else if (o === 'burned' && f) d = { title: 'BURNED', sub: '[GONE THIS FIGHT]', cards: f.burned, fight: f };
+  if (!d) { deckSeen = ''; return ''; }
+  const deal = deckSeen !== o && settings.motion;
+  deckSeen = o!;
+  return deckHtml({ ...d, mems, tab: ui.deckTab, deal }, { tab: (t) => { ui.deckTab = t; }, back: () => { ui.overlay = null; ui.deckTab = 'all'; } });
 }
 function overlayHtml(): string {
-  const o = ui.overlay, s = ui.sess, f = s?.fight ?? null;
+  const o = ui.overlay, s = ui.sess;
+  const deck = deckOverlay();
+  if (deck) return deck;
   let inner = '';
   if (o === 'panel') inner = settingsHtml(ui.screen === 'fight');
   else if (o === 'help') inner = helpHtml();
   else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
   else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
-  else if (o === 'n-deck' && ui.night) inner = pileHtml(null, 'Your deck', ui.night.deck, 'These cards go into every fight tonight.');
   else if (o === 'log' && s) {
     inner = '<div class="pop nbk"><h3>NOTEBOOK  THE WHOLE FIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
       s.log.map((l) => `<div class="l-${l.kind}"><span>${esc(l.text)}</span></div>`).join('') + '</div>' +
@@ -657,10 +667,6 @@ function overlayHtml(): string {
       `<span class="btnwrap"><button class="pbtn" data-act="choose" data-pick="cancel"><b>CANCEL THE SHOWN LIE</b>He never tells it. ${esc(ui.choice.cancel)}</button></span>` +
       `<span class="btnwrap"><button class="pbtn" data-act="choose" data-pick="tear"><b>TEAR DOWN A TOLD LIE</b>His oldest matching told lie stops blocking. ${esc(ui.choice.tear)}</button></span>` +
       `</div><div class="foot"><span></span>${closeButton('NEVER MIND')}</div></div>`;
-  } else if (f) {
-    if (o === 'draw') inner = pileHtml(f, 'Draw pile', f.draw, 'Shown in A to Z order, not the order you will draw them.');
-    if (o === 'discard') inner = pileHtml(f, 'Discard pile', f.discard, '');
-    if (o === 'burned') inner = pileHtml(f, 'Burned', f.burned, 'Gone until the fight ends.');
   }
   return inner ? `<div class="shade" data-act="veil">${inner}</div>` : '';
 }
@@ -1231,7 +1237,7 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
-    case 'open': ui.overlay = el.dataset.what!; ui.burning = false; ui.picking = null; break;
+    case 'open': ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
