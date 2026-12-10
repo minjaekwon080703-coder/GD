@@ -312,3 +312,11 @@ html #tip.up { transform: rotate(-2.5deg) scale(1); }
 .room-stop .scr-stops div[style*="radial-gradient(ellipse 80% 75% at 50% 45%"] { display: none; }
 .room-live .night .n-door { visibility: hidden; pointer-events: none; }
 .room-live .night .n-shelf { visibility: hidden; pointer-events: none; }
+
+/* Sheet stops and story scenes in the 3D room: the cork board behind the sheet goes, the room shows through. */
+.room-stop .night { background: none !important; overflow: visible; }
+.room-stop .night .n-board { display: none; }
+.room-stop .night .n-map, .room-stop .night .n-side { visibility: hidden; }
+.room-stop .night .n-stop { background: none !important; }
+.room-stop .night .n-stop::before, .room-stop .night .n-stop::after { display: none; }
+.room-stop .night .n-dim { display: none; }

@@ -1143,10 +1143,62 @@ export function installRoom(stage: HTMLElement): void {
       cut('candle', 1.3, B[5], 0, 'back', 'A candle', 'For when the lights go. They go.', 'tip'),
     ],
   };
+  // Sheet stops and story scenes (a typed sheet and a pinned print, no keeper): the same room, dressed by the print on the sheet.
+  // The sheet fills the middle, so things stand at the two ends of the counter (E) and on the back bar at the far right (R).
+  const E = [-3.5, -2.85, 2.55, 3.3, 3.95], R = [5.6, 6.8, 8.0];
+  const SHEET_PROPS: Record<string, PropDef[]> = {
+    precinct: [
+      cut('phone', 0.7, E[2], 0, 'stand', 'The desk telephone', 'It rings for other people.', 'hop'),
+      cut('cup', 0.45, E[4], 0, 'stand', 'Station coffee', 'Burnt at noon. It is past midnight.', 'hop'),
+      cut('ashtray', 0.4, E[0], 0, 'stand', 'The desk ashtray', 'Full. Nobody here sleeps either.', 'hop'),
+      cut('box', 0.95, R[0], 0, 'back', 'A box of files', 'Somebody\'s whole life, with a string round it.', 'hop'),
+      cut('box', 0.95, R[1] + 0.1, 0, 'back', 'A box of files', 'Mine will be thinner.', 'hop'),
+    ],
+    'hotel-bar': [
+      cut('bottle', 1.4, R[0], 0, 'back', 'The top shelf', 'Priced so you look at it and order the other one.', 'tip'),
+      cut('bottle', 1.25, R[1], 0, 'back', 'The other one', 'The one you order.', 'tip'),
+      cut('candle', 1.2, E[4], 0, 'stand', 'A candle on the bar', 'It makes everybody look ten years kinder.', 'tip'),
+      cut('ashtray', 0.4, E[0], 0, 'stand', 'A crystal ashtray', 'Heavy enough to matter in court.', 'hop'),
+      cut('cup', 0.45, E[2], 0, 'stand', 'Somebody\'s coffee', 'Untouched. She was waiting for a man, not a drink.', 'hop'),
+    ],
+    'jazz-club': [
+      cut('guitar', 1.7, R[0], 0, 'back', 'A guitar on its stand', 'The player is at the bar. He always is.', 'tip'),
+      cut('bottle', 1.3, R[2], 0, 'back', 'The house bottle', 'Two-drink minimum. It takes three to like the band.', 'tip'),
+      cut('mug', 0.8, E[2], 0, 'stand', 'A beer', 'Warm. The set ran long.', 'tip'),
+      cut('ashtray', 0.4, E[4], 0, 'stand', 'An ashtray', 'Lipstick on half of them.', 'hop'),
+      cut('candle', 1.1, E[0], 0, 'stand', 'A table candle', 'Burned to a stub since the first set.', 'tip'),
+    ],
+    courier: [
+      cut('phone', 0.7, E[2], 0, 'stand', 'The night desk telephone', 'Tips come in on it. Lies, mostly.', 'hop'),
+      cut('cup', 0.45, E[4], 0, 'stand', 'Cold coffee', 'Ink in it. Nobody noticed.', 'hop'),
+      cut('ashtray', 0.4, E[0], 0, 'stand', 'An ashtray', 'One for every deadline.', 'hop'),
+      cut('box', 0.95, R[0], 0, 'back', 'Tomorrow\'s edition', 'Tied and waiting. My name isn\'t in it. Yet.', 'hop'),
+      cut('pot', 1.15, R[1] + 0.2, 0, 'back', 'The coffee pot', 'It has outlasted four editors.', 'tip'),
+    ],
+    studio: [
+      cut('can', 0.9, R[0], 0, 'back', 'A film can', 'Portraits. Mostly.', 'hop'),
+      cut('can', 0.9, R[1], 0, 'back', 'A film can', 'No label. He remembers which.', 'hop'),
+      cut('medicine', 0.8, E[2], 0, 'stand', 'Developer', 'Mixed fresh. He was working late.', 'tip'),
+      cut('candle', 1.1, E[0], 0, 'stand', 'A candle', 'For when the fuses go. They go.', 'tip'),
+      cut('ashtray', 0.4, E[4], 0, 'stand', 'An ashtray', 'French cigarettes. Half smoked, all of them.', 'hop'),
+    ],
+    waterfront: [
+      cut('box', 1.0, R[0], 0, 'back', 'A crate', 'No stamp. On this pier that is a stamp.', 'hop'),
+      cut('box', 1.0, R[1] + 0.1, 0, 'back', 'A crate', 'Wet through. Been here all night, like me.', 'hop'),
+      cut('bottle', 1.2, E[4], 0, 'stand', 'A bottle on the bollard', 'A watchman\'s. He isn\'t watching.', 'tip'),
+      cut('mug', 0.75, E[0], 0, 'stand', 'A tin mug', 'Rain in it.', 'tip'),
+    ],
+    blank: [
+      cut('ashtray', 0.4, E[0], 0, 'stand', 'An ashtray', 'Somebody else\'s night, stubbed out.', 'hop'),
+      cut('cup', 0.45, E[4], 0, 'stand', 'A cup', 'Cold.', 'hop'),
+      cut('phone', 0.7, R[0], 0, 'back', 'A telephone', 'It will ring when I don\'t want it to.', 'hop'),
+    ],
+  };
+  SHEET_PROPS.flashback = SHEET_PROPS.studio!; SHEET_PROPS.phone = SHEET_PROPS.blank!;
   const BAR = -0.15;
   function dressStop(kind: string): void {
     dress.clear(); things = [];
-    for (const [src, w, h, x, y, where, name, line, move] of STOP_PROPS[kind] ?? []) {
+    for (const [src, w, h, x, y, where, name, line, move] of STOP_PROPS[kind] ?? SHEET_PROPS[kind] ?? []) {
       const o = cutout(tex(src), w, h);
       (o.material as THREE.MeshStandardMaterial).color.set(where === 'stand' || where === 'flat' ? 0x7c7c7c : 0xb4b4b4);   // the lamp is close: keep the paper from burning out
       if (where === 'wall') { o.position.set(x, y, -6.9); o.rotation.z = (x > 0 ? 1 : -1) * 0.03; const c = cutout(tex(K + 'clip.webp'), 0.26, 0.3); c.position.set(0, h / 2 + 0.02, 0.02); o.add(c); }
@@ -1160,7 +1212,8 @@ export function installRoom(stage: HTMLElement): void {
     dirty = true;
   }
   const STOP_NAMES = ['ALL NIGHT DINER', 'PAWN SHOP', 'CHAPEL', 'DOCTORS BACK ROOM', 'BOXING GYM', 'DARKROOM', 'EVIDENCE ROOM', 'QUIET BOOTH', 'PUB'];
-  const stopScr = (): HTMLElement | null => stage.querySelector<HTMLElement>('.scr-stops');
+  // a counter stop's own screen, or the night screen while it shows a sheet (a sheet stop or a story scene) instead of the map
+  const stopScr = (): HTMLElement | null => stage.querySelector<HTMLElement>('.scr-stops') ?? (stage.querySelector('.night .n-stop') ? stage.querySelector<HTMLElement>('.night') : null);
   const stopCur = { x: 0, y: 0 };
   let stopAim: Thing | null = null;
   const sray = new THREE.Raycaster(); sray.far = 30;
@@ -1204,7 +1257,7 @@ export function installRoom(stage: HTMLElement): void {
       document.documentElement.classList.toggle('room-stop', m === 'stop');
       stopG.visible = stopLamp.visible = stopFill.visible = m === 'stop';
       if (m === 'stop') { camPos.copy(STOP_CAM.pos); camLook.set(SO.x, STOP_CAM.pos.y, 0); stopCur.x = stopCur.y = 0; stopAim = null; aimNote.textContent = ''; }
-      if (m !== 'stop') stopKind = '';
+      if (m !== 'stop') { stopKind = ''; document.documentElement.classList.remove('room-sheet'); }
       board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
       placeWall.visible = m === 'fp';
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
@@ -1224,7 +1277,9 @@ export function installRoom(stage: HTMLElement): void {
     const dtW = Math.min(0.1, (now - last) / 1000);
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
     if (mode === 'stop' && sScr) {
-      const nm = STOP_NAMES.find((x) => (sScr.textContent ?? '').includes(x)) ?? '';
+      const sheetImg = sScr.classList.contains('night') ? sScr.querySelector<HTMLImageElement>('.n-stop .n-photo img') : null;
+      const nm = sheetImg ? (/print-([\w-]+)\.webp/.exec(sheetImg.getAttribute('src') ?? '')?.[1] ?? 'blank') : STOP_NAMES.find((x) => (sScr.textContent ?? '').includes(x)) ?? '';
+      document.documentElement.classList.toggle('room-sheet', !!sheetImg);
       if (nm !== stopKind) { stopKind = nm; dressStop(nm); }
     }
     if (mode === 'stop') {
