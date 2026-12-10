@@ -506,7 +506,7 @@ export function installRoom(stage: HTMLElement): void {
   win.rotation.y = Math.PI; win.position.set(-4, 3.2, WF - 0.05); scene.add(win);
   for (const [w, h, x, y] of [[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const) box(w, h, 0.18, jamb, x, y, WF - 0.12);
   box(5, 0.16, 1, plankMat(2, 0.4, 0x4a3e34), 5.5, 1.6, WF - 0.5);
-  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ['game/kit/matches.webp', 0.5, 0.7, 5.3], ];
+  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ];
   for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
 
   // KEPT FREE for later hidden things and puzzles (asked for Dec 10): the front right corner (x 8..14, z 6..12), the wall
@@ -573,7 +573,27 @@ export function installRoom(stage: HTMLElement): void {
   // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
   const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
   looks.push({ obj: spike, name: 'A spike of receipts', line: 'Every one of them is somebody you were paid to watch.' });
-  looks.push({ obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.', play: () => anim(2600, (k) => { (win.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + there(k) * 9; carLight.intensity = there(k) * 55; carLight.position.x = -8 + k * 8; }) });
+  const winLook: (typeof looks)[number] = { obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.', play: () => anim(2600, (k) => { (win.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + there(k) * 9; carLight.intensity = there(k) * 55; carLight.position.x = -8 + k * 8; }) };
+  looks.push(winLook);
+  // the night's weather shows in the window: slivers of rain, a pale sheet of fog, or nothing
+  const WIN_LINE: Record<string, string> = { clear: 'A dry night. A car has been parked under that lamp since ten.', rain: 'Rain on the glass. A car has been parked under that lamp since ten.', fog: 'Fog off the bay. The lamp is a smudge, and the car under it is a guess.' };
+  const rain = new THREE.Group(); rain.position.set(-4, 3.2, WF - 0.075); rain.visible = false; scene.add(rain);
+  { const mat = new THREE.MeshBasicMaterial({ color: 0xd8d0b8, transparent: true, opacity: 0.55 });
+    for (let i = 0; i < 30; i++) { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.34 + (i % 4) * 0.08), mat); d.rotation.set(0, Math.PI, 0.16); d.userData.x = -2 + ((i * 0.61803) % 1) * 4; d.userData.off = (i * 0.377) % 1; d.userData.sp = 0.9 + (i % 5) * 0.12; rain.add(d); } }
+  const fogMat = new THREE.MeshBasicMaterial({ map: tex('game/back/studio-wall.webp'), color: 0xd6cfbe, transparent: true, opacity: 0.5 });
+  const fog = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), fogMat); fog.rotation.y = Math.PI; fog.position.set(-4, 3.2, WF - 0.075); fog.visible = false; scene.add(fog);
+  let weatherWas = '';
+  const fwd = new THREE.Vector3();
+  const weatherStep = (now: number): boolean => {
+    const w = mode === 'map' ? stage.querySelector<HTMLElement>('.night')?.dataset.weather ?? '' : weatherWas;
+    if (w !== weatherWas) { weatherWas = w; rain.visible = w === 'rain'; fog.visible = w === 'fog'; winLook.line = WIN_LINE[w] ?? WIN_LINE.clear!; dirty = true; }
+    if (mode !== 'map' || (w !== 'rain' && w !== 'fog')) return false;
+    camera.getWorldDirection(fwd); if (fwd.z < 0.25) return false;   // only keep drawing while the window is in front of you
+    const t = now / 1000;
+    if (w === 'rain') for (const d of rain.children) { const k = (t * (d.userData.sp as number) * 0.9 + (d.userData.off as number)) % 1; d.position.set((d.userData.x as number) - k * 0.5, 1.5 - k * 3.0, 0); }
+    else { fogMat.opacity = 0.42 + Math.sin(t * 0.5) * 0.14; fog.position.x = -4 + Math.sin(t * 0.23) * 0.12; }
+    return true;
+  };
   const carLight = new THREE.PointLight(0xfff4d8, 0, 14, 1.2); carLight.position.set(-4, 3.2, WF - 1); scene.add(carLight);
 
   // the case board isn't bare: the faces you've been chasing, tied with red string
@@ -593,14 +613,19 @@ export function installRoom(stage: HTMLElement): void {
 
   // ---- Kessler's office riddles (screens/office.ts): four things in the spots kept free. Each opens its sheet; the
   // chain locks itself, so all four are always here.
-  const openRiddle = (which: string) => (): void => {
-    const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.what = `riddle-${which}`; b.style.display = 'none';
+  const openWhat = (what: string): void => {
+    const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.what = what; b.style.display = 'none';
     stage.appendChild(b); b.click(); b.remove();
   };
+  const openRiddle = (which: string) => (): void => openWhat(`riddle-${which}`);
   const riddles: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   // the crossword: yesterday's Courier folded on the right half of the shelf
   const paperFold = pinned('game/cards/paper-newsprint.webp', 1.3, 1.7, 7.0, 1.68 + 0.82, WF - 0.42, Math.PI, -0.06);
   paperFold.rotation.x = 0.16;
+  // the matchbooks he brings home from the stops: a fan of them on the shelf
+  const books = new THREE.Group(); books.position.set(5.5, 1.68, WF - 0.55); scene.add(books);
+  for (const [dx, rz, hh] of [[-0.34, 0.22, 0.74], [0, -0.04, 0.82], [0.33, -0.24, 0.7]] as const) { const m = cutout(tex('game/kit/matches.webp'), hh * 0.46, hh); m.rotation.set(0, Math.PI, rz); m.position.set(dx, hh / 2, Math.abs(dx) * 0.2); books.add(m); }
+  riddles.push({ obj: books, name: 'Matchbooks from around town', act: () => { anim(500, (k) => { books.position.y = 1.68 + there(k) * 0.18; }); openWhat('matchbooks'); } });
   riddles.push({ obj: paperFold, name: 'The Courier, folded to the crossword', act: openRiddle('crossword') });
   // the wall safe, right of the door
   const safe = new THREE.Group(); scene.add(safe);
@@ -657,6 +682,7 @@ export function installRoom(stage: HTMLElement): void {
   // ---- walking: WASD, the mouse turns your head, Space lifts you over the table to read the map
   const EYE = 4.0, SPEED = 6.5;
   const me = { x: BX, z: 9.2, yaw: 0, pitch: -0.45 };
+  if (import.meta.env.DEV) (window as unknown as { __roomMe: unknown }).__roomMe = me;   // for the test scripts
   let top = false;
   const held = new Set<string>();
   const solid = (x: number, z: number): boolean =>
@@ -1159,6 +1185,7 @@ export function installRoom(stage: HTMLElement): void {
       if (sd !== sideWas) { sideWas = sd; sideNote.visible = sd === 'open' || sd === 'clue'; sideClue.visible = sideStr.visible = sd === 'clue'; dirty = true; } }
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
+    if (weatherStep(now)) moved = true;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
     const ajar = spot === 'door' ? 1 : 0;
