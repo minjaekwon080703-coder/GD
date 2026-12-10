@@ -35,6 +35,7 @@ import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
+import { hasSave, loadNight, saveNight } from './save';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -586,13 +587,16 @@ function titleHtml(): string {
   const test = how.replace('data-act="open" data-what="help"', 'data-act="menu"').replace('HOW TO PLAY', 'FIGHT TEST').replace('rotate: 1deg', 'rotate: -1.5deg');
   // the gallery and the cork board open from here; CONTINUE has nothing behind it yet
   const live = (html: string, name: string, what: string): string => html.replace(new RegExp(`data-act="soon"((?:(?!data-act=)[\\s\\S])*?>${name}<)`), `data-act="open" data-what="${what}"$1`);
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case').replace('</nav>', `${how}${test}</nav>`)}</div>`;
+  let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
+  // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
+  html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${html.replace('</nav>', `${how}${test}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
   const el = document.getElementById('ttl');
   if (!el) return;
-  const r = stage.getBoundingClientRect(), on = ev && settings.motion && r.width && r.height;
+  const r = stage.getBoundingClientRect(), on = ev && settings.motion && settings.form.motion === 0 && r.width && r.height;
   const x = on ? Math.max(-1, Math.min(1, (ev.clientX - r.left) / r.width * 2 - 1)) : 0;
   const y = on ? Math.max(-1, Math.min(1, (ev.clientY - r.top) / r.height * 2 - 1)) : 0;
   el.style.setProperty('--mx', x.toFixed(3));
@@ -706,6 +710,12 @@ function overlayHtml(): string {
 
 // ------------------------------------------------------------ draw the screen
 let veilHtml = '';
+/** The settings form's looks: LESS paper motion, screen shake off, and how strong the safelight's red tissue is. */
+function lookClasses(): string {
+  const f = settings.form;
+  stage.style.setProperty('--glow', String([0, 0.5, 1, 1, 1][f.glow] ?? 1));
+  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '');
+}
 function render(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
@@ -714,7 +724,7 @@ function render(): void {
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
-  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '');
+  stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + lookClasses();
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
@@ -1010,7 +1020,7 @@ const REWARD_DO = {
     const a = ui.after;
     if (!a) return;
     a.cont = true;
-    window.setTimeout(() => { if (ui.after === a) { ui.after = null; render(); } }, settings.motion ? 850 : 0);
+    window.setTimeout(() => { if (ui.after === a) { ui.after = null; keepNight(); render(); } }, settings.motion ? 850 : 0);
   },
 };
 const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
@@ -1067,6 +1077,22 @@ function replayNight(): void {
   ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
 }
+/** Keep the night in the browser, for CONTINUE. Only while standing on the map. */
+function keepNight(): void {
+  const n = ui.night;
+  if (!n || n.mode.m !== 'map' || ui.dawn || ui.after) return;
+  saveNight({ night: n, start: nightStart, hint: ui.hint, caseUi: ui.caseUi });
+}
+/** CONTINUE: back onto the night map where the saved night left off. */
+function continueNight(): void {
+  const s = loadNight();
+  if (!s) { toast('There is no night to go back to.', 2400); return; }
+  dawnStop();
+  ui.night = s.night; nightStart = s.start; ui.hint = s.hint; ui.caseUi = s.caseUi;
+  ui.nui = newNightUi(ui.nui.test);
+  ui.sess = null; ui.overlay = null; ui.after = null;
+  ui.screen = 'night';
+}
 function startNight(next: boolean): void {
   const seed = ui.seedText.trim() || String(Math.floor(Math.random() * 1e9));
   ui.night = next && ui.night ? nextNight(ui.night, ui.night.seed) : newNight(newRun(), seed, { nerve: settings.nerve, draw: settings.draw });
@@ -1102,6 +1128,7 @@ function dawnNext(): void {
   const d = ui.dawn;
   if (!d) return;
   dawnEnter(d.ph === 'six' ? (settings.motion ? 'reel' : 'title') : d.ph === 'reel' ? 'title' : 'call');
+  if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 900); }
   render();
 }
 /** The voice, a letter at a time. Only the line of text is touched, so nothing else on the screen flickers. */
@@ -1127,6 +1154,7 @@ function dawnEnd(): void {
   dawnStop();
   if (!d.callOnly) startNight(true);
   ui.hint = d.hint;
+  keepNight();
   render();
 }
 /** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
@@ -1170,6 +1198,7 @@ function nightDo(action: NightAction): boolean {
       offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
+  keepNight();
   if (!before.crane && n.crane) {
     // 3:15 has just passed: say so once, across the whole board
     ui.nui.crane = true;
@@ -1273,6 +1302,8 @@ function onClick(ev: MouseEvent): void {
   switch (actName) {
     case 'board': boardClick(Number(el.dataset.h)); break;
     case 'start': startNight(false); break;
+    case 'continue': continueNight(); break;
+    case 'nosave': render(); toast('There is no night to go back to yet. NEW NIGHT starts one.', 2600); return;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
     case 'title': toTitle(); break;
     case 'menu': dawnStop(); ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;

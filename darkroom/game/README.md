@@ -50,3 +50,4 @@ The art is not copied: the game reads images and fonts straight from `../art/` (
 - [x] **After M5:** 3:15 and 6:00 marked as fixed events; Vivian Lark, Lyle Whitcomb, the Deacon (with bodyguards) and the Choirboy, each on a schedule; DRAW 1 in a fight (1 Nerve, once a turn). See `spec/README.md`.
 - [x] **M6 playtest notes:** `PLAYTEST.md`.
 - [x] **Puppets from the boards:** every street enemy now has its own puppet and moves (`scripts/rigs.py`).
+- [x] **Loose ends (December 10):** CONTINUE on the title puts you back on the last pin of the saved night (it is saved in the browser each time you stand on the map). The settings form's paper motion LESS (nothing sways or drifts; the dawn reel runs fast), screen shake and safelight glow now do what they say. The fight test menu has the suspects, both Deacon tables and the Choirboy. Music, sound and shapes with colors are still remembered only: there are no sound files or clue-shape art yet.

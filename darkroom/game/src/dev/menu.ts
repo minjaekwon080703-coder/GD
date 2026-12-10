@@ -17,7 +17,7 @@ export const newDevSetup = (): DevSetup => ({
   deck: STARTING_DECK.map((id) => ({ id })), addUp: false,
 });
 
-export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau'];
+export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'choirboy'];
 export const LOOPS = [1, 2, 3, 5, 7];
 
 const opts = (act: string, options: (number | string)[], current: number | string, names?: string[]): string =>
@@ -29,8 +29,8 @@ export function devMenuHtml(d: DevSetup, seedText: string, settings: { nerve: nu
   const up = d.deck.filter((c) => c.up).length;
   return `<div class="screen dev">${sc('headline', 60, 34, -2, 'TEST A FIGHT')}` +
     '<div class="sheet" style="left:60px;top:118px;width:560px;rotate:-.3deg"><h4>WHO</h4><div class="devgrid">' +
-    ENCOUNTER_ORDER.map((id) => `<span class="btnwrap"><button class="pbtn ${id === d.encounter ? 'on' : 'off'}" data-act="dev-enc" data-id="${id}">${label(id === 'cop-and-thug' ? 'Cop and thug' : ENCOUNTERS[id]!.name)}</button></span>`).join('') +
-    '</div><div class="fine">Only the dock thug and Felix Moreau have their own puppets so far. Everyone else borrows the dock thug until theirs are made.</div></div>' +
+    ENCOUNTER_ORDER.map((id) => `<span class="btnwrap"><button class="pbtn ${id === d.encounter ? 'on' : 'off'}" data-act="dev-enc" data-id="${id}">${label(id === 'cop-and-thug' ? 'Cop and thug' : id === 'deacon' ? 'Deacon, chapel' : id === 'deacon-back' ? 'Deacon, back room' : ENCOUNTERS[id]!.name)}</button></span>`).join('') +
+    '</div></div>' +
 
     '<div class="sheet" style="left:650px;top:104px;width:570px;rotate:.4deg"><h4>WHEN AND HOW</h4>' +
     `<div class="row"><span class="what">The hour</span>${opts('dev-late', [0, 1], d.late ? 1 : 0, ['BEFORE 1 AM', 'AFTER 1 AM'])}</div>` +
