@@ -744,7 +744,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 
 **Each character's kit, built like Kessler's:** a 12-card starting deck, a reward pool of about 80 cards in about five families, a starting keepsake (Kessler's is the lighter), a room between loops with its own riddles, and their own Guilt-like pressure (or none). Puppets (standing, table, first-person hands), card art and every suspect's lines toward them are new work for each.
 
-**Roster (December 10, 2026): four, not three.** The inspector and the framed suspect drafts were liked; for a new character the person picked **both** the appeal lawyer and Malone's sister. **Each needs a twist as strong as Kessler's dark past and the voice** (the person, December 10): drafts in the thread.
+**Roster (December 10, 2026): four, not three.** The inspector and the framed suspect drafts were liked; for a new character the person picked **both** the appeal lawyer and Malone's sister. **Each needs a twist as strong as Kessler's dark past and the voice** (the person, December 10). **Giving every one a secret plus a voice of their own was turned down as repetitive; the hidden meters were liked** (draft meters: the inspector's **Loyalty** to Shaw, the framed suspect's **Drink**, the lawyer's **Fees** from both sides, Malone's sister's **Undertow**). Each character is now designed in its own thread.
 
 **Drafts (not decided yet):**
 
