@@ -1,6 +1,6 @@
 # Darkroom: Prototype 1 brief (one full loop)
 
-Part of **Darkroom**, the time-loop noir deckbuilder (design in **Concept v1.md**, **Gameplay.md**, **Card pool.md**, **Look.md** and **Night map layout.md**). Hobby project, built in **Claude Code**. **Rewritten on December 6, 2026: Prototype 1 is now one full loop** (a whole night, 10:00 pm to 6:00 am, then dawn and the next loop), replacing the two-fight version. **Updated later on December 6, 2026** with the gameplay gaps settled (the night map, the Flashback, the stop effects, enemy odds by lane, the loop 3 and loop 5 moves, the items) and the card art.
+Part of **Darkroom**, the time-loop noir deckbuilder (design in **Concept v1.md**, **Gameplay.md**, **Card pool.md**, **Look.md** and **Night map layout.md**). Hobby project, built in **Claude Code**. **Rewritten on December 6, 2026: Prototype 1 is now one full loop** (a whole night, 10:00 pm to 6:00 am, then dawn and the next loop), replacing the two-fight version. **Updated later on December 6, 2026** with the gameplay gaps settled (the night map, the Flashback, the stop effects, enemy odds by lane, the loop 3 and loop 5 moves, the items) and the card art. **Updated December 7, 2026:** interrogations are now **first person** (see Art), and the title menu gains **Contact sheets** (a stub here).
 
 ## Goal
 Find out whether **a whole night** is fun: the card fights, the route on the night map against the clock, the stops between fights, Heat, cash, and dawn resetting the night while some things carry over.
@@ -12,6 +12,7 @@ Find out whether **a whole night** is fun: the card fights, the route on the nig
   - **All dialogue and story:** no voice calls, no phone booth, no witness events, no Kessler narration. Stops and fights are pure play.
   - The final fight, accusing, and all nine endings.
   - The picked gimmicks (Gameplay.md, Drafts).
+  - **The contact sheets** (the card and enemy collection, designed in Contact sheets.md): a menu stub only.
 - **Reading of the scope (your call to change):** Moreau stays in because he's the one suspect with a finished puppet and an interrogation board; without him the loop would carry nothing over. If you want street fights only, cut him and the memory cards.
 
 ## The night
@@ -75,10 +76,12 @@ All numbers are in **Gameplay.md**: Reward card pool, Cash and shops, Heat, Stop
 The finished mockups and every image they use are in **`darkroom/art/`** (see its README). Use them as the look, and placeholder boxes and text everywhere else.
 - **Puppets:** Kessler (`Kessler-mix`), the dock heavy (`Puppet-dock-heavy`) and Felix Moreau (`Puppet-moreau`), with their idle and move animations. The puppet scripts and rig data are in `darkroom/puppets/`.
   - **The other street enemies have no puppet yet:** use the dock heavy for the dock thug and the dockhand-like types, and a labeled placeholder silhouette for the rest.
-- **Fight screen:** `Fight-street` and `Fight-interrogation` (clock as health with the red next-hit stamp, Calm wedge, matches for Nerve, envelope draw pile, spike discards, notebook log, keepsakes on a thread, pocket strip, lie bubbles, Grit/Composure strip). Make Grit and Composure count down (the mockups don't yet).
+  - **Moreau's first-person puppet isn't built yet:** interrogations need him **front-facing, waist up, behind the table** (Look.md, Interrogation screen: first person). Until that puppet exists, use a labeled placeholder there. `Puppet-moreau` is side-on.
+- **Fight screen:** `Fight-street` for street fights (clock as health with the red next-hit stamp, Calm wedge, matches for Nerve, envelope draw pile, spike discards, notebook log, keepsakes on a thread, pocket strip, Grit strip). Make Grit and Composure count down (the mockups don't yet).
+  - **Interrogations are first person** (decided December 7, 2026; **Look.md, Interrogation screen: first person**): Kessler's view across a table, the suspect waist up opposite, a low lamp keeping the suspect's eyes dark, **Kessler's hands holding the cards fanned like a poker hand**, a played card **laid face up on the table and slid toward the suspect** (swept onto the spike at the end of the turn), the clock on the wall behind the suspect, the shown move as a slip on the table, told lies as red bubbles beside him, and the Nerve matches and notebook on Kessler's side. **`Fight-interrogation` is the old side-view board:** lift its pieces (lie bubbles, Composure strip, the photo studio) but not its layout. Kessler's hands holding cards have no art yet: placeholder.
 - **Night map:** `Night-map` (cork board, torn map lanes, pinned prints, red string to the next stops, white thread for the road walked, fedora on the current stop, undeveloped prints for hidden stops, clock and loop number, the police notice for Heat, cab stubs). The split, the bridge and the chokepoints are new: draw them as torn map lanes joining and parting, with placeholder labels.
 - **Cards:** the frame is built by the game from `Cards-template` (paper by rarity, edge by side, cost stamp, keyword stamps, restamped upgrade numbers, the Dirty stain spreading with Guilt) and `Cards-silver-clock` (the **silver-print paper** and the **time-cost clock stamp**, now designed). **Card art:** the **22 finished art windows** are in **`darkroom/art/cards/`** as `card-<name>.webp` (352×248, the photo window only; the starting deck and 16 street cards, see `Cards-art`). Every other card uses the frame with an empty photo window and its name.
-- **Title screen:** `Main` (New night starts the loop; the other menu items can be stubs).
+- **Title screen:** `Main` (New night starts the loop; the other menu items can be stubs). The menu now reads New night · Continue · Case board · **Contact sheets** · Endings · Settings; the board still shows the old five.
 - **Fonts:** Top Secret is in `darkroom/art/fonts/`. Boston Traffic and 28 Days Later aren't in the repo (no license file); the designer adds them locally under the names in the art README. Courier Prime from Google Fonts. Fall back to a monospace font if a file is missing.
 - **Look rules:** Look.md (black base, red only for corruption, white only for clues and the white thread, no character's eyes ever shown, light-grey UI highlights, one font per kind of text).
 
@@ -105,6 +108,7 @@ The finished mockups and every image they use are in **`darkroom/art/`** (see it
 10. Do the Dirty cards tempt you, and does hidden Guilt read through the art?
 11. Does a new map shape every night keep routes fresh, or make it hard to plan from loop to loop? Do the chokepoints and the bridge feel like squeezes worth planning around?
 12. With 45% street fights and the lane odds, do lanes feel different?
+13. Does the first-person interrogation feel different enough from the side-view street fight, in a good way?
 
 ## Changes from the previous version (two fights)
 - **Scope:** one street fight + reward + one Moreau interrogation → **one full loop**: the night map, every regular street enemy and ambushes, Moreau on his schedule, ten kinds of service stop, cash, Heat, keepsakes, items, Flashback Nerve, and dawn into the next loop.
@@ -112,3 +116,4 @@ The finished mockups and every image they use are in **`darkroom/art/`** (see it
 - **Art:** placeholder boxes → **the real art where it exists** (`darkroom/art/`), now including 22 card art windows and the silver-print and clock-stamp designs.
 - **Out, as before:** dialogue and story; and now explicitly the mini bosses, Shaw and the main suspects other than Moreau.
 - **Later on December 6, 2026:** 28 rows and a fixed layout → **40 rows with a shape rolled every night** (Night map layout.md); the studio and pub every 4 rows → **random rows, always face-up**; the Flashback as a 7% random stop → **one of three chokepoints**; street fights 40% → **45%**, with **enemy odds by lane**; the chapel no longer lowers Guilt; a second upgrade for 10 more minutes at the gym and darkroom; the pub's silver print at 10%; the loop 3 and loop 5 moves and the item effects settled.
+- **December 7, 2026:** the side-view interrogation → **first person across a table** (Look.md); **Contact sheets** added to the title menu as a stub.
