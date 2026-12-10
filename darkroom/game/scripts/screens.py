@@ -101,7 +101,17 @@ def fix_stops(t):
     return t[:a] + '{{thread}}' + t[b:]
 
 
-FIXES = {'reward': fix_reward, 'deck': fix_deck, 'stops': fix_stops}
+def fix_dawn(t):
+    # the reel's frames are the stops of the night that just ended
+    first = True
+    while '<div class="fr">' in t:
+        el = block(t, '<div class="fr">')
+        t = t.replace(el, '{{frames}}' if first else '', 1)
+        first = False
+    return swap(t, [('width: 2214px; padding-left: 40px; --from: -1430px; --to: 510px', 'width: {{reelW}}px; padding-left: 40px; --from: {{reelFrom}}px; --to: {{reelTo}}px')])
+
+
+FIXES = {'reward': fix_reward, 'deck': fix_deck, 'stops': fix_stops, 'dawn': fix_dawn}
 
 
 def scope_sel(head, scope):

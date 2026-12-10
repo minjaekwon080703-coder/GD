@@ -43,6 +43,7 @@ export const NIGHT = {
   pawnCards: 3, // DRAFT (invented)
   pawnKeepsakes: 2,
   dirtyUpgradeGuilt: 1,
+  highGuilt: 8, // DRAFT (invented): from here the voice's 10:00 call adds its postscript
 } as const;
 
 // ---------- the map ----------

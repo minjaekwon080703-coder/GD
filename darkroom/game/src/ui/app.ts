@@ -29,6 +29,7 @@ import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
+import { callFor, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
@@ -103,6 +104,10 @@ const ui = {
   /** The screen after a fight (or a won card game): it stays up until CONTINUE. */
   after: null as After | null,
   deckTab: 'all' as DeckTab,
+  /** Dawn and the 10:00 call, while they play. */
+  dawn: null as Dawn | null,
+  /** What the voice said at ten: it stays pinned on the night map. */
+  hint: '',
 };
 
 function fitStage(): void {
@@ -677,6 +682,8 @@ let veilHtml = '';
 function render(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
+  // Six o'clock with nothing left to show: the night winds back.
+  if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.after && !ui.dawn) dawnBegin(false);
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
@@ -704,11 +711,11 @@ function render(): void {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
-  put('over', ui.screen === 'night' && ui.night && cover ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText }) : '');
+  put('over', ui.screen === 'night' && ui.night && cover && !ui.dawn ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : '');
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
@@ -964,6 +971,7 @@ function coverHtml(): [string, string] | null {
   const n = ui.night;
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
+  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry)];
   if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
@@ -1039,7 +1047,74 @@ function startNight(next: boolean): void {
   ui.nui = newNightUi(ui.nui.test);
   ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
+  if (!next) { ui.hint = ''; dawnBegin(true); } // a case opens with the phone ringing
 }
+
+// ------------------------------------------------------------ dawn, the rewind and the 10:00 call
+let dawnT = 0, typeT = 0;
+const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, reel: 3400, title: 4300 };
+function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(typeT); ui.dawn = null; }
+/** Start the sequence: the whole of it at six o'clock, or only the call on the first night of a case. */
+function dawnBegin(callOnly: boolean): void {
+  const n = ui.night;
+  if (!n) return;
+  const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
+  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n) };
+  ui.overlay = null;
+  dawnEnter(ui.dawn.ph);
+}
+function dawnEnter(ph: DawnPhase): void {
+  const d = ui.dawn;
+  if (!d) return;
+  window.clearTimeout(dawnT); window.clearTimeout(typeT);
+  d.ph = ph; d.fast = false;
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
+  else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
+}
+function dawnNext(): void {
+  const d = ui.dawn;
+  if (!d) return;
+  dawnEnter(d.ph === 'six' ? (settings.motion ? 'reel' : 'title') : d.ph === 'reel' ? 'title' : 'call');
+  render();
+}
+/** The voice, a letter at a time. Only the line of text is touched, so nothing else on the screen flickers. */
+function dawnType(): void {
+  const d = ui.dawn;
+  if (!d || d.ph !== 'call') return;
+  if (d.n >= d.text.length || !settings.motion) { d.n = d.text.length; dawnTyped(); render(); return; }
+  const ch = d.text[d.n]!;
+  d.n++;
+  const line = document.querySelector('.scr-dawn .voice')?.firstChild;
+  if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
+  typeT = window.setTimeout(dawnType, ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34);
+}
+function dawnTyped(): void {
+  window.clearTimeout(dawnT);
+  dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
+}
+/** The receiver goes down onto the night map. */
+function dawnEnd(): void {
+  const d = ui.dawn;
+  if (!d) return;
+  dawnStop();
+  if (!d.callOnly) startNight(true);
+  ui.hint = d.hint;
+  render();
+}
+/** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
+function dawnHurry(): void {
+  const d = ui.dawn;
+  if (!d || d.noHurry) return;
+  if (d.ph === 'call') {
+    if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
+    window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
+    return;
+  }
+  if (d.ph === 'reel' && !d.fast) { d.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 800); return; }
+  window.clearTimeout(dawnT);
+  dawnNext();
+}
+
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
@@ -1171,8 +1246,8 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     case 'start': startNight(false); break;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
-    case 'title': ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; break;
-    case 'menu': ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
+    case 'title': dawnStop(); ui.screen = 'title'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; break;
+    case 'menu': dawnStop(); ui.screen = 'menu'; ui.sess = null; ui.night = null; ui.after = null; ui.overlay = null; ui.burning = false; ui.picking = null; break;
     // the night
     case 'n-walk': walkThen(el.dataset.lane!, false); break;
     case 'n-cab': walkThen(el.dataset.lane!, true); break;
@@ -1184,7 +1259,7 @@ function onClick(ev: MouseEvent): void {
     case 'n-next': startNight(true); break;
     case 'n-test': ui.nui.test = !ui.nui.test; break;
     case 'n-seednew': startNight(false); toast(`A new night. Seed ${ui.night!.seed}.`); break;
-    case 'n-replay': replayNight(); toast('The same night again, from 10 pm.'); break;
+    case 'n-replay': dawnStop(); replayNight(); toast('The same night again, from 10 pm.'); break;
     case 'n-set':
       if (el.dataset.what === 'guilt') settings.showGuilt = n === 1;
       else if (el.dataset.what === 'nerve' || el.dataset.what === 'draw') { settings[el.dataset.what] = n; nightDo({ t: 'dev', do: el.dataset.what, n }); }

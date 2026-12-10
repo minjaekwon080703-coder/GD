@@ -10,11 +10,11 @@ import { esc, label, sc } from './util';
 /** What the night screen remembers between clicks (not rules: just which list is open). */
 export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean }
 export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null, test, crane: false });
-export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string }
+export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string; hint?: string }
 
 // Stops with a photograph. The others show the blank print with their name typed on it until their photos are made.
 const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club' };
-const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
+export const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
 const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
 const money = (n: number): string => `$${n}`;
@@ -324,6 +324,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   const m = n.mode;
   return `<div class="screen night${n.crane ? ' after' : ''}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
+    (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : '') + testHtml(n, u, opts) +
     craneHtml(u) + '</div>';
 }
