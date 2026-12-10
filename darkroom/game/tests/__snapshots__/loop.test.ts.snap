@@ -84,6 +84,7 @@ exports[`one whole night, played by a script > comes out the same as the saved r
     "112 Reward offered: Memory lane, Shake it off, Combination.",
     "112 You take Memory lane.",
     "112 Row 8, Docks: Pub.",
+    "112 A black cat on the step, watching you like it knows you. It slips off down the alley before you can reach it.",
     "127 You walk on: 5 minutes.",
     "127 Ambush roll: 4% at Heat 2. Roll 0.528: clear.",
     "127 Row 9, Docks: Boxing gym.",
@@ -222,6 +223,10 @@ exports[`one whole night, played by a script > comes out the same as the saved r
   ],
   "row": 25,
   "run": {
+    "cat": {
+      "loop": 1,
+      "steps": 1,
+    },
     "guilt": 16,
     "loop": 1,
     "matchbooks": [

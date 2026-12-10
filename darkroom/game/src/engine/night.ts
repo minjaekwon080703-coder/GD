@@ -42,7 +42,17 @@ export interface Run {
   side?: SideRun;
   /** Matchbooks picked up, by stop kind, kept for good (Gameplay.md, Matchbooks). */
   matchbooks?: StopKind[];
+  /** The stray cat: how many loops you've followed it (one a loop), and the loop of the last one. */
+  cat?: { steps: number; loop: number };
 }
+/** Follow the stray cat this many times (one a loop) and it leads you to the stash (DRAFT). */
+export const CAT_STEPS = 3;
+export const CAT_STASH = 30;
+// What Kessler notices, the first and second time (PLACEHOLDER lines for the writing chat).
+const CAT_LINES = [
+  'A black cat on the step, watching you like it knows you. It slips off down the alley before you can reach it.',
+  'The same black cat. Different street. It looks back once, the way a man does when he wants to be followed.',
+];
 /** The three matchbook sets, and what a full set gives for good (DRAFT). */
 export const MATCH_SETS: { id: 'bars' | 'allnight' | 'rackets'; name: string; kinds: StopKind[]; gives: string }[] = [
   { id: 'bars', name: 'The bars', kinds: ['pub', 'hotel', 'jazz'], gives: 'Your tab is good all over town: +$5 at the start of every night.' },
@@ -301,6 +311,11 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     const [ids] = shuffle(r1, SIDE_CASES.map((c) => c.id));
     n.run.side = { ids: ids.slice(0, k), at: 0, stage: 'note', loop: run.loop };
   }
+  // The stray cat sits on one random stop's step, past the first rows, until you've found the stash.
+  if ((n.run.cat?.steps ?? 0) < CAT_STEPS) {
+    const spots = n.map.rows.slice(2, -2).flat().filter((s) => !s.reserved && !['fight', 'flashback', 'waterfront'].includes(s.kind));
+    if (spots.length) spots[nextInt(seedRng(`${seed}/cat${run.loop}`), 0, spots.length - 1)[0]]!.cat = true;
+  }
   if (matchSetDone(n.run, 'bars')) n.cash += 5;
   if (matchSetDone(n.run, 'allnight')) n.coffee += 1;
   // Fog: the regular places (hotel, Courier, jazz club, chapel, studio, pub, pier) start face-down past the first row.
@@ -447,6 +462,17 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   n.stats.stops++;
   say(n, 'walk', `Row ${row}, ${LANE_NAME[lane]}: ${STOP_NAME[stop.kind]}.`);
   if (dawnCheck(n)) return [];
+  if (stop.cat && (n.run.cat?.loop ?? 0) < n.run.loop) {
+    const cat = (n.run.cat ??= { steps: 0, loop: 0 });
+    cat.steps++; cat.loop = n.run.loop;
+    if (cat.steps < CAT_STEPS) say(n, 'stop', CAT_LINES[cat.steps - 1] ?? CAT_LINES[0]!);
+    else {
+      n.cash += CAT_STASH; n.stats.cashEarned += CAT_STASH;
+      const miss = (['vivian', 'whitcomb', 'deacon'] as const).find((id) => !n.run.sightings.some((x) => x.startsWith(`${id}@`)));
+      if (miss) { const p = SUSPECTS[miss].schedule[0]!.place; n.run.sightings.push(`${miss}@${p}`); }
+      say(n, 'good', `The black cat stops at a loose brick and waits. Behind it: $${CAT_STASH} in a tobacco tin${miss ? `, and a torn page of somebody's diary with ${SUSPECTS[miss].name}'s hours on it` : ''}. The cat is gone.`);
+    }
+  }
   const set = MATCH_SETS.find((x) => x.kinds.includes(stop.kind));
   if (set && !n.run.matchbooks?.includes(stop.kind)) {
     (n.run.matchbooks ??= []).push(stop.kind);

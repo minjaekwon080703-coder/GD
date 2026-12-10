@@ -11,6 +11,8 @@ export interface Stop {
   kind: StopKind;
   /** Face-up: the player can see what it is. */
   up: boolean;
+  /** The stray cat sits on this stop's step tonight (Gameplay.md, The stray cat). */
+  cat?: boolean;
   /** The later place this row is kept for (a random stop in the prototype). */
   reserved?: string;
 }
