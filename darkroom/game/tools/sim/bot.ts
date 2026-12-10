@@ -5,7 +5,8 @@
 
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
-import { alive, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
+import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
+import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
 import { resolveInst, worksIn } from '../../src/engine/cards';
 import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
 import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/types';
@@ -25,8 +26,11 @@ function score(f: Fight): number {
 function candidates(f: Fight): FightAction[] {
   const out: FightAction[] = [];
   const targets = alive(f).map((e) => e.key);
-  for (const c of f.hand) {
-    if (whyNot(f, c)) continue;
+  for (const c0 of f.hand) {
+   // Ray's cards: try the side that's up and the other side too.
+   for (const face of CARDS[c0.id]?.twin && !c0.turned ? (['b', 's'] as const) : [undefined]) {
+    const c = face ? faceInst(c0, face) : c0;
+    if (whyNot(f, c0, face)) continue;
     const r = resolveInst(c);
     const x = r.cost === 'X' ? f.nerve : undefined;
     const picks = r.def.pick === 'dead'
@@ -34,18 +38,20 @@ function candidates(f: Fight): FightAction[] {
       : r.def.pick === 'any' ? [] : undefined;
     for (const t of targets.length > 1 ? targets : [undefined]) {
       for (const mode of r.def.type === 'evidence' || r.def.type === 'memory' ? (['cancel', 'tear'] as const) : [undefined]) {
-        out.push({ t: 'play', uid: c.uid, ...(t !== undefined ? { target: t } : {}), ...(mode ? { mode } : {}), ...(picks ? { picks } : {}), ...(x !== undefined ? { x } : {}) });
+        out.push({ t: 'play', uid: c.uid, ...(face ? { face } : {}), ...(t !== undefined ? { target: t } : {}), ...(mode ? { mode } : {}), ...(picks ? { picks } : {}), ...(x !== undefined ? { x } : {}) });
       }
     }
+   }
   }
   return out;
 }
 
 /** Play one whole fight. */
-export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number }): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}) }).state;
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray'; word?: number }): FightResult {
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}),
+    ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}) }).state;
   let guard = 0;
-  while (f.phase === 'player' && guard++ < 400) {
+  while (f.phase === 'player' && guard++ < 1500) {
     const base = score(f);
     let best: { s: number; f: Fight } | null = null;
     for (const a of candidates(f)) {
@@ -54,7 +60,7 @@ export function playFight(setup: { encounter: string; deck: CardInst[]; seed: nu
       const s = score(r.state);
       if (!best || s > best.s) best = { s, f: r.state };
     }
-    if (best && best.s > base - 0.01 && guard < 390) { f = best.f; continue; }
+    if (best && best.s > base - 0.01 && guard < 1490) { f = best.f; continue; }
     f = stepFight(f, { t: 'end' }).state;
   }
   if (f.phase === 'player') throw new Error(`Bot got stuck in ${setup.encounter}`);
@@ -88,9 +94,9 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 }
 
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
-export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed'): [CardInst[], Rng] {
-  const ids = [...STARTING_DECK];
-  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' = 'kessler'): [CardInst[], Rng] {
+  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : STARTING_DECK)];
+  const pool = (hero === 'ray' ? RAY_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   for (let i = 0; i < adds; i++) {
     // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
     const offer: CardDef[] = [];

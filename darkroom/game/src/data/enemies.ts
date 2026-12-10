@@ -151,10 +151,10 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   // ---- Ray Doyle's face-to-face with Kessler (Script - Ray Doyle, section 5; numbers DRAFT) ----
-  // Five fixed lies, each caught by one of Ray's trail cards. Turn it round raises Word; he bolts after 2:00.
+  // Five fixed lies, each caught by one of Ray's trail cards. Turn it round raises Word; he bolts on his 8th move (sim: 0 trail ~20% win, 3 ~63%, 7 ~95%).
   'kessler-f2f': {
-    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [55, 55], puppet: 'old-self-t', usualTag: 'opportunity', openingLie: 'kf-desk',
-    cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['stall-story'], ['kf-water'], ['bolt', { late: true }], ['kf-father'], ['deflect']],
+    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [95, 95], puppet: 'old-self-t', usualTag: 'opportunity', openingLie: 'kf-desk',
+    cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['composes'], ['kf-water'], ['bolt'], ['kf-father'], ['stall-story']],
     moves: [
       { id: 'kf-smoke', name: "I don't smoke", kind: 'lie', lie: { id: 'kf-smoke', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
       { id: 'kf-knew', name: 'I never knew her', kind: 'lie', lie: { id: 'kf-knew', tag: 'motive', block: 10 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage' },
@@ -164,6 +164,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'deflect', name: 'Deflect', kind: 'stall', fx: [{ k: 'stall', n: 6 }], text: 'A Stall: 6 minutes' },
       { id: 'stall-story', name: 'Long story', kind: 'stall', fx: [{ k: 'stall', n: 9 }], text: 'A Stall: 9 minutes' },
       { id: 'turn-it-round', name: 'Turn it round', kind: 'other', fx: [{ k: 'word', n: 1 }, { k: 'stall', n: 3 }], text: 'Word +1, and a 3-minute Stall' },
+      { id: 'composes', name: 'Coffee', kind: 'other', fx: [{ k: 'heal', n: 10 }], text: 'Gets back 10 Composure' },
       { id: 'bolt', name: 'Bolt', kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has somewhere to be: gone in 3 turns unless you break him' },
     ],
   },

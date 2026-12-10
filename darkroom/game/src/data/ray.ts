@@ -188,16 +188,16 @@ export const KESSLER_LIES = {
 } as const;
 const trailCard = (name: string, fx: Effect[], text: string): CardDef => ({
   id: rayId(name), name, side: 'interrogation', type: 'memory', paper: 'bone', family: 'trail', cost: 0, hero: 'ray', stock: 'trail',
-  kw: { opener: true, hold: true, burn: true }, fx, text, canUpgrade: false,
+  kw: { hold: true, burn: true }, fx, text, canUpgrade: false,
 });
 const TRAIL_CARDS: CardDef[] = [
-  trailCard('Ten o\'clock', [{ k: 'dmg', n: 8 }], '8 damage'),
-  trailCard('The lighter', [{ k: 'memory', lie: KESSLER_LIES.smoke, n: 10 }], 'Cancel "I don\'t smoke", or tear it down once told. 10 damage'),
-  trailCard('The waterfront', [{ k: 'memory', lie: KESSLER_LIES.water, n: 6 }, { k: 'nextLieLess', n: 4 }], 'Cancel "I haven\'t been on the waterfront", or tear it down. 6 damage. His next lie blocks 4 less'),
-  trailCard('Vivian\'s door', [{ k: 'memory', lie: KESSLER_LIES.knew, n: 10 }], 'Cancel "I never knew her", or tear it down once told. 10 damage'),
-  trailCard('The studio', [{ k: 'dmg', n: 10 }], '10 damage'),
-  trailCard('The chapel', [{ k: 'memory', lie: KESSLER_LIES.desk, n: 12 }], 'Cancel "I was at my desk at 3:15", or tear it down once told. 12 damage'),
-  trailCard('Shaw\'s steps', [{ k: 'memory', lie: KESSLER_LIES.father, n: 12 }], 'Cancel "Your father had nothing to do with it", or tear it down. 12 damage'),
+  trailCard('Ten o\'clock', [{ k: 'dmg', n: 5 }], '5 damage'),
+  trailCard('The lighter', [{ k: 'memory', lie: KESSLER_LIES.smoke, n: 6 }], 'Cancel "I don\'t smoke", or tear it down once told. 6 damage'),
+  trailCard('The waterfront', [{ k: 'memory', lie: KESSLER_LIES.water, n: 4 }, { k: 'nextLieLess', n: 4 }], 'Cancel "I haven\'t been on the waterfront", or tear it down. 4 damage. His next lie blocks 4 less'),
+  trailCard('Vivian\'s door', [{ k: 'memory', lie: KESSLER_LIES.knew, n: 6 }], 'Cancel "I never knew her", or tear it down once told. 6 damage'),
+  trailCard('The studio', [{ k: 'dmg', n: 6 }], '6 damage'),
+  trailCard('The chapel', [{ k: 'memory', lie: KESSLER_LIES.desk, n: 8 }], 'Cancel "I was at my desk at 3:15", or tear it down once told. 8 damage'),
+  trailCard('Shaw\'s steps', [{ k: 'memory', lie: KESSLER_LIES.father, n: 8 }], 'Cancel "Your father had nothing to do with it", or tear it down. 8 damage'),
 ];
 /** The trail cards in the order Ray can learn them, with what teaches each (Card pool - Ray Doyle.md). */
 export const TRAIL_CARD_IDS = TRAIL_CARDS.map((c) => c.id);
