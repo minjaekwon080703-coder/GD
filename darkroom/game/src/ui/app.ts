@@ -532,6 +532,19 @@ function optionButtons(act: string, options: (number | string)[], current: numbe
 const onOff = (act: string, value: boolean): string => optionButtons(act, [0, 1], value ? 1 : 0, ['OFF', 'ON']);
 const closeButton = (word = 'CLOSE'): string => `<span class="btnwrap"><button class="pbtn" data-act="close">${word}</button></span>`;
 const fullScreenOn = (): boolean => !!document.fullscreenElement;
+// Shown once, the first time the game is opened, and kept as a HOW TO PLAY page (DRAFT wording).
+const CONTENT_NOTE: [string, string][] = [
+  ['This is a crime story', 'set in 1948, and it goes to dark places.'],
+  ['It has', 'fist fights and knives, a man dying, and an innocent man waiting to be executed at six in the morning.'],
+  ['It also has', 'crooked police, drinking, threats, and a man living with guilt over something he did.'],
+  ['Nothing is shown in detail.', 'Everyone is a paper cut-out, and the worst of it happens off the page.'],
+  ['Settings', 'can slow the motion, stop the screen shaking and turn down the red light.'],
+];
+function contentNoteHtml(): string {
+  return '<div class="pop" style="width:600px"><h3>BEFORE YOU START</h3>' +
+    `<div class="body helppage">${CONTENT_NOTE.map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
+    '<div class="foot"><span>You can read this again under HOW TO PLAY.</span><span class="btnwrap"><button class="pbtn" data-act="content-ok">GO ON</button></span></div></div>';
+}
 const HELP: [string, [string, string][]][] = [
   ['THE BASICS', [
     ['Your health is time.', `Every hit costs you minutes off the night. Lose ${FIGHT.knockoutAt} minutes in one fight and you are knocked out.`],
@@ -564,6 +577,7 @@ const HELP: [string, [string, string][]][] = [
     ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
     ['Skip.', 'Click anywhere to skip an animation.'],
   ]],
+  ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
@@ -745,6 +759,7 @@ function overlayHtml(): string {
   if (deck) return deck;
   let inner = '';
   if (o === 'help') inner = helpHtml();
+  else if (o === 'content') inner = contentNoteHtml();
   else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
   else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
   else if (o === 'log' && s) {
@@ -1506,6 +1521,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     case 'start': startNight(false); break;
     case 'continue': continueNight(); break;
+    case 'content-ok': ui.overlay = null; break;
     case 'nosave': render(); toast('There is no night to go back to yet. NEW NIGHT starts one.', 2600); return;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
     case 'title': toTitle(); break;
@@ -1668,6 +1684,7 @@ export function startApp(): void {
     installTips(stage);
     void import('./room').then((m) => m.installRoom(stage));   // speed: three.js loads after the title is up
     installLens(stage);
+    if (!settings.seen.content) { ui.overlay = 'content'; settings.seen.content = true; saveSettings(); } // the content note, once
     render();
   } catch (err) {
     showError(err);
