@@ -54,7 +54,7 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
   const fly = a.cont ? 'fly' : '';
   const v: Vals = {
     isStreet: !room, isRoom: room, skySrc: art.sky, placeSrc: art.place, groundSrc: art.ground, roomSrc: art.room, red: a.place.id === 'studio',
-    slumpStreet: !room && !a.none, standStreet: !room && a.stand, slumpRoom: room && !a.none,
+    slumpStreet: false, standStreet: !room && a.stand, slumpRoom: false,
     hd: (h % 12) * 30 + m * 0.5, md: m * 6, time: stampTime(22 * 60 + n.clock),
     placeName: placeName(a.place), resultStamp: a.stamp, resultColor: a.none ? '#a4a4a4' : '#b4b4b4',
     hasClue: !!a.clue, clueTag: a.clue ? `[${a.clue.tag.toUpperCase()}]` : '', clueText: typed(a.clue?.text ?? '', 'them'), clueFly: fly,

@@ -301,6 +301,7 @@ function dawnHtml(n: Night, showGuilt: boolean): string {
 
 // ------------------------------------------------------------ the whole night screen
 function testHtml(n: Night, u: NightUi, o: NightOpts): string {
+  if (!/[?&]dev\b/.test(window.location.search)) return '';
   if (!u.test) return `<div class="n-dev shut">${btn('n-test', 'TEST PANEL', ' title="Buttons for testing: seed, clock, cash, Heat, Nerve."', 'tiny off')}</div>`;
   const t = (act: string, text: string, more: string, on = false): string => btn(act, text, more, `tiny ${on ? 'on' : 'off'}`);
   const num = (v: number | string): string => `<span class="d">${v}</span>`;
