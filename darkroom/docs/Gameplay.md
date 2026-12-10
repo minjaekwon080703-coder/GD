@@ -829,6 +829,15 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Nora's finishes (picked December 10, 2026, option A): the holy-card printer's shop.** An all-night church-supply printer takes the darkroom's place, same rules: **Two-colour print** (fuse two copies; plays twice the first time each fight), **Gilt edge** (gold-leafed; +50% once the fight has gone long), **Overprinted** (a secret pencilled over the prayer; costs 1 less but raises the Undertow by 2 each play). Options not picked: blessed at the chapel; ledger work in the counting room between loops.
 - **Nora's Nerve (picked December 10, 2026, option A): votive candles in a little iron rack.** They light as Nerve fills and gutter out as she plays; when the bay takes a card, a drip of water hisses on the rack. Options not picked: coins on a collection plate; ticks in a ledger column.
 - **What Nora carries between loops (picked December 10, 2026, option A): old debts.** What she reads about a suspect in the Deacon's books stays with her: **each suspect she has broken carries Owed marks into every later loop**, so they start in her debt. No memory cards of her own; the books remember. Options not picked: drowned cards (what the bay kept, back stronger but raising the Undertow); sighting cards for the Dewey fight.
+- **Nora's items (all 5 picked December 10, 2026; 3 pocket slots like Kessler):**
+
+  | Item | Sold at | Price | Effect |
+  |---|---|---|---|
+  | Candle stub | Chapel | $3 | Mid-fight, light two more candles (+2 Nerve this turn) |
+  | Sealed envelope | Pawn shop | $5 | Put 2 Owed marks on the opponent at once |
+  | Holy water | Chapel | $4 | Remove 1 Wound on the spot (usable mid-fight) |
+  | Lost-and-found slip | Diner | $3 | Shows Dewey's last stop and flips the face-down pins in the next 3 rows |
+  | Hush money | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +5 Undertow; not against mini bosses |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
