@@ -203,12 +203,18 @@ export function whyNot(f: Fight, c: CardInst): string | null {
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
+  if (r.kw.sellOut && !sellable(f, c).length) return 'Sell out: you need a real card in your hand to burn';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
     const ok = alive(f).some((e) => shownLie(f, e)?.id === mem.lie || e.told.some((t) => t.id === mem.lie));
     if (!ok) return 'Its lie is not on the table yet';
   }
   return null;
+}
+
+/** Cards a Sell out card could burn: any other real card in hand (not a Wound, Doubt or Regret). */
+export function sellable(f: Fight, c: CardInst): CardInst[] {
+  return f.hand.filter((h) => h !== c && !['wound', 'doubt'].includes(resolveInst(h).def.type));
 }
 
 export interface FightResult {
@@ -339,6 +345,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
 
   const no = whyNot(f, card);
   if (no) return fail(no);
+  if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
   playFromHand(f, card, action, events);
   settle(f, events);
   return { state: f, events };
@@ -383,6 +390,11 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
 
   if (r.def.timeCost) lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events);
+  // Sell out: another real card from the hand burns to pay for it.
+  if (r.kw.sellOut) {
+    const sold = f.hand.find((h) => h.uid === action.picks?.[0]);
+    if (sold) { f.hand.splice(f.hand.indexOf(sold), 1); f.burned.push(sold); events.push({ t: 'burn', uid: sold.uid, id: sold.id, why: 'sold out' }); }
+  }
   const type = typeIn(r.def, f.table && r.def.side === 'street' ? 'street' : f.kind);
   const firstFromHand = !f.played.some((p) => p.fromHand);
   const rec: Played = { uid: card.uid, id: card.id, up: r.up, cost: paid, x, target: target?.key ?? -1, fromHand: true, type };

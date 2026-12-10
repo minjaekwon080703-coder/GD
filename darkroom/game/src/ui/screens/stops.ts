@@ -30,6 +30,8 @@ const LINES: Record<Board, string> = {
   booth: 'A booth at the back and nobody asking. I let the street forget me.',
   pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
 };
+// The darkroom's second slot: the story, not a prompt, tells you about Fuse and Push it.
+const DARK_SECOND = 'Moreau told me once: lay two negatives on one sheet and you get a ghost. Leave a print in the tray too long and it comes out something else. Or it comes out black.';
 const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
 const B = (id: string): string => `blobs/${id}.webp`;
 const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
@@ -94,7 +96,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : LINES[stop]);
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : stop === 'dark' && u.second ? DARK_SECOND : LINES[stop]);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };

@@ -59,3 +59,39 @@ describe('darkroom finishes: in a fight', () => {
     expect(hp(late) - hp(play(late, 'hook'))).toBe(Math.floor(plain * 1.5));
   });
 });
+
+describe('Sell out', () => {
+  it('Tire iron costs 0 Nerve but burns a real card from the hand', () => {
+    const f = tweak(begin(), (g) => { g.discard.push(...g.hand); g.hand = [{ uid: 900, id: 'tire-iron' }, { uid: 901, id: 'jab' }, { uid: 902, id: 'wound' }]; g.baseUid = 903; g.nextUid = 903; g.nerve = 0; });
+    expect(() => play(f, 'tire-iron')).toThrow(/real card/);
+    expect(() => play(f, 'tire-iron', { picks: [902] })).toThrow(/real card/); // a Wound doesn't count
+    const a = play(f, 'tire-iron', { picks: [901] });
+    expect(hp(f) - hp(a)).toBeGreaterThanOrEqual(24);
+    expect(a.burned.map((c) => c.uid)).toContain(901);
+  });
+  it("can't be played with only junk beside it", () => {
+    const f = tweak(begin(), (g) => { g.discard.push(...g.hand); g.hand = [{ uid: 900, id: 'tire-iron' }, { uid: 902, id: 'wound' }]; g.baseUid = 903; g.nextUid = 903; });
+    expect(() => play(f, 'tire-iron', { picks: [902] })).toThrow(/Sell out/);
+  });
+});
+
+describe('a card from a dead night', () => {
+  it('is picked at dawn and offered in the next night\'s first reward only', async () => {
+    const { nextNight } = await import('../src/engine/night');
+    const { win: winIt } = await import('./night-helpers');
+    let n = night('dead'); n.deck.push({ uid: 80, id: 'tire-iron', up: true });
+    expect(bad(n, { t: 'keepDead', uid: 80 })).not.toBe(''); // only once the night is over
+    n = go(n, { t: 'dev', do: 'dawn' });
+
+    n = go(n, { t: 'keepDead', uid: 80 });
+    expect(n.run.deadCard).toBe('tire-iron');
+    let m = nextNight(n, 'dead2');
+    m = visit(m, 'fight');
+    expect(m.mode.m).toBe('fight');
+    const r = winIt(m);
+    if (r.mode.m !== 'reward') throw new Error('no reward');
+    const o = r.mode.cards.find((c) => c.dead)!;
+    expect(o.id).toBe('tire-iron'); expect(o.up).toBeUndefined();
+    expect(r.run.deadCard).toBeUndefined();
+  });
+});

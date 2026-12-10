@@ -86,6 +86,7 @@ export interface Keywords {
   hold?: boolean; // stays in hand at the end of the turn
   opener?: boolean; // always in the first hand
   fades?: boolean; // burned if still in hand at the end of the turn
+  sellOut?: boolean; // to play it, burn another real card from your hand (not a Wound, Doubt or Regret)
 }
 
 export interface CardDef {
@@ -112,7 +113,7 @@ export interface CardDef {
   /** False for cards that never upgrade (starting junk, memories). */
   canUpgrade?: boolean;
   /** Needs a pick from the hand when played. */
-  pick?: 'any' | 'dead';
+  pick?: 'any' | 'dead' | 'sell';
 }
 
 /** One real copy of a card in a deck. */

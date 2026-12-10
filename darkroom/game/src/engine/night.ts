@@ -30,6 +30,8 @@ export interface Run {
   guilt: number;
   /** Which of the five nobodies is tonight's killer (1 to 5): picked once for each new game, the same every loop. */
   nobody?: number;
+  /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. */
+  deadCard?: string;
 }
 export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
 /** The nobody's fight for this run (nobody-1 to nobody-5). */
@@ -37,7 +39,7 @@ export const nobodyEncounter = (run: Run): string => `nobody-${run.nobody ?? 1}`
 
 export interface NightSettings { nerve: number; draw: number }
 
-export interface Offer { id: string; up?: boolean; price?: number; sold?: boolean }
+export interface Offer { id: string; up?: boolean; price?: number; sold?: boolean; /** The card from a dead night. */ dead?: boolean }
 
 /** A stop you are standing in. */
 export interface StopState {
@@ -128,6 +130,7 @@ export type NightAction =
   | { t: 'leave' }
   | { t: 'item'; id: string }
   | { t: 'wait' }
+  | { t: 'keepDead'; uid: number | null }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
@@ -281,7 +284,21 @@ function rollCards(n: Night, odds: readonly (readonly [string, number])[], rules
 function rewardCards(n: Night, side: FightKind): Offer[] {
   const count = n.keepsakes.includes('silver-dollar') ? 4 : 3;
   const rules = Array.from({ length: count }, (_x, i) => (d: CardDef) => sideOk(d, i < 2 ? side : null));
-  return rollCards(n, PAPER_ODDS[side], rules, 'Reward offered');
+  const out = rollCards(n, PAPER_ODDS[side], rules, 'Reward offered');
+  // The card from a dead night takes the last place in the night's first reward, on its plain side.
+  const dead = n.run.deadCard;
+  if (dead && CARDS[dead]) {
+    delete n.run.deadCard;
+    if (!out.some((o) => o.id === dead)) out[out.length - 1] = { id: dead, dead: true };
+    else out.find((o) => o.id === dead)!.dead = true;
+    say(n, 'roll', `A card from a dead night comes round again: ${CARDS[dead]!.name}.`);
+  }
+  return out;
+}
+/** Which cards can come back from a dead night: real cards, not junk or memories. */
+export function canKeepDead(c: CardInst): boolean {
+  const d = CARDS[c.id];
+  return !!d && !c.temp && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
 }
 
 // ---------- fights ----------
@@ -780,7 +797,16 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   if (action.t === 'walk') n.drop = null; // whatever was not picked up stays on the pavement
 
   switch (n.mode.m) {
-    case 'over': return fail('The night is over');
+    case 'over': {
+      if (action.t !== 'keepDead') return fail('The night is over');
+      // A card from a dead night: one card of tonight's deck comes round again tomorrow.
+      if (action.uid === null) { delete n.run.deadCard; return done(); }
+      const c = n.deck.find((x) => x.uid === action.uid);
+      if (!c || !canKeepDead(c)) return fail('That one goes back with the rest');
+      n.run.deadCard = c.id;
+      say(n, 'good', `A card from a dead night: ${CARDS[c.id]!.name} will be offered in tomorrow's first reward.`);
+      return done();
+    }
 
     case 'fight': {
       const f = n.fight!;

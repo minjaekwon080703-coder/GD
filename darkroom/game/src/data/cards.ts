@@ -73,7 +73,7 @@ const STREET: CardDef[] = [
     { name: 'Killer instinct', type: 'habit', cost: [2, 1], fx: [{ k: 'flag', flag: 'killerInstinct', n: 2 }], text: 'Each Strike you play gives the next Strike this turn +2 damage (stacks)' },
     { name: 'Haymaker', type: 'strike', cost: 5, costLess: { c: 'otherStrikes', every: 1 }, fx: [dmg([45, 56])], text: "{45|56} damage. Costs 1 less for each Strike you've played this turn" },
     { name: 'Scar tissue', type: 'habit', cost: 1, family: 'clock', fx: [{ k: 'flag', flag: 'scarTissue', n: [8, 12] }], text: 'Wounds can be played for 0: they deal {8|12} damage, then Burn' },
-    { name: 'Tire iron', type: 'strike', dirty: 1, cost: 2, family: 'dirty', fx: [dmg([24, 32]), st('dazed', 2)], text: '{24|32} damage. Dazed 2' },
+    { name: 'Tire iron', type: 'strike', dirty: 1, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([24, 32]), st('dazed', 2)], text: '{24|32} damage. Dazed 2' },
     { name: 'Last round', type: 'strike', cost: 5, family: 'plain', fx: [dmg([20, 26], { all: true }), st('dazed', 2, true)], text: '{20|26} damage to every enemy. Dazed 2 to all' },
   ]),
 ];
@@ -114,7 +114,7 @@ const TABLE: CardDef[] = [
   ...group('interrogation', 'silver', 'contradictions', [
     { name: 'Airtight case', type: 'habit', cost: [4, 3], fx: [{ k: 'flag', flag: 'anyTag' }, { k: 'drawEvidence', n: 2 }], text: 'Your Evidence cards cancel any lie, whatever its tag. Draw 2 Evidence cards from your draw pile' },
     { name: 'Polygraph', type: 'habit', cost: [2, 1], fx: [{ k: 'flag', flag: 'polygraph' }], text: 'Every move the suspect shows is also a lie with their usual clue tag, so matching Evidence cancels it' },
-    { name: 'Frame him', type: 'pressure', dirty: 2, cost: [2, 1], family: 'dirty', kw: { burn: true }, fx: [{ k: 'loseHalf' }], text: 'The suspect loses half their remaining Composure' },
+    { name: 'Frame him', type: 'pressure', dirty: 2, cost: 0, family: 'dirty', kw: { burn: true, sellOut: true }, pick: 'sell', up: { kw: { burn: false } }, fx: [{ k: 'loseHalf' }], text: 'The suspect loses half their remaining Composure' },
   ]),
 ];
 
@@ -127,7 +127,7 @@ const BOTH: CardDef[] = [
     { name: 'Wrong crowd', type: 'calm', cost: 1, pick: 'dead', fx: [calm([6, 9]), { k: 'burnDead' }, draw(2)], text: "Prevent {6|9} minutes. Burn a card in your hand that can't be played in this fight (a Wound or Doubt counts), then draw 2" },
     { name: 'Old news', type: 'echo', cost: 1, family: 'echoes', fx: [calm([5, 8]), { k: 'echoMostExpensive' }], text: 'Prevent {5|8} minutes. At the start of next turn, replay the most expensive card you played this turn' },
     { name: 'Borrowed time', type: 'calm', cost: 0, family: 'clock', fx: [calm([12, 15]), { k: 'debt', n: 4 }], text: 'Prevent {12|15} minutes now. Lose 4 minutes next turn' },
-    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, cost: 1, family: 'dirty', fx: [dmg([18, 24])], text: '{18|24} damage' },
+    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([18, 24])], text: '{18|24} damage' },
   ]),
   ...group('both', 'casefile', 'echoes', [
     { name: 'Twice told', type: 'echo', cost: 0, kw: { burn: true }, fx: [{ k: 'replayLast' }, draw([0, 1])], text: 'Replay the last card you played this turn{|. Draw 1}' },

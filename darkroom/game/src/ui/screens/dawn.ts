@@ -3,14 +3,15 @@
 // The voice's words are from Writing.md (Start-of-loop call).
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { maxNerve, type Night } from '../../engine/night';
+import { canKeepDead, maxNerve, type Night } from '../../engine/night';
+import { looseCardHtml } from '../card';
 import { placeArt, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
 import { printOf } from '../night';
 import { fill, raw, type Vals } from '../tpl';
 import { esc } from '../util';
 
-export type DawnPhase = 'six' | 'reel' | 'title' | 'call';
+export type DawnPhase = 'six' | 'keep' | 'reel' | 'title' | 'call';
 export interface Dawn {
   ph: DawnPhase;
   /** Letters of the call typed so far. */
@@ -86,8 +87,8 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void): string {
   const fr = d.ph === 'reel' ? frames(n) : { html: '', count: 0 }, w = Math.round(40 + fr.count * FRAME);
   const mems = n.run.memories.length, typed = d.text.slice(0, d.n);
   const v: Vals = {
-    phSix: d.ph === 'six', phReel: d.ph === 'reel', phTitle: d.ph === 'title', phCall: d.ph === 'call', phMap: false,
-    placeSrc: street ? art.place : HILL[0], groundSrc: street ? art.ground : HILL[1], showClip: true, koStamp: false, lidCls: '',
+    phSix: d.ph === 'six' || d.ph === 'keep', phReel: d.ph === 'reel', phTitle: d.ph === 'title', phCall: d.ph === 'call', phMap: false,
+    placeSrc: street ? art.place : HILL[0], groundSrc: street ? art.ground : HILL[1], showClip: d.ph !== 'keep', koStamp: false, lidCls: '',
     hd: 180, md: 0, clockStamp: '[6:00 A.M.]', reelFast: d.fast ? 'fast' : '',
     frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 784), reelTo: 510,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
@@ -95,5 +96,34 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void): string {
     choices: [], afterNote: false, afterText: '',
     hurry, hurryCls: d.noHurry ? 'no' : '', hurryAria: d.noHurry ? 'The first dawn of a case plays at full length' : 'Click to hurry',
   };
-  return fill('dawn', BOARD.dawn!, v);
+  return fill('dawn', BOARD.dawn!, v) + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : '');
+}
+
+/** The KEPT row: the card from a dead night, beside the memories and the rest. */
+function keptCardHtml(n: Night): string {
+  const id = n.run.deadCard;
+  if (!id) return '';
+  return `<div style="position:absolute;inset:0;pointer-events:none;z-index:3"><div style="position:absolute;left:1000px;top:196px;rotate:4deg;animation:fadein--dawn .5s .6s both"><div style="transform:scale(.36);transform-origin:0 0;width:200px;height:300px">${looseCardHtml(id, 77)}</div></div>` +
+    `<div style="position:absolute;left:990px;top:316px;animation:fadein--dawn .5s .6s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#b4b4b4;display:inline-block;transform:rotate(-2deg);opacity:.92;white-space:nowrap">[IN HIS POCKET]</span></div></div>`;
+}
+
+/** Can anything come back from tonight? (The dead night's card: Gameplay.md.) */
+export const canKeepAny = (n: Night): boolean => n.deck.some(canKeepDead);
+
+// A card from a dead night. Kessler's own words lead into it; there is no prompt.
+const KEEP_LINE = 'Six o’clock. It all goes back in the box: the cash, the bruises, the cards I played. Almost all of it. Something always stays in my coat pocket. I never know what until I reach for it.';
+function keepHtml(n: Night): string {
+  const cards = n.deck.filter(canKeepDead);
+  const seen = new Set<string>(), uniq = cards.filter((c) => { const k = `${c.id}|${c.up ? 1 : 0}|${c.finish ?? ''}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const per = Math.min(10, uniq.length), w = 92, gap = 14, rows = Math.ceil(uniq.length / per);
+  let h = `<div class="keepdead" style="position:absolute;inset:0;z-index:4">` +
+    `<div class="voice" style="position:absolute;left:140px;top:214px;width:1000px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(KEEP_LINE)}</div>`;
+  uniq.forEach((c, i) => {
+    const row = Math.floor(i / per), col = i % per, inRow = Math.min(per, uniq.length - row * per);
+    const x = Math.round(640 - (inRow * (w + gap) - gap) / 2 + col * (w + gap)), y = 300 + row * 150 + (col % 2) * 6;
+    h += `<button class="kd-card" data-act="dead-keep" data-uid="${c.uid}" aria-label="keep ${esc(c.id.replace(/-/g, ' '))}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:138px;padding:0;border:0;background:none;cursor:pointer;rotate:${[-3, 2, -1, 3, -2][i % 5]}deg">` +
+      `<div style="transform:scale(.46);transform-origin:0 0;width:200px;height:300px;pointer-events:none">${looseCardHtml(c.id, 80 + i, !!c.up, null, c.finish)}</div></button>`;
+  });
+  h += `<button data-act="dead-keep" data-uid="" aria-label="keep nothing" style="position:absolute;left:566px;top:${310 + rows * 150}px;rotate:-1deg;padding:7px 14px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:17px;color:#151515;filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))">[EMPTY POCKETS]</button>`;
+  return h + '</div>';
 }
