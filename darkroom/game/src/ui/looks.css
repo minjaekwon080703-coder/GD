@@ -298,3 +298,15 @@ html #tip.up { transform: rotate(-2.5deg) scale(1); }
 
 
 .night .n-rowno { display: none; }
+
+/* ---- the stops as rooms: the 3D room shows behind the counter screen, whose own dark backdrop and counter strip go */
+.room-stop #room { display: block; }
+.room-stop #set { display: none; }
+.room-stop .scr-stops { background: transparent !important; overflow: visible; }
+.room-stop .scr-stops div[aria-hidden="true"][style*="inset: 0; background: radial-gradient(ellipse 60%"] { display: none; }
+.room-stop .scr-stops div[style*="width: 1320px; height: 112px"], .room-stop .scr-stops div[style*="width: 1320px; height: 122px"] { visibility: hidden; }
+.room-stop #room-ui { display: block; z-index: 40; }
+.room-stop #room-ui .rh { filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)) brightness(.7) sepia(.25); }
+.room-stop #room-ui .rh-l { left: 60px; top: 600px; }
+.room-stop #room-ui .rh-r { left: 1040px; top: 600px; }
+.room-stop .scr-stops div[style*="radial-gradient(ellipse 80% 75% at 50% 45%"] { display: none; }
