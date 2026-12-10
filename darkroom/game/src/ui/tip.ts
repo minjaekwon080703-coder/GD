@@ -3,8 +3,19 @@ export function installTips(stage: HTMLElement): void {
   const tip = document.createElement('div');
   tip.id = 'tip';
   tip.setAttribute('role', 'tooltip');
-  tip.innerHTML = '<div class="rim"></div><div class="pg"><span></span></div>';
-  const text = tip.querySelector('span')!;
+  tip.innerHTML = '<div class="rim"></div><div class="pg"><span></span></div>' +
+    '<div class="lens"><div class="zoom"><span></span></div></div><img class="mag" src="game/kit/magnifier.webp" alt="">';
+  const text = tip.querySelector<HTMLElement>('.pg span')!, zoomText = tip.querySelector<HTMLElement>('.zoom span')!;
+  const lens = tip.querySelector<HTMLElement>('.lens')!, zoom = tip.querySelector<HTMLElement>('.zoom')!, mag = tip.querySelector<HTMLElement>('.mag')!;
+  // the magnifier photo (art/game/kit/magnifier.webp, 520 x 258) is shown mirrored, so its handle runs off to the right
+  const MAG = { w: 520, h: 258, cx: 520 - 403.4, cy: 115.6, r: 101.4, s: 0.4, zoom: 1.7 };
+  const lay = () => {
+    const w = tip.offsetWidth, h = tip.offsetHeight, r = MAG.r * MAG.s;
+    const cx = w * 0.66, cy = Math.min(h - r * 0.4, Math.max(r * 0.75, h * 0.48));   // the lens lies over the words, its handle off to the right
+    lens.style.cssText = `left:${cx - r}px;top:${cy - r}px;width:${2 * r}px;height:${2 * r}px`;
+    zoom.style.cssText = `width:${w}px;height:${h}px;left:${-(cx - r)}px;top:${-(cy - r)}px;transform-origin:${cx}px ${cy}px;transform:scale(${MAG.zoom})`;
+    mag.style.cssText = `width:${MAG.w * MAG.s}px;left:${cx - MAG.cx * MAG.s}px;top:${cy - MAG.cy * MAG.s}px`;
+  };
   let on: HTMLElement | null = null, timer = 0;
 
   const scale = () => stage.getBoundingClientRect().width / 1280 || 1;
@@ -27,7 +38,8 @@ export function installTips(stage: HTMLElement): void {
     el.dataset.tip = words; el.removeAttribute('title');   // no browser box on top of ours
     on = el;
     if (!tip.isConnected) stage.appendChild(tip);
-    text.textContent = words;
+    text.textContent = words; zoomText.textContent = words;
+    lay();
     place(ev);
     timer = window.setTimeout(() => tip.classList.add('up'), 120);
   });
