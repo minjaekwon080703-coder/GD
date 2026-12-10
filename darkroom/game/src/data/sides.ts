@@ -36,6 +36,18 @@ export const SIDE_CASES: SideCase[] = [
   { id: 'badge', title: 'THE BENT BADGE', note: 'An old beat cop, retired: someone is shaking down his old street wearing a badge with his number on it.',
     clueAt: 'doctor', clue: 'The doctor patched a man with a badge on his belt. He trains at the boxing gym, around four.',
     catchAt: 'gym', from: 360, to: 420, encounter: 'crooked-cop', keepsake: 'old-badge', cash: 15, done: 'You take the badge back. The old cop says to keep it: "It still opens a few doors."' },
+  { id: 'letters', title: 'THE LOVE LETTERS', note: 'A society wife in a veil: someone has her old letters and wants a price for each one. "My husband reads everything."',
+    clueAt: 'darkroom', clue: 'The darkroom man copied the letters for a fellow who pays in cash at the diner, around four.',
+    catchAt: 'diner', from: 360, to: 420, encounter: 'cop-and-thug', cash: 25, done: 'The letters go in the stove. She pays in an envelope that smells of violets.' },
+  { id: 'fixed', title: 'THE FIXED FIGHT', note: 'A boxer’s mother: they told her boy to lie down in the fourth, and he won’t. "They’ll kill him."',
+    clueAt: 'gym', clue: 'The trainer says the men who set the fix drink at the pub after three.',
+    catchAt: 'pub', from: 300, to: 360, encounter: 'corner-boys', keepsake: 'cigarette-case', cash: 15, done: 'The fix is off. The boy’s mother sends his cigarette case: "He doesn’t smoke. You do."' },
+  { id: 'poorbox', title: 'THE POOR BOX', note: 'The priest, embarrassed: the poor box has been emptied every night this week, the lock picked clean.',
+    clueAt: 'pawn', clue: 'The pawnbroker took a sack of church coins from a light-fingered kid. He prays at the chapel before midnight, for luck.',
+    catchAt: 'chapel', from: 60, to: 120, encounter: 'pickpocket', cash: 15, done: 'The coins go back in the box. The priest blesses you, and slips you a few of them.' },
+  { id: 'stock', title: 'THE BARMAN’S STOCK', note: 'The barman at the pub: three cases of good whiskey walked out the back door. "The good stuff. Not the stuff I sell you."',
+    clueAt: 'evidence', clue: 'A seized-goods slip: the same cases, sold back out by a dock man who fences at the pawn shop around three.',
+    catchAt: 'pawn', from: 300, to: 360, encounter: 'dock-thug', keepsake: 'hip-flask', cash: 15, done: 'The barman gets his whiskey back and fills a flask for you.' },
 ];
 export const SIDE_CASE = Object.fromEntries(SIDE_CASES.map((c) => [c.id, c])) as Record<string, SideCase>;
 /** Each game holds between 1 and 5 side cases (the person's answer, December 10, 2026). */
