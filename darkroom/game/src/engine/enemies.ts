@@ -18,10 +18,10 @@ const applies = (w: When | undefined, h: Hour): boolean =>
 export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0): Enemy {
   const def = ENEMIES[defId];
   if (!def) throw new Error(`Unknown enemy "${defId}"`);
-  const moves: Move[] = def.moves.filter((m) => applies(m.when, h)).map(({ when: _when, ...m }) => m);
+  const moves: Move[] = def.moves.filter((m) => applies(m.when, h)).map(({ when: _when, ...m }) => harder(m));
   const cycle = def.cycle ? def.cycle.filter(([, w]) => applies(w, h)).map(([id]) => id) : null;
   const base = def.hp[h.late ? 1 : 0];
-  const hp = grow(base, (1 + FIGHT.loopScale * (h.loop - 1)) * (1 + extraScale));
+  const hp = grow(base, (def.pool === 'grit' ? FIGHT.gritScale : FIGHT.composureScale) * (1 + FIGHT.loopScale * (h.loop - 1)) * (1 + extraScale));
   return {
     key, def: def.id, name: def.name, pool: def.pool, hp, maxHp: hp, moves, cycle, cyclePos: 0,
     queue: [], seen: 1, history: [], used: {},
@@ -30,6 +30,22 @@ export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0):
     usualTag: def.usualTag ?? null, crackAt: def.crackAt ?? null,
     windup: false, feint: false, cancelled: false, verse: 0, madeLie: null, lifted: 0, gone: null, puppet: def.puppet,
   };
+}
+
+/** A move with its hits and Stalls scaled by FIGHT.hitScale, and its text's minutes to match. */
+export function harder(m: Move): Move {
+  if ((FIGHT.hitScale as number) === 1) return m;
+  const swap = new Map<number, number>();
+  const fx = m.fx.map((x) => {
+    if (x.k !== 'hit' && x.k !== 'stall') return x;
+    const n = Math.round(x.n * FIGHT.hitScale);
+    swap.set(x.n, n); swap.set(x.n * 2, n * 2); // the hired muscle's doubled Swing
+    return { ...x, n };
+  });
+  if (!swap.size) return m;
+  // Only numbers that read as minutes: "6 minutes", "11 minutes and a Wound", "(18 and a Wound ...", "A Stall: 5 minutes".
+  const text = m.text.replace(/\b(\d+)(?= minutes|( and a Wound))/g, (all, d: string) => String(swap.get(Number(d)) ?? all));
+  return { ...m, fx, text };
 }
 
 export const whenApplies = applies;
