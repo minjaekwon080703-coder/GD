@@ -505,7 +505,7 @@ export function installRoom(stage: HTMLElement): void {
   win.rotation.y = Math.PI; win.position.set(-4, 3.2, WF - 0.05); scene.add(win);
   for (const [w, h, x, y] of [[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const) box(w, h, 0.18, jamb, x, y, WF - 0.12);
   box(5, 0.16, 1, plankMat(2, 0.4, 0x4a3e34), 5.5, 1.6, WF - 0.5);
-  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ['game/kit/matches.webp', 0.5, 0.7, 5.3], ['game/kit/lighter.webp', 0.4, 0.7, 6.2], ['game/kit/envelope.webp', 0.8, 1.1, 7.2]];
+  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ['game/kit/matches.webp', 0.5, 0.7, 5.3], ];
   for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
 
   // KEPT FREE for later hidden things and puzzles (asked for Dec 10): the front right corner (x 8..14, z 6..12), the wall
@@ -590,6 +590,35 @@ export function installRoom(stage: HTMLElement): void {
   looks.push({ obj: cal, name: 'The calendar', line: 'Every night is the same night. The calendar hasn\'t noticed.' });
   looks.push({ obj: pinned('game/cards/photo-bulb.webp', 1.6, 1.1, 9.5, 4.3, WF - 0.06, Math.PI, 0.03), name: 'A test print: the bulb', line: 'You shot the safelight to test the film. It came out red anyway.' });
 
+  // ---- Kessler's office riddles (screens/office.ts): four things in the spots kept free. Each opens its sheet; the
+  // chain locks itself, so all four are always here.
+  const openRiddle = (which: string) => (): void => {
+    const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.what = `riddle-${which}`; b.style.display = 'none';
+    stage.appendChild(b); b.click(); b.remove();
+  };
+  const riddles: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
+  // the crossword: yesterday's Courier folded on the right half of the shelf
+  const paperFold = pinned('game/cards/paper-newsprint.webp', 1.3, 1.7, 7.0, 1.68 + 0.82, WF - 0.42, Math.PI, -0.06);
+  paperFold.rotation.x = 0.16;
+  riddles.push({ obj: paperFold, name: 'The Courier, folded to the crossword', act: openRiddle('crossword') });
+  // the wall safe, right of the door
+  const safe = new THREE.Group(); scene.add(safe);
+  const safeBody = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.2, 2.6), steel); safeBody.position.set(WR - 0.2, 2.2, 7.2); safe.add(safeBody);
+  const safeDoor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, 2.2), metal); safeDoor.position.set(WR - 0.48, 2.2, 7.2); safe.add(safeDoor);
+  const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.35, metalness: 0.8 }));
+  dial.rotation.z = Math.PI / 2; dial.position.set(WR - 0.58, 2.3, 7.2); safe.add(dial);
+  const safeHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.6), metal); safeHandle.position.set(WR - 0.58, 1.75, 7.6); safe.add(safeHandle);
+  riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, (k) => { dial.rotation.x = there(k) * 1.4; }); openRiddle('safe')(); } });
+  // the cabinet in the front right corner
+  const corner = new THREE.Group(); scene.add(corner);
+  const cBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 1.6), wood); cBody.position.set(WR - 1.6, FLOOR + 2.2, WF - 1.0); cBody.castShadow = cBody.receiveShadow = true; corner.add(cBody);
+  for (const dx of [-0.66, 0.66]) { const dr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.9, 0.08), plankMat(0.4, 1, 0x4a3c30)); dr.position.set(WR - 1.6 + dx, FLOOR + 2.2, WF - 1.84); corner.add(dr); }
+  const lock = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.1), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.4, metalness: 0.7 })); lock.position.set(WR - 1.6, FLOOR + 2.4, WF - 1.92); corner.add(lock);
+  riddles.push({ obj: corner, name: 'The corner cabinet', act: openRiddle('cabinet') });
+  // the loose floorboard under the table
+  const loose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 3.2), plankMat(0.3, 1, 0x5a4a3a)); loose.position.set(-2.6, FLOOR + 0.07, 3.4); loose.rotation.set(0, 0.05, 0.03); loose.receiveShadow = true; scene.add(loose);
+  riddles.push({ obj: loose, name: 'A floorboard that sits wrong', act: () => { anim(600, (k) => { loose.rotation.z = 0.03 + there(k) * 0.12; }); openRiddle('floor')(); } });
+
   // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
   for (const [x, y, z] of [[0, 6.5, WB + 3.5], [WL + 4, 5.5, 0], [WR - 4.5, 4.5, 0.5], [0, 6, WF - 4]] as const) { const p = new THREE.PointLight(0xe9dcb8, 48, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
   const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
@@ -621,8 +650,9 @@ export function installRoom(stage: HTMLElement): void {
     (x > -9.3 && x < 9.3 && z > -6.3 && z < 6.3) ||                  // the table
     (x < SX + 2.0 && z > -5.3 && z < 5.3) ||                            // the sink counter
     (x < WL + 6.3 && z < WB + 3.6) || (x > WR - 3.2 && z < WB + 3.4) ||  // the enlarger's bench, the filing cabinet
-    Math.hypot(x + 6.5, z - 9.6) < 1.9;                                  // your chair
-  const busy = (): boolean => mode !== 'map' || !!veil?.querySelector('.scr, .pop') || spotNow() !== 'table';
+    Math.hypot(x + 6.5, z - 9.6) < 1.9 ||
+    (x > WR - 3.8 && z > WF - 2.8);                                      // the corner cabinet                                  // your chair
+  const busy = (): boolean => mode !== 'map' || !!veil?.querySelector('.scr, .pop, .office') || spotNow() !== 'table';
   const typing = (t: EventTarget | null): boolean => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.isContentEditable); };
   window.addEventListener('keydown', (ev) => {
     if (typing(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -682,6 +712,7 @@ export function installRoom(stage: HTMLElement): void {
     { obj: counter, name: 'The sink: your deck, drying on the line', act: clickIn('[data-what="n-deck"]') },
     { obj: doorG, name: 'The door: pause, settings, quit', act: clickIn('[data-what="pause"]') },
     { obj: board, name: 'The map: look down at it (Space)', act: () => setTop(true) },
+    ...riddles,
     ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
