@@ -11,8 +11,10 @@ startApp();
 // UI overhaul drafts: ?look=a or ?look=b in the address dresses the screens in that look.
 const look = new URLSearchParams(window.location.search).get('look');
 if (look === 'a' || look === 'b') document.documentElement.classList.add(`look-${look}`);
+// the mix: A's layout on B's desk
+if (look === 'c' || look === 'mix') document.documentElement.classList.add('look-b', 'look-c');
 // 2.5D: the layers lean and drift a little with the mouse (none when motion is turned down).
-if (look === 'a' || look === 'b') {
+if (look === 'a' || look === 'b' || look === 'c' || look === 'mix') {
   const root = document.documentElement;
   window.addEventListener('mousemove', (ev) => {
     if (document.getElementById('stage')?.classList.contains('less-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

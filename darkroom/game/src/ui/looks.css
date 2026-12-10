@@ -128,3 +128,35 @@
 /* A: the frame strips sit nearer than the scene: they cast a shadow onto it */
 .look-a #set::before { box-shadow: 0 10px 24px rgba(0,0,0,.85); }
 .look-a #set::after { box-shadow: 0 -10px 24px rgba(0,0,0,.85); }
+
+/* ============================================================ C: the mix (A's layout on B's desk)
+   Loaded on top of B: the desk, safelight, tilted print and props stay; the words come from A:
+   big level tags, one big move tag over the opponent, bigger cards, END TURN as a red stamp. */
+.look-c #opps { translate: calc(-170px + var(--mx, 0) * -22px) 20px; scale: 1.08; transform-origin: 900px 500px; }
+.look-c #h-opp .slip { left: 610px !important; top: 30px !important; rotate: -1deg !important; }
+.look-c #h-opp .slip > i { min-width: 300px; padding: 12px 18px 12px 30px; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-c #h-opp .slip .l1 { font-size: 26px; } .look-c #h-opp .slip .l1 b { font-size: 30px; } .look-c #h-opp .slip .l2 { font-size: 17px; margin-top: 6px; }
+.look-c #np-name { left: 1020px !important; top: 30px !important; rotate: 0deg !important; }
+.look-c #np-name > i { height: auto; font-size: 30px; line-height: 36px; padding: 6px 14px; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-c #np-strip { left: 1020px !important; top: 88px !important; width: 240px; height: 34px; }
+.look-c #np-strip .left { height: 34px; } .look-c #np-strip .what { font-size: 18px; top: 7px; } .look-c #np-strip .num { font-size: 24px; top: 4px; }
+/* your numbers: big level tags on the desk's left edge, under the clock */
+.look-c #ck-time > i, .look-c #ck-lost > i { background: #e2dccd !important; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-c #h-me .note { left: 24px !important; rotate: 0deg !important; }
+.look-c #h-me .note:nth-child(1) { top: 400px !important; } .look-c #h-me .note:nth-child(2) { top: 446px !important; }
+.look-c #h-me .note > i { font-size: 20px; line-height: 30px; padding: 4px 12px; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+.look-c .f-nb { display: none; }
+/* buttons: A's paper tags with an ink rule */
+.look-c .pbtn, .look-c .pbtn.tiny { font-size: 18px; min-height: 38px; padding: 9px 16px 7px; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
+/* the hand: A's bigger cards and words */
+.look-c .f-slot { transform: translateY(calc(var(--y) + 14px)) rotate(calc(var(--r) * .4)) scale(.8); }
+.look-c .f-slot:hover { transform: translateY(-70px) rotate(0deg) scale(1.08); }
+.look-c .cd-type { font-size: 14px; } .look-c .cd-name { font-size: 20px; }
+/* END TURN: A's red stamp, pressed onto the desk */
+.look-c .f-end { left: 990px !important; top: 590px !important; }
+.look-c .f-end > span { transform: rotate(-4deg); }
+.look-c .f-end > span > span { font-family: var(--stamp); font-size: 34px; padding: 12px 22px 10px; background: rgba(226,220,205,.12) !important; color: #c23a32; box-shadow: inset 0 0 0 4px #c23a32; clip-path: none; }
+.look-c .f-end:hover > span > span { background: rgba(194,58,50,.2) !important; }
+.look-c .pile.spike { left: 1200px !important; top: 520px !important; scale: .8; }
+.look-c #grain::before { left: 330px; }
+.look-c #h-opp .slip { z-index: 41; }
