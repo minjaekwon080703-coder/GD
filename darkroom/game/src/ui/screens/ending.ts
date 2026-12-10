@@ -31,16 +31,61 @@ const PHOTO: Record<EndingId, string> = {
   confession: 'eda24950da0517cdd2bfe0bcabee86b9', 'too-late': '84783f097830b403218272ba5017caf2', burned: '67c7a3e66d39f719e073000199926b28',
   'new-fixer': '52fcf965fbe1fdd7a9ef45f7df06a33a', 'silent-dawn': '83f11ec595a05693989e890e4a089f24', silenced: '99498d1433db5ce61e2a02f86b2896db',
   'half-truth': '2ea94a90b8ca096abdbb044c0682835b', 'too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c', erased: '0ae69f67f01cc51806a0e0af124deab3',
+  // Ray Doyle's five borrow the nearest of Kessler's ending photos until his own are made (DRAFT).
+  'two-names': 'eda24950da0517cdd2bfe0bcabee86b9', 'fathers-name': '2ea94a90b8ca096abdbb044c0682835b', 'like-father': '67c7a3e66d39f719e073000199926b28',
+  'wrong-man': '84783f097830b403218272ba5017caf2', 'ray-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
 };
 const NAME: Record<EndingId, string> = {
   confession: 'CONFESSION', 'too-late': 'TOO LATE', burned: 'BURNED', 'new-fixer': 'THE NEW FIXER', 'silent-dawn': 'SILENT DAWN',
   silenced: 'SILENCED', 'half-truth': 'HALF TRUTH', 'too-many-loops': 'TOO MANY LOOPS', erased: 'ERASED',
+  'two-names': 'TWO NAMES', 'fathers-name': 'FATHER\'S NAME', 'like-father': 'LIKE FATHER', 'wrong-man': 'WRONG MAN', 'ray-too-many-loops': 'TOO MANY LOOPS',
 };
 const VOICE: Partial<Record<EndingId, string>> = { confession: 'Good morning, Walter.', 'half-truth': 'Nearly, Walter.' };
+/** Ray's line under the stamp (his game has no voice; Script, section 7). */
+const UNDER: Partial<Record<EndingId, string>> = {
+  'wrong-man': 'Kessler hums the whole way down to the cells. It’s the tune Mother used to sing.',
+  'fathers-name': 'My sister writes from Oakland. She doesn’t put a return address.',
+  'like-father': 'She doesn’t ask why. I didn’t either.',
+  'two-names': 'Two names on one page. Mine’s at the bottom, where the typist signs.',
+  'ray-too-many-loops': 'The ink’s up past my elbows now. It doesn’t bother me anymore.',
+};
 
 // The frames before the photo. The photo's own line is LAST. Lines marked DRAFT in Gameplay.md are the ones
 // added so a frame with Abrams's silhouette makes sense.
 const FRAMES: Record<EndingId, Frame[]> = {
+  // ---- Ray Doyle (Script - Ray Doyle, section 7). The kitchen and bedroom are Shaw's house in the Hills. ----
+  'wrong-man': [
+    { at: 'precinct', look: DIM, line: 'I walk Walt Kessler up the precinct steps in my father’s handcuffs. He doesn’t say a word on the way. He hums.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.75)', line: 'The desk sergeant stands up. Pop comes out of his office in his blues and shakes my hand. He holds on a second too long.' },
+    { at: 'table', look: 'brightness(.5)', on: [['clock', 'left:34%;top:6%;width:32%'], ON_TABLE('notebook', 3)], line: 'Kessler signs for all of it. The picture, the paste, the phone. He signs fast, like a man who’s practised.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: 'Six o’clock. The governor’s office is closed for one more hour. Nobody wakes a governor for a confession that clears no one.' },
+  ],
+  'fathers-name': [
+    { at: 'hills', look: DIM, line: '5:10. The kitchen. Pop’s home early from the gate. He sees the carbon on the table and sits down across from it.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('envelope', 5)], line: 'He reads it the way he reads a menu. Then he puts his own handcuffs on the oilcloth between us.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.7)', line: 'We walk in together. The men stand up when he comes through the door. They don’t sit down when they see what he’s wearing on his wrists.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'The governor is on the telephone by half past five. A gate opens. A man with a pencil in his pocket walks out of it.' },
+  ],
+  'like-father': [
+    { at: 'hills', look: 'grayscale(1) brightness(.35)', on: [['lighter', 'left:40%;top:30%;width:22%;rotate:-8deg']], line: '5:40. The carbon in one hand, a match in the other. I’m standing where he stood. I didn’t think I’d fit.' },
+    { at: 'table', look: 'brightness(.4)', on: [ON_TABLE('envelope', -9)], line: 'It goes up quick. Carbons always do.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.8)', line: 'Monday the commissioner hands back my badge. Wednesday it’s a sergeant’s. Pop pins it on himself.' },
+    { at: 'downtown', look: DIM, on: [ABRAMS('left:6%;bottom:-6%;height:80%;opacity:.3')], line: 'Six o’clock, a long time ago now. I don’t think about it. I’m good at not thinking about it. I had a good teacher.' },
+  ],
+  'two-names': [
+    { at: 'precinct', look: DIM, line: '5:30. My father is sitting on the precinct steps with his hat off. Kessler walks past him and in. Pop doesn’t follow. Not yet.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('notebook', -3)], line: 'I sit down behind the desk sergeant’s typewriter. Kessler says it, word for word, and I type it. Three copies. No pencil.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.6)', line: 'When it’s done I go out and sit on the step beside my father. We don’t say anything for a while. Then he puts his hat on and stands up.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('notebook', 4)], line: 'He gives it to me in his own words. I type that too. 3:20, he says. Both at desks. Then: no. Then the truth.' },
+    { at: 'downtown', look: 'grayscale(1) brightness(.55)', on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'They get the governor on the telephone at twenty to six. I can hear it through the wall. It’s the first log entry I’ve ever been proud of.' },
+    { at: 'waterfront', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'The dawn comes up white over the bay. Somewhere a gate opens.' },
+  ],
+  'ray-too-many-loops': [
+    { at: 'hills', look: DIM, line: '9:52. Pop’s kitchen. He’s in his blues. He hands me a coffee before I sit.' },
+    { at: 'table', look: 'brightness(.45)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'He knows what I’ll say. I know what he’ll say. We say it anyway. It’s the only conversation we have left.' },
+    { at: 'precinct', look: DIM, line: 'I don’t go out tonight. Neither does he. The gate can find another lieutenant.' },
+    { at: 'table', look: 'brightness(.45)', on: [['clock', 'left:34%;top:6%;width:32%'], ABRAMS('left:6%;bottom:-6%;height:80%;opacity:.3')], line: 'Six o’clock. We hear it from the kitchen, somehow. Neither of us gets up.' },
+  ],
   confession: [
     { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('notebook')], line: 'I write my name in the notebook, under Crane’s. It’s the first thing I’ve signed in three years that was true.' },
     { at: 'precinct', look: 'grayscale(1) brightness(.7)', line: 'Mickey is sitting on the precinct steps behind me with his hat off. He doesn’t follow me in.' },
@@ -94,6 +139,11 @@ const FRAMES: Record<EndingId, Frame[]> = {
 };
 /** The line under the photo, the last frame. */
 const LAST: Record<EndingId, string> = {
+  'wrong-man': 'Pop puts my old class photo back up straight.',
+  'fathers-name': 'The house is for sale by spring. I don’t go back to get the radio.',
+  'like-father': 'A cadet types my reports. Clean carbons. I tell her what time to put.',
+  'two-names': 'My hands are clean. First morning in a week.',
+  'ray-too-many-loops': 'Shaw: Sit down, son. We’ve got all the time in the world.',
   confession: 'Tomorrow there will be a tomorrow.',
   'half-truth': 'My watch says ten o’clock. It’s starting to rain.',
   silenced: 'I wait for the sky. It doesn’t come. The water under the pier stays black, and the telephone doesn’t ring.',
@@ -134,6 +184,6 @@ export function endingHtml(id: EndingId, how: 'hang' | 'walk' | undefined, at: n
   return `<div class="screen ending e-${id}" data-act="e-next">${strip}` +
     `<div class="e-big${last ? ' photo' : ''}" data-k="${i}">${pic(all[i]!, id)}<i class="e-vig"></i></div>${text}` +
     `<div class="e-side">KODAK SAFETY FILM  ${i + 1} OF ${all.length}</div>` +
-    (last ? `${VOICE[id] ? `<p class="e-voice">${esc(VOICE[id]!)}</p>` : ''}<div class="e-stamp"><i>[${NAME[id]}]</i></div>` +
+    (last ? `${VOICE[id] ? `<p class="e-voice">${esc(VOICE[id]!)}</p>` : ''}${UNDER[id] ? `<p class="e-voice e-under">${esc(UNDER[id]!)}</p>` : ''}<div class="e-stamp"><i>[${NAME[id]}]</i></div>` +
       '<div class="e-end"><span class="btnwrap"><button class="pbtn big" data-act="e-end">THE END</button></span></div>' : '') + '</div>';
 }

@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canUpgradeAt, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
@@ -371,6 +371,31 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { h
         picks.push(['chair', 'SIT IN CRANE’S CHAIR', 'It fits. The case ends here.']);
       }
       return { head: 'THE DRAWER', print: 'jazz', lines, picks };
+    }
+    case 'ray-clue':
+      return { head: 'THE LOG', print: 'precinct', lines: [
+        [n.mode.m === 'scene' && n.mode.who && n.mode.who !== 'nobody' ? (SUSPECTS[n.mode.who as SuspectId]?.short ?? 'Suspect') : 'Suspect', 'Your 3:15? Funny thing. The desk man that night is a lieutenant now. Shaw. Ask him who told him the time.'],
+      ], picks: [
+        ['pocket', 'POCKET IT', 'Fold it into the precinct side of the notebook. That isn’t what tonight is about.'],
+        ['push', 'PUSH IT', 'The man who told him the time. Make him say the name.'],
+      ] };
+    case 'ray-kessler':
+      return { head: 'WALT KESSLER', print: 'diner', lines: [
+        ['Kessler', 'All right. All right. I did it, kid. The picture, the paste, the phone. Cuff me. Your old man’ll be proud.'],
+      ], picks: [
+        ['take', 'TAKE HIM IN', 'Walk him up the precinct steps in handcuffs. The case ends here.'],
+        ['let', 'NOT YET', 'He signs nothing tonight. You want the rest of it.'],
+      ] };
+    case 'ray-carbon': {
+      const picks: [string, string, string][] = [
+        ['burn', 'BURN THE CARBON', 'A match, and your father is safe. The case ends here.'],
+        ['leave', 'NOT TONIGHT', 'Fold it back into your coat and walk on.'],
+      ];
+      if (rayTier(n) < 2) picks.unshift(['hand', 'HAND IT IN', 'The carbon, in your father’s hand, on the desk sergeant’s desk. The case ends here.']);
+      return { head: 'THE CARBON', print: 'precinct', lines: [
+        [N, 'The carbon of the 1945 log is in my coat. 3:15, in my typing. Over it, in pencil, my father’s hand: 3:20. Both at desks.'],
+        [N, rayTier(n) === 2 ? 'Pop is a good cop. I’ve got to hold on to one thing tonight.' : 'The book’s still on the desk. Someone has to write tonight in it.'],
+      ], picks };
     }
     case 'confess':
       return { head: 'THE DESK SERGEANT', print: 'precinct', lines: [

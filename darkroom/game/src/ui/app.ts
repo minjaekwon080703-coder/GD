@@ -19,6 +19,7 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { RAY_ENDINGS } from '../data/ray-night';
 import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, Stance, ToldLie } from '../engine/types';
@@ -1399,7 +1400,8 @@ function nightDo(action: NightAction): boolean {
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   if (n.ending && !before.ending) {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
-    const i = ENDINGS.indexOf(n.ending);
+    // Ray's five go after Kessler's nine in the endings string.
+    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending);
     if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
