@@ -826,6 +826,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | **Whitcomb's cufflink** | Off Whitcomb's table, broken cleanly | Calling in Owed marks also pays $1 per mark |
   | **Vivian's hatpin** | Off Vivian's table, broken cleanly | Once a fight, a big hit wipes only half her Owed marks |
   | **Coyle's tide chart** | Iron Mike Coyle drops it | The bay starts taking cards at 45 Undertow instead of 30 |
+- **Nora's finishes (picked December 10, 2026, option A): the holy-card printer's shop.** An all-night church-supply printer takes the darkroom's place, same rules: **Two-colour print** (fuse two copies; plays twice the first time each fight), **Gilt edge** (gold-leafed; +50% once the fight has gone long), **Overprinted** (a secret pencilled over the prayer; costs 1 less but raises the Undertow by 2 each play). Options not picked: blessed at the chapel; ledger work in the counting room between loops.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
