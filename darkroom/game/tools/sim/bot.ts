@@ -1,0 +1,116 @@
+// A fight bot for balance checks. It plays like a careful, not brilliant, player:
+// each step it tries every card it could play (on every target), looks one play ahead,
+// and keeps the play that leaves the fight in the best shape. Then it ends the turn.
+// Nothing here is used by the game itself.
+
+import { CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
+import { ENCOUNTERS } from '../../src/data/enemies';
+import { alive, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
+import { resolveInst, worksIn } from '../../src/engine/cards';
+import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
+import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/types';
+
+/** How good a fight state is for Kessler (higher is better). */
+function score(f: Fight): number {
+  if ((f.outcome as string) === 'won') return 1e6 - f.minutesLost * 10;
+  if (f.outcome && (f.outcome as string) !== 'won') return -1e6;
+  const foes = alive(f);
+  const hpLeft = foes.reduce((s, e) => s + Math.max(0, e.hp), 0);
+  const lost = incoming(f).reduce((s, r) => s + r.lost, 0);
+  // Lasting things are worth a little up front: habits in play, Edge and Cool.
+  const lasting = f.habitsPlayed.length * 6 + f.edge * 3 + f.cool * 3;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + f.hand.length * 0.5;
+}
+
+function candidates(f: Fight): FightAction[] {
+  const out: FightAction[] = [];
+  const targets = alive(f).map((e) => e.key);
+  for (const c of f.hand) {
+    if (whyNot(f, c)) continue;
+    const r = resolveInst(c);
+    const x = r.cost === 'X' ? f.nerve : undefined;
+    const picks = r.def.pick === 'dead'
+      ? f.hand.filter((h) => h.uid !== c.uid && !worksIn(CARDS[h.id]!, f.kind)).slice(0, 1).map((h) => h.uid)
+      : r.def.pick === 'any' ? [] : undefined;
+    for (const t of targets.length > 1 ? targets : [undefined]) {
+      for (const mode of r.def.type === 'evidence' || r.def.type === 'memory' ? (['cancel', 'tear'] as const) : [undefined]) {
+        out.push({ t: 'play', uid: c.uid, ...(t !== undefined ? { target: t } : {}), ...(mode ? { mode } : {}), ...(picks ? { picks } : {}), ...(x !== undefined ? { x } : {}) });
+      }
+    }
+  }
+  return out;
+}
+
+/** Play one whole fight. */
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number }): FightResult {
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}) }).state;
+  let guard = 0;
+  while (f.phase === 'player' && guard++ < 400) {
+    const base = score(f);
+    let best: { s: number; f: Fight } | null = null;
+    for (const a of candidates(f)) {
+      const r = stepFight(f, a);
+      if (r.error) continue;
+      const s = score(r.state);
+      if (!best || s > best.s) best = { s, f: r.state };
+    }
+    if (best && best.s > base - 0.01 && guard < 390) { f = best.f; continue; }
+    f = stepFight(f, { t: 'end' }).state;
+  }
+  if (f.phase === 'player') throw new Error(`Bot got stuck in ${setup.encounter}`);
+  return fightResult(f);
+}
+
+export const deckOf = (ids: readonly string[], upgraded = 0): CardInst[] =>
+  ids.map((id, i) => ({ uid: i + 1, id, ...(i >= ids.length - upgraded && CARDS[id]!.canUpgrade !== false ? { up: true } : {}) }));
+
+/**
+ * A night's deck after `rewards` reward screens. With `choices` on, the bot uses SHARPEN ONE and CUT ONE too:
+ * it cuts a Jab when it holds 3+ of them, upgrades its best new card every third reward, and takes a card otherwise.
+ */
+export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgrades = 0): [CardInst[], Rng] {
+  const deck: CardInst[] = STARTING_DECK.map((id, i) => ({ uid: i + 1, id }));
+  let uid = deck.length + 1;
+  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver');
+  for (let i = 0; i < rewards; i++) {
+    const jabs = deck.filter((c) => c.id === 'jab');
+    const upAble = deck.filter((c) => !c.up && CARDS[c.id]!.canUpgrade !== false && !CARDS[c.id]!.dirty);
+    if (choices && i % 3 === 1 && jabs.length >= 3 && deck.length > 8) { deck.splice(deck.indexOf(jabs[0]!), 1); continue; }
+    if (choices && i % 3 === 2 && upAble.length) { upAble.sort((a, b) => value(CARDS[b.id]!) - value(CARDS[a.id]!))[0]!.up = true; continue; }
+    const offer: CardDef[] = [];
+    for (let k = 0; k < 3; k++) { let j: number; [j, rng] = nextInt(rng, 0, pool.length - 1); offer.push(pool[j]!); }
+    offer.sort((a, b) => value(b) - value(a));
+    deck.push({ uid: uid++, id: offer[0]!.id });
+  }
+  let left = stopUpgrades;
+  for (let i = deck.length - 1; i >= 0 && left > 0; i--) if (!deck[i]!.up && CARDS[deck[i]!.id]!.canUpgrade !== false && !CARDS[deck[i]!.id]!.dirty) { deck[i]!.up = true; left--; }
+  return [deck, rng];
+}
+
+/** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
+export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed'): [CardInst[], Rng] {
+  const ids = [...STARTING_DECK];
+  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+  for (let i = 0; i < adds; i++) {
+    // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
+    const offer: CardDef[] = [];
+    for (let k = 0; k < 3; k++) { let j: number; [j, rng] = nextInt(rng, 0, pool.length - 1); offer.push(pool[j]!); }
+    offer.sort((a, b) => value(b) - value(a));
+    ids.push(offer[0]!.id);
+  }
+  const deck: CardInst[] = ids.map((id, i) => ({ uid: i + 1, id }));
+  // Upgrade the newest reward cards first (they are the ones you'd take to the gym).
+  let left = upgrades;
+  for (let i = deck.length - 1; i >= 0 && left > 0; i--) if (CARDS[deck[i]!.id]!.canUpgrade !== false) { deck[i]!.up = true; left--; }
+  return [deck, rng];
+}
+
+function value(d: CardDef): number {
+  const cost = d.cost === 'X' ? 2 : Array.isArray(d.cost) ? d.cost[0] : d.cost;
+  const nums = (d.text.match(/\d+/g) ?? []).map(Number);
+  const top = nums.length ? Math.max(...nums.filter((n) => n < 60)) : 4;
+  return (top + (d.type === 'habit' ? 8 : 0)) / (cost + 1) - (d.dirty ? 2 : 0);
+}
+
+export const STREET_FIGHTS = Object.values(ENCOUNTERS).filter((e) => e.kind === 'street' && e.id !== 'choirboy').map((e) => e.id);
+export const TABLE_FIGHTS = ['moreau', 'vivian', 'whitcomb', 'deacon', 'nobody-1'];
