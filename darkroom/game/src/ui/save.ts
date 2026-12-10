@@ -21,6 +21,11 @@ export function loadNight(): Saved | null {
     if (!raw || raw.v !== VERSION) return null;
     const n = raw.night as Night;
     if (!n || !n.run || !n.map?.rows?.length || n.mode?.m !== 'map' || !Array.isArray(n.deck)) return null;
+    // saves from before the nobody was built: he is not met yet tonight, and a face is picked now
+    n.suspects.nobody ??= { minStage: 0, warned: false, broken: false };
+    n.stats.suspects.nobody ??= 'not met';
+    n.run.nobody ??= 1 + Math.floor(Math.random() * 5);
+    if (raw.start?.run) raw.start.run.nobody ??= n.run.nobody;
     return { night: n, start: raw.start ?? null, hint: typeof raw.hint === 'string' ? raw.hint : '', caseUi: raw.caseUi ?? { who: null, tied: {}, done: false } };
   } catch { return null; }
 }

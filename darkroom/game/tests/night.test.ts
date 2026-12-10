@@ -31,11 +31,11 @@ describe('the map is rolled from the seed', () => {
       expect(m.rows[m.split[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'downtown', 'market', 'hills']);
       expect(m.rows[m.bridge[0] - 1]!.map((s) => s.lane)).toEqual(['docks', 'hills']);
       // random pins are face-down; the studio, the pub and chokepoints are face-up
-      const PLACE = ['hotel', 'courier', 'jazz'];
+      const PLACE = ['hotel', 'courier', 'jazz', 'waterfront'];
       for (const s of m.rows.flat()) expect(s.up).toBe(s.lane === 'street' || s.kind === 'studio' || s.kind === 'pub' || PLACE.includes(s.kind) || (s.kind === 'chapel' && s.lane === 'hills' && m.places.chapel.includes(s.row)));
       // the suspects' places: a pin every 6 rows, each lane shifted by 0 to 5, never sharing a row
       for (const x of PLACES) {
-        const sh = m.shift[x.lane as 'downtown' | 'hills'];
+        const sh = m.shift[x.lane as 'docks' | 'downtown' | 'hills'];
         expect(sh).toBeGreaterThanOrEqual(0); expect(sh).toBeLessThanOrEqual(5);
         expect(m.places[x.kind]).toEqual(x.rows.map((r) => r + sh).filter((r) => r <= 40));
         for (const r of m.places[x.kind]) { const st = stopAt(m, r, x.lane); if (st) expect(st.kind).toBe(x.kind); }

@@ -165,6 +165,7 @@ const OTHER: CardDef[] = [
   lieMemory('Sermon on motive', 'sermon-motive', 'Motive Sermon'),
   lieMemory('Sermon on means', 'sermon-means', 'Means Sermon'),
   lieMemory('Sermon on opportunity', 'sermon-opportunity', 'Opportunity Sermon'),
+  lieMemory('Nobody home', 'home-all-night', 'I was home all night'),
   // A heavier Doubt from Vivian: it costs minutes every time you draw it.
   { ...make('both', 'junk', 'junk', { name: 'Regret', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Costs you 2 minutes each time you draw it" }), canUpgrade: false },
   // Whitcomb's bribe. Only ever in your hand while he is across the table.
@@ -188,5 +189,5 @@ export const STARTING_DECK: readonly string[] = [
 /** Which memory card each of a suspect's lies turns into. */
 export const LIE_MEMORIES: Readonly<Record<string, string>> = {
   'small-lie': 'not-so-small', 'fake-alibi': 'alibi-in-pieces', 'good-man': 'not-a-good-man', 'smooth-lie': 'too-smooth',
-  'sermon-motive': 'sermon-on-motive', 'sermon-means': 'sermon-on-means', 'sermon-opportunity': 'sermon-on-opportunity',
+  'sermon-motive': 'sermon-on-motive', 'sermon-means': 'sermon-on-means', 'sermon-opportunity': 'sermon-on-opportunity', 'home-all-night': 'nobody-home',
 };

@@ -28,8 +28,12 @@ export interface Run {
   sightings: string[];
   /** Hidden Guilt. Never shown to players. */
   guilt: number;
+  /** Which of the five nobodies is tonight's killer (1 to 5): picked once for each new game, the same every loop. */
+  nobody?: number;
 }
 export const newRun = (): Run => ({ loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0 });
+/** The nobody's fight for this run (nobody-1 to nobody-5). */
+export const nobodyEncounter = (run: Run): string => `nobody-${run.nobody ?? 1}`;
 
 export interface NightSettings { nerve: number; draw: number }
 
@@ -193,12 +197,14 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     keepsakes: ['lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
-    suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false } },
+    suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
     choirboyDown: false, drop: null, crane: false,
     flashbackTaken: false, coffee: 0, ferryUsed: false,
-    stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met' }, choirboy: false },
+    stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met', nobody: 'not met' }, choirboy: false },
     log: [],
   };
+  // A new game picks tonight's killer, from his own seed so the rest of the night rolls the same.
+  if (!n.run.nobody) n.run.nobody = nextInt(seedRng(`${seed}/nobody`), 1, 5)[0];
   for (const s of n.map.rows[0]!) s.up = true; // you start next to the first row
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
@@ -336,6 +342,17 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   }
   const who = whoIsAt(n, stop.kind);
   for (const id of who) if (!n.run.sightings.includes(`${id}@${stop.kind}`)) n.run.sightings.push(`${id}@${stop.kind}`);
+  if (stop.kind === 'waterfront' && !who.length) {
+    const st = n.suspects.nobody, gone = st.broken || n.stats.suspects.nobody !== 'not met';
+    if (n.clock < NIGHT.crane && !gone) {
+      // Early: you can wait on the pier for 3:15.
+      n.mode = { m: 'stop', s: { kind: 'waterfront', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: '' } };
+      return [];
+    }
+    say(n, 'stop', gone ? 'The waterfront. Uniforms and chalk on the boards. Nothing left here for you tonight.' : 'The waterfront. Chalk on the boards where Crane lay. Whoever did it is long gone.');
+    n.mode = { m: 'map' };
+    return [];
+  }
   if ((stop.kind === 'hotel' || stop.kind === 'courier') && !who.length) {
     say(n, 'stop', stop.kind === 'hotel' ? 'The hotel bar. Her stool is empty.' : 'The Courier building. The presses are quiet and his office is dark.');
     n.mode = { m: 'map' };
@@ -363,7 +380,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
 
 /** The Deacon has a third bodyguard: from loop 3, in the jazz club's back room only. */
 export const deaconChair = (n: Night, id: SuspectId, stage: number): boolean => id === 'deacon' && n.run.loop >= NIGHT.thirdChairLoop && !!SUSPECTS.deacon.schedule[stage]?.back;
-const isSuspect = (src: FightSource): src is SuspectId => src === 'vivian' || src === 'whitcomb' || src === 'deacon';
+const isSuspect = (src: FightSource): src is SuspectId => src === 'vivian' || src === 'whitcomb' || src === 'deacon' || src === 'nobody';
 
 function afterFight(n: Night): Event[] {
   n.fight = null;
@@ -425,7 +442,8 @@ function endFight(n: Night): Event[] {
     }
     if (r.outcome === 'won') {
       st.broken = true; n.stats.suspects[id] = 'broken'; n.stats.fightsWon++;
-      if (!n.run.memories.includes(def.prize)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', def.prizeLine); }
+      if (!def.prize) say(n, 'good', def.prizeLine);
+      else if (!n.run.memories.includes(def.prize)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', def.prizeLine); }
       if (dawnCheck(n)) return [];
       n.fight = null;
       n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: `${def.short} talks. Take one.` };
@@ -436,7 +454,8 @@ function endFight(n: Night): Event[] {
       st.warned = true; st.minStage = mode.stage + 1;
       addHeat(n, NIGHT.heatFailedInterrogation, 'A failed interrogation');
       const next = def.schedule[st.minStage];
-      say(n, 'bad', next ? `${def.short} walks, and is warned. Next: the ${STOP_NAME[next.place].toLowerCase()} from ${clockLabel(next.from)}, harder to break.` : `${def.short} walks and is gone for the night.`);
+      if (id === 'nobody') say(n, 'bad', 'He gets away. A missed catch: he is gone for the night.');
+      else say(n, 'bad', next ? `${def.short} walks, and is warned. Next: the ${STOP_NAME[next.place].toLowerCase()} from ${clockLabel(next.from)}, harder to break.` : `${def.short} walks and is gone for the night.`);
     }
     return afterFight(n);
   }
@@ -490,6 +509,11 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     if (stage < 0 || !s.who.includes(id)) return `${SUSPECTS[id].short} is not here`;
     if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
     if (dawnCheck(n)) return [];
+    if (id === 'nobody') {
+      const enc = nobodyEncounter(n.run);
+      say(n, 'stop', `${ENEMIES[enc]!.name} is still on the pier. You put him on a crate and sit down across from him.`);
+      return begin(n, enc, id, stage);
+    }
     say(n, 'stop', `You sit down across from ${SUSPECTS[id].name}.`);
     // Another chair at the table: from loop 3 a third bodyguard sits in, in the back room only.
     return begin(n, deaconChair(n, id, stage) ? 'deacon-back' : id, id, stage);
@@ -500,6 +524,16 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     return begin(n, 'choirboy', 'choirboy');
   }
   switch (`${s.kind}/${a.do}`) {
+    case 'waterfront/wait': {
+      if (n.clock >= NIGHT.crane) return 'It is past 3:15 already';
+      n.clock = NIGHT.crane;
+      s.who = whoIsAt(n, 'waterfront');
+      for (const id of s.who) if (!n.run.sightings.includes(`${id}@waterfront`)) n.run.sightings.push(`${id}@waterfront`);
+      s.note = '3:15. A shout on the pier, then a splash. Crane is dead, ten yards from you, and the man who did it is still standing there.';
+      n.crane = true;
+      n.log.push({ clock: NIGHT.crane, kind: 'bad', text: '3:15. On the waterfront, Crane is dead. You were there, and still too late.' });
+      break;
+    }
     case 'studio/interrogate': case 'pub/interrogate': {
       const place = s.kind === 'studio' ? 'studio' : 'pub', stage = moreauAt(n, place);
       if (stage < 0 || !s.moreau) return 'Moreau is not here';
@@ -670,7 +704,11 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   const fail = (error: string): NightStep => ({ state: night, events: [], error });
   const done = (events: Event[] = []): NightStep => {
     // 3:15 is fixed: wherever you are, it happens.
-    if (!n.crane && n.clock >= NIGHT.crane) { n.crane = true; n.log.push({ clock: NIGHT.crane, kind: 'bad', text: '3:15. On the waterfront, Crane is dead. You were somewhere else.' }); }
+    if (!n.crane && n.clock >= NIGHT.crane) {
+      n.crane = true;
+      const there = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront';
+      n.log.push({ clock: NIGHT.crane, kind: 'bad', text: there ? '3:15. On the waterfront, Crane is dead. You were there, and still too late.' : '3:15. On the waterfront, Crane is dead. You were somewhere else.' });
+    }
     return { state: n, events };
   };
 
