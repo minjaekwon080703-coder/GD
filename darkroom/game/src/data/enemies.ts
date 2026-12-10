@@ -150,6 +150,23 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'burn-the-negatives', name: 'Burn the negatives', kind: 'stall', odds: 15, when: { loop: 3 }, fx: [{ k: 'stall', n: 8 }, { k: 'evidenceTax', n: 1 }], text: 'A Stall: 8 minutes, and Evidence cards cost 1 more next turn' },
     ],
   },
+  // ---- Ray Doyle's face-to-face with Kessler (Script - Ray Doyle, section 5; numbers DRAFT) ----
+  // Five fixed lies, each caught by one of Ray's trail cards. Turn it round raises Word; he bolts after 2:00.
+  'kessler-f2f': {
+    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [55, 55], puppet: 'old-self-t', usualTag: 'opportunity', openingLie: 'kf-desk',
+    cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['stall-story'], ['kf-water'], ['bolt', { late: true }], ['kf-father'], ['deflect']],
+    moves: [
+      { id: 'kf-smoke', name: "I don't smoke", kind: 'lie', lie: { id: 'kf-smoke', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
+      { id: 'kf-knew', name: 'I never knew her', kind: 'lie', lie: { id: 'kf-knew', tag: 'motive', block: 10 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage' },
+      { id: 'kf-desk', name: 'At my desk at 3:15', kind: 'lie', lie: { id: 'kf-desk', tag: 'opportunity', block: 12 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 12 damage' },
+      { id: 'kf-water', name: 'Not on the waterfront', kind: 'lie', lie: { id: 'kf-water', tag: 'opportunity', block: 10 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage' },
+      { id: 'kf-father', name: 'Your father had nothing to do with it', kind: 'lie', lie: { id: 'kf-father', tag: 'motive', block: 14 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 14 damage' },
+      { id: 'deflect', name: 'Deflect', kind: 'stall', fx: [{ k: 'stall', n: 6 }], text: 'A Stall: 6 minutes' },
+      { id: 'stall-story', name: 'Long story', kind: 'stall', fx: [{ k: 'stall', n: 9 }], text: 'A Stall: 9 minutes' },
+      { id: 'turn-it-round', name: 'Turn it round', kind: 'other', fx: [{ k: 'word', n: 1 }, { k: 'stall', n: 3 }], text: 'Word +1, and a 3-minute Stall' },
+      { id: 'bolt', name: 'Bolt', kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has somewhere to be: gone in 3 turns unless you break him' },
+    ],
+  },
   // ---- the other suspects (Gameplay.md, Suspect move lists) ----
   vivian: {
     id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man',
@@ -272,6 +289,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'cop-and-thug': { id: 'cop-and-thug', name: 'Crooked cop and a dock thug', kind: 'street', enemies: ['crooked-cop', 'dock-thug'] },
   'deacons-men': { id: 'deacons-men', name: "The Deacon's men", kind: 'street', enemies: ['deacons-man', 'deacons-man'] },
   moreau: { id: 'moreau', name: 'Felix Moreau', kind: 'interrogation', enemies: ['moreau'] },
+  'kessler-f2f': { id: 'kessler-f2f', name: 'Walt Kessler', kind: 'interrogation', enemies: ['kessler-f2f'] },
   vivian: { id: 'vivian', name: 'Vivian Lark', kind: 'interrogation', enemies: ['vivian'] },
   whitcomb: { id: 'whitcomb', name: 'Lyle Whitcomb', kind: 'interrogation', enemies: ['whitcomb'] },
   deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },

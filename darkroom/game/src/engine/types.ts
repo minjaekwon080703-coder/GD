@@ -238,7 +238,8 @@ export type MoveFx =
   | { k: 'verse'; n: number } // his punches cost n more for the rest of the fight
   | { k: 'rally'; n: number } // Coyle's Rally: every dockhand's hit costs n more this turn
   | { k: 'guard'; n: number } // while shown: he blocks the next n damage this turn (Shaw's version of your Calm)
-  | { k: 'repeat' }; // he does his last move again (Shaw's version of your Echo)
+  | { k: 'repeat' } // he does his last move again (Shaw's version of your Echo)
+  | { k: 'word'; n: number }; // Kessler turns it round on Ray: Word +n
 
 export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
 

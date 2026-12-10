@@ -1367,6 +1367,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         else { f.heat += x.heat; events.push({ t: 'heat', n: x.heat, why: m.name }); }
         break;
       case 'wound': addWound(f, m.name, events); break;
+      case 'word': if (f.hero === 'ray') { f.word = (f.word ?? 0) + x.n; events.push({ t: 'word', n: x.n }); } break;
       case 'give': {
         const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : {}) };
         if (x.to === 'hand') f.hand.push(c); else f.discard.push(c);
