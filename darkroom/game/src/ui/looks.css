@@ -256,3 +256,38 @@
 
 /* speed: the full-screen newsprint grain blends over every frame of the 3D room; the room has its own paper look, so drop it there */
 :is(.room-live, .room-fp) #grain::after, :is(.room-live, .room-fp) #grain svg { display: none; }
+
+/* ---- walking in the room: your hands, the aim dot and the name of what you look at */
+#room-ui { position: absolute; inset: 0; z-index: 8; pointer-events: none; display: none; }
+.room-live #room-ui { display: block; }
+.room-top #room-ui .rh, .room-top #room-ui .aim, .room-top #room-ui .aim-note { display: none; }
+#room-ui .aim { position: absolute; left: 637px; top: 357px; width: 6px; height: 6px; border-radius: 50%; background: rgba(233,220,184,.75); box-shadow: 0 0 0 1px rgba(0,0,0,.7); transition: transform .12s; }
+#room-ui.on-thing .aim { transform: scale(1.8); background: #e9dcb8; }
+#room-ui .aim-note { position: absolute; left: 0; right: 0; top: 384px; text-align: center; }
+#room-ui .aim-note span { display: inline-block; font: 600 18px/1.2 var(--type, 'Courier New', monospace); letter-spacing: .04em; color: #e9dcb8; text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+#room-ui .aim-note span:empty { display: none; }
+#room-ui .keys { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 13px/1 var(--type, 'Courier New', monospace); color: rgba(233,220,184,.55); text-shadow: 0 1px 2px #000; }
+.room-locked #room-ui .keys { opacity: 0; transition: opacity 2s 3s; }
+#room-ui .rh { position: absolute; filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)) brightness(.8); transition: translate .18s ease-out; }
+#room-ui .rh img { position: absolute; }
+#room-ui .rh-l { left: 190px; top: 640px; width: 120px; height: 160px; rotate: 160deg; transform-origin: 60px 40px; }
+#room-ui .rh-l .rh-fist { left: 0; top: 0; width: 118px; height: 157px; }
+#room-ui .rh-l .rh-sleeve { left: 28px; top: -230px; width: 72px; height: 286px; z-index: -1; }
+#room-ui .rh-r { left: 990px; top: 650px; width: 110px; height: 150px; rotate: 205deg; transform-origin: 55px 40px; }
+#room-ui .rh-r .rh-fist, #room-ui .rh-r .rh-point { left: 0; top: 0; width: 101px; height: 146px; }
+#room-ui .rh-r .rh-point { width: 94px; height: 184px; opacity: 0; }
+#room-ui .rh-r .rh-sleeve { left: 8px; top: -240px; width: 88px; height: 275px; z-index: -1; }
+#room-ui.on-thing .rh-r { translate: -18px -26px; }
+#room-ui.on-thing .rh-r .rh-fist { opacity: 0; }
+#room-ui.on-thing .rh-r .rh-point { opacity: 1; }
+#room-ui.walking .rh { animation: rh-bob .5s ease-in-out infinite alternate; }
+#room-ui.walking .rh-r { animation-delay: -.25s; }
+@keyframes rh-bob { to { translate: 0 10px; } }
+#room-ui.reach .rh-r { animation: rh-reach .32s ease-out; }
+@keyframes rh-reach { 40% { translate: -120px -150px; scale: .82; } }
+.less-motion #room-ui .rh { animation: none !important; }
+.room-live:not(.room-top) #room { cursor: crosshair; }
+.room-locked #room { cursor: none; }
+#room-ui .say { position: absolute; left: 50%; top: 470px; translate: -50% 0; max-width: 620px; padding: 12px 22px; background: #e9e2d0; color: #1a1612; font: 18px/1.35 var(--type, 'Courier New', monospace); clip-path: polygon(0 6%, 4% 0, 30% 4%, 62% 0, 96% 3%, 100% 10%, 98% 52%, 100% 94%, 70% 100%, 38% 96%, 6% 100%, 0 88%, 2% 45%); opacity: 0; transition: opacity .25s; }
+#room-ui .say.on { opacity: 1; }
+.room-away #room-ui { display: none !important; }

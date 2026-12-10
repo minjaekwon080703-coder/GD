@@ -84,7 +84,7 @@ export function installRoom(stage: HTMLElement): void {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x030303);
-  scene.fog = new THREE.Fog(0x030303, 11, 20);
+  scene.fog = new THREE.Fog(0x030303, 16, 40);
   const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
   if (import.meta.env.DEV) (window as unknown as { __roomCam: THREE.Camera }).__roomCam = camera;   // for the test scripts
   const look = new THREE.Vector3(0.2, 0, 0.5);
@@ -93,7 +93,7 @@ export function installRoom(stage: HTMLElement): void {
   const table = new THREE.Mesh(new THREE.PlaneGeometry(17, 11), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [1.4, 8]), color: 0x8a7a6a, roughness: 0.95 }));
   table.rotation.x = -Math.PI / 2; table.receiveShadow = true; scene.add(table);
   const edge = new THREE.Mesh(new THREE.BoxGeometry(17, 0.35, 0.3), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [2, 0.4]), color: 0x5a4c40, roughness: 0.9 }));
-  edge.position.set(0, -0.17, 5.5); edge.receiveShadow = true; scene.add(edge);
+  edge.position.set(0, -0.17, 5.5); edge.receiveShadow = true; edge.visible = false; scene.add(edge);
 
   // ---- the board the map is drawn on, with a pale paper rim
   const rim = new THREE.Mesh(new THREE.PlaneGeometry(BOARD + 0.3, BOARD + 0.3), new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.95 }));
@@ -109,7 +109,7 @@ export function installRoom(stage: HTMLElement): void {
   const lampCut = cutout(tex('game/kit/safelight.webp'), 1.25, 0.78, { emissive: 0xff2a1a });
   lampCut.castShadow = false; lamp.add(lampCut);
   // it hangs on a black cord from the dark above
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 6, 6), new THREE.MeshBasicMaterial({ color: 0x080808 }));
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 6.2, 6), new THREE.MeshBasicMaterial({ color: 0x080808 }));
   cord.position.set(5.6, 2.3 + 0.35 + 3, 1.2); scene.add(cord);
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTex(radial()), color: 0xff3020, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.scale.set(4, 4, 1); lamp.add(glow);
@@ -123,7 +123,7 @@ export function installRoom(stage: HTMLElement): void {
   red.shadow.mapSize.set(512, 512); red.shadow.bias = -0.0008; red.shadow.camera.near = 1; red.shadow.camera.far = 16;
   scene.add(red);
   // bone-yellow room light: the whole table faintly lit, warm like old paper
-  scene.add(new THREE.HemisphereLight(0xe9dcb8, 0x1a140c, 0.55));
+  scene.add(new THREE.HemisphereLight(0xe9dcb8, 0x1a140c, 0.62));
   // the cone of light in the air, faint
   const coneLen = lamp.position.distanceTo(target.position);
   const coneGeo = new THREE.ConeGeometry(Math.tan(0.74) * coneLen, coneLen, 48, 1, true);
@@ -444,69 +444,150 @@ export function installRoom(stage: HTMLElement): void {
     underTex.needsUpdate = true; dirty = true;
   }
 
-  // ---- the room around the table (phase 3): the wall with the case board behind it, the sink on the left, the door on the right.
-  // You turn to them: the case board takes you to the wall, the deck to the sink, the notebook (pause) to the door.
-  const FLOOR = -3.2;
+  // ---- the whole darkroom, walkable. The table stands in the middle; the case board hangs on the back wall, the sink runs
+  // along the left wall, the door is in the right wall, a shelf and a window are on the front wall behind you.
+  const FLOOR = -3.2, CEIL = 8.8, WL = -15, WR = 15, WB = -10.5, WF = 13;
   const wallMat = (rx: number, ry: number): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map: tex('game/back/studio-wall.webp', [rx, ry]), color: 0x6a6258, roughness: 0.97 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [2, 10]), color: 0x2a241e, roughness: 0.95 }));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; scene.add(floor);
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
-  back.position.set(0, FLOOR + 6, -7.5); back.receiveShadow = true; scene.add(back);
-  const leftW = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
-  leftW.rotation.y = Math.PI / 2; leftW.position.set(-12.5, FLOOR + 6, 5.5); scene.add(leftW);
-  const rightW = new THREE.Mesh(new THREE.PlaneGeometry(26, 12), wallMat(3, 1.2));
-  rightW.rotation.y = -Math.PI / 2; rightW.position.set(12.5, FLOOR + 6, 5.5); scene.add(rightW);
+  const plankMat = (rx: number, ry: number, color: number): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [rx, ry]), color, roughness: 0.9 });
+  const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m; };
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(WR - WL, WF - WB), plankMat(3, 12, 0x2a241e));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, (WF + WB) / 2); floor.receiveShadow = true; scene.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(WR - WL, WF - WB), new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 1 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, (WF + WB) / 2); scene.add(ceil);
+  const RH = CEIL - FLOOR, MID = (CEIL + FLOOR) / 2;
+  const wall = (w: number, x: number, z: number, ry: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, RH), wallMat(w / 9, 1.2)); m.position.set(x, MID, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
+  wall(WR - WL, 0, WB, 0); wall(WR - WL, 0, WF, Math.PI); wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2); wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2);
+  // the table is a real table now: a thick top and four legs
+  const tableMat = plankMat(2, 1, 0x4a3e34);
+  box(17, 0.35, 11, tableMat, 0, -0.19, 0);
+  for (const [x, z] of [[-8, -5], [8, -5], [-8, 5], [8, 5]] as const) box(0.5, -FLOOR - 0.36, 0.5, tableMat, x, (FLOOR - 0.36) / 2, z);
 
-  // the case board: felt in a pale frame, hung on the back wall; the case board screen's photos land on it
-  const CB = new THREE.Vector3(0, 3.7, -7.42);
-  const cbFrame = new THREE.Mesh(new THREE.BoxGeometry(11.9, 6.8, 0.12), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [3, 0.5]), color: 0x9a8a74, roughness: 0.9 }));
-  cbFrame.position.copy(CB); scene.add(cbFrame);
+  // the case board on the back wall
+  const CB = new THREE.Vector3(0, 3.7, WB + 0.08);
+  box(11.9, 6.8, 0.12, plankMat(3, 0.5, 0x9a8a74), CB.x, CB.y, CB.z);
   const cb = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 6.4), new THREE.MeshStandardMaterial({ map: tex('game/map/board.webp'), color: 0xc4bcae, roughness: 0.98 }));
   cb.position.set(CB.x, CB.y, CB.z + 0.07); scene.add(cb);
 
-  // the sink: a long dark counter on the left wall, three trays of chemicals, prints drying on a line above
-  const SX = -11.3;
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, -FLOOR + 0.1, 9), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [1, 3]), color: 0x3a322a, roughness: 0.9 }));
-  counter.position.set(SX, (FLOOR + 0.1) / 2, 0); scene.add(counter);
+  // the sink along the left wall: counter, three trays, prints drying on a line above
+  const SX = WL + 1.2;
+  const counter = box(2.4, -FLOOR + 0.1, 9, plankMat(1, 3, 0x3a322a), SX, (FLOOR + 0.1) / 2, 0);
+  const sink = new THREE.Group(); scene.add(sink);
   const trayMat = new THREE.MeshStandardMaterial({ color: 0x9c968c, roughness: 0.6 });
   const bath = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 0.12, metalness: 0.1 });
   for (const z of [-2.6, 0, 2.6]) {
-    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 2.2), trayMat); tray.position.set(SX + 0.2, 0.2, z); scene.add(tray);
-    const liquid = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.0), bath); liquid.rotation.x = -Math.PI / 2; liquid.position.set(SX + 0.2, 0.31, z); scene.add(liquid);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 2.2), trayMat); tray.position.set(SX + 0.2, 0.2, z); sink.add(tray);
+    const liquid = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.0), bath); liquid.rotation.x = -Math.PI / 2; liquid.position.set(SX + 0.2, 0.31, z); sink.add(liquid);
   }
   const line = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 10, 6), new THREE.MeshBasicMaterial({ color: 0x0c0c0c }));
-  line.rotation.x = Math.PI / 2; line.position.set(-12.2, 3.6, 0); scene.add(line);
+  line.rotation.x = Math.PI / 2; line.position.set(WL + 0.3, 3.6, 0); sink.add(line);
   ['pub', 'diner', 'waterfront', 'jazz-club', 'studio', 'chapel', 'hotel-bar'].forEach((name, i) => {
     const z = -3.9 + i * 1.3, sag = Math.sin((i / 6) * Math.PI) * 0.12;
     const print = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.78), new THREE.MeshStandardMaterial({ map: tex(`game/map/print-${name}.webp`), roughness: 0.6, side: THREE.DoubleSide }));
-    print.rotation.set(0, Math.PI / 2, (i % 2 ? 1 : -1) * 0.04); print.position.set(-12.15, 3.2 - sag, z); scene.add(print);
-    const clip = cutout(tex('game/kit/clip.webp'), 0.22, 0.26); clip.rotation.y = Math.PI / 2; clip.position.set(-12.12, 3.6 - sag, z); scene.add(clip);
+    print.rotation.set(0, Math.PI / 2, (i % 2 ? 1 : -1) * 0.04); print.position.set(WL + 0.35, 3.2 - sag, z); sink.add(print);
+    const clip = cutout(tex('game/kit/clip.webp'), 0.22, 0.26); clip.rotation.y = Math.PI / 2; clip.position.set(WL + 0.38, 3.6 - sag, z); sink.add(clip);
   });
 
-  // the door: dark planks in a frame, a sign, your coat and hat on the hook beside it
+  // the door in the right wall, your coat and hat on the hook beside it
   const DZ = -1.6;
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.6, 2.6), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [0.6, 1]), color: 0x4a3c30, roughness: 0.85 }));
-  door.position.set(12.42, FLOOR + 2.8, DZ); scene.add(door);
+  const doorG = new THREE.Group(); scene.add(doorG);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.6, 2.6), plankMat(0.6, 1, 0x4a3c30)); door.position.set(WR - 0.08, FLOOR + 2.8, DZ); doorG.add(door);
   const jamb = new THREE.MeshStandardMaterial({ color: 0x1e1812, roughness: 0.9 });
-  for (const dz of [-1.42, 1.42]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.8, 0.22), jamb); j.position.set(12.4, FLOOR + 2.9, DZ + dz); scene.add(j); }
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 3.06), jamb); lintel.position.set(12.4, FLOOR + 5.8, DZ); scene.add(lintel);
+  for (const dz of [-1.42, 1.42]) { const j = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.8, 0.22), jamb); j.position.set(WR - 0.1, FLOOR + 2.9, DZ + dz); doorG.add(j); }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.22, 3.06), jamb); lintel.position.set(WR - 0.1, FLOOR + 5.8, DZ); doorG.add(lintel);
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.35, metalness: 0.6 }));
-  knob.position.set(12.3, FLOOR + 2.7, DZ + 0.95); scene.add(knob);
+  knob.position.set(WR - 0.2, FLOOR + 2.7, DZ + 0.95); doorG.add(knob);
   const sign = cutout(paper(['DARKROOM', 'KEEP OUT'], 1.5, 0.7, { size: 0.22 }), 1.5, 0.7);
-  sign.rotation.set(0, -Math.PI / 2, 0.03); sign.position.set(12.34, FLOOR + 4.4, DZ); scene.add(sign);
-  const coat = cutout(tex('game/kessler/coat.webp'), 1.5, 1.32); coat.rotation.y = -Math.PI / 2; coat.position.set(12.4, FLOOR + 3.6, DZ + 2.15); scene.add(coat);
-  const hat = cutout(tex('game/kessler/hat.webp'), 0.8, 0.59); hat.rotation.y = -Math.PI / 2; hat.position.set(12.38, FLOOR + 4.55, DZ + 2.15); scene.add(hat);
+  sign.rotation.set(0, -Math.PI / 2, 0.03); sign.position.set(WR - 0.16, FLOOR + 4.4, DZ); doorG.add(sign);
+  const coat = cutout(tex('game/kessler/coat.webp'), 1.5, 1.32); coat.rotation.y = -Math.PI / 2; coat.position.set(WR - 0.1, FLOOR + 3.6, DZ + 2.15); doorG.add(coat);
+  const hat = cutout(tex('game/kessler/hat.webp'), 0.8, 0.59); hat.rotation.y = -Math.PI / 2; hat.position.set(WR - 0.12, FLOOR + 4.55, DZ + 2.15); doorG.add(hat);
 
-  // dim bone-yellow light at each place you can turn to, and the red bulb reaching the walls when it flashes
-  for (const [x, y, z] of [[0, 5.5, -3.5], [-8, 5, 0], [9.5, 3.5, 0.5]] as const) { const p = new THREE.PointLight(0xe9dcb8, 26, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
+  // the front wall, behind you at the table: a window onto the wet street, a shelf with the night's leftovers
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshStandardMaterial({ map: tex('game/back/streetlamp.webp'), color: 0x8a8478, emissive: 0x1c1a16, roughness: 0.3 }));
+  win.rotation.y = Math.PI; win.position.set(-4, 3.2, WF - 0.05); scene.add(win);
+  for (const [w, h, x, y] of [[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const) box(w, h, 0.18, jamb, x, y, WF - 0.12);
+  box(5, 0.16, 1, plankMat(2, 0.4, 0x4a3e34), 5.5, 1.6, WF - 0.5);
+  const shelfStuff: [string, number, number, number][] = [['game/kit/notebook.webp', 0.9, 1.0, 4.0], ['game/kit/matches.webp', 0.5, 0.7, 5.3], ['game/kit/lighter.webp', 0.4, 0.7, 6.2], ['game/kit/envelope.webp', 0.8, 1.1, 7.2]];
+  for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
+
+  // ---- the rest of the room, so it doesn't stand empty. You can look at each of these with E; they only talk.
+  const looks: { obj: THREE.Object3D; name: string; line: string }[] = [];
+  const pinned = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number, tilt = 0): THREE.Mesh => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex(src), roughness: 0.7 }));
+    m.position.set(x, y, z); m.rotation.set(0, ry, tilt); scene.add(m);
+    const c = cutout(tex('game/kit/clip.webp'), 0.24, 0.28); c.position.set(0, h / 2 + 0.02, 0.02); m.add(c);
+    return m;
+  };
+  // back wall, either side of the case board: old jobs you kept
+  looks.push({ obj: pinned('game/cards/photo-pier.webp', 2.3, 1.4, -9.2, 4.6, WB + 0.05, 0, 0.03), name: 'An old print: the pier', line: 'Your first paid job. The man in it never paid.' });
+  looks.push({ obj: pinned('game/cards/photo-alley.webp', 2.1, 1.4, -9.6, 2.4, WB + 0.05, 0, -0.04), name: 'An old print: an alley', line: 'Shot it in the rain. You still can\'t say whose alley.' });
+  looks.push({ obj: pinned('game/cards/photo-two-men.webp', 2.2, 1.6, 9.3, 4.4, WB + 0.05, 0, -0.02), name: 'An old print: two men talking', line: 'They didn\'t know you were there. That was the point.' });
+  looks.push({ obj: pinned('game/cards/paper-newsprint.webp', 1.4, 2.1, 9.6, 1.6, WB + 0.05, 0, 0.05), name: 'A newspaper page', line: 'Yesterday\'s paper. Nothing in it about you. Yet.' });
+  // left wall above the sink: clippings
+  looks.push({ obj: pinned('game/title/clipping-photo.webp', 1.1, 1.0, WL + 0.05, 5.3, -2.2, Math.PI / 2, 0.04), name: 'A clipping', line: 'A face from the society page. You cut it out for a reason you forgot.' });
+  looks.push({ obj: pinned('game/title/bay-bridge.webp', 1.3, 1.05, WL + 0.05, 5.4, 2.4, Math.PI / 2, -0.05), name: 'A clipping: the bridge', line: 'The bridge in fog. The city looks better when you can\'t see it.' });
+  // right wall, past the door: the street map of the city
+  const sm = pinned('game/map/street-map.webp', 2.4, 5.6, WR - 0.05, 2.6, -7.2, -Math.PI / 2);
+  looks.push({ obj: sm, name: 'The city map', line: 'Every place you can reach tonight is on it. Most of them are trouble.' });
+  // the enlarger's bench in the back left corner, built from the room's own planks
+  const bench = plankMat(1, 0.5, 0x3a322a);
+  const enl = new THREE.Group(); scene.add(enl);
+  const eb = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number): void => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; enl.add(m); };
+  const metal = new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.45, metalness: 0.7 });
+  eb(4, 0.25, 2.6, bench, WL + 3.6, 0.3, WB + 1.6);
+  for (const [dx, dz] of [[-1.8, -1.1], [1.8, -1.1], [-1.8, 1.1], [1.8, 1.1]] as const) eb(0.25, 3.3, 0.25, bench, WL + 3.6 + dx, FLOOR + 1.65 + 0.05, WB + 1.6 + dz);
+  eb(1.8, 0.12, 1.6, metal, WL + 3.6, 0.48, WB + 1.7);                         // baseboard
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.6, 10), metal); col.position.set(WL + 3.6, 2.3, WB + 0.85); enl.add(col);
+  eb(0.9, 0.9, 1.0, metal, WL + 3.6, 3.0, WB + 1.4);                          // the head
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 14), metal); lens.position.set(WL + 3.6, 2.35, WB + 1.5); enl.add(lens);
+  const easel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshStandardMaterial({ map: tex('game/map/print-blank.webp'), roughness: 0.8 }));
+  easel.rotation.x = -Math.PI / 2; easel.position.set(WL + 3.6, 0.55, WB + 1.9); enl.add(easel);
+  looks.push({ obj: enl, name: 'The enlarger', line: 'Cold. You haven\'t printed anything honest on it in a week.' });
+  // a chair pushed back from the table, and a filing cabinet in the back right corner
+  const chair = new THREE.Group(); scene.add(chair);
+  const wood = plankMat(0.5, 0.5, 0x3c3026);
+  const cb2 = (w: number, h: number, d: number, x: number, y: number, z: number): void => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; chair.add(m); };
+  cb2(1.6, 0.18, 1.6, 0, -1.0, 0); cb2(1.6, 2.2, 0.16, 0, 0.1, 0.72);
+  for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] as const) cb2(0.16, 2.1, 0.16, dx, FLOOR + 1.05, dz);
+  chair.position.set(-6.5, 0, 9.6); chair.rotation.y = 0.5;
+  looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.' });
+  const cab = new THREE.Group(); scene.add(cab);
+  const steel = new THREE.MeshStandardMaterial({ color: 0x3e3a33, roughness: 0.6, metalness: 0.4 });
+  const cbody = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2.2), steel); cbody.position.set(WR - 1.3, FLOOR + 3, WB + 1.4); cbody.castShadow = cbody.receiveShadow = true; cab.add(cbody);
+  for (let i = 0; i < 3; i++) {
+    const d = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.6, 0.06), steel); d.position.set(WR - 1.3, FLOOR + 1.2 + i * 1.9, WB + 2.53); cab.add(d);
+    const tag = cutout(paper([['NEGATIVES', 'BILLS', 'PEOPLE'][i]!], 0.8, 0.3, { size: 0.16 }), 0.8, 0.3); tag.position.set(WR - 1.3, FLOOR + 1.6 + i * 1.9, WB + 2.57); cab.add(tag);
+  }
+  looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.' });
+  // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
+  const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
+  looks.push({ obj: spike, name: 'A spike of receipts', line: 'Every one of them is somebody you were paid to watch.' });
+  looks.push({ obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.' });
+
+  // the case board isn't bare: the faces you've been chasing, tied with red string
+  const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
+  const fpos: THREE.Vector3[] = [];
+  for (const [src, x, y, t] of faces) { pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t); fpos.push(new THREE.Vector3(x, y + 0.5, CB.z + 0.13)); }
+  const stringMat = new THREE.MeshBasicMaterial({ color: 0x9a1a10 });
+  for (const [a2, b2] of [[0, 1], [0, 3], [2, 1], [2, 3]] as const) {
+    const pa = fpos[a2]!, pb = fpos[b2]!, len = pa.distanceTo(pb);
+    const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, len, 5), stringMat);
+    s2.position.copy(pa).add(pb).multiplyScalar(0.5); s2.lookAt(pb); s2.rotateX(Math.PI / 2); scene.add(s2);
+  }
+  // the front wall: a calendar and the rent notice
+  const cal = cutout(paper(['DECEMBER', '', '9  10  11  12', 'rent due the 12th'], 1.6, 2.0, { size: 0.12 }), 1.6, 2.0); cal.rotation.y = Math.PI; cal.position.set(1.2, 4.2, WF - 0.06); scene.add(cal);
+  looks.push({ obj: cal, name: 'The calendar', line: 'Every night is the same night. The calendar hasn\'t noticed.' });
+  looks.push({ obj: pinned('game/cards/photo-bulb.webp', 1.6, 1.1, 9.5, 4.3, WF - 0.06, Math.PI, 0.03), name: 'A test print: the bulb', line: 'You shot the safelight to test the film. It came out red anyway.' });
+
+  // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
+  for (const [x, y, z] of [[0, 6.5, WB + 3.5], [WL + 4, 5.5, 0], [WR - 4.5, 4.5, 0.5], [0, 6, WF - 4]] as const) { const p = new THREE.PointLight(0xe9dcb8, 48, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
   const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
 
-  // where the camera goes for each place
+  // where the camera goes when a screen opens on one of the walls
   type Spot = 'table' | 'wall' | 'sink' | 'door';
   const SPOTS: Record<Exclude<Spot, 'table'>, { pos: THREE.Vector3; look: THREE.Vector3 }> = {
-    wall: { pos: new THREE.Vector3(0, CB.y, 2.6), look: new THREE.Vector3(0, CB.y, CB.z) },
-    sink: { pos: new THREE.Vector3(-3.2, 3.6, 0.2), look: new THREE.Vector3(-12, 1.7, 0.2) },
-    door: { pos: new THREE.Vector3(6.6, 1.7, 4.2), look: new THREE.Vector3(12.4, 0.8, -6.4) },
+    wall: { pos: new THREE.Vector3(0, CB.y, CB.z + 10), look: new THREE.Vector3(0, CB.y, CB.z) },
+    sink: { pos: new THREE.Vector3(WL + 9, 3.6, 0.2), look: new THREE.Vector3(WL + 0.5, 1.7, 0.2) },
+    door: { pos: new THREE.Vector3(WR - 6, 1.7, 4.2), look: new THREE.Vector3(WR, 0.8, -6.4) },
   };
   const veil = document.getElementById('veil');
   const spotNow = (): Spot => {
@@ -517,15 +598,125 @@ export function installRoom(stage: HTMLElement): void {
     if (s.classList.contains('scr-pause')) return 'door';
     return 'table';
   };
-  // arrow keys turn you: up to the wall, left to the sink, right to the door; any arrow turns you back to the table
+
+  // ---- walking: WASD, the mouse turns your head, Space lifts you over the table to read the map
+  const EYE = 4.0, SPEED = 6.5;
+  const me = { x: BX, z: 9.2, yaw: 0, pitch: -0.55 };
+  let top = false, locked = false, noLock = false, drag: { x: number; y: number; moved: number } | null = null;
+  const held = new Set<string>();
+  const solid = (x: number, z: number): boolean =>
+    x < WL + 0.9 || x > WR - 0.9 || z < WB + 0.9 || z > WF - 0.9 ||
+    (x > -9.3 && x < 9.3 && z > -6.3 && z < 6.3) ||                  // the table
+    (x < SX + 2.0 && z > -5.3 && z < 5.3) ||                            // the sink counter
+    (x < WL + 6.3 && z < WB + 3.6) || (x > WR - 3.2 && z < WB + 3.4) ||  // the enlarger's bench, the filing cabinet
+    Math.hypot(x + 6.5, z - 9.6) < 1.9;                                  // your chair
+  const busy = (): boolean => mode !== 'map' || !!veil?.querySelector('.scr, .pop') || spotNow() !== 'table';
+  const typing = (t: EventTarget | null): boolean => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.isContentEditable); };
   window.addEventListener('keydown', (ev) => {
-    if (!document.documentElement.classList.contains('room-live') || !ev.key.startsWith('Arrow')) return;
-    if (spotNow() !== 'table') { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); ev.preventDefault(); return; }
-    if (veil?.querySelector('.scr, .pop')) return;
-    const sel = ev.key === 'ArrowUp' ? '[data-what="case"]' : ev.key === 'ArrowLeft' ? '[data-what="n-deck"]' : ev.key === 'ArrowRight' ? '[data-what="pause"]' : '';
-    const b = sel ? stage.querySelector<HTMLElement>(`.night ${sel}`) : null;
-    if (b) { b.click(); ev.preventDefault(); }
+    if (typing(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (busy()) return;
+    if (ev.code === 'Space') { setTop(!top); ev.preventDefault(); return; }
+    if (ev.code === 'KeyE' || ev.code === 'Enter') { if (!top) { use(); ev.preventDefault(); } return; }
+    if (/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(ev.code)) {
+      held.add(ev.code); ev.preventDefault();
+      if (top && /Key[WASD]|Arrow/.test(ev.code)) setTop(false);   // start walking: you come down from the top view
+    }
   });
+  window.addEventListener('keyup', (ev) => { held.delete(ev.code); });
+  window.addEventListener('blur', () => held.clear());
+  function setTop(on: boolean): void {
+    top = on; dirty = true;
+    lampCut.visible = cord.visible = cone.visible = !on;
+    document.documentElement.classList.toggle('room-top', on);
+    if (on && document.pointerLockElement) document.exitPointerLock();
+  }
+  document.addEventListener('pointerlockchange', () => { locked = document.pointerLockElement === canvas; document.documentElement.classList.toggle('room-locked', locked); });
+  document.addEventListener('pointerlockerror', () => { noLock = true; });
+  canvas.addEventListener('mousedown', (ev) => { if (ev.button === 0 && !top && !locked) drag = { x: ev.clientX, y: ev.clientY, moved: 0 }; });
+  window.addEventListener('mouseup', () => { setTimeout(() => { drag = null; }, 0); });
+  const turn = (dx: number, dy: number): void => {
+    me.yaw -= dx * 0.0026; me.pitch = Math.max(-1.35, Math.min(1.1, me.pitch - dy * 0.0026)); dirty = true;
+  };
+  window.addEventListener('mousemove', (ev) => {
+    if (busy() || top) return;
+    if (locked) turn(ev.movementX, ev.movementY);
+    else if (drag && (ev.buttons & 1)) { drag.moved += Math.abs(ev.movementX) + Math.abs(ev.movementY); turn(ev.movementX, ev.movementY); }
+  });
+  canvas.addEventListener('click', () => {
+    if (busy() || top) return;
+    if (locked) { use(); return; }
+    if (drag && drag.moved > 6) return;                 // that was a look around, not a click
+    if (!noLock) {
+      try { const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined; p?.catch?.(() => { noLock = true; use(); }); } catch { noLock = true; }
+      if (!noLock) return;
+    }
+    use();
+  });
+
+  // ---- hands, the aim dot and the note that names what you look at
+  const ui3 = document.createElement('div');
+  ui3.id = 'room-ui';
+  ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
+    '<div class="rh rh-l"><img class="rh-sleeve" src="game/kessler/foreB.webp" alt=""><img class="rh-fist" src="game/kessler/fistB.webp" alt=""></div>' +
+    '<div class="rh rh-r"><img class="rh-sleeve" src="game/kessler/foreF.webp" alt=""><img class="rh-fist" src="game/kessler/fistF.webp" alt=""><img class="rh-point" src="game/kessler/pointF.webp" alt=""></div>' +
+    '<div class="keys">WASD walk · mouse look (click to grab the mouse, Esc to let go) · E or click to use · Space: look down at the map</div>';
+  stage.appendChild(ui3);
+  const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
+  const ray = new THREE.Raycaster(); ray.far = 22;
+  const center = new THREE.Vector2(0, 0);
+  type Use = { obj: THREE.Object3D; name: string; act: () => void };
+  const clickIn = (sel: string) => (): void => { stage.querySelector<HTMLElement>(`.night ${sel}`)?.click(); };
+  const fixed: Use[] = [
+    { obj: cb, name: 'Case board', act: clickIn('[data-what="case"]') },
+    { obj: sink, name: 'The sink: your deck, drying on the line', act: clickIn('[data-what="n-deck"]') },
+    { obj: counter, name: 'The sink: your deck, drying on the line', act: clickIn('[data-what="n-deck"]') },
+    { obj: doorG, name: 'The door: pause, settings, quit', act: clickIn('[data-what="pause"]') },
+    { obj: board, name: 'The map: look down at it (Space)', act: () => setTop(true) },
+    ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => say(l.line) })),
+  ];
+  const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
+  let sayT = 0;
+  function say(line: string): void { sayEl.textContent = line; sayEl.classList.add('on'); clearTimeout(sayT); sayT = window.setTimeout(() => sayEl.classList.remove('on'), 3800); }
+  let aimed: Use | null = null;
+  function aimAt(): void {
+    let found: Use | null = null;
+    if (!top && !busy()) {
+      ray.setFromCamera(center, camera);
+      const list: Use[] = [...fixed];
+      for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => { if (h.up >= 0 && !h.el.classList.contains('off')) startDive(h.obj); h.el.click(); } });
+      const objs = list.map((u) => u.obj);
+      const hit = ray.intersectObjects(objs, true)[0];
+      if (hit) { let o: THREE.Object3D | null = hit.object; while (o && !objs.includes(o)) o = o.parent; found = list.find((u) => u.obj === o) ?? null; }
+    }
+    if (found?.obj !== aimed?.obj || found?.name !== aimed?.name) {
+      aimed = found;
+      aimNote.textContent = found?.name ?? '';
+      ui3.classList.toggle('on-thing', !!found);
+      hovered = found && hits.some((h) => h.obj === found!.obj) ? found.obj : null;
+    }
+  }
+  function walk(dt: number): void {
+    if (busy() || top || !held.size || dive) return;
+    const f = (held.has('KeyW') || held.has('ArrowUp') ? 1 : 0) - (held.has('KeyS') || held.has('ArrowDown') ? 1 : 0);
+    const sd = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
+    const tr = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
+    if (tr) { me.yaw += tr * 2.2 * dt; dirty = true; }
+    if (!f && !sd) return;
+    const sp = SPEED * (held.has('ShiftLeft') || held.has('ShiftRight') ? 1.6 : 1) * dt / Math.hypot(f, sd);
+    const sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
+    const dx = (-sy * f + cy * sd) * sp, dz = (-cy * f - sy * sd) * sp;
+    if (!solid(me.x + dx, me.z)) me.x += dx;          // slide along whatever stops you
+    if (!solid(me.x, me.z + dz)) me.z += dz;
+    dirty = true;
+    ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
+  }
+  let walkT = 0, awayWas = false;
+  function use(): void {
+    if (!aimed) return;
+    ui3.classList.remove('reach'); void ui3.offsetWidth; ui3.classList.add('reach');
+    const a = aimed.act;
+    setTimeout(a, lessMotion() ? 0 : 160);
+  }
 
   // ---- redraw when the night screen changes
   let queued = false;
@@ -583,7 +774,7 @@ export function installRoom(stage: HTMLElement): void {
   fade.id = 'room-fade';
   stage.appendChild(fade);
   let dive: { from: THREE.Vector3; fromLook: THREE.Vector3; to: THREE.Vector3; toLook: THREE.Vector3; t0: number; dur: number; up?: boolean } | null = null;
-  let rise: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null;
+  let rise: { pos: THREE.Vector3; look: THREE.Vector3 } | null = null, riseNow = false;
   const fadeTo = (o: number, ms: number): void => { fade.style.transition = ms ? `opacity ${ms}ms ease-out` : 'none'; fade.style.opacity = String(o); };
   function startDive(obj: THREE.Object3D): void {
     if (lessMotion()) return;
@@ -616,7 +807,8 @@ export function installRoom(stage: HTMLElement): void {
       board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
       placeWall.visible = m === 'fp';
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
-      if (m === 'map' && rise) { dive = { from: rise.pos, fromLook: rise.look, to: new THREE.Vector3(0.15, 8.6, 6.9), toLook: look.clone(), t0: now, dur: 900, up: true }; rise = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
+      if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
+      if (m !== 'map') { held.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
     if (!mode) return;
@@ -625,12 +817,15 @@ export function installRoom(stage: HTMLElement): void {
       const t = tex(placeSrc); placeMat.map = t; placeMat.needsUpdate = true;
     }
     const spot = mode === 'fp' ? 'table' : spotNow();
+    const dtW = Math.min(0.1, (now - last) / 1000);
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
     if (mode === 'fp') { wantPos.set(ACROSS.pos.x + mx * 0.25 * k, ACROSS.pos.y - my * 0.12 * k, ACROSS.pos.z); wantLook.set(ACROSS.look.x + mx * 0.4 * k, ACROSS.look.y, ACROSS.look.z); }
-    else if (spot === 'table') { wantPos.set(0.15 + mx * 0.35 * k, 8.6 - my * 0.25 * k, 6.9 + my * 0.25 * k); wantLook.set(look.x + mx * 0.15 * k, look.y, look.z); }
+    else if (spot === 'table' && top) { wantPos.set(BX, 13.4, 0.9); wantLook.set(BX, 0, 0.05); }
+    else if (spot === 'table') { walk(dtW); wantPos.set(me.x, EYE, me.z); const cp = Math.cos(me.pitch); wantLook.set(me.x - Math.sin(me.yaw) * cp, EYE + Math.sin(me.pitch), me.z - Math.cos(me.yaw) * cp); }
     else { wantPos.copy(SPOTS[spot].pos); wantLook.copy(SPOTS[spot].look); }
+    if (riseNow && rise) { dive = { from: rise.pos, fromLook: rise.look, to: wantPos.clone(), toLook: wantLook.clone(), t0: now, dur: 900, up: true }; rise = null; riseNow = false; }
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    const a = lessMotion() || !started ? 1 : 1 - Math.exp(-dt / 0.16);
+    const a = lessMotion() || !started ? 1 : 1 - Math.exp(-dt / (spot === 'table' && !top && mode === 'map' ? 0.05 : 0.16));
     started = true;
     if (dive) {
       const t = Math.min(1, (now - dive.t0) / dive.dur), e = t * t * (3 - 2 * t);
@@ -650,7 +845,9 @@ export function installRoom(stage: HTMLElement): void {
     }
     if (camPos.distanceToSquared(camera.position) > 1e-7 || camLook.distanceToSquared(lastLook) > 1e-7) moved = true;
     camera.position.copy(camPos); camera.lookAt(camLook); lastLook.copy(camLook);
-    const vis = spot === 'table' ? '' : 'hidden';
+    const vis = spot === 'table' && (top || mode === 'fp') ? '' : 'hidden';
+    aimAt();
+    if (awayWas !== (spot !== 'table')) { awayWas = spot !== 'table'; document.documentElement.classList.toggle('room-away', awayWas); }
     if (hitLayer.style.visibility !== vis) hitLayer.style.visibility = vis;
     // hovered stops lift toward you
     for (const h of hits) {
