@@ -401,6 +401,8 @@ export type Event =
   | { t: 'note'; text: string }
   /** His old self's voice: a cut-in offering a Dirty card, or Lean on him talking when drawn. */
   | { t: 'oldSelf'; text: string; id?: string }
+  /** People remember failure: Kessler's changed opener, or their uneasy deja vu (Gameplay.md). */
+  | { t: 'remember'; who: 'kessler' | 'them'; text: string }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =

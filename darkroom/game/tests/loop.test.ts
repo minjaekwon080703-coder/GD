@@ -15,7 +15,7 @@ describe('dawn and the next loop', () => {
     const over = go(n, { t: 'dev', do: 'dawn' });
     expect(over.mode.m).toBe('over');
     const next = nextNight(over, over.seed);
-    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5, nobody: over.run.nobody });
+    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5, nobody: over.run.nobody, side: over.run.side });
     expect(over.run.nobody).toBeGreaterThanOrEqual(1); // tonight's killer stays the same from loop to loop
     expect(next.cash).toBe(NIGHT.startCash); expect(next.heat).toBe(0); expect(next.coffee).toBe(0); expect(next.clock).toBe(0);
     expect(next.items).toEqual([]); expect(next.keepsakes).toEqual(['lighter']);

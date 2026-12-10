@@ -40,7 +40,7 @@ import { hasSave, loadNight, saveNight } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
-import { newRiddleUi, riddleHtml, riddleKey } from './screens/office';
+import { newRiddleUi, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -720,8 +720,9 @@ function overlayHtml(): string {
     // for testing: ?clues=2 in the address puts that many clue cards on the board
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; });
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, () => { ui.overlay = null; }) + sideCardHtml(ui.night);
   }
+  if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
@@ -1325,6 +1326,8 @@ function record(events: Event[]): number {
   for (const ev of events) {
     const l = describe(ev, s.fight); if (l) s.log.push(l);
     // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
+    // People remember failure: his changed opener, then their deja vu, as the fight opens.
+    if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
     if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
   }
   return mark;
@@ -1501,6 +1504,7 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
+    case 'side-read': nightDo({ t: 'sideNote' }); break;
     case 'riddle-key': case 'riddle-try': {
       const which = ui.overlay?.startsWith('riddle-') ? ui.overlay.slice(7) as Riddle : null;
       if (!which) break;

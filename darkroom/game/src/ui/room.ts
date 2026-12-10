@@ -619,6 +619,10 @@ export function installRoom(stage: HTMLElement): void {
   const loose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 3.2), plankMat(0.3, 1, 0x5a4a3a)); loose.position.set(-2.6, FLOOR + 0.07, 3.4); loose.rotation.set(0, 0.05, 0.03); loose.receiveShadow = true; scene.add(loose);
   riddles.push({ obj: loose, name: 'A floorboard that sits wrong', act: () => { anim(600, (k) => { loose.rotation.z = 0.03 + there(k) * 0.12; }); openRiddle('floor')(); } });
 
+  // a side case arrives as a note under the door: an envelope on the floor there while the game's own (hidden) button exists
+  const doorNote = cutout(tex('game/kit/envelope.webp'), 1.3, 1.8); doorNote.rotation.set(-Math.PI / 2, 0, 0.5); doorNote.position.set(WR - 1.6, FLOOR + 0.04, DZ + 0.4); doorNote.visible = false; scene.add(doorNote);
+  const doorNoteBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-door');
+  riddles.push({ obj: doorNote, name: 'Something slipped under the door', act: () => { anim(400, (k) => { doorNote.position.y = FLOOR + 0.04 + there(k) * 0.5; }); doorNoteBtn()?.click(); } });
   // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
   for (const [x, y, z] of [[0, 6.5, WB + 3.5], [WL + 4, 5.5, 0], [WR - 4.5, 4.5, 0.5], [0, 6, WF - 4]] as const) { const p = new THREE.PointLight(0xe9dcb8, 48, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
   const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
@@ -725,6 +729,7 @@ export function installRoom(stage: HTMLElement): void {
       center.set(cur.x, -cur.y); ray.setFromCamera(center, camera);
       const list: Use[] = [...fixed];
       for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => useHit(h) });
+      for (let i = list.length - 1; i >= 0; i--) if (!list[i]!.obj.visible) list.splice(i, 1);
       const objs = list.map((u) => u.obj);
       const hit = ray.intersectObjects(objs, true)[0];
       if (hit) { let o: THREE.Object3D | null = hit.object; while (o && !objs.includes(o)) o = o.parent; found = list.find((u) => u.obj === o) ?? null; }
@@ -1094,6 +1099,7 @@ export function installRoom(stage: HTMLElement): void {
     }
     const r = redNow(now);
     // speed: draw only when something changed (camera, a lifted stop, the walking hat, a flash, a new texture)
+    { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
