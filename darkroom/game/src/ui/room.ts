@@ -637,7 +637,7 @@ export function installRoom(stage: HTMLElement): void {
   window.addEventListener('keyup', (ev) => { held.delete(ev.code); });
   window.addEventListener('blur', () => held.clear());
   function setTop(on: boolean): void {
-    top = on; dirty = true;
+    top = on; dirty = true; if (on) didTop = true;
     lampCut.visible = cord.visible = cone.visible = !on;
     document.documentElement.classList.toggle('room-top', on);
   }
@@ -667,7 +667,7 @@ export function installRoom(stage: HTMLElement): void {
   ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
     '<div class="rh rh-l"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""></div>' +
     '<div class="rh rh-r"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""><img class="rh-point" src="game/kessler/handPoint.webp" alt=""></div>' +
-    '<div class="keys">WASD walk · the view follows your cursor, push it to an edge to turn · click or E to use · Space: look down at the map</div>';
+    '';
   stage.appendChild(ui3);
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
   const ray = new THREE.Raycaster(); ray.far = 22;
@@ -713,6 +713,7 @@ export function installRoom(stage: HTMLElement): void {
     const tr = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
     if (tr) { me.yaw += tr * 2.2 * dt; dirty = true; }
     if (!f && !sd) return;
+    didWalk = true;
     const sp = SPEED * (held.has('ShiftLeft') || held.has('ShiftRight') ? 1.6 : 1) * dt / Math.hypot(f, sd);
     const sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
     const dx = (-sy * f + cy * sd) * sp, dz = (-cy * f - sy * sd) * sp;
@@ -721,7 +722,7 @@ export function installRoom(stage: HTMLElement): void {
     dirty = true;
     ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
   }
-  let walkT = 0, awayWas = false, doorOpen = 0;
+  let walkT = 0, awayWas = false, doorOpen = 0, nudgeT = 0, didWalk = false, didTop = false;
   function use(): void {
     if (!aimed) return;
     ui3.classList.remove('reach'); void ui3.offsetWidth; ui3.classList.add('reach');
@@ -856,6 +857,9 @@ export function installRoom(stage: HTMLElement): void {
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
       if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
       held.clear(); cur.inside = false;
+      // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
+      window.clearTimeout(nudgeT);
+      if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long key, he said. Lean over the map.' : 'W, A, S, D. The long key for the map. He said it like I\'d forget.'); }, 25000);
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
     if (!mode) return;

@@ -39,6 +39,8 @@ const FLAVOR: Record<number, string> = {
   6: 'The rain eases near the end. You’ve noticed.',
   7: 'Last time, Walter. After this, the night belongs to someone else.',
 };
+/** How the room works, in the voice's words on the first night (instead of a row of key hints on the screen). */
+const ROOM = 'You know that room. Walk it the way you type: W, A, S, D. Your eyes go where your hand points. The map is on your table. Lean over it with the long key, pick up your hat, and set it down where you mean to go. Put a finger on anything that looks back at you.';
 const POSTSCRIPT = ['I can hear him in your voice tonight.', 'Be careful what you lean on.', 'You’re starting to sound like the man in the photograph.'];
 
 /** The hint the voice gives, by progress: the first row of Writing.md's table that fits what this build can know. */
@@ -57,7 +59,7 @@ function hintFor(n: Night, loop: number): string {
 
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
-  const hint = hintFor(n, loop), lines = [FLAVOR[loop], hint].filter((x): x is string => !!x);
+  const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
   return { text: lines.join('\n\n'), hint };
 }
