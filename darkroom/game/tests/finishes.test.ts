@@ -122,3 +122,22 @@ describe("his old self's voice", () => {
     expect(f.oldSelfDone).toBeFalsy();
   });
 });
+
+describe('the blessing at dusk', () => {
+  it('only from loop 2, before the first walk; cash, a removal, or a free upgrade stop', async () => {
+    const { nextNight, newNight, newRun } = await import('../src/engine/night');
+    const one = newNight(newRun(), 'b', { nerve: 3, draw: 5 });
+    expect(bad(one, { t: 'boon', pick: 'cash' })).toMatch(/over/);
+    const two = { ...nextNight(one, 'b2'), cash: 0 };
+    expect(go(two, { t: 'boon', pick: 'cash' }).cash).toBe(15);
+    const r = go(two, { t: 'boon', pick: 'remove', id: 'jab' });
+    expect(r.deck.filter((c) => c.id === 'jab').length).toBe(3);
+    expect(bad(r, { t: 'boon', pick: 'cash' })).toMatch(/over/); // one boon a night
+    const u = go(two, { t: 'boon', pick: 'upgrade' });
+    const g = visit(u, 'gym', 'docks', (n) => { n.deck.push({ uid: 80, id: 'hook' }); });
+    const up = go(g, { t: 'stop', do: 'upgrade', uid: 80 });
+    expect(up.clock).toBe(g.clock); // the light was on: no 10 minutes
+    const hi = { ...two, run: { ...two.run, guilt: 50 } };
+    expect(bad(hi, { t: 'boon', pick: 'upgrade' })).toMatch(/Not tonight/);
+  });
+});

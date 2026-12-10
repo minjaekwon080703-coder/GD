@@ -14,6 +14,7 @@ export const NIGHT = {
   walkCross: 20, // per lane crossed
   stopMinutes: 10,
   secondUpgradeMinutes: 10,
+  boonCash: [15, 10, 6, 4] as const, // DRAFT (invented): the blessing's envelope by Guilt tier, low to worst
   flashbackMinutes: 20,
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all

@@ -3,7 +3,8 @@
 // The voice's words are from Writing.md (Start-of-loop call).
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { canKeepDead, maxNerve, type Night } from '../../engine/night';
+import { boonCash, boonsFor, canKeepDead, maxNerve, type Boon, type Night } from '../../engine/night';
+import { STARTING_DECK } from '../../data/cards';
 import { looseCardHtml } from '../card';
 import { placeArt, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
@@ -29,7 +30,16 @@ export interface Dawn {
   /** The first dawn of a case plays at full length. */
   noHurry: boolean;
   place: Place;
+  /** The blessing at dusk (loop 2 on): the call ends with tips to pick from. */
+  boon?: { show: boolean; pick?: Boon; picking?: boolean; id?: string };
 }
+
+/** The voice's tips, one per boon (Gameplay.md, The blessing at dusk). In-world: the voice points, the city gives. */
+export const BOON_TIP: Record<Boon, { strip: string; line: string }> = {
+  upgrade: { strip: 'THE GYM ON THIRD', line: 'The gym on Third keeps a light on for you tonight. So does the darkroom.' },
+  remove: { strip: 'LEAVE SOMETHING', line: 'The chapel door is open early. You could leave something there before you go.' },
+  cash: { strip: 'THE ENVELOPE', line: 'Somebody slipped an envelope under your door. Don’t ask who.' },
+};
 
 const FLAVOR: Record<number, string> = {
   1: 'Ten o’clock, Walter. You have until six.',
@@ -82,7 +92,7 @@ function frames(n: Night): { html: string; count: number } {
   return { html, count };
 }
 
-export function dawnHtml(n: Night, d: Dawn, hurry: () => void): string {
+export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon) => void = () => {}): string {
   const art = placeArt(d.place), street = d.place.kind !== 'room';
   const fr = d.ph === 'reel' ? frames(n) : { html: '', count: 0 }, w = Math.round(40 + fr.count * FRAME);
   const mems = n.run.memories.length, typed = d.text.slice(0, d.n);
@@ -92,11 +102,28 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void): string {
     hd: 180, md: 0, clockStamp: '[6:00 A.M.]', reelFast: d.fast ? 'fast' : '',
     frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 784), reelTo: 510,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
-    typed, curOn: d.n < d.text.length, recCls: d.rec, showPlace: false, callTime: '[10:00 P.M.]',
-    choices: [], afterNote: false, afterText: '',
+    typed: d.boon?.picking ? '' : typed, curOn: d.n < d.text.length && !d.boon?.picking, recCls: d.rec, showPlace: false, callTime: '[10:00 P.M.]',
+    choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor(n.run.guilt).map((b, i, all) => ({
+      t: b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip, go: () => boonGo(b),
+      x: Math.round(640 - all.length * 140 + i * 280 + 20), r: [-2, 1, -1][i % 3],
+    })) : [],
+    afterNote: !!(d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking), afterText: 'One night. Take one.',
     hurry, hurryCls: d.noHurry ? 'no' : '', hurryAria: d.noHurry ? 'The first dawn of a case plays at full length' : 'Click to hurry',
   };
-  return fill('dawn', BOARD.dawn!, v) + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : '');
+  return fill('dawn', BOARD.dawn!, v) + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+}
+
+/** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
+function leaveHtml(): string {
+  const ids = [...new Set(STARTING_DECK)];
+  let h = '<div style="position:absolute;inset:0;z-index:20;background:rgba(10,10,10,.96)">' +
+    `<div style="position:absolute;left:320px;top:150px;width:860px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(BOON_TIP.remove.line)}</div>`;
+  ids.forEach((id, i) => {
+    const x = Math.round(640 - (ids.length * 106 - 14) / 2 + i * 106);
+    h += `<button data-act="boon-card" data-id="${id}" aria-label="leave ${esc(id.replace(/-/g, ' '))} behind" style="position:absolute;left:${x}px;top:230px;width:92px;height:138px;padding:0;border:0;background:none;cursor:pointer;rotate:${[-3, 2, -1, 3, -2][i % 5]}deg">` +
+      `<div style="transform:scale(.46);transform-origin:0 0;width:200px;height:300px;pointer-events:none">${looseCardHtml(id, 90 + i)}</div></button>`;
+  });
+  return h + '</div>';
 }
 
 /** The KEPT row: the card from a dead night, beside the memories and the rest. */

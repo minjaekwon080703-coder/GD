@@ -18,7 +18,7 @@ import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
-import { newNight, newRun, nextNight, stepNight, type Night, type NightAction, type Run } from '../engine/night';
+import { newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -30,7 +30,7 @@ import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
-import { callFor, canKeepAny, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { BOON_TIP, callFor, canKeepAny, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
@@ -1059,7 +1059,7 @@ function coverHtml(): [string, string] | null {
   const n = ui.night;
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
-  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry)];
+  if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry, boonPick)];
   if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
@@ -1163,7 +1163,7 @@ function dawnBegin(callOnly: boolean): void {
   const n = ui.night;
   if (!n) return;
   const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
-  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n) };
+  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n), ...(!callOnly && loop >= 2 ? { boon: { show: false } } : {}) };
   ui.overlay = null;
   dawnEnter(ui.dawn.ph);
 }
@@ -1202,6 +1202,8 @@ function dawnType(): void {
 }
 function dawnTyped(): void {
   window.clearTimeout(dawnT);
+  const b = ui.dawn?.boon;
+  if (b && !b.pick) { b.show = true; render(); return; } // the blessing: wait for a tip to be picked
   dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
 }
 /** The receiver goes down onto the night map. */
@@ -1210,14 +1212,33 @@ function dawnEnd(): void {
   if (!d) return;
   dawnStop();
   if (!d.callOnly) startNight(true);
+  if (d.boon?.pick) nightDo({ t: 'boon', pick: d.boon.pick, ...(d.boon.id ? { id: d.boon.id } : {}) });
   ui.hint = d.hint;
   keepNight();
   render();
+}
+/** The blessing at dusk: a tip is picked. The chapel's needs a card; the others end the call. */
+function boonPick(b: Boon): void {
+  const d = ui.dawn;
+  if (!d?.boon || d.boon.pick) return;
+  if (b === 'remove') { d.boon.picking = true; render(); return; }
+  boonDone(b);
+}
+function boonDone(b: Boon, id?: string): void {
+  const d = ui.dawn;
+  if (!d?.boon) return;
+  d.boon.pick = b; d.boon.picking = false; if (id) d.boon.id = id;
+  d.text += `
+${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
+  window.clearTimeout(dawnT);
+  d.rec = 'down'; render();
+  dawnT = window.setTimeout(dawnEnd, 1400);
 }
 /** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
 function dawnHurry(): void {
   const d = ui.dawn;
   if (!d || d.noHurry || d.ph === 'keep') return;
+  if (d.ph === 'call' && d.boon && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first
   if (d.ph === 'call') {
     if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
     window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
@@ -1455,6 +1476,7 @@ function onClick(ev: MouseEvent): void {
     case 'close': ui.overlay = null; ui.choice = null; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
+    case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); break;
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

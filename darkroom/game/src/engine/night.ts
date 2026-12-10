@@ -112,12 +112,19 @@ export interface Night {
   /** 3:15 has passed: Crane is dead. */
   crane: boolean;
   flashbackTaken: boolean;
+  /** The blessing at dusk (loop 2 on): open until you walk; freeUpgrade waits for the next gym or darkroom. */
+  boon?: { open: boolean; freeUpgrade?: boolean };
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
   ferryUsed: boolean;
   stats: NightStats;
   log: NightLine[];
 }
+
+export type Boon = 'upgrade' | 'remove' | 'cash';
+/** The blessing at dusk: which boons the call offers, by Guilt tier (better when clean). */
+export const boonsFor = (guilt: number): Boon[] => (guiltTier(guilt) >= 2 ? ['remove', 'cash'] : ['upgrade', 'remove', 'cash']);
+export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guilt)];
 
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
@@ -131,6 +138,7 @@ export type NightAction =
   | { t: 'item'; id: string }
   | { t: 'wait' }
   | { t: 'keepDead'; uid: number | null }
+  | { t: 'boon'; pick: Boon; id?: string }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
@@ -212,7 +220,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
     choirboyDown: false, drop: null, crane: false,
-    flashbackTaken: false, coffee: 0, ferryUsed: false,
+    flashbackTaken: false, coffee: 0, ferryUsed: false, ...(run.loop >= 2 ? { boon: { open: true } } : {}),
     stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met', nobody: 'not met' }, choirboy: false },
     log: [],
   };
@@ -627,10 +635,12 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       const c = card();
       if (s.upgrades >= 2) return 'Two upgrades a visit at most';
       if (!c || !canUpgradeAt(c, s.kind as 'gym' | 'darkroom')) return "That card can't be upgraded here";
-      if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
+      let lit = '';
+      if (s.upgrades === 0 && n.boon?.freeUpgrade) { s.paid = true; n.boon.freeUpgrade = false; lit = 'They kept the light on: no time lost. '; }
+      else if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
       c.up = true;
-      s.note = `${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
+      s.note = `${lit}${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
       break;
     }
     case 'darkroom/fuse': case 'darkroom/push': {
@@ -794,7 +804,22 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     n.drop = null;
     return done();
   }
-  if (action.t === 'walk') n.drop = null; // whatever was not picked up stays on the pavement
+  if (action.t === 'boon') {
+    // The blessing at dusk: one tip passed on by the voice, before the first step of the night.
+    if (!n.boon?.open || n.row !== 0 || n.mode.m !== 'map') return fail('The call is over');
+    if (!boonsFor(n.run.guilt).includes(action.pick)) return fail('Not tonight');
+    if (action.pick === 'cash') { const c = boonCash(n.run.guilt); n.cash += c; say(n, 'good', `An envelope under the door: $${c}.`); }
+    else if (action.pick === 'upgrade') { n.boon.freeUpgrade = true; say(n, 'good', 'The gym and the darkroom keep a light on for you: your next upgrade there costs no time.'); }
+    else {
+      const c = n.deck.find((x) => x.id === action.id && canKeepDead(x));
+      if (!c) return fail('Pick a card to set down');
+      n.deck = n.deck.filter((x) => x !== c); // never takes Guilt off, even a Dirty card (Gameplay.md)
+      say(n, 'good', `You leave ${CARDS[c.id]!.name} behind before the night starts.`);
+    }
+    n.boon.open = false;
+    return done();
+  }
+  if (action.t === 'walk') { n.drop = null; if (n.boon) n.boon.open = false; } // whatever was not picked up stays on the pavement
 
   switch (n.mode.m) {
     case 'over': {
