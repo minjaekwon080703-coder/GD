@@ -795,6 +795,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | Teletype slip | Pawn shop | $3 | Shows Kessler's last stop on the trail and flips the face-down pins in the next 3 rows |
   | Smelling salts | Diner | $4 | Remove 1 Wound card on the spot (usable mid-fight) |
   | Handcuffs | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +2 Heat; not against mini bosses or Shaw |
+- **Ray's card families (picked December 10, 2026, option A):** **Held chains** (signature), **By the book** (badge-side payoffs), **Off the books** (street-side payoffs), **Turnover** (play one side now, the other next turn) and **The trail** (grows with Kessler's route learned tonight); "Badge" and "Street" are printed so cards can read them. Rarity on the card stock: white, ruled buff, manila, red-edged priority. Options not picked: three families only; Kessler's five reworked. **The full list (12 starters, 80 rewards, 7 trail cards) is drafted in Card pool - Ray Doyle.md.**
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
