@@ -68,6 +68,7 @@ export function placeOf(n: Night): Place {
   if (src === 'choirboy') return { kind: 'street', id: 'stage', hour, how: '[THE CHOIRBOY]' };
   if (src === 'bar') return { kind: 'street', id: 'bar', hour, how: '[THE PUB]' };
   if (n.fight?.kind === 'interrogation') {
+    if (stop === 'waterfront') return { kind: 'street', id: 'waterfront', hour, how: '[THE SCENE]' };
     const id: RoomPlace = stop === 'hotel' ? 'hotelbar' : stop === 'courier' ? 'courier' : stop === 'jazz' ? 'jazz' : stop === 'chapel' ? 'chapel' : stop === 'pub' ? 'pub' : 'studio';
     return { kind: 'room', id, hour, how: '' };
   }

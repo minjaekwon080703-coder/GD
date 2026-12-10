@@ -2,7 +2,7 @@
 // (Night map layout.md and Gameplay.md.) Change numbers here, not in the rules code.
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront';
 
 export const NIGHT = {
   minutes: 480, // 10:00 pm to 6:00 am
@@ -69,25 +69,26 @@ export const STOP_WEIGHTS: [StopKind, number][] = [
   ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
 ];
 
-/** Rows kept for places that come later (the waterfront and the precinct). Each one still draws a random stop. */
+/** Rows kept for places that come later (the precinct). Each one still draws a random stop. */
 export const RESERVED: { place: string; lane: Lane; rows: number[] }[] = [
-  { place: 'waterfront', lane: 'docks', rows: [3, 9, 15, 21, 27, 33, 39] },
   { place: 'precinct', lane: 'downtown', rows: [14, 20, 26, 32, 38] },
 ];
 /** The suspects' places: a pin every 6 rows in its lane (rows at a shift of 0). Each lane's rows shift by 0 to 5 every night. */
-export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel';
+export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel' | 'waterfront';
 export const PLACES: { kind: PlaceKind; lane: Lane; rows: number[] }[] = [
   { kind: 'hotel', lane: 'downtown', rows: [1, 7, 13, 19, 25, 31, 37] },
   { kind: 'courier', lane: 'downtown', rows: [3, 9, 15, 21, 27, 33, 39] },
   { kind: 'jazz', lane: 'downtown', rows: [5, 11, 17, 23, 29, 35] },
   { kind: 'chapel', lane: 'hills', rows: [5, 11, 17, 23, 29, 35] },
+  // The scene from 3:15 to 3:45 (the nobody). Coyle and Crane are not built yet: before 3:15 the pier has nothing for you.
+  { kind: 'waterfront', lane: 'docks', rows: [3, 9, 15, 21, 27, 33, 39] },
 ];
 export const PLACE_SHIFT: [number, number] = [0, 5];
 
 export const STOP_NAME: Record<StopKind, string> = {
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
-  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club',
+  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront',
 };
 /** Stops that take 10 minutes once you do something there. */
 export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
@@ -118,13 +119,13 @@ export const MOREAU_SCHEDULE: { place: 'studio' | 'pub'; from: number; to: numbe
 export const MOREAU_MEANS_CLUE = 'how-i-did-it';
 
 // ---------- the other suspects (Gameplay.md, Suspect schedules) ----------
-export type SuspectId = 'vivian' | 'whitcomb' | 'deacon';
+export type SuspectId = 'vivian' | 'whitcomb' | 'deacon' | 'nobody';
 export interface SuspectDef {
   id: SuspectId; name: string; short: string;
   /** Where and when, in minutes after 10:00 pm. `back` is the jazz club's back room, behind the Choirboy. */
   schedule: { place: PlaceKind; from: number; to: number; back?: boolean }[];
-  /** What breaking them gives you to keep. */
-  prize: string;
+  /** What breaking them gives you to keep (the nobody gives nothing but his reason). */
+  prize?: string;
   prizeLine: string;
 }
 export const SUSPECTS: Record<SuspectId, SuspectDef> = {
@@ -143,8 +144,14 @@ export const SUSPECTS: Record<SuspectId, SuspectDef> = {
     schedule: [{ place: 'jazz', from: 0, to: 360, back: true }, { place: 'chapel', from: 390, to: 480 }], // 10:00 to 4:00 behind the Choirboy, then 4:30 to 6:00
     prize: 'the-negative', prizeLine: 'The Deacon breaks. You take the Negative instead of burning it.',
   },
+  // Tonight's killer: one of five, picked at random for each new game (run.nobody), the same one every loop.
+  nobody: {
+    id: 'nobody', name: 'The nobody', short: 'The nobody',
+    schedule: [{ place: 'waterfront', from: 315, to: 345 }], // the scene, 3:15 to 3:45: the only place to catch him
+    prizeLine: 'He breaks, and the reason is small.',
+  },
 };
-export const SUSPECT_IDS: SuspectId[] = ['vivian', 'whitcomb', 'deacon'];
+export const SUSPECT_IDS: SuspectId[] = ['vivian', 'whitcomb', 'deacon', 'nobody'];
 /** The Choirboy's keepsake. Not sold anywhere. */
 export const HYMNAL = 'hymnal';
 

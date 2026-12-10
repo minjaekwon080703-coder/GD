@@ -83,7 +83,7 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
     return rows;
   };
   const studio = place(places.chapel);
-  const pub = place([]);
+  const pub = place(places.waterfront); // the pub never sits on a waterfront row: it rolls that gap again
   const flashback = chokes[int(0, chokes.length - 1)]!;
 
   const rows: Stop[][] = [];

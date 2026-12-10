@@ -127,10 +127,10 @@ describe('Lyle Whitcomb', () => {
     expect(n.heat).toBe(NIGHT.heatFailedInterrogation); expect(n.suspects.whitcomb.warned).toBe(true);
     expect(suspectAt(n, 'whitcomb', 'courier', 100)).toBe(-1); expect(suspectAt(n, 'whitcomb', 'jazz', 300)).toBe(1);
     // Vivian has heard: +10% Composure
-    const v = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 60; }), 'vivian');
+    const v = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 60; c.heat = 0; }), 'vivian'); // Heat 0: no ambush on the way
     expect(v.fight!.enemies[0]!.hp).toBe(55);
     // and he himself is +25% with a lie already told
-    const w = question(visit(n, 'jazz', 'downtown', (c) => { c.clock = 300; }), 'whitcomb');
+    const w = question(visit(n, 'jazz', 'downtown', (c) => { c.clock = 300; c.heat = 0; }), 'whitcomb');
     expect(w.fight!.enemies[0]!.hp).toBe(56); expect(w.fight!.enemies[0]!.told.length).toBe(1);
   });
 });

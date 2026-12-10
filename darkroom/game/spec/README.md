@@ -100,4 +100,12 @@ Not built: the waterfront, Crane, Coyle, the precinct, Shaw, the final accusatio
 
 `python3 scripts/rigs.py` lifts the puppets straight off the Design canvas boards in `../art/boards/` into `src/ui/rigs.ts` and `src/ui/rigs.css` (both generated). Run it again whenever a board changes. In the game now: hired muscle, pickpocket, knife man, crooked cop, the three corner boys, the Deacon's two men, the random tough. Each plays its own board moves (`BOARD_MOVE` in `src/ui/art.ts` says which board move goes with which enemy move). The random tough is shown at 0.37 instead of 0.44 so his hat clears the move slip.
 
-Boards not used yet, because their fights are not built: Coyle's dockhands, the random nobody's two standing boards, Kessler's old self (both boards). The random nobody's five table boards (Puppet-random-nobody-table-1..5) are his interrogation (encounters nobody-1..5); only the test menu reaches him until the scene stop (3:15-3:45) is built.
+Boards not used yet, because their fights are not built: Coyle's dockhands, the random nobody's two standing boards, Kessler's old self (both boards).
+
+## The random nobody and the scene (added Dec 10)
+
+- A new game picks one of five nobodies (drunk, dock gang, beat cop, sailor, cab driver: Puppet-random-nobody-table-1..5) into `run.nobody`; he stays the same every loop. Picked from the seed plus `/nobody`, so the rest of the night rolls as before.
+- The waterfront is now a place: a Docks pin every 6 rows (3, 9, 15... plus the Docks shift), face-up. The pub rolls again rather than sit on its row.
+- He is there only 3:15 to 3:45 (the scene). Questioning him is an interrogation (Composure 24, I was home all night, Clam up, Bolt, Shout for help from loop 3). Bolt: gone in 2 turns (1 from loop 5) unless broken; if he gets away it counts as a failed interrogation (Heat +3) and he is gone for the night. Breaking him gives a reward pick and, for an honest catch of his lie, the memory card Nobody home.
+- Before 3:15 the waterfront offers WAIT FOR 3:15 (DRAFT, invented): the clock runs to 3:15 and he is there. After 3:45, or once he is caught or gone, the pier is empty.
+- Not built: spotting him before 3:15 at a place that fits his kind, Shaw after the catch, Coyle, the warning that changes the killer.
