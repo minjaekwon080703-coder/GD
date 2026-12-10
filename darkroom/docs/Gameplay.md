@@ -785,6 +785,16 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Each character's Nerve gets its own look** (the person, December 10, 2026; Kessler's is matches).
 - **Ray's Nerve (picked December 10, 2026, option A): rounds in a revolver cylinder.** Six chambers, loaded as Nerve fills, spent ones clicking empty as he plays; the gun a suspended cop should have turned in. Options not picked: cigarettes in a crushed pack; typewriter keys.
 - **Kessler's keepsakes cut to 8 (picked December 10, 2026, option A, spread by fit):** the **hip flask** goes to the framed suspect (it feeds Drink), the **cigarette case** to the lawyer, the **ferry timetable** and the **rosary** to Malone's sister. Kessler keeps the lighter, pocket watch, notebook, old badge, silver dollar, clipping, cargo hook and hymnal. Their effects can be rewritten by each character's thread. Options not picked: all four to the framed suspect; all four to the lawyer.
+- **What Ray carries between loops (picked December 10, 2026, option B): trail cards, not lie memories.** What he learns about Kessler's route each loop becomes a card that joins only his face-to-face with Kessler. He keeps no lie memories, so the shared suspects stay as hard in late loops as in early ones. Options not picked: yellowed 1945 file cards working like Kessler's memories; both.
+- **Ray's items (DRAFT, for the person to mark up; 3 pocket slots like Kessler):**
+
+  | Item | Sold at | Price | Effect |
+  |---|---|---|---|
+  | Speed loader | Pawn shop | $5 | Mid-fight, reload 2 rounds (+2 Nerve this turn) |
+  | Patrol car lift | Pawn shop | $5 | Cross to another lane with no walking time; at low Loyalty the car also adds +1 Heat |
+  | Teletype slip | Pawn shop | $3 | Shows Kessler's last stop on the trail and flips the face-down pins in the next 3 rows |
+  | Smelling salts | Diner | $4 | Remove 1 Wound card on the spot (usable mid-fight) |
+  | Handcuffs | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +2 Heat; not against mini bosses or Shaw |
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
