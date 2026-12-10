@@ -24,7 +24,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 - **Kessler also starts every night with the lighter** (see Keepsakes).
 
 ### Keepsakes
-Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler starts every night with the lighter.** The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
+Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler starts every night with the lighter.** The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **8 keepsakes in all** (cut from 12 on December 10, 2026: the hip flask, cigarette case, ferry timetable and rosary moved to other characters; see below). **The game code still has all 12 until the build catches up.**
 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
@@ -36,12 +36,12 @@ Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler 
 
 | Keepsake | Where from | Effect |
 |---|---|---|
-| **Hip flask** | Pawn shop | +1 Nerve on the first turn of every fight, until it runs dry at 3:00 am |
-| **Cigarette case** | Pawn shop | At the start of each fight, a **Smoke** card goes into your hand (0 Nerve, prevent 4 minutes, Fades) |
+| ~~**Hip flask**~~ (moved to the framed suspect, December 10, 2026) | Pawn shop | +1 Nerve on the first turn of every fight, until it runs dry at 3:00 am |
+| ~~**Cigarette case**~~ (moved to the lawyer, December 10, 2026) | Pawn shop | At the start of each fight, a **Smoke** card goes into your hand (0 Nerve, prevent 4 minutes, Fades) |
 | **Old badge** (from his years on the force with Shaw) | Pawn shop | Street fights you choose add no Heat until Heat reaches 4 |
 | **Lucky silver dollar** | Pawn shop | Card rewards offer 4 cards instead of 3 |
-| **Ferry timetable** | Pawn shop | Your first lane crossing each night is free, and later crossings take 10 fewer minutes |
-| **Rosary** | Pawn shop | Whenever you remove a card at the chapel, also remove a Wound |
+| ~~**Ferry timetable**~~ (moved to Malone's sister, December 10, 2026) | Pawn shop | Your first lane crossing each night is free, and later crossings take 10 fewer minutes |
+| ~~**Rosary**~~ (moved to Malone's sister, December 10, 2026) | Pawn shop | Whenever you remove a card at the chapel, also remove a Wound |
 | **The clipping** (the Courier's front page from Abrams's trial) | Pawn shop | Memory cards deal +4 damage |
 | **Cargo hook** | Iron Mike Coyle drops it | +1 Edge in every street fight |
 | **Hymnal** | The Choirboy drops it | Whenever a card echoes, prevent 2 minutes that turn |
@@ -782,6 +782,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Ray's finishes (picked December 10, 2026, option A): typewriter finishes at an all-night typing pool.** For Ray the darkroom stop is a stenographers' office, with the same rules as the darkroom finishes: **Carbon copy** (fuse two copies; plays twice the first time each fight), **Red ribbon** (retyped in red; +50% once the fight has gone long), **Struck out** (a line x'd out; costs 1 less but Fades). Options not picked: cornerman finishes at the gym; pencil notes at home between loops.
 - **Each character's Nerve gets its own look** (the person, December 10, 2026; Kessler's is matches).
 - **Ray's Nerve (picked December 10, 2026, option A): rounds in a revolver cylinder.** Six chambers, loaded as Nerve fills, spent ones clicking empty as he plays; the gun a suspended cop should have turned in. Options not picked: cigarettes in a crushed pack; typewriter keys.
+- **Kessler's keepsakes cut to 8 (picked December 10, 2026, option A, spread by fit):** the **hip flask** goes to the framed suspect (it feeds Drink), the **cigarette case** to the lawyer, the **ferry timetable** and the **rosary** to Malone's sister. Kessler keeps the lighter, pocket watch, notebook, old badge, silver dollar, clipping, cargo hook and hymnal. Their effects can be rewritten by each character's thread. Options not picked: all four to the framed suspect; all four to the lawyer.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
