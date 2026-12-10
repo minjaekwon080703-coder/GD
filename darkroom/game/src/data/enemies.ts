@@ -1,0 +1,236 @@
+// Every opponent in Prototype 1, as data: Grit or Composure, moves, and how each one
+// changes after 1:00 am and from loops 3 and 5 (Gameplay.md, Street enemy move lists).
+
+import type { Move, Tag, Trait } from '../engine/types';
+import { FIGHT } from './tuning';
+
+/** When a move or rule applies. Empty means always. */
+export interface When { late?: boolean; loop?: number; untilLate?: boolean; untilLoop?: number }
+export interface MoveRow extends Move { when?: When }
+
+export interface EnemyDef {
+  id: string;
+  name: string;
+  pool: 'grit' | 'composure';
+  /** [before 1:00, after 1:00]. Loop 1 numbers. */
+  hp: [number, number];
+  moves: MoveRow[];
+  /** A fixed order, as [move id, when it is part of the cycle]. Missing means he picks by odds. */
+  cycle?: [string, When?][];
+  traits?: [Trait, When][];
+  usualTag?: Tag;
+  crackAt?: number;
+  /** The lie a warned suspect opens with already told. */
+  openingLie?: string;
+  /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
+  lawyerAfter?: [number, When?][];
+  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5';
+}
+
+export interface EncounterDef {
+  id: string;
+  name: string;
+  kind: 'street' | 'interrogation';
+  enemies: string[];
+  /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
+  table?: boolean;
+  /** Extra enemies that walk in later: [turn, enemy id, when]. */
+  reinforce?: [number, string, When][];
+}
+
+const hit = (n: number, o: Partial<Extract<Move['fx'][number], { k: 'hit' }>> = {}): Move['fx'][number] => ({ k: 'hit', n, ...o });
+const L = FIGHT.lateJoinOdds;
+
+/** The random nobody (Gameplay.md, The random nobody): one move list, five faces. Each game picks one of them. */
+const NOBODY_MOVES: MoveRow[] = [
+  { id: 'home-all-night', name: 'I was home all night', kind: 'lie', odds: 40, lie: { id: 'home-all-night', tag: 'opportunity', block: 6, perGuard: 4 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 6 damage, and 4 more while the dock thug stands' },
+  { id: 'clam-up', name: 'Clam up', kind: 'stall', odds: 30, fx: [{ k: 'stall', n: 5 }], text: 'A Stall: 5 minutes' },
+  { id: 'bolt', name: 'Bolt', kind: 'other', odds: 30, when: { untilLoop: 5 }, fx: [{ k: 'bolt', turns: 2 }], text: 'He gets away in 2 turns unless you break him first' },
+  { id: 'bolt-fast', name: 'Bolt', kind: 'other', odds: 30, when: { loop: 5 }, fx: [{ k: 'bolt', turns: 1 }], text: 'He knows the way out: he gets away next turn unless you break him first' },
+  { id: 'shout-for-help', name: 'Shout for help', kind: 'other', odds: 15, max: 1, when: { loop: 3 }, fx: [{ k: 'backup', enemy: 'dock-thug' }], text: 'A dock thug runs in. Street cards hit him, and while he stands the lie blocks 4 more' },
+];
+const nobody = (n: 1 | 2 | 3 | 4 | 5, name: string): EnemyDef => ({
+  id: `nobody-${n}`, name, pool: 'composure', hp: [24, 24], puppet: `nob${n}`, usualTag: 'opportunity', openingLie: 'home-all-night', moves: NOBODY_MOVES,
+});
+export const NOBODIES = ['nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5'] as const;
+
+export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
+  'dock-thug': {
+    id: 'dock-thug', name: 'Dock thug', pool: 'grit', hp: [40, 55], puppet: 'dock-heavy',
+    moves: [
+      { id: 'swing', name: 'Swing', kind: 'swing', odds: 50, fx: [hit(6)], text: '6 minutes' },
+      { id: 'heavy-swing', name: 'Heavy swing', kind: 'swing', odds: 20, fx: [hit(11, { wound: true })], text: '11 minutes and a Wound' },
+      { id: 'grab', name: 'Grab', kind: 'grab', odds: 30, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
+      { id: 'dirty-boot', name: 'Dirty boot', kind: 'swing', odds: L, when: { late: true }, fx: [hit(5, { noCalm: true })], text: "5 minutes that Calm can't stop" },
+      { id: 'bottle', name: 'Bottle', kind: 'swing', odds: 15, when: { loop: 3 }, fx: [hit(8, { wound: true })], text: '8 minutes and a Wound' },
+    ],
+    traits: [['knowsYourHook', { loop: 5 }]],
+  },
+  'hired-muscle': {
+    id: 'hired-muscle', name: 'Hired muscle', pool: 'grit', hp: [60, 85], puppet: 'muscle',
+    moves: [
+      { id: 'shove', name: 'Shove', kind: 'swing', fx: [hit(4), { k: 'discardNext', n: 1 }], text: '4 minutes; discard one random card from your next hand' },
+      { id: 'wind-up', name: 'Wind up', kind: 'other', fx: [{ k: 'windup' }], text: 'Nothing now; his next Swing hits double' },
+      { id: 'swing', name: 'Swing', kind: 'swing', fx: [hit(9)], text: '9 minutes (18 and a Wound after a Wind up)' },
+      { id: 'bear-hug', name: 'Bear hug', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
+      { id: 'charge', name: 'Charge', kind: 'swing', fx: [hit(14, { halfCalm: true })], text: '14 minutes; Calm stops only half' },
+    ],
+    cycle: [['shove'], ['wind-up'], ['swing'], ['bear-hug', { late: true }], ['charge', { loop: 5 }]],
+    traits: [['shrugItOff', { loop: 3 }]],
+  },
+  pickpocket: {
+    id: 'pickpocket', name: 'Pickpocket', pool: 'grit', hp: [22, 32], puppet: 'pick',
+    moves: [
+      { id: 'lift', name: 'Lift', kind: 'other', when: { untilLoop: 3 }, fx: [{ k: 'lift', n: 5 }], text: 'Takes $5 of your cash (or all you have if less)' },
+      { id: 'lift', name: 'Lift', kind: 'other', when: { loop: 3 }, fx: [{ k: 'lift', n: 8 }], text: 'Takes $8 of your cash (or all you have if less)' },
+      { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(4)], text: '4 minutes' },
+      { id: 'trip', name: 'Trip', kind: 'swing', fx: [hit(3), { k: 'lock', n: 1 }], text: "3 minutes, and one card in your next hand can't be played" },
+      { id: 'run', name: 'Run', kind: 'run', fx: [{ k: 'run' }], text: 'Gets away at the end of the turn with your cash and the reward' },
+    ],
+    // After 1:00 Trip replaces Jab; from loop 5 he skips the middle move altogether.
+    cycle: [['lift'], ['jab', { untilLate: true, untilLoop: 5 }], ['trip', { late: true, untilLoop: 5 }], ['run']],
+  },
+  'knife-man': {
+    id: 'knife-man', name: 'Knife man', pool: 'grit', hp: [30, 44], puppet: 'knife',
+    moves: [
+      { id: 'cut', name: 'Cut', kind: 'swing', odds: 40, when: { untilLoop: 3 }, fx: [hit(4, { woundIfHurt: true })], text: "4 minutes, plus a Wound if Calm didn't stop all of it" },
+      { id: 'cut', name: 'Cut', kind: 'swing', odds: 40, when: { loop: 3 }, fx: [hit(4, { woundIfHurt: true, perWound: 2 })], text: "4 minutes, +2 for each Wound in your deck, plus a Wound if Calm didn't stop all of it" },
+      { id: 'feint', name: 'Feint', kind: 'other', odds: 30, fx: [{ k: 'feint' }], text: 'Nothing now; his next Cut ignores Calm' },
+      { id: 'lunge', name: 'Lunge', kind: 'swing', odds: 30, fx: [hit(10)], text: '10 minutes' },
+      { id: 'twist', name: 'Twist', kind: 'swing', odds: L, when: { late: true }, fx: [hit(6, { perWound: 2 })], text: '6 minutes, +2 for each Wound in your deck' },
+    ],
+    traits: [['bleed', { loop: 5 }]],
+  },
+  'crooked-cop': {
+    id: 'crooked-cop', name: 'Crooked cop', pool: 'grit', hp: [45, 65], puppet: 'cop',
+    moves: [
+      { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 40, fx: [hit(7)], text: '7 minutes' },
+      { id: 'flash-the-badge', name: 'Flash the badge', kind: 'other', odds: 30, when: { untilLoop: 3 }, fx: [{ k: 'heat', n: 1 }], text: '+1 Heat unless you beat him this turn' },
+      { id: 'flash-the-badge', name: 'Flash the badge', kind: 'other', odds: 30, when: { loop: 3 }, fx: [{ k: 'heat', n: 2 }], text: '+2 Heat unless you beat him this turn' },
+      { id: 'call-backup', name: 'Call backup', kind: 'backup', odds: 30, max: 1, when: { untilLoop: 5 }, fx: [{ k: 'backup', enemy: 'dock-thug' }], text: 'A dock thug joins' },
+      { id: 'call-backup', name: 'Call backup', kind: 'backup', odds: 30, max: 2, when: { loop: 5 }, fx: [{ k: 'backup', enemy: 'dock-thug' }], text: 'A dock thug joins' },
+      { id: 'cuffs', name: 'Cuffs', kind: 'grab', odds: L, when: { late: true }, fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
+    ],
+  },
+  'corner-boy': {
+    id: 'corner-boy', name: 'Corner boy', pool: 'grit', hp: [14, 20], puppet: 'boys',
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', odds: 60, fx: [hit(3)], text: '3 minutes' },
+      { id: 'mouth-off', name: 'Mouth off', kind: 'other', odds: 25, when: { untilLoop: 5 }, fx: [{ k: 'mouthOff' }], text: "Next turn, every corner boy's Jab costs 2 more minutes" },
+      { id: 'mouth-off', name: 'Mouth off', kind: 'other', odds: 25, when: { loop: 5 }, fx: [{ k: 'mouthOff', lock: 1 }], text: "Next turn, every corner boy's Jab costs 2 more minutes, and one card in your next hand can't be played" },
+      { id: 'scatter', name: 'Scatter', kind: 'run', odds: 15, onlyWhenAlone: true, fx: [{ k: 'run' }], text: 'He Runs: gone next turn, with the reward' },
+    ],
+    traits: [['gangUp', { late: true }]],
+  },
+  'deacons-man': {
+    id: 'deacons-man', name: "The Deacon's man", pool: 'grit', hp: [35, 50], puppet: 'men',
+    moves: [
+      { id: 'sap', name: 'Sap', kind: 'swing', odds: 45, fx: [hit(8)], text: '8 minutes' },
+      { id: 'hold-him', name: 'Hold him', kind: 'grab', odds: 35, when: { untilLoop: 3 }, fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
+      { id: 'hold-him', name: 'Hold him', kind: 'grab', odds: 35, when: { loop: 3 }, fx: [{ k: 'lock', n: 2 }, { k: 'wound' }], text: "Two cards in your next hand can't be played, and a Wound" },
+      { id: 'message', name: 'Message from the Deacon', kind: 'other', odds: 20, when: { untilLoop: 5 }, fx: [{ k: 'heat', n: 1 }, { k: 'wound' }], text: '+1 Heat and a Wound' },
+      { id: 'message', name: 'Message from the Deacon', kind: 'other', odds: 20, when: { loop: 5 }, fx: [{ k: 'heat', n: 2 }, { k: 'wound' }], text: '+2 Heat and a Wound' },
+      { id: 'work-him-over', name: 'Work him over', kind: 'swing', odds: L, when: { late: true }, fx: [hit(5, { times: 2 })], text: '5 minutes, twice' },
+    ],
+  },
+  moreau: {
+    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau', usualTag: 'means', crackAt: 3, openingLie: 'small-lie',
+    traits: [['toldBefore', { loop: 5 }]],
+    moves: [
+      { id: 'small-lie', name: 'Small lie', kind: 'lie', odds: 45, lie: { id: 'small-lie', tag: 'means', block: 4 }, fx: [], text: 'A Means lie. Once told, it blocks the next 4 damage' },
+      { id: 'fake-alibi', name: 'Fake alibi', kind: 'lie', odds: 20, lie: { id: 'fake-alibi', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
+      { id: 'fuss', name: 'Fuss with the trays', kind: 'stall', odds: 20, fx: [{ k: 'stall', n: 6 }], text: 'A Stall: 6 minutes' },
+      { id: 'lawyer', name: 'Ask for a lawyer', kind: 'other', odds: 15, max: 1, fx: [{ k: 'lawyer', turns: 5 }], text: 'He walks out in 5 turns unless you break him first' },
+      { id: 'burn-the-negatives', name: 'Burn the negatives', kind: 'stall', odds: 15, when: { loop: 3 }, fx: [{ k: 'stall', n: 8 }, { k: 'evidenceTax', n: 1 }], text: 'A Stall: 8 minutes, and Evidence cards cost 1 more next turn' },
+    ],
+  },
+  // ---- the other suspects (Gameplay.md, Suspect move lists) ----
+  vivian: {
+    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man',
+    traits: [['doubleGuilt', {}]],
+    cycle: [['silence'], ['hard-look'], ['last-story', { loop: 3 }], ['good-man'], ['composes']],
+    moves: [
+      { id: 'silence', name: 'Silence', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+      { id: 'hard-look', name: 'Hard look', kind: 'other', fx: [{ k: 'give', card: 'regret', to: 'deck' }], text: 'Adds a Regret to your deck' },
+      { id: 'last-story', name: 'His last story', kind: 'other', when: { loop: 3 }, fx: [{ k: 'give', card: 'regret', to: 'deck' }, { k: 'dirtyDiscount', n: 1 }], text: 'Adds a Regret to your deck, and Dirty cards cost 1 less Nerve next turn' },
+      { id: 'good-man', name: 'He was a good man', kind: 'lie', lie: { id: 'good-man', tag: 'motive', block: 12 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 12 damage' },
+      { id: 'composes', name: 'Composes herself', kind: 'other', fx: [{ k: 'heal', n: 6 }], text: 'Gets back 6 Composure' },
+    ],
+  },
+  whitcomb: {
+    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [45, 45], puppet: 'whitcomb', usualTag: 'opportunity', openingLie: 'smooth-lie',
+    lawyerAfter: [[7, { untilLoop: 5 }], [6, { loop: 5 }]],
+    moves: [
+      { id: 'smooth-lie', name: 'Smooth lie', kind: 'lie', odds: 40, lie: { id: 'smooth-lie', tag: 'opportunity', block: 8 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 8 damage' },
+      { id: 'make-a-call', name: 'Make a call', kind: 'stall', odds: 25, fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
+      { id: 'the-envelope', name: 'The envelope', kind: 'other', odds: 20, max: 2, fx: [{ k: 'give', card: 'envelope', to: 'hand', fades: true }], text: 'Slides an Envelope into your hand' },
+      { id: 'hurry-lawyer', name: 'Hurry the lawyer', kind: 'other', odds: 15, fx: [{ k: 'hurry' }], text: 'His lawyer arrives a turn sooner' },
+      { id: 'late-edition', name: 'Run it in the late edition', kind: 'other', odds: 15, when: { loop: 3 }, fx: [{ k: 'lateEdition', heat: 1, need: 10 }], text: '+1 Heat, unless you deal him 10 Composure damage this turn' },
+    ],
+  },
+  deacon: {
+    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'deacon', openingLie: 'sermon-motive',
+    traits: [['absolution', { loop: 5 }]],
+    cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage']],
+    moves: [
+      { id: 'sermon-motive', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-motive', tag: 'motive', block: 10, perGuard: 5 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'sermon-means', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-means', tag: 'means', block: 10, perGuard: 5 }, fx: [], text: 'A Means lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'sermon-opportunity', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-opportunity', tag: 'opportunity', block: 10, perGuard: 5 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
+      { id: 'nod', name: 'Nod to the boys', kind: 'other', fx: [{ k: 'nod' }], text: 'Every bodyguard hits you this turn' },
+      { id: 'pour', name: 'Pour a drink', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+      { id: 'leverage', name: 'Leverage', kind: 'other', fx: [{ k: 'give', card: 'doubt', to: 'deck' }], text: 'Adds a Doubt to your deck' },
+    ],
+  },
+  'nobody-1': nobody(1, 'A drunk'),
+  'nobody-2': nobody(2, 'A dock-gang man'),
+  'nobody-3': nobody(3, 'A beat cop'),
+  'nobody-4': nobody(4, 'A sailor'),
+  'nobody-5': nobody(5, 'A cab driver'),
+  bodyguard: {
+    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'men',
+    moves: [
+      { id: 'swing', name: 'Swing', kind: 'swing', odds: 60, fx: [hit(6)], text: '6 minutes' },
+      { id: 'grab', name: 'Grab', kind: 'grab', odds: 40, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
+    ],
+  },
+  choirboy: {
+    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'choir',
+    cycle: [['jab'], ['counter'], ['hook'], ['verse']],
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },
+      { id: 'counter', name: 'Counter', kind: 'other', fx: [{ k: 'counter', n: 5 }], text: 'This turn, every clean Strike you play costs you 5 minutes' },
+      { id: 'hook', name: 'Hook', kind: 'swing', fx: [hit(14)], text: '14 minutes' },
+      { id: 'verse', name: 'Verse', kind: 'other', fx: [{ k: 'verse', n: 2 }], text: 'He sings: +2 minutes on all his punches for the rest of the fight' },
+    ],
+  },
+};
+
+export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
+  'dock-thug': { id: 'dock-thug', name: 'Dock thug', kind: 'street', enemies: ['dock-thug'] },
+  'hired-muscle': { id: 'hired-muscle', name: 'Hired muscle', kind: 'street', enemies: ['hired-muscle'] },
+  pickpocket: { id: 'pickpocket', name: 'Pickpocket', kind: 'street', enemies: ['pickpocket'] },
+  'knife-man': { id: 'knife-man', name: 'Knife man', kind: 'street', enemies: ['knife-man'] },
+  'crooked-cop': { id: 'crooked-cop', name: 'Crooked cop', kind: 'street', enemies: ['crooked-cop'] },
+  'corner-boys': { id: 'corner-boys', name: 'Corner boys', kind: 'street', enemies: ['corner-boy', 'corner-boy', 'corner-boy'], reinforce: [[2, 'corner-boy', { loop: 3 }]] },
+  'cop-and-thug': { id: 'cop-and-thug', name: 'Crooked cop and a dock thug', kind: 'street', enemies: ['crooked-cop', 'dock-thug'] },
+  'deacons-men': { id: 'deacons-men', name: "The Deacon's men", kind: 'street', enemies: ['deacons-man', 'deacons-man'] },
+  moreau: { id: 'moreau', name: 'Felix Moreau', kind: 'interrogation', enemies: ['moreau'] },
+  vivian: { id: 'vivian', name: 'Vivian Lark', kind: 'interrogation', enemies: ['vivian'] },
+  whitcomb: { id: 'whitcomb', name: 'Lyle Whitcomb', kind: 'interrogation', enemies: ['whitcomb'] },
+  deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },
+  // From loop 3, in the jazz club's back room only: Another chair at the table
+  'deacon-back': { id: 'deacon-back', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard', 'bodyguard'] },
+  // The random nobody, caught at the scene (3:15-3:45). table: a dock thug who runs in is hit with street cards.
+  'nobody-1': { id: 'nobody-1', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-1'] },
+  'nobody-2': { id: 'nobody-2', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-2'] },
+  'nobody-3': { id: 'nobody-3', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-3'] },
+  'nobody-4': { id: 'nobody-4', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-4'] },
+  'nobody-5': { id: 'nobody-5', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-5'] },
+  choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
+};
+
+/** The six regular street fights, in the order the lane odds are written. */
+export const STREET_ENCOUNTERS = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys'] as const;
+
+/** Moreau's first lie: the one a warned (or loop 5) Moreau opens with already told. */
+export const MOREAU_OPENING_LIE = 'small-lie';

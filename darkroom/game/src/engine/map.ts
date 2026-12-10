@@ -1,0 +1,129 @@
+// Rolling the night map from the seed (Night map layout.md): where the lanes split,
+// where the bridge is, the three chokepoints, the studio and pub rows, and every stop.
+// Pure: the same random state always gives the same map.
+
+import { LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
+import { nextInt, pickWeighted, type Rng } from './rng';
+
+export interface Stop {
+  row: number;
+  lane: Lane;
+  kind: StopKind;
+  /** Face-up: the player can see what it is. */
+  up: boolean;
+  /** The later place this row is kept for (a random stop in the prototype). */
+  reserved?: string;
+}
+
+export interface NightMap {
+  /** rows[0] is row 1. Each row lists its stops left to right. */
+  rows: Stop[][];
+  /** First and last row of the split and of the bridge. */
+  split: [number, number];
+  bridge: [number, number];
+  chokes: number[];
+  flashback: number;
+  studio: number[];
+  pub: number[];
+  /** The rows of the suspects' places tonight, after each lane's shift. */
+  places: Record<PlaceKind, number[]>;
+  shift: { docks: number; downtown: number; hills: number };
+}
+
+const between = (r: number, [a, b]: [number, number]): boolean => r >= a && r <= b;
+
+/** The lanes that exist on a row, left to right. */
+export function lanesOf(m: Pick<NightMap, 'split' | 'bridge' | 'chokes'>, row: number): Lane[] {
+  if (m.chokes.includes(row)) return ['street'];
+  if (between(row, m.bridge)) return ['docks', 'hills'];
+  if (between(row, m.split)) return ['docks', 'downtown', 'market', 'hills'];
+  return ['docks', 'downtown', 'hills'];
+}
+
+export function rollMap(rng0: Rng): [NightMap, Rng] {
+  let rng = rng0;
+  const int = (a: number, b: number): number => { const [v, r] = nextInt(rng, a, b); rng = r; return v; };
+
+  // 1. the split, 2. the bridge (after the split has ended), 3. the chokepoints in the rows left free
+  const s0 = int(MAP.split.from, MAP.split.to);
+  const split: [number, number] = [s0, s0 + MAP.split.length - 1];
+  const b0 = int(Math.max(MAP.bridge.from, split[1] + 1), MAP.bridge.to);
+  const bridge: [number, number] = [b0, b0 + MAP.bridge.length - 1];
+  const chokes: number[] = [];
+  for (const [a, b] of MAP.chokeBands) {
+    const free: number[] = [];
+    for (let r = a; r <= b; r++) if (!between(r, split) && !between(r, bridge)) free.push(r);
+    // A band with no free row can't happen with these numbers; if the numbers change, take the row after the band.
+    chokes.push(free.length ? free[int(0, free.length - 1)]! : b + 1);
+  }
+  const shape = { split, bridge, chokes };
+
+  // The suspects' places: one shift for each lane, added to every row of that lane's places.
+  const shift = { docks: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), downtown: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), hills: int(PLACE_SHIFT[0], PLACE_SHIFT[1]) };
+  const shifted = (lane: Lane, rows: number[]): number[] => rows.map((r) => r + shift[lane as 'docks' | 'downtown' | 'hills']).filter((r) => r <= MAP.rows);
+  const places = Object.fromEntries(PLACES.map((x) => [x.kind, shifted(x.lane, x.rows)])) as Record<PlaceKind, number[]>;
+
+  // Moreau's places: the first on a row in 1-3, then one every 3-5 rows, never on a chokepoint row,
+  // and never on a row one of the suspects' places has in that lane (it rolls that gap again).
+  const place = (avoid: number[]): number[] => {
+    const rows: number[] = [];
+    const roll = (from: number, [a, b]: readonly [number, number]): number => {
+      let r = from + int(a, b);
+      for (let tries = 0; tries < 12 && avoid.includes(r); tries++) r = from + int(a, b);
+      while (avoid.includes(r)) r++; // every roll landed on a place: take the next free row
+      return r;
+    };
+    let r = roll(0, MAP.place.first);
+    while (r <= MAP.rows) {
+      while (chokes.includes(r) || avoid.includes(r)) r++; // DRAFT (invented): a place that lands on a chokepoint moves up one row
+      if (r > MAP.rows) break;
+      rows.push(r);
+      r = roll(r, MAP.place.gap);
+    }
+    return rows;
+  };
+  const studio = place(places.chapel);
+  const pub = place(places.waterfront); // the pub never sits on a waterfront row: it rolls that gap again
+  const flashback = chokes[int(0, chokes.length - 1)]!;
+
+  const rows: Stop[][] = [];
+  for (let row = 1; row <= MAP.rows; row++) {
+    const stops: Stop[] = [];
+    for (const lane of lanesOf(shape, row)) {
+      const random = (): StopKind => { const [k, r] = pickWeighted(rng, STOP_WEIGHTS); rng = r; return k; };
+      if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : { row, lane, kind: random(), up: true }); continue; }
+      if (lane === 'hills' && studio.includes(row)) { stops.push({ row, lane, kind: 'studio', up: true }); continue; }
+      if (lane === 'docks' && pub.includes(row)) { stops.push({ row, lane, kind: 'pub', up: true }); continue; }
+      const here = PLACES.find((x) => x.lane === lane && places[x.kind].includes(row));
+      if (here) { stops.push({ row, lane, kind: here.kind, up: true }); continue; }
+      const reserved = RESERVED.find((x) => x.lane === lane && shifted(x.lane, x.rows).includes(row))?.place;
+      stops.push({ row, lane, kind: random(), up: false, ...(reserved ? { reserved } : {}) });
+    }
+    rows.push(stops);
+  }
+  return [{ rows, split, bridge, chokes, flashback, studio, pub, places, shift }, rng];
+}
+
+export const stopAt = (m: NightMap, row: number, lane: Lane): Stop | undefined => m.rows[row - 1]?.find((s) => s.lane === lane);
+
+/**
+ * How many lanes a walk crosses, from `from` on one row to `to` on the next.
+ * Following a split, a merge or a chokepoint counts as staying in your own lane (0).
+ */
+export function lanesCrossed(m: NightMap, row: number, from: Lane, to: Lane): number {
+  const next = lanesOf(m, row + 1);
+  if (!next.includes(to)) return -1;
+  if (from === 'street' || to === 'street') return 0; // into or out of a chokepoint: any lane is your own
+  const here = lanesOf(m, row);
+  // The lanes on the next row that count as "your own".
+  const own: Lane[] = [];
+  if (next.includes(from)) own.push(from);
+  if (from === 'downtown' && next.includes('market') && !here.includes('market')) own.push('market'); // the split opens
+  if (from === 'market' && !next.includes('market')) own.push(next.includes('downtown') ? 'downtown' : 'hills'); // the Market rejoins
+  if (from === 'downtown' && !next.includes('downtown')) own.push('docks'); // the bridge: Downtown merges into the Docks
+  if (from === 'docks' && next.includes('downtown') && !here.includes('downtown')) own.push('downtown'); // Downtown opens again
+  if (!own.length) own.push(next[0]!);
+  const pos = (l: Lane): number => next.indexOf(l);
+  void LANE_ORDER;
+  return Math.min(...own.map((o) => Math.abs(pos(o) - pos(to))));
+}

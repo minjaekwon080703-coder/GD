@@ -1,0 +1,268 @@
+// Music and sound (darkroom/docs/Sound.md). The files are in art/audio/ (served as audio/...);
+// where each one came from, and its license, is in art/audio/CREDITS.md.
+//
+// How it works:
+//  - Nothing plays until the first click or key press (browsers block sound before that).
+//  - The screen says where we are with setScene() after every draw. The music, the rain, the
+//    clock's tick and the phone-line hiss follow it on their own, fading in and out.
+//  - Short sounds (a stamp, a card, the lighter) are played by name with sfx().
+//  - The settings form's MUSIC row (music and rain) and SOUND row (effects), 0 to 4, set two volume knobs. The lowest box is off.
+
+export type Track = 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio';
+export type Rain = 'out' | 'in' | 'off' | 'pour';
+export interface Scene {
+  /** The score or the place's own music, or none. */
+  music: Track | null;
+  rain: Rain;
+  /** The night's clock in minutes after 10:00 pm: the rain eases toward 5:00. */
+  clock: number;
+  /** The wall clock ticking (fights and interrogations). */
+  tick: boolean;
+  /** The voice's phone line. */
+  hiss: boolean;
+}
+export type Sfx = 'stamp' | 'tear' | 'draw' | 'slide' | 'pin' | 'string' | 'lighter' | 'burn' | 'bell' | 'reel' | 'phone' | 'type';
+
+const TRACKS: Record<Track, string> = {
+  docks: 'audio/music/night-on-the-docks-trumpet.mp3', // the sparse score: title and night map
+  street: 'audio/music/deadly-roulette.mp3',          // street fights
+  grill: 'audio/music/bass-walker.mp3',               // interrogations: a lone walking bass under the clock
+  club: 'audio/music/spy-glass.mp3',                  // the jazz club's band
+  pub: 'audio/music/fig-leaf-rag-distressed.mp3',     // the pub piano
+  radio: 'audio/music/night-in-venice.mp3',           // the diner's radio (played through a small speaker)
+};
+/** Each track's level in the mix, before the MUSIC knob. The places' own music sits a little under the score. */
+const TRACK_GAIN: Record<Track, number> = { docks: 0.8, street: 0.75, grill: 0.85, club: 0.6, pub: 0.6, radio: 0.75 };
+const SFX_GAIN: Record<Sfx, number> = {
+  stamp: 0.7, tear: 0.35, draw: 0.35, slide: 0.4, pin: 0.45, string: 0.3, lighter: 0.6, burn: 0.55,
+  bell: 0.45, reel: 0.7, phone: 0.55, type: 0.22,
+};
+const LOOPS = ['rain', 'downpour', 'tick', 'hiss'] as const;
+type Loop = (typeof LOOPS)[number];
+/** The rain and the downpour ride with the music (MUSIC row): the rain's level is the mix the player chose by ear,
+ *  music at full and the rain well under it. The tick and the hiss are effects (SOUND row). */
+const LOOP_GAIN: Record<Loop, number> = { rain: 0.066, downpour: 0.12, tick: 0.45, hiss: 0.35 };
+/** A level box (0 to 4) as a volume. Squared, so each box sounds like an even step. */
+const LEVEL = [0, 0.12, 0.3, 0.58, 1];
+const FADE = 1.2;
+
+let ctx: AudioContext | null = null;
+let master: GainNode, musicBus: GainNode, sfxBus: GainNode, rainFilter: BiquadFilterNode;
+let levels = { music: 3, sound: 4 };
+let scene: Scene = { music: null, rain: 'off', clock: 0, tick: false, hiss: false };
+const buffers = new Map<string, AudioBuffer>();
+const loading = new Map<string, Promise<AudioBuffer | null>>();
+const loops = new Map<Loop, { src: AudioBufferSourceNode | null; gain: GainNode }>();
+const tracks = new Map<Track, { el: HTMLAudioElement; gain: GainNode }>();
+let playing: Track | null = null;
+
+/** Set the two knobs (the settings form's rows, 0 to 4). */
+export function setLevels(music: number, sound: number): void {
+  levels = { music, sound };
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  musicBus.gain.setTargetAtTime(LEVEL[music] ?? 0, t, 0.05);
+  sfxBus.gain.setTargetAtTime(LEVEL[sound] ?? 0, t, 0.05);
+  apply();
+}
+
+/** Call on the first click or key press. Safe to call again. */
+export function unlock(): void {
+  if (ctx) { if (ctx.state === 'suspended') void ctx.resume(); return; }
+  const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AC) return;
+  ctx = new AC();
+  master = ctx.createGain();
+  // effects can be loud now: a gentle limiter keeps several at once from clipping
+  const limit = ctx.createDynamicsCompressor();
+  limit.threshold.value = -6; limit.knee.value = 6; limit.ratio.value = 8; limit.attack.value = 0.003; limit.release.value = 0.2;
+  master.connect(limit); limit.connect(ctx.destination);
+  musicBus = ctx.createGain(); musicBus.connect(master);
+  sfxBus = ctx.createGain(); sfxBus.connect(master);
+  // Indoors the rain is heard through the walls: only its low rumble gets in.
+  rainFilter = ctx.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 20000; rainFilter.connect(musicBus);
+  setLevels(levels.music, levels.sound);
+  for (const name of ['stamp', 'draw', 'slide', 'tear', 'pin', 'string'] as const) void load(`audio/sfx/${name}.mp3`);
+  apply();
+}
+
+function load(url: string): Promise<AudioBuffer | null> {
+  const have = buffers.get(url);
+  if (have) return Promise.resolve(have);
+  let p = loading.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(url))))
+      .then((data) => ctx!.decodeAudioData(data))
+      .then((b) => { buffers.set(url, b); return b; })
+      .catch(() => null); // a missing file is silence, never an error on screen
+    loading.set(url, p);
+  }
+  return p;
+}
+
+/** Where we are now. Cheap to call after every draw: nothing changes unless the scene does. */
+export function setScene(next: Scene): void {
+  const same = next.music === scene.music && next.rain === scene.rain && next.tick === scene.tick && next.hiss === scene.hiss &&
+    Math.floor(next.clock / 10) === Math.floor(scene.clock / 10);
+  scene = next;
+  if (!same) apply();
+}
+
+function apply(): void {
+  if (!ctx) return;
+  const t = ctx.currentTime, s = scene;
+  // the music
+  const want = (LEVEL[levels.music] ?? 0) > 0 ? s.music : null;
+  if (want !== playing) {
+    if (playing) fadeOut(playing);
+    if (want) fadeIn(want);
+    playing = want;
+  }
+  // the rain: all night, easing from 3:00 toward 5:00 (when it is a third of what it was)
+  const ease = s.clock <= 300 ? 1 : Math.max(0.35, 1 - ((s.clock - 300) / 120) * 0.65);
+  rainFilter.frequency.setTargetAtTime(s.rain === 'in' ? 650 : 20000, t, 0.3);
+  loop('rain', s.rain === 'out' || s.rain === 'in' ? (s.rain === 'in' ? 1.3 : 1) * ease : 0, rainFilter);
+  loop('downpour', s.rain === 'pour' ? 1 : 0, musicBus);
+  loop('tick', s.tick ? 1 : 0, sfxBus);
+  loop('hiss', s.hiss ? 1 : 0, sfxBus);
+}
+
+function fadeIn(name: Track): void {
+  let tr = tracks.get(name);
+  if (!tr) {
+    const el = new Audio(TRACKS[name]);
+    el.loop = true; el.preload = 'auto';
+    const gain = ctx!.createGain(); gain.gain.value = 0;
+    let node: AudioNode = ctx!.createMediaElementSource(el);
+    if (name === 'radio') {
+      // a small radio across the room: no deep bass, no top
+      const lo = ctx!.createBiquadFilter(); lo.type = 'highpass'; lo.frequency.value = 380;
+      const hi = ctx!.createBiquadFilter(); hi.type = 'lowpass'; hi.frequency.value = 3200;
+      node.connect(lo); lo.connect(hi); node = hi;
+    }
+    node.connect(gain); gain.connect(musicBus);
+    tr = { el, gain };
+    tracks.set(name, tr);
+  }
+  const t = ctx!.currentTime;
+  tr.gain.gain.cancelScheduledValues(t);
+  tr.gain.gain.setValueAtTime(tr.gain.gain.value, t);
+  tr.gain.gain.linearRampToValueAtTime(TRACK_GAIN[name], t + FADE);
+  void tr.el.play().catch(() => { /* blocked until a click: the next scene change tries again */ playing = null; });
+}
+function fadeOut(name: Track): void {
+  const tr = tracks.get(name);
+  if (!tr) return;
+  const t = ctx!.currentTime;
+  tr.gain.gain.cancelScheduledValues(t);
+  tr.gain.gain.setValueAtTime(tr.gain.gain.value, t);
+  tr.gain.gain.linearRampToValueAtTime(0, t + FADE);
+  const el = tr.el;
+  window.setTimeout(() => { if (playing !== name) el.pause(); }, FADE * 1000 + 100);
+}
+
+/** A loop's volume: 0 stops it (after a fade). */
+function loop(name: Loop, vol: number, out: AudioNode): void {
+  let l = loops.get(name);
+  if (!l) {
+    if (vol <= 0) return;
+    const gain = ctx!.createGain(); gain.gain.value = 0; gain.connect(out);
+    l = { src: null, gain };
+    loops.set(name, l);
+  }
+  const t = ctx!.currentTime, target = vol * LOOP_GAIN[name];
+  l.gain.gain.setTargetAtTime(target, t, vol > 0 ? 0.6 : 0.25);
+  if (vol > 0 && !l.src) {
+    const ll = l;
+    const src = ctx!.createBufferSource();
+    ll.src = src;
+    void load(`audio/sfx/${name}.mp3`).then((b) => {
+      if (!b || ll.src !== src) return;
+      src.buffer = b; src.loop = true; src.connect(ll.gain);
+      src.start(0, name === 'rain' || name === 'downpour' ? Math.random() * b.duration : 0);
+    });
+  } else if (vol <= 0 && l.src) {
+    const src = l.src;
+    l.src = null;
+    window.setTimeout(() => { try { src.stop(); } catch { /* never started */ } }, 1500);
+  }
+}
+
+/** Every sound cuts out at once (6:00). */
+export function silence(): void {
+  scene = { music: null, rain: 'off', clock: scene.clock, tick: false, hiss: false };
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const tr of tracks.values()) { tr.gain.gain.cancelScheduledValues(t); tr.gain.gain.setValueAtTime(0, t); tr.el.pause(); }
+  playing = null;
+  for (const l of loops.values()) { l.gain.gain.cancelScheduledValues(t); l.gain.gain.setValueAtTime(0, t); if (l.src) { try { l.src.stop(); } catch { /* fine */ } l.src = null; } }
+  for (const s of oneShots) { try { s.stop(); } catch { /* fine */ } }
+  oneShots.clear();
+  hush++;
+}
+
+const oneShots = new Set<AudioBufferSourceNode>();
+/** Goes up at each silence(), so a sound still loading from before it never plays after it. */
+let hush = 0;
+export interface SfxOpts {
+  /** Seconds from now. */
+  at?: number;
+  /** Playback speed (also the pitch). */
+  rate?: number;
+  /** Times the sound's own level. */
+  vol?: number;
+  /** Played backwards: an echo's sound, like the photo negative. */
+  reverse?: boolean;
+  /** Muffled, as if far off (the tower clock). */
+  far?: boolean;
+  /** Start this far into the file, and play only this long (seconds). */
+  from?: number; len?: number;
+  /** Speed up from rate to this by the end (the rewinding reel). */
+  rateTo?: number;
+}
+/** Play a short sound by name. Silent before the first click, or with the SOUND row at its lowest box. */
+export function sfx(name: Sfx, o: SfxOpts = {}): void {
+  if (!ctx || !(LEVEL[levels.sound] ?? 0)) return;
+  const boost = 1.8; // effects sit well forward of the music
+  const c = ctx, when = c.currentTime + (o.at ?? 0), quiet = hush;
+  void load(`audio/sfx/${name}.mp3`).then((b) => {
+    if (!b || quiet !== hush) return;
+    const src = c.createBufferSource();
+    src.buffer = o.reverse ? reversed(b) : b;
+    const rate = o.rate ?? 1;
+    src.playbackRate.setValueAtTime(rate, Math.max(when, c.currentTime));
+    if (o.rateTo) src.playbackRate.linearRampToValueAtTime(o.rateTo, Math.max(when, c.currentTime) + (o.len ?? b.duration) / ((rate + o.rateTo) / 2));
+    const g = c.createGain(); g.gain.value = SFX_GAIN[name] * boost * (o.vol ?? 1);
+    let node: AudioNode = src;
+    if (o.far) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; src.connect(f); node = f; }
+    node.connect(g); g.connect(sfxBus);
+    oneShots.add(src);
+    src.onended = () => oneShots.delete(src);
+    if (o.len !== undefined) src.start(Math.max(when, c.currentTime), o.from ?? 0, o.len);
+    else src.start(Math.max(when, c.currentTime), o.from ?? 0);
+  });
+}
+const backwards = new WeakMap<AudioBuffer, AudioBuffer>();
+function reversed(b: AudioBuffer): AudioBuffer {
+  let r = backwards.get(b);
+  if (!r) {
+    r = ctx!.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+    for (let ch = 0; ch < b.numberOfChannels; ch++) r.getChannelData(ch).set(b.getChannelData(ch).slice().reverse());
+    backwards.set(b, r);
+  }
+  return r;
+}
+
+/** One key of the typewriter (the file holds four keys, a quarter second apart). pitch: each speaker's own. */
+export function typeKey(pitch = 1): void {
+  sfx('type', { from: Math.floor(Math.random() * 4) * 0.25, len: 0.13, rate: pitch * (0.94 + Math.random() * 0.12) });
+}
+/** The tower clock strikes the hour (1 to 12 strokes), far off across the city. */
+export function strike(hour: number): void {
+  for (let i = 0; i < hour; i++) sfx('bell', { at: i * 1.7, far: true, vol: 0.8 });
+}
+
+/** What is playing, for tests and the dev menu. */
+export function state(): { on: boolean; music: Track | null; loops: Loop[]; levels: { music: number; sound: number } } {
+  return { on: ctx?.state === 'running', music: playing, loops: [...loops].filter(([, l]) => l.src).map(([k]) => k), levels: { ...levels } };
+}

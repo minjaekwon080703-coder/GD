@@ -1,0 +1,381 @@
+// Every shape of data the rules use. All of it is plain data (numbers, text, lists),
+// so a whole fight can be saved, copied and replayed.
+
+import type { Rng } from './rng';
+
+// ---------- cards ----------
+
+export type Side = 'street' | 'interrogation' | 'both';
+export type FightKind = 'street' | 'interrogation';
+/** What a card does. 'strike/pressure' is a Strike in street fights and Pressure in interrogations. */
+export type CardType = 'strike' | 'pressure' | 'strike/pressure' | 'evidence' | 'calm' | 'echo' | 'habit' | 'memory' | 'wound' | 'doubt';
+export type Paper = 'starter' | 'newsprint' | 'casefile' | 'photo' | 'silver' | 'bone' | 'junk';
+export type Tag = 'motive' | 'means' | 'opportunity' | 'none' | 'any';
+export type Status = 'dazed' | 'winded' | 'sweating' | 'flustered';
+export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' | 'clock' | 'memory' | 'junk';
+
+/** A number that may change when the card is upgraded: [normal, upgraded]. */
+export type N = number | [number, number];
+
+/** Things the cards count. */
+export type Counter =
+  | 'otherStrikes' // Strikes already played this turn (Dirty and echoed Strikes count)
+  | 'minutesLost' // minutes lost this fight (hits, Stalls, your own costs; not the 3-minute ticks)
+  | 'liesCaught' // lies cancelled or torn down this fight
+  | 'lastMoveMinutes' // what the opponent's last move tried to cost you, before Calm
+  | 'composureLost'; // Composure the suspect has already lost this fight
+
+export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
+
+export type Cond =
+  | { shown: MoveKind[] } // the target's shown move is one of these kinds
+  | { shownLie: true } // the shown move is a lie (real or made)
+  | { targetHas: Status }
+  | { atLeast: [Counter, number] };
+
+export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty';
+
+export type Flag =
+  | 'rhythm' // the third Strike each turn deals double
+  | 'strikePlus' // Strikes deal +n
+  | 'killerInstinct' // each Strike gives the next Strike this turn +n
+  | 'scarTissue' // Wounds can be played for 0: n damage, then Burn
+  | 'anyTag' // Evidence cancels any lie, whatever its tag
+  | 'polygraph' // every shown move is also a lie with the suspect's usual tag
+  | 'dirtyFree' // Dirty cards cost 0
+  | 'secondTake' // the first card played each turn echoes next turn
+  | 'nerveUp'; // +n Nerve every turn
+
+/** The small reusable pieces that card effects are built from. */
+export type Effect =
+  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number }; times?: N | 'X'; all?: boolean }
+  | { k: 'calm'; n: N }
+  | { k: 'draw'; n: N }
+  | { k: 'drawEvidence'; n: N; shownTag?: boolean }
+  | { k: 'status'; s: Status; n: N; all?: boolean }
+  | { k: 'edge'; n: N }
+  | { k: 'cool'; n: N }
+  | { k: 'nerve'; n: N }
+  | { k: 'pay'; n: N } // lose minutes as your own cost
+  | { k: 'debt'; n: N } // lose minutes at the start of next turn
+  | { k: 'addCard'; card: string; n: N; fades?: boolean }
+  | { k: 'if'; cond: Cond; then: Effect[]; else?: Effect[] }
+  | { k: 'evidence'; tag: Tag; bonus: N } // cancel a matching shown lie (+bonus) or tear down a told one (+half)
+  | { k: 'memory'; lie: string; n: N } // cancel or tear down one named lie
+  | { k: 'makeLie' } // the shown move becomes a lie with the usual tag
+  | { k: 'peek'; n: N } // see more of the opponent's coming moves
+  | { k: 'cancelMove'; only?: MoveKind[] } // the shown move doesn't happen
+  | { k: 'loseHalf' } // the target loses half of what it has left
+  | { k: 'stripLies' } // every told lie loses its block
+  | { k: 'echoSelf' } // this card echoes next turn
+  | { k: 'echoLast'; times?: number } // next turn, replay the last card played this turn
+  | { k: 'replayLast' } // right now, replay the last card played this turn
+  | { k: 'echoMostExpensive' }
+  | { k: 'echoCosts'; costs: number[] } // next turn, replay every card played this turn with one of these costs
+  | { k: 'echoAll' } // every card played this turn echoes next turn
+  | { k: 'echoNext'; type: CardType } // the next card of this type played this turn echoes
+  | { k: 'redraw' } // discard the picked cards, then draw that many
+  | { k: 'burnDead' } // burn one picked card that can't be played in this fight
+  | { k: 'nextStrike'; n: N } // next turn, your first Strike deals +n
+  | { k: 'habit'; on: Trigger; fx: Effect[] } // lasts the fight: do fx whenever the trigger happens
+  | { k: 'flag'; flag: Flag; n?: N } // lasts the fight: a standing rule
+  | { k: 'envelope' }; // Whitcomb's envelope: the interrogation ends, paid off
+
+export interface Keywords {
+  burn?: boolean; // once played, gone until the fight ends
+  hold?: boolean; // stays in hand at the end of the turn
+  opener?: boolean; // always in the first hand
+  fades?: boolean; // burned if still in hand at the end of the turn
+}
+
+export interface CardDef {
+  id: string;
+  name: string;
+  side: Side;
+  type: CardType;
+  paper: Paper;
+  family: Family;
+  cost: N | 'X';
+  /** Hidden Guilt added each time it is played. Never printed. */
+  dirty?: number;
+  tag?: Tag;
+  /** Minutes paid to play it (printed as a clock stamp). */
+  timeCost?: number;
+  /** Costs 1 less for every `every` of this counter. */
+  costLess?: { c: Counter; every: number };
+  kw?: Keywords;
+  fx: Effect[];
+  /** Rules text. "{a|b}" prints a normally and b when upgraded. */
+  text: string;
+  /** What changes on upgrade beyond the [normal, upgraded] numbers. */
+  up?: { kw?: Keywords; fx?: Effect[] };
+  /** False for cards that never upgrade (starting junk, memories). */
+  canUpgrade?: boolean;
+  /** Needs a pick from the hand when played. */
+  pick?: 'any' | 'dead';
+}
+
+/** One real copy of a card in a deck. */
+export interface CardInst {
+  uid: number;
+  id: string;
+  up?: boolean;
+  /** Added during a fight and thrown away after it. */
+  temp?: boolean;
+  /** This copy Fades even if the card normally doesn't. */
+  fades?: boolean;
+  /** Can't be played this turn (a Grab and the like). */
+  locked?: boolean;
+}
+
+// ---------- opponents ----------
+
+export type MoveFx =
+  | { k: 'hit'; n: number; times?: number; noCalm?: boolean; halfCalm?: boolean; wound?: boolean; woundIfHurt?: boolean; perWound?: number }
+  | { k: 'stall'; n: number }
+  | { k: 'lock'; n: number } // n cards in your next hand can't be played
+  | { k: 'discardNext'; n: number } // discard n random cards from your next hand
+  | { k: 'windup' }
+  | { k: 'feint' }
+  | { k: 'lift'; n: number }
+  | { k: 'run' }
+  | { k: 'heat'; n: number }
+  | { k: 'backup'; enemy: string }
+  | { k: 'mouthOff'; lock?: number }
+  | { k: 'lawyer'; turns: number }
+  | { k: 'bolt'; turns: number } // he makes for the door: gone in this many turns unless broken (a second Bolt doesn't reset it)
+  | { k: 'evidenceTax'; n: number }
+  | { k: 'dirtyDiscount'; n: number } // Dirty cards cost n less next turn (His last story)
+  | { k: 'lateEdition'; heat: number; need: number } // +heat unless you deal him `need` Composure damage this turn
+  | { k: 'wound' }
+  | { k: 'give'; card: string; to: 'deck' | 'hand'; fades?: boolean } // a card for you: a Regret, a Doubt, the Envelope
+  | { k: 'heal'; n: number }
+  | { k: 'hurry' } // the lawyer arrives a turn sooner
+  | { k: 'nod' } // every bodyguard hits you
+  | { k: 'counter'; n: number } // while shown: every clean Strike you play costs you n minutes
+  | { k: 'verse'; n: number }; // his punches cost n more for the rest of the fight
+
+export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
+
+export interface Move {
+  id: string;
+  name: string;
+  kind: MoveKind;
+  text: string;
+  /** Weight when the opponent picks by odds. */
+  odds?: number;
+  /** How many times a fight it can be shown. */
+  max?: number;
+  /** Only when he is the last one standing. */
+  onlyWhenAlone?: boolean;
+  lie?: LieDef;
+  fx: MoveFx[];
+}
+
+export type Trait =
+  | 'knowsYourHook' // your first Strike each turn deals half damage to him
+  | 'shrugItOff' // takes half damage on his Wind up turns
+  | 'bleed' // each Wound in your hand at the end of your turn costs 2 minutes
+  | 'gangUp' // if three of them Jab in one turn, you also take a Wound
+  | 'doubleGuilt' // Dirty cards played against her add double Guilt
+  | 'absolution' // whenever a bodyguard falls, he gets back Composure
+  | 'toldBefore'; // from loop 5 he opens with his first lie already told
+
+export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }
+
+export interface Enemy {
+  key: number;
+  def: string;
+  name: string;
+  pool: 'grit' | 'composure';
+  hp: number;
+  maxHp: number;
+  moves: Move[];
+  /** A fixed order of move ids, or none if he picks by odds. */
+  cycle: string[] | null;
+  cyclePos: number;
+  /** Coming moves, already rolled. queue[0] is the shown move. */
+  queue: string[];
+  /** How many of the coming moves the player can see (at least 1). */
+  seen: number;
+  /** The last moves he showed (for "never the same three turns running"). */
+  history: string[];
+  used: Record<string, number>;
+  statuses: Record<Status, number>;
+  told: ToldLie[];
+  traits: Trait[];
+  usualTag: Tag | null;
+  /** Breaks on the spot after this many caught lies. */
+  crackAt: number | null;
+  windup: boolean;
+  feint: boolean;
+  /** The shown move won't happen this turn. */
+  cancelled: boolean;
+  /** Minutes added to every punch (the Choirboy's verses). */
+  verse: number;
+  /** The shown move was turned into a lie with this tag. */
+  madeLie: Tag | null;
+  /** Cash he has lifted from you. */
+  lifted: number;
+  /** Grit or Composure damage he has taken this turn (after told lies). */
+  hurtTurn?: number;
+  gone: 'beaten' | 'fled' | null;
+  /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
+  rewind?: boolean;
+  puppet: string;
+}
+
+// ---------- the fight ----------
+
+export interface Played {
+  uid: number;
+  id: string;
+  up: boolean;
+  cost: number;
+  x: number;
+  target: number;
+  fromHand: boolean;
+  type: CardType;
+}
+
+export type EchoMark =
+  | { k: 'last'; times: number; src: number }
+  | { k: 'most'; src: number }
+  | { k: 'costs'; costs: number[]; src: number }
+  | { k: 'all'; src: number };
+
+export interface Ghost { id: string; up: boolean; x: number; target: number }
+
+export type Standing = { on: Trigger; fx: Effect[]; from: string } | { flag: Flag; n: number; from: string };
+
+export interface Caught { lie: string | null; honest: boolean; how: 'cancel' | 'tear' }
+
+export type Outcome = 'won' | 'knockedOut' | 'escaped' | 'walked' | 'dawn';
+
+export interface Fight {
+  kind: FightKind;
+  encounter: string;
+  rng: Rng;
+  turn: number;
+  phase: 'player' | 'over';
+  outcome: Outcome | null;
+  ambush: boolean;
+  late: boolean;
+  loop: number;
+
+  maxNerve: number;
+  drawPerTurn: number;
+  nerve: number;
+  calm: number;
+  edge: number;
+  cool: number;
+
+  hand: CardInst[];
+  draw: CardInst[];
+  discard: CardInst[];
+  burned: CardInst[];
+  /** Habits in play: out of the deck until the fight ends. */
+  habitsPlayed: CardInst[];
+  nextUid: number;
+  /** Cards with a uid from here up were added during this fight. */
+  baseUid: number;
+
+  enemies: Enemy[];
+  nextKey: number;
+
+  /** Minutes lost this fight: hits, Stalls and your own costs. The knockout count. */
+  minutesLost: number;
+  /** Minutes this fight has taken off the clock: minutesLost plus 3 per turn. */
+  elapsed: number;
+  /** Minutes on the clock before 6:00 when the fight began. */
+  minutesLeft: number;
+
+  standing: Standing[];
+  played: Played[];
+  strikesThisTurn: number;
+  marks: EchoMark[];
+  echoNextOfType: CardType[];
+  ghosts: Ghost[];
+  firstStrikeBonus: number;
+  nextStrikeBonus: number;
+  debt: number;
+  lastMoveMinutes: number;
+  locksNext: number;
+  discardsNext: number;
+  evidenceTax: number;
+  evidenceTaxNext: number;
+  /** Dirty cards cost this much less this turn, and next turn (His last story). */
+  dirtyDiscount?: number;
+  dirtyDiscountNext?: number;
+  mouthOff: boolean;
+  mouthOffNext: boolean;
+  lawyerIn: number | null;
+  /** The countdown in lawyerIn is him running, not a lawyer: running out ends as 'escaped'. */
+  bolting?: boolean;
+  /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
+  table: boolean;
+  /** Drew an extra card this turn. */
+  dug: boolean;
+  /** Whitcomb's envelope was taken: a win with no clue and no memory. */
+  paidOff: boolean;
+  /** Bonus Nerve on turn 1 (hip flask, coffee). */
+  firstTurnNerve: number;
+  /** Extra damage on memory cards (the clipping). */
+  memoryPlus: number;
+
+  keepsakes: string[];
+  usedKeepsakes: string[];
+  /** Cards taken out of the deck for good during this fight (a bandage on a Wound). */
+  removed: number[];
+
+  caught: Caught[];
+  guilt: number;
+  heat: number;
+  cash: number;
+  cashStart: number;
+  /** Someone ran off with the reward. */
+  rewardLost: boolean;
+  /** Reinforcements still to come: [turn, enemy id]. */
+  reinforce: [number, string][];
+}
+
+/** Everything the screen and the logs need to know about what just happened. */
+export type Event =
+  | { t: 'turn'; turn: number; nerve: number }
+  | { t: 'draw'; cards: number[]; reshuffled?: boolean; skipped?: number }
+  | { t: 'play'; uid: number; id: string; up: boolean; cost: number; ghost?: boolean }
+  | { t: 'dmg'; enemy: number; n: number; blocked: number; hp: number }
+  | { t: 'beaten'; enemy: number; cracked?: boolean }
+  | { t: 'calm'; n: number; total: number }
+  | { t: 'status'; enemy: number; s: Status; turns: number }
+  | { t: 'buff'; what: 'edge' | 'cool' | 'nerve'; n: number }
+  | { t: 'lost'; n: number; prevented: number; why: string; enemy?: number }
+  | { t: 'wound'; why: string }
+  | { t: 'burn'; uid: number; id: string; why: string }
+  | { t: 'discard'; uids: number[]; why: string }
+  | { t: 'add'; id: string; to: 'hand' | 'discard' }
+  | { t: 'lie'; enemy: number; what: 'told' | 'cancelled' | 'torn' | 'made' | 'stripped'; name: string; honest?: boolean; block?: number }
+  | { t: 'move'; enemy: number; move: string; name: string; cancelled?: boolean }
+  | { t: 'roll'; what: string; odds: string; roll: number; result: string }
+  | { t: 'locked'; uids: number[] }
+  | { t: 'echo'; id: string; when: 'queued' | 'replayed' }
+  | { t: 'peek'; enemy: number; seen: number }
+  | { t: 'cash'; n: number; why: string }
+  | { t: 'heat'; n: number; why: string }
+  | { t: 'guilt'; n: number; why: string }
+  | { t: 'joined'; enemy: number; name: string }
+  | { t: 'fled'; enemy: number }
+  | { t: 'keepsake'; id: string }
+  | { t: 'note'; text: string }
+  | { t: 'over'; outcome: Outcome };
+
+export type FightAction =
+  | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number }
+  | { t: 'end' }
+  | { t: 'lighter'; uid: number }
+  | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
+  | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook
+  | { t: 'item'; id: 'bandage' | 'snub-nose' | 'coffee' }
+  | { t: 'dig' }; // pay Nerve to draw one more card, once a turn
+
+export interface Step<S> { state: S; events: Event[]; error?: string }

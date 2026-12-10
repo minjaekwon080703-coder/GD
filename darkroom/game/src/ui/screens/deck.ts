@@ -1,0 +1,59 @@
+// The deck laid out on the desk (board: Screen-deck). The same screen shows the whole deck from the
+// map, and the draw pile, the spike and the burned cards from a fight. Memories sit on their own shelf.
+import { CARDS, LIE_MEMORIES } from '../../data/cards';
+import { ENEMIES } from '../../data/enemies';
+import type { CardInst, Fight } from '../../engine/types';
+import { BOARD } from '../boards.gen';
+import { cardView, looseCardHtml } from '../card';
+import { fill, raw, type Vals } from '../tpl';
+
+export type DeckTab = 'all' | 'st' | 'in' | 'bo';
+export interface DeckShow {
+  title: string;
+  sub: string;
+  cards: CardInst[];
+  /** Memory cards kept from every loop. */
+  mems: string[];
+  tab: DeckTab;
+  /** Deal the cards out of the envelope (only when the screen has just opened). */
+  deal: boolean;
+  fight: Fight | null;
+}
+const SIDE: Record<string, DeckTab> = { street: 'st', interrogation: 'in', both: 'bo' };
+const CLUES: Record<string, string> = { 'how-i-did-it': 'MEANS', 'why-i-did-it': 'MOTIVE', 'when-i-did-it': 'OPPORTUNITY', 'the-negative': 'THE NEGATIVE' };
+const NO_ART = 'blobs/c2a5b54976c2480c82ec153b64124c65.webp';
+
+/** Whose interrogation a lie memory joins. */
+function joins(mem: string): string {
+  const lie = Object.keys(LIE_MEMORIES).find((k) => LIE_MEMORIES[k] === mem);
+  if (!lie) return '';
+  const who = Object.values(ENEMIES).find((e) => e.moves.some((m) => m.lie?.id === lie));
+  return who ? who.name : '';
+}
+
+export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () => void }): string {
+  const list = [...d.cards].sort((a, b) => (CARDS[a.id]!.name < CARDS[b.id]!.name ? -1 : CARDS[a.id]!.name > CARDS[b.id]!.name ? 1 : Number(a.up) - Number(b.up)));
+  // three rows fit above the memory shelf; a big deck sits closer together
+  const cols = Math.max(9, Math.ceil(list.length / 3)), step = cols === 9 ? 116 : (1100 - 104) / (cols - 1);
+  const v: Vals = { count: list.length, title: d.title, sub: d.sub, back: on.back, backCls: '' };
+  v.cards = list.map((c, n) => {
+    const def = CARDS[c.id]!, side = SIDE[def.side] ?? 'bo', shown = d.tab === 'all' || side === d.tab;
+    const col = n % cols, row = Math.floor(n / cols), x = Math.round(172 + col * step), y = 70 + row * 164;
+    return {
+      v: raw(`<div class="bcard" style="--s:.52">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight)}</div>`),
+      x, y, fx: -150 - (x - 172), fy: -40 - row * 164, d: (n * 0.03).toFixed(2),
+      cls: (d.deal ? 'fan ' : '') + (shown ? '' : 'out'), aria: def.name + (c.up ? ', upgraded' : ''),
+    };
+  });
+  for (const t of ['all', 'st', 'in', 'bo'] as DeckTab[]) { v['tc_' + t] = d.tab === t ? 'lit' : ''; v['tab_' + t] = () => on.tab(t); }
+  let shelf = 0;
+  v.mems = d.mems.map((id) => {
+    const def = CARDS[id], c = cardView({ uid: 0, id }, null), neg = id === 'the-negative';
+    const tag = CLUES[id] ?? (c.tag ? c.tag.toUpperCase() : ''), who = joins(id);
+    return {
+      x: neg ? 620 : 190 + shelf++ * 96, r: neg ? 0 : [-3, 2, -1, 3][shelf % 4], name: (def?.name ?? id).toUpperCase(), art: c.art ?? NO_ART,
+      tag: tag ? `[${tag}]` : '', loop: '', who, aria: `Memory: ${def?.name ?? id}${who ? `, joins ${who}` : ''}`,
+    };
+  });
+  return fill('deck', BOARD.deck!, v, false);
+}

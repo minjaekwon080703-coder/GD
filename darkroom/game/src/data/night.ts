@@ -1,0 +1,195 @@
+// The night as data: the map's rules, the stops, the prices, Moreau's schedule, keepsakes and items.
+// (Night map layout.md and Gameplay.md.) Change numbers here, not in the rules code.
+
+export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront';
+
+export const NIGHT = {
+  minutes: 480, // 10:00 pm to 6:00 am
+  crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
+  miniBossCash: 15,
+  hymnalCalm: 2,
+  lateAt: 180, // 1:00 am: the tougher street enemies
+  walkLane: 5,
+  walkCross: 20, // per lane crossed
+  stopMinutes: 10,
+  secondUpgradeMinutes: 10,
+  flashbackMinutes: 20,
+  flashbackGuilt: 1,
+  nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
+  ambushPerHeat: 0.02,
+  heatMax: 10,
+  heatStreetFight: 1,
+  heatFailedInterrogation: 3,
+  boothHeat: 3,
+  payoffHeat: 2,
+  hotPricesAt: 7,
+  hotPriceExtra: 2,
+  streetCash: [2, 5] as [number, number],
+  barFightCash: 5,
+  pockets: 3,
+  keepsakeSlots: 4,
+  startCash: 20, // decided: every night starts with $20
+  tipRows: 3,
+  lateEditionRows: 5,
+  coffeeFights: 2,
+  hipFlaskDryAt: 300, // 3:00 am
+  clippingBonus: 4,
+  oldBadgeUntil: 4,
+  ferryDiscount: 10,
+  cardGameBet: 9,
+  cardGameWin: 0.5,
+  cardGameSilver: 0.1,
+  pawnCards: 3, // DRAFT (invented)
+  pawnKeepsakes: 2,
+  dirtyUpgradeGuilt: 1,
+  thirdChairLoop: 3, // the Deacon's third bodyguard in the back room (Another chair at the table)
+  // Guilt builds up over the whole case (it lives in the run). Tiers picked by the user, December 10, 2026:
+  // low 0-14, middle 15-44, high 45+, and the worst endings (The new fixer, Erased) from 75.
+  middleGuilt: 15,
+  highGuilt: 45, // from here the voice's 10:00 call adds its postscript
+  worstGuilt: 75,
+} as const;
+
+// ---------- the map ----------
+export const MAP = {
+  rows: 40,
+  split: { from: 4, to: 8, length: 5 },
+  bridge: { from: 9, to: 14, length: 2 },
+  chokeBands: [[3, 8], [9, 16], [17, 24]] as [number, number][],
+  place: { first: [1, 3] as [number, number], gap: [3, 5] as [number, number] },
+} as const;
+
+/** Lanes left to right. A lane's place in this list decides how many lanes a crossing crosses. */
+export const LANE_ORDER: Lane[] = ['docks', 'downtown', 'market', 'hills'];
+export const LANE_NAME: Record<Lane, string> = { docks: 'Docks', downtown: 'Downtown', market: 'Market', hills: 'Hills', street: 'One street' };
+
+/** Random stops (face-down pins) and their weights. */
+export const STOP_WEIGHTS: [StopKind, number][] = [
+  ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
+];
+
+/** Rows kept for places that come later (the precinct). Each one still draws a random stop. */
+export const RESERVED: { place: string; lane: Lane; rows: number[] }[] = [
+  { place: 'precinct', lane: 'downtown', rows: [14, 20, 26, 32, 38] },
+];
+/** The suspects' places: a pin every 6 rows in its lane (rows at a shift of 0). Each lane's rows shift by 0 to 5 every night. */
+export type PlaceKind = 'hotel' | 'courier' | 'jazz' | 'chapel' | 'waterfront';
+export const PLACES: { kind: PlaceKind; lane: Lane; rows: number[] }[] = [
+  { kind: 'hotel', lane: 'downtown', rows: [1, 7, 13, 19, 25, 31, 37] },
+  { kind: 'courier', lane: 'downtown', rows: [3, 9, 15, 21, 27, 33, 39] },
+  { kind: 'jazz', lane: 'downtown', rows: [5, 11, 17, 23, 29, 35] },
+  { kind: 'chapel', lane: 'hills', rows: [5, 11, 17, 23, 29, 35] },
+  // The scene from 3:15 to 3:45 (the nobody). Coyle and Crane are not built yet: before 3:15 the pier has nothing for you.
+  { kind: 'waterfront', lane: 'docks', rows: [3, 9, 15, 21, 27, 33, 39] },
+];
+export const PLACE_SHIFT: [number, number] = [0, 5];
+
+export const STOP_NAME: Record<StopKind, string> = {
+  fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
+  darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
+  hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront',
+};
+/** Stops that take 10 minutes once you do something there. */
+export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
+
+/** Street fight odds by lane, in the order of STREET_ENCOUNTERS: [before 1:00, after 1:00]. */
+export const LANE_ODDS: Record<Lane, [number[], number[]]> = {
+  docks: [[40, 20, 10, 10, 5, 15], [30, 30, 10, 10, 5, 15]],
+  downtown: [[15, 10, 25, 15, 25, 10], [5, 20, 25, 15, 25, 10]],
+  market: [[15, 10, 30, 15, 15, 15], [5, 20, 30, 15, 15, 15]],
+  hills: [[20, 10, 15, 25, 5, 25], [10, 20, 15, 25, 5, 25]],
+  street: [[30, 15, 15, 15, 10, 15], [20, 25, 15, 15, 10, 15]],
+};
+
+/** Who ambushes you, by Heat: [lowest Heat, highest Heat, encounters with weights]. */
+export const AMBUSHERS: [number, number, [string, number][]][] = [
+  [1, 3, [['pickpocket', 1], ['knife-man', 1], ['corner-boys', 1]]], // DRAFT (invented): an even three-way split
+  [4, 6, [['crooked-cop', 1], ['cop-and-thug', 1]]], // DRAFT (invented): "often with a dock thug" read as 50%
+  [7, 10, [['deacons-men', 1]]],
+];
+
+// ---------- Moreau ----------
+/** His night, in minutes after 10:00 pm. The same every loop. */
+export const MOREAU_SCHEDULE: { place: 'studio' | 'pub'; from: number; to: number }[] = [
+  { place: 'studio', from: 0, to: 180 }, // 10:00 pm to 1:00 am
+  { place: 'pub', from: 210, to: 300 }, // 1:30 to 3:00 am
+  { place: 'studio', from: 345, to: 480 }, // 3:45 to 6:00 am
+];
+export const MOREAU_MEANS_CLUE = 'how-i-did-it';
+
+// ---------- the other suspects (Gameplay.md, Suspect schedules) ----------
+export type SuspectId = 'vivian' | 'whitcomb' | 'deacon' | 'nobody';
+export interface SuspectDef {
+  id: SuspectId; name: string; short: string;
+  /** Where and when, in minutes after 10:00 pm. `back` is the jazz club's back room, behind the Choirboy. */
+  schedule: { place: PlaceKind; from: number; to: number; back?: boolean }[];
+  /** What breaking them gives you to keep (the nobody gives nothing but his reason). */
+  prize?: string;
+  prizeLine: string;
+}
+export const SUSPECTS: Record<SuspectId, SuspectDef> = {
+  vivian: {
+    id: 'vivian', name: 'Vivian Lark', short: 'Vivian',
+    schedule: [{ place: 'hotel', from: 0, to: 180 }, { place: 'chapel', from: 210, to: 330 }], // 10:00 to 1:00, then 1:30 to 3:30
+    prize: 'why-i-did-it', prizeLine: 'Vivian breaks. The Motive clue is yours to keep: Why I did it.',
+  },
+  whitcomb: {
+    id: 'whitcomb', name: 'Lyle Whitcomb', short: 'Whitcomb',
+    schedule: [{ place: 'courier', from: 0, to: 240 }, { place: 'jazz', from: 270, to: 420 }], // 10:00 to 2:00, then 2:30 to 5:00 in the front room
+    prize: 'when-i-did-it', prizeLine: 'Whitcomb breaks. The Opportunity clue is yours to keep: When I did it.',
+  },
+  deacon: {
+    id: 'deacon', name: 'The Deacon', short: 'The Deacon',
+    schedule: [{ place: 'jazz', from: 0, to: 360, back: true }, { place: 'chapel', from: 390, to: 480 }], // 10:00 to 4:00 behind the Choirboy, then 4:30 to 6:00
+    prize: 'the-negative', prizeLine: 'The Deacon breaks. You take the Negative instead of burning it.',
+  },
+  // Tonight's killer: one of five, picked at random for each new game (run.nobody), the same one every loop.
+  nobody: {
+    id: 'nobody', name: 'The nobody', short: 'The nobody',
+    schedule: [{ place: 'waterfront', from: 315, to: 345 }], // the scene, 3:15 to 3:45: the only place to catch him
+    prizeLine: 'He breaks, and the reason is small.',
+  },
+};
+export const SUSPECT_IDS: SuspectId[] = ['vivian', 'whitcomb', 'deacon', 'nobody'];
+/** The Choirboy's keepsake. Not sold anywhere. */
+export const HYMNAL = 'hymnal';
+
+// ---------- rewards and prices ----------
+/** Paper odds: newsprint / case-file / photo / silver. */
+export const PAPER_ODDS = {
+  street: [['newsprint', 50], ['casefile', 40], ['photo', 9], ['silver', 1]],
+  interrogation: [['newsprint', 30], ['casefile', 50], ['photo', 17], ['silver', 3]],
+  pawn: [['newsprint', 50], ['casefile', 40], ['photo', 10]], // DRAFT (invented): the street odds without silver
+} as const;
+export const CARD_PRICE: Record<string, number> = { newsprint: 6, casefile: 9, photo: 18 };
+export const PRICE = { keepsake: 30, tradeIn: 15, tip: 4, payoff: 6 } as const;
+
+export interface KeepsakeDef { id: string; name: string; effect: string; text: string; inFight?: boolean }
+/** The 10 keepsakes not tied to mini bosses. The lighter is the starting one. */
+export const KEEPSAKES: KeepsakeDef[] = [
+  { id: 'lighter', name: 'The lighter', effect: 'Burn it', text: 'Once per fight, burn a card from your hand: it is gone until the fight ends.', inFight: true },
+  { id: 'pocket-watch', name: 'The pocket watch', effect: 'Rewind', text: 'Once per fight, undo a shown hit or Stall: you lose nothing, but he does the same move again next turn.', inFight: true },
+  { id: 'notebook', name: "The dead informant's notebook", effect: 'Dirt on everyone', text: 'Once per interrogation, cancel or tear down any lie, whatever its clue. It makes no memory.', inFight: true },
+  { id: 'hip-flask', name: 'Hip flask', effect: '', text: '+1 Nerve on the first turn of every fight, until it runs dry at 3:00 am.' },
+  { id: 'cigarette-case', name: 'Cigarette case', effect: '', text: 'At the start of each fight, a Smoke card goes into your hand (0 Nerve, prevent 4 minutes, Fades).' },
+  { id: 'old-badge', name: 'Old badge', effect: '', text: 'Street fights you choose add no Heat until Heat reaches 4.' },
+  { id: 'silver-dollar', name: 'Lucky silver dollar', effect: '', text: 'Card rewards offer 4 cards instead of 3.' },
+  { id: 'ferry-timetable', name: 'Ferry timetable', effect: '', text: 'Your first lane crossing each night is free, and later crossings take 10 fewer minutes.' },
+  { id: 'rosary', name: 'Rosary', effect: '', text: 'Whenever you remove a card at the chapel, also remove a Wound.' },
+  { id: 'clipping', name: 'The clipping', effect: '', text: 'Memory cards deal +4 damage.' },
+];
+export const KEEPSAKE: Record<string, KeepsakeDef> = {
+  ...Object.fromEntries(KEEPSAKES.map((k) => [k.id, k])),
+  hymnal: { id: 'hymnal', name: 'Hymnal', effect: '', text: 'Whenever a card echoes, prevent 2 minutes that turn. The Choirboy drops it.' },
+};
+
+export interface ItemDef { id: string; name: string; price: number; at: 'diner' | 'pawn'; text: string; use: 'map' | 'fight' | 'both' | 'walk' }
+export const ITEMS: ItemDef[] = [
+  { id: 'coffee', name: 'Coffee', price: 5, at: 'diner', use: 'map', text: '+1 Nerve on the first turn of your next 2 fights.' },
+  { id: 'cab-fare', name: 'Cab fare', price: 5, at: 'pawn', use: 'walk', text: 'Cross to another lane with no walking time.' },
+  { id: 'late-edition', name: 'The late edition', price: 3, at: 'pawn', use: 'map', text: 'Flip the face-down pins in the next 5 rows.' },
+  { id: 'bandage', name: 'Bandage', price: 4, at: 'pawn', use: 'both', text: 'Remove 1 Wound card on the spot, in a fight too.' },
+  { id: 'snub-nose', name: 'Snub nose 38', price: 6, at: 'pawn', use: 'fight', text: 'End a street fight at once, with no card and no cash, for +2 Heat.' },
+];
+export const ITEM: Record<string, ItemDef> = Object.fromEntries(ITEMS.map((i) => [i.id, i]));
