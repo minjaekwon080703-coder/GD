@@ -51,7 +51,7 @@ const FLAVOR: Record<number, string> = {
   7: 'Last time, Walter. After this, the night belongs to someone else.',
 };
 /** How the room works, in the voice's words on the first night (instead of a row of key hints on the screen). */
-const ROOM = 'You know that room. Walk it the way you type: W, A, S, D. Your eyes go where your hand points. The map is on your table. Lean over it with the long key, pick up your hat, and set it down where you mean to go. Put a finger on anything that looks back at you.';
+const ROOM = 'You know this room, Walter. Four keys walk you through it: W, A, S, D. Your head turns where your hand goes. The city’s laid out on your table. Lean over it with the long bar, lift your hat, and set it down where you mean to be. Put a finger on anything worth a second thought.';
 const POSTSCRIPT = ['I can hear him in your voice tonight.', 'Be careful what you lean on.', 'You’re starting to sound like the man in the photograph.'];
 
 /** The hint the voice gives, by progress: the first row of Writing.md's table that fits what this build can know. */

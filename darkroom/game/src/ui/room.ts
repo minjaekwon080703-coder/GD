@@ -1037,7 +1037,7 @@ export function installRoom(stage: HTMLElement): void {
       held.clear(); cur.inside = false;
       // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
       window.clearTimeout(nudgeT);
-      if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long key, he said. Lean over the map.' : 'W, A, S, D. The long key for the map. He said it like I\'d forget.'); }, 25000);
+      if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long bar, he said. Lean over the map.' : 'W, A, S, D. The long bar for the map. He said it like I\'d forget.'); }, 25000);
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
     if (!mode) return;
