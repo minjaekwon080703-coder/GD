@@ -836,3 +836,15 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 @keyframes e-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes e-stamp { from { opacity: 0; scale: 1.6; } to { opacity: 1; scale: 1; } }
 .less-motion .ending * { animation-duration: .01s !important; animation-delay: 0s !important; }
+/* Interrogation stances: three paper tabs over END TURN, and the whole first-person view shifts with his body. */
+.f-stance { position: absolute; left: 960px; top: 548px; display: flex; gap: 6px; z-index: 40; }
+.f-stance button { white-space: nowrap; border: 0; cursor: pointer; padding: 5px 8px 4px; background: #8f8f8f; color: #202020; font-family: var(--label); font-size: 13px; letter-spacing: .5px; rotate: -2deg; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); clip-path: polygon(2% 4%, 98% 1%, 99% 96%, 1% 99%); }
+.f-stance button.on { background: #d8d0bd; translate: 0 -4px; }
+.f-stance button.off { opacity: .45; cursor: default; }
+.fp #opps, .fp .fp-hand, .fp .f-slot { transition: translate .6s ease-in-out, scale .6s ease-in-out; }
+.fp.stance-lean #opps { scale: 1.06; translate: -300px 14px; }
+.fp.stance-lean .fp-hand { translate: 0 -22px; }
+.fp.stance-sit #opps { scale: .95; translate: -300px -6px; }
+.fp.stance-sit .fp-hand { translate: 0 18px; }
+.fp.stance-stand #opps { scale: .97; translate: -300px 34px; }
+.fp.stance-stand .fp-hand { translate: 0 40px; }

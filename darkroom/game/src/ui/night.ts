@@ -87,14 +87,15 @@ function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here'
     tip += n.run.seen[s.kind] ? `. Moreau is here ${hoursOf(s.kind)}.` : '. You have not seen Moreau here yet.';
     if (state === 'next') tip += moreauAt(n, s.kind) >= 0 ? ' He should be in now.' : n.run.seen[s.kind] ? ' He is not in now.' : '';
   }
+  if (s.up && s.cat) tip += '. A black cat sits on the step.';
   const named = s.up && !PRINT[s.kind];
   const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
     (s.up ? '' : '<b class="q">?</b>') + (named ? `<b class="nm">${label(STOP_NAME[s.kind])}</b>` : '') +
     `<span class="pin"></span><em>${s.up ? label(STOP_NAME[s.kind]) : 'FACE DOWN'}</em>`;
   const style = `left:${x - 52}px;top:${y - 38}px;rotate:${((s.row * 7 + x) % 9) - 4}deg`;
   return state === 'next'
-    ? `<button class="n-pin next${s.up ? '' : ' down'}" style="${style}" data-act="${act}" data-lane="${s.lane}" title="${esc(tip)}">${inner}</button>`
-    : `<div class="n-pin ${state}${s.up ? '' : ' down'}" style="${style}" title="${esc(tip)}">${inner}</div>`;
+    ? `<button class="n-pin next${s.up ? '' : ' down'}${s.up && s.cat ? ' has-cat' : ''}" style="${style}" data-act="${act}" data-lane="${s.lane}" title="${esc(tip)}">${inner}</button>`
+    : `<div class="n-pin ${state}${s.up ? '' : ' down'}${s.up && s.cat ? ' has-cat' : ''}" style="${style}" title="${esc(tip)}">${inner}</div>`;
 }
 function thread(x0: number, y0: number, x1: number, y1: number, cls: string): string {
   const len = Math.hypot(x1 - x0, y1 - y0), a = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
@@ -157,7 +158,7 @@ const STOP_TEXT: Record<StopKind, string> = {
   fight: '', studio: "Felix Moreau's photo studio. The lamp is on in the back.", pub: 'Sailors, a barman who hears everything, and a back table.',
   chapel: 'Leave something behind. Remove one card from your deck.', doctor: 'He asks no questions. He removes every Wound card.',
   gym: 'Work the bag. Upgrade one street card; stay 10 more minutes to upgrade a second.', darkroom: 'Develop what you have. Upgrade one interrogation card; stay 10 more minutes to upgrade a second.',
-  evidence: 'The night clerk owes you. Sign out one card.', booth: 'A booth at the back where nobody looks.', pawn: 'Cards, keepsakes, odds and ends, and an informant behind the counter.',
+  evidence: 'The night clerk owes you. Sign out one card.', booth: 'A booth at the back where nobody looks.', phone: 'A phone booth on the corner. Sometimes it rings when you walk past.', pawn: 'Cards, keepsakes, odds and ends, and an informant behind the counter.',
   diner: 'Open all night. The coffee is strong.', flashback: 'The street where it happened. You could stand here a while.',
   hotel: 'The hotel bar. One woman at the far end, in black, with a glass she is not drinking.',
   courier: 'The Courier building. The presses are rolling the late edition, and the editor is still at his desk.',
@@ -445,10 +446,11 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-weather="${n.weather}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
+    (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
     craneHtml(u) + '</div>';
 }
