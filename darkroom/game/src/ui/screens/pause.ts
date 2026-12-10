@@ -8,7 +8,7 @@ import { esc } from '../util';
 export type PauseView = 'pause' | 'settings' | 'endings';
 /** The form's rows. A level is 0 to 4 (five boxes); a choice is the index of its word. */
 export interface FormSet { music: number; sound: number; text: number; motion: number; shake: number; glow: number; shapes: number; full: number }
-export const FORM_DEFAULT: FormSet = { music: 3, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1 };
+export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1 };
 const ROWS: [keyof FormSet, 'lv' | string[]][] = [
   ['music', 'lv'], ['sound', 'lv'], ['text', ['SLOW', 'NORMAL', 'FAST', 'AT ONCE']], ['motion', ['FULL', 'LESS', 'NONE']],
   ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']],

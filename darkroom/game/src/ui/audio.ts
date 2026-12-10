@@ -6,7 +6,7 @@
 //  - The screen says where we are with setScene() after every draw. The music, the rain, the
 //    clock's tick and the phone-line hiss follow it on their own, fading in and out.
 //  - Short sounds (a stamp, a card, the lighter) are played by name with sfx().
-//  - The settings form's MUSIC and SOUND rows (0 to 4) set two volume knobs. The lowest box is off.
+//  - The settings form's MUSIC row (music and rain) and SOUND row (effects), 0 to 4, set two volume knobs. The lowest box is off.
 
 export type Track = 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio';
 export type Rain = 'out' | 'in' | 'off' | 'pour';
@@ -39,7 +39,9 @@ const SFX_GAIN: Record<Sfx, number> = {
 };
 const LOOPS = ['rain', 'downpour', 'tick', 'hiss'] as const;
 type Loop = (typeof LOOPS)[number];
-const LOOP_GAIN: Record<Loop, number> = { rain: 0.55, downpour: 0.75, tick: 0.28, hiss: 0.22 };
+/** The rain and the downpour ride with the music (MUSIC row): the rain's level is the mix the player chose by ear,
+ *  music at full and the rain well under it. The tick and the hiss are effects (SOUND row). */
+const LOOP_GAIN: Record<Loop, number> = { rain: 0.066, downpour: 0.12, tick: 0.45, hiss: 0.35 };
 /** A level box (0 to 4) as a volume. Squared, so each box sounds like an even step. */
 const LEVEL = [0, 0.12, 0.3, 0.58, 1];
 const FADE = 1.2;
@@ -71,11 +73,14 @@ export function unlock(): void {
   if (!AC) return;
   ctx = new AC();
   master = ctx.createGain();
-  master.connect(ctx.destination);
+  // effects can be loud now: a gentle limiter keeps several at once from clipping
+  const limit = ctx.createDynamicsCompressor();
+  limit.threshold.value = -6; limit.knee.value = 6; limit.ratio.value = 8; limit.attack.value = 0.003; limit.release.value = 0.2;
+  master.connect(limit); limit.connect(ctx.destination);
   musicBus = ctx.createGain(); musicBus.connect(master);
   sfxBus = ctx.createGain(); sfxBus.connect(master);
   // Indoors the rain is heard through the walls: only its low rumble gets in.
-  rainFilter = ctx.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 20000; rainFilter.connect(sfxBus);
+  rainFilter = ctx.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 20000; rainFilter.connect(musicBus);
   setLevels(levels.music, levels.sound);
   for (const name of ['stamp', 'draw', 'slide', 'tear', 'pin', 'string'] as const) void load(`audio/sfx/${name}.mp3`);
   apply();
@@ -117,7 +122,7 @@ function apply(): void {
   const ease = s.clock <= 300 ? 1 : Math.max(0.35, 1 - ((s.clock - 300) / 120) * 0.65);
   rainFilter.frequency.setTargetAtTime(s.rain === 'in' ? 650 : 20000, t, 0.3);
   loop('rain', s.rain === 'out' || s.rain === 'in' ? (s.rain === 'in' ? 1.3 : 1) * ease : 0, rainFilter);
-  loop('downpour', s.rain === 'pour' ? 1 : 0, sfxBus);
+  loop('downpour', s.rain === 'pour' ? 1 : 0, musicBus);
   loop('tick', s.tick ? 1 : 0, sfxBus);
   loop('hiss', s.hiss ? 1 : 0, sfxBus);
 }
@@ -218,6 +223,7 @@ export interface SfxOpts {
 /** Play a short sound by name. Silent before the first click, or with the SOUND row at its lowest box. */
 export function sfx(name: Sfx, o: SfxOpts = {}): void {
   if (!ctx || !(LEVEL[levels.sound] ?? 0)) return;
+  const boost = 1.8; // effects sit well forward of the music
   const c = ctx, when = c.currentTime + (o.at ?? 0), quiet = hush;
   void load(`audio/sfx/${name}.mp3`).then((b) => {
     if (!b || quiet !== hush) return;
@@ -226,7 +232,7 @@ export function sfx(name: Sfx, o: SfxOpts = {}): void {
     const rate = o.rate ?? 1;
     src.playbackRate.setValueAtTime(rate, Math.max(when, c.currentTime));
     if (o.rateTo) src.playbackRate.linearRampToValueAtTime(o.rateTo, Math.max(when, c.currentTime) + (o.len ?? b.duration) / ((rate + o.rateTo) / 2));
-    const g = c.createGain(); g.gain.value = SFX_GAIN[name] * (o.vol ?? 1);
+    const g = c.createGain(); g.gain.value = SFX_GAIN[name] * boost * (o.vol ?? 1);
     let node: AudioNode = src;
     if (o.far) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; src.connect(f); node = f; }
     node.connect(g); g.connect(sfxBus);
