@@ -178,6 +178,7 @@ describe('the Deacon', () => {
     let after = go(n, { t: 'fight', a: { t: 'play', uid: lean.uid } });
     expect(after.fight!.outcome).toBe('won');
     after = go(after, { t: 'endFight' });
+    if (after.mode.m === 'scene') after = go(after, { t: 'scene', pick: 'keep' }); // after 3:15 with Crane dead: keep it or burn it
     expect(after.run.memories).toContain('the-negative'); expect(after.stats.suspects.deacon).toBe('broken'); expect(after.mode.m).toBe('reward');
   });
 

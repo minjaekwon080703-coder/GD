@@ -41,6 +41,11 @@ export interface FightSetup {
   extraHand?: string[];
   /** The run's Guilt tier, 0 low to 3 worst (his old self's voice). */
   guiltTier?: number;
+  /** Edge you start with (the cargo hook, in street fights). */
+  startEdge?: number;
+  /** Changes to the first opponent: more Grit or Composure, and moves added to his cycle, one after every
+   * `every` cycle moves (Shaw's remembered moves, his old self's Dirty cards). */
+  extra?: { hp?: number; moves?: Move[]; every?: number };
 }
 
 export function startFight(s: FightSetup): Step<Fight> {
@@ -71,10 +76,23 @@ export function startFight(s: FightSetup): Step<Fight> {
     keepsakes: [...(s.keepsakes ?? [])], usedKeepsakes: [], removed: [],
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
+    ...(enc.boss ? { boss: true } : {}), ...(enc.every ? { every: enc.every } : {}),
   };
+  if (s.startEdge) f.edge = s.startEdge;
   for (const id of enc.enemies) {
     const e = buildEnemy(id, f.nextKey++, hour, (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
     f.enemies.push(e);
+  }
+  const x = s.extra, head = f.enemies[0];
+  if (x && head) {
+    if (x.hp) { head.hp += x.hp; head.maxHp += x.hp; }
+    if (x.moves?.length) {
+      const base = head.cycle ?? head.moves.map((m) => m.id), every = x.every ?? base.length, out: string[] = [];
+      head.moves.push(...x.moves);
+      // One added move after every `every` moves of his own cycle, until each has had its turn.
+      for (let i = 0; i < x.moves.length; i++) out.push(...base.slice(0, every), x.moves[i]!.id);
+      head.cycle = out;
+    }
   }
   if (enc.kind === 'interrogation') {
     const suspect = f.enemies[0]!;
@@ -167,6 +185,8 @@ export function evidenceOptions(f: Fight, e: Enemy, tag: Tag): { cancel: boolean
 }
 
 /** What each opponent's shown move will cost you if you end the turn now, in the order they act. */
+/** Coyle's shown Rally, for the preview of what is coming. */
+const rallyShown = (f: Fight): number => alive(f).reduce((s, e) => s + (e.cancelled ? 0 : shownMove(e).fx.reduce((t, x) => t + (x.k === 'rally' ? x.n : 0), 0)), 0);
 export interface Incoming { enemy: number; minutes: number; lost: number; wound: boolean; noCalm: boolean }
 export function incoming(f: Fight): Incoming[] {
   let calm = f.calm;
@@ -181,6 +201,7 @@ export function incoming(f: Fight): Incoming[] {
         let n = x.n + (x.perWound ?? 0) * woundsInDeck(f) + e.verse;
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; row.wound = true; }
+        if (e.def === 'dockhand') n += rallyShown(f);
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -403,6 +424,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const held = card.held ?? 0;
   delete card.held;
   f.hand.splice(f.hand.indexOf(card), 1);
+  (f.playedAll ??= {})[card.id] = (f.playedAll[card.id] ?? 0) + 1;
   const target = tableTarget(f, card, enemyByKey(f, action.target));
   events.push({ t: 'play', uid: card.uid, id: card.id, up: r.up, cost: paid });
 
@@ -588,6 +610,34 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         if (!crack(f, t, events)) hurt(f, t, (cancel ? num(e.n) : Math.floor(num(e.n) / 2)) + f.memoryPlus + f.edge, events);
         break;
       }
+      case 'denial': {
+        // A clue memory against his old self: cancel his shown denial with this tag, or tear down a told one.
+        const t = alive(f).find((x) => shownLie(f, x)?.tag === e.tag || x.told.some((l) => l.tag === e.tag)) ?? ctx.target ?? alive(f).find((x) => x.pool === 'composure');
+        if (!t) break;
+        let n = num(e.n);
+        const sl = shownLie(f, t);
+        if (sl?.tag === e.tag && ctx.mode !== 'tear') {
+          t.cancelled = true;
+          f.caught.push({ lie: sl.id, honest: true, how: 'cancel' });
+          events.push({ t: 'lie', enemy: t.key, what: 'cancelled', name: shownMove(t).name, honest: true });
+        } else {
+          const i = t.told.findIndex((l) => l.tag === e.tag);
+          if (i >= 0) {
+            const [gone] = t.told.splice(i, 1);
+            f.caught.push({ lie: gone!.id, honest: true, how: 'tear' });
+            events.push({ t: 'lie', enemy: t.key, what: 'torn', name: gone!.name, honest: true });
+          }
+          n = Math.floor(n / 2);
+        }
+        hurt(f, t, n + f.memoryPlus + f.edge, events);
+        // Kessler's one Deduction: all three of his clues in one turn make the Accusation.
+        f.cluesThisTurn = (f.cluesThisTurn ?? 0) + 1;
+        if (f.cluesThisTurn === 3 && !t.gone) {
+          events.push({ t: 'note', text: 'Why, how and when, all in one breath: the Accusation.' });
+          hurt(f, t, FIGHT.accusation, events);
+        }
+        break;
+      }
       case 'makeLie': {
         const t = ctx.target;
         if (t && t.usualTag && !t.cancelled && !shownLie(f, t)) {
@@ -693,6 +743,12 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
   if (e.statuses.dazed > 0 || e.statuses.sweating > 0) n = scale(n, FIGHT.dazedMult);
   if (e.traits.includes('shrugItOff') && !e.cancelled && shownMove(e).id === 'wind-up') n = Math.floor(n / 2);
   let blocked = 0;
+  // A shown Guard (Shaw's version of your Calm) blocks first.
+  const guard = !e.cancelled && e.queue.length ? shownMove(e).fx.find((x) => x.k === 'guard') : undefined;
+  if (guard && guard.k === 'guard') {
+    const take = Math.min(Math.max(0, guard.n - (e.guarded ?? 0)), n);
+    e.guarded = (e.guarded ?? 0) + take; n -= take; blocked += take;
+  }
   // Told lies soak up damage, oldest first.
   while (n > 0 && e.told.length) {
     const lie = e.told[0]!;
@@ -712,6 +768,10 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
   events.push({ t: 'beaten', enemy: e.key, ...(cracked ? { cracked } : {}) });
   if (f.table && e.pool === 'composure') {
     // The Deacon breaks: his bodyguards fold.
+    for (const g of alive(f)) { g.gone = 'fled'; events.push({ t: 'fled', enemy: g.key }); }
+  }
+  if (f.boss && e.key === 0) {
+    // Coyle falls: the rest scatter.
     for (const g of alive(f)) { g.gone = 'fled'; events.push({ t: 'fled', enemy: g.key }); }
   }
   if (f.table && e.pool === 'grit') {
@@ -812,6 +872,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   for (const e of f.enemies) e.hurtTurn = 0;
   f.firstStrikeBonus = f.nextStrikeBonus; f.nextStrikeBonus = 0;
   f.dug = false;
+  f.cluesThisTurn = 0;
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0);
   for (const c of f.hand) delete c.locked;
 
@@ -820,6 +881,15 @@ function beginTurn(f: Fight, events: Event[]): void {
     const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop });
     f.enemies.push(e);
     events.push({ t: 'joined', enemy: e.key, name: e.name });
+  }
+  // Coyle's dockhands: another every few turns while he stands, never more than the cap at once.
+  if (f.every && f.turn > 1 && f.turn % f.every[0] === 1 && f.enemies[0] && !f.enemies[0].gone) {
+    const [, id, cap] = f.every;
+    if (alive(f).filter((x) => x.def === id).length < cap) {
+      const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop });
+      f.enemies.push(e);
+      events.push({ t: 'joined', enemy: e.key, name: e.name });
+    }
   }
   rollMoves(f, events);
   events.push({ t: 'turn', turn: f.turn, nerve: f.nerve });
@@ -965,6 +1035,7 @@ function endTurn(f: Fight, events: Event[]): void {
 function enemyPhase(f: Fight, events: Event[]): void {
   let cornerJabs = 0;
   f.lastMoveMinutes = 0;
+  f.rally = 0;
   const lawyerWas = f.lawyerIn;
   for (const e of [...alive(f)]) {
     if (f.minutesLost >= FIGHT.knockoutAt) break;
@@ -980,6 +1051,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     }
     if (e.def === 'corner-boy' && m.id === 'jab') cornerJabs++;
     doMove(f, e, m, events);
+    if (!m.fx.some((x) => x.k === 'repeat')) e.lastDone = m.id;
   }
   if (cornerJabs >= 3 && alive(f).some((e) => e.traits.includes('gangUp'))) addWound(f, 'Gang up', events);
 
@@ -991,6 +1063,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     e.seen = Math.max(1, e.seen - 1);
     e.cancelled = false;
     e.madeLie = null;
+    e.guarded = 0;
   }
   if (lawyerWas !== null && f.lawyerIn !== null) f.lawyerIn -= 1;
   rollMoves(f, events);
@@ -1005,6 +1078,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         let wound = !!x.wound;
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; wound = true; e.windup = false; }
+        if (e.def === 'dockhand') n += f.rally ?? 0;
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -1080,6 +1154,13 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       }
       case 'counter': break; // it answers your Strikes while it is shown
       case 'verse': e.verse += x.n; events.push({ t: 'note', text: `${e.name} sings a verse: his punches cost ${e.verse} more.` }); break;
+      case 'rally': f.rally = (f.rally ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: every dockhand hits for ${x.n} more this turn.` }); break;
+      case 'guard': break; // it blocks while it is shown
+      case 'repeat': {
+        const prev = e.lastDone ? e.moves.find((mv) => mv.id === e.lastDone) : undefined;
+        if (prev && !prev.fx.some((y) => y.k === 'repeat')) { events.push({ t: 'note', text: `${m.name}: ${prev.name} again.` }); doMove(f, e, prev, events); }
+        break;
+      }
     }
   }
   if (tried) f.lastMoveMinutes = tried;

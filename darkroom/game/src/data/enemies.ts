@@ -24,7 +24,9 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
-  puppet: 'dock-heavy' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5';
+  /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
+  noLoop?: boolean;
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5';
 }
 
 export interface EncounterDef {
@@ -36,6 +38,10 @@ export interface EncounterDef {
   table?: boolean;
   /** Extra enemies that walk in later: [turn, enemy id, when]. */
   reinforce?: [number, string, When][];
+  /** Beating the first opponent ends the fight; the rest scatter. */
+  boss?: boolean;
+  /** Another one every n turns, never more than cap standing: [n, enemy id, cap]. */
+  every?: [number, string, number];
 }
 
 const hit = (n: number, o: Partial<Extract<Move['fx'][number], { k: 'hit' }>> = {}): Move['fx'][number] => ({ k: 'hit', n, ...o });
@@ -193,6 +199,57 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'grab', name: 'Grab', kind: 'grab', odds: 40, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
     ],
   },
+  // ---- the ending path (Gameplay.md: Iron Mike Coyle, Mickey Shaw; Concept v1.md: the final fight) ----
+  coyle: {
+    id: 'coyle', name: 'Iron Mike Coyle', pool: 'grit', hp: [75, 75], puppet: 'coyle',
+    cycle: [['hook'], ['grip'], ['rally'], ['haymaker']],
+    moves: [
+      { id: 'hook', name: 'Hook', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
+      { id: 'grip', name: 'Iron grip', kind: 'grab', fx: [hit(5), { k: 'lock', n: 1 }], text: "5 minutes, and one card in your next hand can't be played" },
+      { id: 'rally', name: 'Rally', kind: 'other', fx: [{ k: 'rally', n: 2 }], text: "Every dockhand's Swing costs 2 more minutes this turn" },
+      { id: 'haymaker', name: 'Haymaker', kind: 'swing', fx: [hit(15, { wound: true })], text: '15 minutes and a Wound' },
+    ],
+  },
+  dockhand: {
+    id: 'dockhand', name: 'Dockhand', pool: 'grit', hp: [18, 18], puppet: 'dockhand',
+    moves: [{ id: 'swing', name: 'Swing', kind: 'swing', odds: 1, fx: [hit(4)], text: '4 minutes' }],
+  },
+  // Shaw keeps his own scaling: +15 Grit each time he comes back (night.ts), not the +10% a loop.
+  shaw: {
+    id: 'shaw', name: 'Mickey Shaw', pool: 'grit', hp: [80, 80], puppet: 'shaw', noLoop: true,
+    cycle: [['stick'], ['grapple'], ['charge']],
+    moves: [
+      { id: 'stick', name: 'Nightstick', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
+      { id: 'grapple', name: 'Grapple', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
+      { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(12, { wound: true })], text: '12 minutes and a Wound' },
+    ],
+  },
+  // His old self, phase 1 (Denial): his moves are the twelve lies Kessler told all game (Story.md, The lies he tells).
+  // DRAFT (invented): Composure 80, every denial blocks 10, a Lean in Stall after every two.
+  'old-self-denial': {
+    id: 'old-self-denial', name: 'His old self', pool: 'composure', hp: [80, 80], puppet: 'old-self-t', noLoop: true, openingLie: 'deny-1',
+    cycle: [['deny-1'], ['deny-2'], ['lean-in'], ['deny-3'], ['deny-4'], ['lean-in'], ['deny-5'], ['deny-6'], ['lean-in'], ['deny-7'], ['deny-8'], ['lean-in'], ['deny-9'], ['deny-10'], ['lean-in'], ['deny-11'], ['deny-12'], ['lean-in']],
+    moves: [
+      ...([
+        ['motive', 'Lark and I never had a quarrel.'], ['opportunity', 'I was never there.'], ['means', 'I found the photograph that solved her husband\u2019s murder.'],
+        ['motive', 'Abrams had it coming.'], ['means', 'Never had a reason to come up here.'], ['opportunity', 'I was nowhere near this crowd the night Lark died.'],
+        ['means', 'I never had the patience for this work.'], ['opportunity', 'Just a name on a job.'], ['none', 'He\u2019s got nothing on me.'],
+        ['motive', 'I hardly knew Abrams.'], ['means', 'Malone took that picture.'], ['none', 'I don\u2019t know who pays his lawyer.'],
+      ] as [Tag, string][]).map(([tag, name], i): MoveRow => ({ id: `deny-${i + 1}`, name, kind: 'lie', lie: { id: `deny-${i + 1}`, tag, block: 10 }, fx: [], text: `A ${tag === 'none' ? 'denial with no clue against it' : `${tag[0]!.toUpperCase()}${tag.slice(1)} denial`}. Once told, it blocks the next 10 damage` })),
+      { id: 'lean-in', name: 'Lean in', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+    ],
+  },
+  // Phase 2 (Anger): he fights the way Kessler used to. Every Dirty card played tonight joins his cycle (night.ts).
+  // DRAFT (invented): Grit 100 and these three moves.
+  'old-self-anger': {
+    id: 'old-self-anger', name: 'His old self', pool: 'grit', hp: [100, 100], puppet: 'old-self', noLoop: true,
+    cycle: [['jab'], ['lean-on'], ['rough']],
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },
+      { id: 'lean-on', name: 'Lean on him', kind: 'grab', fx: [hit(8), { k: 'lock', n: 1 }], text: "8 minutes, and one card in your next hand can't be played" },
+      { id: 'rough', name: 'Rough him up', kind: 'swing', fx: [hit(14, { wound: true })], text: '14 minutes and a Wound' },
+    ],
+  },
   choirboy: {
     id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'choir',
     cycle: [['jab'], ['counter'], ['hook'], ['verse']],
@@ -227,6 +284,11 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'nobody-4': { id: 'nobody-4', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-4'] },
   'nobody-5': { id: 'nobody-5', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-5'] },
   choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
+  // Coyle and two dockhands; another every 2 turns, never more than 4 at once. Beating Coyle ends it.
+  coyle: { id: 'coyle', name: 'Iron Mike Coyle', kind: 'street', boss: true, every: [2, 'dockhand', 3], enemies: ['coyle', 'dockhand'] },
+  shaw: { id: 'shaw', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw'] },
+  'old-self-denial': { id: 'old-self-denial', name: 'His old self: Denial', kind: 'interrogation', enemies: ['old-self-denial'] },
+  'old-self-anger': { id: 'old-self-anger', name: 'His old self: Anger', kind: 'street', enemies: ['old-self-anger'] },
 };
 
 /** The six regular street fights, in the order the lane odds are written. */

@@ -21,7 +21,7 @@ export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0):
   const moves: Move[] = def.moves.filter((m) => applies(m.when, h)).map(({ when: _when, ...m }) => harder(m));
   const cycle = def.cycle ? def.cycle.filter(([, w]) => applies(w, h)).map(([id]) => id) : null;
   const base = def.hp[h.late ? 1 : 0];
-  const hp = grow(base, (def.pool === 'grit' ? FIGHT.gritScale : FIGHT.composureScale) * (1 + FIGHT.loopScale * (h.loop - 1)) * (1 + extraScale));
+  const hp = grow(base, (def.pool === 'grit' ? FIGHT.gritScale : FIGHT.composureScale) * (1 + (def.noLoop ? 0 : FIGHT.loopScale * (h.loop - 1))) * (1 + extraScale));
   return {
     key, def: def.id, name: def.name, pool: def.pool, hp, maxHp: hp, moves, cycle, cyclePos: 0,
     queue: [], seen: 1, history: [], used: {},

@@ -1,7 +1,8 @@
 // The case board (board: Screen-case-board): the cork with the seven photographs, the three clue
 // cards as you earn them, and the WHO slot. With two clues one photograph is left to pin; with
 // all three you pin a photograph and tie each clue to it with white string.
-// What an accusation sets off (the precinct, or a changed killer) is not in the game yet.
+// Tying the last string makes the accusation (src/engine/night.ts 'accuse'): his own photo opens the
+// precinct after 3:15; anyone else's is the warning, and the killer changes.
 import { BOARD } from '../boards.gen';
 import { LIE_MEMORIES } from '../../data/cards';
 import { ENEMIES } from '../../data/enemies';
@@ -33,7 +34,9 @@ function lieOf(mem: string): { who: string; name: string } | null {
   return who ? { who: who.id, name: lie![0]!.toUpperCase() + lie!.slice(1).replace(/-/g, ' ') } : null;
 }
 
-export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void): string {
+/** accused: the accusation already stands (it stays made across loops). accuse: tell the night's rules. */
+export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}): string {
+  if (accused) { c.who = 'him'; c.tied = { motive: true, means: true, opp: true }; c.done = true; }
   const have = CLUES.filter((x) => memories.includes(x[1])).map((x) => x[0]), n = have.length;
   const v: Vals = { back, backCls: '', loop };
   for (const id of ['vivian', 'moreau', 'whitcomb']) {
@@ -63,7 +66,7 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
     const canTie = hasIt && n >= 3 && !!who && !c.tied[k] && !c.done;
     v['cc_' + k] = c.tied[k] ? 'tied' : canTie ? 'can' : '';
     v['ca_' + k] = name + (c.tied[k] ? ', tied to the WHO slot' : canTie ? ': tie it to the WHO slot with white string' : '');
-    v['tie_' + k] = () => { if (!canTie) return; c.tied[k] = true; c.done = CLUES.every((x) => c.tied[x[0]]); };
+    v['tie_' + k] = () => { if (!canTie) return; c.tied[k] = true; c.done = CLUES.every((x) => c.tied[x[0]]); if (c.done && c.who) accuse(c.who); };
     if (c.tied[k]) lines.push({ x1: CLX[k]! + 66, y1: 530, x2: 640, y2: 300 });
   }
   v.lines = lines;

@@ -31,3 +31,8 @@ export function loadNight(): Saved | null {
 }
 
 export const hasSave = (): boolean => loadNight() !== null;
+
+/** The case is over (an ending): there is no night to go back to. */
+export function clearSave(): void {
+  try { window.localStorage.removeItem(KEY); } catch { /* nothing kept */ }
+}

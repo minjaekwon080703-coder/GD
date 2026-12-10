@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, clockLabel, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canUpgradeAt, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENEMIES } from '../data/enemies';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
@@ -15,7 +15,7 @@ export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null,
 export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string; hint?: string }
 
 // Stops with a photograph. The others show the blank print with their name typed on it until their photos are made.
-const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront' };
+const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront', precinct: 'precinct' };
 export const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
 const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
@@ -164,7 +164,32 @@ const STOP_TEXT: Record<StopKind, string> = {
   courier: 'The Courier building. The presses are rolling the late edition, and the editor is still at his desk.',
   jazz: 'The jazz club. A front room full of smoke, and a back room with a door that stays shut.',
   waterfront: 'The waterfront. Coyle’s pier, wet boards and a fog off the water. A man dies here at a quarter past three.',
+  precinct: 'The police precinct. A lantern over the door, a desk sergeant, a form.',
 };
+
+// Kessler's line as he arrives, by Guilt tier (low, middle, high; the worst reads as high) and loop (1-2, 3 on). Writing.md section 2.
+const PLACE_LINE: Partial<Record<string, [string, string][]>> = {
+  'waterfront': [
+    ['Fog on the water and a pier that goes nowhere. A man named Crane dies out here at a quarter past three. Just a name on a job.', 'The fog comes in on schedule. So does everything else out here.'],
+    ['Coyle’s boys own the pier, and there’s a dying triggerman behind them. Nobody out here is worth the walk.', 'Same dockhands, same hooks. Crane coughs in the same place every night.'],
+    ['A torpedo gets his. I’ve heard sadder stories.', 'A quarter past three, every night, like he’s keeping an appointment. I admire a punctual man.'],
+  ],
+  'waterfront2': [
+    ['Crane. I gave him a street and an hour once. He never forgot my voice.', 'If he talks, Abrams walks. If he talks, so do I, in the other direction. I do that arithmetic every night.'],
+    ['He pulled the trigger, and I’m the one walking the pier at night. He always did get the easy end.', 'A dying man wants to clear his conscience on my time. Everybody’s brave at the end.'],
+    ['He could keep quiet and die a professional. I’d think more of him.', 'All I have to do is be late. I’ve been late before. It’s easy.'],
+  ],
+  'precinct': [
+    ['The precinct. I carried an inspector’s star in there once. They haven’t changed the paint.', 'The lantern over the door. I’ve walked past it every night this week. It’s been a long week.'],
+    ['A building full of men who’d rather close a case than solve one. I’d know.', 'Mickey on the steps again. He’s starting to act like he knows the next line.'],
+    ['They’d shake my hand in there. Half of them owe me a conviction.', 'A desk sergeant, a form and one sentence. I could say it. I could also go home.'],
+  ],
+};
+function placeLine(n: Night, kind: StopKind): string {
+  const key = kind === 'waterfront' && n.run.stage2 ? 'waterfront2' : kind, rows = PLACE_LINE[key];
+  if (!rows) return STOP_TEXT[kind];
+  return rows[Math.min(2, guiltTier(n.run.guilt))]![n.run.loop >= 3 ? 1 : 0]!;
+}
 
 function deckPick(n: Night, title: string, cards: { uid: number; id: string; up: boolean }[], act: string, word: string): string {
   return `<h4>${title} ${btn('n-pick', 'NEVER MIND', ' data-what=""', 'tiny off')}</h4><div class="pilegrid">` +
@@ -186,6 +211,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       const who = ENEMIES[nobodyEncounter(n.run)]!.name;
       h += ask('nobody', false, `${who}, still on the pier. Tonight’s killer, and a light interrogation: one lie, about Opportunity. Give him a chance and he bolts.`);
     } else if (n.clock < NIGHT.crane) {
+      if (!n.coyleDown) h += row(btn('n-stop', 'FIGHT IRON MIKE COYLE', ' data-do="coyle"', 'big'), 'Iron Mike Coyle and a dockhand, between you and the old man. A boss: every other turn another dockhand walks up, up to three. Put Coyle down and the rest run. Beat him and you reach Crane before 3:15.');
       h += row(btn('n-stop', `WAIT FOR 3:15  ${span(NIGHT.crane - n.clock)}`, ' data-do="wait"', 'big'), 'Stand in the fog and wait. The clock runs to 3:15, and you see who comes.');
     }
   }
@@ -202,6 +228,9 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
     else if (n.choirboyDown) h += '<p>The back room is empty.</p>';
   }
   switch (s.kind) {
+    case 'precinct':
+      h += row(btn('n-stop', 'TURN YOURSELF IN', ' data-do="turnin"', 'big'), 'Go in and say the sentence. The man you used to be is waiting at the desk: first his Denials, then his fists. Your three clues answer his lies. Lose, and you are gone.');
+      break;
     case 'studio':
       h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big'), n.moreau.warned ? 'He has been warned: he is harder to break now.' : 'Break him and he gives up a clue. Fail and he is warned, and the street hears about it: Heat +3.');
       break;
@@ -275,12 +304,90 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
 function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const name = STOP_NAME[s.kind];
   const hotNote = n.heat >= NIGHT.hotPricesAt && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
-  const time = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
+  const free = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' || s.kind === 'precinct';
+  const time = free ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
   return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(s.kind)}" alt="">${PRINT[s.kind] ? '' : `<b class="nm">${label(name)}</b>`}<span class="pin"></span></div>` +
-    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(STOP_TEXT[s.kind])} <span class="fine">${time}</span></p>${hotNote}` +
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(placeLine(n, s.kind))} <span class="fine">${time}</span></p>${hotNote}` +
     (s.note ? `<p class="n-note">${esc(s.note)}</p>` : '') + stopBody(n, s, u) + '</div>' +
-    `<div class="foot">${btn('n-leave', s.kind === 'studio' || s.kind === 'flashback' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
+    `<div class="foot">${btn('n-leave', free ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
+}
+
+// ------------------------------------------------------------ the ending path's scenes (Writing 2 - scenes.md section 7)
+type Line = [who: string, text: string];
+const N = '';
+const SHAW_TIER = ['Mickey always did talk too much when he was nervous. I’d let it go, if he’d let me.', 'Twenty years a cop and he still can’t close a door quietly.', 'He’s frightened. I taught him what to be frightened of.'];
+function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { head: string; print: StopKind; lines: Line[]; picks: [pick: string, text: string, what: string][] } {
+  switch (k) {
+    case 'shaw':
+      if (at === 'steps') return { head: 'THE PRECINCT STEPS', print: 'precinct', lines: [
+        [N, 'Mickey Shaw is sitting on the precinct steps with his hat on his knee. He stands up when he sees me.'],
+        ['Shaw', 'Not in there, Walt. Whatever you think you’re carrying, you’re not carrying it past me.'],
+        [N, SHAW_TIER[Math.min(2, guiltTier(n.run.guilt))]!],
+      ], picks: [['fight', 'FIGHT MICKEY SHAW', 'A brawl on the steps. Win and the door is yours. Lose and he holds it till dawn.']] };
+      return { head: 'MICKEY SHAW', print: 'waterfront', lines: [
+        ['Shaw', 'Walt. Three years, and it takes a stiff on a pier.'],
+        ['Shaw', 'Well, you got your man. That’s that. Poor old Silas Crane, rolled by a nobody. Case closed. Go home.'],
+        ['Kessler', 'Nobody’s told you his name, Mickey.'],
+        ['Shaw', '...Don’t. Don’t start pulling at it. Go home, Walt.'],
+        [N, SHAW_TIER[Math.min(2, guiltTier(n.run.guilt))]!],
+      ], picks: [['fight', 'FIGHT MICKEY SHAW', 'A brawl in the rain. Beat him and the case opens past the man on the pier. He remembers every time you have fought him, and hits harder for it.']] };
+    case 'crane':
+      return { head: 'SILAS CRANE', print: 'waterfront', lines: [
+        ['Crane', 'I know that voice. Took you long enough to bring a face with it.'],
+        ['Crane', 'Get your book out. Not theirs. Yours. Write.'],
+        ['Crane', 'Autumn of forty-five. Lyle Whitcomb put up the money. Amos Reed give me the word. Write Reed, not the Deacon. A court don’t know from deacons.'],
+        ['Crane', 'The street and the hour come by telephone, twenty past two. I was against the wall when Lark stepped into the light. One shot. I walked.'],
+        ['Crane', 'The photographer never done nothing but point a camera. Put that down just the way I said it.'],
+        [N, 'He stops there. He has left out whose voice it was. He’s looking at the pencil, not at me.'],
+        ['Crane', 'Give it here. There’s a line missing. You know which. You’re the only one of us can still walk in there on his own legs.'],
+      ], picks: [
+        ['carry', 'CARRY IT IN', 'Put him in a cab and take the confession to the precinct after 3:15. Crane lives tonight. Shaw is on the steps, and the man you used to be is inside.'],
+        ['sit', 'SIT ON IT', 'Send it in the way he signed it, with no name on the voice. The case ends here.'],
+        ['shut', 'SHUT HIM UP', 'Nobody else hears it. The case ends here.'],
+      ] };
+    case 'call':
+      return { head: 'THE TELEPHONE', print: 'booth', lines: [
+        [N, 'A telephone rings in a booth on the corner. Nobody else on the street looks at it.'],
+        ['The voice', 'He’s gone, Walter. Abrams has until six. There’s still one thing you could say.'],
+      ], picks: [
+        ['hang', 'HANG UP', 'Put the receiver back on its hook. The case ends here.'],
+        ['stay', 'STAY ON THE LINE', 'Say nothing, and keep listening. The night goes on.'],
+      ] };
+    case 'negative': {
+      const picks: [string, string, string][] = [
+        ['keep', 'CARRY IT', 'Take the Negative. You remember every grain of it from now on: a huge card against the man you used to be.'],
+        ['burn', 'BURN IT', 'Your own lighter. Nobody can ever prove a thing. The case ends here.'],
+      ];
+      const lines: Line[] = [
+        ['The Deacon', 'Enough. Here is the drawer, and here is the key.'],
+        ['The Deacon', 'Edmund Lark under a lamp, and you beside him, and Sol Abrams nowhere on God’s earth but behind the camera. I’ve kept it for the day you came for it.'],
+        ['The Deacon', 'What you do with it is the only sermon I’ve been waiting to hear. There’s the stove. There’s the door.'],
+      ];
+      if (n.run.guilt >= NIGHT.worstGuilt) {
+        lines.push(['The Deacon', 'Crane’s chair is empty.']);
+        picks.push(['chair', 'SIT IN CRANE’S CHAIR', 'It fits. The case ends here.']);
+      }
+      return { head: 'THE DRAWER', print: 'jazz', lines, picks };
+    }
+    case 'confess':
+      return { head: 'THE DESK SERGEANT', print: 'precinct', lines: [
+        [N, 'The man I used to be is on the floor of the interview room. He isn’t getting up. On the table, the notebook, open at Crane’s page.'],
+        [N, 'Signed, Silas Crane. And a line under it, with nothing on it yet.'],
+        [N, 'The sergeant turns the form around and holds out his pen.'],
+      ], picks: [
+        ['confess', 'CONFESS', 'Write your name under Crane’s, and say the sentence. The case ends here.'],
+        ['walk', 'PUT THE PEN DOWN', 'Say nothing, and walk out into the morning. The case ends here.'],
+      ] };
+  }
+}
+function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): string {
+  const sc0 = sceneOf(n, k, at);
+  const lines = sc0.lines.map(([who, text]) => (who ? `<p class="n-say"><b>${esc(who)}:</b> ${esc(text)}</p>` : `<p class="n-narr">${esc(text)}</p>`)).join('');
+  const picks = sc0.picks.map(([pick, text, what]) => `<div class="row">${btn('n-scene', text, ` data-pick="${pick}"`, 'big')}<span class="what">${esc(what)}</span></div>`).join('');
+  return `<div class="n-stop n-scene">${sc('headline', 286, 22, -2, label(sc0.head))}` +
+    `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print])}</b>`}<span class="pin"></span></div>` +
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div></div>`;
 }
 
 // ------------------------------------------------------------ rewards and dawn
@@ -317,7 +424,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
   if (!u.test) return `<div class="n-dev shut">${btn('n-test', 'TEST PANEL', ' title="Buttons for testing: seed, clock, cash, Heat, Nerve."', 'tiny off')}</div>`;
   const t = (act: string, text: string, more: string, on = false): string => btn(act, text, more, `tiny ${on ? 'on' : 'off'}`);
   const num = (v: number | string): string => `<span class="d">${v}</span>`;
-  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback', 'hotel', 'courier', 'jazz', 'waterfront'];
+  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback', 'hotel', 'courier', 'jazz', 'waterfront', 'precinct'];
   const map = n.mode.m === 'map';
   return '<div class="n-dev"><div class="n-devsheet">' +
     `<div><span>TEST PANEL</span>${t('n-test', 'CLOSE', '')}</div>` +
@@ -327,6 +434,9 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
       [3, 4].map((v) => t('n-set', `NERVE ${num(v)}`, ` data-what="nerve" data-n="${v}"`, o.nerve === v)).join('') +
       [5, 6].map((v) => t('n-set', `DRAW ${num(v)}`, ` data-what="draw" data-n="${v}"`, o.draw === v)).join('') + '</div>' +
     `<div><span>THE NIGHT</span>${t('n-dev', `CLOCK ${num('+30')}`, ' data-do="clock" data-n="30"')}${t('n-dev', `CASH ${num('+10')}`, ' data-do="cash" data-n="10"')}${t('n-dev', 'SKIP TO DAWN', ' data-do="dawn"')}</div>` +
+    `<div><span>THE CASE</span>${t('n-dev', 'THREE CLUES', ' data-do="clues"', ['why-i-did-it', 'how-i-did-it', 'when-i-did-it'].every((x) => n.run.memories.includes(x)))}${t('n-dev', 'ACCUSED', ' data-do="accused"', n.run.accused === 'him')}` +
+      `${t('n-dev', 'SHAW BEATEN', ' data-do="stage2"', !!n.run.stage2)}${t('n-dev', 'NEGATIVE', ' data-do="negative"', n.run.memories.includes('the-negative'))}</div>` +
+    `<div><span>GUILT</span>${[0, 15, 45, 75].map((v) => t('n-dev', num(v), ` data-do="guilt" data-n="${v}"`, n.run.guilt === v)).join('')}</div>` +
     `<div><span>HEAT</span>${[0, 2, 4, 6, 7, 8, 10].map((v) => t('n-dev', num(v), ` data-do="heat" data-n="${v}"`, n.heat === v)).join('')}</div>` +
     (map ? `<div><span>NEXT ROW IS</span>${KINDS.map((k) => t('n-dev', label(STOP_NAME[k].split(' ').slice(-1)[0]!), ` data-do="place" data-kind="${k}"`)).join('')}</div>` : '') +
     '</div></div>';
@@ -339,7 +449,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   return `<div class="screen night${n.crane ? ' after' : ''}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
-    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : '') + testHtml(n, u, opts) +
+    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
     (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
     craneHtml(u) + '</div>';

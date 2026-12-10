@@ -4,7 +4,7 @@
 import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
-  AMBUSHERS, CARD_PRICE, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
+  AMBUSHERS, CARD_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
   type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
@@ -12,8 +12,10 @@ import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
-import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, type Failure } from '../data/remember';
+import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, SHAW_REMEMBERS, CRANE_DIED, type Failure } from '../data/remember';
 import { SIDE_CASE, SIDE_CASES, SIDE_COUNT } from '../data/sides';
+import { NOBODIES } from '../data/enemies';
+import type { Move } from './types';
 
 // ---------- what a night is made of ----------
 
@@ -40,6 +42,22 @@ export interface Run {
   failed?: Record<string, { how: Failure; loop: number }>;
   /** Side cases (Gameplay.md): this game's cases in order, the one open now, and how far along it is. */
   side?: SideRun;
+  /** The accusation on the case board: his own photo, with all three clues tied to it. It stays made (Dec 10, 2026). */
+  accused?: 'him';
+  /** Wrong accusations made so far (each one is a warning: the killer changes). */
+  warnings?: number;
+  /** The loop of the last warning (the voice mentions it at the next dawn). */
+  warnedLoop?: number;
+  /** Shaw has been beaten once: stage 2 has begun. From then on he waits on the precinct steps. */
+  stage2?: boolean;
+  /** The loop he was first beaten on. */
+  stage2Loop?: number;
+  /** How many nights he has come for you (he comes back +15 Grit each time). */
+  shawFights?: number;
+  /** He remembers: your most-played card of each night, as one of his moves (stacks, one a night). */
+  shawMoves?: string[];
+  /** Crane died on the night before this one (Kessler's opener on the pier changes). */
+  craneDied?: boolean;
   /** Matchbooks picked up, by stop kind, kept for good (Gameplay.md, Matchbooks). */
   matchbooks?: StopKind[];
   /** The stray cat: how many loops you've followed it (one a loop), and the loop of the last one. */
@@ -51,6 +69,11 @@ export interface Run {
   /** Story bits that play once a game: the lighter-and-matchbook question, Lean on him left at the chapel. */
   once?: { askedLighter?: boolean; leanLeft?: boolean; leanAnswered?: boolean };
 }
+/** The nine endings (Concept v1.md), in the gallery's order. */
+export const ENDINGS = ['confession', 'too-late', 'burned', 'new-fixer', 'silent-dawn', 'silenced', 'half-truth', 'too-many-loops', 'erased'] as const;
+export type EndingId = (typeof ENDINGS)[number];
+/** The ending path's choices: Crane's confession, Shaw walking up, the voice's final call, the Deacon's drawer, the Confess card. */
+export type SceneKind = 'crane' | 'shaw' | 'call' | 'negative' | 'confess';
 /** Follow the stray cat this many times (one a loop) and it leads you to the stash (DRAFT). */
 export const CAT_STEPS = 3;
 export const CAT_STASH = 30;
@@ -158,13 +181,15 @@ export interface StopState {
   heatWas?: number;
 }
 
-export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | SuspectId;
+export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | 'coyle' | 'shaw' | 'final' | SuspectId;
 export type SuspectFate = 'not met' | 'broken' | 'walked' | 'paid off';
 export type Mode =
   | { m: 'map' }
   | { m: 'fight'; src: FightSource; stage: number }
   | { m: 'reward'; cards: Offer[]; why: string }
   | { m: 'stop'; s: StopState }
+  /** A story beat with a choice. `at` says where Shaw walks up: right after the nobody, or on the precinct steps. */
+  | { m: 'scene'; k: SceneKind; at?: 'scene' | 'steps' }
   | { m: 'over' };
 
 export interface NightLine { clock: number; kind: 'head' | 'walk' | 'stop' | 'roll' | 'good' | 'bad'; text: string }
@@ -219,6 +244,27 @@ export interface Night {
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
   ferryUsed: boolean;
+  /** Iron Mike Coyle is down tonight. */
+  coyleDown?: boolean;
+  /** Crane was taken off the pier and is carrying his confession in: 3:15 passes and he lives. */
+  craneSaved?: boolean;
+  /** Shaw is down tonight; shawHeld: he beat you on the precinct steps, and holds the door till dawn. */
+  shawDown?: boolean;
+  shawHeld?: boolean;
+  /** Shaw walks up as soon as the nobody's reward is taken. */
+  shawNext?: boolean;
+  /** After Shaw falls on the steps, go back into the precinct. */
+  resume?: 'precinct';
+  /** A reward waiting behind a scene (Coyle's silver print behind Crane's confession). */
+  later?: Offer[];
+  /** The voice's final call has come tonight. */
+  called?: boolean;
+  /** Every card played from the hand tonight, by id (Shaw remembers; Dirty ones join his old self's moves). */
+  played?: Record<string, number>;
+  /** How the case ended, if it did. The night is over too. */
+  ending?: EndingId;
+  /** How Silent dawn came: he hung up on the final call, or put the Confess card down. */
+  endHow?: 'hang' | 'walk';
   stats: NightStats;
   log: NightLine[];
 }
@@ -249,7 +295,11 @@ export type NightAction =
   | { t: 'callAnswer'; yes: boolean }
   | { t: 'carry'; id: string | null }
   | { t: 'boon'; pick: Boon; id?: string }
-  | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw'; n?: number; kind?: StopKind };
+  /** A choice in a scene (Crane's confession, Shaw, the final call, the Deacon's drawer, the Confess card). */
+  | { t: 'scene'; pick: string }
+  /** The accusation on the case board: whose photo is in the WHO slot with all three clues tied to it. */
+  | { t: 'accuse'; who: string }
+  | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw' | 'clues' | 'accused' | 'stage2' | 'guilt' | 'negative'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
 
@@ -271,7 +321,7 @@ export const price = (n: Night, base: number): number => base + (hot(n) ? NIGHT.
 /** Is this suspect at this place right now? The stage of their schedule, or -1. */
 export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
   const st = n.suspects[id];
-  if (st.broken) return -1;
+  if (st.broken || (id === 'nobody' && n.craneSaved)) return -1;
   return SUSPECTS[id].schedule.findIndex((s, i) => i >= st.minStage && s.place === place && clock >= s.from && clock < s.to);
 }
 export const whoIsAt = (n: Night, place: StopKind, clock = n.clock): SuspectId[] => SUSPECT_IDS.filter((id) => suspectAt(n, id, place, clock) >= 0);
@@ -373,7 +423,13 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
 
 /** Dawn: the next loop's night. What stays is in the run; everything else starts over. */
 export function nextNight(n: Night, seed: string): Night {
-  return newNight({ ...n.run, loop: n.run.loop + 1 }, seed, n.settings);
+  if (n.ending) throw new Error('The case is over');
+  const run = { ...n.run, loop: n.run.loop + 1 };
+  // Shaw remembers: tonight's most-played card becomes one of his moves (one a night, stacking).
+  const best = mostPlayed(n);
+  if (best) run.shawMoves = [...(n.run.shawMoves ?? []), best].slice(-NIGHT.shawMemories);
+  if (n.crane && !n.craneSaved) run.craneDied = true; else delete run.craneDied;
+  return newNight(run, seed, n.settings);
 }
 
 // ---------- small helpers that change the night ----------
@@ -401,7 +457,18 @@ function dawnCheck(n: Night): boolean {
   n.fight = null;
   n.pending = null;
   say(n, 'head', "Six o'clock. The night is over.");
+  // The last loop ends with nothing settled: Too many loops, or Erased at the worst Guilt.
+  if (!n.ending && n.run.loop >= NIGHT.loopLimit) endWith(n, n.run.guilt >= NIGHT.worstGuilt ? 'erased' : 'too-many-loops');
   return true;
+}
+
+/** The case ends here: the night is over, and so is the run. */
+function endWith(n: Night, id: EndingId): void {
+  n.ending = id;
+  n.mode = { m: 'over' };
+  n.fight = null;
+  n.pending = null;
+  say(n, 'head', `The end: ${id.replace(/-/g, ' ')}.`);
 }
 
 // ---------- card offers ----------
@@ -472,6 +539,13 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };
   if (moreau) n.moreau.gossip = false;
+  if (n.keepsakes.includes(CARGO_HOOK) && ENCOUNTERS[encounter]!.kind === 'street') setup.startEdge = 1;
+  if (src === 'shaw') setup.extra = { hp: NIGHT.shawGrit * (n.run.shawFights ?? 0), moves: (n.run.shawMoves ?? []).map(shawMove), every: 3 };
+  if (src === 'final') {
+    // Only the final fight takes the clue memories and the Negative.
+    setup.memories = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'the-negative'].filter((id) => n.run.memories.includes(id));
+    if (stage === 1) setup.extra = { moves: dirtyMoves(n), every: 3 };
+  }
   const step = startFight(setup);
   n.fight = step.state;
   n.mode = { m: 'fight', src, stage };
@@ -485,7 +559,48 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     once.leanAnswered = true;
     extra.push({ t: 'oldSelf', text: 'You left me on a rail with the candles. Cute. I’m still the hand you reach with.' });
   }
-  return [...remembered(n, failKey(src, encounter)), ...extra, ...step.events];
+  return [...remembered(n, failKey(src, encounter)), ...extra, ...(src === 'shaw' ? shawRemembers(n) : []), ...step.events];
+}
+
+/** Your most-played card of tonight (not junk, memories or Wounds): what Shaw will remember. */
+export function mostPlayed(n: Night): string | null {
+  let best: string | null = null, most = 0;
+  for (const [id, k] of Object.entries(n.played ?? {})) {
+    const d = CARDS[id];
+    if (!d || d.type === 'wound' || d.type === 'doubt' || d.type === 'memory' || d.paper === 'junk') continue;
+    if (k > most) { best = id; most = k; }
+  }
+  return best;
+}
+const firstNum = (v: unknown): number => (Array.isArray(v) ? Number(v[0]) : Number(v)) || 0;
+/** How one of your cards becomes one of Shaw's moves (Gameplay.md, Mickey Shaw: He remembers). */
+export function shawMove(id: string, i: number): Move {
+  const d = CARDS[id]!, mid = `mem-${i}`;
+  const dmg = firstNum(d.fx.find((x) => x.k === 'dmg' && 'n' in x)?.['n' as never]) || 6;
+  const calm = firstNum(d.fx.find((x) => x.k === 'calm')?.['n' as never]) || 6;
+  const wound = !!d.dirty;
+  const plus = wound ? ', plus a Wound' : '';
+  if (d.type === 'strike' || d.type === 'strike/pressure') return { id: mid, name: d.name, kind: 'swing', fx: [{ k: 'hit', n: dmg, ...(wound ? { wound: true } : {}) }], text: `Your ${d.name}, used on you: ${dmg} minutes${plus}` };
+  if (d.type === 'calm') return { id: mid, name: d.name, kind: 'other', fx: [{ k: 'guard', n: calm }, ...(wound ? [{ k: 'wound' as const }] : [])], text: `Your ${d.name}: he blocks the next ${calm} damage this turn${plus}` };
+  if (d.type === 'echo') return { id: mid, name: d.name, kind: 'other', fx: [{ k: 'repeat' }, ...(wound ? [{ k: 'wound' as const }] : [])], text: `Your ${d.name}: he does his last move again${plus}` };
+  if (d.type === 'habit') return { id: mid, name: d.name, kind: 'other', fx: [{ k: 'verse', n: 2 }, ...(wound ? [{ k: 'wound' as const }] : [])], text: `Your ${d.name}: +2 minutes on all his hits for the rest of the fight${plus}` };
+  return { id: mid, name: d.name, kind: 'grab', fx: [{ k: 'lock', n: 1 }, ...(wound ? [{ k: 'wound' as const }] : [])], text: `"I know that trick": one card in your next hand can't be played${plus}` };
+}
+/** His old self's Anger: every Dirty card played tonight joins his cycle as an attack. DRAFT (invented): 8 minutes and a Wound each. */
+export function dirtyMoves(n: Night): Move[] {
+  const out: Move[] = [];
+  for (const [id, k] of Object.entries(n.played ?? {})) {
+    const d = CARDS[id];
+    if (!d?.dirty) continue;
+    for (let i = 0; i < k; i++) out.push({ id: `dirty-${out.length}`, name: d.name, kind: 'swing', fx: [{ k: 'hit', n: 8, wound: true }], text: `Your ${d.name}, from tonight: 8 minutes and a Wound` });
+  }
+  return out;
+}
+/** Shaw speaks openly: he remembers, and grows surer each night he comes (Gameplay.md, People remember failure). */
+function shawRemembers(n: Night): Event[] {
+  const k = n.run.shawFights ?? 0;
+  if (!k) return [];
+  return [{ t: 'remember', who: 'them', text: SHAW_REMEMBERS[Math.min(k, SHAW_REMEMBERS.length) - 1]! }];
 }
 
 function streetEncounter(n: Night, lane: Lane): string {
@@ -565,13 +680,22 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   for (const id of who) if (!n.run.sightings.includes(`${id}@${stop.kind}`)) n.run.sightings.push(`${id}@${stop.kind}`);
   if (stop.kind === 'waterfront' && !who.length) {
     const st = n.suspects.nobody, gone = st.broken || n.stats.suspects.nobody !== 'not met';
+    if (n.craneSaved) { say(n, 'stop', 'The waterfront. Coyle’s boys are gone, and so is the old man. The fog has the pier to itself.'); n.mode = { m: 'map' }; return []; }
     if (n.clock < NIGHT.crane && !gone) {
-      // Early: you can wait on the pier for 3:15.
-      n.mode = { m: 'stop', s: { kind: 'waterfront', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: '' } };
+      // Early: Coyle's pier. Fight him to reach Crane, or wait in the fog for 3:15.
+      n.mode = { m: 'stop', s: { kind: 'waterfront', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: n.run.craneDied ? CRANE_DIED : '' } };
       return [];
     }
     say(n, 'stop', gone ? 'The waterfront. Uniforms and chalk on the boards. Nothing left here for you tonight.' : 'The waterfront. Chalk on the boards where Crane lay. Whoever did it is long gone.');
     n.mode = { m: 'map' };
+    return [];
+  }
+  if (stop.kind === 'precinct') {
+    if (n.run.accused !== 'him') { say(n, 'stop', 'The precinct. The lantern over the door is lit. Nothing in there for me until I know what I’d be telling them.'); n.mode = { m: 'map' }; return []; }
+    if (n.clock < NIGHT.crane) { say(n, 'stop', 'The precinct. Not yet. Whatever I say in there has to come after a quarter past three.'); n.mode = { m: 'map' }; return []; }
+    if (n.shawHeld) { say(n, 'stop', 'Mickey is still on the steps, rubbing his knuckles. He isn’t moving tonight.'); n.mode = { m: 'map' }; return []; }
+    if (!n.shawDown) { n.mode = { m: 'scene', k: 'shaw', at: 'steps' }; return []; }
+    n.mode = { m: 'stop', s: precinctStop() };
     return [];
   }
   if ((stop.kind === 'hotel' || stop.kind === 'courier') && !who.length) {
@@ -599,6 +723,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   return [];
 }
 
+const precinctStop = (): StopState => ({ kind: 'precinct', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: '' });
+
 /** The Deacon has a third bodyguard: from loop 3, in the jazz club's back room only. */
 export const deaconChair = (n: Night, id: SuspectId, stage: number): boolean => id === 'deacon' && n.run.loop >= NIGHT.thirdChairLoop && !!SUSPECTS.deacon.schedule[stage]?.back;
 const isSuspect = (src: FightSource): src is SuspectId => src === 'vivian' || src === 'whitcomb' || src === 'deacon' || src === 'nobody';
@@ -607,12 +733,14 @@ function afterFight(n: Night): Event[] {
   n.fight = null;
   if (dawnCheck(n)) return [];
   if (n.pending) return arrive(n, n.pending.row, n.pending.lane);
+  if (n.shawNext) { n.shawNext = false; n.mode = { m: 'scene', k: 'shaw', at: 'scene' }; return []; }
+  if (n.resume === 'precinct') { delete n.resume; n.mode = { m: 'stop', s: precinctStop() }; return []; }
   n.mode = { m: 'map' };
   return [];
 }
 
 /** Who a fight is with, for remembering failure: suspects and bosses by name, street crews by encounter. */
-const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' ? `enc:${encounter}` : src);
+const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' || src === 'coyle' ? `enc:${encounter}` : src);
 const lineFor = <T>(table: Record<string, T>, key: string): T | undefined => table[key] ?? table.any;
 
 /** Kessler's changed opener, and from loop 5 their deja vu, if an earlier loop went badly with them. */
@@ -638,7 +766,8 @@ function rememberFight(n: Night, src: FightSource, encounter: string, outcome: s
 
 function endFight(n: Night): Event[] {
   const f = n.fight!, mode = n.mode as Extract<Mode, { m: 'fight' }>, r = fightResult(f);
-  rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
+  for (const [id, k] of Object.entries(f.playedAll ?? {})) (n.played ??= {})[id] = (n.played[id] ?? 0) + k;
+  if (mode.src !== 'final' && mode.src !== 'shaw') rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
   const name = f.enemies.length === 1 ? f.enemies[0]!.name : `${f.enemies.length} of them`;
   n.clock += r.minutes;
   n.run.guilt += r.guilt;
@@ -647,6 +776,57 @@ function endFight(n: Night): Event[] {
   for (const c of r.newCards) n.deck.push({ uid: n.nextUid++, id: c.id });
   if (r.heat) addHeat(n, r.heat, 'In the fight');
   say(n, r.outcome === 'won' ? 'good' : 'bad', `Fight with ${name}: ${r.outcome}. ${r.turns} turn${r.turns === 1 ? '' : 's'}, ${r.minutes} minutes off the clock (${r.minutesLost} lost to hits and costs).`);
+
+  if (mode.src === 'final') {
+    // His old self. Losing, or six o'clock, is Erased. Denial broken: Anger. Anger beaten: the Confess card.
+    if (r.outcome !== 'won') { n.stats.fightsLost++; endWith(n, 'erased'); return []; }
+    n.stats.fightsWon++;
+    if (n.clock >= NIGHT.minutes) { endWith(n, 'erased'); return []; }
+    if (mode.stage === 0) { say(n, 'stop', 'The denials are gone. What’s left of him doesn’t want to talk any more.'); return begin(n, 'old-self-anger', 'final', 1); }
+    n.fight = null;
+    n.mode = { m: 'scene', k: 'confess' };
+    return [];
+  }
+
+  if (mode.src === 'coyle') {
+    if (r.outcome === 'won') {
+      n.stats.fightsWon++; n.coyleDown = true;
+      n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
+      say(n, 'good', `Iron Mike Coyle is down. $${NIGHT.miniBossCash} from his coat. "All right. He's back of the crates."`);
+      if (!n.keepsakes.includes(CARGO_HOOK)) {
+        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(CARGO_HOOK); say(n, 'good', 'His cargo hook is on the boards. You keep it.'); }
+        else { n.drop = CARGO_HOOK; say(n, 'stop', 'His cargo hook is on the boards, and you are carrying four keepsakes. One has to stay behind.'); }
+      }
+      if (dawnCheck(n)) return [];
+      n.fight = null;
+      const silver = REWARD_POOL.filter((d) => d.paper === 'silver');
+      n.later = [{ id: silver[int(n, 0, silver.length - 1)]!.id }];
+      n.mode = { m: 'scene', k: 'crane' };
+      return [];
+    }
+    if (r.outcome !== 'dawn') n.stats.fightsLost++;
+    if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later, at the end of the pier.`); }
+    return afterFight(n);
+  }
+
+  if (mode.src === 'shaw') {
+    n.run.shawFights = (n.run.shawFights ?? 0) + 1;
+    if (r.outcome === 'won') {
+      n.stats.fightsWon++; n.shawDown = true;
+      n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
+      if (!n.run.stage2) { n.run.stage2 = true; n.run.stage2Loop = n.run.loop; }
+      say(n, 'good', mode.stage === 1 ? 'Mickey is down on the precinct steps. "Go on, then. Say it."' : 'Mickey is down in the rain. "You keep pulling that thread and it\'s the both of us, Walt."');
+      if (mode.stage === 1) n.resume = 'precinct';
+      if (dawnCheck(n)) return [];
+      n.fight = null;
+      n.mode = { m: 'reward', cards: rewardCards(n, 'street'), why: 'Mickey Shaw is down. Take one.' };
+      return [];
+    }
+    if (r.outcome !== 'dawn') n.stats.fightsLost++;
+    if (mode.stage === 1) n.shawHeld = true;
+    if (r.outcome === 'knockedOut') { n.clock += FIGHT.knockoutSleep; say(n, 'bad', `Knocked out. You come to ${FIGHT.knockoutSleep} minutes later. ${mode.stage === 1 ? 'Mickey is still on the steps.' : 'Mickey has closed the case without you.'}`); }
+    return afterFight(n);
+  }
 
   if (mode.src === 'side') {
     const side = SIDE_CASE[sideNow(n.run) ?? '']!, sr = n.run.side!;
@@ -708,6 +888,15 @@ function endFight(n: Night): Event[] {
     }
     if (r.outcome === 'won') {
       st.broken = true; n.stats.suspects[id] = 'broken'; n.stats.fightsWon++;
+      // Stage 1: as soon as the nobody is caught, Shaw walks up to close the case (until he has been beaten once).
+      if (id === 'nobody' && !n.run.stage2) n.shawNext = true;
+      // The Deacon after 3:15 with Crane dead: keep the Negative, burn it, or (at the worst Guilt) take Crane's chair.
+      if (id === 'deacon' && n.crane && !n.craneSaved) {
+        if (dawnCheck(n)) return [];
+        n.fight = null;
+        n.mode = { m: 'scene', k: 'negative' };
+        return [];
+      }
       if (!def.prize) say(n, 'good', def.prizeLine);
       else if (!n.run.memories.includes(def.prize)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', def.prizeLine); }
       if (dawnCheck(n)) return [];
@@ -795,6 +984,16 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     return begin(n, 'choirboy', 'choirboy');
   }
   switch (`${s.kind}/${a.do}`) {
+    case 'waterfront/coyle': {
+      if (n.coyleDown) return 'Coyle is already down';
+      if (n.clock >= NIGHT.crane) return 'Too late for that';
+      say(n, 'stop', 'You walk out along Coyle’s pier. "Nobody sees the old man. Turn around, copper."');
+      return begin(n, 'coyle', 'coyle');
+    }
+    case 'precinct/turnin': {
+      say(n, 'stop', 'You go up the steps and in. A desk sergeant, a form. Before you can say it, the man you used to be is sitting across the desk.');
+      return begin(n, 'old-self-denial', 'final', 0);
+    }
     case 'waterfront/wait': {
       if (n.clock >= NIGHT.crane) return 'It is past 3:15 already';
       n.clock = NIGHT.crane;
@@ -1005,7 +1204,13 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     if (!n.crane && n.clock >= NIGHT.crane) {
       n.crane = true;
       const there = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront';
-      n.log.push({ clock: NIGHT.crane, kind: 'bad', text: there ? '3:15. On the waterfront, Crane is dead. You were there, and still too late.' : '3:15. On the waterfront, Crane is dead. You were somewhere else.' });
+      if (n.craneSaved) n.log.push({ clock: NIGHT.crane, kind: 'good', text: '3:15. A quarter past three comes and goes. Silas Crane is still breathing, with his name on a confession.' });
+      else n.log.push({ clock: NIGHT.crane, kind: 'bad', text: there ? '3:15. On the waterfront, Crane is dead. You were there, and still too late.' : '3:15. On the waterfront, Crane is dead. You were somewhere else.' });
+    }
+    // The voice's final call (Writing.md): Crane is dead, the accusation is made, and it is five o'clock.
+    if (n.mode.m === 'map' && !n.called && !n.ending && n.crane && !n.craneSaved && n.run.accused === 'him' && n.clock >= NIGHT.finalCallAt && n.clock < NIGHT.minutes) {
+      n.called = true;
+      n.mode = { m: 'scene', k: 'call' };
     }
     return { state: n, events };
   };
@@ -1020,6 +1225,13 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (n.mode.m !== 'map') return fail('Only from the map');
       for (const st of n.map.rows[n.row] ?? []) { st.kind = action.kind; st.up = true; }
     }
+    // test panel: jump the case ahead (the three clues, the accusation, Shaw beaten once, Guilt, the Negative)
+    const give = (id: string): void => { if (!n.run.memories.includes(id)) n.run.memories.push(id); };
+    if (action.do === 'clues' || action.do === 'accused') ['why-i-did-it', 'how-i-did-it', 'when-i-did-it'].forEach(give);
+    if (action.do === 'accused') n.run.accused = 'him';
+    if (action.do === 'stage2') { n.run.stage2 = true; n.run.stage2Loop ??= n.run.loop; }
+    if (action.do === 'guilt') n.run.guilt = Math.max(0, action.n ?? 0);
+    if (action.do === 'negative') give('the-negative');
     if (action.do === 'clock' || action.do === 'dawn') {
       if (n.mode.m === 'fight') return fail('Finish the fight first');
       n.clock = action.do === 'dawn' ? NIGHT.minutes : n.clock + (action.n ?? 30);
@@ -1106,6 +1318,61 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     }
     return done();
   }
+  if (action.t === 'accuse') {
+    // The case board: his photo in the WHO slot, all three clues tied to it. Anyone else's photo is the warning.
+    if (n.mode.m === 'fight' || n.mode.m === 'over') return fail('Not now');
+    if (n.run.accused === 'him') return fail('The accusation is made');
+    if (!['why-i-did-it', 'how-i-did-it', 'when-i-did-it'].every((id) => n.run.memories.includes(id))) return fail('The accusation needs all three clues');
+    if (action.who === 'him') {
+      n.run.accused = 'him';
+      say(n, 'good', 'The accusation: his own photograph in the WHO slot, three white strings tied to it. The precinct opens to him after 3:15.');
+      return done();
+    }
+    // A warning: the killer changes (Concept v1.md). A different nobody kills tonight and every loop after,
+    // and the old nobody's memory card is lost. The strings come down so the board can be tried again.
+    n.run.warnings = (n.run.warnings ?? 0) + 1;
+    n.run.warnedLoop = n.run.loop;
+    const others = NOBODIES.map((_x, i) => i + 1).filter((k) => k !== (n.run.nobody ?? 1));
+    n.run.nobody = others[nextInt(seedRng(`${n.seed}/warning${n.run.warnings}`), 0, others.length - 1)[0]]!;
+    n.run.memories = n.run.memories.filter((m) => m !== LIE_MEMORIES['home-all-night']);
+    if (n.run.failed) delete n.run.failed.nobody;
+    say(n, 'bad', 'The wrong photograph in the WHO slot. Somewhere in the city, a different man decides tonight is the night.');
+    return done();
+  }
+  if (action.t === 'scene') {
+    if (n.mode.m !== 'scene') return fail('Nothing to choose');
+    const k = n.mode.k, at = n.mode.at, pick = action.pick;
+    switch (`${k}/${pick}`) {
+      case 'shaw/fight':
+        say(n, 'stop', at === 'steps' ? 'Mickey Shaw is sitting on the precinct steps, waiting for you. He gets up.' : 'Mickey Shaw walks up out of the rain, too fast. "Case closed, Walt. Go home."');
+        return done(begin(n, 'shaw', 'shaw', at === 'steps' ? 1 : 0));
+      case 'crane/carry':
+        n.craneSaved = true;
+        say(n, 'good', 'Crane signs. You put him in a cab with the notebook page in his coat. "Go on. I\'ll keep."');
+        n.mode = { m: 'reward', cards: n.later ?? [], why: 'Coyle had a silver print on him.' };
+        delete n.later;
+        if (!n.mode.cards.length) n.mode = { m: 'map' };
+        return done();
+      case 'crane/sit': endWith(n, 'half-truth'); return done();
+      case 'crane/shut': n.run.guilt += NIGHT.craneScene; endWith(n, 'silenced'); return done();
+      case 'call/hang': n.endHow = 'hang'; endWith(n, 'silent-dawn'); return done();
+      case 'call/stay': say(n, 'stop', 'You stay on the line. The voice says nothing more, and neither do you.'); n.mode = { m: 'map' }; return done();
+      case 'negative/keep': {
+        const def = SUSPECTS.deacon;
+        if (!n.run.memories.includes(def.prize!)) { n.run.memories.push(def.prize!); n.stats.memoriesEarned.push(def.prize!); }
+        say(n, 'good', def.prizeLine);
+        n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: 'The Deacon talks. Take one.' };
+        return done();
+      }
+      case 'negative/burn': endWith(n, 'burned'); return done();
+      case 'negative/chair':
+        if (n.run.guilt < NIGHT.worstGuilt) return fail('He makes no offer');
+        endWith(n, 'new-fixer'); return done();
+      case 'confess/confess': endWith(n, n.craneSaved ? 'confession' : 'too-late'); return done();
+      case 'confess/walk': n.endHow = 'walk'; endWith(n, n.craneSaved ? 'half-truth' : 'silent-dawn'); return done();
+      default: return fail('Not one of the choices');
+    }
+  }
   if (action.t === 'boon') {
     // The blessing at dusk: one tip passed on by the voice, before the first step of the night.
     if (!n.boon?.open || n.row !== 0 || n.mode.m !== 'map') return fail('The call is over');
@@ -1124,6 +1391,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   if (action.t === 'walk') { n.drop = null; if (n.boon) n.boon.open = false; } // whatever was not picked up stays on the pavement
 
   switch (n.mode.m) {
+    case 'scene': return fail('Choose first');
     case 'over': {
       if (action.t !== 'keepDead') return fail('The night is over');
       // A card from a dead night: one card of tonight's deck comes round again tomorrow.

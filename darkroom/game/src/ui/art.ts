@@ -50,13 +50,19 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'nobody-5': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
   deacon: { 'sermon-motive': 'sermon', 'sermon-means': 'sermon', 'sermon-opportunity': 'sermon', nod: 'nod', pour: 'pour', leverage: 'leverage' },
   choirboy: { jab: 'jab', hook: 'hookp', counter: 'counter', verse: 'verse' },
+  coyle: { hook: 'hookp', grip: 'grip', rally: 'rally', haymaker: 'hay' },
+  dockhand: { swing: 'swing' },
+  // numbered moves (his remembered moves, his old self's denials and Dirty cards) are looked up as 'name-*'
+  shaw: { stick: 'stick', grapple: 'grapple', charge: 'charge', 'mem-*': 'memory' },
+  'old-self-denial': { 'deny-*': 'deny', 'lean-in': 'leanin' },
+  'old-self-anger': { jab: 'jab', 'lean-on': 'leanon', rough: 'jab', 'dirty-*': 'leanon' },
 };
 const board = (e: Enemy): BoardRig | undefined => RIGS[e.puppet];
 const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
 
 export function oppAnim(e: Enemy, mv: { id: string; kind: MoveKind }): Anim {
   const r = board(e);
-  if (r) return boardAnim(r, BOARD_MOVE[e.def]?.[mv.id] ?? '');
+  if (r) return boardAnim(r, BOARD_MOVE[e.def]?.[mv.id] ?? BOARD_MOVE[e.def]?.[mv.id.replace(/-\d+$/, '-*')] ?? '');
   const m = (e.puppet === 'moreau' ? MOREAU.moves : THUG.moves) as Record<string, Anim>;
   if (mv.kind === 'run' || mv.kind === 'backup') return QUIET;
   return m[mv.kind] ?? m.other ?? QUIET;

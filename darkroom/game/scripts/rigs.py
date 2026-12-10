@@ -28,6 +28,12 @@ PUPPETS = {
     'Puppet-random-nobody-table-3': ('nob3', ['nob3_t']),
     'Puppet-random-nobody-table-4': ('nob4', ['nob4_t']),
     'Puppet-random-nobody-table-5': ('nob5', ['nob5_t']),
+    # the ending path (Dec 10, 2026)
+    'Puppet-iron-mike-coyle': ('coyle', ['coyle']),  # the two dockhands drawn beside him on this board are not used: the dockhands board has its own four
+    'Puppet-dockhands': ('dockhand', ['hand1', 'hand2', 'hand3', 'hand4']),
+    'Puppet-mickey-shaw': ('shaw', ['shaw']),
+    'Puppet-old-self': ('old-self', ['']),  # one character, drawn without a "pm" sheet: '' means the whole puppet
+    'Puppet-old-self-table': ('old-self-t', ['']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip
@@ -88,16 +94,28 @@ def convert(name, rig, chars):
     files = set(re.findall(r'blobs/([0-9a-f]{32}\.webp)', inner))
     out = {}
     for c in chars:
-        # each character sits in its own "pm" sheet; anything outside the sheets is shared
-        pms = [element(inner, m.start()) for m in re.finditer(r'<div[^>]*class="pm"', inner)]
-        mine = next(p for p in pms if f'g-{c}-root' in p)
-        rest = inner
-        for p in pms: rest = rest.replace(p, '')
-        style = re.search(r'style="([^"]*)"', mine).group(1)
-        left = float(re.search(r'left: (-?[\d.]+)px', style).group(1)); top = float(re.search(r'top: (-?[\d.]+)px', style).group(1))
-        rx, ry = map(float, re.search(rf'\.g-{c}-root\{{transform-origin:([\d.]+)px ([\d.]+)px', css_in).groups())
+        if c:
+            # each character sits in its own "pm" sheet; anything outside the sheets is shared
+            pms = [element(inner, m.start()) for m in re.finditer(r'<div[^>]*class="pm"', inner)]
+            mine = next(p for p in pms if f'g-{c}-root' in p)
+            rest = inner
+            for p in pms: rest = rest.replace(p, '')
+            style = re.search(r'style="([^"]*)"', mine).group(1)
+            left = float(re.search(r'left: (-?[\d.]+)px', style).group(1)); top = float(re.search(r'top: (-?[\d.]+)px', style).group(1))
+            rx, ry = map(float, re.search(rf'\.g-{c}-root\{{transform-origin:([\d.]+)px ([\d.]+)px', css_in).groups())
+            flip = False
+        else:
+            # one character with no sheet (his old self): the whole puppet, its root is .g-root, and the board may mirror it
+            mine, rest = inner, ''
+            style = re.search(r'style="([^"]*)"', pz).group(1)
+            left = float(re.search(r'left: (-?[\d.]+)', style).group(1)); top = float(re.search(r'top: (-?[\d.]+)', style).group(1))
+            rx, ry = map(float, re.search(r'\.g-root\{transform-origin:([\d.]+)px ([\d.]+)px', css_in).groups())
+            stage = re.search(r'class="\{\{stageClass\}\}" style="([^"]*)"', src)
+            flip = bool(stage and 'scaleX(-1)' in stage.group(1))
         x = FEET_X - (rx + left) * SCALE; y = FEET_Y - (ry + top) * SCALE
-        out[c] = (f'<div style="position: absolute; left: {x:.1f}px; top: {y:.1f}px; width: 800px; height: 960px; transform: scale({SCALE}); transform-origin: 0 0; pointer-events: none">'
+        if flip: x = FEET_X + (rx + left) * SCALE
+        tf = f'scale({-SCALE}, {SCALE})' if flip else f'scale({SCALE})'
+        out[c] = (f'<div style="position: absolute; left: {x:.1f}px; top: {y:.1f}px; width: 800px; height: 960px; transform: {tf}; transform-origin: 0 0; pointer-events: none">'
                   f'<div aria-hidden="true" class="o-pz" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px">'
                   f'<div class="pz" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px">{mine}{rest}</div></div></div>')
     return '\n'.join(css), out, moves, files

@@ -87,7 +87,8 @@ export type Effect =
   | { k: 'nextStrike'; n: N } // next turn, your first Strike deals +n
   | { k: 'habit'; on: Trigger; fx: Effect[] } // lasts the fight: do fx whenever the trigger happens
   | { k: 'flag'; flag: Flag; n?: N } // lasts the fight: a standing rule
-  | { k: 'envelope' }; // Whitcomb's envelope: the interrogation ends, paid off
+  | { k: 'envelope' } // Whitcomb's envelope: the interrogation ends, paid off
+  | { k: 'denial'; tag: Tag; n: N }; // a clue memory in the final fight: cancel or tear down one of his denials with this tag
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -176,7 +177,10 @@ export type MoveFx =
   | { k: 'hurry' } // the lawyer arrives a turn sooner
   | { k: 'nod' } // every bodyguard hits you
   | { k: 'counter'; n: number } // while shown: every clean Strike you play costs you n minutes
-  | { k: 'verse'; n: number }; // his punches cost n more for the rest of the fight
+  | { k: 'verse'; n: number } // his punches cost n more for the rest of the fight
+  | { k: 'rally'; n: number } // Coyle's Rally: every dockhand's hit costs n more this turn
+  | { k: 'guard'; n: number } // while shown: he blocks the next n damage this turn (Shaw's version of your Calm)
+  | { k: 'repeat' }; // he does his last move again (Shaw's version of your Echo)
 
 export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
 
@@ -245,6 +249,10 @@ export interface Enemy {
   gone: 'beaten' | 'fled' | null;
   /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
   rewind?: boolean;
+  /** Damage his shown Guard move has already blocked this turn. */
+  guarded?: number;
+  /** The last move he made (Shaw's remembered Echo repeats it). */
+  lastDone?: string;
   puppet: string;
 }
 
@@ -374,6 +382,16 @@ export interface Fight {
   rewardLost: boolean;
   /** Reinforcements still to come: [turn, enemy id]. */
   reinforce: [number, string][];
+  /** Beating the first opponent ends the fight: the rest scatter (Iron Mike Coyle). */
+  boss?: boolean;
+  /** Another one walks in every n turns, never more than cap of them standing: [n, enemy id, cap]. */
+  every?: [number, string, number];
+  /** Coyle's Rally this turn: dockhands hit for this much more. */
+  rally?: number;
+  /** Clue memories played this turn (all three in one turn is the Accusation). */
+  cluesThisTurn?: number;
+  /** Every card played from the hand this fight, by id (Shaw remembers your most-played card). */
+  playedAll?: Record<string, number>;
 }
 
 /** Everything the screen and the logs need to know about what just happened. */
