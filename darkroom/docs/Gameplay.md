@@ -289,6 +289,7 @@ Decided December 10, 2026 (from *Hades*). **Mostly writing; built with the gimmi
 - **After the bad ending** (Too many loops), the restart's new déjà vu lines (Concept v1.md, Loop limit) use the same set.
 - **No mechanics:** nothing changes in the fight itself; the per-loop scaling and loop 3/5 moves already do that.
 - **For the writing chat:** Kessler's failure openers (per suspect: failed, got away, warned off, Crane died), the loop 5 déjà vu lines, Shaw's remembering lines.
+- **Built December 10, 2026** (first pass, placeholder lines in src/data/remember.ts): each run keeps the last failure with each suspect, the Choirboy and each street crew (beaten, walked or got away), cleared by a win or a payoff. On a **later loop** his changed opener shows as the fight opens; from loop 5 their déjà vu line follows it. **Not built yet:** Shaw's lines and the Crane-died opener (Shaw and the 3:15 scene aren't in the game yet), and the restart after the bad ending.
 
 ### Side cases
 Decided December 10, 2026 (structure C, Concept v1.md). **Built after the gimmicks; numbers set then.**

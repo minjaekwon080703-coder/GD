@@ -12,6 +12,7 @@ import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
+import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, type Failure } from '../data/remember';
 
 // ---------- what a night is made of ----------
 
@@ -34,6 +35,8 @@ export interface Run {
   deadCard?: string;
   /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
   office?: Riddle[];
+  /** People remember failure: the last time someone beat him, by who ('enc:<id>' for street crews), and on which loop. */
+  failed?: Record<string, { how: Failure; loop: number }>;
 }
 
 // ---------- Kessler's office: four riddles in a chain ----------
@@ -356,7 +359,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const step = startFight(setup);
   n.fight = step.state;
   n.mode = { m: 'fight', src, stage };
-  return step.events;
+  return [...remembered(n, failKey(src, encounter)), ...step.events];
 }
 
 function streetEncounter(n: Night, lane: Lane): string {
@@ -445,8 +448,33 @@ function afterFight(n: Night): Event[] {
   return [];
 }
 
+/** Who a fight is with, for remembering failure: suspects and bosses by name, street crews by encounter. */
+const failKey = (src: FightSource, encounter: string): string => (src === 'street' || src === 'ambush' || src === 'bar' ? `enc:${encounter}` : src);
+const lineFor = <T>(table: Record<string, T>, key: string): T | undefined => table[key] ?? table.any;
+
+/** Kessler's changed opener, and from loop 5 their deja vu, if an earlier loop went badly with them. */
+function remembered(n: Night, key: string): Event[] {
+  const was = n.run.failed?.[key];
+  if (!was || was.loop >= n.run.loop) return [];
+  const out: Event[] = [];
+  const mine = lineFor(KESSLER_OPENER, key)?.[was.how] ?? KESSLER_OPENER.any![was.how];
+  if (mine) out.push({ t: 'remember', who: 'kessler', text: mine });
+  if (n.run.loop >= DEJA_VU_LOOP) out.push({ t: 'remember', who: 'them', text: lineFor(DEJA_VU, key)! });
+  return out;
+}
+
+/** Write down how this fight went with them: a loss is remembered, a win (or a payoff) clears it. */
+function rememberFight(n: Night, src: FightSource, encounter: string, outcome: string, paidOff: boolean): void {
+  const key = failKey(src, encounter);
+  if (outcome === 'won' || paidOff) { if (n.run.failed) delete n.run.failed[key]; return; }
+  if (outcome === 'dawn') return;
+  const how: Failure = outcome === 'escaped' || src === 'nobody' ? 'away' : src === 'moreau' || isSuspect(src) ? 'walked' : 'beat';
+  (n.run.failed ??= {})[key] = { how, loop: n.run.loop };
+}
+
 function endFight(n: Night): Event[] {
   const f = n.fight!, mode = n.mode as Extract<Mode, { m: 'fight' }>, r = fightResult(f);
+  rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
   const name = f.enemies.length === 1 ? f.enemies[0]!.name : `${f.enemies.length} of them`;
   n.clock += r.minutes;
   n.run.guilt += r.guilt;

@@ -802,3 +802,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 
 /* His old self's voice (Gameplay.md): a cut-in, in his own hand, never a prompt. */
 .oldself { font-family: 'Reenie Beanie', 'Courier Prime', cursive; font-size: 26px; line-height: 28px; color: #e2d9c6; text-shadow: 0 0 6px rgba(140, 20, 20, .55); max-width: 520px; }
+
+/* People remember failure: Kessler's changed opener (typewriter) and their deja vu (italic, quieter). */
+.remember { font-family: 'Courier Prime', monospace; font-size: 18px; line-height: 24px; color: #e2d9c6; max-width: 560px; }
+.remember-them { font-style: italic; color: #b9b2a2; }

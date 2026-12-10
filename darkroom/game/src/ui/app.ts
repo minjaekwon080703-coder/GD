@@ -1301,6 +1301,8 @@ function record(events: Event[]): number {
   for (const ev of events) {
     const l = describe(ev, s.fight); if (l) s.log.push(l);
     // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
+    // People remember failure: his changed opener, then their deja vu, as the fight opens.
+    if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
     if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
   }
   return mark;

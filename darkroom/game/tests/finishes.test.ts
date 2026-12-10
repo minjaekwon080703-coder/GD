@@ -3,10 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { cardCost } from '../src/engine/fight';
-import type { Night } from '../src/engine/night';
+import { stepNight, type Night } from '../src/engine/night';
+import { lanesOf, stopAt } from '../src/engine/map';
 import type { CardInst } from '../src/engine/types';
 import { begin, hp, play, tweak } from './helpers';
-import { bad, go, night, visit } from './night-helpers';
+import { bad, go, lose, night, visit, win } from './night-helpers';
 
 const dark = (cards: CardInst[]): Night => visit(night(), 'darkroom', 'docks', (n) => { n.deck.push(...cards); });
 const withFinish = (f: ReturnType<typeof begin>, id: string, finish: CardInst['finish'], up = false) =>
@@ -167,5 +168,33 @@ describe("Kessler's office riddles", () => {
       expect(p.mode.s.keepsakes).not.toContain('silver-dollar');
       expect(p.mode.s.keepsakes).not.toContain('clipping');
     }
+  });
+});
+
+describe('people remember failure', () => {
+  const walkIn = (n: ReturnType<typeof night>) => {
+    const c = structuredClone(n);
+    const row = c.row + 1, lane = lanesOf(c.map, row)[0]!;
+    stopAt(c.map, row, lane)!.kind = 'fight';
+    return stepNight(c, { t: 'walk', lane });
+  };
+  it('remembers a lost fight, and a win clears it', () => {
+    const lost = lose(visit(night('rem'), 'fight'));
+    const key = Object.keys(lost.run.failed ?? {})[0]!;
+    expect(key).toMatch(/^enc:/);
+    expect(lost.run.failed![key]).toEqual({ how: 'beat', loop: 1 });
+    const won = win(visit(night('rem'), 'fight', 'docks', (n) => { n.run.failed = { [key]: { how: 'beat', loop: 0 } }; }));
+    expect(won.run.failed?.[key]).toBeUndefined();
+  });
+  it('changes his opener only on a later loop, and from loop 5 they sense it', () => {
+    const first = walkIn(night('rem2'));
+    const key = `enc:${first.state.fight!.encounter}`;
+    expect(first.events.some((e) => e.t === 'remember')).toBe(false);
+    const same = night('rem2'); same.run.failed = { [key]: { how: 'beat', loop: 1 } };
+    expect(walkIn(same).events.some((e) => e.t === 'remember')).toBe(false); // same loop: nothing yet
+    const later = night('rem2'); later.run.loop = 2; later.run.failed = { [key]: { how: 'beat', loop: 1 } };
+    expect(walkIn(later).events.filter((e) => e.t === 'remember').map((e) => (e as { who: string }).who)).toEqual(['kessler']);
+    const late = night('rem2'); late.run.loop = 5; late.run.failed = { [key]: { how: 'beat', loop: 3 } };
+    expect(walkIn(late).events.filter((e) => e.t === 'remember').map((e) => (e as { who: string }).who)).toEqual(['kessler', 'them']);
   });
 });
