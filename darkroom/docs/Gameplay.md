@@ -839,6 +839,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
   | Lost-and-found slip | Diner | $3 | Shows Dewey's last stop and flips the face-down pins in the next 3 rows |
   | Hush money | Pawn shop | $6 | End a street fight at once, with no card and no cash, for +5 Undertow; not against mini bosses |
 - **Nora's card families (picked December 10, 2026, option A):** **Entries** (signature: Owed marks), **Calling in** (Blackmail payoffs; raise the Undertow), **Penance** (clean plays that lower it), **Deep water** (stronger the deeper she is; work with the bay taking cards) and **The search** (grows with Dewey's trail found tonight); "Owed" and "Blackmail" are printed so cards can read them. Rarity in the printing: plain sepia, hand-tinted, gilt-edged, die-cut lace. Option not picked: three families only. **The full list (12 starters, 80 rewards) is drafted in Card pool - Nora Malone.md.**
+- **Nora's card list approved as a draft** (December 10, 2026): Card pool - Nora Malone.md, numbers to tune in playtests.
 - **Kessler shows up in their nights** as a figure they meet (draft), so the main story is seen from outside.
 - **Kessler also has One-two** (chains of Strikes): the draft answer is that the inspector's chains carry over between turns and Kessler's don't.
 - **Printed tribes (idea, December 6, 2026):** Kessler's cards only print Dirty and Echo; the others could each get printed tribes of their own, Inscryption-style.
