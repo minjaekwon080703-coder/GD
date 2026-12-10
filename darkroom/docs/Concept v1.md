@@ -33,6 +33,7 @@
 - **Mystery structure:** start with **A** (the same case every loop), built so that **C** (the main case plus random side cases) can be added later.
   - Build suspects from reusable parts (lie types; clue tags such as Motive, Means and Opportunity), even for the hand-written main-case characters.
   - Leave side-event spots on the night map (a witness, a stray clue). They become side cases later.
+  - **Side cases are small cases inside the main run** (decided December 10, 2026): the witness and stray-clue spots on the night map grow into **small mysteries solved across loops**, paying **cash or keepsakes**. They sit beside the main case and never touch Kessler's guilt or the clue memories. Their shape and numbers are set in Gameplay.md (Side cases) when built.
   - Keep main-case memories separate from general loop rewards.
 - **Design order:** inside-out (Turn → Encounter → Night → Loop → Case).
 - **Docs:** gameplay lives in **Gameplay.md** and the look in **Look.md** (both moved out of this doc on December 6, 2026), cards in **Card pool.md**, the first build in **Prototype 1 brief.md**. Each character puppet's rig spec and cut list lives in **time-loop-noir/puppets/** (see Character art pipeline in Look.md).
@@ -79,6 +80,9 @@ The boss is a collage of the man Kessler used to be, the one who made the forged
 
 - **Guilt:** **every Dirty card you played that night joins his deck as an attack.** A dirty night makes a nasty boss.
 - **The negative is a weapon:** once you've taken the original negative from the Deacon (instead of burning it), **it stays with you as a memory card in every later loop**, and it's a huge card in this fight.
+- **The arena is the forged photo** (decided December 10, 2026): the fight's backdrop is the forgery itself. Each hit (Composure in Denial, his health in Anger) **tears a piece off**, and the real image from the negative shows through as his denial breaks. Look only; no rules change.
+- **Normal clock** (decided December 10, 2026): turns cost 3 minutes as in any fight, and the fight runs close to 6:00, so arriving late is a real risk.
+- **The negative's logic:** physical things reset at dawn, so the memory card stands for Kessler remembering every detail of the real image. Burning it (Burned) still means taking the physical negative from the Deacon that night.
 - **Losing** (he beats you, or the clock runs out) leads to **Erased**.
 - **Walking away** (not playing Confess): with Crane saved, it leads to **Half truth**; with Crane dead, it counts as **Silent dawn** (he turns his back on the voice).
 
@@ -118,14 +122,6 @@ The final split is at 3:15: **do you save Silas Crane?**
 The look (the color scheme, faces and eyes, the collage and paper rules, fonts, the character art pipeline, Kessler's look and every screen) **moved to Look.md** on December 6, 2026.
 
 ## Drafts (not decided yet)
-
-### Character notes (draft)
-- **The Choirboy:** give him a life beyond "big Russian muscle," the old noir cliché. For example, he really does sing in the Deacon's church choir, which is where the nickname comes from, and he boxed for money to get out of somewhere worse.
-
-### Final fight extras (draft)
-- **The arena is the forged photo.** Each hit tears a piece off the forgery, and the real image from the negative shows through as his denial breaks.
-- **Clock pressure:** the fight runs close to 6:00, and each turn moves the clock.
-- **Logic note for the negative:** physical things reset at dawn, so the memory card stands for Kessler remembering every detail of the real image. Burning it (Burned) still means taking the physical negative from the Deacon that night.
 
 ### Story tensions worth using
 - **Kessler has a reason to let Crane die.** If Crane lives and confesses, Kessler is exposed too. Saving him is the redemptive choice, and the player has to choose it.
@@ -174,6 +170,9 @@ Gameplay work still open is listed in Gameplay.md.
 - Menace from the Deep (Flat Lab, November 11, 2024; Lovecraftian roguelike deckbuilder set in 1920s USA, tagged Comic Book and Noir): store.steampowered.com/app/2644610
 
 ## Superseded
+- "Character notes (draft): give the Choirboy a life beyond big Russian muscle" → **closed: Story.md's true believer stands as is** (he really sings in the Deacon's choir, boxed for money to get out of somewhere worse, stays a Russian ex-boxer written as a full person) (December 10, 2026). Options not picked: never naming where he's from; a line of doubt about the Deacon if you beat him without a Dirty card.
+- "Final fight extras (draft): the arena is the forged photo; clock pressure" → **both kept: the torn forgery as the backdrop (look only) and the normal 3-minute clock, with 6:00 leading to Erased** (December 10, 2026). Options not picked: the clock stopped once the fight starts; the clock only, with plain backdrops.
+- "Structure C: the main case plus random side cases, added later" → **side cases are small cases inside the main run, grown from the witness and stray-clue spots, paying cash or keepsakes** (December 10, 2026). Options not picked: a separate after-solve mode of short generated cases (about 3 loops); both, in-run first.
 Gameplay decisions that were replaced are listed in Gameplay.md.
 - "The look in this doc" → moved to **Look.md** on December 6, 2026 (the color scheme, faces and eyes, the look, the character art pipeline, Kessler's look, the screens, and their drafts, risks, open items, sources and superseded notes), since the doc had grown too big to save in one piece. Option not picked: keeping one doc.
 - "Gameplay sections in this doc" → moved to **Gameplay.md** on December 6, 2026 (starting deck, keepsakes, reward card pool, night map, turn and encounters, night, loop, and their drafts, risks, open items and superseded notes). Options not picked: keeping everything in one doc; moving only new gameplay work.
