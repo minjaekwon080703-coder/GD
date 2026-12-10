@@ -2,7 +2,7 @@
 // the room, from its spot: the shelf crossword, the wall safe, the corner cabinet, the loose floorboard.
 // The room opens one by setting the overlay to "riddle-<which>" (data-act="open" data-what="riddle-safe").
 // No prompts: what's written on the objects is the only guide.
-import { CABINET_FRAMES, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
+import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
 import { SIDE_CASE } from '../../data/sides';
 import { STOP_NAME } from '../../data/night';
@@ -115,4 +115,20 @@ export function sideCardHtml(n: Night | null): string {
   return `<div class="side-card" style="position:absolute;right:34px;top:236px;width:220px;padding:12px 14px;rotate:2deg;background:#d9d2c2;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:17px;color:#1b1b1b;z-index:5">` +
     `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[SIDE] ${esc(c.title)}</div>` +
     (sr.stage === 'clue' ? `<div style="font-family:'Reenie Beanie','Courier Prime',cursive;font-size:21px;line-height:21px;color:#2a2a6a">${esc(STOP_NAME[c.catchAt])}, ${clock(c.from)} to ${clock(c.to)}</div>` : '<div>No lead yet.</div>') + '</div>';
+}
+
+// ---------- matchbooks: the bowl on his desk (Gameplay.md, Matchbooks). Opened as the overlay "matchbooks". ----------
+export function matchbookHtml(n: Night): string {
+  let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` +
+    line('A glass bowl on the desk, full of matchbooks. One from every place I’ve walked into.', 80);
+  MATCH_SETS.forEach((set, r) => {
+    const done = matchSetDone(n.run, set.id);
+    h += `<div style="position:absolute;left:200px;top:${170 + r * 150}px;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#c9c1b0">${esc(set.name.toUpperCase())}${done ? '  [COMPLETE]' : ''}</div>`;
+    set.kinds.forEach((k, i) => {
+      const have = !!n.run.matchbooks?.includes(k);
+      h += `<div style="position:absolute;left:${200 + i * 170}px;top:${200 + r * 150}px;width:150px;height:84px;rotate:${[-3, 2, -1][i]}deg;${have ? 'background:#b8a98e;box-shadow:0 6px 12px rgba(0,0,0,.6)' : 'border:2px dashed #555'};font-family:'Top Secret','Courier New',monospace;font-size:14px;line-height:84px;text-align:center;color:${have ? '#1b1b1b' : '#555'}">${have ? esc(STOP_NAME[k].toUpperCase()) : '?'}</div>`;
+    });
+    if (done) h += `<div style="position:absolute;left:730px;top:${210 + r * 150}px;width:420px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:24px;line-height:26px;color:#c9c1b0">${esc(set.gives)}</div>`;
+  });
+  return h + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[PUT IT DOWN]</button></div>`;
 }

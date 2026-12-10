@@ -42,6 +42,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };
     case 'keepsake': return { kind: 'you', text: `You use the ${ev.id}` };
     case 'note': return { kind: 'them', text: ev.text };
+    case 'stance': return { kind: 'you', text: ev.s === 'lean' ? 'You lean in.' : ev.s === 'stand' ? 'You stand up.' : 'You sit back.' };
     case 'remember': return { kind: ev.who === 'them' ? 'them' : 'you', text: ev.who === 'them' ? `“${ev.text}”` : ev.text };
     case 'oldSelf': return { kind: 'bad', text: `His old self: “${ev.text}”` };
     case 'over': return { kind: 'head', text: OUTCOME[ev.outcome] };
