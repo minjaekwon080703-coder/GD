@@ -129,7 +129,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
@@ -477,6 +477,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
+    (m.m === 'map' && n.row === 0 && n.ray ? `<button class="n-shelf n-bedroom" data-act="open" data-what="bedroom" title="Upstairs: my old room." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[MY OLD ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
     craneHtml(u) + '</div>';

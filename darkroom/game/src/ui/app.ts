@@ -28,6 +28,8 @@ import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
+import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
+import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
@@ -785,6 +787,8 @@ function overlayHtml(): string {
   if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
   if (o === 'call' && ui.night) return callHtml(ui.night);
   if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
+  if (o === 'bedroom' && ui.night?.ray) return bedroomHtml(ui.night);
+  if (o?.startsWith('rriddle-') && ui.night?.ray) return rayRiddleHtml(ui.night, o.slice(8) as RayRiddle, ui.riddle);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
   if (deck) return deck;
@@ -1658,6 +1662,18 @@ function onClick(ev: MouseEvent): void {
       if (ui.riddle.input.length < 4) break;
       const number = ui.riddle.input; ui.riddle = newRiddleUi();
       if (ui.night) { const st = stepNight(ui.night, { t: 'dial', number }); if (!st.error) nightDo({ t: 'dial', number }); ui.riddle.said = st.error ? (st.error === 'Nobody picks up' ? 'It rings and rings. Nobody picks up.' : 'Dead air. Whoever it was, they’re gone.') : (st.state.log[st.state.log.length - 1]?.text ?? ''); }
+      break;
+    }
+    case 'rriddle-key': {
+      // Ray's bedroom riddles: marks go in until the lock is full, then it's tried.
+      const which = ui.overlay?.startsWith('rriddle-') ? ui.overlay.slice(8) as RayRiddle : null, k = el.dataset.k ?? '';
+      if (!which) break;
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      if (k !== 'pull') ui.riddle.input += k;
+      const len = RAY_RIDDLE_LEN[which] ?? 0;
+      if (k !== 'pull' && ui.riddle.input.length < len) break;
+      const answer = ui.riddle.input; ui.riddle = newRiddleUi();
+      nightDo({ t: 'rayRiddle', which, ...(answer ? { answer } : {}) });
       break;
     }
     case 'riddle-key': case 'riddle-try': {

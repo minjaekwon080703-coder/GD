@@ -88,7 +88,7 @@ describe("Ray Doyle's night", () => {
   it('solves the bedroom riddles; the hatch needs the other three and gives the carbon', () => {
     let n = ray();
     expect(bad(n, { t: 'rayRiddle', which: 'hatch' })).toMatch(/coats/);
-    expect(bad(n, { t: 'rayRiddle', which: 'photo', answer: '1234' })).toBe('Not that');
+    expect(bad(n, { t: 'rayRiddle', which: 'photo', answer: '1234' })).toMatch(/padlock/);
     n = go(n, { t: 'rayRiddle', which: 'photo', answer: '7412' });
     n = go(n, { t: 'rayRiddle', which: 'radio', answer: '1630' });
     n = go(n, { t: 'rayRiddle', which: 'typewriter', answer: 'hatch' });

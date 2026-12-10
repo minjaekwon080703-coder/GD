@@ -1233,7 +1233,7 @@ function rayRiddle(n: Night, which: RayRiddle, answer: string | undefined): stri
   if (!RAY_RIDDLES.includes(which) || rr.rooms.includes(which)) return 'Already open';
   if (which === 'hatch' && !(['photo', 'radio', 'typewriter'] as const).every((x) => rr.rooms.includes(x))) return 'Only coats in the closet';
   const want = (RAY_RIDDLE_ANSWER as Record<string, string>)[which];
-  if (want && (answer ?? '').toUpperCase().replace(/\s/g, '') !== want) return 'Not that';
+  if (want && (answer ?? '').toUpperCase().replace(/\s/g, '') !== want) return which === 'radio' ? 'Static' : which === 'typewriter' ? 'That isn’t what the ribbon says' : 'The padlock doesn’t give';
   rr.rooms.push(which);
   const prize = RAY_RIDDLE_PRIZE[which];
   if (prize.keepsake) {
