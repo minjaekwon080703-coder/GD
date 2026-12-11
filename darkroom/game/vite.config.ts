@@ -7,7 +7,12 @@ const cardArt = readdirSync(new URL('../art/cards', import.meta.url)).filter((f)
 
 // Small pictures written into the built code as data: URLs, so the published game
 // needs fewer files (the game link holds at most 512). Code must name each path in full.
-const INLINE = ['game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp'];
+const INLINE = ['game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp',
+  // Harold Pruitt's card papers, aspirin tin and tablet, and the small puppet pieces; and four small older pictures, to make room
+  'game/pruitt/carbon.webp', 'game/pruitt/original.webp', 'game/pruitt/certified.webp', 'game/pruitt/exhibit.webp', 'game/pruitt/tablet.webp', 'game/pruitt/tin.webp',
+  'game/pruitt/pz/head.webp', 'game/pruitt/pz/hatHeld.webp', 'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp'];
+// Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
+const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {
   const uri = (f: string) => `data:image/${f.endsWith('.png') ? 'png' : 'webp'};base64,` + readFileSync(new URL('../art/' + f, import.meta.url)).toString('base64');
   const swap = (code: string) => INLINE.reduce((c, f) => c.split('/' + f).join(uri(f)).split(f).join(uri(f)), code);
@@ -30,6 +35,6 @@ export default defineConfig({
   define: { __CARD_ART__: JSON.stringify(cardArt) },
   publicDir: '../art',
   plugins: [inlineSmall()],
-  build: { outDir: 'dist', emptyOutDir: true },
+  build: { outDir: 'dist', emptyOutDir: true, assetsInlineLimit: (file: string) => (INLINE_FONTS.some((f) => file.endsWith(f)) ? true : undefined) },
   test: { include: ['tests/**/*.test.ts'], environment: 'node', setupFiles: ['tests/setup.ts'] },
 });
