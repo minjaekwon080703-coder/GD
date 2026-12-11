@@ -565,7 +565,8 @@ export function installRoom(stage: HTMLElement): void {
   // the front wall, behind you at the table: a window onto the wet street, a shelf with the night's leftovers
   const win = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.2), new THREE.MeshStandardMaterial({ map: tex('game/back/streetlamp.webp'), color: 0x8a8478, emissive: 0x1c1a16, roughness: 0.3 }));
   win.rotation.y = Math.PI; win.position.set(-4, 3.2, WF - 0.05); scene.add(win);
-  for (const [w, h, x, y] of [[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const) box(w, h, 0.18, jamb, x, y, WF - 0.12);
+  const winJambs = ([[4.6, 0.2, -4, 4.9], [4.6, 0.2, -4, 1.5], [0.2, 3.6, -6.2, 3.2], [0.2, 3.6, -1.8, 3.2], [4.4, 0.08, -4, 3.2]] as const).map(([w, h, x, y]) => { const m = box(w, h, 0.18, jamb, x, y, WF - 0.12); return { m, dx: x + 4, dy: y - 3.2 }; });
+  const placeWin = (x: number, y: number): void => { win.position.set(x, y, WF - 0.05); for (const j of winJambs) j.m.position.set(x + j.dx, y + j.dy, WF - 0.12); blinds.position.set(x, y, WF - 0.17); shadow.position.set(x, y, WF - 0.24); };
   box(5, 0.16, 1, plankMat(2, 0.4, 0x4a3e34), 5.5, 1.6, WF - 0.5);
   const shelfStuff: [string, number, number, number][] = [];
   for (const [src, w, h, x] of shelfStuff) { const m = cutout(tex(src), w, h); m.rotation.y = Math.PI; m.position.set(x, 1.68 + h / 2, WF - 0.55); scene.add(m); }
@@ -688,7 +689,8 @@ export function installRoom(stage: HTMLElement): void {
   for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] as const) cb2(0.16, 2.1, 0.16, dx, FLOOR + 1.05, dz);
   const chairCut = flatten(chair, 'game/props/chair.webp', 1.86, 3.9, 0, FLOOR + 1.95, 0, Math.PI);
   chair.position.set(-6.5, 0, 9.6); chair.rotation.y = 0.5;
-  looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.', play: () => anim(700, (k) => { chair.position.z = 9.6 + there(k) * 0.5; chair.rotation.y = 0.5 + there(k) * 0.12; }) });
+  const chairAt = { x: -6.5, z: 9.6, r: 0.5 };   // moved per hero (dressStep)
+  looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.', play: () => anim(700, (k) => { chair.position.z = chairAt.z + there(k) * 0.5; chair.rotation.y = chairAt.r + there(k) * 0.12; }) });
   const cab = new THREE.Group(); scene.add(cab);
   const steel = new THREE.MeshStandardMaterial({ color: 0x3e3a33, roughness: 0.6, metalness: 0.4 });
   const cbody = new THREE.Mesh(new THREE.BoxGeometry(2, 6, 2.2), steel); cbody.position.set(WR - 1.3, FLOOR + 3, WB + 1.4); cbody.castShadow = cbody.receiveShadow = true; cab.add(cbody);
@@ -990,10 +992,10 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); johnRoom.add(c); return c;
   };
   const tankLine = { line: TANK_ROOM[0]! };
-  const jbench = jstand('game/john/room/bench.webp', 7.6, 5.5, WL + 1.7, FLOOR + 2.75, 0.4, Math.PI / 2);
+  const jbench = jstand('game/john/room/bench.webp', 7.6, 5.5, 10.4, FLOOR + 2.75, WB + 1.0, 0);   // along the back wall, right of the board
   johnUses.push({ obj: jbench, name: 'The bench: your napkins, laid out on it', act: () => { say(tankLine.line); clickIn('[data-what="n-deck"]')(); } });
   const tally = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.5), new THREE.MeshStandardMaterial({ map: tex('game/john/room/tally.webp'), color: 0x9a9690, roughness: 0.98, transparent: true, alphaTest: 0.4 }));
-  tally.position.set(WL + 0.04, 4.4, 0.4); tally.rotation.y = Math.PI / 2; tally.receiveShadow = true; johnRoom.add(tally);
+  tally.position.set(10.4, 4.4, WB + 0.04); tally.receiveShadow = true; johnRoom.add(tally);
   johnUses.push({ obj: tally, name: 'The tally wall: scratches, rows of them', act: () => { openWhat('jriddle-tally'); } });
   const drain = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ map: tex('game/john/room/drain.webp'), color: 0x8a8680, roughness: 0.6 }));
   drain.rotation.x = -Math.PI / 2; drain.position.set(WL + 4.6, FLOOR + 0.02, WB + 2.4); drain.receiveShadow = true; johnRoom.add(drain);
@@ -1032,10 +1034,10 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); noraRoom.add(c); return c;
   };
   const countLine = { line: COUNTING_ROOM[0]! };
-  deepen(nstand('game/nora/room/desk.webp', 5.0, 3.78, WL + 2.2, FLOOR + 1.89, 0.6, Math.PI / 2), 1.8, WOOD);   // the Deacon's roll-top (Commons, PD)
-  const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.78 + 0.85, 1.6, Math.PI / 2);
+  deepen(nstand('game/nora/room/desk.webp', 5.0, 3.78, WR - 2.2, FLOOR + 1.89, 8.6, -Math.PI / 2), 1.8, WOOD);   // against the right wall, past the door   // the Deacon's roll-top (Commons, PD)
+  const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WR - 2.4, FLOOR + 3.78 + 0.85, 7.6, -Math.PI / 2);
   noraUses.push({ obj: adder, name: 'The adding machine: a total on the tape', act: () => { anim(500, sway(adder, 0.03)); openWhat('nriddle-adder'); } });
-  const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.78 + 0.5, -0.9, Math.PI / 2);
+  const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WR - 2.4, FLOOR + 3.78 + 0.5, 10.1, -Math.PI / 2);
   noraUses.push({ obj: nbooks, name: 'The ledgers: your cards, kept in them', act: () => { say(countLine.line); clickIn('[data-what="n-deck"]')(); } });
   // the window onto the chapel, in the left wall past the desk: the votives lit in a pattern
   const cwin = new THREE.Group(); cwin.position.set(WL + 0.06, 4.4, -6.6); cwin.rotation.y = Math.PI / 2; noraRoom.add(cwin);
@@ -1066,12 +1068,12 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); pruittRoom.add(c); return c;
   };
   const attLine = { line: ATTORNEY_ROOM[0]! };
-  const gdesk = pstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
+  const gdesk = pstand('game/pruitt/room/desk.webp', 5.0, 3.4, -10.4, FLOOR + 1.7, WB + 1.2, 0);   // along the back wall, left of the board
   deepen(gdesk, 1.8, WOOD);
   pruittUses.push({ obj: gdesk, name: 'The guard\u2019s desk: your papers, in the drawer', act: () => { say(attLine.line); clickIn('[data-what="n-deck"]')(); } });
-  const book = pstand('game/pruitt/room/signin.webp', 2.4, 1.76, WL + 2.3, FLOOR + 3.4 + 0.7, 1.4, Math.PI / 2 - 0.25);
+  const book = pstand('game/pruitt/room/signin.webp', 2.4, 1.76, -11.2, FLOOR + 3.4 + 0.7, WB + 1.4, -0.25);
   pruittUses.push({ obj: book, name: 'The guard\u2019s sign-in book', act: () => { flick(book); openWhat('priddle-book'); } });
-  const penv = pstand('game/john/room/envelope.webp', 1.4, 0.7, WL + 2.3, FLOOR + 3.4 + 0.36, -1.0, Math.PI / 2);
+  const penv = pstand('game/pruitt/room/envelope.webp', 1.2, 1.2, -8.9, FLOOR + 3.4 + 0.6, WB + 1.3, 0);
   pruittUses.push({ obj: penv, name: 'The friend\u2019s envelope: the cigarette case it came in', act: () => { anim(500, sway(penv, 0.03)); openWhat('priddle-lining'); } });
   // the frosted glass in the back wall, right of the case board: someone draws on the fog from the other side
   const fogG = new THREE.Group(); fogG.position.set(9.6, 4.0, WB + 0.06); pruittRoom.add(fogG);
@@ -1089,9 +1091,12 @@ export function installRoom(stage: HTMLElement): void {
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
   // Each hero's room its own walls, floor, door, window view and chair (person, Dec 11: "never use the same image for
   // objects"). Public-domain / CC0 photos from Wikimedia Commons (art/game/<hero>/room/SOURCES.md); Kessler keeps his.
-  type RoomLook = { wall: string; wallRep: number; floor: string; floorRep: number; door: string; win: string; chair: string };
+  type RoomLook = { wall: string; wallRep: number; floor: string; floorRep: number; door: string; win: string; chair: string; chairWH?: [number, number] };
   const HERO_LOOK: Record<string, RoomLook> = {
-    nora: { wall: 'game/nora/room/wall.webp', wallRep: 18, floor: 'game/nora/room/floor.webp', floorRep: 5, door: 'game/nora/room/door.webp', win: 'game/nora/room/window.webp', chair: 'game/nora/room/chair.webp' },
+    ray: { wall: 'game/ray/room/wall.webp', wallRep: 10, floor: 'game/ray/room/floor.webp', floorRep: 7, door: 'game/ray/room/door.webp', win: 'game/ray/room/window.webp', chair: 'game/ray/room/chair.webp' },
+    john: { wall: 'game/john/room/wall.webp', wallRep: 9, floor: 'game/john/room/floor.webp', floorRep: 6, door: 'game/john/room/door.webp', win: 'game/john/room/window.webp', chair: 'game/john/room/stool.webp', chairWH: [2.1, 1.84] },
+    nora: { wall: 'game/nora/room/wall.webp', wallRep: 12, floor: 'game/nora/room/floor.webp', floorRep: 5, door: 'game/nora/room/door.webp', win: 'game/nora/room/window.webp', chair: 'game/nora/room/chair.webp' },
+    pruitt: { wall: 'game/pruitt/room/wall.webp', wallRep: 10, floor: 'game/pruitt/room/floor.webp', floorRep: 5, door: 'game/pruitt/room/door.webp', win: 'game/pruitt/room/window.webp', chair: 'game/pruitt/room/chair.webp', chairWH: [2.4, 3.9] },
   };
   const doorMat0 = door.material as THREE.MeshStandardMaterial, winMap0 = (win.material as THREE.MeshStandardMaterial).map, chairMap0 = (chairCut.material as THREE.MeshStandardMaterial).map;
   const floorMap0 = (floor.material as THREE.MeshStandardMaterial).map, wallMaps0 = walls.map((w) => (w.material as THREE.MeshStandardMaterial).map);
@@ -1102,7 +1107,8 @@ export function installRoom(stage: HTMLElement): void {
     { const m = floor.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.floor, [(WR - WL) / L.floorRep, (WF - WB) / L.floorRep]) : floorMap0; m.color.set(L ? 0x5a5048 : 0x2a241e); m.needsUpdate = true; }
     if (L) { lookDoor.map = tex(L.door); lookDoor.needsUpdate = true; door.material = lookDoor; } else door.material = doorMat0;
     { const m = win.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.win) : winMap0; m.needsUpdate = true; }
-    { const m = chairCut.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.chair) : chairMap0; m.needsUpdate = true; }
+    { const m = chairCut.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.chair) : chairMap0; m.needsUpdate = true;
+      const [cw, ch] = L?.chairWH ?? [1.86, 3.9]; chairCut.scale.set(cw / 1.86, ch / 3.9, 1); chairCut.position.y = FLOOR + ch / 2; }
   };
   let dressed = '';
   const dressStep = (): void => {
@@ -1116,6 +1122,11 @@ export function installRoom(stage: HTMLElement): void {
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
     heroHands(hero); dressLook(hero);
+    { const Lo = LAYOUT[hero] ?? LAYOUT.kessler!;
+      chairAt.x = Lo.chair[0]; chairAt.z = Lo.chair[1]; chairAt.r = Lo.chair[2]; chair.position.set(chairAt.x, 0, chairAt.z); chair.rotation.y = chairAt.r;
+      placeWin(Lo.win[0], Lo.win[1]);
+      const [dx, dy, dz] = Lo.deck, nx = dx < WL + 2 ? 1 : dx > WR - 2 ? -1 : 0, nz = nx ? 0 : 1;
+      SPOTS.sink.look.set(dx, dy, dz); SPOTS.sink.pos.set(dx + nx * 8.5, 3.6, dz + nz * 8.5); }
     for (const o of kesslerOnly) o.visible = !own;
     rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora'; pruittRoom.visible = hero === 'pruitt';
     safe.visible = !own || hero === 'nora';
@@ -1129,6 +1140,14 @@ export function installRoom(stage: HTMLElement): void {
 
   // where the camera goes when a screen opens on one of the walls
   type Spot = 'table' | 'wall' | 'sink' | 'door';
+  // where each hero's own things lie (the deck screen looks there), the chair and the window: each room its own layout
+  const LAYOUT: Record<string, { deck: [number, number, number]; chair: [number, number, number]; win: [number, number] }> = {
+    kessler: { deck: [WL + 0.5, 1.7, 0.2], chair: [-6.5, 9.6, 0.5], win: [-4, 3.2] },
+    ray: { deck: [WL + 0.5, 1.7, 0.2], chair: [WL + 3.6, WB + 5.4, Math.PI + 0.3], win: [-10, 3.4] },
+    john: { deck: [10.4, 1.7, WB + 0.5], chair: [6.5, 8.4, -0.4], win: [-12, 5.2] },
+    nora: { deck: [WR - 0.5, 1.7, 8.6], chair: [WR - 5.2, 8.0, -1.2], win: [0, 3.6] },
+    pruitt: { deck: [-10.4, 1.7, WB + 0.5], chair: [-10.2, WB + 4.6, Math.PI], win: [-7, 4.2] },
+  };
   const SPOTS: Record<Exclude<Spot, 'table'>, { pos: THREE.Vector3; look: THREE.Vector3 }> = {
     wall: { pos: new THREE.Vector3(0, CB.y, CB.z + 10), look: new THREE.Vector3(0, CB.y, CB.z) },
     sink: { pos: new THREE.Vector3(WL + 9, 3.6, 0.2), look: new THREE.Vector3(WL + 0.5, 1.7, 0.2) },
@@ -1152,12 +1171,17 @@ export function installRoom(stage: HTMLElement): void {
   const held = new Set<string>();
   const solid = (x: number, z: number): boolean =>
     x < WL + 0.9 || x > WR - 0.9 || z < WB + 0.9 || z > WF - 0.9 ||
-    (dressed === 'john' && z > WF - 3.1) ||                             // John's tank: the bars
     (x > -9.3 && x < 9.3 && z > -6.3 && z < 6.3) ||                  // the table
-    (x < SX + 2.0 && z > -5.3 && z < 5.3) ||                            // the sink counter
-    (x < WL + 6.3 && z < WB + 3.6) || (x > WR - 3.2 && z < WB + 3.4) ||  // the enlarger's bench, the filing cabinet
-    Math.hypot(x + 6.5, z - 9.6) < 1.9 ||
-    (x > WR - 3.8 && z > WF - 2.8);                                      // the corner cabinet                                  // your chair
+    Math.hypot(x - chairAt.x, z - chairAt.z) < 1.9 ||                  // your chair
+    (FOOT[dressed] ?? FOOT.kessler!)(x, z);
+  // what stands on the floor in each hero's room (each room is laid out its own way, person Dec 11)
+  const FOOT: Record<string, (x: number, z: number) => boolean> = {
+    kessler: (x, z) => (x < SX + 2.0 && z > -5.3 && z < 5.3) || (x < WL + 6.3 && z < WB + 3.6) || (x > WR - 3.2 && z < WB + 3.4) || (x > WR - 3.8 && z > WF - 2.8),
+    ray: (x, z) => (x < WL + 4.2 && z > -4.0 && z < 4.0) || (x < WL + 6.3 && z < WB + 4.4) || (x > WR - 3.4 && z < WB + 4.0) || (x > WR - 3.8 && z > WF - 3.8),
+    john: (x, z) => z > WF - 3.1 || (x > 6.2 && z < WB + 2.8),
+    nora: (x, z) => x > WR - 3.8 && z > 5.8,
+    pruitt: (x, z) => x < -7.4 && z < WB + 3.0,
+  };
   const busy = (): boolean => mode !== 'map' || !!veil?.querySelector('.scr, .pop, .office') || spotNow() !== 'table';
   const typing = (t: EventTarget | null): boolean => { const e = t as HTMLElement | null; return !!e && (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.isContentEditable); };
   window.addEventListener('keydown', (ev) => {
