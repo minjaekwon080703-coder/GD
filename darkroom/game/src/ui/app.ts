@@ -31,6 +31,7 @@ import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
+import { syncCorner, watchCorner } from './corner';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
 import { johnRiddleHtml, tankHtml, JOHN_RIDDLE_LEN } from './screens/tank';
@@ -1042,6 +1043,7 @@ function drawScreen(): void {
     if (book) book.scrollTop = book.scrollHeight;
     else if (same && same === veilEl.querySelector('.pop h3')?.textContent) { const b = veilEl.querySelector('.body'); if (b) b.scrollTop = scroll; }
   }
+  syncCorner(stage);
 }
 
 // ------------------------------------------------------------ animation: puppets, stamps, cards in flight
@@ -1752,6 +1754,12 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     case 'start': ui.overlay = 'select'; break;
+    // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
+    case 'corner-set':
+      if (ui.overlay === 'pause' || ui.overlay === 'panel') { ui.overlay = null; ui.pauseBack = false; }
+      else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; }
+      else { ui.overlay = 'panel'; ui.pauseBack = false; }
+      break;
     case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
@@ -2019,6 +2027,7 @@ export function startApp(): void {
     installTips(stage);
     void import('./room').then((m) => m.installRoom(stage));   // speed: three.js loads after the title is up
     installLens(stage);
+    watchCorner(stage);
     if (!settings.seen.content) { ui.overlay = 'content'; settings.seen.content = true; saveSettings(); } // the content note, once
     render();
   } catch (err) {

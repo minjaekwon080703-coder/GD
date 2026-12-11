@@ -47,6 +47,38 @@ function tex(src: string, repeat?: [number, number]): THREE.Texture {
 }
 const canvasTex = (c: HTMLCanvasElement): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
+/** The ceiling over a room (drafts Dec 11, ?ceil=a tin / b joists / c stained plaster), all photo paper. */
+export const CEIL_LOOK = (new URLSearchParams(location.search).get('ceil') ?? 'a').toLowerCase();
+function dressCeiling(scene: THREE.Object3D, ceil: THREE.Mesh, r: { WL: number; WR: number; WB: number; WF: number; CEIL: number }): void {
+  const W = r.WR - r.WL, D = r.WF - r.WB, cz = (r.WF + r.WB) / 2;
+  const mat = ceil.material as THREE.MeshStandardMaterial;
+  const paper = (src: string, rep: [number, number], color: number): THREE.MeshStandardMaterial =>
+    new THREE.MeshStandardMaterial({ map: tex(src, rep), color, roughness: 0.95, side: THREE.DoubleSide });
+  const strip = (w: number, d: number, x: number, y: number, z: number, m: THREE.Material, rx = Math.PI / 2, ry = 0): THREE.Mesh => {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), m); s.rotation.set(rx, ry, 0); s.position.set(x, y, z); scene.add(s); return s;
+  };
+  if (CEIL_LOOK === 'a') {            // pressed tin, a painted-over wooden border round the edge, one brown water ring
+    mat.map = tex('game/ceil/tin.webp', [W / 3.2, D / 2.25]); mat.color.set(0x9a9284); mat.needsUpdate = true;
+    const rim = paper('game/props/box/wood-side.webp', [6, 0.2], 0x5a4a3c);
+    strip(W, 0.9, (r.WL + r.WR) / 2, r.CEIL - 0.02, r.WB + 0.45, rim); strip(W, 0.9, (r.WL + r.WR) / 2, r.CEIL - 0.02, r.WF - 0.45, rim);
+    strip(0.9, D, r.WL + 0.45, r.CEIL - 0.02, cz, rim); strip(0.9, D, r.WR - 0.45, r.CEIL - 0.02, cz, rim);
+    const stain = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.4), new THREE.MeshStandardMaterial({ map: tex('game/ceil/plaster.webp'), color: 0xa89c88, transparent: true, opacity: 0.55, roughness: 1, depthWrite: false, side: THREE.DoubleSide }));
+    stain.rotation.set(Math.PI / 2, 0, 0.4); stain.position.set(r.WR - 7, r.CEIL - 0.03, r.WB + 5); scene.add(stain);
+  } else if (CEIL_LOOK === 'b') {     // bare boards on heavy joists, a pipe run along one of them
+    mat.map = tex('game/back/planks.webp', [W / 6, D / 1.5]); mat.color.set(0x5c5044); mat.needsUpdate = true;
+    const beam = paper('game/props/box/wood-side.webp', [3, 0.25], 0x6a5a48);
+    for (let x = r.WL + 2.5; x < r.WR - 1; x += 3.4) {
+      strip(0.7, D, x, r.CEIL - 0.9, cz, beam);                                  // the joist's underside
+      strip(D, 0.9, x - 0.35, r.CEIL - 0.45, cz, beam, 0, Math.PI / 2);           // and its side, as card
+      strip(D, 0.9, x + 0.35, r.CEIL - 0.45, cz, beam, 0, Math.PI / 2);
+    }
+    const pipe = paper('game/props/box/metal-side.webp', [8, 1], 0x8a8478);
+    strip(D, 0.32, r.WL + 2.5 + 3.4 * 4 + 0.6, r.CEIL - 1.15, cz, pipe, 0, Math.PI / 2);
+  } else {                           // stained plaster, peeling, a crack or two
+    mat.map = tex('game/ceil/plaster.webp', [W / 16, D / 12]); mat.color.set(0x5e574c); mat.needsUpdate = true;
+  }
+}
+
 /** A flat cutout: a plane with a picture that has see-through edges, casting a shadow. */
 function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: number } = {}): THREE.Mesh {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.4, roughness: 0.92, metalness: 0, side: THREE.DoubleSide,
@@ -489,6 +521,7 @@ export function installRoom(stage: HTMLElement): void {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, (WF + WB) / 2); floor.receiveShadow = true; scene.add(floor);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(WR - WL, WF - WB), new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 1 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, (WF + WB) / 2); scene.add(ceil);
+  dressCeiling(scene, ceil, { WL, WR, WB, WF, CEIL });
   const RH = CEIL - FLOOR, MID = (CEIL + FLOOR) / 2;
   const wall = (w: number, x: number, z: number, ry: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, RH), wallMat(w / 9, 1.2)); m.position.set(x, MID, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
   wall(WR - WL, 0, WB, 0); wall(WR - WL, 0, WF, Math.PI); wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2); wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2);
@@ -1183,8 +1216,9 @@ export function installRoom(stage: HTMLElement): void {
   ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
     '<div class="rh rh-l"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""></div>' +
     '<div class="rh rh-r"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""><img class="rh-point" src="game/kessler/handPoint.webp" alt=""></div>' +
-    '';
+    '<button class="top-back" type="button">BACK</button>';   // the corner BACK presses this one while you look down at the map
   stage.appendChild(ui3);
+  ui3.querySelector('.top-back')!.addEventListener('click', () => { if (top) setTop(false); });
   // each hero reaches with their own sleeves and hands (their puppet's pieces); Kessler keeps his two photos
   const KESSLER_HANDS = [ui3.querySelector('.rh-l')!.innerHTML, ui3.querySelector('.rh-r')!.innerHTML];
   function heroHands(hero: string): void {

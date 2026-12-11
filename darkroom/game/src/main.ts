@@ -5,6 +5,8 @@ import './ui/rigs.css';
 import './ui/boards.gen.css';
 import './ui/game.css';
 import './ui/looks.css';
+import './ui/corner.css';
+import './ui/select.css';
 import { startApp } from './ui/app';
 
 startApp();
@@ -26,3 +28,5 @@ if (look === 'a' || look === 'b' || look === 'c' || look === 'mix') {
     root.style.setProperty('--my', (ev.clientY / window.innerHeight * 2 - 1).toFixed(3));
   });
 }
+// the game's own cursor (drafts Dec 11): ?cur=a pen nib, b pointing hand, c magnifier
+document.documentElement.classList.add(`cur-${(new URLSearchParams(window.location.search).get('cur') ?? 'a').toLowerCase()}`);
