@@ -71,3 +71,27 @@ Captured through a browser at 1280 px, cropped 4:3, greyed and grained by build.
 - n_rail5: Temple Church London Altar rail.jpg (CC0)
 - n_coin0: Weighing and Counting - Coiners Dept New Orleans Mint 1897.jpg (PD), caption cropped off
 - n_uw0: Underwater mcmurdo sound.jpg (PD)
+
+## Ray (art/game/ray/end-frames.webp)
+- r_cuff3: An Airman's hands are secured behind his back with handcuffs (US Air Force, PD)
+- r_cuff4: SLNSW 66337 Murray the Escapologist second from right (State Library of NSW, PD)
+- r_pen0: Fountain-pen-1393979.jpg (CC0), cropped to the nib
+- r_watch1: Clock, pocket watch (3).jpg (CC0)
+- r_kit1: Mrs. Monroe Jones in the kitchen of the four room house (FSA/LOC, PD)
+- r_cuff5: Handcuffs (Darby).jpg (CC0)
+- r_door2: Cherry Pickers Information Office Door County Wisconsin (PD), cropped below the banner
+- r_tel1: Antique Rotary Phone.jpg (CC0)
+- r_match0: Match directly after ignition.JPG (CC0)
+- r_fire1: Smoke and flames - Match Factory fire 1954 (no restrictions)
+- r_badge1: Badge of the United States Park Police (1903).png (PD), cropped
+- r_clock0: Pittsfield Town Clock Face - Google Art Project.jpg (PD), cropped to the rim
+- r_pst1: Charleston - Police Station.jpg (postcard, PD)
+- r_type3: Woodstock typewriter, 1940s, daylight.jpg (CC0)
+- r_steps0: Stone steps.jpg (PD)
+- r_type4: Typewriter of Klaus Merz.jpg (CC0)
+- r_door4: Lock Door Ornate.jpg (CC0)
+- r_sun1: Placida Harbor Sunrise.JPG (CC0)
+- r_table0: The Boston Cooking School magazine of culinary science (no restrictions)
+- r_cof2: Coffee cup and coffee bean.jpg (CC0)
+- r_rain1: Rain on car window (52353733013).jpg (PD)
+- r_kc4: 1978-80 Küchenuhr mit Kurzzeitmesser, Junghans (CC0)
