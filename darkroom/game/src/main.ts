@@ -5,6 +5,8 @@ import './ui/rigs.css';
 import './ui/boards.gen.css';
 import './ui/game.css';
 import './ui/looks.css';
+import './ui/corner.css';
+import './ui/select.css';
 import { startApp } from './ui/app';
 
 startApp();

@@ -22,6 +22,29 @@ Credit line: *"[title]" Kevin MacLeod (incompetech.com). Licensed under Creative
 
 Changes: loudness evened out (to about -18 LUFS) and re-encoded at 96 kbps. Nothing cut.
 
+Added December 11, 2026 (same artist, same license, same credit line). These travel packed four to a file, so the game link stays under its file cap; `game/tools/audio/pack.py` makes the packs (first 150 s of each, levelled to -18 LUFS, mono, 64 kbps, 4 s fade out) and prints where each sits.
+
+| Pack | Track | Used for | Source |
+|---|---|---|---|
+| `music/pack-heroes.mp3` | Hard Boiled | Ray Doyle's night map | https://incompetech.com/music/royalty-free/ (search "Hard Boiled") |
+| `music/pack-heroes.mp3` | Sad Trio | Nora Malone's night map | https://incompetech.com/music/royalty-free/ (search "Sad Trio") |
+| `music/pack-heroes.mp3` | As I Figure | John Doe's night map | https://incompetech.com/music/royalty-free/ (search "As I Figure") |
+| `music/pack-heroes.mp3` | Covert Affair | Harold Pruitt's night map | https://incompetech.com/music/royalty-free/ (search "Covert Affair") |
+| `music/pack-suspects.mp3` | Vanishing | Felix Moreau's interrogation | https://incompetech.com/music/royalty-free/ (search "Vanishing") |
+| `music/pack-suspects.mp3` | I Knew a Guy | Dewey Malone's interrogation | https://incompetech.com/music/royalty-free/ (search "I Knew a Guy") |
+| `music/pack-suspects.mp3` | Evening Fall - Piano | Vivian Lark's interrogation | https://incompetech.com/music/royalty-free/ (search "Evening Fall - Piano") |
+| `music/pack-suspects.mp3` | Intractable | Lyle Whitcomb's interrogation | https://incompetech.com/music/royalty-free/ (search "Intractable") |
+| `music/pack-suspects.mp3` | Oppressive Gloom | the Deacon's interrogation | https://incompetech.com/music/royalty-free/ (search "Oppressive Gloom") |
+| `music/pack-bosses.mp3` | Night Vigil | the Choirboy's fight | https://incompetech.com/music/royalty-free/ (search "Night Vigil") |
+| `music/pack-bosses.mp3` | Mystery Sax | Iron Mike Coyle's fight | https://incompetech.com/music/royalty-free/ (search "Mystery Sax") |
+| `music/pack-bosses.mp3` | Smoking Gun | Mickey Shaw's fight | https://incompetech.com/music/royalty-free/ (search "Smoking Gun") |
+| `music/pack-bosses.mp3` | Lightless Dawn | the final fight (his old self) | https://incompetech.com/music/royalty-free/ (search "Lightless Dawn") |
+| `music/pack-places.mp3` | Amazing Grace 2011 | the chapel's organ | https://incompetech.com/music/royalty-free/ (search "Amazing Grace 2011") |
+| `music/pack-places.mp3` | Cool Vibes | the hotel bar | https://incompetech.com/music/royalty-free/ (search "Cool Vibes") |
+| `music/pack-places.mp3` | Long Stroll | the pawn shop's radio (small-speaker filter) | https://incompetech.com/music/royalty-free/ (search "Long Stroll") |
+| `music/pack-places.mp3` | Rains Will Fall | the endings (the downpour ones pour) | https://incompetech.com/music/royalty-free/ (search "Rains Will Fall") |
+| `music/pack-places.mp3` | Peaceful Desolation | the Confession ending | https://incompetech.com/music/royalty-free/ (search "Peaceful Desolation") |
+
 ## Sound effects: Freesound.org, all CC0 (public domain)
 
 | File | Original | By | Used for | Source |

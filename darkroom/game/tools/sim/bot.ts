@@ -12,6 +12,7 @@ import { JOHN_REWARDS, JOHN_STARTING_DECK } from '../../src/data/john';
 import { PRUITT_REWARDS, PRUITT_STARTING_DECK } from '../../src/data/pruitt';
 import { resolveInst, worksIn } from '../../src/engine/cards';
 import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
+import { canCopy } from '../../src/engine/night';
 import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/types';
 
 /** How good a fight state is for Kessler (higher is better). */
@@ -56,8 +57,8 @@ function candidates(f: Fight): FightAction[] {
 }
 
 /** Play one whole fight. */
-export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number }): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}),
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number } }): FightResult {
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
     ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
     ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
     ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
@@ -106,7 +107,8 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 }
 
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
-export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' = 'kessler'): [CardInst[], Rng] {
+export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' = 'kessler', copies = 0, copyFor: 'street' | 'interrogation' | 'mixed' = lean): [CardInst[], Rng] {
+  // The pawn shop's A COPY (once a visit): the bot buys another of its best copyable card each time.
   const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : STARTING_DECK)];
   const pool = (hero === 'ray' ? RAY_REWARDS : hero === 'nora' ? NORA_REWARDS : hero === 'john' ? JOHN_REWARDS : hero === 'pruitt' ? PRUITT_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   for (let i = 0; i < adds; i++) {
@@ -115,6 +117,10 @@ export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'stree
     for (let k = 0; k < 3; k++) { let j: number; [j, rng] = nextInt(rng, 0, pool.length - 1); offer.push(pool[j]!); }
     offer.sort((a, b) => value(b) - value(a));
     ids.push(offer[0]!.id);
+  }
+  for (let c = 0; c < copies; c++) {
+    const best = ids.filter((id) => canCopy({ uid: 0, id }) && (copyFor === 'mixed' || CARDS[id]!.side === copyFor || CARDS[id]!.side === 'both')).sort((x, y) => value(CARDS[y]!) - value(CARDS[x]!))[0];
+    if (best) ids.push(best);
   }
   const deck: CardInst[] = ids.map((id, i) => ({ uid: i + 1, id }));
   // Upgrade the newest reward cards first (they are the ones you'd take to the gym).

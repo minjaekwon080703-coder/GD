@@ -206,6 +206,9 @@ s.old,.old{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:
 <button class="slip {{s.cls}}" onClick="{{s.go}}" aria-label="{{s.aria}}" style="left: {{s.x}}px; top: {{s.y}}px; rotate: {{s.r}}deg"><span class="slip-in"><span class="slip-t">{{s.t}}</span><span class="slip-p">{{s.p}}</span></span></button>
 </sc-for>
 </sc-if>
+<sc-for list="{{ stands }}" as="it" hint-placeholder-count="0">
+<button class="ledge stand {{it.cls}}" onClick="{{it.buy}}" aria-label="{{it.aria}}" style="left: {{it.x}}px; top: {{it.y}}px; rotate: {{it.r}}deg"><img src="{{it.src}}" alt="" style="display: block; width: {{it.w}}px; height: {{it.h}}px; object-fit: cover; {{it.css}}"><span class="ledge-tag">{{it.price}}</span><span class="ledge-name">{{it.label}}</span>{{it.peek}}</button>
+</sc-for>
 <sc-if value="{{ isDoctor }}" hint-placeholder-val="{{ false }}">
 <sc-for list="{{ wounds }}" as="w" hint-placeholder-count="2"><div class="{{w.cls}}" style="position: absolute; left: {{w.x}}px; top: 380px; --dx: {{w.dx}}px; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.8))"><div class="pp-wound" style="width: 96px; height: 136px; box-sizing: border-box; padding: 6px; clip-path: polygon(0.00% 0.45%, 12.50% 4.75%, 25.00% 0.75%, 37.50% 3.70%, 50.00% 4.21%, 62.50% 3.74%, 75.00% 1.51%, 87.50% 1.76%, 100.00% 3.61%, 96.14% 12.50%, 97.35% 25.00%, 97.84% 37.50%, 98.45% 50.00%, 98.38% 62.50%, 97.12% 75.00%, 98.28% 87.50%, 97.86% 100.00%, 87.50% 96.85%, 75.00% 96.84%, 62.50% 99.79%, 50.00% 98.85%, 37.50% 96.47%, 25.00% 97.15%, 12.50% 95.81%, 0.00% 99.74%, 0.93% 87.50%, 2.01% 75.00%, 2.99% 62.50%, 0.78% 50.00%, 3.06% 37.50%, 1.64% 25.00%, 1.22% 12.50%)"><img src="../blobs/a6e51dee0159fac93eaa8d6f340e8654.webp" alt="A Wound" style="display: block; width: 84px; height: 60px; object-fit: cover"><div style="margin-top: 6px; font-family: '28 Days Later', monospace; font-size: 11px; color: #2a2a2a; transform: rotate(-4deg)">WOUND</div></div></div></sc-for>
 </sc-if>

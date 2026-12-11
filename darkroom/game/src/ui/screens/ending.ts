@@ -316,6 +316,9 @@ function framesFor(id: EndingId, how: 'hang' | 'walk' | undefined): Frame[] {
   }
   return f;
 }
+/** An ending's photo for the ENDINGS gallery, filling its box (a Kessler blob, or a cell of the other heroes' sheet). */
+export const endingPhoto = (id: EndingId): string => `<span style="position:absolute;inset:0;overflow:hidden;background:#111">${pic('photo', id).replace('left:0;top:50%;width:100%;aspect-ratio:940/704;translate:0 -50%;', 'left:50%;top:50%;height:100%;aspect-ratio:940/704;translate:-50% -50%;')}</span>`;
+export const endingName = (id: EndingId): string => NAME[id];
 /** How many frames an ending has, the photo included. */
 export const endingLength = (id: EndingId): number => FRAMES[id].length + 1;
 

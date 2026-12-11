@@ -4,7 +4,7 @@
 // No prompts: what's written on the objects is the only guide.
 import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
-import { SIDE_CASE, SIDE_CASES } from '../../data/sides';
+import { OWED, SIDE_CASE, SIDE_CASES } from '../../data/sides';
 import { KEEPSAKE, STOP_NAME } from '../../data/night';
 import { printOf } from '../night';
 
@@ -115,6 +115,16 @@ export function sideCardHtml(n: Night | null): string {
   return `<div class="side-card" style="position:absolute;right:34px;top:236px;width:220px;padding:12px 14px;rotate:2deg;background:#d9d2c2;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:17px;color:#1b1b1b;z-index:5">` +
     `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[SIDE] ${esc(c.title)}</div>` +
     (sr.stage === 'clue' ? `<div style="font-family:'Reenie Beanie','Courier Prime',cursive;font-size:21px;line-height:21px;color:#2a2a6a">${esc(STOP_NAME[c.catchAt])}, ${clock(c.from)} to ${clock(c.to)}</div>` : '<div>No lead yet.</div>') + '</div>';
+}
+
+/** Favors owed by closed side cases: a second index card under the side card, one name each; point at one for what it does. */
+export function owedCardHtml(n: Night | null): string {
+  const ids = (n?.run.owed ?? []).filter((id) => OWED[id]);
+  if (!ids.length) return '';
+  const top = n && sideNow(n.run) && n.run.side?.stage !== 'note' ? 330 : 236;
+  return `<div class="owed-card" style="position:absolute;right:30px;top:${top}px;width:220px;padding:10px 14px;rotate:-1.5deg;background:#e2dccb;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:16px;color:#1b1b1b;z-index:5">` +
+    `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[OWED]</div>` +
+    ids.map((id) => `<div title="${esc(OWED[id]!.text)}" style="margin-bottom:3px;cursor:help">${esc(OWED[id]!.name)}</div>`).join('') + '</div>';
 }
 
 // ---------- matchbooks: the bowl on his desk (Gameplay.md, Matchbooks). Opened as the overlay "matchbooks". ----------

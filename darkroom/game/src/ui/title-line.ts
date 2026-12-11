@@ -56,11 +56,12 @@ const CSS = `
 #ttl.lined .dr-clip i { display:block; height:3px; background:#666; margin-top:5px; }
 `;
 
-function lineHtml(): string {
+function lineHtml(open: boolean): string {
   // the drying line: five prints, one per playable (no names: the person asked), with the clipping in the middle
   const xs = [36, 206, 556, 726, 880], rot = [7, 3, -2, -4, -7], ys = [84, 108, 124, 112, 92];
   let h = '<svg width="1280" height="200" style="position:absolute;left:0;top:0;overflow:visible"><path d="M-20 66 Q 500 170 1010 84" stroke="#5c5c5c" stroke-width="2.2" fill="none"/></svg>';
   HEROES.forEach(([id], i) => {
+    if (!open && id !== 'kessler') return;   // until Kessler's first ending only his print hangs on the line
     h += `<div class="dr-print ${i % 2 ? 'swing' : 'sway'}" style="left:${xs[i]}px;top:${ys[i]}px;rotate:${rot[i]}deg"><div class="dr-peg"></div>` +
       `<div class="ph">${bust(id, 110)}</div></div>`;
   });
@@ -91,6 +92,6 @@ const MENU_CSS = `
 `;
 
 /** Class and extra markup for the title screen. */
-export function titleLine(): { cls: string; html: string } {
-  return { cls: ' lined m-card', html: `<style>${CSS}${MENU_CSS}</style>${lineHtml()}` };
+export function titleLine(open: boolean): { cls: string; html: string } {
+  return { cls: ' lined m-card', html: `<style>${CSS}${MENU_CSS}</style>${lineHtml(open)}` };
 }

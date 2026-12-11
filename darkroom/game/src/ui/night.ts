@@ -5,7 +5,7 @@ import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { johnDrunkNow, keepsakeSlots, noraTier, pruittTier, canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
@@ -310,12 +310,12 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       s.keepsakes.forEach((id, i) => {
         if (!id) { h += row(btn('n-none', 'SOLD', '', 'off'), ''); return; }
         const k = KEEPSAKE[id]!;
-        const buy = btn('n-stop', `${label(k.name)}  ${cost(PRICE.keepsake)}`, ` data-do="keepsake" data-i="${i}"`, n.cash < price(n, PRICE.keepsake) || n.keepsakes.length >= NIGHT.keepsakeSlots ? 'off' : '');
+        const buy = btn('n-stop', `${label(k.name)}  ${cost(PRICE.keepsake)}`, ` data-do="keepsake" data-i="${i}"`, n.cash < price(n, PRICE.keepsake) || n.keepsakes.length >= keepsakeSlots(n) ? 'off' : '');
         const trade = btn('n-trade', `TRADE ONE IN  ${cost(PRICE.tradeIn)}`, ` data-i="${i}"`, `tiny${u.trade === i ? ' on' : n.cash < price(n, PRICE.tradeIn) ? ' off' : ''}`);
         h += row(buy + trade, esc(k.text));
         if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
       });
-      h += `<div class="fine">You can carry ${NIGHT.keepsakeSlots} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
+      h += `<div class="fine">You can carry ${keepsakeSlots(n)} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
       for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
         const sold = s.sold.includes(it.id);
         h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));
@@ -597,6 +597,12 @@ function dawnHtml(n: Night, showGuilt: boolean): string {
     `<div class="rowbtns" style="left:292px;top:606px">${btn('n-next', 'THE NEXT NIGHT', '', 'big')}${btn('open', 'NOTEBOOK', ' data-what="n-log"')}${btn('n-replay', 'REPLAY THIS NIGHT', ' title="The same seed and the same loop, from 10 pm."')}${btn('title', 'TITLE')}</div></div>`;
 }
 
+/** The hero's meter tier for the murmurs (data/murmurs.ts): low to high. */
+function murmurTier(n: Night): number {
+  const h = n.run.hero ?? 'kessler';
+  return h === 'ray' ? rayTier(n) : h === 'nora' ? noraTier(n) : h === 'john' ? (johnDrunkNow(n) ? 1 : 0) : h === 'pruitt' ? pruittTier(n) : Math.min(2, guiltTier(n.run.guilt));
+}
+
 // ------------------------------------------------------------ the whole night screen
 function testHtml(n: Night, u: NightUi, o: NightOpts): string {
   if (!/[?&]dev\b/.test(window.location.search)) return '';
@@ -625,7 +631,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +

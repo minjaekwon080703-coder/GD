@@ -7,6 +7,18 @@ import type { CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
 declare const __CARD_ART__: string[];
+import { HERO_ART } from '../data/card-art.gen';
+import { HERO_FIT } from '../data/card-fit.gen';
+/** A hero card's own picture, cut from the shared atlas (art/game/cardart/heroes-a/b.webp), as an inline style; '' if it has none. */
+/** Long card text leaves less room under it, so the picture is drawn smaller (measured per card side by tools/card-art-heroes/fit.cjs). */
+// Below .62 the picture would be too small to read, so it stays at .62 and goes faint under the words instead.
+const fit = (id: string): string => { const k = HERO_FIT[id]; return !k ? '' : k >= .62 ? `;scale:${k}` : ';scale:.62;opacity:.28'; };
+function heroArt(hero: string, id: string, kind: string): string {
+  const a = HERO_ART[hero], t = a?.tiles[id.replace(/\.(s|d)$/, '')]?.[kind];
+  if (!a || !t) return '';
+  const k = 2 / 3;
+  return `width:${Math.round(t[2] * k)}px;height:${Math.round(t[3] * k)}px;background:url(game/cardart/${a.file}.webp) ${Math.round(-t[0] * k)}px ${Math.round(-t[1] * k)}px/${Math.round(a.w * k)}px ${Math.round(a.h * k)}px no-repeat`;
+}
 const HAS_ART = new Set(__CARD_ART__);
 
 export interface CardV {
@@ -76,21 +88,26 @@ function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const r = dice(seed * 17 + 3);
   const ring = j.drunk ? `<img class="jn-ring" src="game/john/ring.webp" alt="" style="left:${Math.round(r() * 30 - 10)}px;top:${Math.round(80 + r() * 50)}px;rotate:${Math.round(r() * 360)}deg">` : '';
+  const dd = heroArt('john', v.id, j.drunk ? 'drunk' : 'doodle'), doodle = dd ? `<i class="jn-doodle" style="${dd}${fit(v.id)}"></i>` : '';
   const kiss = nap === 'kiss' ? '<img class="jn-kiss" src="game/john/kiss.webp" alt="">' : '';
-  const bar = nap === 'bar' ? '<div class="jn-bar">THE ANCHOR</div>' : '';
+  const bar = nap === 'bar' ? '<div class="jn-band">THE ANCHOR</div>' : '';
   const sober = `<div class="jn-sober">${v.junk ? '' : `<span class="jn-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`}` +
-    `<div class="jn-nm">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
+    `<div class="jn-nm${(j.drunk ? j.soberName : v.name).length > 12 ? ' long' : ''}">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
     `<div class="jn-ty">${esc((j.drunk ? j.soberType : v.type).toLowerCase())}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
     `<div class="jn-tx${v.long ? ' long' : ''}">${j.drunk ? esc(j.soberText) : v.textHtml}</div></div>`;
   const scrawl = j.drunk ? `<div class="jn-scrawl"><div class="jn-dnm">${esc(v.name.toUpperCase())}${v.up ? '+' : ''}</div><div class="jn-dtx">${v.textHtml}</div></div>` : '';
   const keys = v.keywords.length ? `<div class="jn-keys${j.drunk ? ' d' : ''}">${v.keywords.map((k) => esc(j.drunk ? k.toUpperCase() : k.toLowerCase())).join(' · ')}</div>` : '';
   return `<div class="cd jn jn-${nap}${j.drunk ? ' jn-drunk' : ''}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.6 - .8).toFixed(2)}deg">` +
-    `<div class="jn-pp"></div><i class="jn-crease"></i>${bar}${sober}${ring}${scrawl}${keys}${kiss}` +
+    `<div class="jn-pp"></div><i class="jn-crease"></i>${bar}${doodle}${sober}${ring}${scrawl}${keys}${kiss}` +
     (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 
 /** Ray Doyle's card: a typed precinct index card (3x5 stood upright). Badge side typed on the front, street side in
  *  pencil on the back. Rarity is the card stock: white, ruled buff, manila, red-edged; trail cards are on old bone stock. */
+function rayArt(id: string, back: boolean): string {
+  const st0 = heroArt('ray', id, back ? 'pencil' : 'print'), st = st0 && back ? st0 + fit(id) : st0;
+  return !st ? '' : back ? `<i class="rc-sketch" style="${st}"></i>` : `<i class="rc-print" style="${st}"></i><i class="rc-clip"></i>`;
+}
 function rayCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const ray = v.ray!, back = ray.face === 's';
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
@@ -105,7 +122,7 @@ function rayCardHtml(v: CardV, seed: number, inHand: boolean): string {
     `<div class="rc-ty">${esc(back ? v.type.toLowerCase() : v.type.toUpperCase())}</div>` +
     (v.keywords.length ? `<div class="rc-keys">${v.keywords.map((k) => `<span>${esc(back ? k.toLowerCase() : `[${k.toUpperCase()}]`)}</span>`).join(' ')}</div>` : '') +
     `<div class="rc-tx${v.long ? ' long' : ''}">${v.textHtml}</div></div>` +
-    (back ? '<i class="rc-smudge"></i>' : `<div class="rc-file"><span>FORM 7-B</span><span>RD/45</span></div>`) + '<i class="rc-hole"></i>';
+    rayArt(v.id, back) + (back ? '<i class="rc-smudge"></i>' : `<div class="rc-file"><span>FORM 7-B</span><span>RD/45</span></div>`) + '<i class="rc-hole"></i>';
   if (inHand && ray.two) h += `<span class="rc-turn" data-act="flip" data-uid="${v.uid}" title="Turn it over">turn</span>`;
   return h + (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
@@ -122,9 +139,10 @@ function noraCardHtml(v: CardV, seed: number, inHand: boolean): string {
   // starters take the picture of what they do: a note is an Entry, the funeral notice is Search
   const fam = nv.print === 'start' ? (nv.entry ? 'entries' : v.type.toLowerCase().includes('evidence') ? 'search' : nv.family) : nv.family;
   const pic = `game/nora/v-${NORA_PIC[fam] ?? 'plain'}.webp`;
+  const own = heroArt('nora', v.id, 'win');
   const bm = nv.blackmail !== null ? `<span class="hc-bm">BLACKMAIL +${nv.blackmail}</span>` : '';
   return `<div class="cd hc hc-${pr} hc-f-${esc(nv.family)}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.4 - .7).toFixed(2)}deg">` +
-    `<div class="hc-pp"></div><div class="hc-win"><img src="${pic}" alt=""></div>` +
+    `<div class="hc-pp"></div><div class="hc-win">${own ? `<i class="hc-own" style="${own}"></i>` : `<img src="${pic}" alt="">`}</div>` +
     (v.junk ? '' : `<span class="hc-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`) +
     `<div class="hc-nm">${esc(v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
     `<div class="hc-ty">${esc(v.type.toLowerCase())}${nv.entry ? ' · entry' : ''}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
@@ -137,6 +155,10 @@ function noraCardHtml(v: CardV, seed: number, inHand: boolean): string {
  *  his pencil only in the margin (the cost, a tick, the Fees it bills). The paper is the rarity: carbon on onionskin,
  *  a typed original, a certified copy with an embossed seal, a red-ruled exhibit page. */
 const OBJ_WAITS: Record<string, string> = { attack: 'waits for a swing', lie: 'waits for a lie', any: 'waits for anything' };
+function pruittArt(id: string, seed: number): string {
+  const st = heroArt('pruitt', id, 'exhibit');
+  return st ? `<div class="pt-ex" style="${fit(id).slice(1)}"><i style="${st}"></i><b></b><span>EXH. ${String.fromCharCode(65 + (seed % 26))}</span></div>` : '';
+}
 function pruittCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const p = v.pruitt!, paper = p.brief === 'start' ? 'carbon' : p.brief;
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
@@ -152,7 +174,7 @@ function pruittCardHtml(v: CardV, seed: number, inHand: boolean): string {
     `<div class="pt-body"><div class="pt-q">Q. ${esc(v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div><div class="pt-dir">(${esc(dir)})</div>` +
     (v.keywords.length ? `<div class="pt-keys">${v.keywords.map((k) => esc(k.toUpperCase())).join(' · ')}</div>` : '') +
     `<div class="pt-a${v.long ? ' long' : ''}">A. ${v.textHtml}</div></div>` +
-    (paper === 'certified' ? '<div class="pt-seal">CERTIFIED<br>COPY</div>' : '') + (paper === 'exhibit' ? `<div class="pt-tag">EXHIBIT ${1 + (seed % 19)}</div>` : '') + bill +
+    pruittArt(v.id, seed) + (paper === 'certified' ? '<div class="pt-seal">CERTIFIED<br>COPY</div>' : '') + (paper === 'exhibit' ? `<div class="pt-tag">EXHIBIT ${1 + (seed % 19)}</div>` : '') + bill +
     (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 

@@ -31,23 +31,41 @@ export function installTips(stage: HTMLElement): void {
     tip.style.left = `${clampX(x + 24)}px`; tip.style.top = `${y + 28 + h > 720 - pad ? Math.max(pad, y - h - 20) : y + 28}px`;
   };
 
-  stage.addEventListener('mouseover', (ev) => {
-    const el = (ev.target as HTMLElement).closest<HTMLElement>('[title], [data-tip]');
+  const WAIT = 800;   // ms of resting on a thing before its note shows (the person picked 0.8 s)
+  let lastX = 0, lastY = 0, quiet: HTMLElement | null = null;   // a clicked thing stays quiet until the pointer leaves it
+  const words = (el: HTMLElement): string => el.title || el.dataset.tip || '';
+  const point = (el: HTMLElement | null, ev: MouseEvent): void => {
     if (el === on) return;
+    if (el && el === quiet) return;
+    quiet = null;
+    // the screen is redrawn while you rest on something: the same note on the new copy keeps its wait (or stays up)
+    if (el && on && !on.isConnected && words(el) === (on.dataset.tip ?? '')) {
+      el.dataset.tip = words(el); el.removeAttribute('title'); on = el; place(ev); return;
+    }
     hide();
     if (!el || !stage.contains(el)) return;
-    const words = el.title || el.dataset.tip || '';
-    if (!words) return;
-    el.dataset.tip = words; el.removeAttribute('title');   // no browser box on top of ours
+    const w = words(el);
+    if (!w) return;
+    el.dataset.tip = w; el.removeAttribute('title');   // no browser box on top of ours
     on = el;
     if (!tip.isConnected) stage.appendChild(tip);
-    text.textContent = words;
+    text.textContent = w;
     place(ev);
-    timer = window.setTimeout(() => tip.classList.add('up'), 120);
-  });
-  stage.addEventListener('mousemove', (ev) => { if (on && !anchored) place(ev); });
+    timer = window.setTimeout(() => tip.classList.add('up'), WAIT);
+  };
+  const under = (t: EventTarget | null): HTMLElement | null => (t instanceof HTMLElement ? t.closest<HTMLElement>('[title], [data-tip]') : null);
+  stage.addEventListener('mouseover', (ev) => point(under(ev.target), ev));
+  // mouseover is missed when the thing under a still pointer is redrawn, so a move checks again
+  stage.addEventListener('mousemove', (ev) => { lastX = ev.clientX; lastY = ev.clientY; point(under(ev.target), ev); if (on && !anchored) place(ev); });
   stage.addEventListener('mouseleave', hide);
-  stage.addEventListener('mousedown', hide);
+  stage.addEventListener('mousedown', () => { quiet = on; hide(); });
   // the stage is redrawn often: a note whose owner has gone goes with it
-  new MutationObserver(() => { if (on && !on.isConnected) hide(); if (!tip.isConnected && on) stage.appendChild(tip); }).observe(stage, { childList: true });
+  new MutationObserver(() => {
+    if (on && !on.isConnected) {
+      const el = under(document.elementFromPoint(lastX, lastY));
+      if (el && words(el) === (on.dataset.tip ?? '')) { el.dataset.tip = words(el); el.removeAttribute('title'); on = el; }
+      else hide();
+    }
+    if (!tip.isConnected && on) stage.appendChild(tip);
+  }).observe(stage, { childList: true, subtree: true });
 }
