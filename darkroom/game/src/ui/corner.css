@@ -14,33 +14,21 @@
 /* BACK: bottom left on every screen (picked Dec 11) */
 #corner .cn-back { left: 18px; bottom: 18px; }
 
-/* SETTINGS, top right, always; drafts html.set-a (pocket watch), set-b (the hero's Nerve object), set-c (typed tab on a pin) */
-#corner .cn-set { right: 18px; top: 12px; width: 86px; height: 92px; transition: translate .12s ease-out, rotate .12s ease-out; filter: drop-shadow(0 5px 6px rgba(0,0,0,.8)); }
+/* SETTINGS, top right, always: a pocket watch on its bow ring (picked Dec 11), the hands at the night's time; it swings when you point at it */
+#corner .cn-set { right: 18px; top: 10px; width: 86px; height: 96px; transform-origin: 50% 0; filter: drop-shadow(0 5px 6px rgba(0,0,0,.8)); }
 #corner .cn-set img { position: absolute; pointer-events: none; }
-#corner .cn-set > span { position: absolute; left: 50%; bottom: 0; translate: -50% 0; padding: 3px 7px 1px; background: #d8cfbb; font-family: var(--type); font-size: 10.5px; letter-spacing: 1.5px; white-space: nowrap; rotate: -2deg; color: #1c1a17; }
-#corner .cn-set:hover, #corner .cn-set:focus-visible { translate: 0 -3px; }
+#corner .cn-set > span { position: absolute; left: 50%; bottom: 2px; translate: -50% 0; padding: 3px 7px 1px; background: #d8cfbb; font-family: var(--type); font-size: 10.5px; letter-spacing: 1.5px; white-space: nowrap; rotate: -2deg; color: #1c1a17; }
+#corner .cn-set:hover, #corner .cn-set:focus-visible { animation: w-swing 1.4s ease-in-out infinite; }
 #corner .cn-set:hover > span, #corner .cn-set:focus-visible > span { color: #8c2a26; }
+.less-motion #corner .cn-set:hover, .less-motion #corner .cn-set:focus-visible { animation: none; }
+@keyframes w-swing { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+#corner .w-bow { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; border: 3px solid #9a948a; border-radius: 50%; box-sizing: border-box; }
+#corner .w-face { left: 9px; top: 12px; width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 3px #8e887c, 0 0 0 5px #3a3630; }
+#corner .w-h, #corner .w-m { left: 41px; top: 18px; width: 4px; height: 28px; transform-origin: 50% 100%; object-fit: fill; }
+#corner .w-h { top: 26px; height: 20px; rotate: var(--hr); }
+#corner .w-m { rotate: var(--mn); }
 #corner.in-book .cn-set { display: none; }
 #stage.at-title #corner .cn-set { display: none; }      /* the title's own menu has SETTINGS */
-/* A: a pocket watch on its bow ring, the hands at the night's time; it swings a little when you point at it */
-.set-a #corner .cn-set { transform-origin: 50% 0; }
-.set-a #corner .cn-set:hover { translate: none; animation: w-swing 1.4s ease-in-out infinite; }
-@keyframes w-swing { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
-.set-a #corner .w-bow { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; border: 3px solid #9a948a; border-radius: 50%; box-sizing: border-box; }
-.set-a #corner .w-face { left: 9px; top: 12px; width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 3px #8e887c, 0 0 0 5px #3a3630; }
-.set-a #corner .w-h, .set-a #corner .w-m { left: 41px; top: 18px; width: 4px; height: 28px; transform-origin: 50% 100%; object-fit: fill; }
-.set-a #corner .w-h { top: 26px; height: 20px; rotate: var(--hr); }
-.set-a #corner .w-m { rotate: var(--mn); }
-.set-a #corner .cn-set > span { bottom: 2px; }
-/* B: the hero's own Nerve (matches, cylinder, candle, glass, tablet tin) */
-.set-b #corner .w-obj { left: 50%; top: 2px; translate: -50% 0; max-width: 78px; max-height: 70px; rotate: 6deg; }
-.set-b #corner .cn-set:hover .w-obj { rotate: 0deg; }
-/* C: a typed index tab on a red push pin, hanging a little crooked; it swings when you point at it */
-.set-c #corner .cn-set { width: 104px; height: 60px; transform-origin: 50% 8px; rotate: 4deg; }
-.set-c #corner .cn-set > span { left: 0; right: 0; top: 8px; bottom: auto; translate: none; height: 44px; padding: 16px 0 0; text-align: center; font-size: 12.5px; letter-spacing: 2px; rotate: 0deg;
-  background: linear-gradient(#b5463f, #b5463f) 0 7px / 100% 1px no-repeat, repeating-linear-gradient(transparent 0 13px, rgba(90,110,140,.4) 13px 14px) 0 9px / 100% 100% no-repeat, #ddd3bb; box-sizing: border-box; }
-.set-c #corner .w-pin { position: absolute; left: 50%; top: 0; z-index: 2; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #c9524b, #6d2421); box-shadow: 0 3px 4px rgba(0,0,0,.6); }
-.set-c #corner .cn-set:hover { translate: none; animation: w-swing 1.4s ease-in-out infinite; }
 
 /* the cursor: each hero has their own (asked Dec 11; Kessler's is the magnifier), photo cutouts in art/game/cursor; red over anything you can use */
 html.hero-kessler, html.hero-kessler * { cursor: url(/game/cursor/loupe.png) 15 15, auto !important; }
@@ -57,3 +45,7 @@ html :is(input, textarea) { cursor: text !important; }
 /* room for the BACK tag in the bottom left: the deck's MEMORIES note sits a little higher */
 .scr-deck > div[style*="left: 30px; top: 574px"] { top: 562px !important; }
 .scr-deck > div[style*="left: 34px; top: 612px"] { top: 596px !important; width: 150px !important; }
+/* room for the watch in the top right: place names and their stamps that sat in that corner move left of it */
+#stage div[style*="position: absolute; right: 34px; top: 20px"] { right: 112px !important; }
+#stage div[style*="position: absolute; right: 40px; top: 72px"] { right: 112px !important; }
+#stage div[style*="position: absolute; right: 40px; top: 24px"] { right: 112px !important; }
