@@ -1104,3 +1104,19 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .ending .e-line.nudge .ty::after { animation: more-jump .25s ease-out; }
 .scr-dawn .cur.more.nudge { animation: more-jump .25s ease-out; }
 @keyframes more-jump { 0% { translate: 0 6px; scale: 1.4; } 100% { translate: 0 0; scale: 1; } }
+
+/* Each hero card's own picture (one atlas per hero, card.ts heroArt). Ray: a halftone print clipped to the badge side and
+   the same thing in pencil on the street side. Nora: her window. John: a pencil doodle on the napkin. Pruitt: a stapled exhibit photo. */
+.rc-print { position: absolute; left: 50%; bottom: 46px; translate: -50% 0; border: 4px solid #efece4; box-shadow: 0 2px 4px rgba(0,0,0,.35); rotate: -3deg; }
+.rc-clip { position: absolute; left: 112px; bottom: 120px; width: 11px; height: 32px; border: 2.5px solid #8c8f94; border-radius: 7px; rotate: -3deg; }
+.rc-sketch { position: absolute; right: 6px; bottom: 30px; opacity: .85; mix-blend-mode: multiply; pointer-events: none; }
+.hc-own { display: block; width: 100% !important; height: 100% !important; filter: grayscale(1) sepia(.85) contrast(1.15) brightness(.95); }
+.hc-tinted .hc-own { filter: grayscale(1) sepia(.4) contrast(1.1); }
+.hc-gilt .hc-own, .hc-lace .hc-own { filter: grayscale(1) sepia(.6) contrast(1.2); }
+.jn-doodle { position: absolute; right: -4px; bottom: 26px; mix-blend-mode: multiply; opacity: .8; pointer-events: none; }
+.pt-ex { position: absolute; right: 14px; bottom: 22px; rotate: 2deg; }
+.pt-ex i { display: block; border: 4px solid #f4f2ec; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+.pt-ex b { position: absolute; left: 44px; top: -2px; width: 22px; height: 4px; border: 1.5px solid #888; border-bottom: none; }
+.pt-ex span { position: absolute; left: -10px; bottom: -6px; background: #f6f1e2; border: 1px solid #a33; color: #a33; font: 9px 'Courier New', monospace; padding: 1px 4px; rotate: -6deg; }
+.pt-ex ~ .pt-bill { right: auto; left: 34px; bottom: 30px; }
+.pt-ex ~ .pt-seal { z-index: 1; opacity: .8; }
