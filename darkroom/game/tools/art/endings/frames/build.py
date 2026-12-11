@@ -37,6 +37,14 @@ SPEC = {
   'ray-too-many-loops': [('r_table0', (0, 0, 1, 1)), ('r_cof2', (.2, 0, 1, .9)), ('r_rain1', (0, 0, 1, 1)), ('r_kc4', (.05, .1, .6, .85))],
  },
 }
+# Cross-link glimpse frames (src/data/crosslinks.ts ENDING_GLIMPSE): appended after the hero's cells; ending.ts puts each one
+# at the glimpse's place (second from last before the governor's call frame).
+GLIMPSE = {
+ 'pruitt': [('the-friends-name', 'g_bench', (0, .05, 1, .85))],
+ 'john': [('the-last-note', 'g_couple', (0, .05, 1, 1))],
+ 'nora': [('he-walks-in', 'g_typ5', (.15, .05, 1, 1))],
+ 'ray': [('two-names', 'g_walk1', (.1, .05, .75, .85))],
+}
 def cell(key, box):
     im = Image.open(f'/tmp/wm/{key}.png').convert('L')
     w, h = im.size; x0, y0, x1, y1 = box
@@ -48,11 +56,12 @@ def cell(key, box):
     return Image.fromarray((a * 255).astype('uint8')).convert('RGB')
 if __name__ == '__main__':
     hero = sys.argv[1]; spec = SPEC[hero]
-    cells = [cell(k, b) for frames in spec.values() for k, b in frames]
+    cells = [cell(k, b) for frames in spec.values() for k, b in frames] + [cell(k, b) for _, k, b in GLIMPSE.get(hero, [])]
     cols = 6; rows = (len(cells) + cols - 1) // cols
     at = Image.new('RGB', (cols * W, rows * H))
     for i, c in enumerate(cells): at.paste(c, ((i % cols) * W, (i // cols) * H))
     out = f'/home/user/GD/darkroom/art/game/{hero}/end-frames.webp'; at.save(out, 'WEBP', quality=72, method=6)
     idx = {}; n = 0
     for e, frames in spec.items(): idx[e] = list(range(n, n + len(frames))); n += len(frames)
+    for e, k, b in GLIMPSE.get(hero, []): idx[e].insert(len(idx[e]) - 2, n); n += 1
     print(json.dumps({'cols': cols, 'rows': rows, 'cells': idx})); import os; print(os.path.getsize(out))

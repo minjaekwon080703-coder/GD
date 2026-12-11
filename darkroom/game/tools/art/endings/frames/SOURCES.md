@@ -95,3 +95,9 @@ Captured through a browser at 1280 px, cropped 4:3, greyed and grained by build.
 - r_cof2: Coffee cup and coffee bean.jpg (CC0)
 - r_rain1: Rain on car window (52353733013).jpg (PD)
 - r_kc4: 1978-80 Küchenuhr mit Kurzzeitmesser, Junghans (CC0)
+
+## Cross-link glimpse frames (one per ending, GLIMPSE in build.py)
+- g_bench (Pruitt, the-friends-name): Homeless is sleeping at bus stop.JPG (Public domain)
+- g_couple (John, the-last-note): StateLibQld 1 132107 Young couple at the Bushwacker's Ball, Bellvue Hotel, Brisbane, 1940.jpg (Public domain)
+- g_typ5 (Nora, he-walks-in): Nationale kampioenschap typen in Den Haag, blinde typist, Bestanddeelnr 906-7442.jpg (CC0)
+- g_walk1 (Ray, two-names): Man with beard and top hat walking along a road (in Bundoran) (22786682296).jpg (No restrictions)

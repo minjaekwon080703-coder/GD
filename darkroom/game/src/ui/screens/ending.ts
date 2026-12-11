@@ -321,19 +321,20 @@ export const endingLength = (id: EndingId): number => FRAMES[id].length + 1;
 
 // Each ending's own frame pictures (one atlas per hero, cells 560x420, 6 across; tools/art/endings/frames/build.py).
 // Public-domain photos from Wikimedia Commons; no picture is shared with another ending. Endings without an entry still use P/KIT.
+// A cross-link glimpse frame has its own cell too (the cell listed second from last before the call).
 const FRAME_ART: Partial<Record<EndingId, [atlas: string, cells: number[]]>> = {
   'stay-granted': ['game/pruitt/end-frames.webp', [0, 1, 2, 3]], 'out-of-turn': ['game/pruitt/end-frames.webp', [4, 5, 6, 7, 8]],
-  'on-retainer': ['game/pruitt/end-frames.webp', [9, 10, 11, 12]], 'the-friends-name': ['game/pruitt/end-frames.webp', [13, 14, 15, 16, 17, 18]],
+  'on-retainer': ['game/pruitt/end-frames.webp', [9, 10, 11, 12]], 'the-friends-name': ['game/pruitt/end-frames.webp', [13, 14, 15, 16, 22, 17, 18]],
   'pruitt-too-many-loops': ['game/pruitt/end-frames.webp', [19, 20, 21]],
   cleared: ['game/john/end-frames.webp', [0, 1, 2, 3]], stopped: ['game/john/end-frames.webp', [4, 5, 6, 7]],
-  'the-last-note': ['game/john/end-frames.webp', [8, 9, 10, 11, 12, 13]], 'took-the-fall': ['game/john/end-frames.webp', [14, 15, 16, 17]],
+  'the-last-note': ['game/john/end-frames.webp', [8, 9, 10, 11, 21, 12, 13]], 'took-the-fall': ['game/john/end-frames.webp', [14, 15, 16, 17]],
   'john-too-many-loops': ['game/john/end-frames.webp', [18, 19, 20]],
   'strangers-grave': ['game/nora/end-frames.webp', [0, 1, 2]], 'the-ferry': ['game/nora/end-frames.webp', [3, 4, 5, 6]], 'called-in': ['game/nora/end-frames.webp', [7, 8, 9, 10]],
-  'new-books': ['game/nora/end-frames.webp', [11, 12, 13, 14]], 'he-walks-in': ['game/nora/end-frames.webp', [15, 16, 17, 18, 19, 20]], 'nora-too-many-loops': ['game/nora/end-frames.webp', [21, 22, 23]],
+  'new-books': ['game/nora/end-frames.webp', [11, 12, 13, 14]], 'he-walks-in': ['game/nora/end-frames.webp', [15, 16, 17, 18, 24, 19, 20]], 'nora-too-many-loops': ['game/nora/end-frames.webp', [21, 22, 23]],
   'wrong-man': ['game/ray/end-frames.webp', [0, 1, 2, 3]], 'fathers-name': ['game/ray/end-frames.webp', [4, 5, 6, 7]], 'like-father': ['game/ray/end-frames.webp', [8, 9, 10, 11]],
-  'two-names': ['game/ray/end-frames.webp', [12, 13, 14, 15, 16, 17]], 'ray-too-many-loops': ['game/ray/end-frames.webp', [18, 19, 20, 21]],
+  'two-names': ['game/ray/end-frames.webp', [12, 13, 14, 15, 22, 16, 17]], 'ray-too-many-loops': ['game/ray/end-frames.webp', [18, 19, 20, 21]],
 };
-const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4, 'game/nora/end-frames.webp': 4, 'game/ray/end-frames.webp': 4 };
+const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4, 'game/nora/end-frames.webp': 5, 'game/ray/end-frames.webp': 4 };
 const framePic = (id: EndingId, k: number, look: string): string | null => {
   const a = FRAME_ART[id], cell = a?.[1][k];
   if (!a || cell === undefined) return null;
