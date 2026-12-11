@@ -515,7 +515,7 @@ export function installRoom(stage: HTMLElement): void {
 
   // the sink along the left wall: counter, three trays, prints drying on a line above
   const SX = WL + 1.2;
-  const counter = box(2.4, -FLOOR + 0.1, 9, plankMat(1, 3, 0x3a322a), SX, (FLOOR + 0.1) / 2, 0);
+  const counter = box(2.4, -FLOOR + 0.1, 9, plankMat(1, 3, 0x3a322a), SX, (FLOOR + 0.1) / 2, 0); counter.material = new THREE.MeshBasicMaterial({ visible: false });   // stand-in: the sink's papered body below shows instead
   const sink = new THREE.Group(); scene.add(sink);
   const trayMat = new THREE.MeshStandardMaterial({ color: 0x9c968c, roughness: 0.6 });
   const bath = new THREE.MeshStandardMaterial({ color: 0x1c1712, roughness: 0.12, metalness: 0.1 });
@@ -644,30 +644,26 @@ export function installRoom(stage: HTMLElement): void {
     return canvasTex(c);
   };
   const hideSolids = (g: THREE.Object3D): void => g.traverse((o) => { const geo = (o as THREE.Mesh).geometry; if (geo && (geo.type === 'BoxGeometry' || (geo.type === 'CylinderGeometry' && (geo as THREE.CylinderGeometry).parameters.radiusTop > 0.05))) o.visible = false; });
-  { // the enlarger on its bench: one card shape, 4.4 wide, from the floor to above the head
-    hideSolids(enl);
-    const W = 440, H = 760, fy = (y: number): number => (4.3 - y) / 7.6 * H;      // world y to canvas y
-    const t = shape(W, H, (g) => {
-      const r = (x: number, y: number, w: number, h: number): void => { g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke(); };
-      r(20, fy(0.42), 400, fy(0.17) - fy(0.42));                                    // bench top
-      r(26, fy(0.2), 26, fy(FLOOR) - fy(0.2) - 8); r(388, fy(0.2), 26, fy(FLOOR) - fy(0.2) - 8);   // legs
-      r(130, fy(0.56), 180, fy(0.42) - fy(0.56));                                   // baseboard
-      r(212, fy(4.1), 16, fy(0.56) - fy(4.1));                                      // column
-      r(170, fy(3.5), 100, fy(2.6) - fy(3.5));                                      // head
-      g.beginPath(); g.moveTo(198, fy(2.6)); g.lineTo(242, fy(2.6)); g.lineTo(250, fy(2.1)); g.lineTo(190, fy(2.1)); g.closePath(); g.fill(); g.stroke();   // lens
-    });
-    const c = cutout(t, 4.4, 7.6); c.position.set(WL + 3.6, 4.3 - 3.8, WB + 2.95); enl.add(c);
+  // The enlarger and the sink are photo cutouts too (person picked Wikimedia photos, Dec 11; sources in
+  // art/game/kit/SOURCES.md): an old wooden enlarger on its own cabinet, and the sink counter papered in the wood
+  // photos with three developing trays leaning at its front edge.
+  { hideSolids(enl);
+    const c = cutout(tex('game/props/enlarger.webp'), 2.55, 7.7); c.position.set(WL + 3.6, FLOOR + 3.85, WB + 2.4); (c.material as THREE.MeshStandardMaterial).color.set(0xb8b8b8); enl.add(c);
+    enl.traverse((o) => { if (o !== c && (o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.type === 'PlaneGeometry') o.visible = false; });   // the old easel sheet
   }
-  { // the sink: a long card trough on legs, facing the room; the trays' dark baths stay as flat sheets
-    hideSolids(sink);
-    const W = 760, H = 400, fy = (y: number): number => (0.6 - y) / 3.9 * H;
-    const t = shape(W, H, (g) => {
-      const r = (x: number, y: number, w: number, h: number): void => { g.beginPath(); g.rect(x, y, w, h); g.fill(); g.stroke(); };
-      r(14, fy(0.4), 732, fy(-0.5) - fy(0.4));                                      // the trough
-      r(30, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8); r(702, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8); r(366, fy(-0.5), 28, fy(FLOOR) - fy(-0.5) - 8);
-      g.beginPath(); g.moveTo(360, fy(0.4)); g.lineTo(360, fy(0.56)); g.lineTo(420, fy(0.56)); g.lineTo(420, fy(0.5)); g.lineTo(378, fy(0.5)); g.lineTo(378, fy(0.4)); g.closePath(); g.fill(); g.stroke();   // tap
+  { hideSolids(sink);
+    const side = new THREE.MeshStandardMaterial({ map: tex('game/props/box/wood-side.webp', [3, 1]), roughness: 0.8, color: 0x9a968e });
+    const top = new THREE.MeshStandardMaterial({ map: tex('game/props/box/wood-top.webp', [1, 3]), roughness: 0.7, color: 0x8e8a82 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 1 });
+    const H = 0.3 - FLOOR, body = new THREE.Mesh(new THREE.BoxGeometry(2.4, H, 9), [side, dark, top, dark, side, side]);
+    body.position.set(SX, FLOOR + H / 2, 0); body.castShadow = body.receiveShadow = true; sink.add(body);
+    const rimM = new THREE.MeshStandardMaterial({ color: 0xd8cfb8, roughness: 1 });
+    for (const sz of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, H, 0.05), rimM); r.position.set(SX + 1.2, FLOOR + H / 2, sz * 4.5); sink.add(r); }
+    { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 9), rimM); r.position.set(SX + 1.2, 0.3, 0); sink.add(r); }
+    [-2.6, 0, 2.6].forEach((z, i) => {
+      const t = cutout(tex('game/props/tray.webp'), 2.1, 1.15); t.rotation.set(0, Math.PI / 2, [0.02, -0.03, 0.015][i]!); t.rotateX(-0.55);
+      t.position.set(SX + 0.75, 0.3 + 0.48, z); (t.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); sink.add(t);
     });
-    const c = cutout(t, 7.9, 3.9); c.rotation.y = Math.PI / 2; c.position.set(SX + 1.25, 0.6 - 1.95, 0); sink.add(c);
   }
   // a chair pushed back from the table, and a filing cabinet in the back right corner
   const chair = new THREE.Group(); scene.add(chair);

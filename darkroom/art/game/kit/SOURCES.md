@@ -42,3 +42,8 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 ### Night map stop prints and furniture boxes (loose-ends thread, Dec 11)
 - art/game/map/print-*.webp: pawn 354514010, gym 308985297, doctor 661254376, darkroom 560960487, booth 120955140.
 - art/game/props/box: metal-side 702106560, metal-top 446068088 (papered on the sides/top of furniture boxes in room.ts photoBox).
+
+### Enlarger and sink trays (strings-and-pacing thread, Dec 11; person picked Wikimedia photo cutouts)
+- art/game/props/enlarger.webp: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Enlarger,_photographic_(AM_650293-1).jpg. Background removed with rembg (isnet-general-use), museum tag painted out, then tools/art/cutout.py. Credited on HELP > CREDITS.
+- art/game/props/tray.webp: "Eastman Kodak Darkroom Tray" (DPLA, page 1), Eastman Kodak Company, public domain, https://commons.wikimedia.org/wiki/File:Eastman_Kodak_Darkroom_Tray_-_DPLA_-_6d4d4f5c4399519ab48bed18a53562eb_(page_1).jpg
+- The sink counter's body reuses props/box/wood-side + wood-top.

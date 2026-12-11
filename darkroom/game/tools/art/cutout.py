@@ -1,6 +1,7 @@
 """Turn a photo of one object on a white background into a paper cutout for the 3D rooms:
 background removed (flood from the border), greyscale with a warm paper tone, a coarse print dot,
 and a pale paper rim so it reads as cut out with scissors.
+A PNG that already has a transparent background (from rembg) keeps its own outline.
 usage: cutout.py in.jpg out.webp [--crop x0,y0,x1,y1 as fractions] [--white 238] [--h 420] [--holes 1]"""
 import sys
 import numpy as np
@@ -11,11 +12,15 @@ def main() -> None:
     src, out = a[0], a[1]
     opt = {a[i][2:]: a[i + 1] for i in range(2, len(a), 2)}
     white = int(opt.get('white', 238)); H = int(opt.get('h', 420))
-    im = Image.open(src).convert('RGB')
+    im = Image.open(src)
+    cut = im.mode == 'RGBA' and im.getchannel('A').getextrema()[0] < 128   # already cut out (rembg): use its alpha
+    im = im.convert('RGBA') if cut else im.convert('RGB')
     if 'crop' in opt:
         x0, y0, x1, y1 = (float(v) for v in opt['crop'].split(','))
         im = im.crop((int(x0 * im.width), int(y0 * im.height), int(x1 * im.width), int(y1 * im.height)))
     im.thumbnail((1400, 1400))
+    src_a = im.getchannel('A').point(lambda v: 255 if v > 128 else 0) if cut else None
+    im = im.convert('RGB')
     rgb = np.asarray(im).astype(np.int16)
     near = ((rgb.min(axis=2) >= white) & (rgb.max(axis=2) - rgb.min(axis=2) < 18)).astype(np.uint8) * 255
     m = Image.fromarray(near).convert('L')
@@ -24,7 +29,7 @@ def main() -> None:
     bg = np.asarray(m)[2:-2, 2:-2] == 128
     if 'holes' in opt:                                  # also clear white inside closed shapes (a desk's knee hole)
         bg = bg | (near > 0)
-    alpha = Image.fromarray((~bg).astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5))
+    alpha = (src_a if src_a is not None else Image.fromarray((~bg).astype(np.uint8) * 255)).filter(ImageFilter.MedianFilter(5))
     alpha = alpha.filter(ImageFilter.MinFilter(3))       # eat the white fringe
     box = alpha.getbbox()
     g = ImageOps.autocontrast(ImageOps.grayscale(im), cutoff=1)
