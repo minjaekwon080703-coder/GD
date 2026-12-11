@@ -14,10 +14,19 @@ import { finishAll, typeNew, typing } from './typer';
 import { esc } from './util';
 
 const B = (id: string): string => `blobs/${id}.webp`;
-// the wide place strips (1320 px) used behind the fights
-const HILL = FINAL_ART()[0], COURIER = B('149cd72916e165008accc956174b74e4'), STUDIO = B('8ff30a0a0f742a46d90c9338bb2a411a');
-const HOTEL = B('598d5e44f802061c4d2a8d313a1155ac'), PRECINCT = B('0adfe47dbf5f18ebfb41e06e50e6c4ff'), JAZZ = B('be4a307e6bde773f124b1c55a9cc221d');
-const CHAPEL = B('f2163da67527d0eb47d718cd186f031c'), DOCKS = B('8d25bc356a914feac48febc812764e71'), ALLEY = B('6708da260ea8bbbd6d12a1d73c3757fa');
+// the hill street print (the forged photo) used behind the final fight
+const HILL = FINAL_ART()[0];
+// the Flashback's own prints (Wikimedia Commons, PD / CC BY / CC BY-SA, see art/game/flashback/SOURCES.md)
+// (written out in full so the build can inline them)
+const TABLE = 'game/flashback/table.webp';
+const STREET = 'game/flashback/courier.webp';
+const STUDIO_FB = 'game/flashback/studio.webp';
+const COURT = 'game/flashback/court.webp';
+const BACKROOM = 'game/flashback/backroom.webp';
+const POLICE = 'game/flashback/police.webp';
+const VISIT = 'game/flashback/visit.webp';
+const MORGUE = 'game/flashback/morgue.webp';
+const BENCH = 'game/flashback/bench.webp';
 // cut-outs (real photos, cut out)
 const LAMP = 'game/back/streetlamp.webp', MAN = 'game/kit/silhouette.webp', HAT = 'game/kessler/hat.webp', HAND = 'game/kessler/handOpen.webp', POINT = 'game/kessler/handPoint.webp';
 const PHONE = 'game/props/phone.webp', BOTTLE = 'game/props/bottle.webp', CUP = 'game/props/cup.webp', ENVELOPE = 'game/kit/envelope.webp', MATCHES = 'game/kit/matches.webp';
@@ -32,13 +41,13 @@ interface Scene { beats: number[]; shots: Shot[] }
 // ---------- Kessler: the forgery night, seven beats in three relives ----------
 const KESSLER: Scene[] = [
   { beats: [1, 2], shots: [
-    { place: 'THE LARKS’ TABLE', bg: HOTEL, pan: 'in', pos: '40% 60%', bits: [[BOTTLE, 'left:61%;top:30%;width:5%;rotate:-38deg', 'pour'], [CUP, 'left:34%;top:64%;width:11%'], [CUP, 'left:58%;top:66%;width:10%;scale:-1 1']],
+    { place: 'THE LARKS’ TABLE', bg: TABLE, pan: 'in', pos: '40% 60%', bits: [[BOTTLE, 'left:61%;top:30%;width:5%;rotate:-38deg', 'pour'], [CUP, 'left:34%;top:64%;width:11%'], [CUP, 'left:58%;top:66%;width:10%;scale:-1 1']],
       line: 'Dinner at the Larks’. Old friends. Vivian poured. Edmund talked shop, and I let him.' },
-    { place: 'THE LARKS’ TABLE', bg: HOTEL, pan: 'in', pos: '45% 70%', bits: [[HAND, 'left:24%;top:46%;width:22%;rotate:-12deg', 'slide'], [ENVELOPE, 'left:40%;top:60%;width:12%;rotate:6deg', 'slide'], [CUP, 'left:62%;top:64%;width:10%']],
+    { place: 'THE LARKS’ TABLE', bg: TABLE, pan: 'in', pos: '45% 70%', bits: [[HAND, 'left:24%;top:46%;width:22%;rotate:-12deg', 'slide'], [ENVELOPE, 'left:40%;top:60%;width:12%;rotate:6deg', 'slide'], [CUP, 'left:62%;top:64%;width:10%']],
       line: 'Nothing was said that mattered. Shop talk. A name came up, I think. The Deacon’s.' },
-    { place: 'ACROSS FROM THE COURIER', bg: COURIER, pan: 'r', pos: '30% 40%', bits: [[MAN, 'left:58%;top:8%;width:4%;opacity:.8;filter:brightness(1.8)', 'sway'], [PHONE, 'left:14%;top:44%;width:18%;rotate:-10deg'], [HAND, 'left:8%;top:52%;width:24%;rotate:14deg']],
+    { place: 'ACROSS FROM THE COURIER', bg: STREET, pan: 'r', pos: '30% 40%', bits: [[MAN, 'left:58%;top:8%;width:4%;opacity:.8;filter:brightness(1.8)', 'sway'], [PHONE, 'left:14%;top:44%;width:18%;rotate:-10deg'], [HAND, 'left:8%;top:52%;width:24%;rotate:14deg']],
       line: 'Later I waited across the street from the Courier for a cab. It was raining. I wasn’t calling anybody.' },
-    { place: 'ACROSS FROM THE COURIER', bg: COURIER, pan: 'l', pos: '60% 50%', bits: [[MAN, 'left:44%;top:30%;width:8%', 'walk'], [PHONE, 'left:10%;top:48%;width:16%;rotate:4deg']],
+    { place: 'ACROSS FROM THE COURIER', bg: STREET, pan: 'l', pos: '60% 50%', bits: [[MAN, 'left:44%;top:30%;width:8%', 'walk'], [PHONE, 'left:10%;top:48%;width:16%;rotate:4deg']],
       line: 'Edmund came out of the building at a quarter past two. A cab came. I think a cab came.' },
   ] },
   { beats: [3, 4, 5], shots: [
@@ -48,17 +57,17 @@ const KESSLER: Scene[] = [
       line: 'A flashbulb across the street. Then a shot. I wasn’t there for it. Nobody was there for it.' },
     { place: 'THE SAME STREET, MINUTES LATER', bg: HILL, pan: 'r', pos: '80% 50%', bits: [[MAN, 'left:30%;top:34%;width:8%', 'sway'], [HAND, 'left:52%;top:44%;width:20%;rotate:-6deg;scale:-1 1'], [ENVELOPE, 'left:44%;top:50%;width:9%;rotate:-14deg', 'slide']],
       line: 'Routine. Evidence gets taken. Somebody handed me a camera, and I signed for it.' },
-    { place: 'THE DEACON’S BACK ROOM', bg: JAZZ, pan: 'in', pos: '50% 60%', bits: [[ENVELOPE, 'left:36%;top:56%;width:12%;rotate:8deg', 'slide'], [HAND, 'left:18%;top:52%;width:20%;rotate:-14deg'], [ASHTRAY, 'left:66%;top:62%;width:12%']],
+    { place: 'THE DEACON’S BACK ROOM', bg: BACKROOM, pan: 'in', pos: '50% 60%', bits: [[ENVELOPE, 'left:36%;top:56%;width:12%;rotate:8deg', 'slide'], [HAND, 'left:18%;top:52%;width:20%;rotate:-14deg'], [ASHTRAY, 'left:66%;top:62%;width:12%']],
       line: 'A loose end, tidied. The roll went in the stove. I watched it go.' },
   ] },
   { beats: [6, 7], shots: [
-    { place: 'MOREAU’S STUDIO', bg: STUDIO, pan: 'in', pos: '50% 50%', bits: [[ENLARGER, 'left:62%;top:0;width:18%'], [TRAY, 'left:30%;top:62%;width:26%'], [SAFE, 'left:12%;top:8%;width:14%', 'glow']],
+    { place: 'MOREAU’S STUDIO', bg: STUDIO_FB, pan: 'in', pos: '50% 50%', bits: [[ENLARGER, 'left:62%;top:0;width:18%'], [TRAY, 'left:30%;top:62%;width:26%'], [SAFE, 'left:12%;top:8%;width:14%', 'glow']],
       line: 'Moreau’s studio. He did the work. I don’t touch a thing. I never had the patience for it.' },
-    { place: 'MOREAU’S STUDIO', bg: STUDIO, pan: 'in', pos: '30% 60%', bits: [[WATCH, 'left:40%;top:30%;width:16%', 'set'], [HAND, 'left:52%;top:40%;width:22%;rotate:-20deg']],
+    { place: 'MOREAU’S STUDIO', bg: STUDIO_FB, pan: 'in', pos: '30% 60%', bits: [[WATCH, 'left:40%;top:30%;width:16%', 'set'], [HAND, 'left:52%;top:40%;width:22%;rotate:-20deg']],
       line: 'Somebody set a watch to quarter past three, to stamp the print by. Somebody.' },
-    { place: 'MOREAU’S STUDIO', bg: STUDIO, pan: 'l', pos: '60% 60%', bits: [[MATCHES, 'left:42%;top:40%;width:7%;rotate:12deg', 'pocket'], [HAND, 'left:36%;top:44%;width:22%;rotate:8deg', 'pocket']],
+    { place: 'MOREAU’S STUDIO', bg: STUDIO_FB, pan: 'l', pos: '60% 60%', bits: [[MATCHES, 'left:42%;top:40%;width:7%;rotate:12deg', 'pocket'], [HAND, 'left:36%;top:44%;width:22%;rotate:8deg', 'pocket']],
       line: 'I left the way I came in. Empty-handed.' },
-    { place: 'THE WITNESS BOX', bg: CHAPEL, pan: 'in', pos: '50% 40%', bits: [[HAND, 'left:40%;top:20%;width:20%;rotate:-4deg'], [NOTEBOOK, 'left:30%;top:58%;width:14%;rotate:-6deg']],
+    { place: 'THE WITNESS BOX', bg: COURT, pan: 'in', pos: '50% 40%', bits: [[HAND, 'left:40%;top:20%;width:20%;rotate:-4deg'], [NOTEBOOK, 'left:30%;top:58%;width:14%;rotate:-6deg']],
       line: 'I swore to the photograph. It’s what I saw. Vivian thanked me on the courthouse steps, in front of everybody.' },
     { place: 'THE HILL STREET', bg: HILL, pan: 'in', pos: '50% 40%', hole: true, filled: true, bits: [[LAMP, 'left:44%;top:-6%;width:11%'], [MAN, 'left:38%;top:30%;width:9%'], [HAT, 'left:47.6%;top:15%;width:9.5%', 'fill'], [MAN, 'left:86%;top:42%;width:5%;opacity:.7']],
       line: 'The man under the lamp with Edmund. I know that coat. I know that hat.' },
@@ -68,27 +77,27 @@ const KESSLER: Scene[] = [
 // ---------- the other four: their own night ----------
 const OTHERS: Record<string, { shots: Shot[]; last: string[] }> = {
   ray: { shots: [
-    { place: 'THE PRECINCT, 1945', bg: PRECINCT, pan: 'in', pos: '50% 40%', bits: [[NOTEBOOK, 'left:36%;top:52%;width:18%;rotate:-4deg'], [CLOCK, 'left:66%;top:6%;width:12%']],
+    { place: 'THE PRECINCT, 1945', bg: POLICE, pan: 'in', pos: '50% 40%', bits: [[NOTEBOOK, 'left:36%;top:52%;width:18%;rotate:-4deg'], [CLOCK, 'left:66%;top:6%;width:12%']],
       line: 'The night desk. A typewriter, a carbon, and my father’s voice reading me the times.' },
-    { place: 'THE PRECINCT, 1945', bg: PRECINCT, pan: 'r', pos: '60% 50%', bits: [['game/ray/call-hand.webp', 'left:30%;top:40%;width:22%;rotate:-8deg', 'slide'], [NOTEBOOK, 'left:40%;top:56%;width:16%;rotate:3deg']],
+    { place: 'THE PRECINCT, 1945', bg: POLICE, pan: 'r', pos: '60% 50%', bits: [['game/ray/call-hand.webp', 'left:30%;top:40%;width:22%;rotate:-8deg', 'slide'], [NOTEBOOK, 'left:40%;top:56%;width:16%;rotate:3deg']],
       line: 'Kessler in at three. Lark found at a quarter past. I typed it the way he said it.' },
   ], last: ['It’s my hand on the carbon. I never asked why.', 'It’s my hand on the carbon. He never looked at me while I typed.', 'Three-fifteen. I knew it wasn’t. I typed it anyway.'] },
   nora: { shots: [
-    { place: 'THE CITY MORGUE', bg: CHAPEL, pan: 'in', pos: '50% 50%', bits: [[CANDLE, 'left:20%;top:40%;width:7%', 'glow'], [CANDLE, 'left:74%;top:42%;width:6%', 'glow']],
+    { place: 'THE CITY MORGUE', bg: MORGUE, pan: 'in', pos: '50% 50%', bits: [[CANDLE, 'left:20%;top:40%;width:7%', 'glow'], [CANDLE, 'left:74%;top:42%;width:6%', 'glow']],
       line: 'They pulled back the sheet. The water had had him a week. The coat was Dewey’s coat.' },
-    { place: 'THE CITY MORGUE', bg: CHAPEL, pan: 'out', pos: '50% 60%', bits: [['game/nora/call-hand.webp', 'left:38%;top:48%;width:22%;rotate:6deg']],
+    { place: 'THE CITY MORGUE', bg: MORGUE, pan: 'out', pos: '50% 60%', bits: [['game/nora/call-hand.webp', 'left:38%;top:48%;width:22%;rotate:6deg']],
       line: 'I said his name. They wrote it down. Somebody brought me tea.' },
   ], last: ['I never looked at the hands.', 'I never looked at the hands. Dewey bit his nails. This man didn’t.', 'I knew at the door. I said his name anyway, and it bought him a life.'] },
   john: { shots: [
-    { place: 'A BENCH ACROSS FROM THE COURIER, 1945', bg: COURIER, pan: 'r', pos: '30% 50%', bits: [[BOTTLE, 'left:14%;top:54%;width:5%;rotate:-20deg'], [MAN, 'left:62%;top:30%;width:7%', 'sway']],
+    { place: 'A BENCH ACROSS FROM THE COURIER, 1945', bg: BENCH, pan: 'r', pos: '30% 50%', bits: [[BOTTLE, 'left:14%;top:54%;width:5%;rotate:-20deg'], [MAN, 'left:62%;top:30%;width:7%', 'sway']],
       line: 'A bench, a bottle, rain. A man in the booth across the street, talking low.' },
-    { place: 'A BENCH ACROSS FROM THE COURIER, 1945', bg: COURIER, pan: 'in', pos: '60% 40%', bits: [[CLOCK, 'left:44%;top:10%;width:14%'], [PHONE, 'left:60%;top:46%;width:14%']],
+    { place: 'A BENCH ACROSS FROM THE COURIER, 1945', bg: BENCH, pan: 'in', pos: '60% 40%', bits: [[CLOCK, 'left:44%;top:10%;width:14%'], [PHONE, 'left:60%;top:46%;width:14%']],
       line: 'Twenty past two by the clock on the Courier. He hung up and looked right at me.' },
   ], last: ['Then nothing until the cell.', 'Then nothing until the cell. A desk sergeant, booking me at five to three.', 'I saw his face. I’ve been seeing it every night since. I just never knew whose it was.'] },
   pruitt: { shots: [
-    { place: 'THE ATTORNEY ROOM, STATE PRISON', bg: PRECINCT, pan: 'in', pos: '50% 50%', bits: [[MAN, 'left:44%;top:16%;width:12%;opacity:.55;filter:blur(2px)'], [NOTEBOOK, 'left:22%;top:58%;width:16%;rotate:-6deg']],
+    { place: 'THE ATTORNEY ROOM, STATE PRISON', bg: VISIT, pan: 'in', pos: '50% 50%', bits: [[MAN, 'left:44%;top:16%;width:12%;opacity:.55;filter:blur(2px)'], [NOTEBOOK, 'left:22%;top:58%;width:16%;rotate:-6deg']],
       line: 'Frosted glass, and Abrams behind it. Three years of appeals in a box at my feet.' },
-    { place: 'THE ATTORNEY ROOM, STATE PRISON', bg: PRECINCT, pan: 'out', pos: '50% 60%', bits: [['game/pruitt/call-hand.webp', 'left:40%;top:30%;width:20%;rotate:-6deg']],
+    { place: 'THE ATTORNEY ROOM, STATE PRISON', bg: VISIT, pan: 'out', pos: '50% 60%', bits: [['game/pruitt/call-hand.webp', 'left:40%;top:30%;width:20%;rotate:-6deg']],
       line: 'I put my hand on the glass. I told him I’d come back tomorrow.' },
   ], last: ['He said he’d be here.', 'He said he’d be here. The envelope in my coat said who was paying me.', 'Two envelopes. Two men paying me. I promised him anyway.'] },
 };
