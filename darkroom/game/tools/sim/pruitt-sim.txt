@@ -1,0 +1,24 @@
+starter           street kessler  turns   5.9  lost  21.2  win    88%
+starter           street pruitt   turns  13.9  lost  39.3  win    41%
+starter           table  kessler  turns  13.3  lost  25.7  win    44%
+starter           table  pruitt   turns  13.6  lost  19.4  win    47%
+early (+4)        street kessler  turns   5.7  lost  23.5  win    88%
+early (+4)        street pruitt   turns  11.9  lost  32.0  win    61%
+early (+4)        table  kessler  turns  11.6  lost  22.6  win    59%
+early (+4)        table  pruitt   turns  16.8  lost  20.6  win    44%
+mid (+8, 2 up)    street kessler  turns   5.4  lost  22.7  win    89%
+mid (+8, 2 up)    street pruitt   turns  10.7  lost  27.6  win    70%
+mid (+8, 2 up)    table  kessler  turns   8.7  lost  18.4  win    74%
+mid (+8, 2 up)    table  pruitt   turns  14.6  lost  17.8  win    59%
+late (+12, 4 up)  street kessler  turns   5.2  lost  24.0  win    90%
+late (+12, 4 up)  street pruitt   turns   9.7  lost  24.2  win    75%
+late (+12, 4 up)  table  kessler  turns   7.4  lost  18.9  win    75%
+late (+12, 4 up)  table  pruitt   turns  15.5  lost  17.8  win    55%
+mid deck, holds 3 facts    street turns  10.6  lost  26.3  win    72%
+mid deck, holds 3 facts    table  turns  14.6  lost  17.3  win    55%
+mid deck, holds 3, witness street turns  10.6  lost  25.9  win    73%
+mid deck, holds 3, witness table  turns  14.7  lost  17.5  win    55%
+mid deck, Deacon 60        street turns   9.9  lost  25.1  win    74%
+mid deck, Deacon 60        table  turns  15.3  lost  16.5  win    59%
+mid deck, Friend 60        street turns  10.6  lost  26.2  win    73%
+mid deck, Friend 60        table  turns  14.7  lost  17.5  win    55%

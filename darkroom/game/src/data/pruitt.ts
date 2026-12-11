@@ -70,7 +70,7 @@ const SP: CardType = 'strike/pressure';
 // ---------- starting deck (12) ----------
 const START = fam('plain', [
   { name: 'Where were you?', p: 'start', cost: 1, type: 'calm', line: 'foundation', fx: [open(), calm(3)], text: `Open a line. Prevent ${T(3)} minutes` },
-  { name: "Isn't it true", p: 'start', cost: 1, type: SP, line: 'leading', fx: [step(), dmg(2)], text: `+1 step. ${T(2)} damage` },
+  { name: "Isn't it true", p: 'start', cost: 1, type: SP, line: 'leading', fx: [step(), dmg(3)], text: `+1 step. ${T(3)} damage` },
   { name: 'Yes or no?', p: 'start', cost: 1, type: SP, line: 'question', fx: [close(5, 3)], text: `Close the line: ${T(5)} damage, +${T(3)} per step` },
   { name: 'Hat in hand', p: 'start', cost: 1, type: 'calm', fx: [calm(6)], text: `Prevent ${T(6)} minutes` },
   { name: 'Objection!', id: 'p-objection-start', p: 'start', cost: 1, type: 'objection', ob: 'attack', fx: [shield(8)], text: `Set. Springs on an attack: prevent up to ${T(8)} of it` },
@@ -159,7 +159,7 @@ const RECORD = fam('record', [
   { name: 'The whole record', p: 'E', cost: 4, type: SP, costLess: { c: 'facts', every: 2 }, fx: [dmg(0, { per: per('facts', U(6)) })], text: '{6|8} damage per fact on the record. Costs 1 less per 2 facts' },
 ]);
 
-// ---------- Out of his depth (14): never halved in a street fight ----------
+// ---------- Out of his depth (14): never cut down in a street fight ----------
 const DEPTH = fam('depth', [
   { name: 'Duck', p: 'C', cost: 1, type: 'calm', side: 'street', fx: [calm(7)], text: `Prevent ${T(7)} minutes (street only)` },
   { name: 'Briefcase', p: 'C', cost: 1, type: 'strike', fx: [dmg(5)], text: `${T(5)} damage` },
@@ -185,5 +185,5 @@ export const PRUITT_ALL: readonly CardDef[] = [...START, ...PRUITT_REWARDS];
 /** Pruitt's 12-card starting deck. */
 export const PRUITT_STARTING_DECK: readonly string[] = [
   ...Array(3).fill(pruittId('Where were you?')), ...Array(3).fill(pruittId("Isn't it true")), ...Array(2).fill(pruittId('Yes or no?')),
-  ...Array(2).fill(pruittId('Hat in hand')), 'p-objection-start', pruittId("The friend's envelope"),
+  pruittId('Hat in hand'), pruittId('Duck'), 'p-objection-start', pruittId("The friend's envelope"),
 ];

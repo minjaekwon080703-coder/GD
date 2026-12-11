@@ -504,7 +504,7 @@ function meHtml(s: Session): string {
     else notes.push(['bt neg', 'NO LINE OPEN', 'A Foundation card opens a line of questioning.']);
     if (f.set?.length) notes.push(['bt', `OBJECTIONS SET <b>[${f.set.length}]</b>`, f.set.map((c) => CARDS[c.id]?.name ?? c.id).join(', ')]);
     if (f.kind === 'interrogation') notes.push(['bt', `ON THE RECORD <b>[${(f.facts ?? 0) + (f.said?.length ?? 0)}]</b>`, `Sealed facts on the record.${f.holds?.length ? ` This one holds ${f.holds.filter((x) => !(f.said ?? []).includes(x)).length} more.` : ' This one holds nothing new.'}`]);
-    if (f.kind === 'street') notes.push(['bt neg', 'OUT OF MY DEPTH', 'In a street fight, Foundation, Leading and Question cards deal half.']);
+    if (f.kind === 'street') notes.push(['bt neg', 'OUT OF MY DEPTH', 'In a street fight, Foundation, Leading and Question cards deal two thirds of their damage.']);
   }
   if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');

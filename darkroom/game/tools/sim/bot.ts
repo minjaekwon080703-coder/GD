@@ -9,6 +9,7 @@ import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, 
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
 import { NORA_REWARDS, NORA_STARTING_DECK } from '../../src/data/nora';
 import { JOHN_REWARDS, JOHN_STARTING_DECK } from '../../src/data/john';
+import { PRUITT_REWARDS, PRUITT_STARTING_DECK } from '../../src/data/pruitt';
 import { resolveInst, worksIn } from '../../src/engine/cards';
 import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
 import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/types';
@@ -26,7 +27,9 @@ function score(f: Fight): number {
   const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + (e.owed ?? 0), 0) * 3 - (f.undertow ?? 0) * 0.3 : 0;
   // John: a blackout ends the fight's usefulness and costs half an hour after; stay under 10.
   const drunk = f.hero === 'john' ? -Math.max(0, (f.drink ?? 0) - 8) * 6 - (f.kind === 'interrogation' && (f.drink ?? 0) >= 5 ? 8 : 0) : 0; // and across a table, nobody believes a drunk
-  return -hpLeft * 1.0 - lost * 1.3 + lasting + owed + drunk + f.hand.length * 0.5;
+  // Pruitt: an open line's steps are damage waiting for a Question (about 3 a step); a set Objection is a shield waiting.
+  const line = f.hero === 'pruitt' ? (f.line?.open ? 2 + f.line.steps * 2.5 : 0) + (f.set?.length ?? 0) * 4 : 0;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + owed + drunk + line + f.hand.length * 0.5;
 }
 
 function candidates(f: Fight): FightAction[] {
@@ -53,11 +56,12 @@ function candidates(f: Fight): FightAction[] {
 }
 
 /** Play one whole fight. */
-export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john'; word?: number; undertow?: number; sightings?: number; drink?: number; heat?: number }): FightResult {
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number }): FightResult {
   let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}),
     ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
     ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
-    ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}) }).state;
+    ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
+    ...(setup.hero === 'pruitt' ? { hero: 'pruitt' as const, facts: setup.facts ?? 0, holds: setup.holds ?? [], heldOnRecord: false, deacon: setup.deacon ?? 0, friend: setup.friend ?? 0, witness: !!setup.witness, pass: false, memories: [] } : {}) }).state;
   let guard = 0;
   while (f.phase === 'player' && guard++ < 1500) {
     const base = score(f);
@@ -102,9 +106,9 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 }
 
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
-export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' = 'kessler'): [CardInst[], Rng] {
-  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : STARTING_DECK)];
-  const pool = (hero === 'ray' ? RAY_REWARDS : hero === 'nora' ? NORA_REWARDS : hero === 'john' ? JOHN_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' = 'kessler'): [CardInst[], Rng] {
+  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : STARTING_DECK)];
+  const pool = (hero === 'ray' ? RAY_REWARDS : hero === 'nora' ? NORA_REWARDS : hero === 'john' ? JOHN_REWARDS : hero === 'pruitt' ? PRUITT_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   for (let i = 0; i < adds; i++) {
     // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
     const offer: CardDef[] = [];

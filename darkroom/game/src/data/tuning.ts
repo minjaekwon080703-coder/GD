@@ -60,6 +60,7 @@ export const FIGHT = {
   // Harold Pruitt (Card pool - Harold Pruitt.md, DRAFT):
   objectionsSet: 2, // Objections set at once (3 with Counsel's table)
   objectionsTable: 3,
+  streetLines: 2 / 3, // No good in a street fight: line cards deal this much there (was 1/2; balance bot, Dec 11)
   blackjackTurns: 3, // Coyle's blackjack: street lines at full damage for this many turns
   aspirinBottle: 2, // Nerve from the aspirin bottle
   deaconsEnvelope: 5, // Deacon column the Deacon's envelope adds

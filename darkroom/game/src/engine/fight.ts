@@ -1550,8 +1550,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
   if (f.hero === 'pruitt' && ctx.card.uid !== -2) {
     const line = CARDS[ctx.card.id]?.line;
     if (line === 'leading' && f.keepsakes.includes('loupe')) n += 2; // Moreau's loupe
-    // No good in a street fight: line cards deal half (Coyle's blackjack: full for the first 3 turns).
-    if (line && f.kind === 'street' && !(f.blackjack && f.turn <= FIGHT.blackjackTurns)) n = Math.floor(n / 2);
+    // No good in a street fight: line cards deal two thirds (FIGHT.streetLines) (Coyle's blackjack: full for the first 3 turns).
+    if (line && f.kind === 'street' && !(f.blackjack && f.turn <= FIGHT.blackjackTurns)) n = Math.floor(n * FIGHT.streetLines);
   }
   return Math.max(0, n);
 }

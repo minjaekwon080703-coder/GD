@@ -27,9 +27,9 @@ describe('Lines of questioning', () => {
     expect(f.line).toEqual({ open: true, steps: 0 });
     f = play(f, P("Isn't it true"));
     expect(f.line!.steps).toBe(1);
-    expect(500 - hp(f)).toBe(2);
+    expect(500 - hp(f)).toBe(3);
     f = play(f, P('Yes or no?'));
-    expect(500 - hp(f)).toBe(2 + 5 + 3);
+    expect(500 - hp(f)).toBe(3 + 5 + 3);
     expect(f.line!.open).toBe(false);
     expect(f.said).toEqual([4]); // Moreau's hour: twenty to three
     expect(fightResult({ ...f, outcome: 'won' }).said).toEqual([4]);
@@ -69,17 +69,17 @@ describe('Lines of questioning', () => {
     f = play(f, P('Breaking point'));
     expect(f.said).toEqual([6, 7]);
   });
-  it('in a street fight, line cards deal half; Coyle’s blackjack gives full damage for 3 turns', () => {
+  it('in a street fight, line cards deal two thirds; Coyle’s blackjack gives full damage for 3 turns', () => {
     let f = tough(hand(pruitt(), P("Isn't it true"), P('Briefcase')));
     f = play(f, P('Briefcase'));
     expect(500 - hp(f)).toBe(5); // Out of his depth: never halved
     f = tweak(f, (g) => { g.line = { open: true, steps: 0 }; });
     const was = hp(f);
     f = play(f, P("Isn't it true"));
-    expect(was - hp(f)).toBe(1);
+    expect(was - hp(f)).toBe(2); // 3, two thirds, rounded down
     let g = tough(hand(pruitt({ keepsakes: ['blackjack'] }), P("Isn't it true")));
     g = play(g, P("Isn't it true"));
-    expect(500 - hp(g)).toBe(2);
+    expect(500 - hp(g)).toBe(3);
   });
 });
 
