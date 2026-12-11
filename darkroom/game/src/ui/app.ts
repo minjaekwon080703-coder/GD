@@ -23,7 +23,7 @@ import { RAY_ENDINGS } from '../data/ray-night';
 import { NORA_ENDINGS } from '../data/nora-night';
 import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
-import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, Stance, ToldLie } from '../engine/types';
+import type { CardInst, Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
@@ -716,6 +716,42 @@ function helpHtml(): string {
 // Each step: the part of the screen it rings [left, top, width, height], where the note sits [left, top], the words.
 type TutStep = [number[], number[], string, string];
 function tutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] {
+  const steps = kesslerTutSteps(f, kind);
+  return f.hero && f.hero !== 'kessler' ? heroTut(f, kind, steps) : steps;
+}
+type Other = Exclude<Hero, 'kessler'>;
+/** The coach notes are Kessler's (matches, lighter, Strike). The other four keep the shared steps and swap in their own. */
+const NERVE_STEP: Record<Other, string> = {
+  ray: 'Each round in the cylinder is 1 Nerve. Playing a card spends as many rounds as the number in its top corner. The cylinder is full again next turn.',
+  nora: 'Each lit candle is 1 Nerve. Playing a card snuffs as many candles as the number in its top corner. They are all lit again next turn.',
+  john: 'Each full glass is 1 Nerve. Playing a card drains as many glasses as the number in its top corner. They are poured again next turn.',
+  pruitt: 'Each tablet out of the tin is 1 Nerve. Playing a card uses as many tablets as the number in its top corner. They all come out again next turn.',
+};
+const HAND_STEP: Record<Other, [string, string]> = {
+  ray: ['TWO SIDES', 'Every card has a badge side (typed) and a street side (pencil). The side that is up is the one you play. Click TURN on a card, or right-click it, to turn it over.'],
+  nora: ['WHAT THEY OWE', 'Entry cards put Owed marks on him, like lines in a ledger. Call in cards hit once for every mark. If his hit wounds you, he wipes the slate: call in before a big swing lands.'],
+  john: ['SOBER OR NOT', 'Your cards are bar napkins. You do not pick how they read: the drink does. Past a point the whole hand turns to its drunk scrawl, wilder, with a catch.'],
+  pruitt: ['A LINE OF QUESTIONING', 'A Foundation card opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
+};
+const TABLE_STEP: Record<Other, [string, string]> = {
+  ray: ['TURN IT OVER', 'Strikes do nothing across a table. If the side that is up has gone dark, turn the card over: the other side may still work here.'],
+  nora: ['CALL IT IN', 'Calling in works here too: it counts as Pressure. Marks you leave on a suspect stay in the books for the next loop.'],
+  john: ['NOBODY BELIEVES A DRUNK', 'While the napkins read drunk, your Pressure deals less and Evidence cancels a lie without its bonus. Cards marked Believed do not care.'],
+  pruitt: ['ON THE RECORD', 'Close a line with at least one step and he says a sealed fact he holds. It goes on the record and stays there, loop after loop.'],
+};
+function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): TutStep[] {
+  const h = f.hero as Other, out = steps.slice();
+  if (kind === 'street') {
+    out[2] = [out[2]![0], out[2]![1], 'NERVE', NERVE_STEP[h]];
+    out.splice(4, 0, [out[3]![0], [400, 150], HAND_STEP[h][0], HAND_STEP[h][1]]);
+    const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft: Out of my depth cards do not. Calm cards stop the minutes of his next move.' : out[5]![3];
+    out[5] = [out[5]![0], out[5]![1], out[5]![2], win];
+    // no lighter: the last step points at the notebook (and the buttons for what you carry)
+    out[out.length - 1] = [[8, 0, 560, 142], [300, 170], 'NOTEBOOK AND POCKETS', 'The notebook keeps everything that happened. What you carry shows as buttons up here: each works once a fight. HELP has more.'];
+  } else out.splice(3, 0, [[290, 404, 700, 316], [400, 150], TABLE_STEP[h][0], TABLE_STEP[h][1]]);
+  return out;
+}
+function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] {
   const at = spot(f);
   const slip = many(f) ? [770, 40, 500, 110] : [at.slip[0] - 12, at.slip[1] - 14, 300, 96];
   const foe = many(f) ? [770, 40, 500, 470] : [at.name[0] - 14, at.name[1] - 12, 214, 118];
@@ -735,10 +771,13 @@ function tutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] {
     [[566, 0, 300, 150], [420, 190], 'THE CLOCK STILL RUNS', 'His stalling costs you minutes. If he asks for a lawyer, a countdown starts: break him before it runs out.'],
   ];
 }
+/** Kessler's coach is remembered per kind of fight; each of the others gets their own once too. */
+const tutKey = (f: Fight): string => (f.hero && f.hero !== 'kessler' ? `${f.hero}-${f.kind}` : f.kind);
 function tutorialMaybe(s: Session): void {
   const kind = s.fight.kind;
-  if (!settings.tips || settings.seen[kind]) return;
-  settings.seen[kind] = true; saveSettings();
+  const seen = tutKey(s.fight);
+  if (!settings.tips || settings.seen[seen]) return;
+  settings.seen[seen] = true; saveSettings();
   const key = ui.setKey;
   setTimeout(() => {
     if (ui.sess !== s || ui.setKey !== key || ui.screen !== 'fight' || ui.overlay || s.fight.outcome) return;
@@ -1748,7 +1787,7 @@ function onClick(ev: MouseEvent): void {
     case 'tut-skip': ui.tut = null; break;
     case 'tut-again':
       settings.tips = true; settings.seen = {}; ui.overlay = null;
-      if (s && ui.screen === 'fight' && !s.fight.outcome) { settings.seen[s.fight.kind] = true; ui.tut = { kind: s.fight.kind, i: 0 }; }
+      if (s && ui.screen === 'fight' && !s.fight.outcome) { settings.seen[tutKey(s.fight)] = true; ui.tut = { kind: s.fight.kind, i: 0 }; }
       saveSettings();
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
