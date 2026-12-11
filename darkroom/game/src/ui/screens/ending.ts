@@ -28,23 +28,19 @@ const RED = 'grayscale(1) sepia(1) hue-rotate(-50deg) saturate(4) brightness(.55
 const ON_TABLE = (w: keyof typeof KIT, rot = -6): Thing => [w, `left:20%;top:12%;width:60%;rotate:${rot}deg`];
 const ABRAMS = (css: string): Thing => ['abrams', css];
 
-const PHOTO: Record<EndingId, string> = {
+const PHOTO: Partial<Record<EndingId, string>> = {
   confession: 'eda24950da0517cdd2bfe0bcabee86b9', 'too-late': '84783f097830b403218272ba5017caf2', burned: '67c7a3e66d39f719e073000199926b28',
   'new-fixer': '52fcf965fbe1fdd7a9ef45f7df06a33a', 'silent-dawn': '83f11ec595a05693989e890e4a089f24', silenced: '99498d1433db5ce61e2a02f86b2896db',
   'half-truth': '2ea94a90b8ca096abdbb044c0682835b', 'too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c', erased: '0ae69f67f01cc51806a0e0af124deab3',
-  // Ray Doyle's five borrow the nearest of Kessler's ending photos until his own are made (DRAFT).
-  'two-names': 'eda24950da0517cdd2bfe0bcabee86b9', 'fathers-name': '2ea94a90b8ca096abdbb044c0682835b', 'like-father': '67c7a3e66d39f719e073000199926b28',
-  'wrong-man': '84783f097830b403218272ba5017caf2', 'ray-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
-  // Nora Malone's six borrow Kessler's photos too until her own are made (DRAFT).
-  'he-walks-in': 'eda24950da0517cdd2bfe0bcabee86b9', 'called-in': '2ea94a90b8ca096abdbb044c0682835b', 'the-ferry': '83f11ec595a05693989e890e4a089f24',
-  'new-books': '52fcf965fbe1fdd7a9ef45f7df06a33a', 'strangers-grave': '84783f097830b403218272ba5017caf2', 'nora-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
-  // John Doe's five borrow Kessler's photos too until his own are made (DRAFT).
-  cleared: '2ea94a90b8ca096abdbb044c0682835b', stopped: '84783f097830b403218272ba5017caf2', 'the-last-note': 'eda24950da0517cdd2bfe0bcabee86b9',
-  'took-the-fall': '67c7a3e66d39f719e073000199926b28', 'john-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
-  // Harold Pruitt's five borrow Kessler's photos too until his own are made (DRAFT).
-  'stay-granted': '2ea94a90b8ca096abdbb044c0682835b', 'out-of-turn': '99498d1433db5ce61e2a02f86b2896db', 'on-retainer': '52fcf965fbe1fdd7a9ef45f7df06a33a',
-  'the-friends-name': 'eda24950da0517cdd2bfe0bcabee86b9', 'pruitt-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
 };
+/** The four other heroes' 21 ending photos share one sheet (6 x 4 cells of 940 x 704), so they cost the build one file. */
+const SHEET = '03623435fbd54cdce1dc96940e56c2bb';
+const CELL: EndingId[] = [
+  'two-names', 'fathers-name', 'like-father', 'wrong-man', 'ray-too-many-loops',
+  'he-walks-in', 'called-in', 'the-ferry', 'new-books', 'strangers-grave', 'nora-too-many-loops',
+  'cleared', 'stopped', 'the-last-note', 'took-the-fall', 'john-too-many-loops',
+  'stay-granted', 'out-of-turn', 'on-retainer', 'the-friends-name', 'pruitt-too-many-loops',
+];
 const NAME: Record<EndingId, string> = {
   confession: 'CONFESSION', 'too-late': 'TOO LATE', burned: 'BURNED', 'new-fixer': 'THE NEW FIXER', 'silent-dawn': 'SILENT DAWN',
   silenced: 'SILENCED', 'half-truth': 'HALF TRUTH', 'too-many-loops': 'TOO MANY LOOPS', erased: 'ERASED',
@@ -317,8 +313,14 @@ function framesFor(id: EndingId, how: 'hang' | 'walk' | undefined): Frame[] {
 export const endingLength = (id: EndingId): number => FRAMES[id].length + 1;
 
 const thing = ([w, css]: Thing): string => `<img src="${KIT[w]}" alt="" style="position:absolute;${css};filter:grayscale(1)${w === 'phone' ? ';box-shadow:0 8px 16px #000' : ''}">`;
+/** One cell of the sheet, cropped like object-fit: cover (the cell keeps its shape and is centred). */
+const sheetPic = (id: EndingId): string => {
+  const k = CELL.indexOf(id), col = k % 6, row = Math.floor(k / 6);
+  return `<i role="img" aria-label="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:940/704;translate:0 -50%;` +
+    `background:url(${B(SHEET)}) ${col * 20}% ${(row * 100) / 3}% / 600% 400% no-repeat"></i>`;
+};
 const pic = (f: Frame | 'photo', id: EndingId): string => (f === 'photo'
-  ? `<img src="${B(PHOTO[id])}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
+  ? (PHOTO[id] ? `<img src="${B(PHOTO[id]!)}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : sheetPic(id))
   : `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
 
 /** The ending on screen at frame `at` (0 = the first frame; the last is the photo). */
