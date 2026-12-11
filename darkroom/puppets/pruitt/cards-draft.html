@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:SE;src:url(special-elite.woff2)}@font-face{font-family:PEN;src:url(covered-by-your-grace.woff2)}
+body{background:#141414;margin:0;padding:24px;color:#ddd;font-family:SE}
+h2{font-family:SE;font-weight:400;color:#e8e2d0;margin:6px 0 10px;font-size:22px}
+.row{display:flex;gap:26px;margin-bottom:26px;align-items:flex-start}
+.lab{font:15px SE;color:#bbb;margin-top:8px;text-align:center}
+.cd{position:relative;width:200px;height:300px;filter:drop-shadow(0 9px 11px rgba(0,0,0,.85));overflow:hidden}
+.pp{position:absolute;inset:0;background-size:cover}
+.carbon .pp{background-image:url(p-carbon.webp);opacity:.93}
+.original .pp{background-image:url(p-original.webp)}
+.certified .pp{background-image:url(p-certified.webp)}
+.exhibit .pp{background-image:url(p-exhibit.webp)}
+.carbon{--ink:#3d4a6b}.original,.certified,.exhibit{--ink:#1b1a18}
+/* A: testimony layout */
+.A .marg{position:absolute;left:24px;top:0;bottom:0;border-left:1px solid rgba(0,0,0,.35);box-shadow:-3px 0 0 -2px rgba(0,0,0,.35)}
+.A .nums{position:absolute;left:3px;top:44px;font:9px/18px SE;color:rgba(0,0,0,.45);text-align:right;width:16px}
+.A .pg{position:absolute;right:10px;top:8px;font:10px SE;color:rgba(0,0,0,.55);letter-spacing:1px}
+.A .body{position:absolute;left:32px;right:10px;top:44px;font:13px/18px SE;color:var(--ink)}
+.A .q{font-size:15px}
+.A .dir{font-size:11px;letter-spacing:1px;margin:2px 0 4px}
+.A .cost{position:absolute;left:2px;top:10px;font:26px PEN;color:#4a4a4a;width:22px;text-align:center}
+.A .cost:after{content:'';position:absolute;left:-2px;top:2px;width:22px;height:24px;border:1.5px solid rgba(70,70,70,.7);border-radius:50%}
+.A .tick{position:absolute;left:4px;bottom:46px;font:22px PEN;color:#555;rotate:-10deg}
+.A .note{position:absolute;right:12px;bottom:12px;font:20px PEN;color:#555;rotate:-4deg}
+/* rarity marks */
+.carbon .body{filter:blur(.35px);opacity:.88}
+.certified .seal{position:absolute;right:14px;bottom:40px;width:58px;height:58px;border-radius:50%;
+ background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),radial-gradient(circle,rgba(0,0,0,0) 52%,rgba(0,0,0,.14) 55%,rgba(255,255,255,.35) 60%,rgba(0,0,0,.12) 66%,rgba(0,0,0,0) 70%);
+ box-shadow:inset 2px 2px 3px rgba(255,255,255,.6),inset -2px -2px 3px rgba(0,0,0,.18);font:7px SE;color:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:1px}
+.exhibit .red{position:absolute;left:24px;top:0;bottom:0;width:3px;border-left:1px solid #b21c1c;border-right:1px solid #b21c1c}
+.exhibit .red2{position:absolute;left:0;right:0;top:34px;border-top:1px solid #b21c1c}
+.exhibit .tag{position:absolute;right:8px;bottom:8px;font:11px SE;color:#9e1a1a;border:1px solid #9e1a1a;padding:2px 5px;rotate:-3deg}
+.exhibit .marg{display:none}
+/* B: pencil over a faint page */
+.B .bg{position:absolute;inset:10px 10px;font:9px/13px SE;color:rgba(0,0,0,.18);white-space:pre-wrap;overflow:hidden}
+.carbon.B .bg{color:rgba(40,50,90,.2)}
+.B .cost{position:absolute;left:10px;top:6px;font:38px PEN;color:#3a3a3a}
+.B .nm{position:absolute;left:38px;right:8px;top:14px;font:25px/24px PEN;color:#2e2e2e}
+.B .dir{position:absolute;left:12px;top:84px;font:18px PEN;color:#555;border:1.5px solid rgba(80,80,80,.6);border-radius:12px;padding:0 8px;rotate:-3deg}
+.B .tx{position:absolute;left:12px;right:10px;top:120px;font:21px/21px PEN;color:#2e2e2e}
+.B .ul{text-decoration:underline;text-decoration-thickness:1px}
+</style></head><body>
+<h2>A. Testimony: the card is a typed Q-and-A page, his pencil only in the margin (my pick)</h2><div class="row" id="A"></div>
+<h2>B. His pencil over the page: big pencil notes, the typed transcript faint underneath</h2><div class="row" id="B"></div>
+<script>
+const C=[
+ ['carbon','Where were you?','FOUNDATION','1','Calm: prevent 3 minutes.','Carbon on onionskin (common)'],
+ ['original','Isn\'t it true','LEADING','1','2 damage, street or table.','Typed original (uncommon)'],
+ ['certified','Leading the witness','HABIT','1','Leading cards count as 2 steps this fight.','Certified, embossed seal (rare)'],
+ ['exhibit','No further questions','QUESTION','3','8 damage per step. Burn.','Red-ruled exhibit page (top)'],
+];
+const T='Q. And where were you standing, Mr. Kessler?\nA. Across the street. By the lamp.\nQ. At what hour?\nA. Quarter past three.\nQ. You are certain of that?\nA. I am.\nQ. You looked at a clock?\nA. I looked at my watch.\nQ. And the defendant?\nA. Under the lamp, with the camera.\nQ. Did you see a gun?\nA. I saw what I saw.\nQ. That is not an answer.\nMR. PRUITT: Objection.\nTHE COURT: Overruled.\nQ. Did you see a gun?\nA. Yes.\n';
+for(const [p,n,d,c,t,l] of C){
+ A.innerHTML+=`<div><div class="cd A ${p}"><div class="pp"></div><div class="marg"></div><div class="red"></div><div class="red2"></div>
+ <div class="nums">${[...Array(13)].map((_,i)=>(i+1)*2).join('<br>')}</div><div class="pg">ABRAMS · 1946 · ${200+C.findIndex(x=>x[0]==p)*7}</div>
+ <div class="cost">${c}</div><div class="body"><div class="q">Q. ${n}</div><div class="dir">(${d})</div><div>A. ${t}</div></div>
+ ${p=='original'?'<div class="tick">✓</div>':''}${p=='carbon'?'<div class="note">2:40?</div>':''}<div class="seal">${p=='certified'?'CERTIFIED<br>COPY':''}</div>${p=='exhibit'?'<div class="tag">EXHIBIT 9</div>':''}</div><div class="lab">${l}</div></div>`;
+ B.innerHTML+=`<div><div class="cd B ${p}"><div class="pp"></div><div class="bg">${T+T}</div><div class="red"></div><div class="red2"></div>
+ <div class="cost">${c}</div><div class="nm">${n}</div><div class="dir">${d.toLowerCase()}</div><div class="tx">${t}</div><div class="seal">${p=='certified'?'CERTIFIED<br>COPY':''}</div>${p=='exhibit'?'<div class="tag">EXHIBIT 9</div>':''}</div><div class="lab">${l}</div></div>`;
+}
+</script></body></html>
