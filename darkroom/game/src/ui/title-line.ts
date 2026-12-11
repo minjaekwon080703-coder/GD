@@ -82,8 +82,8 @@ const MENU_CSS = `
 #ttl.m-card nav::after { content:''; position:absolute; left:50%; top:-8px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #c9524b, #6d2421); box-shadow:0 3px 4px rgba(0,0,0,.6); }
 #ttl.m-card .menu-btn { height:34px; justify-content:flex-start; }
 #ttl.m-card .menu-btn .ink { font:20px 'Special Elite','Courier New',monospace !important; color:#2a241d !important; letter-spacing:1px; }
-#ttl.m-card .menu-btn:hover .ink, #ttl.m-card .menu-btn.is-current .ink { color:#8f2a25 !important; }
-#ttl.m-card .menu-btn:hover .ink::before, #ttl.m-card .menu-btn.is-current .ink::before { content:'\\2192  '; color:#8f2a25; }
+#ttl.m-card .menu-btn:hover .ink, #ttl.m-card .menu-btn:focus-visible .ink { color:#8f2a25 !important; }
+#ttl.m-card .menu-btn:hover .ink::before, #ttl.m-card .menu-btn:focus-visible .ink::before { content:'\\2192  '; color:#8f2a25; }
 
   background: radial-gradient(circle, #0b0a09 0 3px, transparent 3.5px) 0 7px / 22px 96px repeat-x, radial-gradient(circle, #0b0a09 0 3px, transparent 3.5px) 0 81px / 22px 96px repeat-x, #2a2621;
   box-shadow:0 14px 16px rgba(0,0,0,.8); }
