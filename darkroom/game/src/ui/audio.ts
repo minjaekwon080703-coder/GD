@@ -8,7 +8,13 @@
 //  - Short sounds (a stamp, a card, the lighter) are played by name with sfx().
 //  - The settings form's MUSIC row (music and rain) and SOUND row (effects), 0 to 4, set two volume knobs. The lowest box is off.
 
-export type Track = 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio';
+export type Track = 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio' | Packed;
+/** Tracks that travel inside the four pack files (art/audio/music/pack-*.mp3), to keep the game's file count low. */
+export type Packed =
+  | 'ray' | 'nora' | 'john' | 'pruitt'                         // each playable's night map (Kessler keeps 'docks')
+  | 'moreau' | 'dewey' | 'vivian' | 'whitcomb' | 'deacon'      // each suspect's interrogation (the nobodies keep 'grill')
+  | 'choirboy' | 'coyle' | 'shaw' | 'final'                    // the mini bosses and the final fight
+  | 'chapel' | 'hotel' | 'pawnradio' | 'endrain' | 'sun';      // places that were silent, and the endings
 export type Rain = 'out' | 'in' | 'off' | 'pour';
 export interface Scene {
   /** The score or the place's own music, or none. */
@@ -23,7 +29,7 @@ export interface Scene {
 }
 export type Sfx = 'stamp' | 'tear' | 'draw' | 'slide' | 'pin' | 'string' | 'lighter' | 'burn' | 'bell' | 'reel' | 'phone' | 'type' | 'steps' | 'door';
 
-const TRACKS: Record<Track, string> = {
+const TRACKS: Record<Exclude<Track, Packed>, string> = {
   docks: 'audio/music/night-on-the-docks-trumpet.mp3', // the sparse score: title and night map
   street: 'audio/music/deadly-roulette.mp3',          // street fights
   grill: 'audio/music/bass-walker.mp3',               // interrogations: a lone walking bass under the clock
@@ -31,8 +37,40 @@ const TRACKS: Record<Track, string> = {
   pub: 'audio/music/fig-leaf-rag-distressed.mp3',     // the pub piano
   radio: 'audio/music/night-in-venice.mp3',           // the diner's radio (played through a small speaker)
 };
+/** Where each packed track sits in its pack, in seconds (made by game/tools/audio/pack.py, which prints this table).
+ *  It plays from start to end and then jumps back to start; each ends on a 4 s fade, so the jump is soft. */
+const PACKED: Record<Packed, { pack: string; start: number; end: number }> = {
+  ray: { pack: 'heroes', start: 0.00, end: 150.00 },
+  nora: { pack: 'heroes', start: 151.00, end: 301.00 },
+  john: { pack: 'heroes', start: 302.00, end: 452.00 },
+  pruitt: { pack: 'heroes', start: 453.00, end: 603.00 },
+  moreau: { pack: 'suspects', start: 0.00, end: 150.00 },
+  dewey: { pack: 'suspects', start: 151.00, end: 301.00 },
+  vivian: { pack: 'suspects', start: 302.00, end: 452.00 },
+  whitcomb: { pack: 'suspects', start: 453.00, end: 603.00 },
+  deacon: { pack: 'suspects', start: 604.00, end: 754.00 },
+  choirboy: { pack: 'bosses', start: 0.00, end: 150.00 },
+  coyle: { pack: 'bosses', start: 151.00, end: 301.00 },
+  shaw: { pack: 'bosses', start: 302.00, end: 452.00 },
+  final: { pack: 'bosses', start: 453.00, end: 603.00 },
+  chapel: { pack: 'places', start: 0.00, end: 150.00 },
+  hotel: { pack: 'places', start: 151.00, end: 301.00 },
+  pawnradio: { pack: 'places', start: 302.00, end: 452.00 },
+  endrain: { pack: 'places', start: 453.00, end: 603.00 },
+  sun: { pack: 'places', start: 604.00, end: 695.17 },
+};
 /** Each track's level in the mix, before the MUSIC knob. The places' own music sits a little under the score. */
-const TRACK_GAIN: Record<Track, number> = { docks: 0.8, street: 0.75, grill: 0.85, club: 0.6, pub: 0.6, radio: 0.75 };
+const TRACK_GAIN: Record<Track, number> = {
+  docks: 0.8, street: 0.75, grill: 0.85, club: 0.6, pub: 0.6, radio: 0.75,
+  ray: 0.8, nora: 0.8, john: 0.8, pruitt: 0.8,
+  moreau: 0.85, dewey: 0.85, vivian: 0.85, whitcomb: 0.85, deacon: 0.85,
+  choirboy: 0.8, coyle: 0.75, shaw: 0.75, final: 0.85,
+  chapel: 0.6, hotel: 0.6, pawnradio: 0.75, endrain: 0.8, sun: 0.8,
+};
+/** Played through a small radio's speaker. */
+const RADIO: ReadonlySet<Track> = new Set<Track>(['radio', 'pawnradio']);
+const isPacked = (t: Track): t is Packed => t in PACKED;
+const srcOf = (t: Track): string => (isPacked(t) ? `audio/music/pack-${PACKED[t].pack}.mp3` : TRACKS[t as keyof typeof TRACKS]);
 const SFX_GAIN: Record<Sfx, number> = {
   stamp: 0.7, tear: 0.35, draw: 0.35, slide: 0.4, pin: 0.45, string: 0.3, lighter: 0.6, burn: 0.55,
   bell: 0.45, reel: 0.7, phone: 0.55, type: 0.22, steps: 0.32, door: 0.45,
@@ -130,11 +168,20 @@ function apply(): void {
 function fadeIn(name: Track): void {
   let tr = tracks.get(name);
   if (!tr) {
-    const el = new Audio(TRACKS[name]);
-    el.loop = true; el.preload = 'auto';
+    const el = new Audio(srcOf(name));
+    el.preload = 'auto';
+    if (isPacked(name)) {
+      // loop inside its stretch of the pack
+      const { start, end } = PACKED[name];
+      const wrap = (): void => { if (el.currentTime >= end || el.currentTime < start - 0.5) el.currentTime = start; };
+      el.addEventListener('loadedmetadata', () => { el.currentTime = start; });
+      el.addEventListener('timeupdate', wrap);
+      el.addEventListener('ended', () => { el.currentTime = start; void el.play().catch(() => undefined); });
+      window.setInterval(() => { if (!el.paused) wrap(); }, 100);
+    } else el.loop = true;
     const gain = ctx!.createGain(); gain.gain.value = 0;
     let node: AudioNode = ctx!.createMediaElementSource(el);
-    if (name === 'radio') {
+    if (RADIO.has(name)) {
       // a small radio across the room: no deep bass, no top
       const lo = ctx!.createBiquadFilter(); lo.type = 'highpass'; lo.frequency.value = 380;
       const hi = ctx!.createBiquadFilter(); hi.type = 'lowpass'; hi.frequency.value = 3200;
