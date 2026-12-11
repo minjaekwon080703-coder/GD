@@ -8,7 +8,11 @@ import { dice, esc, plain } from './util';
 
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
+import { HERO_FIT } from '../data/card-fit.gen';
 /** A hero card's own picture, cut from that hero's atlas (art/game/cardart/<hero>.webp), as an inline style; '' if it has none. */
+/** Long card text leaves less room under it, so the picture is drawn smaller (measured per card side by tools/card-art-heroes/fit.cjs). */
+// Below .62 the picture would be too small to read, so it stays at .62 and goes faint under the words instead.
+const fit = (id: string): string => { const k = HERO_FIT[id]; return !k ? '' : k >= .62 ? `;scale:${k}` : ';scale:.62;opacity:.28'; };
 function heroArt(hero: string, id: string, kind: string): string {
   const a = HERO_ART[hero], t = a?.tiles[id.replace(/\.(s|d)$/, '')]?.[kind];
   if (!a || !t) return '';
@@ -84,7 +88,7 @@ function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const r = dice(seed * 17 + 3);
   const ring = j.drunk ? `<img class="jn-ring" src="game/john/ring.webp" alt="" style="left:${Math.round(r() * 30 - 10)}px;top:${Math.round(80 + r() * 50)}px;rotate:${Math.round(r() * 360)}deg">` : '';
-  const dd = heroArt('john', v.id, j.drunk ? 'drunk' : 'doodle'), doodle = dd ? `<i class="jn-doodle" style="${dd}"></i>` : '';
+  const dd = heroArt('john', v.id, j.drunk ? 'drunk' : 'doodle'), doodle = dd ? `<i class="jn-doodle" style="${dd}${fit(v.id)}"></i>` : '';
   const kiss = nap === 'kiss' ? '<img class="jn-kiss" src="game/john/kiss.webp" alt="">' : '';
   const bar = nap === 'bar' ? '<div class="jn-band">THE ANCHOR</div>' : '';
   const sober = `<div class="jn-sober">${v.junk ? '' : `<span class="jn-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`}` +
@@ -101,7 +105,7 @@ function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
 /** Ray Doyle's card: a typed precinct index card (3x5 stood upright). Badge side typed on the front, street side in
  *  pencil on the back. Rarity is the card stock: white, ruled buff, manila, red-edged; trail cards are on old bone stock. */
 function rayArt(id: string, back: boolean): string {
-  const st = heroArt('ray', id, back ? 'pencil' : 'print');
+  const st0 = heroArt('ray', id, back ? 'pencil' : 'print'), st = st0 && back ? st0 + fit(id) : st0;
   return !st ? '' : back ? `<i class="rc-sketch" style="${st}"></i>` : `<i class="rc-print" style="${st}"></i><i class="rc-clip"></i>`;
 }
 function rayCardHtml(v: CardV, seed: number, inHand: boolean): string {
@@ -153,7 +157,7 @@ function noraCardHtml(v: CardV, seed: number, inHand: boolean): string {
 const OBJ_WAITS: Record<string, string> = { attack: 'waits for a swing', lie: 'waits for a lie', any: 'waits for anything' };
 function pruittArt(id: string, seed: number): string {
   const st = heroArt('pruitt', id, 'exhibit');
-  return st ? `<div class="pt-ex"><i style="${st}"></i><b></b><span>EXH. ${String.fromCharCode(65 + (seed % 26))}</span></div>` : '';
+  return st ? `<div class="pt-ex" style="${fit(id).slice(1)}"><i style="${st}"></i><b></b><span>EXH. ${String.fromCharCode(65 + (seed % 26))}</span></div>` : '';
 }
 function pruittCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const p = v.pruitt!, paper = p.brief === 'start' ? 'carbon' : p.brief;

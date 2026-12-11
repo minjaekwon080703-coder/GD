@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
 import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
 import { NIGHT } from '../data/night';
@@ -712,6 +713,7 @@ const HELP: [string, [string, string][]][] = [
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
     ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain.'],
+    ['Card pictures:', CARD_ART_CREDIT],
   ]],
 ];
 function helpHtml(): string {

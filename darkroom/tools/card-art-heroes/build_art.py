@@ -12,12 +12,12 @@ cards = json.load(open('/tmp/ca/cards.json'))
 # tile kinds per hero: (name, w, h)
 KINDS = {'ray': [('print', 186, 132), ('pencil', 240, 160)], 'nora': [('win', 168, 156)], 'john': [('doodle', 270, 212), ('drunk', 270, 212)], 'pruitt': [('exhibit', 168, 123)]}
 def make(hero, kind, cid, sid, w, h):
-    src = S + sid + '.jpg'; im = Image.open(src); fx_, fy, z = crops.get(cid, [.5, .5, 1.0])
+    src = ('/tmp/ca/ov/' + sid[3:] if sid.startswith('ov:') else S + sid) + '.jpg'; im = Image.open(src); fx_, fy, z = crops.get(cid, [.5, .5, 1.0])
     if kind == 'print': return halftone(gray(cover(im, w, h, fx_, fy, z)), cell=2.6, ink=(38, 36, 34), paper=(226, 224, 216)).convert('RGBA')
     if kind == 'win': return cover(im, w, h, fx_, fy, z).convert('RGBA')
     if kind == 'exhibit':
         g = gray(cover(im, w, h, fx_, fy, z)); return Image.fromarray((g * 225 + 18).clip(0, 255).astype('uint8')).convert('RGBA')
-    c = cover_rgba(cutout(sid, src), w, h, .5, .5, .94 * z, fit=True); g, m = subj(c)
+    c = cover_rgba(cutout(sid.replace(':', '_'), src), w, h, .5, .5, .94 * z, fit=True); g, m = subj(c)
     if kind == 'pencil': return rgba(sketch_mask(g, m), (52, 52, 58))
     if kind == 'doodle': return rgba(sketch_mask(g, m), (48, 46, 44))
     if kind == 'drunk': return rgba(sketch_mask(g, m, wob=.5), (48, 46, 44))
@@ -33,11 +33,12 @@ for hero, kinds in KINDS.items():
     H = y + rowh
     atlas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     for (cid, k, w, h), (px, py) in zip(tiles, pos):
-        atlas.paste(make(hero, k, cid, picks[cid], w, h), (px, py))
-        index.setdefault(hero, {'w': W, 'h': H, 'tiles': {}})['tiles'].setdefault(cid, {})[k] = [px, py, w, h]
+        tile = make(hero, k, cid, picks[cid], w, h); atlas.paste(tile, (px, py))
+        bb = tile.getchannel('A').point(lambda a: 255 if a > 40 else 0).getbbox()  # where the ink starts (for fitting under text)
+        index.setdefault(hero, {'w': W, 'h': H, 'tiles': {}})['tiles'].setdefault(cid, {})[k] = [px, py, w, h, bb[1] if bb else 0]
     out = f'{ROOT}/art/game/cardart/{hero}.webp'; os.makedirs(os.path.dirname(out), exist_ok=True)
-    atlas.save(out, quality=82, method=6)
+    atlas.save(out, quality=70, alpha_quality=40, method=6)
     print(hero, len(ids), 'cards', W, H, os.path.getsize(out) // 1024, 'KB')
-ts = '// Card pictures for Ray, Nora, John and Pruitt: one atlas per hero (art/game/cardart/<hero>.webp).\n// Written by darkroom/tools/card-art-heroes/build_art.py; do not edit by hand.\n// Each tile is [x, y, w, h] in the atlas, drawn at 2/3 size on the card.\n'
-ts += 'export const HERO_ART: Record<string, { w: number; h: number; tiles: Record<string, Record<string, [number, number, number, number]>> }> = ' + json.dumps(index, separators=(',', ':')) + ';\n'
+ts = '// Card pictures for Ray, Nora, John and Pruitt: one atlas per hero (art/game/cardart/<hero>.webp).\n// Written by darkroom/tools/card-art-heroes/build_art.py; do not edit by hand.\n// Each tile is [x, y, w, h, inkTop] in the atlas, drawn at 2/3 size on the card.\n'
+ts += 'export const HERO_ART: Record<string, { w: number; h: number; tiles: Record<string, Record<string, number[]>> }> = ' + json.dumps(index, separators=(',', ':')) + ';\n'
 open(f'{ROOT}/game/src/data/card-art.gen.ts', 'w').write(ts)
