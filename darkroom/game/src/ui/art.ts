@@ -1,6 +1,7 @@
 // Which puppet move goes with what, and where things sit on the 1280 x 720 screen. No rules here.
 import type { CardType, Enemy, FightKind, MoveKind } from '../engine/types';
 import { RIGS, type BoardRig } from './rigs';
+import { OWN_RIGS } from './rigs-own';
 import { SET, type Rig } from './set';
 
 export interface Anim { move: string; ms: number; land: number }
@@ -38,6 +39,7 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'hired-muscle': { shove: 'shove', 'wind-up': 'windup', swing: 'swing', 'bear-hug': 'bearhug', charge: 'shove' },
   pickpocket: { lift: 'lift', jab: 'jab', trip: 'trip', run: 'run' },
   'knife-man': { cut: 'cut', feint: 'feint', lunge: 'lunge', twist: 'twist' },
+  uniform: { nightstick: 'stick', grab: 'cuffs', 'call-it-in': 'backup' },
   'crooked-cop': { nightstick: 'stick', 'flash-the-badge': 'badge', 'call-backup': 'backup', cuffs: 'cuffs' },
   'corner-boy': { jab: 'jab', 'mouth-off': 'mouth', scatter: 'scatter' },
   'deacons-man': { sap: 'sap', 'hold-him': 'hold', message: 'message', 'work-him-over': 'workover' },
@@ -58,11 +60,10 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'old-self-denial': { 'deny-*': 'deny', 'lean-in': 'leanin' },
   'old-self-anger': { jab: 'jab', 'lean-on': 'leanon', rough: 'jab', 'dirty-*': 'leanon' },
 };
-/** Dewey Malone (loose-ends thread, Dec 11): the sailor nobody's board and joints, with his own head in the atlas
- *  (Adobe Stock 246244147, cut and printed like the others; the peacoat stays). */
-const NOB4_ATLAS = '32b1ca247d6230104436fd53f3f980d7', DEWEY_ATLAS = '97537ce75b0cddb339c3b32e6100fc7e';
-const DEWEY: BoardRig = { ...RIGS.nob4!, who: RIGS.nob4!.who.map((h) => h.split(NOB4_ATLAS).join(DEWEY_ATLAS)) };
-const board = (e: Enemy): BoardRig | undefined => (e.puppet === 'dewey' ? DEWEY : RIGS[e.puppet]);
+/** A puppet with its own parts (rigs-own.ts) wins over the canvas board it was cut from. Dewey, the Uniform and the
+ *  Bodyguard have their own puppets on the sailor's, the crooked cop's and the Deacon's man's joints. */
+export const boardOf = (puppet: string): BoardRig | undefined => OWN_RIGS[puppet] ?? RIGS[puppet];
+const board = (e: Enemy): BoardRig | undefined => boardOf(e.puppet);
 const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
 
 export function oppAnim(e: Enemy, mv: { id: string; kind: MoveKind }): Anim {

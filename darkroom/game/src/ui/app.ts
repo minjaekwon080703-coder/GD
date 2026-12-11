@@ -27,7 +27,7 @@ import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
-import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
+import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
@@ -46,7 +46,6 @@ import { RAY_SET } from './ray-set';
 declare const __CARD_ART__: string[];
 import { warm } from './warm';
 import { BACKDROP_FILES } from './backdrops';
-import { RIGS } from './rigs';
 import { ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import { NORA_SET } from './nora-set';
 import { JOHN_SET } from './john-set';
@@ -1425,7 +1424,7 @@ function startNight(next: boolean): void {
 function warmFights(): void {
   const h = ui.night?.run.hero;
   const hero = h === 'ray' ? RAY_SET : h === 'nora' ? NORA_SET : h === 'john' ? JOHN_SET : h === 'pruitt' ? PRUITT_SET : SET.kessler;
-  const street = STREET_ENCOUNTERS.flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => RIGS[ENEMIES[e]!.puppet])).filter(Boolean);
+  const street = STREET_ENCOUNTERS.flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
   warm(hero, SET.dock_thug, BACKDROP_FILES, street, 'game/kit/notebook.webp game/kit/matches.webp game/kit/lighter.webp game/kit/envelope.webp');
   warm(__CARD_ART__.map((id) => `cards/card-${id}.webp`), SET.felix_moreau);
 }

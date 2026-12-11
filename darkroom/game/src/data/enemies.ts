@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
 }
 
 export interface EncounterDef {
@@ -130,7 +130,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // John Doe's catch fights (Script - John Doe, The uniforms in a catch fight): two uniforms with his description.
   uniform: {
-    id: 'uniform', name: 'Uniform', pool: 'grit', hp: [22, 30], puppet: 'cop',
+    id: 'uniform', name: 'Uniform', pool: 'grit', hp: [22, 30], puppet: 'uniform',
     moves: [
       { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(5)], text: '5 minutes' },
       { id: 'grab', name: 'Grab', kind: 'grab', odds: 35, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
@@ -235,7 +235,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   'nobody-4': nobody(4, 'A sailor'),
   'nobody-5': nobody(5, 'A cab driver'),
   bodyguard: {
-    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'men',
+    id: 'bodyguard', name: 'Bodyguard', pool: 'grit', hp: [30, 30], puppet: 'guard',
     moves: [
       { id: 'swing', name: 'Swing', kind: 'swing', odds: 60, fx: [hit(6)], text: '6 minutes' },
       { id: 'grab', name: 'Grab', kind: 'grab', odds: 40, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
