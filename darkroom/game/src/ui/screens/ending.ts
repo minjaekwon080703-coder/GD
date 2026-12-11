@@ -342,12 +342,18 @@ const FRAME_ART: Partial<Record<EndingId, [atlas: string, cells: number[]]>> = {
 };
 // Silent dawn's first frame changes when he walks in instead of hanging up (framesFor): that version has its own cell.
 const FRAME_ALT: Partial<Record<EndingId, number>> = { 'silent-dawn': 33 };
-const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4, 'game/nora/end-frames.webp': 5, 'game/ray/end-frames.webp': 4, 'game/kessler/end-frames.webp': 6 };
+const FRAME_ROWS: Record<string, number> = { 'game/endings/frames-a.webp': 8, 'game/endings/frames-b.webp': 9, 'game/kessler/end-frames.webp': 6 };
+// The four other heroes' atlases are stacked two to a file for the game link's file cap (tools/art/endings/frames/pack.py).
+const FRAME_PACK: Record<string, [string, number]> = {
+  'game/pruitt/end-frames.webp': ['game/endings/frames-a.webp', 0], 'game/john/end-frames.webp': ['game/endings/frames-a.webp', 24],
+  'game/ray/end-frames.webp': ['game/endings/frames-b.webp', 0], 'game/nora/end-frames.webp': ['game/endings/frames-b.webp', 24],
+};
 const framePic = (id: EndingId, k: number, look: string, alt = false): string | null => {
   const a = FRAME_ART[id], cell = alt ? FRAME_ALT[id] : a?.[1][k];
   if (!a || cell === undefined) return null;
-  const rows = FRAME_ROWS[a[0]] ?? 4, col = cell % 6, row = Math.floor(cell / 6);
-  return `<i style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:4/3;translate:0 -50%;background:url(${a[0]}) ${col * 20}% ${rows > 1 ? (row * 100) / (rows - 1) : 0}% / 600% ${rows * 100}% no-repeat;filter:${look}"></i>`;
+  const [file, off] = FRAME_PACK[a[0]] ?? [a[0], 0], c = cell + off;
+  const rows = FRAME_ROWS[file] ?? 4, col = c % 6, row = Math.floor(c / 6);
+  return `<i style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:4/3;translate:0 -50%;background:url(${file}) ${col * 20}% ${rows > 1 ? (row * 100) / (rows - 1) : 0}% / 600% ${rows * 100}% no-repeat;filter:${look}"></i>`;
 };
 const thing = ([w, css]: Thing): string => `<img src="${KIT[w]}" alt="" style="position:absolute;${css};filter:grayscale(1)${w === 'phone' ? ';box-shadow:0 8px 16px #000' : ''}">`;
 /** One cell of the sheet, cropped like object-fit: cover (the cell keeps its shape and is centred). */
