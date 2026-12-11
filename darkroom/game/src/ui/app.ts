@@ -40,6 +40,7 @@ import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
 import { NORA_SET } from './nora-set';
+import { JOHN_SET } from './john-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
@@ -209,15 +210,16 @@ function stampAt(f: Fight, key: number): [number, number] {
 
 const rayHero = (): boolean => ui.night?.run.hero === 'ray';
 const noraHero = (): boolean => ui.night?.run.hero === 'nora';
+const johnHero = (): boolean => ui.night?.run.hero === 'john';
 function buildSet(key0: string, f: Fight | null): void {
-  const key = key0 + (rayHero() ? ':ray' : noraHero() ? ':nora' : '');
+  const key = key0 + (rayHero() ? ':ray' : noraHero() ? ':nora' : johnHero() ? ':john' : '');
   if (ui.setKey === key) return;
   ui.setKey = key;
   fxEl.innerHTML = '';
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
-  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : johnHero() ? ' is-john' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : johnHero() ? JOHN_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
