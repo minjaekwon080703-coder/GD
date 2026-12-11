@@ -3,6 +3,7 @@
 import { RAY_ITEMS, RAY_KEEPSAKES } from './ray-night';
 import { NORA_ITEMS, NORA_KEEPSAKES } from './nora-night';
 import { JOHN_ITEMS, JOHN_KEEPSAKES } from './john-night';
+import { PRUITT_ITEMS, PRUITT_KEEPSAKES } from './pruitt-night';
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
 export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct';
@@ -202,6 +203,7 @@ export const KEEPSAKE: Record<string, KeepsakeDef> = {
   ...Object.fromEntries(RAY_KEEPSAKES.map((k) => [k.id, k])), // Ray Doyle's 8 (data/ray-night.ts)
   ...Object.fromEntries(NORA_KEEPSAKES.map((k) => [k.id, k])), // Nora Malone's 8 (data/nora-night.ts)
   ...Object.fromEntries(JOHN_KEEPSAKES.map((k) => [k.id, k])), // John Doe's 8 (data/john-night.ts)
+  ...Object.fromEntries(PRUITT_KEEPSAKES.map((k) => [k.id, k])), // Harold Pruitt's 8 (data/pruitt-night.ts)
 };
 
 export interface ItemDef { id: string; name: string; price: number; at: 'diner' | 'pawn' | 'chapel'; text: string; use: 'map' | 'fight' | 'both' | 'walk' }
@@ -212,4 +214,4 @@ export const ITEMS: ItemDef[] = [
   { id: 'bandage', name: 'Bandage', price: 4, at: 'pawn', use: 'both', text: 'Remove 1 Wound card on the spot, in a fight too.' },
   { id: 'snub-nose', name: 'Snub nose 38', price: 6, at: 'pawn', use: 'fight', text: 'End a street fight at once, with no card and no cash, for +2 Heat.' },
 ];
-export const ITEM: Record<string, ItemDef> = Object.fromEntries([...ITEMS, ...RAY_ITEMS, ...NORA_ITEMS, ...JOHN_ITEMS].map((i) => [i.id, i]));
+export const ITEM: Record<string, ItemDef> = Object.fromEntries([...ITEMS, ...RAY_ITEMS, ...NORA_ITEMS, ...JOHN_ITEMS, ...PRUITT_ITEMS].map((i) => [i.id, i]));

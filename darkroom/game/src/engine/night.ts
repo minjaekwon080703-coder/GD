@@ -35,6 +35,12 @@ import {
 } from '../data/john-night';
 import { BLOTTER, CHARLIE, COMES_TO, DEACONS_MEN_TO_JOHN, JOHN_ARRIVE, JOHN_CAST, JOHN_HEAT, JOHN_ITEM_LINES, JOHN_NOBODIES, JOHN_RIDDLE_ROWS, KILLER, MORNING_AFTER, NOTE_TEXT, ROUTE_LINES, SARGE, SHAW_AT_BARS, TANK_WAKE, UNIFORMS, WRONG_NOTES } from '../data/john-lines';
 import type { RouteStop } from '../data/ray-night';
+import { PRUITT_REWARDS, PRUITT_STARTING_DECK } from '../data/pruitt';
+import {
+  FACT_COUNT, FEES_TIER_NAME, FRIEND_ROUTE, PRUITT, PRUITT_ENDINGS, PRUITT_ITEMS, PRUITT_KEEPSAKE_LINE, PRUITT_PAWN_KEEPSAKES, PRUITT_RIDDLE_ANSWER, PRUITT_RIDDLE_PRIZE,
+  PRUITT_RIDDLES, SEALED_FACTS, WITNESS_AT, WITNESS_NAME, factsHeld, feesTier, type PruittRiddle, type Witness,
+} from '../data/pruitt-night';
+import { ABRAMS_GLASS, ATTORNEY_ROOM, CRANE_WITNESS, DEACONS_MEN_TO_PRUITT, EDITH, FEES_MOVES, FRIEND_NOTES, FRIENDS_NAME, PRUITT_ARRIVE, PRUITT_CAST, PRUITT_ITEM_LINES, PRUITT_NOBODIES, PRUITT_OPENING, PRUITT_RIDDLE_ROWS, WITNESS_WALK } from '../data/pruitt-lines';
 const LAST_NOTE = 'j-the-last-note';
 import { LOYALTY_MOVES, RAY_ARRIVE, RAY_CAST, RAY_F2F_LOST, KESSLER_F2F_OPENER, RAY_ITEM_LINES, SHAW_TO_RAY, SHAWS_MEN, TYPING_POOL } from '../data/ray-lines';
 
@@ -99,6 +105,49 @@ export interface Run {
   nora?: NoraRun;
   /** John Doe's run (only when hero is 'john'). */
   john?: JohnRun;
+  /** Harold Pruitt's run (only when hero is 'pruitt'). */
+  pruitt?: PruittRun;
+}
+/** What Pruitt keeps from loop to loop (Card pool - Harold Pruitt): the record, the two Fees columns, the attorney room's riddles. */
+export interface PruittRun {
+  /** Sealed facts on the record (1 to 7). The record stays across loops; it never resets. */
+  record: number[];
+  /** Fees: the Deacon's column and the friend's, 0 to 100. They don't reset at dawn. */
+  deacon: number;
+  friend: number;
+  /** Attorney-room riddles solved, in order. */
+  rooms: PruittRiddle[];
+  /** He has walked a witness to Crane at least once (a friend's note stops asking). */
+  walked?: boolean;
+  /** He has met the friend face to face (Kessler). */
+  friendMet?: boolean;
+  /** The first time things happened (the script's teaching beats play once). */
+  taught?: string[];
+}
+/** Pruitt's night: the witness on his arm, the envelopes, once-a-night things. */
+export interface PruittNight {
+  /** The witness walking with him, if any; walked: Crane has said it in front of one tonight. */
+  witness: Witness | null;
+  walked: boolean;
+  /** The two envelopes (the Deacon's on the pier, the friend's under the door) are taken tonight. */
+  deaconEnv?: boolean;
+  friendEnv?: boolean;
+  /** Abrams's visitor's pass is used tonight. */
+  passUsed?: boolean;
+  /** The stranger's trade at the phone booth is done tonight. */
+  stranger?: boolean;
+  /** The night judge has heard him tonight. */
+  heard?: boolean;
+  /** Kessler walks with him to the judge's house. */
+  withFriend?: boolean;
+  /** He has met the friend tonight. */
+  friendMet?: boolean;
+  /** A subpoena served: this suspect stays put till `until`. */
+  held?: { id: SuspectId; place: StopKind; stage: number; until: number };
+  /** The court reporter's first finish tonight was free (the transcript riddle). */
+  edithFree?: boolean;
+  /** The Deacon's men have stepped in on the pier tonight (won or lost). */
+  menMet?: boolean;
 }
 /** What John keeps from loop to loop (Gameplay.md, John Doe): the tank's riddles, and what Kessler made of his notes. */
 export interface JohnRun {
@@ -217,11 +266,12 @@ export interface RayNight {
 }
 /** The nine endings (Concept v1.md), in the gallery's order. */
 export const ENDINGS = ['confession', 'too-late', 'burned', 'new-fixer', 'silent-dawn', 'silenced', 'half-truth', 'too-many-loops', 'erased'] as const;
-export type EndingId = (typeof ENDINGS)[number] | (typeof RAY_ENDINGS)[number] | (typeof NORA_ENDINGS)[number] | (typeof JOHN_ENDINGS)[number];
+export type EndingId = (typeof ENDINGS)[number] | (typeof RAY_ENDINGS)[number] | (typeof NORA_ENDINGS)[number] | (typeof JOHN_ENDINGS)[number] | (typeof PRUITT_ENDINGS)[number];
 /** The ending path's choices: Crane's confession, Shaw walking up, the voice's final call, the Deacon's drawer, the Confess card. */
 export type SceneKind = 'crane' | 'shaw' | 'call' | 'negative' | 'confess' | 'ray-clue' | 'ray-kessler' | 'ray-carbon'
   | 'nora-dewey' | 'nora-walk' | 'nora-ferry' | 'nora-books' | 'nora-stranger'
-  | 'john-crane' | 'john-precinct' | 'john-phone';
+  | 'john-crane' | 'john-precinct' | 'john-phone'
+  | 'pruitt-judge' | 'pruitt-friend' | 'pruitt-phone';
 /** Follow the stray cat this many times (one a loop) and it leads you to the stash (DRAFT). */
 export const CAT_STEPS = 3;
 export const CAT_STASH = 30;
@@ -298,11 +348,12 @@ export const CABINET_FRAMES: { id: string; clock: number; label: string }[] = [
 export const OFFICE_KEEPSAKES: Partial<Record<Riddle, string>> = { safe: 'silver-dollar', floor: 'clipping' };
 export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r);
 /** Item pockets: three, and a fourth once the office cabinet is open. */
-export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') || n.run.ray?.rooms.includes('typewriter') ? 1 : 0);
+export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') || n.run.ray?.rooms.includes('typewriter') || n.run.pruitt?.rooms.includes('glass') ? 1 : 0);
 /** The starting deck of whoever is playing. */
 export const startDeck = (run: Run): readonly string[] => {
   if (run.hero === 'ray') return RAY_STARTING_DECK;
   if (run.hero === 'john') return JOHN_STARTING_DECK;
+  if (run.hero === 'pruitt') return PRUITT_STARTING_DECK;
   if (run.hero !== 'nora') return STARTING_DECK;
   // The bay keeps what it takes past 60: those copies are gone from her starting deck for good.
   const out = [...NORA_STARTING_DECK];
@@ -315,7 +366,9 @@ export const newRun = (hero: Hero = 'kessler'): Run => ({
   ...(hero === 'ray' ? { hero, ray: { loyalty: LOYALTY.start, trail: [], rooms: [] } } : {}),
   ...(hero === 'nora' ? { hero, nora: { undertow: 0, debts: {}, rooms: [], kept: [] } } : {}),
   ...(hero === 'john' ? { hero, john: { rooms: [], trust: 0, landedLast: 0 } } : {}),
+  ...(hero === 'pruitt' ? { hero, pruitt: { record: [], deacon: 0, friend: 0, rooms: [] } } : {}),
 });
+export const isPruitt = (n: { run: Run }): boolean => n.run.hero === 'pruitt';
 export const isJohn = (n: { run: Run }): boolean => n.run.hero === 'john';
 export const isNora = (n: { run: Run }): boolean => n.run.hero === 'nora';
 export const isRay = (n: { run: Run }): boolean => n.run.hero === 'ray';
@@ -439,6 +492,8 @@ export interface Night {
   nora?: NoraNight;
   /** John Doe's night (only when the run's hero is 'john'). */
   john?: JohnNight;
+  /** Harold Pruitt's night (only when the run's hero is 'pruitt'). */
+  pruitt?: PruittNight;
   /** How Silent dawn came: he hung up on the final call, or put the Confess card down. */
   endHow?: 'hang' | 'walk';
   stats: NightStats;
@@ -453,7 +508,7 @@ export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guil
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
   | { t: 'fight'; a: FightAction }
-  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' | 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money' | 'black-coffee' | 'pint-of-rye' | 'aspirin'; target?: number }
+  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' | 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money' | 'black-coffee' | 'pint-of-rye' | 'aspirin' | 'aspirin-bottle' | 'iodine' | 'deacons-envelope'; target?: number }
   | { t: 'endFight' }
   | { t: 'take'; i: number }
   /** On the reward screen, instead of a card: upgrade one card in the deck, or cut one out. */
@@ -484,6 +539,9 @@ export type NightAction =
   | { t: 'blotter' }
   /** John's drunk-tank riddles, solved from the tank (no time). */
   | { t: 'johnRiddle'; which: JohnRiddle; answer?: string }
+  /** Pruitt's attorney-room riddles, and the two envelopes (the Deacon's, the friend's), before the first step. */
+  | { t: 'pruittRiddle'; which: PruittRiddle; answer?: string }
+  | { t: 'envelope'; which: 'deacon' | 'friend' }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw' | 'clues' | 'accused' | 'stage2' | 'guilt' | 'negative'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
@@ -507,6 +565,8 @@ export const price = (n: Night, base: number): number => base + (hot(n) ? NIGHT.
 export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
   const st = n.suspects[id];
   if (st.broken || (id === 'nobody' && n.craneSaved)) return -1;
+  const h = n.pruitt?.held; // Pruitt's subpoena: he stays put an hour longer
+  if (h && h.id === id && h.place === place && clock >= SUSPECTS[id].schedule[h.stage]!.from && clock < h.until && h.stage >= st.minStage) return h.stage;
   return SUSPECTS[id].schedule.findIndex((s, i) => i >= st.minStage && s.place === place && clock >= s.from && clock < s.to);
 }
 export const whoIsAt = (n: Night, place: StopKind, clock = n.clock): SuspectId[] => SUSPECT_IDS.filter((id) => suspectAt(n, id, place, clock) >= 0);
@@ -525,7 +585,7 @@ export function walkOptions(n: Night): WalkOption[] {
     const crossed = n.row === 0 || !n.lane ? 0 : lanesCrossed(n.map, n.row, n.lane, lane);
     const minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0)) : NIGHT.walkLane;
     const free = crossed > 0 && !!n.nora && n.keepsakes.includes('ferry-timetable') && !n.ferryUsed; // Nora's ferry timetable
-    return { lane, stop: stopAt(n.map, n.row + 1, lane)!, crossed, minutes, rolls: crossed > 0 ? 2 : 1, cab: crossed > 0 && (n.items.includes('cab-fare') || n.items.includes('patrol-lift')), free };
+    return { lane, stop: stopAt(n.map, n.row + 1, lane)!, crossed, minutes, rolls: crossed > 0 ? 2 : 1, cab: crossed > 0 && (n.items.includes('cab-fare') || n.items.includes('patrol-lift') || n.items.includes('taxi-fare')), free };
   });
 }
 
@@ -568,7 +628,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: startDeck(run).map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + 1,
-    keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : 'lighter'], items: [],
+    keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
@@ -577,6 +637,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     ...(run.hero === 'ray' ? { ray: { word: 0, marks: [], met: false, hurt: [], clues: [] } } : {}),
     ...(run.hero === 'nora' ? { nora: { trail: [], hide: null, marks: [], sightings: run.nora?.rooms.includes('window') ? 1 : 0, met: false } } : {}),
     ...(run.hero === 'john' ? { john: { drink: JOHN.drinkStart, dryAt: 0, haze: 0, notes: [], wrong: 0, flaskFull: false } } : {}),
+    ...(run.hero === 'pruitt' ? { pruitt: { witness: null, walked: false } } : {}),
     stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met', nobody: 'not met' }, choirboy: false },
     log: [],
   };
@@ -604,6 +665,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (run.ray?.rooms.includes('photo')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) if (KESSLER_ROUTE.some((r) => r.kind === s.kind)) s.up = true;
   if (n.nora) deweysNight(n);
   if (n.john) johnsNight(n);
+  if (n.pruitt) pruittsNight(n);
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -665,7 +727,7 @@ function dawnCheck(n: Night): boolean {
     if (n.nora.hide && !n.nora.met) nr.lastDewey = n.nora.marks.includes('waterfront') || n.path.some(([r, l]) => stopAt(n.map, r, l)?.kind === 'waterfront') ? 'ferry' : n.nora.dirt ? 'dirt' : noraTier(n) === 0 ? 'shallow' : nr.lastDewey;
   }
   if (n.john && n.john.lastNote && !n.ending) endWith(n, 'the-last-note');
-  if (!n.ending && n.run.loop >= NIGHT.loopLimit) endWith(n, isJohn(n) ? 'john-too-many-loops' : isRay(n) ? 'ray-too-many-loops' : isNora(n) ? (n.run.nora?.cornered ? 'nora-too-many-loops' : 'strangers-grave') : n.run.guilt >= NIGHT.worstGuilt ? 'erased' : 'too-many-loops');
+  if (!n.ending && n.run.loop >= NIGHT.loopLimit) endWith(n, isPruitt(n) ? 'pruitt-too-many-loops' : isJohn(n) ? 'john-too-many-loops' : isRay(n) ? 'ray-too-many-loops' : isNora(n) ? (n.run.nora?.cornered ? 'nora-too-many-loops' : 'strangers-grave') : n.run.guilt >= NIGHT.worstGuilt ? 'erased' : 'too-many-loops');
   return true;
 }
 
@@ -682,10 +744,10 @@ function endWith(n: Night, id: EndingId): void {
 
 const sideOk = (d: CardDef, side: FightKind | null, deep = 0): boolean => !side || d.side === side || d.side === 'both' || (!!d.twin && !deep && sideOk(CARDS[d.twin]!, side, 1)); // John's faces are twins both ways
 /** The reward pool of whoever is playing. */
-const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? RAY_REWARDS : isNora(n) ? NORA_REWARDS : isJohn(n) ? JOHN_REWARDS : REWARD_POOL);
+const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? RAY_REWARDS : isNora(n) ? NORA_REWARDS : isJohn(n) ? JOHN_REWARDS : isPruitt(n) ? PRUITT_REWARDS : REWARD_POOL);
 const silverOf = (n: Night): readonly CardDef[] => poolOf(n).filter((d) => d.paper === 'silver');
 /** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
-export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : n.run.hero === 'john' ? JOHN_ITEMS : ITEMS);
+export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : n.run.hero === 'john' ? JOHN_ITEMS : n.run.hero === 'pruitt' ? PRUITT_ITEMS : ITEMS);
 
 /** Roll `count` different cards. `rules[i]` narrows slot i; paper comes from the odds table. */
 function rollCards(n: Night, odds: readonly (readonly [string, number])[], rules: ((d: CardDef) => boolean)[], why: string): Offer[] {
@@ -777,6 +839,14 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
       flaskFull: jn.flaskFull, memoryPlus: 0, firstTurnNerve,
     } satisfies Partial<FightSetup>);
   }
+  if (n.pruitt && n.run.pruitt) {
+    // Pruitt: no lie memories; the record, the Fees columns, the witness and the visitor's pass come in instead.
+    const pr = n.run.pruitt, held = isSuspect(src) || src === 'moreau' ? factsHeld(src) : [];
+    Object.assign(setup, {
+      hero: 'pruitt', facts: pr.record.length, holds: held.filter((x) => !pr.record.includes(x)), heldOnRecord: held.some((x) => pr.record.includes(x)),
+      deacon: pr.deacon, friend: pr.friend, witness: !!n.pruitt.witness, pass: !n.pruitt.passUsed, memories: [],
+    } satisfies Partial<FightSetup>);
+  }
   if (src === 'final') {
     // Only the final fight takes the clue memories and the Negative.
     setup.memories = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'the-negative'].filter((id) => n.run.memories.includes(id));
@@ -789,6 +859,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   if (n.ray) return [...rayOpeners(n, src, encounter), ...step.events];
   if (n.nora) return [...noraOpeners(n, src, encounter), ...step.events];
   if (n.john) return [...johnOpeners(n, src, encounter), ...step.events];
+  if (n.pruitt) return [...pruittOpeners(n, src, encounter), ...step.events];
   const once = (n.run.once ??= {});
   if (suspect && !once.askedLighter && n.deck.some((c) => c.id === 'matchbook')) {
     once.askedLighter = true;
@@ -909,6 +980,10 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const out = johnArrive(n, stop.kind);
     if (out) return out;
   }
+  if (n.pruitt) {
+    const out = pruittArrive(n, stop.kind);
+    if (out) return out;
+  }
 
   if (stop.kind === 'phone') {
     // The phone booth: it rings as you pass. The voice, cryptic; sometimes it offers a favor (Gameplay.md).
@@ -964,7 +1039,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (stop.kind === 'pawn') {
     // The shelf holds one card of each paper he sells (silver is never sold).
     s.cards = (['newsprint', 'casefile', 'photo'] as const).flatMap((paper) => rollCards(n, [[paper, 1]], [() => true], `Pawn shop, ${paper}`)).map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
-    const forSale = n.ray ? RAY_PAWN_KEEPSAKES : n.nora ? NORA_PAWN_KEEPSAKES : n.john ? JOHN_PAWN_KEEPSAKES : KEEPSAKES.filter((k) => !lockedKeepsake(n.run, k.id)).map((k) => k.id);
+    const forSale = n.ray ? RAY_PAWN_KEEPSAKES : n.nora ? NORA_PAWN_KEEPSAKES : n.john ? JOHN_PAWN_KEEPSAKES : n.pruitt ? PRUITT_PAWN_KEEPSAKES : KEEPSAKES.filter((k) => !lockedKeepsake(n.run, k.id)).map((k) => k.id);
     const [mixed, rng] = shuffle(n.rng, forSale.filter((id) => !n.keepsakes.includes(id)));
     n.rng = rng;
     s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
@@ -1039,6 +1114,10 @@ function endFight(n: Night): Event[] {
     const out = johnFought(n, f, mode, r);
     if (out) return out;
   }
+  if (n.pruitt) {
+    const out = pruittFought(n, mode, r);
+    if (out) return out;
+  }
   if (n.ray) {
     if (r.word !== undefined && r.word > n.ray.word) say(n, 'bad', `Word gets round: a cop with a tin is asking questions (Word ${r.word}).`);
     if (r.word !== undefined) n.ray.word = r.word;
@@ -1070,10 +1149,10 @@ function endFight(n: Night): Event[] {
       n.stats.fightsWon++; n.coyleDown = true;
       n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
       say(n, 'good', `Iron Mike Coyle is down. $${NIGHT.miniBossCash} from his coat. "All right. He's back of the crates."`);
-      const hook = n.ray ? 'coyle-brass' : n.nora ? 'tide-chart' : n.john ? 'net-needle' : CARGO_HOOK;
+      const hook = n.ray ? 'coyle-brass' : n.nora ? 'tide-chart' : n.john ? 'net-needle' : n.pruitt ? 'blackjack' : CARGO_HOOK;
       if (!n.keepsakes.includes(hook)) {
-        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(hook); say(n, 'good', n.ray ? RAY_KEEPSAKE_LINE[hook]! : n.nora ? NORA_KEEPSAKE_LINE[hook]! : n.john ? JOHN_KEEPSAKE_LINE[hook]! : 'His cargo hook is on the boards. You keep it.'); }
-        else { n.drop = hook; say(n, 'stop', `${n.ray ? 'His brass knuckles are' : n.nora ? 'His tide chart is' : n.john ? 'His net needle is' : 'His cargo hook is'} on the boards, and you are carrying four keepsakes. One has to stay behind.`); }
+        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(hook); say(n, 'good', n.ray ? RAY_KEEPSAKE_LINE[hook]! : n.nora ? NORA_KEEPSAKE_LINE[hook]! : n.john ? JOHN_KEEPSAKE_LINE[hook]! : n.pruitt ? PRUITT_KEEPSAKE_LINE[hook]! : 'His cargo hook is on the boards. You keep it.'); }
+        else { n.drop = hook; say(n, 'stop', `${n.ray ? 'His brass knuckles are' : n.nora ? 'His tide chart is' : n.john ? 'His net needle is' : n.pruitt ? 'His blackjack is' : 'His cargo hook is'} on the boards, and you are carrying four keepsakes. One has to stay behind.`); }
       }
       if (dawnCheck(n)) return [];
       n.fight = null;
@@ -1084,6 +1163,15 @@ function endFight(n: Night): Event[] {
         n.craneSaved = true;
         say(n, 'stop', `Coyle: ${NORA_CAST.coyle!['He falls']![0]!}`);
         say(n, 'stop', `Crane: ${NORA_CAST.crane![n.run.loop >= 3 ? 'About Dewey (loop 3 on)' : 'About Dewey (loops 1-2)']![0]!}`);
+        n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
+        delete n.later;
+        return [];
+      }
+      if (n.pruitt) {
+        // Pruitt: Coyle's down. Crane will talk in front of a witness; without one, he's already told his lawyer.
+        say(n, 'stop', `Coyle: ${unparen(PRUITT_CAST.coyle?.['He falls']?.[0] ?? 'All right. He\u2019s back of the crates.')}`);
+        if (n.pruitt.witness && !n.pruitt.walked) craneHeard(n);
+        else say(n, 'stop', `Crane: ${unparen(PRUITT_CAST.crane?.[n.run.loop >= 4 ? 'Loop 4 on' : 'Loop 2 on, at 10:00']?.[0] ?? 'You my lawyer?')}`);
         n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
         delete n.later;
         return [];
@@ -1167,7 +1255,7 @@ function endFight(n: Night): Event[] {
   }
 
   if (mode.src === 'moreau') {
-    if (!n.ray && !n.nora) for (const lie of r.honestLies) {
+    if (!n.ray && !n.nora && !n.pruitt) for (const lie of r.honestLies) {
       const mem = LIE_MEMORIES[lie];
       if (mem && !n.run.memories.includes(mem)) { n.run.memories.push(mem); n.stats.memoriesEarned.push(mem); say(n, 'good', `A memory to keep: ${CARDS[mem]!.name}.`); }
     }
@@ -1197,7 +1285,7 @@ function endFight(n: Night): Event[] {
 
   if (isSuspect(mode.src)) {
     const id = mode.src, def = SUSPECTS[id], st = n.suspects[id];
-    if (!n.ray && !n.nora) for (const lie of r.honestLies) {
+    if (!n.ray && !n.nora && !n.pruitt) for (const lie of r.honestLies) {
       const mem = LIE_MEMORIES[lie];
       if (mem && !n.run.memories.includes(mem)) { n.run.memories.push(mem); n.stats.memoriesEarned.push(mem); say(n, 'good', `A memory to keep: ${CARDS[mem]!.name}.`); }
     }
@@ -1935,6 +2023,245 @@ function johnRiddle(n: Night, which: JohnRiddle, answer: string | undefined): st
   return null;
 }
 
+// ---------- Harold Pruitt (Gameplay.md, Other playable characters; Script - Harold Pruitt) ----------
+
+/** His voice tonight: 0 Clean, 1 Retained (the Deacon's column leads), 2 Befriended (the friend's leads). */
+export const pruittTier = (n: { run: Run }): 0 | 1 | 2 => feesTier(n.run.pruitt?.deacon ?? 0, n.run.pruitt?.friend ?? 0);
+const once = (n: Night, key: string): boolean => {
+  const t = (n.run.pruitt!.taught ??= []);
+  if (t.includes(key)) return false;
+  t.push(key);
+  return true;
+};
+const sayRows = (n: Night, rows: readonly (readonly string[])[] | undefined, kind: NightLine['kind'] = 'stop'): void => {
+  for (const [who, line] of rows ?? []) if (line && !/^\(.*\)$/.test(line)) say(n, kind, `${who === 'Pruitt' ? '' : `${who}: `}${unparen(line)}`);
+};
+
+/** The Fees columns move (0 to 100, kept for good). Crossing 30, 50 and 70 shows the script's lines. */
+function pruittFees(n: Night, deacon: number, friend: number, why: string): void {
+  const pr = n.run.pruitt!;
+  const was = { deacon: pr.deacon, friend: pr.friend };
+  pr.deacon = Math.max(0, Math.min(100, pr.deacon + deacon));
+  pr.friend = Math.max(0, Math.min(100, pr.friend + friend));
+  if (pr.deacon === was.deacon && pr.friend === was.friend) return;
+  say(n, 'roll', `${why}: Deacon ${pr.deacon}${pr.deacon !== was.deacon ? ` (${pr.deacon > was.deacon ? '+' : ''}${pr.deacon - was.deacon})` : ''}, Friend ${pr.friend}${pr.friend !== was.friend ? ` (${pr.friend > was.friend ? '+' : ''}${pr.friend - was.friend})` : ''}.`);
+  if (was.deacon < PRUITT.shadowAt && pr.deacon >= PRUITT.shadowAt) say(n, 'bad', FEES_MOVES['Deacon column passes 30']![0]!);
+  for (const at of PRUITT.friendShows) if (was.friend < at && pr.friend >= at) say(n, 'good', FEES_MOVES[`Friend column passes ${at}`]![0]!);
+}
+
+/** Facts go on the record (they stay across loops). The first one plays the script's beat. */
+function onRecord(n: Night, facts: readonly number[], who: string): void {
+  const pr = n.run.pruitt!;
+  for (const x of facts) {
+    if (pr.record.includes(x)) continue;
+    pr.record.push(x);
+    const f = SEALED_FACTS[x - 1]!;
+    say(n, 'good', `On the record, fact ${x}: "${f.says[who] ?? f.crane}"`);
+  }
+  if (facts.length && once(n, 'fact')) sayRows(n, PRUITT_OPENING.fact, 'good');
+}
+
+/** 10:00 on Coyle's pier: the confession on loop 1 (it teaches by story), Crane's later-loop line, then what the attorney room gave him. */
+function pruittsNight(n: Night): void {
+  const pr = n.run.pruitt!, loop = n.run.loop;
+  if (loop === 1) { sayRows(n, PRUITT_OPENING.pier); sayRows(n, PRUITT_OPENING.pierTells); sayRows(n, PRUITT_OPENING.pierRule); }
+  else say(n, 'stop', `Crane: ${unparen(PRUITT_CAST.crane?.[loop >= 4 ? 'Loop 4 on' : 'Loop 2 on, at 10:00']?.[0] ?? 'You my lawyer?')}`);
+  say(n, 'stop', `${FEES_TIER_NAME[pruittTier(n)]}. Deacon ${pr.deacon}, Friend ${pr.friend}. ${pr.record.length} of ${FACT_COUNT} facts on the record.`);
+  if (pr.rooms.includes('book') && !n.keepsakes.includes('visitors-pass') && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push('visitors-pass');
+  for (const k of ['steno-pencil', 'loupe', 'calling-card'] as const) if ((n.run.unlocked ?? []).includes(k) && !n.keepsakes.includes(k) && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push(k);
+  if (pr.rooms.includes('transcript')) for (const row of n.map.rows) for (const s of row) if (s.kind === 'darkroom') s.up = true;
+}
+
+/** The attorney room at dawn (Script, section 2): Abrams behind the glass, the room's line, and the friend's note (his hints). */
+export function pruittRoom(run: Run, loop: number): { abrams: [string, string]; room: string; note: { text: string; reply: string; hand: boolean } | null; money: string } {
+  const pr = run.pruitt ?? { record: [], deacon: 0, friend: 0, rooms: [] };
+  const i = Math.min(loop, ABRAMS_GLASS.length) - 1;
+  const row = (start: string): string[] | undefined => FRIEND_NOTES.find((r) => r[0]!.startsWith(start));
+  const has = (x: number): boolean => pr.record.includes(x);
+  const rooms = pr.rooms;
+  let pick: string[] | undefined;
+  if (loop === 1) pick = undefined;
+  else if (pr.record.length < 2) pick = row('Fewer than 2');
+  else if (!pr.walked) pick = row('No witness');
+  else if (!has(1) && !has(2)) pick = row('Facts 1 and 2');
+  else if (!rooms.includes('book')) pick = row('The sign-in book');
+  else if (!rooms.includes('glass')) pick = row('The frosted glass');
+  else if (!rooms.includes('transcript')) pick = row('The transcript');
+  else if (!rooms.includes('lining')) pick = row('The cigarette case');
+  else if (pr.friend >= PRUITT.friendShows[1] && !pr.friendMet) pick = row('Friend column 50');
+  const first = row('First night');
+  return {
+    abrams: [unparen(ABRAMS_GLASS[i]![0]!), unparen(ABRAMS_GLASS[i]![1]!)],
+    room: ATTORNEY_ROOM[Math.min(loop, ATTORNEY_ROOM.length) - 1]!,
+    note: pick ? { text: pick[1]!.replace(/^"|"$/g, ''), reply: pick[2]!, hand: pr.friend >= PRUITT.friendShows[0] } : null,
+    money: first?.[2] ?? '',
+  };
+}
+
+/** The two envelopes, before the first step: the Deacon's on the pier, the friend's under the attorney-room door. */
+function pruittEnvelope(n: Night, which: 'deacon' | 'friend'): string | null {
+  const pn = n.pruitt!;
+  if (which === 'deacon') {
+    if (pn.deaconEnv) return 'Already in my coat';
+    pn.deaconEnv = true;
+    n.cash += PRUITT.deaconEnvelope.cash; n.stats.cashEarned += PRUITT.deaconEnvelope.cash;
+    if (n.run.loop === 1 && once(n, 'deaconEnv')) sayRows(n, PRUITT_OPENING.pierEnvelope); else say(n, 'stop', FEES_MOVES['He takes a Deacon envelope']![int(n, 0, 1)] ?? '');
+    say(n, 'good', `The Deacon's envelope: $${PRUITT.deaconEnvelope.cash}.`);
+    pruittFees(n, PRUITT.deaconEnvelope.deacon, 0, 'The Deacon’s money');
+    return null;
+  }
+  if (pn.friendEnv) return 'Already in my coat';
+  pn.friendEnv = true;
+  n.cash += PRUITT.friendEnvelope.cash; n.stats.cashEarned += PRUITT.friendEnvelope.cash;
+  if (once(n, 'friendEnv')) sayRows(n, PRUITT_OPENING.envelope); else say(n, 'stop', FEES_MOVES['He takes the friend\'s envelope']![0]!);
+  say(n, 'good', `The friend's envelope: $${PRUITT.friendEnvelope.cash}.`);
+  pruittFees(n, 0, PRUITT.friendEnvelope.friend, 'The friend’s money');
+  return null;
+}
+
+/** The attorney room's riddles: the sign-in book, the frosted glass, the transcript box, then the cigarette case's lining. */
+function pruittRiddle(n: Night, which: PruittRiddle, answer: string | undefined): string | null {
+  const pr = n.run.pruitt!;
+  if (!PRUITT_RIDDLES.includes(which) || pr.rooms.includes(which)) return 'Already open';
+  if (which === 'transcript' && !pr.rooms.includes('glass')) return 'Twelve hundred pages. Which one?';
+  if (which === 'lining' && !(['book', 'glass', 'transcript'] as const).every((x) => pr.rooms.includes(x))) return 'It’s only a lining. Not yet';
+  const want = (PRUITT_RIDDLE_ANSWER as Record<string, string>)[which];
+  const got = (answer ?? '').replace(/[^0-9]+/g, ',').replace(/^,|,$/g, '');
+  if (want && got !== want) return which === 'book' ? 'I came those Thursdays' : which === 'glass' ? 'Backwards, it says something else' : 'Not that page';
+  pr.rooms.push(which);
+  const prize = PRUITT_RIDDLE_PRIZE[which];
+  if (prize.keepsake) {
+    unlock(n, prize.keepsake);
+    if (!n.keepsakes.includes(prize.keepsake) && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push(prize.keepsake);
+  }
+  if (which === 'transcript') for (const r of n.map.rows) for (const s of r) if (s.kind === 'darkroom') s.up = true;
+  const row = PRUITT_RIDDLE_ROWS.find((r) => r[0]!.toLowerCase().includes(which === 'book' ? 'sign-in' : which === 'glass' ? 'glass' : which === 'transcript' ? 'transcript' : 'lining'));
+  say(n, 'good', row?.[2] ?? prize.text);
+  return null;
+}
+
+/** Crane says it in front of the witness: 2 sealed facts on the record (3 with Edith's steno machine). */
+function craneHeard(n: Night): void {
+  const pn = n.pruitt!, pr = n.run.pruitt!, w = pn.witness!;
+  const key = w === 'keane' ? 'A priest (Father Keane)' : w === 'edith' ? 'The court reporter (Edith Pell)' : 'Vivian Lark';
+  say(n, 'stop', `Crane: ${unparen(CRANE_WITNESS.Before ?? '')}`);
+  say(n, 'stop', unparen(WITNESS_WALK[key]?.pier ?? ''));
+  const k = w === 'edith' ? PRUITT.craneFactsEdith : PRUITT.craneFacts;
+  const facts = SEALED_FACTS.map((x) => x.n).filter((x) => !pr.record.includes(x)).slice(0, k);
+  onRecord(n, facts, 'crane');
+  say(n, 'stop', `Crane: ${unparen(CRANE_WITNESS.After ?? '')}`);
+  say(n, 'good', unparen(WITNESS_WALK[key]?.after ?? ''));
+  pn.walked = true; pn.witness = null; pr.walked = true;
+}
+
+/** Pruitt steps onto a stop: his line by Fees tier, the friend, Edith, the phone booth, and the witness walk on the pier. */
+function pruittArrive(n: Night, kind: StopKind): Event[] | null {
+  const pn = n.pruitt!, pr = n.run.pruitt!;
+  if (n.clock >= PRUITT.hearing && !pn.heard) {
+    // Five o'clock: wherever he was walking, he walks to the night judge's house.
+    say(n, 'stop', PRUITT_ARRIVE.judge?.[pruittTier(n)]?.[n.run.loop >= 3 ? 1 : 0] ?? 'The night judge\u2019s house.');
+    n.mode = { m: 'scene', k: 'pruitt-judge' };
+    return [];
+  }
+  const line = PRUITT_ARRIVE[kind]?.[pruittTier(n)]?.[n.run.loop >= 3 ? 1 : 0];
+  if (line) say(n, 'stop', line);
+  if (kind === 'darkroom') say(n, 'stop', `Edith: ${unparen(n.run.loop >= 3 ? EDITH['Loop 3 on']! : EDITH['Edith, first visit']!)}`);
+  // The friend: from Friend 70 (20 with the case-lining proof), Kessler is on his route, and Pruitt can sit down with him.
+  const ready = pr.friend >= PRUITT.friendShows[2] || (pr.rooms.includes('lining') && pr.friend >= PRUITT.friendProof);
+  const k = ready && !pn.friendMet && FRIEND_ROUTE.find((r) => r.kind === kind && n.clock >= r.from && n.clock <= r.to);
+  if (k) {
+    pn.friendMet = true; pr.friendMet = true;
+    const K = PRUITT_CAST.kessler ?? {};
+    say(n, 'stop', `Kessler: ${unparen(K['First meeting (Friend 70+, at a stop)']?.[0] ?? '')}`);
+    say(n, 'stop', `Kessler: ${unparen(K['Pruitt asks why']?.[0] ?? '')}`);
+    if (pr.rooms.includes('lining')) say(n, 'stop', `Kessler: ${unparen(K['Pruitt says he knows (after the case lining)']?.[0] ?? '')}`);
+    n.mode = { m: 'scene', k: 'pruitt-friend' };
+    return [];
+  }
+  if (kind === 'phone') {
+    n.clock += NIGHT.phoneMinutes;
+    if (pn.stranger) { say(n, 'stop', 'The phone booth. A dial tone, and somebody else’s cigarette in the tray.'); n.mode = { m: 'map' }; return []; }
+    n.mode = { m: 'scene', k: 'pruitt-phone' };
+    return [];
+  }
+  if (kind === 'precinct') { say(n, 'stop', 'The precinct. Nothing I can say in there that I’m allowed to say.'); n.mode = { m: 'map' }; return []; }
+  if (kind === 'waterfront' && pn.witness && !pn.walked && n.clock < NIGHT.crane && !n.craneSaved) {
+    // The Deacon's men break up the walk from Deacon 30 (beat them and the walk goes on).
+    if (pr.deacon >= PRUITT.shadowAt && !pn.menMet) {
+      pn.menMet = true;
+      say(n, 'bad', `${unparen(CRANE_WITNESS['If the Deacon\'s men break it up'] ?? '')}`);
+      n.pending = { row: n.row, lane: n.lane! };
+      n.path.pop(); n.stats.stops--;
+      return begin(n, 'deacons-men', 'street');
+    }
+    if (n.coyleDown) { craneHeard(n); n.mode = { m: 'map' }; return []; }
+  }
+  return null;
+}
+
+/** The shared cast as they sit down or square up (Script, section 4). */
+function pruittOpeners(n: Night, src: FightSource, encounter: string): Event[] {
+  const out: Event[] = [];
+  const loop = n.run.loop, pr = n.run.pruitt!;
+  if (src === 'street' && once(n, 'street')) {
+    for (const [who, line] of [...(PRUITT_OPENING.street ?? []), ...(PRUITT_OPENING.streetHalf ?? [])]) if (!/^\(.*\)$/.test(line!)) out.push({ t: 'say', who: who === 'Pruitt' ? 'pruitt' : 'them', text: unparen(line!) });
+  }
+  if (encounter === 'deacons-men') {
+    const l = pr.deacon >= PRUITT.shadowAt ? DEACONS_MEN_TO_PRUITT['Shadowing (Deacon column 30+)'] : DEACONS_MEN_TO_PRUITT['Fight starts'];
+    if (l?.length) out.push({ t: 'say', who: 'them', text: l[int(n, 0, l.length - 1)]! });
+    return out;
+  }
+  const key = src === 'moreau' || (isSuspect(src) && src !== 'nobody') ? src : encounter === 'choirboy' ? 'choirboy' : encounter === 'coyle' ? 'coyle' : '';
+  const cast = key ? PRUITT_CAST[key] : undefined;
+  if (cast) {
+    const was = n.run.failed?.[failKey(src, encounter)];
+    const mine = was && was.loop < loop ? Object.entries(cast).find(([k]) => k.startsWith("Pruitt's opener") && k.includes(was.how === 'beat' ? 'beat' : 'walked')) : undefined;
+    if (mine) out.push({ t: 'say', who: 'pruitt', text: unparen(mine[1][0]!) });
+    const open = (cast.Opener ?? cast['The fight starts'])?.[0];
+    if (open) out.push({ t: 'say', who: 'them', text: unparen(open) });
+    if (key === 'deacon' && pr.deacon >= PRUITT.shadowAt && cast['Leverage, to him']) out.push({ t: 'say', who: 'them', text: unparen(cast['Leverage, to him']![int(n, 0, cast['Leverage, to him']!.length - 1)]!) });
+    if (loop >= DEJA_VU_LOOP && cast['Deja vu (loop 5)']) out.push({ t: 'say', who: 'them', text: unparen(cast['Deja vu (loop 5)']![0]!) });
+    return out;
+  }
+  const nob = johnNobody(PRUITT_NOBODIES, encounter);
+  if (nob && src !== 'ambush') out.push({ t: 'say', who: 'them', text: loop >= DEJA_VU_LOOP ? nob.dejaVu : nob.opener });
+  return out;
+}
+
+/** What a Pruitt fight changes on the map: the Fees columns, facts on the record, the pass, the walk, his suspects. */
+function pruittFought(n: Night, mode: Extract<Mode, { m: 'fight' }>, r: ReturnType<typeof fightResult>): Event[] | null {
+  const pn = n.pruitt!;
+  if (r.deacon || r.friend) pruittFees(n, r.deacon ?? 0, r.friend ?? 0, 'Billable');
+  if (r.passUsed) pn.passUsed = true;
+  const who = mode.src === 'moreau' || isSuspect(mode.src) ? mode.src : '';
+  if (r.said?.length) onRecord(n, r.said, who);
+  // The Deacon's men on the pier: lose, and the witness goes home.
+  if (n.fight?.encounter === 'deacons-men' && pn.witness && !pn.walked) {
+    if (r.outcome !== 'won') {
+      say(n, 'bad', `${DEACONS_MEN_TO_PRUITT['They break up the witness walk']?.[0] ?? 'Everybody home.'} ${WITNESS_NAME[pn.witness]} goes home in their cab.`);
+      pn.witness = null; n.pending = null;
+    } else say(n, 'good', DEACONS_MEN_TO_PRUITT['They lose']?.[int(n, 0, 1)] ?? 'They step back.');
+    return null;
+  }
+  if (who && r.outcome === 'won' && !r.paidOff) {
+    n.stats.fightsWon++;
+    if (who === 'moreau') { n.moreau.broken = true; n.stats.moreau = 'broken'; }
+    else { n.suspects[who as SuspectId].broken = true; n.stats.suspects[who as SuspectId] = 'broken'; }
+    // Broken cleanly (DRAFT: with a fact said in the same fight): Moreau's loupe, Vivian's calling card.
+    const drop = r.said?.length ? (who === 'moreau' ? 'loupe' : who === 'vivian' ? 'calling-card' : null) : null;
+    if (drop && !n.keepsakes.includes(drop)) {
+      unlock(n, drop);
+      if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(drop); say(n, 'good', PRUITT_KEEPSAKE_LINE[drop]!); }
+      else { n.drop = drop; say(n, 'stop', `${PRUITT_KEEPSAKE_LINE[drop]!} I carry four things already. One has to stay.`); }
+    }
+    if (dawnCheck(n)) return [];
+    n.fight = null;
+    n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: `${who === 'moreau' ? 'Moreau' : SUSPECTS[who as SuspectId].short} talks. Take one.` };
+    return [];
+  }
+  return null;
+}
+
 // ---------- stops ----------
 
 function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' }>): string | Event[] {
@@ -1966,6 +2293,19 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     if (n.choirboyDown) return 'The Choirboy is already down';
     say(n, 'stop', 'You walk up to the back room door. The Choirboy stops humming.');
     return begin(n, 'choirboy', 'choirboy');
+  }
+  if (a.do === 'witness') {
+    // Pruitt: ask a witness to walk to the pier with him (once a night, before 3:15).
+    if (!n.pruitt) return 'Not tonight';
+    const w = (Object.keys(WITNESS_AT) as Witness[]).find((x) => WITNESS_AT[x] === s.kind);
+    if (!w || (w === 'vivian' && !s.who.includes('vivian'))) return 'Nobody here to ask';
+    if (n.pruitt.walked || n.pruitt.witness) return n.pruitt.witness ? 'Somebody is already on my arm' : 'Crane has said it once tonight';
+    if (n.crane) return 'Too late. The old man is dead';
+    pay();
+    n.pruitt.witness = w;
+    say(n, 'stop', `${WITNESS_NAME[w]}: ${unparen(WITNESS_WALK[WITNESS_NAME[w] === 'Father Keane' ? 'A priest (Father Keane)' : WITNESS_NAME[w] === 'Edith Pell' ? 'The court reporter (Edith Pell)' : 'Vivian Lark']?.agree ?? 'Yes.')}`);
+    n.mode = { m: 'map' };
+    return [];
   }
   switch (`${s.kind}/${a.do}`) {
     case 'waterfront/coyle': {
@@ -2090,6 +2430,11 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
         else if (roll === 2) { c.finish = 'fog'; if (n.nora) delete c.fades; else c.fades = true; s.note = n.ray ? `${TYPING_POOL['Struck out']} ${name}, struck out.` : n.nora ? `${PRINTER.Overprinted} ${name}, overprinted.` : `${name} comes out fogged.`; }
         else { c.was = c.id; c.id = 'wound'; c.up = false; c.finish = 'ruined'; delete c.fades; s.note = n.ray ? `The page jams and tears in the platen. ${name} is ruined: a Wound for the night.` : n.nora ? `The plate slips and smears. ${name} is ruined: a Wound for the night.` : `${name} goes black in the tray. Ruined: a Wound for the night.`; }
       }
+      if (n.pruitt) {
+        // Edith's finishes: Certified copy (Fuse), Read back / Stricken from the record (Push).
+        s.note = c.finish === 'double' ? `${EDITH['Certified copy']} ${name}: a certified copy.` : c.finish === 'solar' ? `${EDITH['Read back']} ${name}, read back.` : c.finish === 'fog' ? `${EDITH['Stricken from the record']} ${name}, stricken.` : s.note;
+        if (n.run.pruitt?.rooms.includes('transcript') && !n.pruitt.edithFree) { n.pruitt.edithFree = true; s.upgrades++; s.note += ' She doesn\u2019t charge me the time.'; break; }
+      }
       n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
       break;
@@ -2142,7 +2487,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
         n.keepsakes.push(id);
       }
       pay(); s.keepsakes[a.i!] = null;
-      s.note = n.ray ? RAY_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.nora ? NORA_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : `Bought: ${KEEPSAKES.find((k) => k.id === id)!.name}.`;
+      s.note = n.pruitt ? PRUITT_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.ray ? RAY_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.nora ? NORA_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : `Bought: ${KEEPSAKES.find((k) => k.id === id)!.name}.`;
       break;
     }
     case 'pawn/tip':
@@ -2201,6 +2546,8 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (n.craneSaved) n.log.push({ clock: NIGHT.crane, kind: 'good', text: '3:15. A quarter past three comes and goes. Silas Crane is still breathing, with his name on a confession.' });
       else n.log.push({ clock: NIGHT.crane, kind: 'bad', text: there ? '3:15. On the waterfront, Crane is dead. You were there, and still too late.' : '3:15. On the waterfront, Crane is dead. You were somewhere else.' });
     }
+    // Pruitt: at 5:00 the night judge hears the stay at his house, wherever he was walking.
+    if (n.pruitt && n.mode.m === 'map' && !n.pruitt.heard && !n.ending && n.clock >= PRUITT.hearing && n.clock < NIGHT.minutes) n.mode = { m: 'scene', k: 'pruitt-judge' };
     // The voice's final call (Writing.md): Crane is dead, the accusation is made, and it is five o'clock.
     if (n.mode.m === 'map' && !n.called && !n.ending && n.crane && !n.craneSaved && n.run.accused === 'him' && n.clock >= NIGHT.finalCallAt && n.clock < NIGHT.minutes) {
       n.called = true;
@@ -2296,6 +2643,13 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     const why = johnRiddle(n, action.which, action.answer);
     return why ? fail(why) : done();
   }
+  if (action.t === 'pruittRiddle' || action.t === 'envelope') {
+    if (!n.pruitt) return fail('Not tonight');
+    if (n.mode.m !== 'map' || n.row !== 0) return fail('Only before the first step');
+    const why = action.t === 'envelope' ? pruittEnvelope(n, action.which) : pruittRiddle(n, action.which, action.answer);
+    return why ? fail(why) : done();
+  }
+  if (n.pruitt && (action.t === 'riddle' || action.t === 'accuse' || action.t === 'boon' || action.t === 'rayRiddle' || action.t === 'callbox' || action.t === 'noraRiddle' || action.t === 'blotter')) return fail('Not in Pruitt\u2019s night');
   if (n.john && (action.t === 'riddle' || action.t === 'accuse' || action.t === 'boon' || action.t === 'rayRiddle' || action.t === 'callbox' || action.t === 'noraRiddle' || action.t === 'blotter')) return fail('Not in John\'s night');
   if (action.t === 'noraRiddle' || action.t === 'blotter') {
     if (!n.nora) return fail('Not tonight');
@@ -2518,6 +2872,44 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         n.mode = { m: 'map' };
         return done();
       }
+      // ---- Pruitt ----
+      case 'pruitt-judge/file': case 'pruitt-judge/say': case 'pruitt-judge/leave': {
+        const pn = n.pruitt!, pr = n.run.pruitt!;
+        pn.heard = true;
+        if (pick === 'say') { endWith(n, 'out-of-turn'); return done(); }
+        if (pick === 'leave') { say(n, 'stop', 'I don\u2019t knock. The brass fist can wait one more night.'); n.mode = { m: 'map' }; return done(); }
+        if (pn.withFriend) { endWith(n, 'the-friends-name'); return done(); }
+        if (pr.deacon >= PRUITT.retainerAt && pr.deacon > pr.friend) { endWith(n, 'on-retainer'); return done(); }
+        if (pr.record.length >= PRUITT.stayFacts) { endWith(n, 'stay-granted'); return done(); }
+        for (const [who, line] of PRUITT_OPENING.judge ?? []) say(n, 'stop', `${who === 'Pruitt' ? '' : `${who}: `}${unparen(line!)}`);
+        say(n, 'bad', `${pr.record.length} of ${FACT_COUNT} facts on the record. He needs ${PRUITT.stayFacts}.`);
+        n.mode = { m: 'map' };
+        return done();
+      }
+      case 'pruitt-friend/walk': {
+        const pr = n.run.pruitt!;
+        if (!(pr.rooms.includes('lining') || n.run.loop >= 7)) return fail('He won\u2019t come. Not yet. I can\u2019t prove what I know');
+        if (pr.friend <= pr.deacon) return fail('He won\u2019t walk with a man on the Deacon\u2019s books');
+        n.pruitt!.withFriend = true;
+        for (const [who, line] of FRIENDS_NAME) say(n, 'stop', `${who === 'Pruitt' ? '' : `${who}: `}${unparen(line!)}`);
+        n.mode = { m: 'map' };
+        return done();
+      }
+      case 'pruitt-friend/let':
+        say(n, 'stop', 'I let him finish his drink. He\u2019ll be here tomorrow. He always is.');
+        n.mode = { m: 'map' };
+        return done();
+      case 'pruitt-phone/cash': case 'pruitt-phone/heat': case 'pruitt-phone/no': {
+        n.pruitt!.stranger = true;
+        if (pick === 'no') { say(n, 'stop', 'I hang up. A lawyer never takes an offer he didn\u2019t solicit.'); n.mode = { m: 'map' }; return done(); }
+        if (pick === 'cash') { if (n.cash < PRUITT.strangerCash) return fail('Not enough cash'); n.cash -= PRUITT.strangerCash; }
+        else addHeat(n, PRUITT.strangerHeat, 'The stranger\u2019s price');
+        unlock(n, 'steno-pencil');
+        if (!n.keepsakes.includes('steno-pencil')) { if (n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push('steno-pencil'); else n.drop = 'steno-pencil'; }
+        say(n, 'good', PRUITT_KEEPSAKE_LINE['steno-pencil']!);
+        n.mode = { m: 'map' };
+        return done();
+      }
       default: return fail('Not one of the choices');
     }
   }
@@ -2560,12 +2952,14 @@ export function stepNight(night: Night, action: NightAction): NightStep {
           : action.id === 'speed-loader' || action.id === 'smelling-salts' || action.id === 'handcuffs' ? { t: 'ray-item', id: action.id }
           : action.id === 'candle-stub' || action.id === 'sealed-envelope' || action.id === 'holy-water' || action.id === 'hush-money' ? { t: 'nora-item', id: action.id, ...(action.target !== undefined ? { target: action.target } : {}) }
           : action.id === 'black-coffee' || action.id === 'pint-of-rye' || action.id === 'aspirin' ? { t: 'john-item', id: action.id }
+          : action.id === 'aspirin-bottle' || action.id === 'iodine' || action.id === 'deacons-envelope' ? { t: 'pruitt-item', id: action.id }
           : { t: 'item', id: action.id };
         const step = stepFight(f, fa);
         if (step.error) return fail(step.error);
         n.fight = step.state;
         if (action.t === 'fightItem') {
           n.items.splice(n.items.indexOf(action.id), 1);
+          if (n.pruitt) say(n, 'stop', PRUITT_ITEM_LINES[ITEM[action.id]!.name] ?? `Used: ${ITEM[action.id]!.name}.`); else
           say(n, 'stop', n.ray && RAY_ITEM_LINES[ITEM[action.id]!.name] ? RAY_ITEM_LINES[ITEM[action.id]!.name]! : n.nora && NORA_ITEM_LINES[ITEM[action.id]!.name] ? NORA_ITEM_LINES[ITEM[action.id]!.name]! : n.john && JOHN_ITEM_LINES[ITEM[action.id]!.name] ? JOHN_ITEM_LINES[ITEM[action.id]!.name]! : `Used: ${ITEM[action.id]!.name}.`);
         }
         return done(step.events);
@@ -2614,6 +3008,26 @@ export function stepNight(night: Night, action: NightAction): NightStep {
           if (line) say(n, 'good', line);
           n.items.splice(n.items.indexOf(action.id), 1);
           if (n.john.blackoutDue === undefined && n.mode.m === 'map') dawnCheck(n);
+          return done();
+        }
+        if (n.pruitt && PRUITT_ITEMS.some((x) => x.id === action.id)) {
+          if (action.id === 'taxi-fare') return fail('Use it on a walk to another lane');
+          if (action.id === 'aspirin-bottle' || action.id === 'deacons-envelope') return fail('Only in a fight');
+          if (action.id === 'iodine') {
+            const w = n.deck.find((c) => c.id === 'wound');
+            if (!w) return fail('You have no Wound');
+            n.deck = n.deck.filter((c) => c !== w);
+          } else {
+            // The subpoena: served on a suspect where he is, he stays put an hour longer.
+            if (n.mode.m !== 'stop') return fail('Serve it where he is');
+            const st = n.mode.s, id = st.who.find((x) => x !== 'nobody');
+            if (!id) return fail('Nobody here to serve');
+            const stage = suspectAt(n, id, st.kind);
+            if (stage < 0) return fail('Nobody here to serve');
+            n.pruitt.held = { id, place: st.kind, stage, until: SUSPECTS[id].schedule[stage]!.to + PRUITT.subpoenaMinutes };
+          }
+          say(n, 'good', PRUITT_ITEM_LINES[ITEM[action.id]!.name] ?? `Used: ${ITEM[action.id]!.name}.`);
+          n.items.splice(n.items.indexOf(action.id), 1);
           return done();
         }
         if (action.id === 'lost-found' && n.nora) {
@@ -2669,7 +3083,8 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       const cab = !!action.cab;
       if (cab && !opt.cab) return fail('A cab needs a cab fare, and another lane to go to');
       if (cab) {
-        const lift = n.items.includes('cab-fare') ? 'cab-fare' : 'patrol-lift';
+        const lift = n.items.includes('cab-fare') ? 'cab-fare' : n.items.includes('taxi-fare') ? 'taxi-fare' : 'patrol-lift';
+        if (lift === 'taxi-fare') say(n, 'stop', PRUITT_ITEM_LINES['Taxi fare']!);
         n.items.splice(n.items.indexOf(lift), 1);
         if (lift === 'patrol-lift') {
           say(n, 'stop', rayTier(n) === 0 ? 'A prowl car at the curb. "Get in. The lieutenant wants to know where you\'re going."' : 'A prowl car at the curb. "Get in, Doyle. We didn\'t see you."');
@@ -2683,7 +3098,9 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         say(n, 'good', `The ferry, on the timetable\u2019s word: no walking time.${mark ? ` From the rail I can see the ${STOP_NAME[mark.kind].toLowerCase()}. You were there, Dewey.` : ''}`);
         if (mark) for (const r of n.map.rows) for (const x of r) if (x.kind === mark.kind) x.up = true;
       }
-      const minutes = cab || opt.free ? 0 : opt.minutes;
+      // Pruitt: a witness on his arm walks slower (Vivian's calling card: no extra time).
+      const slow = n.pruitt?.witness && !n.pruitt.walked && !n.keepsakes.includes('calling-card') ? PRUITT.walkMinutes : 0;
+      const minutes = cab || opt.free ? 0 : opt.minutes + slow;
       n.clock += minutes;
       say(n, 'walk', cab ? `A cab to the ${LANE_NAME[opt.lane]}: no walking time.` : `You walk ${opt.crossed ? `across ${opt.crossed} lane${opt.crossed === 1 ? '' : 's'}` : 'on'}: ${minutes} minutes.`);
       if (dawnCheck(n)) return done();
