@@ -12,6 +12,7 @@ import { footstep, sfx } from './audio';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { RAY_BEDROOM } from '../data/ray-lines';
+import { TANK_ROOM } from '../data/john-lines';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -891,6 +892,50 @@ export function installRoom(stage: HTMLElement): void {
     const pull = cutout(cordT, 0.22, 2.6); pull.position.set(0.6, -1.3, 0.6); pull.rotation.y = -Math.PI / 4; hatch.add(pull); }
   { const lamp2 = new THREE.PointLight(0xe9dcb8, 30, 9, 1.4); lamp2.position.set(WR - 4, 4.5, WF - 4); rayRoom.add(lamp2); }
   rayUses.push({ obj: hatch, name: 'A hatch in the closet ceiling', act: () => { anim(600, (k) => { hatch.rotation.x = there(k) * 0.05; }); openWhat('rriddle-hatch'); } });
+  // ---- John Doe's drunk tank (person picked a photo-cutout room, Dec 11). Same walls and map table: the slat bench where
+  // the sink was, the tally wall scratched over it, a row of bricks over the drain in the back left corner, and bars
+  // across the front of the room with the sergeant's shelf of property envelopes behind them. Flat cutouts of licensed
+  // Adobe Stock photos (art/game/john/room, ids in art/game/kit/SOURCES.md).
+  const JR = 'game/john/room/';
+  const TANK_BUCKET = 'The bucket. Somebody had a worse night than me. Might\u2019ve been me.';   // new line (loose-ends thread), shown to the person with the draft
+  const johnRoom = new THREE.Group(); johnRoom.visible = false; scene.add(johnRoom);
+  const johnUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
+  const jstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
+    const c = cutout(tex(JR + src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); johnRoom.add(c); return c;
+  };
+  const tankLine = { line: TANK_ROOM[0]! };
+  const jbench = jstand('bench.webp', 7.6, 5.5, WL + 1.7, FLOOR + 2.75, 0.4, Math.PI / 2);
+  johnUses.push({ obj: jbench, name: 'The bench: your napkins, laid out on it', act: () => { say(tankLine.line); clickIn('[data-what="n-deck"]')(); } });
+  const tally = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.5), new THREE.MeshStandardMaterial({ map: tex(JR + 'tally.webp'), color: 0x9a9690, roughness: 0.98, transparent: true, alphaTest: 0.4 }));
+  tally.position.set(WL + 0.04, 4.4, 0.4); tally.rotation.y = Math.PI / 2; tally.receiveShadow = true; johnRoom.add(tally);
+  johnUses.push({ obj: tally, name: 'The tally wall: scratches, rows of them', act: () => { openWhat('jriddle-tally'); } });
+  const drain = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ map: tex(JR + 'drain.webp'), color: 0x8a8680, roughness: 0.6 }));
+  drain.rotation.x = -Math.PI / 2; drain.position.set(WL + 4.6, FLOOR + 0.02, WB + 2.4); drain.receiveShadow = true; johnRoom.add(drain);
+  johnUses.push({ obj: drain, name: 'The drain grate: four bolts', act: () => { anim(500, (k) => { drain.position.y = FLOOR + 0.02 + there(k) * 0.04; }); openWhat('jriddle-drain'); } });
+  // a row of bricks low on the back wall over the drain; the third one sits proud of the others
+  const bricks = new THREE.Group(); johnRoom.add(bricks);
+  let looseBrick: THREE.Mesh | null = null;
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) {
+    const b = cutout(tex(JR + 'brick.webp'), 1.9, 0.76); (b.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
+    const loose = row === 0 && i === 2;
+    b.position.set(WL + 2.2 + i * 1.95 + (row ? 0.95 : 0), FLOOR + 1.0 + row * 0.8, WB + (loose ? 0.32 : 0.08)); bricks.add(b);
+    if (loose) looseBrick = b;
+  }
+  johnUses.push({ obj: bricks, name: 'A row of bricks over the drain. One sits proud', act: () => { if (looseBrick) anim(500, sway(looseBrick, 0.03)); openWhat('jriddle-brick'); } });
+  // the bars across the front of the room (floor to ceiling), the sergeant's shelf of property envelopes behind them
+  for (let i = 0; i < 10; i++) {
+    const bars = cutout(tex(JR + 'bars.webp'), 3.0, RH); bars.position.set(WL + 1.5 + i * 3.0, MID, WF - 2.4); bars.rotation.y = Math.PI;
+    bars.raycast = () => { /* you reach through them */ }; johnRoom.add(bars);
+  }
+  const env = new THREE.Group(); env.position.set(5.5, 1.68, WF - 0.6); johnRoom.add(env);
+  for (const [dx, dy, r] of [[-1.0, 0.36, 0.05], [-0.1, 0.4, -0.04], [0.8, 0.34, 0.08]] as const) {
+    const e = cutout(tex(JR + 'envelope.webp'), 1.4, 0.7); (e.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
+    e.position.set(dx, dy, 0); e.rotation.set(0, Math.PI, r); env.add(e);
+  }
+  johnUses.push({ obj: env, name: 'The property box: envelopes by year, through the bars', act: () => { anim(500, sway(env, 0.02)); openWhat('jriddle-envelope'); } });
+  const bucket = jstand('bucket.webp', 1.7, 1.78, WL + 2.6, FLOOR + 0.89, WF - 4.2, Math.PI * 0.8);
+  johnUses.push({ obj: bucket, name: 'The bucket', act: () => { anim(500, sway(bucket, 0.04)); say(TANK_BUCKET); } });
+  { const bulb = new THREE.PointLight(0xe9dcb8, 26, 10, 1.4); bulb.position.set(WL + 4, 5.5, WB + 4); johnRoom.add(bulb); }
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
   const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
@@ -900,10 +945,12 @@ export function installRoom(stage: HTMLElement): void {
     if (!nt) return;
     const hero = nt.dataset.hero ?? 'kessler', lp = Number(nt.dataset.loop ?? 1);
     bedLine.line = RAY_BEDROOM[Math.min(RAY_BEDROOM.length - 1, lp >= 5 ? 2 : lp >= 2 ? 1 : 0)]!;
+    tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
-    dressed = hero; const ray = hero === 'ray';
-    for (const o of kesslerOnly) o.visible = !ray;
-    rayRoom.visible = ray; lampCut.visible = !ray && !top;
+    dressed = hero; const own = hero !== 'kessler';
+    for (const o of kesslerOnly) o.visible = !own;
+    rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john';
+    lampCut.visible = !own && !top;
     dirty = true; renderer.shadowMap.needsUpdate = true;
   };
   // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
@@ -935,6 +982,7 @@ export function installRoom(stage: HTMLElement): void {
   const held = new Set<string>();
   const solid = (x: number, z: number): boolean =>
     x < WL + 0.9 || x > WR - 0.9 || z < WB + 0.9 || z > WF - 0.9 ||
+    (dressed === 'john' && z > WF - 3.1) ||                             // John's tank: the bars
     (x > -9.3 && x < 9.3 && z > -6.3 && z < 6.3) ||                  // the table
     (x < SX + 2.0 && z > -5.3 && z < 5.3) ||                            // the sink counter
     (x < WL + 6.3 && z < WB + 3.6) || (x > WR - 3.2 && z < WB + 3.4) ||  // the enlarger's bench, the filing cabinet
@@ -956,7 +1004,7 @@ export function installRoom(stage: HTMLElement): void {
   window.addEventListener('blur', () => held.clear());
   function setTop(on: boolean): void {
     top = on; dirty = true; if (on) didTop = true;
-    lampCut.visible = cord.visible = cone.visible = !on; if (dressed === 'ray') lampCut.visible = false;
+    lampCut.visible = cord.visible = cone.visible = !on; if (dressed && dressed !== 'kessler') lampCut.visible = false;
     document.documentElement.classList.toggle('room-top', on);
   }
   // the view follows the cursor: it leans toward where you point, and pushing to a screen edge keeps turning you
@@ -993,6 +1041,8 @@ export function installRoom(stage: HTMLElement): void {
   const aimNoteEl = ui3.querySelector<HTMLElement>('.aim-note')!;
   function aimNoteAt(x: number, y: number, k: number): void { aimNoteEl.style.left = `${x / k}px`; aimNoteEl.style.top = `${y / k + 26}px`; }
   type Use = { obj: THREE.Object3D; name: string; act: () => void };
+  /** Seen only if it and every group it sits in are shown (a hidden dressing's things can't be aimed at). */
+  const shown = (o: THREE.Object3D | null): boolean => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const clickIn = (sel: string) => (): void => { stage.querySelector<HTMLElement>(`.night ${sel}`)?.click(); };
   const fixed: Use[] = [
     { obj: cb, name: 'Case board', act: clickIn('[data-what="case"]') },
@@ -1002,6 +1052,7 @@ export function installRoom(stage: HTMLElement): void {
     { obj: board, name: 'The map: look down at it (Space)', act: () => setTop(true) },
     ...riddles,
     ...rayUses,
+    ...johnUses,
     ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
@@ -1014,7 +1065,7 @@ export function installRoom(stage: HTMLElement): void {
       center.set(cur.x, -cur.y); ray.setFromCamera(center, camera);
       const list: Use[] = [...fixed];
       for (const h of hits) list.push({ obj: h.obj, name: h.el.dataset.tip || h.el.getAttribute('title') || h.el.textContent?.replace(/\s+/g, ' ').trim() || '', act: () => useHit(h) });
-      for (let i = list.length - 1; i >= 0; i--) if (!list[i]!.obj.visible) list.splice(i, 1);
+      for (let i = list.length - 1; i >= 0; i--) if (!shown(list[i]!.obj)) list.splice(i, 1);
       const objs = list.map((u) => u.obj);
       const hit = ray.intersectObjects(objs, true)[0];
       if (hit) { let o: THREE.Object3D | null = hit.object; while (o && !objs.includes(o)) o = o.parent; found = list.find((u) => u.obj === o) ?? null; }
