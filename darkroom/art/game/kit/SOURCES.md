@@ -52,7 +52,7 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - art/game/select/folder.webp: "Manila folder.jpg" by allispossible.org.uk, CC BY 2.0. Background cut, colour aged (game/tools/art/folder.py).
 - art/game/ceil/tin.webp: "Embossed pressed tin ceiling in drawing room of Antrim House.jpg" by Pseudopanax, public domain. A strip of the border, mirrored to tile (game/tools/art/ceilings.py).
 - art/game/ceil/plaster.webp: "Ceiling sheetrock damaged by water so paint was peeling.jpg" by Tomwsulcer, CC0. Used as the water stain on the tin.
-- art/game/cursor/nib*.png: "Pen, dip (AM 1982.39-1)", Auckland War Memorial Museum, CC BY 4.0 (Pruitt's cursor).
-- art/game/cursor/revolver*.png: "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0 (Ray's cursor).
-- art/game/cursor/pencil*.png: "Wooden pencils sharpened with knife.jpg" by PoetVeches, CC BY-SA 4.0 (Nora's cursor).
-- art/game/cursor/loupe*.png and nail*.png: the kit's own magnifier and spike photos (Kessler, John). Made by game/tools/art/cursors.py.
+- game/src/ui/cursor/nib*.png: "Pen, dip (AM 1982.39-1)", Auckland War Memorial Museum, CC BY 4.0 (Pruitt's cursor).
+- game/src/ui/cursor/revolver*.png: "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0 (Ray's cursor).
+- game/src/ui/cursor/pencil*.png: "Wooden pencils sharpened with knife.jpg" by PoetVeches, CC BY-SA 4.0 (Nora's cursor).
+- game/src/ui/cursor/loupe*.png and nail*.png: the kit's own magnifier and spike photos (Kessler, John). Made by game/tools/art/cursors.py.

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 ART = os.path.join(os.path.dirname(__file__), '../../../art/game')
-OUT = os.path.join(ART, 'cursor'); os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(os.path.dirname(__file__), '../../src/ui/cursor')   # small enough that the build inlines them into the CSS; os.makedirs(OUT, exist_ok=True)
 
 def rim(im: Image.Image, px=2) -> Image.Image:
     a = im.getchannel('A').point(lambda v: 255 if v > 90 else 0)
