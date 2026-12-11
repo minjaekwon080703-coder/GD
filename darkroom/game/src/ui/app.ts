@@ -13,6 +13,7 @@
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
 import { pzPic } from './hero-pic';
+import { titleDraft } from './title-drafts';
 import { NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
@@ -815,7 +816,8 @@ function titleHtml(): string {
   let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
   // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
   html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
+  const dr = titleDraft();
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}${dr.cls}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}${dr.html}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
