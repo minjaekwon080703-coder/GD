@@ -155,7 +155,7 @@ export type Flag =
   | 'quickDraw' // ... and you draw n
   | 'interest' // Nora: at the start of each turn, each opponent's Owed doubles (up to +n)
   | 'bottomsUp' // John: whenever Drink goes up, the next Strike this turn deals +n
-  | 'longCross'; // Pruitt: once a turn, a Question doesn't close the line
+  | 'longCross'; // Pruitt: Leading cards add 1 more step; once a turn, a Question doesn't close the line
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =

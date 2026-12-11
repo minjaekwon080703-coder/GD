@@ -1264,7 +1264,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       case 'step': {
         if (!f.line?.open) break;
         f.leadingTurn = (f.leadingTurn ?? 0) + 1;
-        f.line.steps += e.n * (hasFlag(f, 'leadingDouble') ? 2 : 1);
+        f.line.steps += e.n * (hasFlag(f, 'leadingDouble') ? 2 : 1) + (hasFlag(f, 'longCross') ? 1 : 0); // Long cross: +1 step
         events.push({ t: 'line', open: true, steps: f.line.steps });
         if (f.leadingTurn === 1 && hasFlag(f, 'patientMan')) drawCards(f, flagTotal(f, 'patientMan'), events);
         break;

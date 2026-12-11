@@ -181,8 +181,8 @@ export const PRUITT_STARTERS: readonly CardDef[] = START;
 /** Pruitt's 80 reward cards. */
 // ---------- Combo cards (Dec 11, 2026): keep the line going, then one closing argument ----------
 const PRUITT_COMBO = fam('lines', [
-  { name: 'Long cross', p: 'S', cost: [2, 1], type: 'habit', fx: [flag('longCross')], text: "Habit: once a turn, a Question doesn't close the line: the steps stay" },
-  { name: 'Closing argument', p: 'S', cost: [3, 2], type: SP, line: 'question', kw: { burn: true }, fx: [close(0, 6, { per: per('billFight', 4) })], text: `Close the line: ${T(6)} damage per step, +4 per Billable card played this fight` },
+  { name: 'Long cross', p: 'S', cost: [2, 1], type: 'habit', fx: [flag('longCross')], text: "Habit: Leading cards add 1 more step. Once a turn, a Question doesn't close the line: the steps stay" },
+  { name: 'Closing argument', p: 'S', cost: [3, 2], type: SP, line: 'question', kw: { burn: true }, fx: [close(0, 8, { per: per("billFight", 4) })], text: `Close the line: ${T(8)} damage per step, +4 per Billable card played this fight` },
   { name: 'Back to the witness', p: 'O', cost: 0, type: 'calm', kw: { returns: true }, fx: [{ k: 'returnLast', only: 'leading', free: true }], text: 'Return the last Leading card you played to your hand. It costs 0 this turn' },
 ]);
 export const PRUITT_REWARDS: readonly CardDef[] = [...LINES, ...OBJECTIONS, ...BILLABLE, ...RECORD, ...DEPTH, ...PRUITT_COMBO];

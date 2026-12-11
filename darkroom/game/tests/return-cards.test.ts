@@ -133,8 +133,8 @@ describe('each hero gets an engine and a finisher', () => {
     f = tweak(hand(f, noraId('Call in the whole debt')), (g) => { g.nerve = 9; g.enemies[1]!.owed = 2; });
     const a = hp(f, 0), b = hp(f, 1);
     f = play(f, noraId('Call in the whole debt'));
-    expect(a - hp(f, 0)).toBe(36);
-    expect(b - hp(f, 1)).toBe(12);
+    expect(a - hp(f, 0)).toBe(42);
+    expect(b - hp(f, 1)).toBe(14);
   });
   it('John: Last orders pays per Drink and sobers him up; Bottoms up boosts the next Strike', () => {
     let f = rich(begin({ hero: 'john', drink: 4, heat: 0, cards: Array(8).fill(johnId('Duck')) }));
@@ -153,7 +153,7 @@ describe('each hero gets an engine and a finisher', () => {
     f = play(f, pruittId('Back to the witness'));
     expect(cardCost(f, f.hand.find((c) => c.id === pruittId("Isn't it true"))!)).toBe(0);
     f = play(f, pruittId("Isn't it true"));
-    expect(f.line!.steps).toBe(2);
+    expect(f.line!.steps).toBe(4); // two Leading cards, each +1 more with Long cross
     f = play(f, pruittId('Yes or no?'));
     expect(f.line!.open).toBe(true);
     f = play(f, pruittId('Yes or no?'));
