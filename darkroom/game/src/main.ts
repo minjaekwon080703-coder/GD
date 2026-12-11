@@ -1,5 +1,6 @@
 import './ui/fonts.css';
 import './ui/puppets.css';
+import './ui/hero-frames.css';
 import './ui/rigs.css';
 import './ui/boards.gen.css';
 import './ui/game.css';

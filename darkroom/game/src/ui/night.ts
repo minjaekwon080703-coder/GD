@@ -1,5 +1,6 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { pzPic } from './hero-pic';
 import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
@@ -81,6 +82,12 @@ const rowY = (n: Night, row: number): number => HERE_Y - (row - n.row) * ROW_H;
 function hoursOf(place: 'studio' | 'pub'): string {
   return MOREAU_SCHEDULE.filter((s) => s.place === place).map((s) => `${clockLabel(s.from)} to ${clockLabel(s.to)}`).join(', ');
 }
+/** "You are here": Kessler's hat, or the hero's own head off their puppet. */
+function herePin(n: Night, x: number, y: number): string {
+  const hero = n.ray ? 'ray' : n.nora ? 'nora' : n.john ? 'john' : n.pruitt ? 'pruitt' : '';
+  const pic = hero ? pzPic(hero, 'head', 74, 74, 'n-hat', `left:${x}px;top:${y}px;`) : '';
+  return pic ? pic.replace('aria-hidden="true"', `role="img" aria-label="You are here" data-hero="${hero}"`) : `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${x}px;top:${y}px">`;
+}
 function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here' | 'past' | 'far', act: string): string {
   const name = s.up ? STOP_NAME[s.kind] : 'Face-down pin';
   let tip = s.up ? name : 'A face-down pin: you find out what it is when you are next to it.';
@@ -137,7 +144,7 @@ function mapHtml(n: Night, walking: boolean): string {
         const left = n.john.notes.filter((x2) => x2.row === row && x2.lane === s.lane);
         if (left.length) tags += `<img class="jn-left${left.some((x2) => x2.landed) ? ' landed' : ''}" src="game/john/plain.webp" alt="A note left here" title="${left.length} note${left.length > 1 ? 's' : ''} left here${left.some((x2) => x2.landed) ? ': he\u2019ll find it' : ''}." style="left:${x + 34}px;top:${y - 44}px">`;
       }
-      if (here) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${x + 6}px;top:${y - 62}px">`;
+      if (here) pins += herePin(n, x + 6, y - 62);
     }
   }
   // the road walked, in white thread
@@ -146,7 +153,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : n.pruitt ? 'COYLE\u2019S PIER  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += herePin(n, hereX - 40, hereY - 40) + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : n.pruitt ? 'COYLE\u2019S PIER  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);

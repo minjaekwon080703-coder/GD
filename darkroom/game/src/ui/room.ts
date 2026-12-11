@@ -7,6 +7,7 @@
 // The map is not rebuilt here: night.ts still writes it as HTML. This file reads that HTML (where each
 // pin, thread and tag sits on the 1280 x 720 map) and mirrors it into the room, then lays invisible
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
+import { pzArm, pzCanvas } from './hero-pic';
 import * as THREE from 'three';
 import { footstep, sfx } from './audio';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
@@ -186,9 +187,10 @@ export function installRoom(stage: HTMLElement): void {
       next.push(g);
     }
     let nextHat: typeof hatLink = null;
-    for (const el of map.querySelectorAll<HTMLImageElement>('img.n-hat')) {
-      const ray = el.getAttribute('src')!.includes('/ray/');
-      const hat = ray ? cutout(tex(el.getAttribute('src')!), 0.5, 0.6) : cutout(hatTex, 0.82, 0.6);
+    for (const el of map.querySelectorAll<HTMLElement>('.n-hat')) {
+      const who = el.dataset.hero, head = who ? await pzCanvas(who, ['head']) : null;
+      if (ticket !== building) return;
+      const hat = head ? cutout(canvasTex(head), 0.6 * head.width / head.height, 0.6) : cutout(hatTex, 0.82, 0.6);
       layFlat(hat, el.offsetLeft - 138, el.offsetTop + 70, -14, 0.16);   // a little left and down, clear of the minutes tags
       next.push(hat);
       nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
@@ -1055,6 +1057,7 @@ export function installRoom(stage: HTMLElement): void {
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
+    heroHands(hero);
     for (const o of kesslerOnly) o.visible = !own;
     rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora'; pruittRoom.visible = hero === 'pruitt';
     safe.visible = !own || hero === 'nora';
@@ -1156,6 +1159,20 @@ export function installRoom(stage: HTMLElement): void {
     '<div class="rh rh-r"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""><img class="rh-point" src="game/kessler/handPoint.webp" alt=""></div>' +
     '';
   stage.appendChild(ui3);
+  // each hero reaches with their own sleeves and hands (their puppet's pieces); Kessler keeps his two photos
+  const KESSLER_HANDS = [ui3.querySelector('.rh-l')!.innerHTML, ui3.querySelector('.rh-r')!.innerHTML];
+  function heroHands(hero: string): void {
+    const l = pzArm(hero, ['foreB', 'fistB'], 400, 'rh-open'), o = pzArm(hero, ['foreF', 'fistF'], 400, 'rh-open'), pt = pzArm(hero, ['foreF', 'pointF'], 420, 'rh-point');
+    ui3.querySelector('.rh-l')!.innerHTML = l && o && pt ? l : KESSLER_HANDS[0]!;
+    ui3.querySelector('.rh-r')!.innerHTML = l && o && pt ? o + pt : KESSLER_HANDS[1]!;
+    ui3.classList.toggle('own-hands', !!(l && o && pt));
+    void pzCanvas(hero, ['foreF', 'pointF'], true).then((c) => {
+      if (dressed !== hero) return;
+      const m = handM.material as THREE.MeshStandardMaterial;
+      m.map = c ? canvasTex(c) : handTex; m.needsUpdate = true;
+      handM.scale.set(c ? (c.width / c.height) * 4.43 / 1.5 : 1, 1, 1); dirty = true;
+    });
+  }
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
   const ray = new THREE.Raycaster(); ray.far = 22;
   const center = new THREE.Vector2(0, 0);
@@ -1283,7 +1300,8 @@ export function installRoom(stage: HTMLElement): void {
 
   // ---- on the map your hand does the work: it reaches for what you use, and carries the hat to the stop you pick
   const handG = new THREE.Group(); handG.visible = false; scene.add(handG);
-  const handM = cutout(tex('game/kessler/handPoint.webp'), 1.5, 4.43); handM.rotation.set(-Math.PI / 2, 0, -0.25); handM.position.set(0.5, 0, 2.1); handG.add(handM);
+  const handTex = tex('game/kessler/handPoint.webp');
+  const handM = cutout(handTex, 1.5, 4.43); handM.rotation.set(-Math.PI / 2, 0, -0.25); handM.position.set(0.5, 0, 2.1); handG.add(handM);
   let grab: { t0: number; from: THREE.Vector3; at: THREE.Vector3; to: THREE.Vector3 | null; carry: THREE.Object3D | null; cFrom: THREE.Vector3; act: (() => void) | null } | null = null;
   const REACH = 380, CARRY = 520, BACK = 300;
   function grabThen(obj: THREE.Object3D, act: () => void, carryTo?: THREE.Object3D): void {

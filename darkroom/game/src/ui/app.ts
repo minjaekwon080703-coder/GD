@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { pzPic } from './hero-pic';
 import { NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
@@ -630,9 +631,12 @@ function fpHandHtml(f: Fight): string {
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
       ` style="left:540px;top:330px;--r:${(off * fan).toFixed(1)}deg;--y:0px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
-  const sl = rayHero() ? 'game/ray/pz' : 'game/kessler';
-  return `<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="${sl}/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>` +
-    cards + `<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="${sl}/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>`;
+  // each hero's own sleeves and fists, from their puppet atlas (Kessler keeps his own pictures)
+  const hero = rayHero() ? 'ray' : noraHero() ? 'nora' : johnHero() ? 'john' : pruittHero() ? 'pruitt' : '';
+  if (hero) return `<div class="fp-hand fp-l" aria-hidden="true">${pzPic(hero, 'foreB', 72, 300, 'fp-sleeve')}${pzPic(hero, 'fistB', 118, 160, 'fp-fist')}</div>` +
+    cards + `<div class="fp-hand fp-r" aria-hidden="true">${pzPic(hero, 'foreF', 88, 300, 'fp-sleeve')}${pzPic(hero, 'fistF', 101, 150, 'fp-fist')}</div>`;
+  return `<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>` +
+    cards + `<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>`;
 }
 
 function renderFight(s: Session): void {

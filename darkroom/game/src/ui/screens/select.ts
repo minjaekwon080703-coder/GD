@@ -1,5 +1,6 @@
 // Choosing who to play (picked Dec 10, 2026): NEW GAME opens the case files on the desk. Ray Doyle's, Nora
 // Malone's, John Doe's and Harold Pruitt's folders are stamped SEALED until Kessler's case has been closed once (any of his endings).
+import { pzPic } from '../hero-pic';
 import { esc } from '../util';
 
 export interface Hero { id: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; tab: string; title: string; line: string; photo: string }
@@ -16,7 +17,7 @@ export function selectHtml(rayOpen: boolean): string {
     const sealed = h.id !== 'kessler' && !rayOpen;
     return `<button class="sel-f${sealed ? ' sealed' : ''}" data-act="${sealed ? 'sel-sealed' : 'sel-hero'}" data-hero="${h.id}" style="rotate:${[-3, 2, -1, 1.5, -2][i] ?? 0}deg">` +
       `<span class="sel-tab">${esc(h.tab)}</span><span class="sel-body"><b>${esc(h.title)}</b><span class="sel-line">${esc(h.line)}</span>` +
-      `<img src="${h.photo}" alt="">${sealed ? '<i class="sel-seal">SEALED</i>' : ''}</span></button>`;
+      (h.id === 'kessler' ? `<img src="${h.photo}" alt="">` : `<span class="sel-pic">${pzPic(h.id, 'head', 92, 112)}</span>`) + `${sealed ? '<i class="sel-seal">SEALED</i>' : ''}</span></button>`;
   };
   return `<div class="ov sel"><div class="sel-desk">${HEROES.map(folder).join('')}</div>` +
     '<div class="sel-foot"><button class="pbtn" data-act="close">BACK</button></div></div>';
