@@ -325,8 +325,11 @@ const FRAME_ART: Partial<Record<EndingId, [atlas: string, cells: number[]]>> = {
   'stay-granted': ['game/pruitt/end-frames.webp', [0, 1, 2, 3]], 'out-of-turn': ['game/pruitt/end-frames.webp', [4, 5, 6, 7, 8]],
   'on-retainer': ['game/pruitt/end-frames.webp', [9, 10, 11, 12]], 'the-friends-name': ['game/pruitt/end-frames.webp', [13, 14, 15, 16, 17, 18]],
   'pruitt-too-many-loops': ['game/pruitt/end-frames.webp', [19, 20, 21]],
+  cleared: ['game/john/end-frames.webp', [0, 1, 2, 3]], stopped: ['game/john/end-frames.webp', [4, 5, 6, 7]],
+  'the-last-note': ['game/john/end-frames.webp', [8, 9, 10, 11, 12, 13]], 'took-the-fall': ['game/john/end-frames.webp', [14, 15, 16, 17]],
+  'john-too-many-loops': ['game/john/end-frames.webp', [18, 19, 20]],
 };
-const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4 };
+const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4 };
 const framePic = (id: EndingId, k: number, look: string): string | null => {
   const a = FRAME_ART[id], cell = a?.[1][k];
   if (!a || cell === undefined) return null;
