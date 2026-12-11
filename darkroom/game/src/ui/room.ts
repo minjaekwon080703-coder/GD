@@ -1012,7 +1012,7 @@ export function installRoom(stage: HTMLElement): void {
   johnUses.push({ obj: bricks, name: 'A row of bricks over the drain. One sits proud', act: () => { if (looseBrick) anim(500, sway(looseBrick, 0.03)); openWhat('jriddle-brick'); } });
   // the bars across the front of the room (floor to ceiling), the sergeant's shelf of property envelopes behind them
   for (let i = 0; i < 10; i++) {
-    const bars = cutout(tex('game/john/room/bars.webp'), 3.0, RH); bars.position.set(WL + 1.5 + i * 3.0, MID, WF - 2.4); bars.rotation.y = Math.PI;
+    const bars = cutout(tex('game/john/room/bars.webp'), 3.0, RH); (bars.material as THREE.MeshStandardMaterial).color.set(0x2e2b28); bars.position.set(WL + 1.5 + i * 3.0, MID, WF - 2.4); bars.rotation.y = Math.PI;
     bars.raycast = () => { /* you reach through them */ }; johnRoom.add(bars);
   }
   const env = new THREE.Group(); env.position.set(5.5, 1.68, WF - 0.6); johnRoom.add(env);
@@ -1094,7 +1094,7 @@ export function installRoom(stage: HTMLElement): void {
   type RoomLook = { wall: string; wallRep: number; floor: string; floorRep: number; door: string; win: string; chair: string; chairWH?: [number, number] };
   const HERO_LOOK: Record<string, RoomLook> = {
     ray: { wall: 'game/ray/room/wall.webp', wallRep: 10, floor: 'game/ray/room/floor.webp', floorRep: 7, door: 'game/ray/room/door.webp', win: 'game/ray/room/window.webp', chair: 'game/ray/room/chair.webp' },
-    john: { wall: 'game/john/room/wall.webp', wallRep: 9, floor: 'game/john/room/floor.webp', floorRep: 6, door: 'game/john/room/door.webp', win: 'game/john/room/window.webp', chair: 'game/john/room/stool.webp', chairWH: [2.1, 1.84] },
+    john: { wall: 'game/john/room/wall.webp', wallRep: 8, floor: 'game/john/room/floor.webp', floorRep: 6, door: 'game/john/room/door.webp', win: 'game/john/room/window.webp', chair: 'game/john/room/stool.webp', chairWH: [2.1, 1.84] },
     nora: { wall: 'game/nora/room/wall.webp', wallRep: 12, floor: 'game/nora/room/floor.webp', floorRep: 5, door: 'game/nora/room/door.webp', win: 'game/nora/room/window.webp', chair: 'game/nora/room/chair.webp' },
     pruitt: { wall: 'game/pruitt/room/wall.webp', wallRep: 10, floor: 'game/pruitt/room/floor.webp', floorRep: 5, door: 'game/pruitt/room/door.webp', win: 'game/pruitt/room/window.webp', chair: 'game/pruitt/room/chair.webp', chairWH: [2.4, 3.9] },
   };
@@ -1103,8 +1103,8 @@ export function installRoom(stage: HTMLElement): void {
   const lookDoor = new THREE.MeshStandardMaterial({ roughness: 0.9, color: 0x9a948a });
   const dressLook = (hero: string): void => {
     const L = HERO_LOOK[hero];
-    walls.forEach((w, i) => { const m = w.material as THREE.MeshStandardMaterial, len = (w.geometry as THREE.PlaneGeometry).parameters.width; m.map = L ? tex(L.wall, [len / L.wallRep, 1]) : wallMaps0[i]!; m.color.set(L ? 0x8a8478 : 0x6a6258); m.needsUpdate = true; });
-    { const m = floor.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.floor, [(WR - WL) / L.floorRep, (WF - WB) / L.floorRep]) : floorMap0; m.color.set(L ? 0x5a5048 : 0x2a241e); m.needsUpdate = true; }
+    walls.forEach((w, i) => { const m = w.material as THREE.MeshStandardMaterial, len = (w.geometry as THREE.PlaneGeometry).parameters.width; m.map = L ? tex(L.wall, [len / L.wallRep, 1]) : wallMaps0[i]!; m.color.set(L ? 0x5a554c : 0x6a6258); m.needsUpdate = true; });
+    { const m = floor.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.floor, [(WR - WL) / L.floorRep, (WF - WB) / L.floorRep]) : floorMap0; m.color.set(L ? 0x302a24 : 0x2a241e); m.needsUpdate = true; }
     if (L) { lookDoor.map = tex(L.door); lookDoor.needsUpdate = true; door.material = lookDoor; } else door.material = doorMat0;
     { const m = win.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.win) : winMap0; m.needsUpdate = true; }
     { const m = chairCut.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.chair) : chairMap0; m.needsUpdate = true;

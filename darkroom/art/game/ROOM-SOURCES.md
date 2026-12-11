@@ -14,7 +14,7 @@ Wikimedia Commons, public domain / CC0 / no known restrictions. Greyscaled, crop
 - ray/room/door.webp: "Monument Place, Elm Grove, Ohio County, WV" HABS WVA-35-ELGRO 1-10 (PD)
 - ray/room/window.webp: "Victorian greystone houses on Avenue des Pins Ouest, Montreal" (CC0)
 - ray/room/chair.webp: "Children's Bentwood Side Chair" (DPLA, no known restrictions)
-- john/room/wall.webp: "Painted brick wall" (PD)
+- john/room/wall.webp: "Light cream clean cinder block seamless building wall texture" (CC0)
 - john/room/floor.webp: "Grey moderately dirty worn grubby dusty poured concrete seamless floor texture" (CC0)
 - john/room/door.webp: HABS HI-162-11, Building 220 first floor cell block A, solitary confinement (PD)
 - john/room/window.webp: "Brick paved alley", HABS PA-5181-1 (PD)
