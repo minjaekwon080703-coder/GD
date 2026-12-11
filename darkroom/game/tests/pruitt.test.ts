@@ -13,9 +13,9 @@ const moreau = (o: Parameters<typeof begin>[0] = {}) => tough(pruitt({ encounter
 describe("Pruitt's cards as data", () => {
   it('has 12 starters and 80 reward cards on the agreed papers', () => {
     expect(PRUITT_STARTING_DECK.length).toBe(12);
-    expect(PRUITT_REWARDS.length).toBe(80);
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([34, 31, 10, 5]);
-    expect(new Set(PRUITT_REWARDS.map((c) => c.id)).size).toBe(80);
+    expect(PRUITT_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([34, 31 + 1, 10 + 2, 5]);
+    expect(new Set(PRUITT_REWARDS.map((c) => c.id)).size).toBe(80 + 3);
     expect(PRUITT_REWARDS.every((c) => c.hero === 'pruitt' && !c.dirty)).toBe(true);
   });
 });

@@ -186,7 +186,13 @@ const PLAIN = fam('plain', [
 ]);
 
 export const JOHN_STARTERS: readonly CardDef[] = START;
-const PRINTINGS: readonly CardDef[] = [...LAST_ROUND, ...DRY_SPELL, ...ON_THE_RUN, ...NAPKIN_FAM, ...BLACKOUT, ...PLAIN];
+// ---------- Combo cards (Dec 11, 2026): drink up, then pour it all into one swing ----------
+const JOHN_COMBO = fam('lastround', [
+  { name: 'Bottoms up', stock: 'L', cost: 1, b: { type: 'habit', fx: [flag('bottomsUp', [3, 4])], text: 'Habit: whenever Drink goes up, your next Strike this turn deals +{3|4}' }, s: { type: 'habit', fx: [flag('bottomsUp', [3, 4]), drink(1)], text: 'Habit: whenever Drink goes up, your next Strike this turn deals +{3|4}. +1 Drink' } },
+  { name: 'Last orders', stock: 'L', cost: 2, b: { type: SP, fx: [dmg(0, { per: { c: 'drink', n: U(4) } }), { k: 'drinkTo', n: 0 }], text: `${T(4)} damage per Drink, then Drink drops to 0` }, s: { type: SP, fx: [dmg(0, { per: { c: 'drink', n: U(5) } }), { k: 'drinkTo', n: 0 }], text: `${T(5)} damage per Drink, then Drink drops to 0` } },
+  { name: 'Same again', stock: 'B', cost: 0, kw: { returns: true }, b: { type: 'calm', fx: [{ k: 'returnLast' }, drink(1)], text: 'Return the last card you played to your hand. +1 Drink' }, s: { type: 'calm', fx: [{ k: 'returnLast', cheaper: 1 }, drink(2)], text: 'Return the last card you played to your hand; it costs 1 less this turn. +2 Drink' } },
+]);
+const PRINTINGS: readonly CardDef[] = [...LAST_ROUND, ...DRY_SPELL, ...ON_THE_RUN, ...NAPKIN_FAM, ...BLACKOUT, ...PLAIN, ...JOHN_COMBO];
 /** John's 80 reward cards (sober ids: the deck holds the sober printing). */
 export const JOHN_REWARDS: readonly CardDef[] = PRINTINGS.filter((d) => d.face === 'b');
 export const JOHN_ALL: readonly CardDef[] = [...START, ...PRINTINGS];

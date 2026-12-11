@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CARDS, CARDS, REWARD_POOL, STARTING_DECK } from '../src/data/cards';
 import { resolve } from '../src/engine/cards';
 
-const count = (fn: (c: (typeof REWARD_POOL)[number]) => boolean) => REWARD_POOL.filter(fn).length;
+// Card pool.md's 81; the 12 combo cards (Dec 11, 2026, family 'returns') are checked on their own below.
+const BASE = REWARD_POOL.filter((c) => c.family !== 'returns');
+const count = (fn: (c: (typeof REWARD_POOL)[number]) => boolean) => BASE.filter(fn).length;
 
 describe('the card pool as data', () => {
   it('has 81 reward cards: 33 street, 27 interrogation, 21 both', () => {
-    expect(REWARD_POOL.length).toBe(81);
+    expect(BASE.length).toBe(81);
+    expect(REWARD_POOL.length).toBe(81 + 12);
     expect(count((c) => c.side === 'street')).toBe(33);
     expect(count((c) => c.side === 'interrogation')).toBe(27);
     expect(count((c) => c.side === 'both')).toBe(21);

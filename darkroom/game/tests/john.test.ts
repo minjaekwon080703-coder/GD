@@ -12,8 +12,8 @@ const tough = (f: ReturnType<typeof begin>) => tweak(f, (g) => { for (const e of
 describe("John's cards as data", () => {
   it('has 12 starters and 80 reward cards on the agreed napkins', () => {
     expect(JOHN_STARTING_DECK.length).toBe(12);
-    expect(JOHN_REWARDS.length).toBe(80);
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => JOHN_REWARDS.filter((c) => c.paper === p).length)).toEqual([33, 33, 9, 5]);
+    expect(JOHN_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => JOHN_REWARDS.filter((c) => c.paper === p).length)).toEqual([33, 33 + 1, 9 + 2, 5]);
     expect(JOHN_REWARDS.every((c) => c.hero === 'john' && c.twin === drunkId(c.id))).toBe(true);
   });
   it('both texts upgrade together', () => {

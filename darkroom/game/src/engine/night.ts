@@ -1,7 +1,7 @@
 // One night: the clock, the map, Heat, cash, the deck, keepsakes, items, stops and Moreau.
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
-import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
+import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
@@ -770,7 +770,8 @@ function endWith(n: Night, id: EndingId): void {
 
 const sideOk = (d: CardDef, side: FightKind | null, deep = 0): boolean => !side || d.side === side || d.side === 'both' || (!!d.twin && !deep && sideOk(CARDS[d.twin]!, side, 1)); // John's faces are twins both ways
 /** The reward pool of whoever is playing. */
-const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? RAY_REWARDS : isNora(n) ? NORA_REWARDS : isJohn(n) ? JOHN_REWARDS : isPruitt(n) ? PRUITT_REWARDS : REWARD_POOL);
+// The combo cards (return to hand and friends) are in every hero's pool; Kessler's REWARD_POOL already holds them.
+const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? [...RAY_REWARDS, ...COMBO_CARDS] : isNora(n) ? [...NORA_REWARDS, ...COMBO_CARDS] : isJohn(n) ? [...JOHN_REWARDS, ...COMBO_CARDS] : isPruitt(n) ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL);
 const silverOf = (n: Night): readonly CardDef[] => poolOf(n).filter((d) => d.paper === 'silver');
 /** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
 export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : n.run.hero === 'john' ? JOHN_ITEMS : n.run.hero === 'pruitt' ? PRUITT_ITEMS : ITEMS);

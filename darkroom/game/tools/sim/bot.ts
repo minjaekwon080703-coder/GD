@@ -3,7 +3,7 @@
 // and keeps the play that leaves the fight in the best shape. Then it ends the turn.
 // Nothing here is used by the game itself.
 
-import { CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
+import { CARDS, COMBO_CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
 import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
@@ -91,7 +91,7 @@ export const deckOf = (ids: readonly string[], upgraded = 0): CardInst[] =>
 export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgrades = 0): [CardInst[], Rng] {
   const deck: CardInst[] = STARTING_DECK.map((id, i) => ({ uid: i + 1, id }));
   let uid = deck.length + 1;
-  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver');
+  const pool = REWARD_POOL.filter((d) => d.paper !== 'silver' && !(NO_COMBO() && isCombo(d)));
   for (let i = 0; i < rewards; i++) {
     const jabs = deck.filter((c) => c.id === 'jab');
     const upAble = deck.filter((c) => !c.up && CARDS[c.id]!.canUpgrade !== false && !CARDS[c.id]!.dirty);
@@ -111,7 +111,9 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' = 'kessler', copies = 0, copyFor: 'street' | 'interrogation' | 'mixed' = lean): [CardInst[], Rng] {
   // The pawn shop's A COPY (once a visit): the bot buys another of its best copyable card each time.
   const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : STARTING_DECK)];
-  const pool = (hero === 'ray' ? RAY_REWARDS : hero === 'nora' ? NORA_REWARDS : hero === 'john' ? JOHN_REWARDS : hero === 'pruitt' ? PRUITT_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+  const pool0 = (hero === 'ray' ? [...RAY_REWARDS, ...COMBO_CARDS] : hero === 'nora' ? [...NORA_REWARDS, ...COMBO_CARDS] : hero === 'john' ? [...JOHN_REWARDS, ...COMBO_CARDS] : hero === 'pruitt' ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+  // NO_COMBO=1 leaves out the combo cards (Dec 11, 2026), to compare ordinary decks before and after.
+  const pool = NO_COMBO() ? pool0.filter((d) => !isCombo(d)) : pool0;
   for (let i = 0; i < adds; i++) {
     // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
     const offer: CardDef[] = [];
@@ -129,6 +131,11 @@ export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'stree
   for (let i = deck.length - 1; i >= 0 && left > 0; i--) if (CARDS[deck[i]!.id]!.canUpgrade !== false) { deck[i]!.up = true; left--; }
   return [deck, rng];
 }
+
+const NO_COMBO = () => !!process.env.NO_COMBO;
+/** The 24 combo cards: the shared ones (family 'returns') and each hero's three. */
+const HERO_COMBO = new Set(['r-ride-along', 'r-book-him', 'r-back-on-the-beat', 'n-interest-on-interest', 'n-keep-the-receipt', 'n-call-in-the-whole-debt', 'j-bottoms-up', 'j-last-orders', 'j-same-again', 'p-long-cross', 'p-closing-argument', 'p-back-to-the-witness']);
+export const isCombo = (d: CardDef): boolean => d.family === 'returns' || HERO_COMBO.has(d.id);
 
 function value(d: CardDef): number {
   const cost = d.cost === 'X' ? 2 : Array.isArray(d.cost) ? d.cost[0] : d.cost;

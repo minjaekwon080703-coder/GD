@@ -182,7 +182,17 @@ const PLAIN = fam('plain', [
 
 export const NORA_STARTERS: readonly CardDef[] = START;
 /** Nora's 80 reward cards. */
-export const NORA_REWARDS: readonly CardDef[] = [...ENTRIES, ...CALLING, ...PENANCE, ...DEEP, ...SEARCH, ...PLAIN];
+// ---------- Combo cards (Dec 11, 2026): let the debt grow, then call all of it in ----------
+const NORA_COMBO = [
+  ...fam('entries', [
+    { name: 'Interest on interest', print: 'G', cost: [2, 1], type: 'habit', fx: [flag('interest', [6, 8])], text: 'At the start of each turn, the Owed on each opponent doubles (up to +{6|8})' },
+    { name: 'Keep the receipt', print: 'T', cost: [1, 0], type: 'calm', kw: { returns: true }, fx: [{ k: 'returnLast', only: 'blackmail' }, owe(2)], text: 'Return the last Blackmail card you played to your hand. 2 Owed' },
+  ]),
+  ...fam('callin', [
+    { name: 'Call in the whole debt', print: 'G', cost: 2, type: SP, bm: 3, fx: [call(6, { all: true })], text: `Blackmail: call in ${T(6)} per mark on every opponent` },
+  ]),
+];
+export const NORA_REWARDS: readonly CardDef[] = [...ENTRIES, ...CALLING, ...PENANCE, ...DEEP, ...SEARCH, ...PLAIN, ...NORA_COMBO];
 export const NORA_ALL: readonly CardDef[] = [...START, ...NORA_REWARDS];
 
 /** Nora's 12-card starting deck. */

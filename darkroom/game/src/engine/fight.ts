@@ -300,6 +300,7 @@ function addDrink(f: Fight, n: number, events: Event[]): void {
   const was = f.drink ?? 0, drunk = johnDrunk(f);
   f.drink = Math.max(0, Math.min(FIGHT.drinkMax, was + n));
   if (f.drink === was) return;
+  if (f.drink > was && hasFlag(f, 'bottomsUp')) f.strikeBoost = (f.strikeBoost ?? 0) + flagTotal(f, 'bottomsUp');
   const now = johnDrunk(f);
   events.push({ t: 'drink', n: f.drink - was, now: f.drink, ...(now !== drunk ? { flipped: now ? 'drunk' as const : 'sober' as const } : {}) });
   if (f.drink >= FIGHT.drinkMax && !f.blackoutAfter) {
@@ -316,6 +317,7 @@ export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
   if (c0.turned && r.def.turnedFree) return 0;
   if (r.def.face === 'b' && hasFlag(f, 'thirdBadgeFree') && ((f.badgeFight ?? 0) + 1) % 3 === 0) return 0;
   if (r.def.type === 'wound' || c.free) return 0;
+  if (f.freeNow?.includes(c0.uid)) return 0; // came back to your hand under Sleight of hand (or Back to the witness)
   if (r.cost === 'X') return 'X';
   if (r.def.dirty && hasFlag(f, 'dirtyFree')) return 0;
   if (r.def.billable && hasFlag(f, 'handThatFeeds') && !f.billTurn) return 0;
@@ -325,6 +327,7 @@ export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
   if (r.def.dirty) n -= f.dirtyDiscount ?? 0;
   if (c.finish === 'fog') n -= 1; // a fogged print costs 1 less (and Fades)
   n -= f.discount ?? 0;
+  n -= f.cheaperNow?.[c0.uid] ?? 0;
   return Math.max(0, n);
 }
 
@@ -782,6 +785,8 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
   }
   if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
   playFromHand(f, card, action, events);
+  // Momentum: every 4th card played from the hand in a turn gives Nerve back.
+  if (hasFlag(f, 'momentum') && !f.outcome) { const k = counter(f, 'cardsPlayed'); if (k > 0 && k % 4 === 0) { const n = flagTotal(f, 'momentum'); f.nerve += n; events.push({ t: 'buff', what: 'nerve', n }); } }
   settle(f, events);
   return { state: f, events };
 }
@@ -829,6 +834,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   const paid = cost === 'X' ? x : cost;
   f.nerve -= paid;
   f.discount = 0; // Get mean's discount goes on the next card, whatever it is
+  // Combo cards: a returned copy's 0 cost, discount and Quick hands bonus last for its next play only.
+  const boost = f.returnBonus?.[card.uid] ?? 0;
+  if (f.freeNow) f.freeNow = f.freeNow.filter((u) => u !== card.uid);
+  if (f.cheaperNow) delete f.cheaperNow[card.uid];
+  if (f.returnBonus) delete f.returnBonus[card.uid];
+  // Double down was played before this card: this one plays twice.
+  const dbl = (f.doubleNext ?? 0) > 0;
   const held = card.held ?? 0;
   delete card.held;
   f.hand.splice(f.hand.indexOf(card), 1);
@@ -890,8 +902,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     const swapFx = f.swapped?.includes(card.uid) ? swapNumbers(card, rs.def.face!) : undefined;
     const believed = !!rs.kw.believed || (f.hero === 'john' && !!f.believeNext);
     if (f.hero === 'john') f.believeNext = false;
-    const ctx = (ghost: boolean, depth: number): Ctx => ({ card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
+    const ctx = (ghost: boolean, depth: number): Ctx => ({ card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: ghost ? 0 : boost, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
     runCard(f, ctx(false, 0), events);
+    if (dbl && type !== 'habit' && f.doubleNext && !f.outcome) {
+      f.doubleNext--;
+      events.push({ t: 'note', text: `Double down: ${rs.def.name} plays again.` });
+      runCard(f, ctx(true, 1), events);
+    }
     if (f.hero === 'john' && rs.def.face === 'b') { f.soberTurn = (f.soberTurn ?? 0) + 1; f.soberFight = (f.soberFight ?? 0) + 1; }
     // A double-exposed print (or Ray's carbon copy): its effect repeats the first time it's played each fight.
     if (card.finish === 'double' && !f.outcome && !(f.doubled ?? []).includes(card.uid)) {
@@ -924,7 +941,52 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
   if (type === 'habit') f.habitsPlayed.push(card);
   else if (r.kw.burn) { f.burned.push(card); events.push({ t: 'burn', uid: card.uid, id: card.id, why: 'played' }); }
-  else f.discard.push(card);
+  else {
+    f.discard.push(card);
+    // Old reliable comes back by itself; Back pocket brings back the first card costing 2 or more each turn.
+    if (r.kw.comeback) returnToHand(f, card, events);
+    else if (hasFlag(f, 'backPocket') && paid >= 2 && f.backPocketTurn !== f.turn && returnToHand(f, card, events)) f.backPocketTurn = f.turn;
+  }
+}
+
+// ---------- combo cards: cards that come back to your hand (Dec 11, 2026) ----------
+
+/** Most times one copy can come back to your hand in a turn: two returns can't go round forever. */
+export const RETURNS_A_TURN = 2;
+const returner = (id: string): boolean => !!CARDS[id]?.kw?.returns;
+
+/** A copy in the discard pile goes back to your hand, if the hand has room and it hasn't come back twice this turn. */
+function returnToHand(f: Fight, c: CardInst, events: Event[], o: { show?: Face; free?: boolean; cheaper?: number } = {}): boolean {
+  const k = f.discard.indexOf(c);
+  if (k < 0 || f.hand.length >= FIGHT.handLimit) return false;
+  const times = (f.returned ??= {})[c.uid] ?? 0;
+  if (times >= RETURNS_A_TURN) return false;
+  f.discard.splice(k, 1);
+  f.hand.push(c);
+  f.returned[c.uid] = times + 1;
+  if (o.show && isTwo(c) && f.hero !== 'john') { c.showing = o.show; delete c.turned; }
+  if (o.free || hasFlag(f, 'sleight')) (f.freeNow ??= []).push(c.uid);
+  if (o.cheaper) (f.cheaperNow ??= {})[c.uid] = (f.cheaperNow[c.uid] ?? 0) + o.cheaper;
+  if (hasFlag(f, 'quickHands')) (f.returnBonus ??= {})[c.uid] = (f.returnBonus[c.uid] ?? 0) + flagTotal(f, 'quickHands');
+  events.push({ t: 'add', id: c.id, to: 'hand' }, { t: 'note', text: `${resolveInst(faceInst(c)).def.name} comes back to your hand.` });
+  if (hasFlag(f, 'quickDraw')) drawCards(f, flagTotal(f, 'quickDraw'), events);
+  syncFaces(f);
+  return true;
+}
+
+/** The cards you played from your hand this turn, newest first, that are in the discard pile now (not this one, not a returner). */
+function lastPlayed(f: Fight, ctx: Ctx, only?: 'blackmail' | 'leading'): { c: CardInst; face?: Face }[] {
+  const out: { c: CardInst; face?: Face }[] = [];
+  for (let i = f.played.length - 1; i >= 0; i--) {
+    const p = f.played[i]!;
+    if (!p.fromHand || p.uid <= 0 || p.uid === ctx.card.uid || out.some((x) => x.c.uid === p.uid) || returner(p.id)) continue;
+    const def = CARDS[p.id];
+    if (only === 'blackmail' && def?.blackmail === undefined) continue;
+    if (only === 'leading' && def?.line !== 'leading') continue;
+    const c = f.discard.find((x) => x.uid === p.uid);
+    if (c) out.push({ c, ...(def?.face ? { face: def.face } : {}) });
+  }
+  return out;
 }
 
 /** Ray's bookkeeping when a side is played: badge sides clam suspects up and spread the word; street sides don't. */
@@ -1135,6 +1197,7 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
     f.strikesThisTurn++;
     addChain(f, 1, events);
     if (ctx.strikesBefore === 0 && f.firstStrikeBonus) { ctx.bonus += f.firstStrikeBonus; f.firstStrikeBonus = 0; }
+    if (f.strikeBoost) { ctx.bonus += f.strikeBoost; f.strikeBoost = 0; } // Bottoms up
     fire(f, 'strike', events);
   }
   run(f, ctx.fx ?? r.fx, ctx, events);
@@ -1221,7 +1284,10 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
             sayFacts(f, t, e.two !== undefined && steps >= e.two ? 2 : 1, events);
           }
         }
-        if (!e.keep && f.line) { f.line = { open: false, steps: 0 }; events.push({ t: 'line', open: false, steps: 0 }); }
+        // Long cross: once a turn, a Question leaves the line open and its steps in place.
+        const cross = !e.keep && wasOpen && steps > 0 && hasFlag(f, 'longCross') && f.longCrossTurn !== f.turn;
+        if (cross) { f.longCrossTurn = f.turn; events.push({ t: 'note', text: 'Long cross: the line stays open.' }); }
+        if (!e.keep && !cross && f.line) { f.line = { open: false, steps: 0 }; events.push({ t: 'line', open: false, steps: 0 }); }
         break;
       }
       case 'fees': addFees(f, e.deacon, e.friend); break;
@@ -1496,6 +1562,48 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'nextStrike': f.nextStrikeBonus += num(e.n); break;
+      // ---- combo cards ----
+      case 'returnLast': {
+        let left = e.n === undefined ? 1 : num(e.n);
+        for (const { c, face } of lastPlayed(f, ctx, e.only)) {
+          if (left <= 0) break;
+          const show: Face | undefined = e.flip && face ? (face === 'b' ? 's' : 'b') : undefined;
+          if (returnToHand(f, c, events, { ...(show ? { show } : {}), ...(e.free ? { free: true } : {}), ...(e.cheaper ? { cheaper: num(e.cheaper) } : {}) })) left--;
+        }
+        break;
+      }
+      case 'copyLast': {
+        const p = [...f.played].reverse().find((x) => x.fromHand && x.uid > 0 && x.uid !== ctx.card.uid && !returner(x.id) && x.type !== 'wound');
+        if (!p || f.hand.length >= FIGHT.handLimit) break;
+        const def = CARDS[p.id];
+        const id = def?.face === 's' && def.twin ? def.twin : p.id;
+        const c: CardInst = { uid: f.nextUid++, id, temp: true, fades: true, ...(p.up ? { up: true } : {}), ...(def?.face && f.hero !== 'john' ? { showing: def.face } : {}) };
+        f.hand.push(c);
+        events.push({ t: 'add', id, to: 'hand' }, { t: 'note', text: `A second print of ${def?.name ?? 'it'}: it Fades at the end of the turn.` });
+        syncFaces(f);
+        break;
+      }
+      case 'discardToHand': {
+        let left = num(e.n);
+        for (let i = f.discard.length - 1; i >= 0 && left > 0; i--) {
+          const c = f.discard[i]!;
+          if (returner(c.id) || c.id === 'wound' || CARDS[c.id]?.type === 'doubt') continue;
+          if (returnToHand(f, c, events)) left--;
+        }
+        break;
+      }
+      case 'discardToTop': {
+        for (let i = f.discard.length - 1; i >= 0; i--) {
+          const c = f.discard[i]!;
+          if (returner(c.id) || c.id === 'wound' || CARDS[c.id]?.type === 'doubt') continue;
+          f.discard.splice(i, 1); f.draw.unshift(c);
+          events.push({ t: 'note', text: `${resolveInst(faceInst(c)).def.name} goes on top of your draw pile.` });
+          break;
+        }
+        break;
+      }
+      case 'doubleNext': f.doubleNext = (f.doubleNext ?? 0) + 1; events.push({ t: 'note', text: 'Double down: the next card you play this turn plays twice.' }); break;
+      case 'chainSpend': if (f.hero === 'ray' && f.chain) { f.chain = 0; events.push({ t: 'chain', n: 0 }); } break;
       case 'habit': f.standing.push({ on: e.on, fx: e.fx, from: ctx.card.id }); break;
       case 'flag': if (e.flag === 'doubleEntry') { f.entryMore = (f.entryMore ?? 0) + 1; break; } f.standing.push({ flag: e.flag, n: e.n === undefined ? 1 : num(e.n), from: ctx.card.id }); break;
     }
@@ -1699,6 +1807,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.firstStrikeBonus = f.nextStrikeBonus; f.nextStrikeBonus = 0;
   f.dug = false;
   f.cluesThisTurn = 0;
+  f.returned = {}; f.freeNow = []; f.cheaperNow = {}; f.returnBonus = {}; f.doubleNext = 0; f.strikeBoost = 0;
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0);
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
@@ -1737,6 +1846,8 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (f.hero === 'nora') {
     bayTakes(f, events);
     if (hasFlag(f, 'compound')) for (const e of alive(f)) if ((e.owed ?? 0) >= 2) oweMarks(f, e, flagTotal(f, 'compound'), events);
+    // Interest on interest: what they owe doubles (up to the cap).
+    if (hasFlag(f, 'interest')) for (const e of alive(f)) oweMarks(f, e, Math.min(flagTotal(f, 'interest'), e.owed ?? 0), events);
     if (hasFlag(f, 'kneeler') && (f.undertow ?? 0) < 30) { const n = 2 * flagTotal(f, 'kneeler'); f.calm += n; events.push({ t: 'calm', n, total: f.calm }); }
   }
 

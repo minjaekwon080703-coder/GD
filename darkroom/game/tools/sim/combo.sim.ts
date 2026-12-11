@@ -4,19 +4,21 @@
 // deck with the highest ceiling per hero and side. Run: npx vitest run --config tools/sim/sim.config.ts tools/sim/combo.sim.ts
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
-import { CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
+import { CARDS, COMBO_CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
 import { NORA_REWARDS, NORA_STARTING_DECK } from '../../src/data/nora';
 import { JOHN_REWARDS, JOHN_STARTING_DECK } from '../../src/data/john';
 import { PRUITT_REWARDS, PRUITT_STARTING_DECK } from '../../src/data/pruitt';
 import { startFight, stepFight } from '../../src/engine/fight';
 import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
-import { builtDeck, candidates } from './bot';
+import { builtDeck, candidates, isCombo } from './bot';
 import type { CardDef, CardInst, Fight } from '../../src/engine/types';
 
 type Hero = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
 const START: Record<Hero, readonly string[]> = { kessler: STARTING_DECK, ray: RAY_STARTING_DECK, nora: NORA_STARTING_DECK, john: JOHN_STARTING_DECK, pruitt: PRUITT_STARTING_DECK };
-const POOL: Record<Hero, readonly CardDef[]> = { kessler: REWARD_POOL, ray: RAY_REWARDS, nora: NORA_REWARDS, john: JOHN_REWARDS, pruitt: PRUITT_REWARDS };
+// NO_COMBO=1: the pools without the combo cards (Dec 11, 2026), for the before/after.
+const off = (p: readonly CardDef[]) => (process.env.NO_COMBO ? p.filter((d) => !isCombo(d)) : p);
+const POOL: Record<Hero, readonly CardDef[]> = { kessler: off(REWARD_POOL), ray: off([...RAY_REWARDS, ...COMBO_CARDS]), nora: off([...NORA_REWARDS, ...COMBO_CARDS]), john: off([...JOHN_REWARDS, ...COMBO_CARDS]), pruitt: off([...PRUITT_REWARDS, ...COMBO_CARDS]) };
 const W = Number(process.env.BEAM ?? 10), SEEDS = Number(process.env.SEEDS ?? 3), ITERS = Number(process.env.ITERS ?? 50), TURNS = 7;
 
 function begin(hero: Hero, encounter: string, deck: CardInst[], seed: number): Fight {

@@ -153,6 +153,33 @@ const BOTH: CardDef[] = [
   make('both', 'silver', 'echoes', { name: 'Round and round', type: 'echo', cost: [2, 1], kw: { burn: true }, fx: [{ k: 'echoAll' }], text: 'Every card you play this turn echoes next turn' }),
 ];
 
+// ---- combo cards (Dec 11, 2026): every hero can find these ----
+// Cards that come back to your hand, and the cards that pay off a long turn. One rule keeps them from looping:
+// a copy comes back to your hand at most twice a turn, and a card that brings cards back is never brought back.
+const RET: Keywords = { returns: true };
+const COMBO: CardDef[] = [
+  ...group('both', 'casefile', 'returns', [
+    { name: 'Pick it back up', type: 'echo', cost: 0, kw: { returns: true, burn: true }, fx: [{ k: 'returnLast', cheaper: [0, 1] }], text: 'Return the last card you played this turn to your hand{|. It costs 1 less this turn}' },
+    { name: 'Old reliable', type: 'strike/pressure', cost: 1, kw: { comeback: true }, fx: [dmg([5, 7])], text: '{5|7} damage. Goes back to your hand after you play it (twice a turn at most)' },
+    { name: 'Contact sheet', type: 'echo', cost: 1, kw: RET, fx: [{ k: 'discardToHand', n: [1, 2] }], text: 'Put the top {card|2 cards} of your discard pile into your hand' },
+    { name: 'Quick hands', type: 'habit', cost: 1, fx: [{ k: 'flag', flag: 'quickHands', n: [2, 3] }], up: { fx: [{ k: 'flag', flag: 'quickHands', n: 3 }, { k: 'flag', flag: 'quickDraw', n: 1 }] }, text: 'Whenever a card goes back to your hand, it deals +{2|3} damage the next time you play it this turn{|, and you draw 1}' },
+    { name: 'Pile on', type: 'strike/pressure', cost: 1, fx: [dmg(0, per('cardsPlayed', [2, 3]))], text: "{2|3} damage for every card you've played this turn, this one included" },
+  ]),
+  ...group('both', 'newsprint', 'returns', [
+    { name: 'From the top', type: 'echo', cost: 0, kw: RET, fx: [{ k: 'discardToTop' }, draw([1, 2])], text: 'Put the top card of your discard pile on top of your draw pile. Draw {1|2}' },
+  ]),
+  ...group('both', 'photo', 'returns', [
+    { name: 'Second print', type: 'echo', cost: [1, 0], kw: RET, fx: [{ k: 'copyLast' }], text: 'Add a copy of the last card you played to your hand. The copy Fades' },
+    { name: 'Rewind', type: 'echo', cost: 1, kw: { returns: true, burn: true }, fx: [{ k: 'returnLast', n: [2, 3] }], text: 'Return the last {2|3} cards you played this turn to your hand' },
+    { name: 'Back pocket', type: 'habit', cost: [2, 1], kw: RET, fx: [{ k: 'flag', flag: 'backPocket' }], text: 'The first card that costs 2 or more you play each turn goes back to your hand' },
+    { name: 'Double down', type: 'echo', cost: [1, 0], fx: [{ k: 'doubleNext' }], text: 'The next card you play this turn is played twice' },
+    { name: 'Momentum', type: 'habit', cost: [1, 0], fx: [{ k: 'flag', flag: 'momentum', n: 1 }], text: 'Every 4th card you play each turn gives 1 Nerve' },
+  ]),
+  make('both', 'silver', 'returns', { name: 'Sleight of hand', type: 'habit', cost: [2, 1], kw: RET, fx: [{ k: 'flag', flag: 'sleight' }], text: 'A card that goes back to your hand costs 0 the next time you play it this turn' }),
+];
+/** The combo cards, in every hero's reward pool. */
+export const COMBO_CARDS: readonly CardDef[] = COMBO;
+
 // ---- outside the reward pool ----
 const lieMemory = (name: string, lie: string, lieName: string, whose = 'his'): CardDef => ({
   ...make('interrogation', 'bone', 'memory', { name, type: 'memory', cost: 0, kw: { opener: true, hold: true, burn: true }, fx: [{ k: 'memory', lie, n: 12 }], text: `Cancel ${whose} ${lieName}, or tear it down once told. 12 damage` }),
@@ -181,7 +208,7 @@ const OTHER: CardDef[] = [
   { ...make('interrogation', 'bone', 'memory', { name: 'How I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'means', n: 15 }], text: 'Cancel or tear down one of his Means denials. 15 damage' }), canUpgrade: false },
 ];
 
-export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH];
+export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH, ...COMBO];
 export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL, ...PRUITT_ALL];
 export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 

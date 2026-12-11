@@ -202,8 +202,19 @@ const TRAIL_CARDS: CardDef[] = [
 /** The trail cards in the order Ray can learn them, with what teaches each (Card pool - Ray Doyle.md). */
 export const TRAIL_CARD_IDS = TRAIL_CARDS.map((c) => c.id);
 
+// ---------- Combo cards (Dec 11, 2026): build a big Chain, then cash it in one swing ----------
+const RAY_COMBO = [
+  ...fam('chains', [
+    { name: 'Ride along', stock: 'M', cost: [2, 1], b: { type: 'habit', fx: [habit('turnover', [chain(2)])], text: 'Whenever a card turns over, +2 Chain' }, s: { type: 'habit', fx: [habit('turnover', [chain(1), draw(1)])], text: 'Whenever a card turns over, +1 Chain and draw 1' } },
+    { name: 'Book him', stock: 'M', cost: 2, b: { type: 'pressure', fx: [dmg(0, per('chain', U(4))), { k: 'chainSpend' }], text: `${T(4)} damage per Chain, then Chain drops to 0` }, s: { type: 'strike', fx: [dmg(0, per('chain', U(5))), { k: 'chainSpend' }], text: `${T(5)} damage per Chain, then Chain drops to 0` } },
+  ]),
+  ...fam('turnover', [
+    { name: 'Back on the beat', stock: 'B', cost: 0, kw: { returns: true }, b: { type: 'calm', fx: [{ k: 'returnLast', flip: true }], text: 'Return the last card you played to your hand, other side up' }, s: { type: 'calm', fx: [{ k: 'returnLast', flip: true }, chain(1)], text: 'Return the last card you played to your hand, other side up. +1 Chain' } },
+  ]),
+];
+
 export const RAY_STARTERS: readonly CardDef[] = START;
-const SIDES: readonly CardDef[] = [...CHAINS, ...BOOK, ...OFFBOOK, ...TURN, ...TRAIL, ...PLAIN];
+const SIDES: readonly CardDef[] = [...CHAINS, ...BOOK, ...OFFBOOK, ...TURN, ...TRAIL, ...PLAIN, ...RAY_COMBO];
 /** Ray's 80 reward cards (badge ids: the deck holds the badge side). */
 export const RAY_REWARDS: readonly CardDef[] = SIDES.filter((d) => d.face === 'b');
 export const RAY_ALL: readonly CardDef[] = [...START, ...SIDES, ...TRAIL_CARDS];

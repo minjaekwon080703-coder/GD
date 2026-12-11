@@ -22,7 +22,9 @@ export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' 
   // John Doe's families (Card pool - John Doe.md)
   | 'lastround' | 'dryspell' | 'onrun' | 'napkin' | 'blackout'
   // Harold Pruitt's families (Card pool - Harold Pruitt.md)
-  | 'lines' | 'objections' | 'billable' | 'record' | 'depth';
+  | 'lines' | 'objections' | 'billable' | 'record' | 'depth'
+  // Shared combo cards (Dec 11, 2026): cards that come back to your hand, and what pays off long turns
+  | 'returns';
 /** Who is playing: Kessler, or another character after the first solve (Gameplay.md, Other playable characters). */
 export type Hero = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
 /** Ray's two-sided cards: the typed badge side (front) or the pencil street side (back). */
@@ -144,7 +146,16 @@ export type Flag =
   | 'autoLine' // each turn you start with no line open, a line opens on its own
   | 'counselsTable' // up to 3 Objections can be set at once
   | 'handThatFeeds' // your first Billable each turn costs 0
-  | 'lawyerShield'; // street: the first hit each turn costs n fewer minutes
+  | 'lawyerShield' // street: the first hit each turn costs n fewer minutes
+  // Combo cards (Dec 11, 2026):
+  | 'backPocket' // the first card costing 2 or more each turn goes back to your hand
+  | 'sleight' // a card that goes back to your hand costs 0 the next time you play it this turn
+  | 'momentum' // every 4th card you play each turn gives n Nerve
+  | 'quickHands' // a card that goes back to your hand deals +n this turn
+  | 'quickDraw' // ... and you draw n
+  | 'interest' // Nora: at the start of each turn, each opponent's Owed doubles (up to +n)
+  | 'bottomsUp' // John: whenever Drink goes up, the next Strike this turn deals +n
+  | 'longCross'; // Pruitt: once a turn, a Question doesn't close the line
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
@@ -198,6 +209,14 @@ export type Effect =
   | { k: 'callIn'; n: N; keep?: number | 'all'; plus?: { c: Counter; n: N; every?: number }; all?: boolean; cash?: number } // Blackmail: deal n per Owed mark, then remove them
   | { k: 'unowe'; n: number | 'all'; undertowPer?: number } // remove Owed marks (Let it go: -1 Undertow per mark)
   | { k: 'undertow'; n: number } // Undertow up or down
+  // Combo cards (Dec 11, 2026). One rule for all of them: a card can come back to your hand at most twice a turn,
+  // and a card that brings cards back (kw.returns) is never brought back itself.
+  | { k: 'returnLast'; n?: N; only?: 'blackmail' | 'leading'; flip?: boolean; free?: boolean; cheaper?: N } // the last n cards you played this turn go back to your hand
+  | { k: 'copyLast' } // a copy of the last card you played goes to your hand; it Fades
+  | { k: 'discardToHand'; n: N } // the top n cards of your discard pile go to your hand
+  | { k: 'discardToTop' } // the top card of your discard pile goes on top of your draw pile
+  | { k: 'doubleNext' } // the next card you play this turn is played twice
+  | { k: 'chainSpend' } // Ray: Chain drops to 0 (spent, not broken)
   | { k: 'goUnder' } // put the picked card from your hand under
   | { k: 'bringBack'; n: number } // bring back cards from under into your hand
   | { k: 'cleanBreak' } // if this breaks the suspect, the break counts as clean (Spare him)
@@ -243,6 +262,8 @@ export interface Keywords {
   believed?: boolean; // John: ignores Nobody believes a drunk
   sure?: boolean; // John: this note always lands (The last note)
   signed?: boolean; // John: next loop Kessler comes to this stop first (Signed John Doe)
+  returns?: boolean; // brings cards back to your hand: never brought back itself
+  comeback?: boolean; // goes back to your hand after you play it (twice a turn at most)
 }
 
 export interface CardDef {
@@ -539,6 +560,22 @@ export interface Fight {
   echoNextOfType: CardType[];
   ghosts: Ghost[];
   firstStrikeBonus: number;
+  // Combo cards (Dec 11, 2026), all reset at the start of each turn:
+  /** How many times each copy (uid) has come back to your hand this turn (2 at most). */
+  returned?: Record<number, number>;
+  /** Copies that cost 0 the next time they're played this turn (Sleight of hand, Back to the witness). */
+  freeNow?: number[];
+  /** Copies that cost less the next time they're played this turn (Pick it back up upgraded). */
+  cheaperNow?: Record<number, number>;
+  /** Copies that deal more the next time they're played this turn (Quick hands). */
+  returnBonus?: Record<number, number>;
+  /** Double down: the next card played this turn is played twice. */
+  doubleNext?: number;
+  /** Back pocket / Long cross: the turn they were last used (once a turn). */
+  backPocketTurn?: number;
+  longCrossTurn?: number;
+  /** John's Bottoms up: + damage on the next Strike this turn. */
+  strikeBoost?: number;
   nextStrikeBonus: number;
   debt: number;
   lastMoveMinutes: number;
