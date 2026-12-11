@@ -16,3 +16,8 @@ Adobe Stock stopped giving new licences, so most pictures come from Wikimedia Co
 - `python3 build_art.py` builds the atlases; `python3 credits.py` writes CREDITS.md, sources.json and the HELP > CREDITS line (game/src/data/card-art-credits.gen.ts).
 - With the dev server running (npx vite in game/), `node fit.cjs` measures every card and writes game/src/data/card-fit.gen.ts: how much to shrink each picture so it clears the card text (too cramped = small and faint).
 - Cards still without a picture: r-footwork, r-procedure, r-hunch, n-carbon-receipt, n-cooked-books, j-plain-speaking, j-nothing-to-lose, j-tucked-under-the-door, p-short-and-plain, p-breaking-point, p-paid-in-advance, p-play-dead.
+
+## Combo cards (Dec 11)
+
+The 24 combo cards got their pictures from Wikimedia Commons photos (fetched in a browser, metadata in `combo-photos.json`, picks and crops in `combo-picks.json`).
+`python3 add_combo.py` (photos in /tmp/combo-photos/raw/) appends the 12 hero tiles under the existing atlases (their old source photos are not kept, so the atlases are not rebuilt) and writes the 12 shared cards, in Kessler's silver-print look, as data URLs in `game/src/data/combo-art.gen.ts` (no new files for the game link). Run it on a clean checkout of the atlases and card-art.gen.ts. `credits.py` adds them to CREDITS.md. Photo copies: project files darkroom/combos/photos/.

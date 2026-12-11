@@ -9,6 +9,7 @@ import { dice, esc, plain } from './util';
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
 import { HERO_FIT } from '../data/card-fit.gen';
+import { COMBO_ART } from '../data/combo-art.gen';
 /** A hero card's own picture, cut from the shared atlas (art/game/cardart/heroes-a/b.webp), as an inline style; '' if it has none. */
 /** Long card text leaves less room under it, so the picture is drawn smaller (measured per card side by tools/card-art-heroes/fit.cjs). */
 // Below .62 the picture would be too small to read, so it stays at .62 and goes faint under the words instead.
@@ -66,7 +67,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: r.text.length > 78,
     dirty: !!def.dirty, time: def.timeCost ?? 0, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
-    art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : null,
+    art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
     ...(def.hero === 'john' ? { john: johnBits(c0, def.face === 's') } : {}),

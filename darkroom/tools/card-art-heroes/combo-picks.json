@@ -1,0 +1,146 @@
+{
+ "pick-it-back-up": [
+  "sleight-of-hand_2",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "old-reliable": [
+  "old-reliable_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "contact-sheet": [
+  "contact-sheet_3",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "quick-hands": [
+  "quick-hands_1",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "pile-on": [
+  "pile-on_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "from-the-top": [
+  "from-the-top_0",
+  0.5,
+  0.55,
+  1.0
+ ],
+ "second-print": [
+  "contact-sheet_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "rewind": [
+  "rewind_0",
+  0.5,
+  0.4,
+  1.0
+ ],
+ "back-pocket": [
+  "back-pocket_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "double-down": [
+  "double-down_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "momentum": [
+  "momentum_0",
+  0.5,
+  0.6,
+  1.0
+ ],
+ "sleight-of-hand": [
+  "sleight-of-hand_1",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "r-ride-along": [
+  "r-ride-along_0",
+  0.5,
+  0.65,
+  1.0
+ ],
+ "r-book-him": [
+  "r-book-him_0",
+  0.5,
+  0.35,
+  1.2
+ ],
+ "r-back-on-the-beat": [
+  "r-back-on-the-beat_0",
+  0.6,
+  0.4,
+  1.0
+ ],
+ "n-interest-on-interest": [
+  "n-keep-the-receipt_3",
+  0.5,
+  0.4,
+  1.0
+ ],
+ "n-keep-the-receipt": [
+  "n-keep-the-receipt_1",
+  0.4,
+  0.5,
+  1.0
+ ],
+ "n-call-in-the-whole-debt": [
+  "n-call-in-the-whole-debt_0",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "j-bottoms-up": [
+  "j-bottoms-up_2",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "j-last-orders": [
+  "j-last-orders_3",
+  0.3,
+  0.5,
+  1.0
+ ],
+ "j-same-again": [
+  "j-same-again_3",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "p-long-cross": [
+  "p-long-cross_2",
+  0.5,
+  0.5,
+  1.0
+ ],
+ "p-closing-argument": [
+  "p-closing-argument_0",
+  0.3,
+  0.6,
+  1.4
+ ],
+ "p-back-to-the-witness": [
+  "p-back-to-the-witness_2",
+  0.5,
+  0.5,
+  1.0
+ ]
+}
