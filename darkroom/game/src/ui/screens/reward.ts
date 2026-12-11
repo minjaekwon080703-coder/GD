@@ -80,7 +80,7 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
     aria: (CARDS[o.id]?.name ?? o.id) + (a.sel === i ? ', picked' : ''), pick: () => on.pick(i),
   }));
   v.showTake = a.sel != null && !a.taken;
-  v.takeX = x0 + (a.sel ?? 0) * 216 + 46;
+  v.takeX = x0 + (a.sel ?? 0) * 216 + 84; // the middle of the picked card: TAKE IT is stamped in the air above it
   v.takeWord = 'TAKE IT';
   v.take = on.take;
   v.mustTake = count > 0 && !done && a.sel == null;
