@@ -33,7 +33,7 @@ function score(f: Fight): number {
   return -hpLeft * 1.0 - lost * 1.3 + lasting + owed + drunk + line + f.hand.length * 0.5;
 }
 
-function candidates(f: Fight): FightAction[] {
+export function candidates(f: Fight): FightAction[] {
   const out: FightAction[] = [];
   const targets = alive(f).map((e) => e.key);
   for (const c0 of f.hand) {
