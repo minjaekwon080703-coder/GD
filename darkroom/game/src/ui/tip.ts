@@ -43,7 +43,7 @@ export function installTips(stage: HTMLElement): void {
     if (!tip.isConnected) stage.appendChild(tip);
     text.textContent = words;
     place(ev);
-    timer = window.setTimeout(() => tip.classList.add('up'), 120);
+    timer = window.setTimeout(() => tip.classList.add('up'), 600);   // a short rest on the thing first (the person found 120 ms too quick)
   });
   stage.addEventListener('mousemove', (ev) => { if (on && !anchored) place(ev); });
   stage.addEventListener('mouseleave', hide);
