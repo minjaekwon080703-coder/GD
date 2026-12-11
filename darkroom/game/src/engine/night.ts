@@ -618,17 +618,7 @@ export function nextNight(n: Night, seed: string): Night {
   const best = mostPlayed(n);
   if (best) run.shawMoves = [...(n.run.shawMoves ?? []), best].slice(-NIGHT.shawMemories);
   if (n.crane && !n.craneSaved) run.craneDied = true; else delete run.craneDied;
-  if (run.john && n.john) {
-    // What Kessler made of tonight's notes: landed ones change his route tomorrow and add to how far he believes John.
-    const jr = run.john = structuredClone(run.john), jn = n.john;
-    const landed = jn.notes.filter((x) => x.landed).reduce((a, x) => a + x.n, 0);
-    jr.landedLast = landed;
-    jr.trust = Math.max(0, jr.trust + landed - jn.wrong);
-    jr.wrongLast = jn.wrong > 0;
-    const signed = [...jn.notes].reverse().find((x) => x.landed && x.signed);
-    if (signed) jr.signed = signed.kind; else delete jr.signed;
-    jr.lastFate = jn.stopped ? 'stopped' : n.crane && !n.craneSaved ? 'arrested' : 'none';
-  }
+  if (run.john && n.john) run.john = johnRunAfter(n);
   if (run.nora && run.nora.undertow >= UNDERTOW.under) {
     // Past 60, at dawn, the bay keeps one card from her deck for good.
     const nr = run.nora = structuredClone(run.nora);
@@ -1731,25 +1721,17 @@ function johnBlackout(n: Night): void {
 
 /** The tank at ten: the sergeant, the blotter (his hints), Shaw at the bars, Heat, and the route if the drain's open. */
 function johnsNight(n: Night): void {
-  const jr = n.run.john!, loop = n.run.loop, i = Math.min(loop, 7) - 1;
+  const jr = n.run.john!, loop = n.run.loop;
   const poster = (n.run.unlocked ?? []).includes('wanted-poster');
   n.heat = Math.max(0, (poster ? JOHN.heatPoster : JOHN.heatStart) - (jr.rooms.includes('tally') ? 1 : 0));
   for (const k of ['wanted-poster', 'dime'] as const) if ((n.run.unlocked ?? []).includes(k) && !n.keepsakes.includes(k) && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push(k);
   if (jr.rooms.includes('brick') && !n.keepsakes.includes('stopped-watch') && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push('stopped-watch');
-  say(n, 'stop', TANK_WAKE[i]!);
-  say(n, 'stop', `The sergeant: ${SARGE[i]!}`);
-  if (loop >= 2) say(n, 'stop', `Shaw, at the bars: ${SHAW_AT_BARS[i]!}`);
+  const tank = johnTank(jr, loop);
+  say(n, 'stop', tank.wake);
+  say(n, 'stop', `The sergeant: ${tank.sarge}`);
+  if (tank.shaw) say(n, 'stop', `Shaw, at the bars: ${tank.shaw}`);
   // The blotter: what happened to him last loop, then the first room he hasn't opened.
-  const hint = (start: string): string | undefined => BLOTTER.find((b) => b[0]!.startsWith(start))?.[1];
-  const read: (string | undefined)[] = [];
-  if (loop === 1) read.push(hint('First night'));
-  else {
-    read.push(jr.lastFate === 'arrested' ? hint('Crane died') : jr.lastFate === 'stopped' ? hint('John stopped') : jr.landedLast < 2 ? hint('Fewer than 2') : undefined);
-    if (!jr.landedLast && !jr.signed) read.push(hint('Kessler\'s route didn\'t change'));
-    const room = !jr.rooms.includes('tally') ? 'The tally' : !jr.rooms.includes('brick') ? 'The loose brick' : !jr.rooms.includes('envelope') ? 'The property' : !jr.rooms.includes('drain') ? 'The drain' : null;
-    if (room) read.push(hint(room));
-  }
-  for (const t of read) if (t) say(n, 'stop', `The blotter: ${t}`);
+  for (const t of tank.blotter) say(n, 'stop', `The blotter: ${t}`);
   say(n, 'roll', `Heat starts at ${n.heat}.${poster ? ' (His wanted poster: a different fella.)' : ''}`);
   if (jr.signed) say(n, 'good', `${ROUTE_LINES['First time the pencil route shifts on the map']} The ${STOP_NAME[jr.signed].toLowerCase()} first, at ${clockLabel(SIGNED_FIRST.from)}.`);
   if (jr.rooms.includes('drain')) {
@@ -1786,6 +1768,32 @@ function johnArrive(n: Night, kind: StopKind): Event[] | null {
   return null;
 }
 
+/** What Kessler made of tonight's notes, for tomorrow: landed ones change his route and add to how far he believes John. */
+export function johnRunAfter(n: Night): JohnRun {
+  const jr = structuredClone(n.run.john!), jn = n.john!;
+  const landed = jn.notes.filter((x) => x.landed).reduce((a, x) => a + x.n, 0);
+  jr.landedLast = landed;
+  jr.trust = Math.max(0, jr.trust + landed - jn.wrong);
+  jr.wrongLast = jn.wrong > 0;
+  const signed = [...jn.notes].reverse().find((x) => x.landed && x.signed);
+  if (signed) jr.signed = signed.kind; else delete jr.signed;
+  jr.lastFate = jn.stopped ? 'stopped' : n.crane && !n.craneSaved ? 'arrested' : 'none';
+  return jr;
+}
+/** The tank at ten (Script, section 2): his tally line, the sergeant, Shaw at the bars from loop 2, and the blotter's hints. */
+export function johnTank(jr: JohnRun, loop: number): { wake: string; sarge: string; shaw: string | null; blotter: string[] } {
+  const i = Math.min(loop, 7) - 1;
+  const hint = (start: string): string | undefined => BLOTTER.find((b) => b[0]!.startsWith(start))?.[1];
+  const read: (string | undefined)[] = [];
+  if (loop === 1) read.push(hint('First night'));
+  else {
+    read.push(jr.lastFate === 'arrested' ? hint('Crane died') : jr.lastFate === 'stopped' ? hint('John stopped') : jr.landedLast < 2 ? hint('Fewer than 2') : undefined);
+    if (!jr.landedLast && !jr.signed) read.push(hint('Kessler\'s route didn\'t change'));
+    const room = !jr.rooms.includes('tally') ? 'The tally' : !jr.rooms.includes('brick') ? 'The loose brick' : !jr.rooms.includes('envelope') ? 'The property' : !jr.rooms.includes('drain') ? 'The drain' : null;
+    if (room) read.push(hint(room));
+  }
+  return { wake: TANK_WAKE[i]!, sarge: SARGE[i]!, shaw: loop >= 2 ? SHAW_AT_BARS[i]! : null, blotter: read.filter((x): x is string => !!x) };
+}
 /** Find a nobody's line by the enemy's name (the drunk, the sailor, the cab driver...). */
 function johnNobody<T>(table: Record<string, T>, encounter: string): T | undefined {
   const e = ENCOUNTERS[encounter]?.enemies[0];
@@ -1978,6 +1986,17 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       s.note = '3:15. A shout on the pier, then a splash. Crane is dead, ten yards from you, and the man who did it is still standing there.';
       n.crane = true;
       n.log.push({ clock: NIGHT.crane, kind: 'bad', text: '3:15. On the waterfront, Crane is dead. You were there, and still too late.' });
+      break;
+    }
+    case 'pub/drink': {
+      // John: a drink at the bar. It fills the flask too.
+      if (!n.john) return 'Not tonight';
+      if (n.cash < JOHN.barPrice) return 'Not enough cash';
+      n.cash -= JOHN.barPrice; pay();
+      n.john.flaskFull = true;
+      say(n, 'stop', 'Charlie\u2019s cousin pours. I don\u2019t ask for the bottle. I fill the flask from it anyway.');
+      johnDrink(n, JOHN.barDrink, 'A drink at the bar');
+      if (n.mode.m === 'map') return [];
       break;
     }
     case 'studio/interrogate': case 'pub/interrogate': {
@@ -2473,7 +2492,8 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       case 'john-phone/dime': {
         const jn = n.john!;
         if (!n.keepsakes.includes('dime') || jn.dimeUsed) return fail('No dime');
-        const c = n.deck.find((x) => x.uid === action.uid && CARDS[x.id]?.kw?.note);
+        const notes = n.deck.filter((x) => CARDS[x.id]?.kw?.note);
+        const c = action.uid !== undefined ? notes.find((x) => x.uid === action.uid) : notes.find((x) => x.id === LAST_NOTE) ?? notes.find((x) => CARDS[x.id]?.kw?.signed) ?? notes[0];
         if (!c) return fail('Pick a Note card to read down the line');
         jn.dimeUsed = true;
         const h = { row: n.row, lane: n.lane! };

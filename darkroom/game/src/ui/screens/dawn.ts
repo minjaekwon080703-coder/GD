@@ -3,7 +3,7 @@
 // The voice's words are from Writing.md (Start-of-loop call).
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { boonCash, boonsFor, canKeepDead, maxNerve, type Boon, type Night } from '../../engine/night';
+import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, type Boon, type Night } from '../../engine/night';
 import { STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
 import { loyaltyTier } from '../../data/ray-night';
@@ -158,10 +158,27 @@ export function noraCallFor(n: Night, loop: number): { text: string; hint: strin
   return { text: lines.join('\n\n'), hint };
 }
 
+/** John Doe wakes in the drunk tank (Script - John Doe, sections 1 and 2). The blotter line is his hint. */
+const TANK_OPENING = [
+  'Bricks. A drain. A bench I slept on, by the shape of my neck.',
+  'Sergeant: Rise and shine, John Doe. Ten o’clock. Your property. One flask, dented, empty. One pencil. Eleven cents.',
+  'I give the flask a shake. Empty. Somebody’s gonna fix that.',
+  'Sergeant: And Doe. The lieutenant wants you held. There’s prowl cars out with your description. Keep off the main streets.',
+];
+export function johnCallFor(n: Night, loop: number): { text: string; hint: string } {
+  const jr = n.john && loop > n.run.loop ? johnRunAfter(n) : n.run.john!;
+  const t = johnTank(jr, loop), hint = t.blotter.length ? `The blotter: ${t.blotter.join(' ')}` : '';
+  if (loop === 1) return { text: [...TANK_OPENING, ...t.blotter.map((b) => `The blotter, upside down through the bars: ${b}`)].join('\n\n'), hint };
+  const lines = ['Six o’clock. A bell somewhere. Then bricks, and the drain.', t.wake, ...(t.shaw ? [`Shaw, at the bars: ${t.shaw}`] : []), `Sergeant: ${t.sarge}`,
+    ...t.blotter.map((b) => `The blotter, upside down through the bars: ${b}`)];
+  return { text: lines.join('\n\n'), hint };
+}
+
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
   if (n.run.hero === 'ray') return rayCallFor(n, loop);
   if (n.run.hero === 'nora') return noraCallFor(n, loop);
+  if (n.run.hero === 'john') return johnCallFor(n, loop);
   const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
   if (WEATHER_LINE[n.weather]) lines.push(WEATHER_LINE[n.weather]!);

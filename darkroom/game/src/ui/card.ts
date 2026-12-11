@@ -21,6 +21,8 @@ export interface CardV {
   ray?: { face: 'b' | 's'; stock: string; two: boolean; turned: boolean };
   /** Nora Malone's holy cards: the printing (rarity), the family's picture, and the Blackmail price. */
   nora?: { print: string; family: string; blackmail: number | null; entry: boolean };
+  /** John Doe's bar napkins: the napkin (rarity), and, when drunk, the sober words smeared under the drunk scrawl. */
+  john?: { napkin: string; drunk: boolean; soberName: string; soberText: string; soberType: string };
 }
 
 const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
@@ -33,7 +35,8 @@ const TYPE_NAME: Record<CardType, string> = {
 /** Everything the drawing needs about one copy. With a fight, it also says whether it can be played now. */
 export function cardView(c0: CardInst, f: Fight | null): CardV {
   // Ray's two-sided cards draw the side that's up; cost and "can I play it" come from that side too.
-  const c = CARDS[c0.id]?.hero === 'ray' ? faceInst(c0) : c0;
+  const hero = CARDS[c0.id]?.hero;
+  const c = hero === 'ray' || hero === 'john' ? faceInst(c0) : c0;
   const r = resolveInst(c), def = r.def;
   const junk = def.type === 'wound' || def.type === 'doubt';
   const cost = f ? cardCost(f, c0) : r.cost;
@@ -52,8 +55,35 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : null,
     finish: c.finish ?? null,
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
+    ...(def.hero === 'john' ? { john: johnBits(c0, def.face === 's') } : {}),
     ...(def.hero === 'ray' ? { ray: { face: def.face === 's' ? 's' as const : 'b' as const, stock: def.stock ?? 'white', two: !!CARDS[c0.id]?.twin && !c0.turned, turned: !!c0.turned } } : {}),
   };
+}
+
+/** The sober printing under a drunk napkin (smeared, half legible). */
+function johnBits(c0: CardInst, drunk: boolean): NonNullable<CardV['john']> {
+  const sober = resolveInst(faceInst(c0, 'b')), d = sober.def;
+  return { napkin: d.napkin ?? 'plain', drunk, soberName: d.name, soberText: sober.text, soberType: TYPE_NAME[d.type] };
+}
+/** John Doe's card: a cocktail napkin with the move in pencil (picked A, Dec 11, 2026). The napkin is the rarity:
+ *  plain paper, a printed bar napkin (The Anchor), a linen club napkin, a lipstick kiss. While he's drunk the whole
+ *  hand reads drunk: the sober words smeared under a wet glass ring, the drunk words scrawled over them. */
+function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
+  const j = v.john!, nap = j.napkin === 'start' ? 'plain' : j.napkin;
+  const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
+  const r = dice(seed * 17 + 3);
+  const ring = j.drunk ? `<img class="jn-ring" src="game/john/ring.webp" alt="" style="left:${Math.round(r() * 30 - 10)}px;top:${Math.round(80 + r() * 50)}px;rotate:${Math.round(r() * 360)}deg">` : '';
+  const kiss = nap === 'kiss' ? '<img class="jn-kiss" src="game/john/kiss.webp" alt="">' : '';
+  const bar = nap === 'bar' ? '<div class="jn-bar">THE ANCHOR</div>' : '';
+  const sober = `<div class="jn-sober">${v.junk ? '' : `<span class="jn-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`}` +
+    `<div class="jn-nm">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
+    `<div class="jn-ty">${esc((j.drunk ? j.soberType : v.type).toLowerCase())}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
+    `<div class="jn-tx${v.long ? ' long' : ''}">${j.drunk ? esc(j.soberText) : v.textHtml}</div></div>`;
+  const scrawl = j.drunk ? `<div class="jn-scrawl"><div class="jn-dnm">${esc(v.name.toUpperCase())}${v.up ? '+' : ''}</div><div class="jn-dtx">${v.textHtml}</div></div>` : '';
+  const keys = v.keywords.length ? `<div class="jn-keys${j.drunk ? ' d' : ''}">${v.keywords.map((k) => esc(j.drunk ? k.toUpperCase() : k.toLowerCase())).join(' · ')}</div>` : '';
+  return `<div class="cd jn jn-${nap}${j.drunk ? ' jn-drunk' : ''}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.6 - .8).toFixed(2)}deg">` +
+    `<div class="jn-pp"></div><i class="jn-crease"></i>${bar}${sober}${ring}${scrawl}${keys}${kiss}` +
+    (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 
 /** Ray Doyle's card: a typed precinct index card (3x5 stood upright). Badge side typed on the front, street side in
@@ -121,6 +151,7 @@ const PAPER_IMG = { news: 'game/cards/paper-newsprint.webp', file: 'game/cards/p
 export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
   if (v.ray) return rayCardHtml(v, seed, inHand);
   if (v.nora) return noraCardHtml(v, seed, inHand);
+  if (v.john) return johnCardHtml(v, seed, inHand);
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const name = plain(v.name);
   const r = dice(seed * 7 + 3);

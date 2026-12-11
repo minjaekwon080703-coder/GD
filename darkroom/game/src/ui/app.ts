@@ -31,6 +31,8 @@ import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
+import { johnRiddleHtml, tankHtml, JOHN_RIDDLE_LEN } from './screens/tank';
+import { JOHN_ENDINGS, type JohnRiddle } from '../data/john-night';
 import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
@@ -111,7 +113,7 @@ const ui = {
   /** The ending's film strip: which frame is up. */
   endF: 0,
   /** Who the next new game is played as (the case files on the desk). */
-  hero: 'kessler' as 'kessler' | 'ray' | 'nora',
+  hero: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john',
   /** Ray's keepsakes that need a card: the pencil stub (rewrite) and the pitch pipe (both sides). */
   rayPick: null as null | 'pencil' | 'pitch',
   screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
@@ -316,7 +318,7 @@ function targetOf(f: Fight): Enemy | undefined {
 function topHtml(s: Session): string {
   const f = s.fight;
   const lighter = !f.usedKeepsakes.includes('lighter');
-  const ray = f.hero === 'ray' || f.hero === 'nora'; // Ray and Nora carry no lighter (Ray's badge works by itself; Nora has the funeral card)
+  const ray = f.hero === 'ray' || f.hero === 'nora' || f.hero === 'john'; // Ray, Nora and John carry no lighter (Ray's badge works by itself; Nora has the funeral card)
   const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
@@ -353,6 +355,13 @@ function pocketHtml(f: Fight, n: Night): string {
   if (n.items.includes('sealed-envelope')) b.push(['f-item" data-id="sealed-envelope', 'SEALED ENVELOPE', 'Hand it to your target: 2 Owed marks.', true]);
   if (n.items.includes('holy-water')) b.push(['f-item" data-id="holy-water', 'HOLY WATER', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('hush-money') && f.kind === 'street') b.push(['f-item" data-id="hush-money', 'HUSH MONEY', 'Pay them off: the street fight ends at once, no card, no cash. The water rises.', true]);
+  // John's keepsakes and items (Card pool - John Doe).
+  if (f.keepsakes.includes('old-flask')) b.push(['f-john" data-k="old-flask', 'A SWIG', 'Once a fight, when the flask is full: +2 Drink, draw 1. The bar fills it.', fresh('old-flask') && !!f.flaskFull]);
+  if (f.keepsakes.includes('peppermints')) b.push(['f-john" data-k="peppermints', 'PEPPERMINTS', 'Once a fight: the hand reads sober for a turn.', fresh('peppermints')]);
+  if (f.keepsakes.includes('handkerchief')) b.push(['f-john" data-k="handkerchief', 'HER HANDKERCHIEF', 'Once a fight: the next card you play is Believed.', fresh('handkerchief')]);
+  if (n.items.includes('black-coffee')) b.push(['f-item" data-id="black-coffee', 'BLACK COFFEE', '-3 Drink.', true]);
+  if (n.items.includes('pint-of-rye')) b.push(['f-item" data-id="pint-of-rye', 'A PINT OF RYE', '+3 Drink.', true]);
+  if (n.items.includes('aspirin')) b.push(['f-item" data-id="aspirin', 'ASPIRIN', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
@@ -512,9 +521,22 @@ function votiveHtml(f: Fight): string {
   ui.nerveShown = f.nerve;
   return h + '</button>';
 }
+// John Doe's Nerve (picked Dec 11, 2026): shot glasses on the bar. A full glass is a point of Nerve left this turn.
+// At Drink 8 or more they tremble: the only place his Drink shows.
+function shotsHtml(f: Fight): string {
+  const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+  let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
+  for (let i = 0; i < Math.min(total, 8); i++) {
+    const full = i < f.nerve, drained = !full && i < was, row = i < 4 ? 0 : 1;
+    h += `<img class="shot${drained ? ' drain' : ''}" src="game/john/shot-${full ? 'full' : 'empty'}.webp" alt="" style="left:${(i % 4) * 54 + row * 18}px;top:${row ? 70 : 0}px">`;
+  }
+  ui.nerveShown = f.nerve;
+  return h + '</button>';
+}
 function matchesHtml(f: Fight): string {
   if (f.hero === 'ray') return cylinderHtml(f);
   if (f.hero === 'nora') return votiveHtml(f);
+  if (f.hero === 'john') return shotsHtml(f);
   const total = Math.max(f.maxNerve, f.nerve);
   const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
   let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
@@ -821,6 +843,8 @@ function overlayHtml(): string {
   if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
   if (o === 'bedroom' && ui.night?.ray) return bedroomHtml(ui.night);
   if (o === 'counting' && ui.night?.nora) return countingHtml(ui.night);
+  if (o === 'tank' && ui.night?.john) return tankHtml(ui.night);
+  if (o?.startsWith('jriddle-') && ui.night?.john) return johnRiddleHtml(ui.night, o.slice(8) as JohnRiddle, ui.riddle);
   if (o?.startsWith('nriddle-') && ui.night?.nora) return noraRiddleHtml(ui.night, o.slice(8) as NoraRiddle, ui.riddle);
   if (o?.startsWith('rriddle-') && ui.night?.ray) return rayRiddleHtml(ui.night, o.slice(8) as RayRiddle, ui.riddle);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
@@ -1217,7 +1241,7 @@ if (import.meta.env.DEV) {
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
-  w.__drHero = (h: 'kessler' | 'ray' | 'nora'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
+  w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
 // Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
@@ -1331,7 +1355,7 @@ function dawnEnter(ph: DawnPhase): void {
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
   if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
   if (ph === 'keep') return; // waits for the pick
-  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora' && ui.night?.run.hero !== 'john') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
     dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
@@ -1471,7 +1495,7 @@ function nightDo(action: NightAction): boolean {
   if (n.ending && !before.ending) {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
     // Ray's five go after Kessler's nine in the endings string.
-    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : (RAY_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + RAY_ENDINGS.length + (NORA_ENDINGS as readonly string[]).indexOf(n.ending);
+    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : (RAY_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending) : (NORA_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + RAY_ENDINGS.length + (NORA_ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + RAY_ENDINGS.length + NORA_ENDINGS.length + (JOHN_ENDINGS as readonly string[]).indexOf(n.ending);
     if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
@@ -1607,7 +1631,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     case 'start': ui.overlay = 'select'; break;
-    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : 'kessler'; startNight(false); break;
+    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
     case 'content-ok': ui.overlay = null; break;
@@ -1648,7 +1672,7 @@ function onClick(ev: MouseEvent): void {
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dig': act({ t: 'dig' }, null); break;
-    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage', ...(targetOf(s.fight) ? { target: targetOf(s.fight)!.key } : {}) })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage', ...(targetOf(s.fight) ? { target: targetOf(s.fight)!.key } : {}) })) toast(el.dataset.id === 'bandage' || el.dataset.id === 'aspirin' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : el.dataset.id === 'black-coffee' ? 'The room stops tilting.' : el.dataset.id === 'pint-of-rye' ? 'The room starts tilting.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;
     case 'again': beginFight(null); break;
@@ -1698,6 +1722,18 @@ function onClick(ev: MouseEvent): void {
       if (ui.night) { const st = stepNight(ui.night, { t: 'dial', number }); if (!st.error) nightDo({ t: 'dial', number }); ui.riddle.said = st.error ? (st.error === 'Nobody picks up' ? 'It rings and rings. Nobody picks up.' : 'Dead air. Whoever it was, they’re gone.') : (st.state.log[st.state.log.length - 1]?.text ?? ''); }
       break;
     }
+    case 'jriddle-key': {
+      // John's tank riddles: marks go in until the lock is full, then it's tried.
+      const which = ui.overlay?.startsWith('jriddle-') ? ui.overlay.slice(8) as JohnRiddle : null, k = el.dataset.k ?? '';
+      if (!which) break;
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      if (k !== 'pull') ui.riddle.input += k;
+      const len = JOHN_RIDDLE_LEN[which] ?? 0;
+      if (k !== 'pull' && ui.riddle.input.length < len) break;
+      const answer = ui.riddle.input; ui.riddle = newRiddleUi();
+      if (!nightDo({ t: 'johnRiddle', which, ...(answer ? { answer } : {}) })) toast(which === 'tally' ? 'Not that brick.' : which === 'brick' ? 'The letters don’t spell it.' : 'Not that year.', 2000);
+      break;
+    }
     case 'nriddle-key': {
       // Nora's counting-room riddles: marks go in until the lock is full, then it's tried.
       const which = ui.overlay?.startsWith('nriddle-') ? ui.overlay.slice(8) as NoraRiddle : null, k = el.dataset.k ?? '';
@@ -1738,6 +1774,7 @@ function onClick(ev: MouseEvent): void {
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
     case 'flip': if (ui.sess) { act({ t: 'flip', uid: Number(el.dataset.uid) }, null); } break;
+    case 'f-john': act({ t: 'john-keep', id: el.dataset.k as 'old-flask' | 'peppermints' | 'handkerchief' } as FightAction, null); break;
     case 'f-nora': {
       const k = el.dataset.k as 'funeral-card' | 'rosary', t = s ? targetOf(s.fight) : undefined;
       act({ t: 'nora-keep', id: k, ...(t ? { target: t.key } : {}) } as FightAction, null);

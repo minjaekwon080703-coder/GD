@@ -38,12 +38,16 @@ const PHOTO: Record<EndingId, string> = {
   // Nora Malone's six borrow Kessler's photos too until her own are made (DRAFT).
   'he-walks-in': 'eda24950da0517cdd2bfe0bcabee86b9', 'called-in': '2ea94a90b8ca096abdbb044c0682835b', 'the-ferry': '83f11ec595a05693989e890e4a089f24',
   'new-books': '52fcf965fbe1fdd7a9ef45f7df06a33a', 'strangers-grave': '84783f097830b403218272ba5017caf2', 'nora-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
+  // John Doe's five borrow Kessler's photos too until his own are made (DRAFT).
+  cleared: '2ea94a90b8ca096abdbb044c0682835b', stopped: '84783f097830b403218272ba5017caf2', 'the-last-note': 'eda24950da0517cdd2bfe0bcabee86b9',
+  'took-the-fall': '67c7a3e66d39f719e073000199926b28', 'john-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
 };
 const NAME: Record<EndingId, string> = {
   confession: 'CONFESSION', 'too-late': 'TOO LATE', burned: 'BURNED', 'new-fixer': 'THE NEW FIXER', 'silent-dawn': 'SILENT DAWN',
   silenced: 'SILENCED', 'half-truth': 'HALF TRUTH', 'too-many-loops': 'TOO MANY LOOPS', erased: 'ERASED',
   'two-names': 'TWO NAMES', 'fathers-name': 'FATHER\'S NAME', 'like-father': 'LIKE FATHER', 'wrong-man': 'WRONG MAN', 'ray-too-many-loops': 'TOO MANY LOOPS',
   'he-walks-in': 'HE WALKS IN', 'called-in': 'CALLED IN', 'the-ferry': 'THE FERRY', 'new-books': 'THE NEW BOOKS', 'strangers-grave': 'STRANGER\'S GRAVE', 'nora-too-many-loops': 'TOO MANY LOOPS',
+  cleared: 'CLEARED', stopped: 'STOPPED', 'the-last-note': 'THE LAST NOTE', 'took-the-fall': 'TOOK THE FALL', 'john-too-many-loops': 'TOO MANY LOOPS',
 };
 const VOICE: Partial<Record<EndingId, string>> = { confession: 'Good morning, Walter.', 'half-truth': 'Nearly, Walter.' };
 /** Ray's line under the stamp (his game has no voice; Script, section 7). */
@@ -60,11 +64,49 @@ const UNDER: Partial<Record<EndingId, string>> = {
   'new-books': 'Everybody owes somebody. Now they owe me.',
   'he-walks-in': 'You call me Nora all the way down the steps. Nobody else does.',
   'nora-too-many-loops': 'They always keep.',
+  // John's lines under the stamp (Script - John Doe, section 7).
+  cleared: 'The tall one never knew I was there. Maybe that’s for the best. Maybe it ain’t.',
+  stopped: 'I stopped it. I didn’t fix it. I’m learning those are different.',
+  'the-last-note': 'No new mark. Seven’s enough for anybody.',
+  'took-the-fall': 'At least the bench is free.',
+  'john-too-many-loops': 'I make another mark. There’s no room. I make it anyway.',
 };
 
 // The frames before the photo. The photo's own line is LAST. Lines marked DRAFT in Gameplay.md are the ones
 // added so a frame with Abrams's silhouette makes sense.
 const FRAMES: Record<EndingId, Frame[]> = {
+  // ---- John Doe (Script - John Doe, section 7). The tank is the precinct's. ----
+  cleared: [
+    { at: 'waterfront', look: DIM, line: '3:15 comes and goes. The old man is coughing on his crate, mad as a hornet, alive.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.8)', line: 'The old man tells the sergeant everything. Whitcomb’s money. The Deacon’s word. A voice on a telephone. He doesn’t say whose.' },
+    { at: 'precinct', look: DAWN, line: 'The sergeant tears up my pickup order. “Go home, John.” I tell him I ain’t got one. He says find one.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'A gate opens. A man with a pencil in his pocket walks out of it. He doesn’t know my name. Nobody does.' },
+  ],
+  stopped: [
+    { at: 'hills', look: DIM, on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'I wait for him by the phone booth across from the Courier. Where it started.' },
+    { at: 'hills', look: 'grayscale(1) brightness(.8)', line: 'He comes round the corner. He sees me. I see him. I don’t know what I’m going to do till I do it.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.8)', line: 'Then it’s over. No more nights. No more marks.' },
+    { at: 'waterfront', look: DAWN, line: 'The old man’s dead on the pier, same as always. They’ve still got my description. It’s still the wrong face.' },
+  ],
+  'the-last-note': [
+    { at: 'hills', look: DIM, on: [ON_TABLE('envelope', -4)], line: 'I write it sober, on Charlie’s best linen napkin. Every word. “The tall one in the booth. 2:20. I was on the bench.”' },
+    { at: 'courier', look: DIM, line: 'I leave it in the phone booth across from the Courier, where he’ll stand tonight. I don’t sign it. He’ll know.' },
+    { at: 'precinct', look: DIM, line: 'I don’t drink. I walk to the precinct and ask the sergeant to lock me in. He thinks I’ve gone soft.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.8)', line: 'Through the bars, before six, a man in a hat comes up to the desk. He’s got my napkin in his hand. He says his own name to the sergeant. Walter Kessler.' },
+    { at: 'downtown', look: 'grayscale(1) brightness(.55)', on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'They get the governor on the telephone at twenty to six. I hear it through the wall.' },
+    { at: 'waterfront', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'The dawn comes up white over the bay. Somewhere a gate opens.' },
+  ],
+  'took-the-fall': [
+    { at: 'precinct', look: DIM, line: 'I tell the sergeant I did it. The old man on the pier. I tell it good. I’ve heard it told about me seven times.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('envelope', 3)], line: 'He slides the paper across. I sign it John Doe. It’s the only name they’ve got.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'Somewhere a gate opens for a man who didn’t do it. Another one shuts behind a man who didn’t either.' },
+    { at: 'table', look: 'brightness(.4)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'They give me a pencil. I ask for one. They give me one.' },
+  ],
+  'john-too-many-loops': [
+    { at: 'precinct', look: DIM, line: 'The tank. I’ve stopped counting. The wall’s all marks now, mine on top of mine.' },
+    { at: 'pub', look: DIM, line: 'Charlie pours before I sit. I drink it. I always drink it.' },
+    { at: 'waterfront', look: DIM, line: 'The old man dies at 3:15. I’m three streets away, telling a joke. I’ve told it a hundred times. It’s still funny.' },
+  ],
   // ---- Nora Malone (Script - Nora Malone, section 7). The chapel is the Deacon's church. ----
   'strangers-grave': [
     { at: 'chapel', look: DAWN, line: 'Six o’clock. I kneel at the rail beside the Deacon and say the prayer for you. The words stop at the roof.' },
@@ -199,6 +241,11 @@ const LAST: Record<EndingId, string> = {
   'new-books': 'I find your line. “D.M., passage and keep.” I raise it to twenty.',
   'he-walks-in': 'Six o’clock. I don’t go to prayers. I don’t need to.',
   'nora-too-many-loops': 'Deacon: Go home and sleep, child. The books will keep.',
+  cleared: 'I walk past the Courier on the way to nowhere. The bench is still there. Somebody else is asleep on it.',
+  stopped: 'The bell goes at six. I count it. It doesn’t come round again.',
+  'the-last-note': 'Six o’clock. I reach for the pencil to make a mark. I put it down.',
+  'took-the-fall': 'Nobody comes. Nobody was ever going to. That’s what a nobody’s for.',
+  'john-too-many-loops': 'Sergeant: Rise and shine, John Doe. Ten o’clock.',
   confession: 'Tomorrow there will be a tomorrow.',
   'half-truth': 'My watch says ten o’clock. It’s starting to rain.',
   silenced: 'I wait for the sky. It doesn’t come. The water under the pier stays black, and the telephone doesn’t ring.',
@@ -233,7 +280,7 @@ export function endingHtml(id: EndingId, how: 'hang' | 'walk' | undefined, at: n
   const strip = '<div class="e-strip"><i class="e-holes"></i><i class="e-holes b"></i>' +
     `<div class="e-roll" style="translate:${x0}px 0">${all.map((f, k) => `<div class="e-fr${k === i ? ' now' : k < i ? ' past' : ''}" style="left:${k * 200}px">${pic(f, id)}</div><span class="e-no" style="left:${k * 200}px">${k + 14}A</span>`).join('')}</div></div>`;
   const line = last ? LAST[id] : (all[i] as Frame).line, stage = line.startsWith('*');
-  const m = /^(Shaw|Deacon): (.*)$/.exec(line);
+  const m = /^(Shaw|Deacon|Sergeant): (.*)$/.exec(line);
   const text = stage ? `<p class="e-line e-stage">${esc(line.slice(1))}</p>`
     : m ? `<p class="e-line"><b>${m[1]}:</b> ${typedHtml(m[2]!, 'them')}</p>` : `<p class="e-line">${typedHtml(line)}</p>`;
   return `<div class="screen ending e-${id}" data-act="e-next">${strip}` +

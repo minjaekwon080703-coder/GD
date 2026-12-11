@@ -977,3 +977,52 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .votrow .vot.snuff { animation: vot-snuff .6s; }
 @keyframes vot-snuff { from { filter: brightness(2); } }
 .note.owed i, .sc.note.owed i { color: #7d1c18; }
+
+/* ---- John Doe's bar napkins (picked A, Dec 11, 2026). Pencil in Reenie Beanie; drunk in Rock Salt over a smear. ---- */
+.cd.jn { rotate: var(--tilt); color: #2f2d2b; font-family: 'Reenie Beanie', cursive; }
+.jn-pp { position: absolute; inset: 0; background: url(/game/john/plain.webp) center/cover; border-radius: 2px; }
+.jn-linen .jn-pp { background-image: url(/game/john/linen.webp); }
+.jn-linen .jn-pp::after { content: ""; position: absolute; inset: 9px; border: 1.5px solid rgba(150,140,120,.35); }
+.jn-crease { position: absolute; left: 0; right: 0; top: 48%; height: 2px; background: linear-gradient(rgba(0,0,0,.1), rgba(255,255,255,.5)); }
+.jn-bar { position: absolute; left: 14px; right: 14px; top: 10px; height: 24px; border-top: 2px solid #a3242a; border-bottom: 2px solid #a3242a; color: #a3242a; font: 700 11px/24px Georgia, serif; letter-spacing: 3px; text-align: center; opacity: .85; }
+.jn-sober { position: absolute; inset: 0; }
+.jn-cost { position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border: 2px solid #4a4744; border-radius: 50%; font-size: 26px; line-height: 30px; text-align: center; rotate: -6deg; }
+.jn-cost.less { color: #2e6b2e; border-color: #2e6b2e; }
+.jn-nm { position: absolute; left: 50px; right: 8px; top: 10px; font-size: 30px; line-height: .95; color: #2e2c2a; }
+.jn-ty { position: absolute; left: 18px; top: 58px; font-size: 19px; color: #5b5752; text-decoration: underline; }
+.jn-bar ~ .jn-sober .jn-cost { top: 42px; }
+.jn-bar ~ .jn-sober .jn-nm { top: 40px; }
+.jn-bar ~ .jn-sober .jn-ty { top: 86px; }
+.jn-tx { position: absolute; left: 16px; right: 12px; top: 140px; font-size: 26px; line-height: .95; }
+.jn-tx.long { font-size: 21px; top: 124px; }
+.jn-keys { position: absolute; left: 16px; right: 12px; bottom: 12px; font-size: 19px; color: #5b5752; }
+.jn-keys.d { font: 11px 'Rock Salt', cursive; color: #2a1e18; }
+.jn-kiss { position: absolute; right: -6px; bottom: 6px; width: 96px; rotate: -18deg; opacity: .85; pointer-events: none; }
+/* drunk: the sober words smear, a glass ring lands, the drunk words go over the top */
+.jn-drunk .jn-nm, .jn-drunk .jn-ty, .jn-drunk .jn-tx { filter: blur(1.3px); opacity: .42; }
+.jn-ring { position: absolute; width: 190px; opacity: .55; mix-blend-mode: multiply; pointer-events: none; }
+.jn-scrawl { position: absolute; left: 10px; right: 8px; top: 106px; rotate: -6deg; font-family: 'Rock Salt', cursive; color: #1d1b1a; text-shadow: 0 0 1px rgba(0,0,0,.4); }
+.jn-dnm { font-size: 15px; line-height: 1.2; color: #2a1e18; margin-bottom: 8px; }
+.jn-dtx { font-size: 14px; line-height: 1.3; }
+.jn-dtx s { opacity: .6; }
+.jn.nouse { filter: grayscale(.5) brightness(.75); }
+.jn.cant .jn-cost { opacity: .45; }
+/* John's Nerve: shot glasses, full for Nerve left; at Drink 8 or more they tremble (the only Drink readout) */
+.shotrow { position: absolute; left: 150px; top: 548px; border: 0; background: none; cursor: pointer; width: 236px; height: 140px; padding: 0; cursor: help; filter: drop-shadow(0 6px 8px rgba(0,0,0,.8)); }
+.shot { position: absolute; width: 50px; transition: opacity .3s; }
+.shot.drain { animation: shotdrain .6s ease-out; }
+@keyframes shotdrain { 0% { transform: translateY(-6px) rotate(-8deg); } 100% { transform: none; } }
+.shotrow.shake .shot { animation: shotshake .18s infinite alternate; }
+.shotrow.shake .shot:nth-child(2n) { animation-delay: .09s; }
+@keyframes shotshake { from { transform: translate(-1px, 0) rotate(-1.5deg); } to { transform: translate(1px, -1px) rotate(1.5deg); } }
+/* four case files: John Doe's joins the desk */
+.sel-desk:has(.sel-f:nth-child(4)) { gap: 14px; }
+.sel-desk:has(.sel-f:nth-child(4)) .sel-f { width: 296px; }
+.sel-desk:has(.sel-f:nth-child(4)) .sel-line { width: 150px; }
+/* John's map: Kessler's route in pencil (ink after the drain riddle), napkins left at stops */
+.jn-route { position: absolute; width: 120px; text-align: center; font: 19px 'Reenie Beanie', cursive; color: rgba(40,38,36,.75); rotate: -3deg; pointer-events: auto; z-index: 3; text-shadow: 0 0 2px rgba(230,225,210,.7); }
+.jn-route.ink { color: #12203a; font-weight: 700; }
+.jn-left { position: absolute; width: 26px; height: 36px; object-fit: cover; rotate: 12deg; box-shadow: 0 2px 4px rgba(0,0,0,.6); z-index: 3; }
+.jn-left.landed { outline: 2px solid #2e6b2e; }
+.sel-desk:has(.sel-f:nth-child(4)) .sel-body img { width: 96px; height: 116px; right: 16px; }
+.sel-desk:has(.sel-f:nth-child(4)) .sel-line { font-size: 13px; width: 148px; }

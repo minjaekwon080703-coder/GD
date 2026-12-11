@@ -20,3 +20,5 @@
 @font-face { font-family: 'IM Fell'; font-style: normal; src: url('./fonts/im-fell.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'IM Fell'; font-style: italic; src: url('./fonts/im-fell-italic.woff2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'IM Fell SC'; src: url('./fonts/im-fell-sc.woff2') format('woff2'); font-display: swap; }
+/* John Doe's drunk hand: Rock Salt (Apache License 2.0, Font Diner). His sober hand is Reenie Beanie. */
+@font-face { font-family: 'Rock Salt'; src: url('./fonts/rock-salt.woff2') format('woff2'); font-display: swap; }

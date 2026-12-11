@@ -3,12 +3,13 @@
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, heroItems, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
 import { typedHtml } from './typer';
+import { JOHN, JOHN_STRANGER } from '../data/john-night';
 
 /** What the night screen remembers between clicks (not rules: just which list is open). */
 export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean }
@@ -36,11 +37,13 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     (n.crane ? sc('note bt lie', 150, 92, 2, '<b>[3:15]</b> CRANE IS DEAD', ' title="3:15 is a fixed point of every night. It has passed."')
       : sc('note bt', 150, 92, 2, `<b>[3:15]</b> IN <b>[${span(NIGHT.crane - n.clock)}]</b>`, ' title="3:15 am: Crane dies on the waterfront. It happens every night at this time, wherever you are."')) +
     sc('note bt', 146, 120, -1, `<b>[6:00]</b> IN <b>[${span(NIGHT.minutes - n.clock)}]</b>`, ' title="6:00 am: the night ends, wherever you are."') +
-    `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra."><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
+    `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="${n.john ? 'Heat: 4% chance a patrol catches you per point on every walk. A catch costs an hour. At 7 or more, shops charge $2 extra.' : 'Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra.'}"><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
     `<div class="n-cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><i></i><u></u></div>` +
     sc('note bt', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
     sc('note bt e2', 142, 258, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
     (wounds(n).length ? sc('note bt lie', 142, 288, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
+    (n.john ? sc(`note bt${n.john.drink >= 8 ? ' lie' : ''}`, 142, 318, -1, n.john.drink >= 8 ? 'SEEING DOUBLE' : n.john.drink >= 5 ? 'LIT' : n.john.drink >= 3 ? 'WARM' : 'DRY', ' title="How drunk John is. Lit (Drink 5 or more): the whole hand reads drunk. Seeing double: close to blacking out."') +
+      (n.john.flaskFull ? sc('note bt e2', 32, 290, -3, 'FLASK FULL') : '') : '') +
     (n.coffee ? sc('note bt', 142, 318, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
     (showGuilt ? sc('note lie', 142, 346, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
   h += '<div class="n-box" style="top:366px"><h5>POCKETS</h5>';
@@ -120,6 +123,13 @@ function mapHtml(n: Night, walking: boolean): string {
       const walked = n.path.some(([r, l]) => r === row && l === s.lane);
       const state = here ? 'here' : row === n.row + 1 && walking ? 'next' : row <= n.row ? 'past' : 'far';
       pins += pinHtml(n, s, x, y, walked && !here ? 'past' : state, 'n-walk');
+      if (n.john && s.up) {
+        // John's map: Kessler's night in pencil (ink once the drain's open), and the napkins he's left
+        const k = johnRoute(n).find((r) => r.kind === s.kind), ink = !!n.run.john?.rooms.includes('drain');
+        if (k) tags += `<div class="jn-route${ink ? ' ink' : ''}" style="left:${x - 60}px;top:${y + 30}px" title="The tall one comes by here.">tall one ${esc(clockLabel(k.from))}\u2013${esc(clockLabel(k.to))}</div>`;
+        const left = n.john.notes.filter((x2) => x2.row === row && x2.lane === s.lane);
+        if (left.length) tags += `<img class="jn-left${left.some((x2) => x2.landed) ? ' landed' : ''}" src="game/john/plain.webp" alt="A note left here" title="${left.length} note${left.length > 1 ? 's' : ''} left here${left.some((x2) => x2.landed) ? ': he\u2019ll find it' : ''}." style="left:${x + 34}px;top:${y - 44}px">`;
+      }
       if (here) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${x + 6}px;top:${y - 62}px">`;
     }
   }
@@ -129,7 +139,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
@@ -238,6 +248,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       break;
     case 'pub': {
       const off = s.used ? ' off' : '';
+      if (n.john) h += row(btn('n-stop', `A DRINK  ${cost(JOHN.barPrice)}`, ' data-do="drink"', n.cash < JOHN.barPrice ? 'off' : ''), `+${JOHN.barDrink} Drink, and the flask filled. Drink 10 is a blackout.`);
       if (s.moreau) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', `big${off}`), 'He is at the back table.');
       else h += `<p>${n.run.seen.pub ? `Moreau is not in. He drinks here ${hoursOf('pub')}.` : 'No sign of Moreau.'}</p>`;
       h += '<h4>ONE THING A VISIT</h4>' +
@@ -448,6 +459,45 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { h
         ['no', 'NO', 'Walk on.'],
       ] };
     }
+    // ---- John Doe (Script - John Doe) ----
+    case 'john-crane': {
+      const trust = n.run.john?.trust ?? 0, ok = trust >= JOHN.trustCleared;
+      return { head: 'BACK OF THE CRATES', print: 'waterfront', lines: [
+        [N, 'A shot that doesn’t go where it was meant to. The nobody’s on the boards, and the old man is still on his crate, coughing.'],
+        ['Crane', 'You stopped him. A rummy stopped him. All right, kid. Get me somebody who’ll write it down.'],
+        [N, ok ? 'The tall one reads my napkins. He’d come, if I asked him right.' : 'Who’d come for a drunk’s say-so? Nobody yet. The tall one doesn’t believe my napkins.'],
+      ], picks: [
+        ...(ok ? [['write', 'SEND FOR THE TALL ONE', 'Kessler comes and writes down Crane’s word. You walk out free. The case ends here.'] as [string, string, string]] : []),
+        ['go', 'PUT HIM IN A CAB', 'Crane lives tonight. Coyle’s silver card is yours. Walk on.'],
+      ] };
+    }
+    case 'john-precinct': {
+      const drain = !!n.run.john?.rooms.includes('drain'), late = n.clock >= NIGHT.crane, fall = n.run.loop >= JOHN.fallLoop;
+      return { head: 'THE PRECINCT DESK', print: 'precinct', lines: [
+        [N, 'The precinct. The sergeant looks up from the blotter like I’m a bill he forgot to pay.'],
+        ['Sergeant', n.run.loop >= 4 ? 'Johnny. Didn’t I just let you out?' : 'You lost, John Doe? The tank’s that way.'],
+        [N, drain ? 'The matchbook’s in my pocket. The tall one in the booth. 2:20. I know what I saw now.' : 'I could tell him I did it. They’d like that. It’d close the book.'],
+      ], picks: [
+        ...(drain ? [['stop', 'SAY WHAT YOU SAW', late ? 'The booth, 2:20, the tall one. The loop ends where it stands. The case ends here.' : 'Not before a quarter past three: it has to come after the pier.'] as [string, string, string]] : []),
+        ...(fall ? [['fall', 'SIGN FOR IT', 'Put your name, John Doe, to Crane’s killing. Abrams goes free. The case ends here.'] as [string, string, string]] : []),
+        ['leave', 'BACK OUT', 'Walk on.'],
+      ] };
+    }
+    case 'john-phone': {
+      const jn = n.john!, dime = n.keepsakes.includes('dime') && !jn.dimeUsed, notes = n.deck.some((c) => CARDS[c.id]?.kw?.note);
+      const give = (n.run.unlocked ?? []).includes('dime') || n.keepsakes.includes('dime') ? 'his own wanted poster' : 'a dime';
+      const picks: [string, string, string][] = [];
+      if (dime && notes) picks.push(['dime', 'READ A NOTE DOWN THE LINE', 'Your dime: a Note card from your deck goes to the desk for the tall one. It always lands.']);
+      if (!jn.stranger) {
+        if (n.cash >= JOHN_STRANGER.cash) picks.push(['cash', `FIVE DOLLARS`, `The stranger gives you ${give}.`]);
+        picks.push(['heat', 'LET HIM TALK ABOUT YOU', `+${JOHN_STRANGER.heat} Heat. The stranger gives you ${give}.`]);
+      }
+      picks.push(['no', 'HANG UP', 'Walk on.']);
+      return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
+        [N, 'The booth rings as I pass. I pick up. Who calls a phone booth?'],
+        ...(jn.stranger ? [] : [['The stranger', 'Mr. Doe. I have something for you. Everything costs something.'] as Line]),
+      ], picks };
+    }
     case 'confess':
       return { head: 'THE DESK SERGEANT', print: 'precinct', lines: [
         [N, 'The man I used to be is on the floor of the interview room. He isn’t getting up. On the table, the notebook, open at Crane’s page.'],
@@ -529,6 +579,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
     (m.m === 'map' && n.row === 0 && n.nora ? `<button class="n-shelf n-bedroom" data-act="open" data-what="counting" title="The counting room: the desk, the ledgers, the window onto the chapel." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE COUNTING ROOM]</button>` : '') +
+    (m.m === 'map' && n.row === 0 && n.john ? `<button class="n-shelf n-bedroom" data-act="open" data-what="tank" title="The tank: the tally wall, a loose brick, the property box through the bars, the drain." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE TANK]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.ray ? `<button class="n-shelf n-bedroom" data-act="open" data-what="bedroom" title="Upstairs: my old room." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[MY OLD ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
