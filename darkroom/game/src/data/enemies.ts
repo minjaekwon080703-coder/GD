@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
 }
 
 export interface EncounterDef {
@@ -162,7 +162,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   // ---- Ray Doyle's face-to-face with Kessler (Script - Ray Doyle, section 5; numbers DRAFT) ----
   // Five fixed lies, each caught by one of Ray's trail cards. Turn it round raises Word; he bolts on his 8th move (sim: 0 trail ~20% win, 3 ~63%, 7 ~95%).
   'kessler-f2f': {
-    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [95, 95], puppet: 'old-self-t', usualTag: 'opportunity', openingLie: 'kf-desk',
+    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [95, 95], puppet: 'walt-t', usualTag: 'opportunity', openingLie: 'kf-desk',
     cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['composes'], ['kf-water'], ['bolt'], ['kf-father'], ['stall-story']],
     moves: [
       { id: 'kf-smoke', name: "I don't smoke", kind: 'lie', lie: { id: 'kf-smoke', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },

@@ -62,7 +62,11 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
 };
 /** A puppet with its own parts (rigs-own.ts) wins over the canvas board it was cut from. Dewey, the Uniform and the
  *  Bodyguard have their own puppets on the sailor's, the crooked cop's and the Deacon's man's joints. */
-export const boardOf = (puppet: string): BoardRig | undefined => OWN_RIGS[puppet] ?? RIGS[puppet];
+// Walt Kessler across the table (Ray's R-061): the old self's table puppet, but in plain grey, not the past's red
+const WALT_BLOBS: [string, string][] = [['d4c56af497417a4151c070242ae05f97', '960d2b5efd60e308f2c26bd0c24de04a'], ['d7172c2b6fc2ee963282fddb4bd14a29', '98efa0101c3b6fcc355a6064d05ac524']];
+const oldT = RIGS['old-self-t'];
+const WALT: BoardRig | undefined = oldT && { ...oldT, who: oldT.who.map((h) => WALT_BLOBS.reduce((x, [a, b]) => x.split(a).join(b), h)) };
+export const boardOf = (puppet: string): BoardRig | undefined => (puppet === 'walt-t' ? WALT : undefined) ?? OWN_RIGS[puppet] ?? RIGS[puppet];
 const board = (e: Enemy): BoardRig | undefined => boardOf(e.puppet);
 const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
 
