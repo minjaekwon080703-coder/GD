@@ -5,7 +5,7 @@ import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { keepsakeSlots, canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
@@ -310,12 +310,12 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       s.keepsakes.forEach((id, i) => {
         if (!id) { h += row(btn('n-none', 'SOLD', '', 'off'), ''); return; }
         const k = KEEPSAKE[id]!;
-        const buy = btn('n-stop', `${label(k.name)}  ${cost(PRICE.keepsake)}`, ` data-do="keepsake" data-i="${i}"`, n.cash < price(n, PRICE.keepsake) || n.keepsakes.length >= NIGHT.keepsakeSlots ? 'off' : '');
+        const buy = btn('n-stop', `${label(k.name)}  ${cost(PRICE.keepsake)}`, ` data-do="keepsake" data-i="${i}"`, n.cash < price(n, PRICE.keepsake) || n.keepsakes.length >= keepsakeSlots(n) ? 'off' : '');
         const trade = btn('n-trade', `TRADE ONE IN  ${cost(PRICE.tradeIn)}`, ` data-i="${i}"`, `tiny${u.trade === i ? ' on' : n.cash < price(n, PRICE.tradeIn) ? ' off' : ''}`);
         h += row(buy + trade, esc(k.text));
         if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
       });
-      h += `<div class="fine">You can carry ${NIGHT.keepsakeSlots} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
+      h += `<div class="fine">You can carry ${keepsakeSlots(n)} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
       for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
         const sold = s.sold.includes(it.id);
         h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));

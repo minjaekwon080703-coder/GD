@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { cardCost } from '../src/engine/fight';
-import { nextNight, stepNight, type Night } from '../src/engine/night';
+import { keepsakeSlots, maxNerve, newNight, newRun, nextNight, stepNight, walkOptions, type Night } from '../src/engine/night';
 import { lanesOf, stopAt } from '../src/engine/map';
 import type { CardInst } from '../src/engine/types';
 import { begin, hp, play, tweak } from './helpers';
@@ -221,7 +221,48 @@ describe('side cases', () => {
     const f = visit(m, 'pub', 'docks', (x) => { x.clock = 170; });
     expect(f.mode).toMatchObject({ m: 'fight', src: 'side' });
     const w = win(f);
-    expect(w.cash).toBe(20);
+    expect(w.cash).toBe(40);
     expect(w.run.side).toMatchObject({ at: 1, stage: 'note' });
+    expect(w.run.owed).toEqual(['camera']); // a favor owed, for good
+    // Next night, and every night after: Hirsch's early prints show the first 4 rows face-up.
+    const later = nextNight(w, 'side3');
+    for (const row of later.map.rows.slice(0, 4)) for (const s of row) expect(s.up).toBe(true);
+  });
+  it('Kessler keeps the keepsake too; the other heroes get the favor and the cash, never his keepsake', () => {
+    const close = (hero?: 'ray') => {
+      const n = hero ? { ...newNight(newRun(hero), 'sidew', { nerve: 3, draw: 5 }), cash: 0 } : night('sidew');
+      n.run.side = { ids: ['watch'], at: 0, stage: 'clue', loop: 1 };
+      n.cash = 0;
+      const f = visit(n, 'pawn', 'docks', (x) => { x.clock = 100; });
+      if (hero) f.fight!.hand.push({ uid: 999, id: f.fight!.kind === 'street' ? 'jab' : 'lean-in' }); // any winning card will do
+      return win(f);
+    };
+    const k = close();
+    expect(k.keepsakes).toContain('pocket-watch'); expect(k.cash).toBe(40); expect(k.run.owed).toEqual(['watch']);
+    const r = close('ray');
+    expect(r.keepsakes).not.toContain('pocket-watch'); expect(r.cash).toBe(40); expect(r.run.owed).toEqual(['watch']);
+  });
+});
+
+describe('favors owed (side case rewards)', () => {
+  const owing = (ids: string[], seed = 'owe'): Night => { const n = night(seed); n.run.owed = ids; return nextNight(n, `${seed}2`); };
+  it('every night: the violets envelope, Dot\'s fifth pocket, +1 max Nerve from 512', () => {
+    const plain = owing([]), n = owing(['letters', 'sister', 'room512']);
+    expect(n.cash - plain.cash).toBe(20);
+    expect(keepsakeSlots(n)).toBe(keepsakeSlots(plain) + 1);
+    expect(maxNerve(n)).toBe(Math.min(maxNerve(plain) + 1, 99));
+  });
+  it('Danny: every street fight starts with 10 less Grit on the first of them', () => {
+    const a = visit(owing([], 'dan'), 'fight'), b = visit(owing(['fixed'], 'dan'), 'fight');
+    expect(a.fight!.encounter).toBe(b.fight!.encounter);
+    expect(a.fight!.enemies[0]!.hp - b.fight!.enemies[0]!.hp).toBe(10);
+  });
+  it('Gus\'s ferry: one free lane crossing a night', () => {
+    const n = owing(['ferry']);
+    n.row = 1; n.lane = lanesOf(n.map, 1)[0]!;
+    const opts = walkOptions(n).filter((o) => o.crossed > 0);
+    if (opts.length) expect(opts.every((o) => o.free)).toBe(true);
+    n.owedUsed = ['ferry'];
+    expect(walkOptions(n).some((o) => o.free)).toBe(false);
   });
 });
