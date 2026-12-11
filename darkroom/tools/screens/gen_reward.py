@@ -89,7 +89,7 @@ add('<sc-for list="{{ kps }}" as="k" hint-placeholder-count="4"><button class="k
 add('<sc-if value="{{ mustCut }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 24px; top: 108px; z-index: 4">' + stamp('[THREAD FULL] [CUT ONE LOOSE]', 14, -1, '#a4a4a4') + '</div></sc-if>')
 # ---- the cards
 add('<sc-for list="{{ offer }}" as="o" hint-placeholder-count="3"><button class="rc deal {{o.cls}}" onClick="{{o.pick}}" aria-label="{{o.aria}}" aria-pressed="{{o.on}}" style="left: {{o.x}}px; top: 150px; rotate: {{o.r}}deg; animation-delay: {{o.d}}s">' + full_card('o.card') + '</button></sc-for>')
-add('<sc-if value="{{ showTake }}" hint-placeholder-val="{{ false }}"><button class="st-b" onClick="{{take}}" style="left: {{takeX}}px; top: 418px"><span class="st-in" style="clip-path: ' + scrap() + '">TAKE IT</span></button></sc-if>')
+add('<sc-if value="{{ showTake }}" hint-placeholder-val="{{ false }}"><button class="st-b take-stamp" onClick="{{take}}" style="left: {{takeX}}px; top: 62px"><span class="st-in" style="clip-path: ' + scrap() + '">TAKE IT</span></button></sc-if>')
 add('<sc-if value="{{ mustTake }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 516px; top: 426px; z-index: 3">' + stamp('[PICK ONE] [NO SKIPPING]', 14, 0, '#8a8a8a') + '</div></sc-if>')
 # ---- clue and memories, pinned beside the cards (interrogation)
 add('<sc-if value="{{ hasClue }}" hint-placeholder-val="{{ false }}"><div class="loot {{clueFly}}" style="position: absolute; left: 90px; top: 162px; --tx: -60px; --ty: -170px; transform: rotate(-4deg); filter: drop-shadow(0 6px 7px rgba(0,0,0,0.8))">'
@@ -160,7 +160,7 @@ class Component extends DCLogic {
       aria: D.cards[key].name + (sel === i ? ', picked' : ''),
       pick: () => { if (this.st().taken) return; this.setState({ sel: this.st().sel === i ? null : i }); }
     }));
-    v.showTake = sel != null && !s.taken; v.takeX = 340 + (sel || 0) * 216 + 46;
+    v.showTake = sel != null && !s.taken; v.takeX = 340 + (sel || 0) * 216 + 84;
     v.take = () => { this.setState({ taken: true }); };
     v.mustTake = !c.none && !s.taken && sel == null;
     v.hasClue = !!c.clue; v.hasMemory = !!c.memory;

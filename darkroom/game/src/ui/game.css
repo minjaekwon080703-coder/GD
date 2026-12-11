@@ -1309,3 +1309,13 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
   animation: more-bob 1s ease-in-out infinite alternate; }
 @keyframes more-bob { 100% { translate: 0 6px; } }
 @media (prefers-reduced-motion: reduce) { #cut *, #cut { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+/* The reward screen's TAKE IT (Dec 11, 2026): a rubber stamp hovering over the picked card, not a button under it.
+   It slams in when a card is picked, then hangs in the air, bobbing, until it's pressed. */
+.scr-reward .st-b.take-stamp { translate: -50% 0; filter: drop-shadow(0 10px 8px rgba(0,0,0,.8)); z-index: 6; animation: take-in .32s cubic-bezier(.2, 1.6, .4, 1) both, take-bob 2.4s ease-in-out .32s infinite; }
+.scr-reward .st-b.take-stamp:hover, .scr-reward .st-b.take-stamp:focus-visible { translate: -50% -4px; }
+.scr-reward .take-stamp .st-in { clip-path: none !important; background: rgba(14,14,14,.72); color: #d8d8d8; border: 3px solid #d8d8d8; outline: 1.5px solid #d8d8d8; outline-offset: 3px;
+  padding: 8px 16px 5px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 24px; letter-spacing: 3px; rotate: -5deg; }
+.scr-reward .take-stamp:hover .st-in { color: #fff; border-color: #fff; outline-color: #fff; }
+@keyframes take-in { 0% { opacity: 0; scale: 1.9; } 100% { opacity: 1; scale: 1; } }
+@keyframes take-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.less-motion .scr-reward .st-b.take-stamp { animation: none; }
