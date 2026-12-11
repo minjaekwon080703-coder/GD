@@ -16,7 +16,7 @@ def rim(im: Image.Image, px=2) -> Image.Image:
     base.alpha_composite(im); return base
 
 def fit(im: Image.Image, size=44) -> Image.Image:
-    im = im.crop(im.getbbox()); im.thumbnail((size - 6, size - 6), Image.LANCZOS)
+    im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 40 else 0).getbbox()); im.thumbnail((size - 6, size - 6), Image.LANCZOS)
     c = Image.new('RGBA', (size, size), (0, 0, 0, 0)); c.alpha_composite(im, (3, 3)); return rim(c)
 
 def tone(im: Image.Image, warm=(1.0, 0.95, 0.86)) -> Image.Image:
@@ -37,7 +37,7 @@ def nib(src: str) -> None:
     for n, k in (('nib', (1.0, 0.95, 0.86)), ('nib-on', (1.0, 0.55, 0.45))):
         c = fit(tone(im, k) if n == 'nib-on' else im); c.save(os.path.join(OUT, f'{n}.png'))
 
-def hand() -> None:
+def hand() -> None:   # not used (draft B, Dec 11)
     im = Image.open(os.path.join(ART, 'kessler/handPoint.webp')).convert('RGBA')
     im = im.crop((0, 0, im.width, int(im.height * 0.36)))
     im = im.rotate(18, resample=Image.BICUBIC, expand=True)       # finger leans to the upper left
@@ -56,5 +56,27 @@ def nail() -> None:
     fit(tone(im)).save(os.path.join(OUT, 'nail.png'))
     fit(tone(im, (1.0, 0.6, 0.5))).save(os.path.join(OUT, 'nail-on.png'))
 
+def keyed(src: str, box, keep) -> Image.Image:
+    im = Image.open(src).convert('RGB'); w, h = im.size
+    im = im.crop(tuple(int(v * (w if i % 2 == 0 else h)) for i, v in enumerate(box)))
+    rgb = np.asarray(im).astype(int)
+    a = Image.fromarray((keep(rgb) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+    out = im.convert('RGBA'); out.putalpha(a); return out
+
+def revolver(src: str) -> None:
+    # Ray Doyle: a service revolver ('Revolver, cartridge (AM 1982.80-2)', Auckland Museum, CC BY 4.0), muzzle to the upper left
+    im = keyed(src, (0, 0, 1, 1), lambda rgb: ~((rgb[..., 2] > rgb[..., 0] + 40) & (rgb[..., 2] > 120)))
+    im = im.rotate(-40, resample=Image.BICUBIC, expand=True)
+    fit(tone(im)).save(os.path.join(OUT, 'revolver.png')); fit(tone(im, (1.0, 0.6, 0.5))).save(os.path.join(OUT, 'revolver-on.png'))
+
+def pencil(src: str) -> None:
+    # Nora Malone: a knife-sharpened pencil ('Wooden pencils sharpened with knife.jpg', Wikimedia Commons, CC BY-SA 4.0), point to the upper left
+    im = keyed(src, (0.03, 0.455, 0.66, 0.52), lambda rgb: (np.abs(rgb - rgb.mean(axis=2, keepdims=True)).max(axis=2) > 14) | (rgb.mean(axis=2) < 95))
+    im = im.rotate(135, resample=Image.BICUBIC, expand=True)
+    from PIL import ImageEnhance
+    warm = ImageEnhance.Color(ImageEnhance.Brightness(im).enhance(1.25)).enhance(0.55)
+    fit(warm).save(os.path.join(OUT, 'pencil.png')); fit(tone(im, (1.0, 0.6, 0.5))).save(os.path.join(OUT, 'pencil-on.png'))
+
 if __name__ == '__main__':
-    nib(sys.argv[1]); hand(); loupe(); nail()
+    # usage: cursors.py <pen.jpg> <revolver.jpg> <pencils.jpg>
+    nib(sys.argv[1]); loupe(); nail(); revolver(sys.argv[2]); pencil(sys.argv[3])

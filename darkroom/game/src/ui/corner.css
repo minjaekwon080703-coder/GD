@@ -45,12 +45,12 @@
 /* the cursor: each hero has their own (asked Dec 11; Kessler's is the magnifier), photo cutouts in art/game/cursor; red over anything you can use */
 html.hero-kessler, html.hero-kessler * { cursor: url(/game/cursor/loupe.png) 15 15, auto !important; }
 html.hero-kessler :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-kessler :is(button, a, [data-act]) * { cursor: url(/game/cursor/loupe-on.png) 15 15, pointer !important; }
-html.hero-ray, html.hero-ray * { cursor: url(/game/cursor/loupe.png) 15 15, auto !important; }
-html.hero-ray :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-ray :is(button, a, [data-act]) * { cursor: url(/game/cursor/loupe-on.png) 15 15, pointer !important; }
-html.hero-nora, html.hero-nora * { cursor: url(/game/cursor/loupe.png) 15 15, auto !important; }
-html.hero-nora :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-nora :is(button, a, [data-act]) * { cursor: url(/game/cursor/loupe-on.png) 15 15, pointer !important; }
-html.hero-john, html.hero-john * { cursor: url(/game/cursor/nail.png) 4 4, auto !important; }
-html.hero-john :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-john :is(button, a, [data-act]) * { cursor: url(/game/cursor/nail-on.png) 4 4, pointer !important; }
-html.hero-pruitt, html.hero-pruitt * { cursor: url(/game/cursor/nib.png) 4 4, auto !important; }
-html.hero-pruitt :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-pruitt :is(button, a, [data-act]) * { cursor: url(/game/cursor/nib-on.png) 4 4, pointer !important; }
+html.hero-ray, html.hero-ray * { cursor: url(/game/cursor/revolver.png) 2 1, auto !important; }
+html.hero-ray :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-ray :is(button, a, [data-act]) * { cursor: url(/game/cursor/revolver-on.png) 2 1, pointer !important; }
+html.hero-nora, html.hero-nora * { cursor: url(/game/cursor/pencil.png) 1 1, auto !important; }
+html.hero-nora :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-nora :is(button, a, [data-act]) * { cursor: url(/game/cursor/pencil-on.png) 1 1, pointer !important; }
+html.hero-john, html.hero-john * { cursor: url(/game/cursor/nail.png) 1 1, auto !important; }
+html.hero-john :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-john :is(button, a, [data-act]) * { cursor: url(/game/cursor/nail-on.png) 1 1, pointer !important; }
+html.hero-pruitt, html.hero-pruitt * { cursor: url(/game/cursor/nib.png) 1 1, auto !important; }
+html.hero-pruitt :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-pruitt :is(button, a, [data-act]) * { cursor: url(/game/cursor/nib-on.png) 1 1, pointer !important; }
 html :is(input, textarea) { cursor: text !important; }
