@@ -58,7 +58,11 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'old-self-denial': { 'deny-*': 'deny', 'lean-in': 'leanin' },
   'old-self-anger': { jab: 'jab', 'lean-on': 'leanon', rough: 'jab', 'dirty-*': 'leanon' },
 };
-const board = (e: Enemy): BoardRig | undefined => RIGS[e.puppet];
+/** Dewey Malone (loose-ends thread, Dec 11): the sailor nobody's board and joints, with his own head in the atlas
+ *  (Adobe Stock 246244147, cut and printed like the others; the peacoat stays). */
+const NOB4_ATLAS = '32b1ca247d6230104436fd53f3f980d7', DEWEY_ATLAS = '97537ce75b0cddb339c3b32e6100fc7e';
+const DEWEY: BoardRig = { ...RIGS.nob4!, who: RIGS.nob4!.who.map((h) => h.split(NOB4_ATLAS).join(DEWEY_ATLAS)) };
+const board = (e: Enemy): BoardRig | undefined => (e.puppet === 'dewey' ? DEWEY : RIGS[e.puppet]);
 const boardAnim = (r: BoardRig, move: string): Anim => (move && r.moves[move] ? { move: `mv-${move}`, ms: r.moves[move]!, land: Math.round(r.moves[move]! * 0.45) } : QUIET);
 
 export function oppAnim(e: Enemy, mv: { id: string; kind: MoveKind }): Anim {

@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey';
 }
 
 export interface EncounterDef {
@@ -180,7 +180,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   // ---- Nora Malone: cornering Dewey (Script - Nora Malone, section 5; numbers DRAFT) ----
   // Three lies; clam-up Stalls; he bolts for his boat. Puppet borrowed from the table nobodies until his own is made.
   dewey: {
-    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [60, 60], puppet: 'nob4', usualTag: 'motive', openingLie: 'dm-dead',
+    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [60, 60], puppet: 'dewey', usualTag: 'motive', openingLie: 'dm-dead',
     cycle: [['dm-picture'], ['dm-nothing'], ['dm-left'], ['dm-candle'], ['dm-dead'], ['dm-mother'], ['bolt'], ['dm-nothing'], ['dm-picture']],
     moves: [
       { id: 'dm-dead', name: "Dewey Malone's dead", kind: 'lie', lie: { id: 'dm-dead', tag: 'opportunity', block: 10 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage' },
