@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { fightTurn } from './murmur';
 import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
 import { NIGHT } from '../data/night';
@@ -1276,7 +1277,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       for (const e of f.enemies) if (st.en[e.key]) en[e.key] = { ...st.en[e.key]!, cancelled: false };
       st = { ...st, en };
       show(t, { hold: false, calm: 0, turn: ev.turn, lawyerIn: f.lawyerIn, base: f, clock: s.clock0 + f.elapsed - events.slice(events.indexOf(ev)).reduce((sum, x) => sum + (x.t === 'lost' ? x.n : 0), 0) });
-      at(t, () => dealIn());
+      at(t, () => { dealIn(); if (f.kind === 'street') fightTurn(stage, s, ev.turn, s.clock0 + f.elapsed, f.hero); });
       last = t + 380;
       cursor = t + 250; actAt = cursor; landAt = cursor;
     } else if (ev.t === 'over') {

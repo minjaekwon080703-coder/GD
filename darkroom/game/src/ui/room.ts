@@ -10,6 +10,7 @@
 import { pzArm, pzCanvas } from './hero-pic';
 import * as THREE from 'three';
 import { footstep, sfx } from './audio';
+import { hush as murmurHush, idleTick, readNight } from './murmur';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { RAY_BEDROOM } from '../data/ray-lines';
@@ -1693,12 +1694,15 @@ export function installRoom(stage: HTMLElement): void {
       if (fpTorn) fpTorn.g.visible = m === 'fp' && tears;
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
       if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
-      held.clear(); cur.inside = false;
+      held.clear(); cur.inside = false; murmurHush();
       // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
       window.clearTimeout(nudgeT);
       if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long bar, he said. Lean over the map.' : 'W, A, S, D. The long bar for the map. He said it like I\'d forget.'); }, 25000);
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
+    // standing at the table doing nothing: the hero murmurs to themselves (ui/murmur.ts)
+    if (mode === 'map') readNight(stage);
+    idleTick(ui3, now, mode !== 'map' || busy() || top || !!dive || held.size > 0 || sayEl.classList.contains('on') || document.hidden);
     if (!mode) return;
     if (mode === 'fp' && tears) {
       if (!fpTorn) { fpTorn = tornWall(17.6, 6.3); fpTorn.g.position.copy(placeWall.position); scene.add(fpTorn.g); }
