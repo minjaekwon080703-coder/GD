@@ -47,3 +47,12 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - art/game/props/enlarger.webp: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Enlarger,_photographic_(AM_650293-1).jpg. Background removed with rembg (isnet-general-use), museum tag painted out, then tools/art/cutout.py. Credited on HELP > CREDITS.
 - art/game/props/tray.webp: "Eastman Kodak Darkroom Tray" (DPLA, page 1), Eastman Kodak Company, public domain, https://commons.wikimedia.org/wiki/File:Eastman_Kodak_Darkroom_Tray_-_DPLA_-_6d4d4f5c4399519ab48bed18a53562eb_(page_1).jpg
 - The sink counter's body reuses props/box/wood-side + wood-top.
+
+## UI polish (Dec 11, 2026), all via Wikimedia Commons, credited on HELP > CREDITS
+- art/game/select/folder.webp: "Manila folder.jpg" by allispossible.org.uk, CC BY 2.0. Background cut, colour aged (game/tools/art/folder.py).
+- art/game/ceil/tin.webp: "Embossed pressed tin ceiling in drawing room of Antrim House.jpg" by Pseudopanax, public domain. A strip of the border, mirrored to tile (game/tools/art/ceilings.py).
+- art/game/ceil/plaster.webp: "Ceiling sheetrock damaged by water so paint was peeling.jpg" by Tomwsulcer, CC0. Used as the water stain on the tin.
+- art/game/cursor/nib*.png: "Pen, dip (AM 1982.39-1)", Auckland War Memorial Museum, CC BY 4.0 (Pruitt's cursor).
+- art/game/cursor/revolver*.png: "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0 (Ray's cursor).
+- art/game/cursor/pencil*.png: "Wooden pencils sharpened with knife.jpg" by PoetVeches, CC BY-SA 4.0 (Nora's cursor).
+- art/game/cursor/loupe*.png and nail*.png: the kit's own magnifier and spike photos (Kessler, John). Made by game/tools/art/cursors.py.

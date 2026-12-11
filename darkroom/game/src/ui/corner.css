@@ -54,3 +54,6 @@ html.hero-john :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]
 html.hero-pruitt, html.hero-pruitt * { cursor: url(/game/cursor/nib.png) 1 1, auto !important; }
 html.hero-pruitt :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-pruitt :is(button, a, [data-act]) * { cursor: url(/game/cursor/nib-on.png) 1 1, pointer !important; }
 html :is(input, textarea) { cursor: text !important; }
+/* room for the BACK tag in the bottom left: the deck's MEMORIES note sits a little higher */
+.scr-deck > div[style*="left: 30px; top: 574px"] { top: 562px !important; }
+.scr-deck > div[style*="left: 34px; top: 612px"] { top: 596px !important; width: 150px !important; }
