@@ -13,7 +13,7 @@
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
 import { pzPic } from './hero-pic';
-import { titleDraft } from './title-drafts';
+import { titleLine } from './title-line';
 import { NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
@@ -816,8 +816,10 @@ function titleHtml(): string {
   let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
   // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
   html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
-  const dr = titleDraft();
-  return `<div class="screen ttl${settings.motion ? '' : ' still'}${dr.cls}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}${dr.html}</div>`;
+  // the drying line of the five heroes goes in under the title stamp (the layer that drifts -18px), over the wall
+  const dr = titleLine(), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
+  if (at > 0) html = html.slice(0, at) + dr.html + html.slice(at);
+  return `<div class="screen ttl${settings.motion ? '' : ' still'}${at > 0 ? dr.cls : ''}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
 function titleDrift(ev: MouseEvent | null): void {
