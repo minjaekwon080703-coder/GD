@@ -117,14 +117,14 @@ export function sideCardHtml(n: Night | null): string {
     (sr.stage === 'clue' ? `<div style="font-family:'Reenie Beanie','Courier Prime',cursive;font-size:21px;line-height:21px;color:#2a2a6a">${esc(STOP_NAME[c.catchAt])}, ${clock(c.from)} to ${clock(c.to)}</div>` : '<div>No lead yet.</div>') + '</div>';
 }
 
-/** Favors owed by closed side cases: a second index card under the side card, one line each (December 11, 2026). */
+/** Favors owed by closed side cases: a second index card under the side card, one name each; point at one for what it does. */
 export function owedCardHtml(n: Night | null): string {
   const ids = (n?.run.owed ?? []).filter((id) => OWED[id]);
   if (!ids.length) return '';
   const top = n && sideNow(n.run) && n.run.side?.stage !== 'note' ? 330 : 236;
-  return `<div class="owed-card" style="position:absolute;right:30px;top:${top}px;width:250px;padding:12px 14px;rotate:-1.5deg;background:#e2dccb;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:12px;line-height:15px;color:#1b1b1b;z-index:5">` +
+  return `<div class="owed-card" style="position:absolute;right:30px;top:${top}px;width:220px;padding:10px 14px;rotate:-1.5deg;background:#e2dccb;box-shadow:0 8px 18px rgba(0,0,0,.7);font-family:'Courier Prime',monospace;font-size:13px;line-height:16px;color:#1b1b1b;z-index:5">` +
     `<div style="font-family:'Top Secret','Courier New',monospace;font-size:14px;margin-bottom:6px">[OWED]</div>` +
-    ids.map((id) => `<div style="margin-bottom:5px"><b>${esc(OWED[id]!.name)}.</b> ${esc(OWED[id]!.text)}</div>`).join('') + '</div>';
+    ids.map((id) => `<div title="${esc(OWED[id]!.text)}" style="margin-bottom:3px;cursor:help">${esc(OWED[id]!.name)}</div>`).join('') + '</div>';
 }
 
 // ---------- matchbooks: the bowl on his desk (Gameplay.md, Matchbooks). Opened as the overlay "matchbooks". ----------
