@@ -802,6 +802,8 @@ function bayTakes(f: Fight, events: Event[]): void {
   if (f.pressBack) f.pressBack = [];
   if ((f.undertow ?? 0) < (f.bayAt ?? FIGHT.bayAt) || !f.hand.length) return;
   if (hasFlag(f, 'stillWater') && f.bayTurn === f.turn - 1) return;
+  // Dewey across the table: the water is slower (it takes a card every second turn).
+  if (f.bayTurn === f.turn - 1 && alive(f).some((e) => e.def === 'dewey')) return;
   const [i, rng] = nextInt(f.rng, 0, f.hand.length - 1);
   f.rng = rng;
   const [c] = f.hand.splice(i, 1);
