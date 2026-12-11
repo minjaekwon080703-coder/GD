@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { fightTurn } from './murmur';
 import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
 import { NIGHT } from '../data/night';
@@ -64,7 +65,7 @@ import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
-import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -712,7 +713,7 @@ const HELP: [string, [string, string][]][] = [
   ]],
   ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
-    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
+    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall" and "Peaceful Desolation" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
     ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
   ]],
@@ -925,7 +926,7 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
@@ -976,6 +977,15 @@ function render(): void {
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
+/** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
+const FIGHT_MUSIC: Record<string, audio.Track> = {
+  moreau: 'moreau', dewey: 'dewey', vivian: 'vivian', whitcomb: 'whitcomb', deacon: 'deacon', 'deacon-back': 'deacon',
+  'kessler-f2f': 'docks', choirboy: 'choirboy', coyle: 'coyle', shaw: 'shaw', 'old-self-denial': 'final', 'old-self-anger': 'final',
+};
+/** The places' own music. */
+const STOP_MUSIC: Record<string, audio.Track> = { jazz: 'club', pub: 'pub', diner: 'radio', chapel: 'chapel', hotel: 'hotel', pawn: 'pawnradio' };
+const HERO_MUSIC: Record<string, audio.Track> = { kessler: 'docks', ray: 'ray', nora: 'nora', john: 'john', pruitt: 'pruitt' };
+const POUR_ENDINGS: ReadonlySet<string> = new Set(['new-fixer', 'erased', 'silenced', 'burned']);
 /** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
 function soundScene(): audio.Scene {
   const n = ui.night, d = ui.dawn;
@@ -984,15 +994,18 @@ function soundScene(): audio.Scene {
   const clock = n ? n.clock : 0;
   if (ui.screen === 'fight' && ui.sess) {
     const over = !!ui.sess.fight.outcome && !ui.lag;
-    return { music: over ? null : ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street', rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
+    const own = FIGHT_MUSIC[ui.sess.fight.encounter];
+    return { music: over ? null : own ?? (ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street'), rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
   }
   if (n && n.mode.m === 'stop') {
     const k = n.mode.s.kind;
-    return { music: k === 'jazz' ? 'club' : k === 'pub' ? 'pub' : k === 'diner' ? 'radio' : null, rain: 'in', clock, tick: false, hiss: false };
+    return { music: STOP_MUSIC[k] ?? null, rain: 'in', clock, tick: false, hiss: false };
   }
+  // the endings: the Confession's sun clears the rain; the downpour endings pour (Sound.md)
+  if (n && n.ending) return { music: n.ending === 'confession' ? 'sun' : 'endrain', rain: POUR_ENDINGS.has(n.ending) ? 'pour' : 'off', clock, tick: false, hiss: false };
   if (n && n.mode.m === 'over') return { music: null, rain: 'off', clock, tick: false, hiss: false };
-  // the night map: in the 3D room it is spread on his office table, so the rain is outside the window
-  return { music: 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
+  // the night map: in the 3D room it is spread on his office table, so the rain is outside the window. Each playable has his or her own theme.
+  return { music: HERO_MUSIC[n?.run.hero ?? 'kessler'] ?? 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
 }
 function drawScreen(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
@@ -1282,7 +1295,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       for (const e of f.enemies) if (st.en[e.key]) en[e.key] = { ...st.en[e.key]!, cancelled: false };
       st = { ...st, en };
       show(t, { hold: false, calm: 0, turn: ev.turn, lawyerIn: f.lawyerIn, base: f, clock: s.clock0 + f.elapsed - events.slice(events.indexOf(ev)).reduce((sum, x) => sum + (x.t === 'lost' ? x.n : 0), 0) });
-      at(t, () => dealIn());
+      at(t, () => { dealIn(); if (f.kind === 'street') fightTurn(stage, s, ev.turn, s.clock0 + f.elapsed, f.hero); });
       last = t + 380;
       cursor = t + 250; actAt = cursor; landAt = cursor;
     } else if (ev.t === 'over') {
@@ -1336,6 +1349,7 @@ if (import.meta.env.DEV) {
   const w = window as unknown as Record<string, unknown>;
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
+  w.__drAudio = (): unknown => audio.state();
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
   w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }

@@ -1,0 +1,59 @@
+KESSLER  loop 3   favor                     night min   saved   win%   knockouts
+  none                                   335.6     0.0    83%     1.04
+  Mac (+1 Nerve turn 1)                  323.8    11.8    84%     0.96
+  Russo (+1 turn 1, street)              324.1    11.5    84%     0.96
+  Danny (-10 Grit, every street)         305.3    30.3    85%     0.84
+  switchboard (-12 Comp., every table)   319.5    16.1    86%     1.04
+  512 (+1 max Nerve)                     293.1    42.5    87%     0.68
+  Mrs. Feld (KO free)                    316.4    19.2    83%     1.04
+  Gus (ferry)                            315.6    20.0    83%     1.04
+  3 typical                              297.3    38.3    84%     0.96
+  all fight + map                        213.0   122.6    91%     0.52
+
+RAY  loop 3   favor                     night min   saved   win%   knockouts
+  none                                   288.1     0.0    85%     0.96
+  Mac (+1 Nerve turn 1)                  259.2    28.8    86%     0.76
+  Russo (+1 turn 1, street)              274.3    13.8    86%     0.84
+  Danny (-10 Grit, every street)         265.0    23.1    86%     0.84
+  switchboard (-12 Comp., every table)   246.6    41.4    89%     0.76
+  512 (+1 max Nerve)                     195.3    92.8    91%     0.40
+  Mrs. Feld (KO free)                    267.7    20.4    85%     0.96
+  Gus (ferry)                            268.1    20.0    85%     0.96
+  3 typical                              233.2    54.8    87%     0.72
+  all fight + map                        121.4   166.6    95%     0.16
+
+NORA  loop 3   favor                     night min   saved   win%   knockouts
+  none                                   366.4     0.0    82%     1.24
+  Mac (+1 Nerve turn 1)                  355.4    11.0    82%     1.28
+  Russo (+1 turn 1, street)              357.2     9.2    82%     1.24
+  Danny (-10 Grit, every street)         333.8    32.6    85%     1.20
+  switchboard (-12 Comp., every table)   355.9    10.5    84%     1.24
+  512 (+1 max Nerve)                     277.7    88.7    89%     0.76
+  Mrs. Feld (KO free)                    337.6    28.8    82%     1.24
+  Gus (ferry)                            346.4    20.0    82%     1.24
+  3 typical                              328.6    37.8    83%     1.24
+  all fight + map                        194.0   172.4    92%     0.76
+
+JOHN  loop 3   favor                     night min   saved   win%   knockouts
+  none                                   434.8     0.0    78%     1.68
+  Mac (+1 Nerve turn 1)                  427.0     7.8    79%     1.60
+  Russo (+1 turn 1, street)              428.2     6.5    79%     1.60
+  Danny (-10 Grit, every street)         401.5    33.2    80%     1.60
+  switchboard (-12 Comp., every table)   408.6    26.2    80%     1.56
+  512 (+1 max Nerve)                     400.5    34.2    80%     1.52
+  Mrs. Feld (KO free)                    406.0    28.8    78%     1.68
+  Gus (ferry)                            414.8    20.0    78%     1.68
+  3 typical                              407.1    27.7    79%     1.60
+  all fight + map                        293.7   141.1    84%     1.32
+
+PRUITT  loop 3   favor                     night min   saved   win%   knockouts
+  none                                   506.0     0.0    65%     1.56
+  Mac (+1 Nerve turn 1)                  502.2     3.8    65%     1.60
+  Russo (+1 turn 1, street)              508.0    -2.0    64%     1.64
+  Danny (-10 Grit, every street)         457.4    48.5    69%     1.48
+  switchboard (-12 Comp., every table)   487.4    18.5    71%     1.48
+  512 (+1 max Nerve)                     426.8    79.2    69%     1.32
+  Mrs. Feld (KO free)                    478.4    27.6    65%     1.56
+  Gus (ferry)                            486.0    20.0    65%     1.56
+  3 typical                              477.0    29.0    65%     1.64
+  all fight + map                        303.2   202.7    80%     1.04

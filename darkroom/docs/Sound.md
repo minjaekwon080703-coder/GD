@@ -42,6 +42,9 @@ The sounds match the collage look:
 ### Guilt
 - **Hidden Guilt makes no sound in play.** It already shows in the card stains, the narration tiers and his old self's voice (Gameplay.md), and a sound that grows with it would work as a meter.
 
+### Own themes (December 11, 2026)
+- **Each playable has a theme on the night map** (Kessler keeps the muted trumpet), **each named suspect has one in the interrogation** (the nobodies keep the lone bass), and **the Choirboy, Coyle, Shaw and the final fight each have their own**. The chapel (organ), the hotel bar and the pawn shop's radio now have music from the room; the endings get a slow piano waltz, and the Confession a piece that ends open and airy. Tracks and sources: art/audio/CREDITS.md.
+
 ## Open
 - The score's actual pieces and instruments, and where the sounds come from (licensed, free CC0 libraries, or recorded), with licenses checked before any release
 - Whether the place music (the band, the piano, the radio) changes by loop, like the narration's loop 3 lines

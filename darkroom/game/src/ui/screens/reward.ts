@@ -3,7 +3,7 @@
 // a mini boss's keepsake. Nothing is skipped: a card must be taken before CONTINUE lights.
 import { CARDS } from '../../data/cards';
 import { KEEPSAKE, NIGHT } from '../../data/night';
-import { canRewardCut, canRewardUp, type Night, type Offer } from '../../engine/night';
+import { canRewardCut, canRewardUp, keepsakeSlots, type Night, type Offer } from '../../engine/night';
 import { placeArt, placeName, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
 import { cardView, looseCardHtml } from '../card';
@@ -155,7 +155,7 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
     x: 20 + i * 60, src: KEEP_ART[id] ?? '', tag: KEEP_ART[id] ? '' : keepName(id), cls: (a.cut.includes(id) && !n.keepsakes.includes(id) ? 'cut' : '') + (mustCut ? ' can' : ''),
     aria: (KEEPSAKE[id]?.name ?? id) + (mustCut ? ': cut it loose and leave it behind' : ''), cutIt: () => { if (mustCut) on.cut(id); },
   }));
-  v.threadW = 30 + Math.max(hung.length, NIGHT.keepsakeSlots) * 60;
+  v.threadW = 30 + Math.max(hung.length, keepsakeSlots(n)) * 60;
   // a drop that found room lies on the ground until CONTINUE, then flies to the thread
   v.hasDrop = !!joined;
   v.dropSrc = joined ? KEEP_ART[joined] ?? '' : '';
