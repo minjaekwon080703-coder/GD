@@ -1331,14 +1331,6 @@ const REWARD_DO = {
   pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
   take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
   cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
-  from: (how: 'up' | 'cut' | null): void => { const a = ui.after; if (!a || a.taken || a.did) return; a.pickFrom = how; a.deckSel = null; a.sel = null; },
-  pickDeck: (uid: number): void => { const a = ui.after; if (a && a.pickFrom && !a.did) a.deckSel = a.deckSel === uid ? null : uid; },
-  doDeck: (): void => {
-    const a = ui.after, n = ui.night;
-    if (!a || !n || !a.pickFrom || a.deckSel == null || a.did) return;
-    const c = n.deck.find((x) => x.uid === a.deckSel);
-    if (c && nightDo({ t: a.pickFrom === 'up' ? 'rewardUp' : 'rewardCut', uid: c.uid })) { a.did = { uid: c.uid, id: c.id, how: a.pickFrom }; a.pickFrom = null; }
-  },
   cont: (): void => {
     const a = ui.after;
     if (!a) return;
@@ -1355,7 +1347,7 @@ if (import.meta.env.DEV) {
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
   w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
-// Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
+// Dev builds only: jump straight to a reward screen (for screenshots).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
   startNight(false);
   const n = ui.night!;

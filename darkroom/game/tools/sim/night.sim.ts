@@ -1,6 +1,6 @@
 // A whole night in fights: about 11 fights (7 street, 4 at the table), the deck growing after each one.
 // Compares the old rules (no difficulty scales, take a card every time) with the new ones
-// (scaled opponents, SHARPEN ONE / CUT ONE used). Prints minutes per fight and per night. Not a pass/fail test.
+// (scaled opponents, the old SHARPEN ONE / CUT ONE slips used; "take-only" is the game since Dec 11, 2026). Prints minutes per fight and per night. Not a pass/fail test.
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { FIGHT } from '../../src/data/tuning';

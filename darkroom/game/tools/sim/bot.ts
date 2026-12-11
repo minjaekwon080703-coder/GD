@@ -84,7 +84,8 @@ export const deckOf = (ids: readonly string[], upgraded = 0): CardInst[] =>
   ids.map((id, i) => ({ uid: i + 1, id, ...(i >= ids.length - upgraded && CARDS[id]!.canUpgrade !== false ? { up: true } : {}) }));
 
 /**
- * A night's deck after `rewards` reward screens. With `choices` on, the bot uses SHARPEN ONE and CUT ONE too:
+ * A night's deck after `rewards` reward screens. With `choices` on, the bot also uses the old SHARPEN ONE and CUT ONE slips
+ * (taken out of the game Dec 11, 2026; kept here to compare):
  * it cuts a Jab when it holds 3+ of them, upgrades its best new card every third reward, and takes a card otherwise.
  */
 export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgrades = 0): [CardInst[], Rng] {

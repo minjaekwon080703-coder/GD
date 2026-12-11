@@ -540,8 +540,6 @@ export type NightAction =
   | { t: 'endFight' }
   | { t: 'take'; i: number }
   /** On the reward screen, instead of a card: upgrade one card in the deck, or cut one out. */
-  | { t: 'rewardUp'; uid: number }
-  | { t: 'rewardCut'; uid: number }
   | { t: 'cut'; id: string }
   | { t: 'stop'; do: string; i?: number; uid?: number; id?: string; trade?: string }
   | { t: 'leave' }
@@ -643,16 +641,6 @@ export function canCopy(c: CardInst): boolean {
   return !!d && COPY_PRICE[d.paper] != null && !d.dirty && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
 }
 export const copyPrice = (n: Night, c: CardInst): number => price(n, COPY_PRICE[CARDS[c.id]!.paper] ?? 99);
-/** Can the reward screen's SHARPEN ONE upgrade this card? Any card that isn't Dirty, either side. */
-export function canRewardUp(c: CardInst): boolean {
-  const d = CARDS[c.id];
-  return !!d && !c.up && d.canUpgrade !== false && !d.dirty && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
-}
-/** Can the reward screen's CUT ONE take this card out? Anything but a Wound (the doctor's job), down to a floor. */
-export function canRewardCut(n: Night, c: CardInst): boolean {
-  const d = CARDS[c.id];
-  return !!d && d.type !== 'wound' && d.type !== 'memory' && n.deck.length > NIGHT.rewardCutFloor;
-}
 
 // ---------- starting a night ----------
 
@@ -3053,20 +3041,6 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     }
 
     case 'reward': {
-      if (action.t === 'rewardUp' || action.t === 'rewardCut') {
-        const c = n.deck.find((x) => x.uid === action.uid);
-        if (!c) return fail('Pick a card from your deck');
-        if (action.t === 'rewardUp') {
-          if (!canRewardUp(c)) return fail(CARDS[c.id]?.dirty ? 'Dirty cards are sharpened at the pawn shop' : "That card can't be upgraded");
-          c.up = true;
-          say(n, 'good', `You leave the cards and work on ${CARDS[c.id]!.name} instead: upgraded.`);
-        } else {
-          if (!canRewardCut(n, c)) return fail(c.id === 'wound' ? 'Wounds are the doctor\'s job' : `Your deck can't go below ${NIGHT.rewardCutFloor} cards`);
-          n.deck = n.deck.filter((x) => x !== c);
-          say(n, 'good', `You leave the cards and cut ${CARDS[c.id]!.name} from your deck.`);
-        }
-        return done(afterFight(n));
-      }
       if (action.t !== 'take') return fail('Take one of the cards');
       const o = n.mode.cards[action.i];
       if (!o) return fail('Take one of the cards');
