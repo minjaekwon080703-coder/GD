@@ -8,6 +8,10 @@ import { startApp } from './ui/app';
 
 startApp();
 
+// bone-light drafts: ?light=a|b|c
+const light = new URLSearchParams(window.location.search).get('light');
+if (light === 'a' || light === 'b' || light === 'c') document.documentElement.classList.add(`light-${light}`);
+
 // UI overhaul drafts: ?look=a or ?look=b in the address dresses the screens in that look.
 const look = new URLSearchParams(window.location.search).get('look');
 if (look === 'a' || look === 'b') document.documentElement.classList.add(`look-${look}`);
