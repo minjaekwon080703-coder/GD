@@ -236,7 +236,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
     hd: 180, md: 0, clockStamp: '[6:00 A.M.]', reelFast: d.fast ? 'fast' : '',
     frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 784), reelTo: 510,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
-    typed: d.boon?.picking ? '' : typed, curOn: d.n < d.text.length && !d.boon?.picking, recCls: d.rec, showPlace: false, callTime: '[10:00 P.M.]',
+    typed: d.boon?.picking ? '' : typed, curOn: !d.boon?.picking && !(d.boon?.show && !d.boon.pick), recCls: d.rec, showPlace: false, callTime: '[10:00 P.M.]',
     choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor(n.run.guilt).map((b, i, all) => ({
       t: b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip, go: () => boonGo(b),
       x: Math.round(640 - all.length * 140 + i * 280 + 20), r: [-2, 1, -1][i % 3],
@@ -244,7 +244,9 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
     afterNote: !!(d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking), afterText: 'One night. Take one.',
     hurry, hurryCls: d.noHurry ? 'no' : '', hurryAria: d.noHurry ? 'The first dawn of a case plays at full length' : 'Click to hurry',
   };
-  return fill('dawn', BOARD.dawn!, v) + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+  // once the last word is typed the cursor turns into the continue mark: Enter or a click hangs up
+  const waiting = d.ph === 'call' && d.n >= d.text.length && d.rec !== 'down';
+  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */

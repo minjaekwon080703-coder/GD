@@ -46,8 +46,18 @@ function step(el: HTMLElement, l: Line, pace: number): void {
   if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); typeKey(PITCH[l.voice]); }
   if (l.n >= l.text.length) { finish(el); return; }
   show(el, l);
-  l.timer = window.setTimeout(() => step(el, l, pace), (ch === '.' || ch === '?' || ch === '!' ? 220 : ch === ',' || ch === '—' ? 120 : 30) * pace);
+  l.timer = window.setTimeout(() => step(el, l, pace), beat(ch, l.text[l.n]) * pace);
 }
+/** How long to wait after a letter: a short beat after each sentence, so the line reads at a speaking pace. */
+export function beat(ch: string, next: string | undefined): number {
+  const ends = next === undefined || next === ' ' || next === '\n' || next === '”' || next === '"';
+  if ((ch === '.' || ch === '?' || ch === '!') && ends) return SENTENCE_MS;
+  if (ch === '\n') return SENTENCE_MS;
+  if (ch === ',' || ch === '—' || ch === ';' || ch === ':') return 170;
+  return 30;
+}
+/** The pause after a typed sentence (was 220). */
+export const SENTENCE_MS = 650;
 function show(el: HTMLElement, l: Line): void {
   el.innerHTML = `${esc(l.text.slice(0, l.n))}<span class="ty-rest">${esc(l.text.slice(l.n))}</span>`;
 }

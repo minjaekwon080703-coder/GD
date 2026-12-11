@@ -816,11 +816,50 @@ export function installRoom(stage: HTMLElement): void {
   const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
   const fpos: THREE.Vector3[] = [];
   for (const [src, x, y, t] of faces) { pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t); fpos.push(new THREE.Vector3(x, y + 0.5, CB.z + 0.13)); }
-  const stringMat = new THREE.MeshBasicMaterial({ color: 0x9a1a10 });
-  for (const [a2, b2] of [[0, 1], [0, 3], [2, 1], [2, 3]] as const) {
-    const pa = fpos[a2]!, pb = fpos[b2]!, len = pa.distanceTo(pb);
-    const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, len, 5), stringMat);
-    s2.position.copy(pa).add(pb).multiplyScalar(0.5); s2.lookAt(pb); s2.rotateX(Math.PI / 2); scene.add(s2);
+  // Red yarn, not taut rods: every string hangs a little between two red push pins stuck in the cork beside the
+  // photos (not on the clips). Drafts (Dec 11) behind ?strings=a|b|c: A loop round the edge, B all to one slip in the
+  // middle, C worked over (uneven chain, a string wound round two pins, a cut end hanging, two notes on the yarn).
+  const STR = /[?&]strings=([abc])/.exec(window.location.search)?.[1] ?? 'c';
+  const yarnMat = new THREE.MeshStandardMaterial({ color: 0x8a1810, roughness: 0.95 });
+  const ZS = CB.z + 0.16;
+  const at = (x: number, y: number): THREE.Vector3 => new THREE.Vector3(x, y, ZS);
+  const yarn = (pts: THREE.Vector3[], sag: number): void => {
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i]!, b = pts[i + 1]!, mid = a.clone().add(b).multiplyScalar(0.5);
+      mid.y -= sag * Math.min(1, a.distanceTo(b) / 5); mid.z += 0.03;
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 28, 0.017, 5), yarnMat));
+    }
+  };
+  let tackTex: THREE.Texture | null = null;
+  const tack = (p: THREE.Vector3): void => {
+    tackTex ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!;
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(36, 38, 22, 0, Math.PI * 2); g.fill();
+      const gr = g.createRadialGradient(26, 24, 3, 32, 32, 24); gr.addColorStop(0, '#e0705e'); gr.addColorStop(0.5, '#a3241a'); gr.addColorStop(1, '#4e0d08');
+      g.fillStyle = gr; g.beginPath(); g.arc(32, 32, 22, 0, Math.PI * 2); g.fill(); return canvasTex(c); })();
+    const m = cutout(tackTex, 0.2, 0.2); m.position.set(p.x, p.y, ZS + 0.02); scene.add(m);
+  };
+  // where a photo takes a pin: its corners and side midpoints, just inside the edge (photos are 1.9 x 1.34)
+  const pinOn = (i: number, cx: -1 | 0 | 1, cy: -1 | 0 | 1): THREE.Vector3 => { const [, x, y] = faces[i]!; return at(x + cx * 0.82, y + cy * 0.55); };
+  const note = (lines: string[], x: number, y: number, tilt: number): void => {
+    const m = cutout(paper(lines, 1.1, 0.6, { size: 0.17, bg: '#d9d0bc' }), 1.1, 0.6); m.position.set(x, y, ZS + 0.05); m.rotation.z = tilt; scene.add(m);
+  };
+  if (STR === 'a') {          // A: one loop round the four photos, inner corners
+    const p = [pinOn(0, 1, -1), pinOn(1, -1, -1), pinOn(3, -1, 1), pinOn(2, 1, 1)];
+    p.forEach(tack); yarn([...p, p[0]!], 0.35);
+  } else if (STR === 'b') {   // B: every photo to one slip in the middle
+    const hub = at(0, 3.7);
+    note(['6:00 A.M.'], 0, 3.45, 0.03); tack(hub);
+    for (const p of [pinOn(0, 1, -1), pinOn(1, -1, -1), pinOn(2, 1, 1), pinOn(3, -1, 1)]) { tack(p); yarn([p, hub], 0.45); }
+  } else {                    // C: worked over
+    const a0 = pinOn(0, 1, 0), a1 = pinOn(1, -1, 1), a2 = pinOn(2, 1, -1), a3 = pinOn(3, -1, 0), mid = at(0.6, 3.9), low = at(-0.9, 2.0);
+    [a0, a1, a2, a3, mid, low].forEach(tack);
+    yarn([a0, mid, a1], 0.25);          // two photos through one pin: the string wraps it
+    yarn([a2, mid], 0.12);              // taut, pulled hard
+    yarn([a2, low, a3], 0.5);           // slack, along the bottom
+    yarn([a1, a3], 0.08);               // short and tight, down the right
+    yarn([low, at(-1.05, 0.9)], 0.0);   // the cut end, hanging
+    note(['WHO PAID?'], -1.3, 4.6, -0.06);
+    note(['10:40?'], 2.62, 3.75, 0.05);
   }
   // the front wall: a calendar and the rent notice
   const cal = cutout(paper(['DECEMBER', '', '9  10  11  12', 'rent due the 12th'], 1.6, 2.0, { size: 0.12 }), 1.6, 2.0); cal.rotation.y = Math.PI; cal.position.set(1.2, 4.2, WF - 0.06); scene.add(cal);
@@ -886,7 +925,7 @@ export function installRoom(stage: HTMLElement): void {
   const openSide = (): void => { const b = document.createElement('button'); b.dataset.act = 'open'; b.dataset.what = 'side-note'; b.style.display = 'none'; stage.appendChild(b); b.click(); b.remove(); };
   const sideNote = pinned('game/kit/envelope.webp', 1.2, 1.6, WR - 0.06, 2.2, DZ - 3.1, -Math.PI / 2, 0.05); sideNote.visible = false;
   const sideClue = pinned('game/map/print-blank.webp', 1.5, 1.1, WR - 0.06, 4.6, DZ - 3.3, -Math.PI / 2, -0.06); sideClue.visible = false;
-  const sideStr = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), stringMat); sideStr.visible = false; scene.add(sideStr);
+  const sideStr = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), yarnMat); sideStr.visible = false; scene.add(sideStr);
   { const pa = new THREE.Vector3(WR - 0.1, 3.0, DZ - 3.1), pb = new THREE.Vector3(WR - 0.1, 4.05, DZ - 3.3); sideStr.scale.y = pa.distanceTo(pb); sideStr.position.copy(pa).add(pb).multiplyScalar(0.5); sideStr.lookAt(pb); sideStr.rotateX(Math.PI / 2); }
   riddles.push({ obj: sideNote, name: 'The note from under the door', act: () => { flick(sideNote); openSide(); } });
   riddles.push({ obj: sideClue, name: 'What the note led to', act: () => { flick(sideClue); openSide(); } });
@@ -1719,6 +1758,7 @@ export function installRoom(stage: HTMLElement): void {
       const m = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(getComputedStyle(hatLink.el).translate || '');
       hatLink.mesh.position.x = hatLink.x + (m ? +m[1]! / PX : 0); hatLink.mesh.position.z = hatLink.z + (m ? +m[2]! / PX : 0);
     }
+    if (import.meta.env.DEV) { const pin = (window as unknown as { __roomPin?: { pos: number[]; look: number[] } }).__roomPin; if (pin) { camPos.fromArray(pin.pos); camLook.fromArray(pin.look); } } // test shots
     if (camPos.distanceToSquared(camera.position) > 1e-7 || camLook.distanceToSquared(lastLook) > 1e-7) moved = true;
     camera.position.copy(camPos); camera.lookAt(camLook); lastLook.copy(camLook);
     if (mode === 'stop' && sScr) {

@@ -65,7 +65,7 @@ import { installLens } from './lens';
 import * as audio from './audio';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
-import { finishAll, typeNew, typing } from './typer';
+import { beat, finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -1478,14 +1478,14 @@ function dawnType(): void {
   if (d.n === 1) audio.setScene(soundScene());
   const line = document.querySelector('.scr-dawn .voice')?.firstChild;
   if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
-  typeT = window.setTimeout(dawnType, (ch === '\n' ? 260 : ch === '.' || ch === ',' ? 160 : 34) * pace);
+  typeT = window.setTimeout(dawnType, (beat(ch, d.text[d.n]) + 4) * pace);
 }
 function dawnTyped(): void {
   window.clearTimeout(dawnT);
   const b = ui.dawn?.boon;
   if (b && !b.pick && ROOM_3D && !ui.dawn?.callOnly) ui.boonWait = true; // in the 3D office he hangs up first, and the desk telephone rings for the tip
   else if (b && !b.pick) { b.show = true; render(); return; } // the blessing: wait for a tip to be picked
-  dawnT = window.setTimeout(() => { const d = ui.dawn; if (!d) return; d.rec = 'down'; render(); dawnT = window.setTimeout(dawnEnd, 700); }, 2600);
+  render(); // the call waits on the last word: Enter or a click hangs up (no timer moves the story on)
 }
 /** The receiver goes down onto the night map. */
 function dawnEnd(): void {
@@ -1536,7 +1536,7 @@ ${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
 /** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
 function dawnHurry(): void {
   const d = ui.dawn;
-  if (!d || d.noHurry || d.ph === 'keep') return;
+  if (!d || d.ph === 'keep' || (d.noHurry && d.ph !== 'call')) return;
   if (d.ph === 'call' && d.boon && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first
   if (d.ph === 'call') {
     if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
@@ -1548,13 +1548,33 @@ function dawnHurry(): void {
   dawnNext();
 }
 
-// The ending runs frame by frame along its strip; a click moves it on at once.
+// ---- story pacing: Enter or a click moves the story on, never a timer
+/** The click that finished a typing line (so it doesn't also move the story on). */
+let justShown = false;
+/** Is a story line on screen that Enter can move on: the 10:00 call, an ending frame, or a line still typing? */
+function storyOn(): boolean {
+  if (ui.dawn) return ui.dawn.ph !== 'keep';
+  if (ui.screen === 'night' && ui.night?.ending) return true;
+  return typing();
+}
+/** A small sign the press landed: a key strike and the continue mark jumps. */
+function nudge(): void {
+  audio.typeKey(0.7);
+  for (const m of stage.querySelectorAll<HTMLElement>('.cur, .e-line')) { m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge'); }
+}
+function storyNext(): void {
+  if (ui.dawn) { nudge(); dawnHurry(); render(); return; }
+  if (typing()) { finishAll(); nudge(); return; }
+  if (ui.screen === 'night' && ui.night?.ending) { nudge(); endingNext(); render(); }
+}
+
+// The ending runs frame by frame along its strip; Enter or a click moves it on.
 let endT = 0;
 function endingRoll(): void {
   window.clearTimeout(endT);
   const n = ui.night;
   if (!n?.ending || ui.endF >= endingLength(n.ending) - 1) return;
-  endT = window.setTimeout(() => { endingNext(); render(); }, settings.motion ? 6500 : 4000);
+  // the strip waits for Enter or a click on every frame (the person asked: no story moves on by itself)
 }
 function endingNext(): void {
   const n = ui.night;
@@ -1709,6 +1729,7 @@ function fullScreen(on: boolean): void {
 
 function onClick(ev: MouseEvent): void {
   const from = ev.target as Element;
+  if (justShown) { justShown = false; if (from.closest?.('[data-act="e-next"]')) return; } // that click only showed the line whole
   const el = from.closest?.('[data-act]') as HTMLElement | null;
   if (!el || !stage.contains(el)) {
     if (ui.line?.block && stage.contains(from)) { finishLine(); render(); } // click anywhere to skip
@@ -1958,7 +1979,14 @@ export function startApp(): void {
     // browsers keep sound off until the first click or key press
     for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });
     // a click while a line is typing shows it whole
-    stage.addEventListener('pointerdown', () => { if (typing()) finishAll(); }, { capture: true });
+    stage.addEventListener('pointerdown', () => { justShown = typing(); if (justShown) { finishAll(); nudge(); } }, { capture: true });
+    // Enter moves the story on: the first press shows the line whole, the next goes to the next line
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' || ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if ((ev.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+      if (storyOn()) ev.preventDefault(); else return;
+      storyNext();
+    });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
     // Ray's cards: a right-click on a card in the hand turns it over.
