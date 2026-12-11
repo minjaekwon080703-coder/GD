@@ -254,6 +254,32 @@ function reversed(b: AudioBuffer): AudioBuffer {
 }
 
 /** One key of the typewriter (the file holds four keys, a quarter second apart). pitch: each speaker's own. */
+/** A soft, wordless mumble under a murmur (synthesised: a low buzz through two wandering vowel filters, in syllables).
+ *  chars: the line's length; voice: how low. On the SOUND knob, well under everything else. */
+export function mumble(chars: number, voice: 'deep' | 'mid' | 'high' = 'mid'): void {
+  if (!ctx || !(LEVEL[levels.sound] ?? 0)) return;
+  const c = ctx, t0 = c.currentTime + 0.05, len = Math.min(2.6, 0.5 + chars * 0.035);
+  const f0 = voice === 'deep' ? 88 : voice === 'high' ? 178 : 108;
+  const osc = c.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(f0, t0);
+  osc.frequency.linearRampToValueAtTime(f0 * 0.86, t0 + len);           // a falling, tired line
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300;
+  const out = c.createGain(); out.gain.value = 0;
+  const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+  for (const f of [f1, f2]) { f.type = 'bandpass'; f.Q.value = 6; osc.connect(f); f.connect(lp); }
+  lp.connect(out); out.connect(sfxBus);
+  // syllables: the level opens and closes, and the vowel moves, every 110-200 ms
+  let t = t0;
+  while (t < t0 + len) {
+    const syl = 0.11 + Math.random() * 0.09, peak = 0.05 + Math.random() * 0.035;
+    out.gain.setTargetAtTime(peak, t, 0.02); out.gain.setTargetAtTime(0.004, t + syl * 0.7, 0.03);
+    f1.frequency.setTargetAtTime(300 + Math.random() * 450, t, 0.03);
+    f2.frequency.setTargetAtTime(900 + Math.random() * 1100, t, 0.03);
+    t += syl + (Math.random() < 0.18 ? 0.12 : 0);                     // now and then a small pause between words
+  }
+  out.gain.setTargetAtTime(0, t0 + len, 0.05);
+  osc.start(t0); osc.stop(t0 + len + 0.4);
+}
+
 export function typeKey(pitch = 1): void {
   sfx('type', { from: Math.floor(Math.random() * 4) * 0.25, len: 0.13, rate: pitch * (0.94 + Math.random() * 0.12) });
 }
