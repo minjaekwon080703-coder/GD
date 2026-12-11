@@ -4,6 +4,7 @@
 // Sol Abrams is only ever a black silhouette (decided Dec 10), never his face.
 // Frames are built from the game's real art: the backdrop strips, the kit pieces and the ending photos.
 // Nothing in an ending is a lie, so nothing here is marked.
+import { ENDING_GLIMPSE } from '../../data/crosslinks';
 import type { EndingId } from '../../engine/night';
 import { typedHtml } from '../typer';
 import { esc } from '../util';
@@ -304,6 +305,12 @@ const LAST: Record<EndingId, string> = {
   erased: '*There is a hole in the photograph where a man was.',
   'too-many-loops': 'He means it kindly. That’s the part I can’t get past.',
 };
+
+// One world (cross-links D): each true ending gets one frame, before the governor's call, with another hero in the background.
+for (const [id, g] of Object.entries(ENDING_GLIMPSE)) {
+  const f = FRAMES[id as EndingId];
+  f.splice(f.length - 2, 0, { at: g.at, look: 'grayscale(1) brightness(.7)', line: g.line });
+}
 
 function framesFor(id: EndingId, how: 'hang' | 'walk' | undefined): Frame[] {
   const f = FRAMES[id].map((x) => ({ ...x }));

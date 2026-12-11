@@ -10,6 +10,7 @@ import {
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
+import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
 import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, SHAW_REMEMBERS, CRANE_DIED, type Failure } from '../data/remember';
@@ -49,6 +50,8 @@ import { LOYALTY_MOVES, RAY_ARRIVE, RAY_CAST, RAY_F2F_LOST, KESSLER_F2F_OPENER, 
 /** What carries over from loop to loop. */
 export interface Run {
   loop: number;
+  /** One world: whose cards have turned up in a tough's pockets this run. */
+  pockets?: Hero[];
   /** Max Nerve gained at Flashbacks (0 to 3). */
   nerveBonus: number;
   /** Memory cards earned: lie memories and clue memories. */
@@ -465,6 +468,9 @@ export interface Night {
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
   ferryUsed: boolean;
+  /** One world: tonight's passing figure and pocket find have shown. */
+  glimpsed?: boolean;
+  pocketFound?: boolean;
   /** Iron Mike Coyle is down tonight. */
   coyleDown?: boolean;
   /** The tough over the nobody is down tonight (after a warning). */
@@ -984,6 +990,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const out = pruittArrive(n, stop.kind);
     if (out) return out;
   }
+  passingFigure(n, stop.kind);
 
   if (stop.kind === 'phone') {
     // The phone booth: it rings as you pass. The voice, cryptic; sometimes it offers a favor (Gameplay.md).
@@ -1369,6 +1376,7 @@ function endFight(n: Night): Event[] {
       const [hit, roll, rng] = rollChance(n.rng, NIGHT.strayClueOdds); n.rng = rng;
       say(n, 'roll', `Stray clue: ${NIGHT.strayClueOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
       if (hit) { const t = strayClue(n); if (t) say(n, 'good', `Something else falls out of their pockets. ${t}`); }
+      pocketFind(n);
     }
     if (dawnCheck(n)) return [];
     n.fight = null;
@@ -1416,6 +1424,25 @@ function callTheDesk(n: Night, why: string): void {
 }
 
 /** Ray steps onto a stop: his arrival line, then the trail. Returns events if the stop is taken over (the face-to-face, the precinct, the call box). */
+/** One world: once a night from loop 2, another hero passes through a stop (never named, no effect). */
+function passingFigure(n: Night, kind: StopKind): void {
+  if (n.glimpsed) return;
+  const hero = n.run.hero ?? 'kessler', who = glimpseWho(hero, n.run.loop);
+  const line = who && GLIMPSE[hero][who]?.[kind];
+  if (!line) return;
+  n.glimpsed = true;
+  say(n, 'stop', line.replace('{t}', clockLabel(n.clock).replace(/ [ap]m$/, '')));
+}
+/** One world: after a won street fight, sometimes another hero's card is in the tough's pockets. */
+function pocketFind(n: Night): void {
+  if (n.pocketFound || n.run.loop < LINKS_FROM_LOOP) return;
+  const hero = n.run.hero ?? 'kessler', who = nextPocket(hero, n.run.pockets ?? []);
+  if (!who || steadyRoll(`${n.seed}:${n.run.loop}:${n.clock}:pocket`) >= POCKET_ODDS) return;
+  n.pocketFound = true;
+  (n.run.pockets ??= []).push(who);
+  say(n, 'stop', POCKET[who]);
+}
+
 function rayArrive(n: Night, kind: StopKind): Event[] | null {
   const ray = n.ray!, rr = n.run.ray!, tier = rayTier(n);
   const arrive = RAY_ARRIVE[kind]?.[tier]?.[n.run.loop >= 3 ? 1 : 0];

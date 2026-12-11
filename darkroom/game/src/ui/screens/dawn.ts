@@ -1,6 +1,7 @@
 // Dawn, the loop reset and the voice's 10:00 call (board: Screen-dawn-and-call).
 // One sequence on black card: 6:00, the rewind reel, the loop title card, the call. Then the night map.
 // The voice's words are from Writing.md (Start-of-loop call).
+import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
 import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
@@ -191,6 +192,11 @@ export function pruittCallFor(n: Night, loop: number): { text: string; hint: str
 
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
+  const c = heroCallFor(n, loop);
+  // One world: a name from another game on the room's papers, once, at the dawn that starts loop 3.
+  return loop === PAPER_LOOP ? { ...c, text: `${c.text}\n\n${PAPER[n.run.hero ?? 'kessler']}` } : c;
+}
+function heroCallFor(n: Night, loop: number): { text: string; hint: string } {
   if (n.run.hero === 'ray') return rayCallFor(n, loop);
   if (n.run.hero === 'nora') return noraCallFor(n, loop);
   if (n.run.hero === 'john') return johnCallFor(n, loop);
