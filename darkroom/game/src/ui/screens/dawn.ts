@@ -3,7 +3,8 @@
 // The voice's words are from Writing.md (Start-of-loop call).
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, type Boon, type Night } from '../../engine/night';
+import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
+import { PRUITT_OPENING } from '../../data/pruitt-lines';
 import { STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
 import { loyaltyTier } from '../../data/ray-night';
@@ -174,11 +175,26 @@ export function johnCallFor(n: Night, loop: number): { text: string; hint: strin
   return { text: lines.join('\n\n'), hint };
 }
 
+/** Harold Pruitt: 10:00 on Coyle's pier on the first night; after that, dawn in the attorney room (Script - Harold Pruitt,
+ *  sections 1 and 2): Abrams behind the glass, the room, and the friend's note under the door (his hints). */
+export function pruittCallFor(n: Night, loop: number): { text: string; hint: string } {
+  const unq = (s: string): string => s.replace(/^\([^)]*\)\s*/, '');
+  const said = (rows: string[][] | undefined): string[] => (rows ?? []).filter(([, l]) => l && !/^\(.*\)$/.test(l)).map(([who, l]) => (who === 'Pruitt' ? unq(l!) : `${who}: ${unq(l!)}`));
+  if (loop === 1) return { text: [...said(PRUITT_OPENING.pier), ...said(PRUITT_OPENING.pierTells)].join('\n\n'), hint: '' };
+  const was = pruittRoom(n.run, loop - 1), now = pruittRoom(n.run, loop);
+  const lines = loop === 2 ? said(PRUITT_OPENING.dawn) : ['5:40. The attorney room. A silhouette sits down behind the frosted glass.', `Abrams: ${was.abrams[0]}`, ...(was.abrams[1] ? [was.abrams[1]] : []), 'The bell. Six o’clock. Then fish in the air, and a dying man saying "you my lawyer?"'];
+  lines.push(now.room);
+  const hint = now.note ? `${now.note.hand ? 'A note in a sloping hand' : 'A typed line'} under the door: "${now.note.text}" ${now.note.reply}` : '';
+  lines.push(hint || `An envelope under the door. ${now.money}`);
+  return { text: lines.join('\n\n'), hint };
+}
+
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
   if (n.run.hero === 'ray') return rayCallFor(n, loop);
   if (n.run.hero === 'nora') return noraCallFor(n, loop);
   if (n.run.hero === 'john') return johnCallFor(n, loop);
+  if (n.run.hero === 'pruitt') return pruittCallFor(n, loop);
   const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
   if (WEATHER_LINE[n.weather]) lines.push(WEATHER_LINE[n.weather]!);

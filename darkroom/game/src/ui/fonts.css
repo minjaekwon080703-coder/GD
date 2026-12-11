@@ -22,3 +22,6 @@
 @font-face { font-family: 'IM Fell SC'; src: url('./fonts/im-fell-sc.woff2') format('woff2'); font-display: swap; }
 /* John Doe's drunk hand: Rock Salt (Apache License 2.0, Font Diner). His sober hand is Reenie Beanie. */
 @font-face { font-family: 'Rock Salt'; src: url('./fonts/rock-salt.woff2') format('woff2'); font-display: swap; }
+/* Harold Pruitt's testimony pages: Special Elite (Apache License 2.0, Astigmatic) typed; his pencil is Covered By Your Grace (SIL Open Font License, Kimberly Geswein). */
+@font-face { font-family: 'Special Elite'; src: url('./fonts/special-elite.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Covered By Your Grace'; src: url('./fonts/covered-by-your-grace.woff2') format('woff2'); font-display: swap; }

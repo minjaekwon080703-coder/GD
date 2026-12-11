@@ -32,7 +32,10 @@ import { selectHtml } from './screens/select';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
 import { johnRiddleHtml, tankHtml, JOHN_RIDDLE_LEN } from './screens/tank';
+import { attorneyHtml, pruittCaseHtml, pruittRiddleHtml, PRUITT_RIDDLE_LEN } from './screens/attorney';
+import type { PruittRiddle } from '../data/pruitt-night';
 import { JOHN_ENDINGS, type JohnRiddle } from '../data/john-night';
+import { PRUITT_ENDINGS } from '../data/pruitt-night';
 import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
@@ -41,6 +44,7 @@ import { SET } from './set';
 import { RAY_SET } from './ray-set';
 import { NORA_SET } from './nora-set';
 import { JOHN_SET } from './john-set';
+import { PRUITT_SET } from './pruitt-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
@@ -114,7 +118,7 @@ const ui = {
   /** The ending's film strip: which frame is up. */
   endF: 0,
   /** Who the next new game is played as (the case files on the desk). */
-  hero: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john',
+  hero: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt',
   /** Ray's keepsakes that need a card: the pencil stub (rewrite) and the pitch pipe (both sides). */
   rayPick: null as null | 'pencil' | 'pitch',
   screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
@@ -211,15 +215,16 @@ function stampAt(f: Fight, key: number): [number, number] {
 const rayHero = (): boolean => ui.night?.run.hero === 'ray';
 const noraHero = (): boolean => ui.night?.run.hero === 'nora';
 const johnHero = (): boolean => ui.night?.run.hero === 'john';
+const pruittHero = (): boolean => ui.night?.run.hero === 'pruitt';
 function buildSet(key0: string, f: Fight | null): void {
-  const key = key0 + (rayHero() ? ':ray' : noraHero() ? ':nora' : johnHero() ? ':john' : '');
+  const key = key0 + (rayHero() ? ':ray' : noraHero() ? ':nora' : johnHero() ? ':john' : pruittHero() ? ':pruitt' : '');
   if (ui.setKey === key) return;
   ui.setKey = key;
   fxEl.innerHTML = '';
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
-  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : johnHero() ? ' is-john' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : johnHero() ? JOHN_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : johnHero() ? ' is-john' : pruittHero() ? ' is-pruitt' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : johnHero() ? JOHN_SET : pruittHero() ? PRUITT_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
@@ -320,7 +325,7 @@ function targetOf(f: Fight): Enemy | undefined {
 function topHtml(s: Session): string {
   const f = s.fight;
   const lighter = !f.usedKeepsakes.includes('lighter');
-  const ray = f.hero === 'ray' || f.hero === 'nora' || f.hero === 'john'; // Ray, Nora and John carry no lighter (Ray's badge works by itself; Nora has the funeral card)
+  const ray = f.hero === 'ray' || f.hero === 'nora' || f.hero === 'john' || f.hero === 'pruitt'; // Ray, Nora and John carry no lighter (Ray's badge works by itself; Nora has the funeral card)
   const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
@@ -364,6 +369,12 @@ function pocketHtml(f: Fight, n: Night): string {
   if (n.items.includes('black-coffee')) b.push(['f-item" data-id="black-coffee', 'BLACK COFFEE', '-3 Drink.', true]);
   if (n.items.includes('pint-of-rye')) b.push(['f-item" data-id="pint-of-rye', 'A PINT OF RYE', '+3 Drink.', true]);
   if (n.items.includes('aspirin')) b.push(['f-item" data-id="aspirin', 'ASPIRIN', 'Remove 1 Wound card on the spot.', true]);
+  // Pruitt's keepsakes and items (Card pool - Harold Pruitt).
+  if (f.keepsakes.includes('cigarette-case')) b.push(['f-pruitt" data-k="cigarette-case', 'OFFER A SMOKE', 'Once a fight: the shown move doesn’t happen. Nobody talks while they’re lighting up.', fresh('cigarette-case')]);
+  if (f.keepsakes.includes('spectacles')) b.push(['f-pruitt" data-k="spectacles', 'OVER THE TOP', 'Once a fight: see their next moves, three deep.', fresh('spectacles')]);
+  if (n.items.includes('aspirin-bottle')) b.push(['f-item" data-id="aspirin-bottle', 'ASPIRIN BOTTLE', `Two more, dry: +${FIGHT.aspirinBottle} Nerve this turn.`, true]);
+  if (n.items.includes('iodine')) b.push(['f-item" data-id="iodine', 'IODINE', 'Remove 1 Wound card on the spot.', true]);
+  if (n.items.includes('deacons-envelope') && f.kind === 'street') b.push(['f-item" data-id="deacons-envelope', 'THE DEACON’S ENVELOPE', `End this street fight at once: no card, no cash, Deacon +${FIGHT.deaconsEnvelope}. Not against bosses.`, true]);
   if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
@@ -487,6 +498,14 @@ function meHtml(s: Session): string {
   // John: across a table, a sober man is believed and a drunk isn't.
   if (f.hero === 'john' && f.kind === 'interrogation') notes.push(johnDrunk(f) ? ['bt neg', 'LIT  NOBODY BELIEVES YOU', `Drunk Pressure deals ${FIGHT.drunkPressure} less (Believed cards don’t).`] : ['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more.`]);
   // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
+  // Pruitt: the open line and its steps, the objections lying face-down, the record.
+  if (f.hero === 'pruitt') {
+    if (f.line?.open) notes.push(['bt', `LINE OPEN <b>[${f.line.steps}]</b> STEP${f.line.steps === 1 ? '' : 'S'}`, 'A Question closes it. Across a table, a closed line with a step makes them say a sealed fact they hold. A hit that gets through, or a lie, breaks it.']);
+    else notes.push(['bt neg', 'NO LINE OPEN', 'A Foundation card opens a line of questioning.']);
+    if (f.set?.length) notes.push(['bt', `OBJECTIONS SET <b>[${f.set.length}]</b>`, f.set.map((c) => CARDS[c.id]?.name ?? c.id).join(', ')]);
+    if (f.kind === 'interrogation') notes.push(['bt', `ON THE RECORD <b>[${(f.facts ?? 0) + (f.said?.length ?? 0)}]</b>`, `Sealed facts on the record.${f.holds?.length ? ` This one holds ${f.holds.filter((x) => !(f.said ?? []).includes(x)).length} more.` : ' This one holds nothing new.'}`]);
+    if (f.kind === 'street') notes.push(['bt neg', 'OUT OF MY DEPTH', 'In a street fight, Foundation, Leading and Question cards deal half.']);
+  }
   if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
   if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
@@ -537,10 +556,22 @@ function shotsHtml(f: Fight): string {
   ui.nerveShown = f.nerve;
   return h + '</button>';
 }
+// Harold Pruitt's Nerve (picked Dec 11, 2026): an open aspirin tin, and a tablet on the table for each point left this turn.
+function tinHtml(f: Fight): string {
+  const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+  let h = `<button class="pile tinrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} tablets" title="Your Nerve. Each tablet pays for 1 point of a card's cost. They all come out of the tin again next turn."><img class="tin" src="game/pruitt/tin.webp" alt="">`;
+  for (let i = 0; i < Math.min(total, 8); i++) {
+    const left = i < f.nerve, row = i < 4 ? 0 : 1;
+    h += `<img class="tab${left ? '' : ' gone'}${!left && i < was ? ' fresh' : ''}" src="game/pruitt/tablet.webp" alt="" style="left:${112 + (i % 4) * 32 + row * 14}px;top:${row ? 76 : 40}px;rotate:${(i * 47) % 360}deg">`;
+  }
+  ui.nerveShown = f.nerve;
+  return h + '</button>';
+}
 function matchesHtml(f: Fight): string {
   if (f.hero === 'ray') return cylinderHtml(f);
   if (f.hero === 'nora') return votiveHtml(f);
   if (f.hero === 'john') return shotsHtml(f);
+  if (f.hero === 'pruitt') return tinHtml(f);
   const total = Math.max(f.maxNerve, f.nerve);
   const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
   let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
@@ -831,6 +862,7 @@ function pauseOverlay(view: PauseView): string {
 function overlayHtml(): string {
   const o = ui.overlay, s = ui.sess;
   if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
+  if (o === 'case' && ui.night?.run.hero === 'pruitt') return pruittCaseHtml(ui.night);
   if (o === 'case') {
     // for testing: ?clues=2 in the address puts that many clue cards on the board
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
@@ -848,6 +880,8 @@ function overlayHtml(): string {
   if (o === 'bedroom' && ui.night?.ray) return bedroomHtml(ui.night);
   if (o === 'counting' && ui.night?.nora) return countingHtml(ui.night);
   if (o === 'tank' && ui.night?.john) return tankHtml(ui.night);
+  if (o === 'attorney' && ui.night?.pruitt) return attorneyHtml(ui.night);
+  if (o?.startsWith('priddle-') && ui.night?.pruitt) return pruittRiddleHtml(ui.night, o.slice(8) as PruittRiddle, ui.riddle);
   if (o?.startsWith('jriddle-') && ui.night?.john) return johnRiddleHtml(ui.night, o.slice(8) as JohnRiddle, ui.riddle);
   if (o?.startsWith('nriddle-') && ui.night?.nora) return noraRiddleHtml(ui.night, o.slice(8) as NoraRiddle, ui.riddle);
   if (o?.startsWith('rriddle-') && ui.night?.ray) return rayRiddleHtml(ui.night, o.slice(8) as RayRiddle, ui.riddle);
@@ -1245,7 +1279,7 @@ if (import.meta.env.DEV) {
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
-  w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
+  w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
 // Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
@@ -1359,7 +1393,7 @@ function dawnEnter(ph: DawnPhase): void {
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
   if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
   if (ph === 'keep') return; // waits for the pick
-  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora' && ui.night?.run.hero !== 'john') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora' && ui.night?.run.hero !== 'john' && ui.night?.run.hero !== 'pruitt') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
     dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
@@ -1499,7 +1533,7 @@ function nightDo(action: NightAction): boolean {
   if (n.ending && !before.ending) {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
     // Ray's five go after Kessler's nine in the endings string.
-    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : (RAY_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending) : (NORA_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + RAY_ENDINGS.length + (NORA_ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + RAY_ENDINGS.length + NORA_ENDINGS.length + (JOHN_ENDINGS as readonly string[]).indexOf(n.ending);
+    const i = ([...ENDINGS, ...RAY_ENDINGS, ...NORA_ENDINGS, ...JOHN_ENDINGS, ...PRUITT_ENDINGS] as readonly string[]).indexOf(n.ending);
     if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
@@ -1635,7 +1669,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     case 'start': ui.overlay = 'select'; break;
-    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : 'kessler'; startNight(false); break;
+    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
     case 'content-ok': ui.overlay = null; break;
@@ -1650,7 +1684,13 @@ function onClick(ev: MouseEvent): void {
     case 'n-leave': nightDo({ t: 'leave' }); break;
     case 'e-end': window.clearTimeout(endT); toTitle(); break;
     case 'e-next': endingNext(); break;
-    case 'n-scene': nightDo({ t: 'scene', pick: el.dataset.pick! }); break;
+    case 'n-scene': {
+      const pick = el.dataset.pick!;
+      if (pick === 'arm' || pick === 'unarm') { ui.nui.armed = pick === 'arm'; break; } // Pruitt's SAY IT asks once more
+      ui.nui.armed = false;
+      nightDo({ t: 'scene', pick });
+      break;
+    }
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
     case 'n-endfight': nightDo({ t: 'endFight' }); break;
@@ -1738,6 +1778,34 @@ function onClick(ev: MouseEvent): void {
       if (!nightDo({ t: 'johnRiddle', which, ...(answer ? { answer } : {}) })) toast(which === 'tally' ? 'Not that brick.' : which === 'brick' ? 'The letters don’t spell it.' : 'Not that year.', 2000);
       break;
     }
+    case 'p-envelope': {
+      const k = el.dataset.k === 'friend' ? 'friend' : 'deacon';
+      if (!ui.night?.pruitt || ui.night.pruitt[k === 'friend' ? 'friendEnv' : 'deaconEnv']) break;
+      nightDo({ t: 'envelope', which: k });
+      break;
+    }
+    case 'priddle-key': {
+      // Pruitt's attorney-room riddles: the book's three blank lines, a number for the glass and the transcript, the lining.
+      const which = ui.overlay?.startsWith('priddle-') ? ui.overlay.slice(8) as PruittRiddle : null, k = el.dataset.k ?? '';
+      if (!which) break;
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      if (k === 'shine') { ui.riddle.said = 'shine'; break; }
+      let answer = '';
+      if (which === 'book') {
+        const picked = ui.riddle.input.split(',').filter(Boolean), l = k.slice(1);
+        if (!l || picked.includes(l)) break;
+        picked.push(l); ui.riddle.input = picked.join(',');
+        if (picked.length < 3) break;
+        answer = picked.map(Number).sort((a, b) => a - b).join(',');
+      } else if (k !== 'pull') {
+        ui.riddle.input += k;
+        if (ui.riddle.input.length < (PRUITT_RIDDLE_LEN[which] ?? 0)) break;
+        answer = ui.riddle.input;
+      }
+      const said = ui.riddle.said; ui.riddle = newRiddleUi(); if (said === 'shine') ui.riddle.said = said;
+      if (!nightDo({ t: 'pruittRiddle', which, ...(answer ? { answer } : {}) })) toast(which === 'book' ? 'I came those Thursdays.' : which === 'glass' ? 'Backwards, it says something else.' : which === 'transcript' ? 'Not that page.' : 'Not yet.', 2000);
+      break;
+    }
     case 'nriddle-key': {
       // Nora's counting-room riddles: marks go in until the lock is full, then it's tried.
       const which = ui.overlay?.startsWith('nriddle-') ? ui.overlay.slice(8) as NoraRiddle : null, k = el.dataset.k ?? '';
@@ -1778,6 +1846,7 @@ function onClick(ev: MouseEvent): void {
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
     case 'flip': if (ui.sess) { act({ t: 'flip', uid: Number(el.dataset.uid) }, null); } break;
+    case 'f-pruitt': act({ t: 'pruitt-keep', id: el.dataset.k as 'cigarette-case' | 'spectacles', ...(ui.target !== null ? { target: ui.target } : {}) } as FightAction, null); break;
     case 'f-john': act({ t: 'john-keep', id: el.dataset.k as 'old-flask' | 'peppermints' | 'handkerchief' } as FightAction, null); break;
     case 'f-nora': {
       const k = el.dataset.k as 'funeral-card' | 'rosary', t = s ? targetOf(s.fight) : undefined;

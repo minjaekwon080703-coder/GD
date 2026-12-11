@@ -23,6 +23,8 @@ export interface CardV {
   nora?: { print: string; family: string; blackmail: number | null; entry: boolean };
   /** John Doe's bar napkins: the napkin (rarity), and, when drunk, the sober words smeared under the drunk scrawl. */
   john?: { napkin: string; drunk: boolean; soberName: string; soberText: string; soberType: string };
+  /** Harold Pruitt's testimony pages: the paper (rarity), his line step, the Fees column it bills, what an Objection waits for. */
+  pruitt?: { brief: string; line: string | null; billable: string | null; objection: string | null };
 }
 
 const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
@@ -56,6 +58,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     finish: c.finish ?? null,
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
     ...(def.hero === 'john' ? { john: johnBits(c0, def.face === 's') } : {}),
+    ...(def.hero === 'pruitt' ? { pruitt: { brief: def.brief ?? 'carbon', line: def.line ?? null, billable: def.billable ?? null, objection: def.objection ?? null } } : {}),
     ...(def.hero === 'ray' ? { ray: { face: def.face === 's' ? 's' as const : 'b' as const, stock: def.stock ?? 'white', two: !!CARDS[c0.id]?.twin && !c0.turned, turned: !!c0.turned } } : {}),
   };
 }
@@ -130,6 +133,29 @@ function noraCardHtml(v: CardV, seed: number, inHand: boolean): string {
     (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 
+/** Harold Pruitt's card: a typed page of testimony (picked A, Dec 11, 2026). The card's name is the Q., its words the A.,
+ *  his pencil only in the margin (the cost, a tick, the Fees it bills). The paper is the rarity: carbon on onionskin,
+ *  a typed original, a certified copy with an embossed seal, a red-ruled exhibit page. */
+const OBJ_WAITS: Record<string, string> = { attack: 'waits for a swing', lie: 'waits for a lie', any: 'waits for anything' };
+function pruittCardHtml(v: CardV, seed: number, inHand: boolean): string {
+  const p = v.pruitt!, paper = p.brief === 'start' ? 'carbon' : p.brief;
+  const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
+  const r = dice(seed * 19 + 11);
+  const page = 200 + Math.floor(r() * 1000);
+  const dir = [p.line ? p.line.toUpperCase() : v.type.toUpperCase(), ...(p.objection ? [OBJ_WAITS[p.objection]!.toUpperCase()] : []), ...(v.tag ? [v.tag.toUpperCase()] : [])].join(' · ');
+  const bill = p.billable ? `<div class="pt-bill">${p.billable === 'both' ? 'Deacon / Friend' : p.billable === 'deacon' ? 'Deacon' : 'Friend'}</div>` : '';
+  const nums = Array.from({ length: 13 }, (_x, i) => (i + 1) * 2).join('<br>');
+  return `<div class="cd pt pt-${paper}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.2 - .6).toFixed(2)}deg">` +
+    `<div class="pt-pp"></div><i class="pt-marg"></i><i class="pt-red"></i><i class="pt-red2"></i><div class="pt-nums">${nums}</div>` +
+    `<div class="pt-pg">ABRAMS · 1946 · ${page}</div>` +
+    (v.junk ? '' : `<span class="pt-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`) +
+    `<div class="pt-body"><div class="pt-q">Q. ${esc(v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div><div class="pt-dir">(${esc(dir)})</div>` +
+    (v.keywords.length ? `<div class="pt-keys">${v.keywords.map((k) => esc(k.toUpperCase())).join(' · ')}</div>` : '') +
+    `<div class="pt-a${v.long ? ' long' : ''}">A. ${v.textHtml}</div></div>` +
+    (paper === 'certified' ? '<div class="pt-seal">CERTIFIED<br>COPY</div>' : '') + (paper === 'exhibit' ? `<div class="pt-tag">EXHIBIT ${1 + (seed % 19)}</div>` : '') + bill +
+    (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
+}
+
 // Torn edges: street cards are torn all round, interrogation cards are cut straight,
 // and cards for both are torn on the left half and cut on the right.
 const edgeCache: Record<string, string> = {};
@@ -152,6 +178,7 @@ export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
   if (v.ray) return rayCardHtml(v, seed, inHand);
   if (v.nora) return noraCardHtml(v, seed, inHand);
   if (v.john) return johnCardHtml(v, seed, inHand);
+  if (v.pruitt) return pruittCardHtml(v, seed, inHand);
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const name = plain(v.name);
   const r = dice(seed * 7 + 3);

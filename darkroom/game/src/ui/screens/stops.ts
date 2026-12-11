@@ -30,6 +30,9 @@ const LINES: Record<Board, string> = {
   booth: 'A booth at the back and nobody asking. I let the street forget me.',
   pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
 };
+// Pruitt's finishing stop is Edith Pell's all-night court reporter's office: the same two slots, her words.
+const EDITH_LINE = 'An all-night court reporter’s office. She types for the morning courts. I’ve known her twenty years.';
+const EDITH_SECOND = 'Edith can make a page two ways twice as strong: a certified copy, if I bring her two of the same. Or she reads it back to me. Sometimes she strikes it instead.';
 // The darkroom's second slot: the story, not a prompt, tells you about Fuse and Push it.
 const DARK_SECOND = 'Moreau told me once: lay two negatives on one sheet and you get a ghost. Leave a print in the tray too long and it comes out something else. Or it comes out black.';
 const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
@@ -89,14 +92,14 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   for (const k of Object.keys(FLAG) as Board[]) v[FLAG[k]] = k === stop;
   const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
   Object.assign(v, {
-    placeName: FULL[stop], costStamp: s.paid ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
+    placeName: n.pruitt && stop === 'dark' ? 'COURT REPORTER' : FULL[stop], costStamp: s.paid ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
     cash: n.cash, heat: n.heat, showCash: stop === 'pawn' || stop === 'diner' || stop === 'pub', showHeat: stop === 'pawn',
     showDeck: stop === 'chapel' || stop === 'gym' || stop === 'dark' || stop === 'pawn' || stop === 'doctor' || stop === 'evid', deckCount: n.deck.length,
     thread: raw(threadHtml(n)), resultOn: !!u.result, result: u.result, rx: 900, ry: 404,
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : stop === 'dark' && u.second ? DARK_SECOND : LINES[stop]);
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : EDITH_LINE) : stop === 'dark' && u.second ? DARK_SECOND : LINES[stop]);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
@@ -204,6 +207,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   if (stop === 'chapel') {
     if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', aria: 'remove this card from the deck' });
     ask('vivian'); ask('deacon');
+    if (n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
     add('LEAVE', leave, { aria: 'leave the chapel' });
   }
   if (stop === 'doctor') {
@@ -215,10 +219,16 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
     if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
     if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
+      if (n.pruitt) {
+        if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', aria: 'two copies of this card made into one certified copy' });
+        if (picked.up) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', aria: 'have her read it back: read back, stricken or torn up, one in three each' });
+      } else {
       if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', aria: 'fuse two copies of this card into one double-exposed print' });
       if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', aria: 'push this print: solarized, fogged or ruined, one in three each' });
+      }
     }
     if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
+    if (stop === 'dark' && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('ASK EDITH', () => { if (doStop('witness')) su = null; }, { aria: 'ask Edith to bring her machine to the pier' });
     add('LEAVE', leave, { aria: 'leave' });
   }
   if (stop === 'evid') {

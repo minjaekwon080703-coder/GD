@@ -10,9 +10,11 @@ import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
 import { typedHtml } from './typer';
 import { JOHN, JOHN_STRANGER } from '../data/john-night';
+import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
+import { SAY_IT } from '../data/pruitt-lines';
 
 /** What the night screen remembers between clicks (not rules: just which list is open). */
-export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean }
+export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean; /** Pruitt pressed SAY IT once at the judge's house: the confirm shows. */ armed?: boolean }
 export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null, test, crane: false });
 export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string; hint?: string }
 
@@ -139,7 +141,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : n.pruitt ? 'COYLE\u2019S PIER  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
@@ -215,6 +217,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   const ask = (id: SuspectId, off: boolean, text: string): string => row(btn('n-stop', `QUESTION ${label(SUSPECTS[id].short.replace('The ', ''))}`, ` data-do="question" data-id="${id}"`, `big${off ? ' off' : ''}`), text);
   const here = (id: SuspectId): boolean => s.who.includes(id) && suspectAt(n, id, s.kind) >= 0;
   const warn = (id: SuspectId): string => (n.suspects[id].warned ? ' Warned: harder to break, and one lie is already told.' : '');
+  if (s.kind === 'hotel' && here('vivian') && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) h += row(btn('n-stop', 'ASK HER TO THE PIER', ' data-do="witness"', 'big'), `Walk Mrs. Lark to Coyle’s pier, so Crane says it in front of somebody who wasn’t paid to sit there. Every walk with her takes ${PRUITT.walkMinutes} minutes longer${n.keepsakes.includes('calling-card') ? ' (not with her card in your pocket)' : ''}.`);
   if (s.kind === 'hotel' && here('vivian')) h += ask('vivian', false, `Vivian Lark, the widow. An interrogation: her lies are about Motive. Dirty cards weigh double on you here.${warn('vivian')}`);
   if (s.kind === 'courier' && here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, the editor. His lawyer is already on the way, and he may slide you an envelope.${warn('whitcomb')}`);
   if (s.kind === 'waterfront') {
@@ -333,7 +336,7 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
 type Line = [who: string, text: string];
 const N = '';
 const SHAW_TIER = ['Mickey always did talk too much when he was nervous. I’d let it go, if he’d let me.', 'Twenty years a cop and he still can’t close a door quietly.', 'He’s frightened. I taught him what to be frightened of.'];
-function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { head: string; print: StopKind; lines: Line[]; picks: [pick: string, text: string, what: string][] } {
+function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: NightUi): { head: string; print: StopKind; lines: Line[]; picks: [pick: string, text: string, what: string][] } {
   switch (k) {
     case 'shaw':
       if (at === 'steps') return { head: 'THE PRECINCT STEPS', print: 'precinct', lines: [
@@ -498,6 +501,42 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { h
         ...(jn.stranger ? [] : [['The stranger', 'Mr. Doe. I have something for you. Everything costs something.'] as Line]),
       ], picks };
     }
+    // ---- Harold Pruitt (Script - Harold Pruitt) ----
+    case 'pruitt-judge': {
+      const pr = n.run.pruitt!, pn = n.pruitt!, facts = pr.record.length;
+      const armed = !!u?.armed;
+      const lines: Line[] = [['Judge', n.run.loop >= 3 ? 'Harold. Five in the morning, again. What have you got?' : 'Harold. Five in the morning. What have you got?'], [N, `${facts} of ${FACT_COUNT} sealed facts on the record, every one in somebody else’s words.`]];
+      if (pn.withFriend) lines.push([N, 'The tall man behind me takes his hat off in the judge’s hall.']);
+      if (armed) lines.push([N, SAY_IT['First press, a confirm'] ?? '']);
+      const picks: [string, string, string][] = armed
+        ? [['say', 'SAY IT', 'Tell the judge what Crane told you. All of it. You’ll never practise again. The case ends here.'], ['unarm', 'NOT YET', 'Keep it.']]
+        : [
+          ['file', pn.withFriend ? 'LET HIM SAY IT' : 'FILE THE STAY', pn.withFriend ? 'Kessler says it himself, on the judge’s rug. The case ends here.' : pr.deacon >= PRUITT.retainerAt && pr.deacon > pr.friend ? 'File it. The Deacon’s lawyer files thin. The case ends here.' : facts >= PRUITT.stayFacts ? `A full enough record (${PRUITT.stayFacts} facts). The case ends here.` : `Not enough yet: the stay needs ${PRUITT.stayFacts} facts on the record. He’ll send you home.`],
+          ['arm', 'SAY IT', SAY_IT['Hover note'] ?? ''],
+          ['leave', 'DON’T KNOCK', 'Walk on till six.'],
+        ];
+      return { head: 'THE NIGHT JUDGE', print: 'judge' as StopKind, lines, picks };
+    }
+    case 'pruitt-friend': {
+      const pr = n.run.pruitt!, can = (pr.rooms.includes('lining') || n.run.loop >= 7) && pr.friend > pr.deacon;
+      return { head: 'THE FRIEND', print: 'pub', lines: [
+        [N, 'A man at the end of the bar, raising a glass to me. Tall. A fedora. He’s paid my bills for three years.'],
+        ['Kessler', 'Pruitt. I’d know that hat anywhere. I’ve paid for it.'],
+      ], picks: [
+        ['walk', 'WALK HIM TO THE JUDGE', can ? 'At five, he says it himself in the judge’s hall.' : 'He won’t come. Not till you can prove who he is, and he’s the one paying you.'],
+        ['let', 'LET HIM FINISH HIS DRINK', 'Walk on.'],
+      ] };
+    }
+    case 'pruitt-phone': {
+      const picks: [string, string, string][] = [];
+      if (n.cash >= PRUITT.strangerCash) picks.push(['cash', 'FIVE DOLLARS', 'The stranger leaves a steno pencil on the shelf.']);
+      picks.push(['heat', 'LET HIM TALK ABOUT YOU', `+${PRUITT.strangerHeat} Heat. The stranger leaves a steno pencil on the shelf.`]);
+      picks.push(['no', 'HANG UP', 'Walk on.']);
+      return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
+        [N, 'The booth rings as I pass. A lawyer always answers. It might be a client.'],
+        ['The stranger', 'Counsellor. I have something of a court reporter’s. Everything costs something.'],
+      ], picks };
+    }
     case 'confess':
       return { head: 'THE DESK SERGEANT', print: 'precinct', lines: [
         [N, 'The man I used to be is on the floor of the interview room. He isn’t getting up. On the table, the notebook, open at Crane’s page.'],
@@ -509,12 +548,12 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { h
       ] };
   }
 }
-function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): string {
-  const sc0 = sceneOf(n, k, at);
+function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: NightUi): string {
+  const sc0 = sceneOf(n, k, at, u);
   const lines = sc0.lines.map(([who, text]) => (who ? `<p class="n-say"><b>${esc(who)}:</b> ${esc(text)}</p>` : `<p class="n-narr">${esc(text)}</p>`)).join('');
   const picks = sc0.picks.map(([pick, text, what]) => `<div class="row">${btn('n-scene', text, ` data-pick="${pick}"`, 'big')}<span class="what">${esc(what)}</span></div>`).join('');
   return `<div class="n-stop n-scene">${sc('headline', 286, 22, -2, label(sc0.head))}` +
-    `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print])}</b>`}<span class="pin"></span></div>` +
+    `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print] ?? 'The judge’s house')}</b>`}<span class="pin"></span></div>` +
     `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div></div>`;
 }
 
@@ -577,9 +616,10 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
-    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
+    (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +
     (m.m === 'map' && n.row === 0 && n.nora ? `<button class="n-shelf n-bedroom" data-act="open" data-what="counting" title="The counting room: the desk, the ledgers, the window onto the chapel." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE COUNTING ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.john ? `<button class="n-shelf n-bedroom" data-act="open" data-what="tank" title="The tank: the tally wall, a loose brick, the property box through the bars, the drain." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE TANK]</button>` : '') +
+    (m.m === 'map' && n.row === 0 && n.pruitt ? `<button class="n-shelf n-bedroom" data-act="open" data-what="attorney" title="The attorney room: the envelopes, the sign-in book, the glass, the transcript box, the cigarette case." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE ATTORNEY ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.ray ? `<button class="n-shelf n-bedroom" data-act="open" data-what="bedroom" title="Upstairs: my old room." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[MY OLD ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +

@@ -2959,7 +2959,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         n.fight = step.state;
         if (action.t === 'fightItem') {
           n.items.splice(n.items.indexOf(action.id), 1);
-          if (n.pruitt) say(n, 'stop', PRUITT_ITEM_LINES[ITEM[action.id]!.name] ?? `Used: ${ITEM[action.id]!.name}.`); else
+          if (!n.pruitt) // Pruitt's item lines come from the fight
           say(n, 'stop', n.ray && RAY_ITEM_LINES[ITEM[action.id]!.name] ? RAY_ITEM_LINES[ITEM[action.id]!.name]! : n.nora && NORA_ITEM_LINES[ITEM[action.id]!.name] ? NORA_ITEM_LINES[ITEM[action.id]!.name]! : n.john && JOHN_ITEM_LINES[ITEM[action.id]!.name] ? JOHN_ITEM_LINES[ITEM[action.id]!.name]! : `Used: ${ITEM[action.id]!.name}.`);
         }
         return done(step.events);

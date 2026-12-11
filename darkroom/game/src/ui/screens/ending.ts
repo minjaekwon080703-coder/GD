@@ -41,6 +41,9 @@ const PHOTO: Record<EndingId, string> = {
   // John Doe's five borrow Kessler's photos too until his own are made (DRAFT).
   cleared: '2ea94a90b8ca096abdbb044c0682835b', stopped: '84783f097830b403218272ba5017caf2', 'the-last-note': 'eda24950da0517cdd2bfe0bcabee86b9',
   'took-the-fall': '67c7a3e66d39f719e073000199926b28', 'john-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
+  // Harold Pruitt's five borrow Kessler's photos too until his own are made (DRAFT).
+  'stay-granted': '2ea94a90b8ca096abdbb044c0682835b', 'out-of-turn': '99498d1433db5ce61e2a02f86b2896db', 'on-retainer': '52fcf965fbe1fdd7a9ef45f7df06a33a',
+  'the-friends-name': 'eda24950da0517cdd2bfe0bcabee86b9', 'pruitt-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
 };
 const NAME: Record<EndingId, string> = {
   confession: 'CONFESSION', 'too-late': 'TOO LATE', burned: 'BURNED', 'new-fixer': 'THE NEW FIXER', 'silent-dawn': 'SILENT DAWN',
@@ -48,6 +51,7 @@ const NAME: Record<EndingId, string> = {
   'two-names': 'TWO NAMES', 'fathers-name': 'FATHER\'S NAME', 'like-father': 'LIKE FATHER', 'wrong-man': 'WRONG MAN', 'ray-too-many-loops': 'TOO MANY LOOPS',
   'he-walks-in': 'HE WALKS IN', 'called-in': 'CALLED IN', 'the-ferry': 'THE FERRY', 'new-books': 'THE NEW BOOKS', 'strangers-grave': 'STRANGER\'S GRAVE', 'nora-too-many-loops': 'TOO MANY LOOPS',
   cleared: 'CLEARED', stopped: 'STOPPED', 'the-last-note': 'THE LAST NOTE', 'took-the-fall': 'TOOK THE FALL', 'john-too-many-loops': 'TOO MANY LOOPS',
+  'stay-granted': 'STAY GRANTED', 'out-of-turn': 'OUT OF TURN', 'on-retainer': 'ON RETAINER', 'the-friends-name': 'THE FRIEND\'S NAME', 'pruitt-too-many-loops': 'TOO MANY LOOPS',
 };
 const VOICE: Partial<Record<EndingId, string>> = { confession: 'Good morning, Walter.', 'half-truth': 'Nearly, Walter.' };
 /** Ray's line under the stamp (his game has no voice; Script, section 7). */
@@ -70,11 +74,50 @@ const UNDER: Partial<Record<EndingId, string>> = {
   'the-last-note': 'No new mark. Seven’s enough for anybody.',
   'took-the-fall': 'At least the bench is free.',
   'john-too-many-loops': 'I make another mark. There’s no room. I make it anyway.',
+  // Pruitt's lines under the stamp (Script - Harold Pruitt, section 6).
+  'stay-granted': 'Thirty days. The man in the booth is still out there. So is the friend. I still don’t know they’re the same.',
+  'out-of-turn': 'I kept faith with Sol. I broke it with everybody else. I’ve done the arithmetic both ways. It comes out the same.',
+  'on-retainer': 'The Deacon calls me counsellor. He means it as a compliment. I take it as one.',
+  'the-friends-name': 'Come back tomorrow, he says. There is one. I bill nobody.',
+  'pruitt-too-many-loops': 'Three years, they called me. They had no idea.',
 };
 
 // The frames before the photo. The photo's own line is LAST. Lines marked DRAFT in Gameplay.md are the ones
 // added so a frame with Abrams's silhouette makes sense.
 const FRAMES: Record<EndingId, Frame[]> = {
+  // ---- Harold Pruitt (Script - Harold Pruitt, section 6). The judge's hall is up in the Hills. ----
+  'stay-granted': [
+    { at: 'hills', look: DIM, line: '5:00. The judge’s hall. He reads the petition in his dressing gown, page by page. Every fact in someone else’s words.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('envelope', -3)], line: 'He signs. A thirty-day stay. “This isn’t enough to free him, Harold. It’s enough to keep him alive while somebody finds the rest.”' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: '5:40. The attorney room. The silhouette behind the glass. I put the stay against the glass so he can read the seal.' },
+    { at: 'downtown', look: 'grayscale(1) brightness(.8)', line: '“Come back tomorrow,” he says. For once there is one.' },
+  ],
+  'out-of-turn': [
+    { at: 'hills', look: DIM, line: '5:00. The judge’s hall. I don’t open my briefcase. I just say it.' },
+    { at: 'hills', look: 'grayscale(1) brightness(.8)', line: 'Who paid. Who arranged it. Who pulled the trigger, and when, and why. Four minutes.' },
+    { at: 'table', look: 'brightness(.4)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'The judge says “Harold” twice, quietly, and then he says he has no choice. He’s right.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: 'Six o’clock. The stay is denied. There’s no lawyer to file again.' },
+    { at: 'courier', look: 'grayscale(1) brightness(.8)', line: 'The morning papers have all of it. A disbarred lawyer’s word. It’s enough to start something. Not enough to stop anything.' },
+  ],
+  'on-retainer': [
+    { at: 'jazz', look: DIM, line: 'The Deacon’s back room. A new office. A good desk. A pen laid out for me.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('envelope', 3)], line: 'I file the stay at five. It’s thin. The judge looks at my shoes and denies it.' },
+    { at: 'downtown', look: DIM, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: '5:40. The attorney room. I don’t go in.' },
+    { at: 'table', look: 'brightness(.4)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'Six o’clock. I’m at my new desk. Somebody brings coffee. I don’t drink it.' },
+  ],
+  'the-friends-name': [
+    { at: 'hills', look: DIM, line: '4:50. The hill street. I walk him past the lamp. He doesn’t look up at it. I do.' },
+    { at: 'hills', look: 'grayscale(1) brightness(.8)', line: 'The judge’s hall. He opens the door in his gown and looks at the tall man behind me and says “Walter Kessler” before either of us does.' },
+    { at: 'hills', look: 'grayscale(1) brightness(.9)', line: 'He says it on the judge’s rug. The booth, the street and the hour. The lamp. The paste. Three years of my bills.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.8)', line: 'The judge sends him to the precinct to swear it, with two officers and his own coat. I don’t follow. It’s not mine to say. It never was.' },
+    { at: 'downtown', look: 'grayscale(1) brightness(.55)', on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'They get the governor on the telephone at twenty to six. The judge does it himself, from the hall, in his slippers.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: '5:50. The attorney room. The glass. For the first time, the door beside it opens.' },
+  ],
+  'pruitt-too-many-loops': [
+    { at: 'waterfront', look: DIM, line: '10:00. “You my lawyer?” I could say it with him now.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('envelope', -5)], line: 'The petition. Every page full of things I can’t say. I’ve written it so many times I could recite it. I can’t recite it.' },
+    { at: 'downtown', look: DIM, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: 'The glass. “Come back tomorrow.”' },
+  ],
   // ---- John Doe (Script - John Doe, section 7). The tank is the precinct's. ----
   cleared: [
     { at: 'waterfront', look: DIM, line: '3:15 comes and goes. The old man is coughing on his crate, mad as a hornet, alive.' },
@@ -246,6 +289,11 @@ const LAST: Record<EndingId, string> = {
   'the-last-note': 'Six o’clock. I reach for the pencil to make a mark. I put it down.',
   'took-the-fall': 'Nobody comes. Nobody was ever going to. That’s what a nobody’s for.',
   'john-too-many-loops': 'Sergeant: Rise and shine, John Doe. Ten o’clock.',
+  'stay-granted': 'The Courier runs it on page six. Three-Years Pruitt wins one.',
+  'out-of-turn': 'They take my name off the door. I keep the door.',
+  'on-retainer': 'Crane’s confession is safe with me. Everyone’s is. That’s what I’m for now.',
+  'the-friends-name': 'He comes through. I don’t look at him properly. I’m not ready. I hold out my hand anyway.',
+  'pruitt-too-many-loops': 'I promise. I always promise.',
   confession: 'Tomorrow there will be a tomorrow.',
   'half-truth': 'My watch says ten o’clock. It’s starting to rain.',
   silenced: 'I wait for the sky. It doesn’t come. The water under the pier stays black, and the telephone doesn’t ring.',
