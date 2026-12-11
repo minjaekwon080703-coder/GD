@@ -49,7 +49,7 @@ export function noraRiddleHtml(n: Night, which: NoraRiddle, u: RiddleUi): string
     const lit = new Set(VOTIVES.lit.map(([r, c]) => `${r}-${c}`));
     for (let r = 1; r <= VOTIVES.rows; r++) for (let c = 1; c <= VOTIVES.cols; c++) {
       const on = lit.has(`${r}-${c}`);
-      h += `<img src="game/nora/candle-${on ? 'lit' : 'out'}.webp" alt="" style="position:absolute;left:${220 + (c - 1) * 70}px;top:${170 + (r - 1) * 70}px;width:62px;mix-blend-mode:screen">`;
+      h += `<img src="${on ? 'game/nora/candle-lit.webp' : 'game/nora/candle-out.webp'}" alt="" style="position:absolute;left:${220 + (c - 1) * 70}px;top:${170 + (r - 1) * 70}px;width:62px;mix-blend-mode:screen">`;
     }
     h += `<div style="position:absolute;left:204px;top:236px;width:300px;height:5px;background:#1b1815;box-shadow:0 70px 0 #1b1815,0 140px 0 #1b1815"></div>`;
     h += card('The drawer’s ledger. The pages are numbered in his hand, one to four hundred.', 580, 190, 320, 2, "'Courier Prime', monospace");

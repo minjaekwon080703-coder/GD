@@ -520,7 +520,7 @@ function votiveHtml(f: Fight): string {
   let h = `<button class="pile votrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} lit" title="Your Nerve. Each lit candle pays for 1 point of a card's cost. They are all lit again next turn."><i class="vot-rack"></i>`;
   for (let i = 0; i < Math.min(total, 8); i++) {
     const lit = i < f.nerve, fresh = !lit && i < was, row = i < 4 ? 1 : 0, col = i % 4;
-    h += `<img class="vot${lit ? '' : ' out'}${fresh ? ' snuff' : ''}" src="game/nora/candle-${lit ? 'lit' : 'out'}.webp" alt="" style="left:${4 + col * 46 + row * 20}px;top:${row ? 48 : 4}px">`;
+    h += `<img class="vot${lit ? '' : ' out'}${fresh ? ' snuff' : ''}" src="${lit ? 'game/nora/candle-lit.webp' : 'game/nora/candle-out.webp'}" alt="" style="left:${4 + col * 46 + row * 20}px;top:${row ? 48 : 4}px">`;
   }
   ui.nerveShown = f.nerve;
   return h + '</button>';
@@ -532,7 +532,7 @@ function shotsHtml(f: Fight): string {
   let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
   for (let i = 0; i < Math.min(total, 8); i++) {
     const full = i < f.nerve, drained = !full && i < was, row = i < 4 ? 0 : 1;
-    h += `<img class="shot${drained ? ' drain' : ''}" src="game/john/shot-${full ? 'full' : 'empty'}.webp" alt="" style="left:${(i % 4) * 54 + row * 18}px;top:${row ? 70 : 0}px">`;
+    h += `<img class="shot${drained ? ' drain' : ''}" src="${full ? 'game/john/shot-full.webp' : 'game/john/shot-empty.webp'}" alt="" style="left:${(i % 4) * 54 + row * 18}px;top:${row ? 70 : 0}px">`;
   }
   ui.nerveShown = f.nerve;
   return h + '</button>';
