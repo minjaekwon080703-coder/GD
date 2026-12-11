@@ -814,12 +814,10 @@ export function installRoom(stage: HTMLElement): void {
 
   // the case board isn't bare: the faces you've been chasing, tied with red string
   const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
-  const fpos: THREE.Vector3[] = [];
-  for (const [src, x, y, t] of faces) { pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t); fpos.push(new THREE.Vector3(x, y + 0.5, CB.z + 0.13)); }
+  for (const [src, x, y, t] of faces) pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t);
   // Red yarn, not taut rods: every string hangs a little between two red push pins stuck in the cork beside the
-  // photos (not on the clips). Drafts (Dec 11) behind ?strings=a|b|c: A loop round the edge, B all to one slip in the
-  // middle, C worked over (uneven chain, a string wound round two pins, a cut end hanging, two notes on the yarn).
-  const STR = /[?&]strings=([abc])/.exec(window.location.search)?.[1] ?? 'c';
+  // photos (not on the clips). Picked Dec 11 (C, "worked over"): an uneven chain, a string wound round one pin, a
+  // cut end hanging, two notes on the yarn.
   const yarnMat = new THREE.MeshStandardMaterial({ color: 0x8a1810, roughness: 0.95 });
   const ZS = CB.z + 0.16;
   const at = (x: number, y: number): THREE.Vector3 => new THREE.Vector3(x, y, ZS);
@@ -843,14 +841,7 @@ export function installRoom(stage: HTMLElement): void {
   const note = (lines: string[], x: number, y: number, tilt: number): void => {
     const m = cutout(paper(lines, 1.1, 0.6, { size: 0.17, bg: '#d9d0bc' }), 1.1, 0.6); m.position.set(x, y, ZS + 0.05); m.rotation.z = tilt; scene.add(m);
   };
-  if (STR === 'a') {          // A: one loop round the four photos, inner corners
-    const p = [pinOn(0, 1, -1), pinOn(1, -1, -1), pinOn(3, -1, 1), pinOn(2, 1, 1)];
-    p.forEach(tack); yarn([...p, p[0]!], 0.35);
-  } else if (STR === 'b') {   // B: every photo to one slip in the middle
-    const hub = at(0, 3.7);
-    note(['6:00 A.M.'], 0, 3.45, 0.03); tack(hub);
-    for (const p of [pinOn(0, 1, -1), pinOn(1, -1, -1), pinOn(2, 1, 1), pinOn(3, -1, 1)]) { tack(p); yarn([p, hub], 0.45); }
-  } else {                    // C: worked over
+  {
     const a0 = pinOn(0, 1, 0), a1 = pinOn(1, -1, 1), a2 = pinOn(2, 1, -1), a3 = pinOn(3, -1, 0), mid = at(0.6, 3.9), low = at(-0.9, 2.0);
     [a0, a1, a2, a3, mid, low].forEach(tack);
     yarn([a0, mid, a1], 0.25);          // two photos through one pin: the string wraps it
