@@ -62,7 +62,6 @@ function surf(name: Surf, repeat: [number, number]): THREE.Texture {
   return t;
 }
 /** Draft B of the tables (?tables=b): the old planks everywhere, only the shade changes. */
-const TABLES_B = /[?&]tables=b\b/.test(window.location.search);
 
 /** A flat cutout: a plane with a picture that has see-through edges, casting a shadow. */
 function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: number } = {}): THREE.Mesh {
@@ -1422,7 +1421,7 @@ export function installRoom(stage: HTMLElement): void {
   ];
   const lookTable = (src: string): void => {
     const L = FP_LOOK.find(([id]) => src.includes(id));
-    tableM.map = L && !TABLES_B ? surf(L[1], [1.2, 1.6]) : tablePlanks; tableM.color.set(L ? L[2] : 0x4e443a); tableM.needsUpdate = true;
+    tableM.map = L ? surf(L[1], [1.2, 1.6]) : tablePlanks; tableM.color.set(L ? L[2] : 0x4e443a); tableM.needsUpdate = true;
   };
   const lookTableOff = (): void => { tableM.map = tablePlanks; tableM.color.setHex(tableCol); tableM.needsUpdate = true; };
   const fpBack = (): HTMLImageElement | null => stage.classList.contains('fp') ? stage.querySelector<HTMLImageElement>('#set img.bd-strip') : null;
@@ -1511,8 +1510,8 @@ export function installRoom(stage: HTMLElement): void {
   };
   const lookStop = (kind: string): void => {
     const L = STOP_LOOK[kind];
-    stopTopM.map = L && !TABLES_B ? surf(L[0], [3, 0.6]) : plankTop; stopTopM.color.set(L ? L[2] : 0x6a5848); if (L) stopTopM.color.multiplyScalar(0.58);   // the lamp is close: keep the photo from burning out
-    stopFrontM.map = L && !TABLES_B ? surf(L[1], [3, 0.7]) : plankFront; stopFrontM.color.set(L ? L[3] : 0x2e261f); if (L) stopFrontM.color.multiplyScalar(0.8);
+    stopTopM.map = L ? surf(L[0], [3, 0.6]) : plankTop; stopTopM.color.set(L ? L[2] : 0x6a5848); if (L) stopTopM.color.multiplyScalar(0.58);   // the lamp is close: keep the photo from burning out
+    stopFrontM.map = L ? surf(L[1], [3, 0.7]) : plankFront; stopFrontM.color.set(L ? L[3] : 0x2e261f); if (L) stopFrontM.color.multiplyScalar(0.8);
     stopWallM.color.set(L ? L[4] : 0x6a6258);
     stopTopM.needsUpdate = stopFrontM.needsUpdate = true;
   };
