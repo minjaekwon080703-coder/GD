@@ -61,7 +61,6 @@ function surf(name: Surf, repeat: [number, number]): THREE.Texture {
   void image('game/back/surfaces.webp').then((im) => { c.getContext('2d')!.drawImage(im, 0, -SURF.indexOf(name) * 384); tt.needsUpdate = true; dirty = true; });
   return t;
 }
-/** Draft B of the tables (?tables=b): the old planks everywhere, only the shade changes. */
 
 /** A flat cutout: a plane with a picture that has see-through edges, casting a shadow. */
 function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: number } = {}): THREE.Mesh {
