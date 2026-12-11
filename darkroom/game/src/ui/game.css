@@ -739,6 +739,13 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .scr-stops .peek.card { width: auto; padding: 0; background: none; }
 .scr-stops button:hover > .peek, .scr-stops button:focus-visible > .peek { display: block; }
 .scr-stops .ledge:hover, .scr-stops .ks:hover { z-index: 8; }
+/* the diner's and pub's things, standing on the counter: picked up like the pawn shop's, a bit bigger */
+.scr-stops .ledge-tag:empty { display: none; }
+.scr-stops .ledge.stand .ledge-name { left: 50%; translate: -50% 0; bottom: -22px; font-size: 12px; }
+.scr-stops .ledge.stand:hover img, .scr-stops .ledge.stand:focus-visible img { filter: brightness(1.18); }
+.scr-stops .ledge.lit { translate: 0 -6px; cursor: default; }
+.scr-stops .ledge.lit img { filter: brightness(1.25) drop-shadow(0 0 10px rgba(200,200,200,.35)); }
+.scr-stops .ledge.poor:hover { translate: none; }
 /* a card in an evidence box comes right out when you point at it or pick it, so all of it can be read */
 .scr-stops .offer:hover, .scr-stops .offer:focus-visible { translate: 0 -150px; z-index: 6; }
 .scr-stops .offer.sel { translate: 0 -150px; z-index: 5; }

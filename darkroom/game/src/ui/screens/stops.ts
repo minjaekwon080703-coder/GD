@@ -2,8 +2,9 @@
 // darkroom, evidence room, quiet booth, pub. The rules are the night's (engine/night.ts); this
 // file only lays the board out from them and remembers what is picked up off the counter.
 import { CARDS } from '../../data/cards';
+import { JOHN } from '../../data/john-night';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { canFinish, canUpgradeAt, fuseTwin, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
@@ -43,6 +44,13 @@ const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string 
   bandage: { src: B('a6e51dee0159fac93eaa8d6f340e8654'), w: 64, h: 48, css: '' },
   'snub-nose': { src: B('d65e1671b35410d662b94876c9834d50'), w: 64, h: 40, css: 'filter: brightness(0.75)' },
 };
+// The things on the diner and pub counters: real cut-out photos, standing (game/props, game/kit, game/map).
+const PROP = (f: string, w: number, h: number): { src: string; w: number; h: number; css: string } => ({ src: `game/${f}.webp`, w, h, css: 'object-fit: contain' });
+const STAND_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
+  coffee: PROP('props/cup', 132, 90), 'black-coffee': PROP('props/cup', 132, 90), 'smelling-salts': PROP('props/medicine', 44, 104),
+  'aspirin-bottle': PROP('props/medicine', 44, 104), notepaper: PROP('kit/envelope', 110, 80), 'lost-found': PROP('kit/notebook', 96, 80),
+  gossip: PROP('props/mug', 88, 104), cards: PROP('map/bills', 130, 78), barfight: PROP('props/bottle', 50, 126), moreau: PROP('props/ashtray', 120, 72), drink: PROP('props/bottle', 44, 110),
+};
 const PAPER_EDGE: Record<string, string> = { newsprint: '#8f8f8f', casefile: '#adadad', photo: '#353535', silver: '#353535' };
 const PP: Record<string, string> = { newsprint: 'pp-np', casefile: 'pp-cf', photo: 'pp-ph', silver: 'pp-ph', bone: 'pp-cf' };
 const NO_ART = B('c2a5b54976c2480c82ec153b64124c65');
@@ -52,6 +60,7 @@ interface StopUi {
   key: string;
   sel: number | null;      // the picked card's uid
   sharpen: boolean;        // the pawn shop's SHARPEN IT slip is out
+  copy: boolean;           // the pawn shop's A COPY slip is out
   second: boolean;         // SECOND ONE was asked for
   offer: number | null;    // the evidence box picked
   trade: number | null;    // the wall keepsake you are trading for
@@ -63,7 +72,7 @@ interface StopUi {
   pub: '' | 'gossip' | 'lost';
 }
 let su: StopUi | null = null;
-const fresh = (key: string, n: Night): StopUi => ({ key, sel: null, sharpen: false, second: false, offer: null, trade: null, result: '', anim: '', rail: null, woundsIn: wounds(n).length, healed: false, pub: '' });
+const fresh = (key: string, n: Night): StopUi => ({ key, sel: null, sharpen: false, copy: false, second: false, offer: null, trade: null, result: '', anim: '', rail: null, woundsIn: wounds(n).length, healed: false, pub: '' });
 
 const note = (text: string): string => `<span class="peek">${esc(text)}</span>`;
 function keepBody(id: string, w: number, rot: number): string {
@@ -106,11 +115,12 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const leave = (): void => { if (act({ t: 'leave' })) su = null; };
 
   // ----- the deck, spread along the counter -----
-  const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && u.sharpen);
+  const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && (u.sharpen || u.copy));
   const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
   const canFinishHere = (c: CardInst): boolean => canFinish(c) && (!!c.up || !!fuseTwin(n.deck, c));
   const canPick = (c: CardInst): boolean => {
     if (stop === 'chapel') return !s.used;
+    if (stop === 'pawn' && u.copy) return !s.copied && canCopy(c);
     if (stop === 'pawn') return !s.dirtyDone && canUpgradeAt(c, 'pawn');
     // The darkroom's second slot also takes a finish: Fuse (two copies) or Push it (a developed card).
     if (stop === 'dark' && s.upgrades === 1 && u.second && canFinishHere(c)) return true;
@@ -123,7 +133,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     const d = CARDS[c.id]!, view = cardView(c, null), ok = canPick(c), on = u.sel === c.uid;
     let why = '';
     if (!ok && (stop === 'gym' || stop === 'dark')) why = d.dirty ? ', Dirty cards are sharpened at the pawn shop' : c.up ? ', already upgraded' : ', not upgraded here';
-    if (!ok && stop === 'pawn') why = d.dirty ? ', already upgraded' : ', only Dirty cards';
+    if (!ok && stop === 'pawn') why = u.copy ? (s.copied ? ', one copy a visit' : ', he can’t get another one of those') : d.dirty ? ', already upgraded' : ', only Dirty cards';
     return {
       name: d.name.toUpperCase(), art: view.art ?? NO_ART, pcls: (c.id === 'wound' ? 'pp-wound' : PP[d.paper] ?? 'pp-np') + (d.dirty ? ' pp-dirty' : ''), plus: !!c.up,
       x: Math.round(40 + i * ((1090 - 66) / Math.max(1, count - 1))), y: 486 + (i % 2) * 6, r: [-4, 2, -1, 3, -2][i % 5], on,
@@ -136,13 +146,16 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   if (stop === 'chapel') {
     if (picked && !s.used) Object.assign(v, { showBefore: true, bx: 556, cb: boardCard(picked.id, 31, !!picked.up, 0.84) });
     if (u.rail) Object.assign(v, { railOn: true, cr: boardCard(u.rail.id, 31, u.rail.up, 0.84) });
+  } else if (picked && stop === 'pawn' && u.copy) {
+    // the card you carry, and another one just like it beside it
+    Object.assign(v, { showBefore: true, showArrow: true, showAfter: true, cb: boardCard(picked.id, 31, !!picked.up, 0.84), ca: boardCard(picked.id, 32, false, 0.84), afterCls: u.anim });
   } else if (picked && spreadOn) {
     // before and after: the card as it is, and its [+] side
     Object.assign(v, { showBefore: true, showArrow: true, showAfter: true, cb: boardCard(picked.id, 31, false, 0.84), ca: boardCard(picked.id, 31, true, 0.84), afterCls: u.anim });
   }
 
   // ----- each place -----
-  Object.assign(v, { shelf: [], slips: [], watchShow: false, bookShow: false, watchAria: '', bookAria: '', watchCls: 'gone', bookCls: 'gone', watchBody: '', bookBody: '', watchName: '', bookName: '', watchPrice: '', bookPrice: '', buyWatch: () => {}, buyBook: () => {} });
+  Object.assign(v, { shelf: [], stands: [], slips: [], watchShow: false, bookShow: false, watchAria: '', bookAria: '', watchCls: 'gone', bookCls: 'gone', watchBody: '', bookBody: '', watchName: '', bookName: '', watchPrice: '', bookPrice: '', buyWatch: () => {}, buyBook: () => {} });
   Object.assign(v, { wounds: [], boxes: [], heat0: '', tearCls: '', boothStamp: '', gameOn: false, wonOn: false, gossipOn: false, turned: '', pubOffer: [], gossipText: '', gossipA: '', gossipB: '' });
 
   if (stop === 'pawn') {
@@ -156,7 +169,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
         buy: () => { if (!o.sold && doStop('card', { i })) u.result = '[INTO THE DECK]'; },
       };
     });
-    for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
+    for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
       const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= pocketsOf(n), art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
       shelf.push({
         ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
@@ -180,12 +193,18 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       };
     });
     const tipP = cost(PRICE.tip), tipUsed = s.sold.includes('tip'), noHeat = n.heat <= 0, blunt = s.dirtyDone || !deck.some((c) => canUpgradeAt(c, 'pawn'));
+    const noCopy = !!s.copied || !deck.some(canCopy);
     Object.assign(v, { rx: 400, ry: 244 }); // clear of the ledge
     v.slips = [
       { t: 'A TIP', p: `[$${tipP}]`, x: 470, y: 300, r: -3, used: tipUsed, go: () => { if (!tipUsed && doStop('tip')) u.result = `[TIP ${NIGHT.tipRows} ROWS]`; } },
       { t: 'PAY HIM OFF', p: `[$${PRICE.payoff}]`, x: 600, y: 318, r: 2, used: noHeat, go: () => { if (doStop('payoff')) u.result = `[-${NIGHT.payoffHeat} HEAT]`; } },
-      { t: 'SHARPEN IT', p: '', x: 734, y: 300, r: -2, used: blunt, go: () => { if (!blunt) { u.sharpen = !u.sharpen; u.sel = null; u.trade = null; } } },
-    ].map((x) => ({ ...x, cls: x.used ? 'used' : '', aria: x.t.toLowerCase() + (x.p ? `, ${x.p.replace(/[[\]$]/g, '')} dollars` : ', upgrade a Dirty card') }));
+      { t: 'SHARPEN IT', p: '', x: 734, y: 300, r: -2, used: blunt, go: () => { if (!blunt) { u.sharpen = !u.sharpen; u.copy = false; u.sel = null; u.trade = null; } } },
+      { t: 'A COPY', p: '', x: 862, y: 322, r: 3, used: noCopy, go: () => { if (!noCopy) { u.copy = !u.copy; u.sharpen = false; u.sel = null; u.trade = null; u.anim = ''; } } },
+    ].map((x) => ({ ...x, cls: x.used ? 'used' : '', aria: x.t.toLowerCase() + (x.p ? `, ${x.p.replace(/[[\]$]/g, '')} dollars` : x.t === 'A COPY' ? ', another copy of a card you carry' : ', upgrade a Dirty card') }));
+    if (u.copy && picked && !s.copied && canCopy(picked)) {
+      const cp = copyPrice(n, picked);
+      add('COPY IT', () => { if (doStop('copy', { uid: picked.uid })) { u.anim = 'rise'; u.result = '[INTO THE DECK]'; } }, { cls: n.cash < cp ? 'off' : 'lit', hasP: true, p: `[$${cp}]`, aria: `another ${CARDS[picked.id]!.name.toLowerCase()} for ${cp} dollars${n.cash < cp ? ', not enough cash' : ''}` });
+    }
     if (u.sharpen && picked && !s.dirtyDone) add('SHARPEN IT', () => { if (doStop('dirty', { uid: picked.uid })) { u.anim = 'jolt'; u.result = '[SHARPENED]'; } }, { cls: 'lit', aria: 'sharpen this card' });
     if (u.trade != null && s.keepsakes[u.trade]) {
       const tp = cost(PRICE.tradeIn), want = u.trade;
@@ -194,8 +213,16 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the pawn shop' });
   }
   if (stop === 'diner') {
-    const p = cost(ITEM.coffee!.price), off = n.cash < p || n.items.length >= pocketsOf(n);
-    add('COFFEE', () => { if (doStop('item', { id: 'coffee' })) u.result = '[INTO THE POCKET]'; }, { hasP: true, p: `[$${p}]`, cls: off ? 'off' : '', aria: `coffee, ${p} dollars${n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}` });
+    // What's on the counter depends on who's asking (Kessler's coffee; the others' own things). Each one stands there to be picked up.
+    const xs = [318, 862, 990], rs = [-3, 4, -2];
+    v.stands = heroItems(n).filter((x) => x.at === 'diner').map((it, i) => {
+      const p = cost(it.price), full = n.items.length >= pocketsOf(n), poor = n.cash < p || full, art = STAND_ART[it.id] ?? PROP('props/cup', 132, 90);
+      return {
+        ...art, x: xs[i % 3], y: 452 - art.h, r: rs[i % 3], label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: poor ? 'poor' : '',
+        aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : full ? ', your pockets are full' : ''}`,
+        peek: raw(note(`${it.text} It goes in a pocket.`)), buy: () => { if (!poor && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
+      };
+    });
     add('LEAVE', leave, { aria: 'leave the diner' });
   }
   // the people who can be found at a counter
@@ -245,17 +272,32 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the booth' });
   }
   if (stop === 'pub') {
+    // Each of the pub's things is its own stand on the bar: the barman's ear, the sailors' card game, a bottle by the neck, Moreau's ashtray.
     const lock = s.used, bet = NIGHT.cardGameBet;
-    const off = (mine: boolean): string => (lock ? (mine ? 'lit' : 'off') : '');
-    add('GOSSIP', () => { if (!lock && doStop('gossip')) { u.pub = 'gossip'; u.result = '[HE TALKS]'; } }, { cls: off(u.pub === 'gossip'), aria: 'gossip about Moreau, free' });
-    add('CARDS', () => {
-      if (lock) return;
+    const state = (mine: boolean, poor = false): string => (lock ? (mine ? 'lit' : 'poor') : poor ? 'poor' : '');
+    const stands: Vals[] = [];
+    const stand = (key: string, x: number, r: number, label: string, tag: string, cls: string, aria: string, peek: string, go: () => void): void => {
+      const art = STAND_ART[key]!;
+      stands.push({ ...art, x, y: 452 - art.h, r, label, price: tag, cls, aria, peek: raw(note(peek)), buy: go });
+    };
+    stand('gossip', 262, -3, 'GOSSIP', '[FREE]', state(u.pub === 'gossip'), 'gossip about Moreau, free', 'Lean on the bar and the barman talks. Next time you sit Moreau down, you will know how he starts.',
+      () => { if (!lock && doStop('gossip')) { u.pub = 'gossip'; u.result = '[HE TALKS]'; } });
+    stand('cards', 372, 4, 'CARDS', `[$${bet}]`, state(u.pub === 'lost', n.cash < bet), `the card game, bet ${bet} dollars`, `The sailors' table. $${bet} on the cloth. Win and you take a card off them.`, () => {
+      if (lock || n.cash < bet) return;
       // a win goes to the table with three cards on it; a loss stays here with the turned card
       const after = step({ t: 'stop', do: 'cardgame' });
       if (after && after.mode.m === 'stop') { u.pub = 'lost'; u.result = `[LOST $${bet}]`; } else if (after) su = null;
-    }, { hasP: true, p: `[$${bet}]`, cls: lock ? off(u.pub === 'lost') : n.cash < bet ? 'off' : '', aria: `the card game, bet ${bet} dollars` });
-    add('BAR FIGHT', () => { if (!lock && doStop('barfight')) su = null; }, { cls: off(false), aria: 'a bar fight' });
-    if (s.moreau) add('MOREAU', () => { if (!lock && doStop('interrogate')) su = null; }, { cls: off(false), aria: 'interrogate Moreau' });
+    });
+    stand('barfight', 846, 6, 'BAR FIGHT', '', state(false), 'a bar fight', 'A bottle, held by the neck. Somebody at the bar has been asking for it all night.',
+      () => { if (!lock && doStop('barfight')) su = null; });
+    if (s.moreau) stand('moreau', 930, -4, 'MOREAU', '', state(false), 'interrogate Moreau', 'His cigar, still going in the ashtray. He is at the end of the bar.',
+      () => { if (!lock && doStop('interrogate')) su = null; });
+    if (n.john) {
+      const jp = JOHN.barPrice;
+      stand('drink', s.moreau ? 1070 : 960, 3, 'A DRINK', `[$${jp}]`, n.cash < jp ? 'poor' : '', `a drink at the bar, ${jp} dollars`, 'A glass, and the flask filled from the bottle.',
+        () => { if (n.cash >= jp && doStop('drink')) u.result = '[DOWN THE HATCH]'; });
+    }
+    v.stands = stands;
     Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: typed('The barman talks. Next time you sit Moreau down, you will know how he starts.'), gossipA: '[HIS FIRST 2 MOVES]' });
     add('LEAVE', leave, { aria: 'leave the pub' });
   }

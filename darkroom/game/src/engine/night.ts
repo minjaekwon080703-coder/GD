@@ -4,7 +4,7 @@
 import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
-  AMBUSHERS, CARD_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
+  AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
   ITEMS, type ItemDef, type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
@@ -399,6 +399,8 @@ export interface StopState {
   /** The other suspects who are here right now. */
   who: SuspectId[];
   dirtyDone: boolean;
+  /** The pawn shop's A COPY has been used this visit. */
+  copied?: boolean;
   /** What just happened here, for the screen. */
   note: string;
   /** Heat as you walked in (the quiet booth's torn notice shows it). */
@@ -614,6 +616,12 @@ export function canFinish(c: CardInst): boolean {
 export function fuseTwin(deck: CardInst[], c: CardInst): CardInst | undefined {
   return deck.find((x) => x !== c && x.id === c.id && canFinish(x));
 }
+/** Can the pawn shop copy this card? Anything you carry but junk, memories, Dirty cards and silver prints. */
+export function canCopy(c: CardInst): boolean {
+  const d = CARDS[c.id];
+  return !!d && COPY_PRICE[d.paper] != null && !d.dirty && d.type !== 'wound' && d.type !== 'doubt' && d.type !== 'memory';
+}
+export const copyPrice = (n: Night, c: CardInst): number => price(n, COPY_PRICE[CARDS[c.id]!.paper] ?? 99);
 /** Can the reward screen's SHARPEN ONE upgrade this card? Any card that isn't Dirty, either side. */
 export function canRewardUp(c: CardInst): boolean {
   const d = CARDS[c.id];
@@ -2533,6 +2541,16 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       addHeat(n, -NIGHT.payoffHeat, 'Paying off the informant');
       s.note = `Heat is down to ${n.heat}.`;
       break;
+    case 'pawn/copy': {
+      const c = card();
+      if (s.copied) return 'One copy a visit';
+      if (!c || !canCopy(c)) return "He can't get another one of those";
+      if (!spend(copyPrice(n, c))) return 'Not enough cash';
+      pay(); s.copied = true;
+      addCard(n, c.id);
+      s.note = `He has a drawer of everything. Another ${CARDS[c.id]!.name}, near enough the same.`;
+      break;
+    }
     case 'pawn/dirty': {
       const c = card();
       if (s.dirtyDone) return 'One a visit'; // DRAFT (invented)
