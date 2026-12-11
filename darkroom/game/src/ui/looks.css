@@ -325,3 +325,13 @@ html #tip.up { transform: rotate(-2.5deg) scale(1); }
 .room-stop .night .n-stop { background: none !important; }
 .room-stop .night .n-stop::before, .room-stop .night .n-stop::after { display: none; }
 .room-stop .night .n-dim { display: none; }
+
+/* ---- bone light outside the 3D room (picked Dec 11: B, the lamp pool). The room's lamp light is bone-yellow (#e9dcb8);
+   here the same lamp, up on the right, throws a warm pool over the flat screens that fades to the left. Soft-light blending
+   warms the greys only: pure white (clues) and deep black stay as they are, and red stays red. It is light, not paper.
+   ?light=off turns it off (local comparisons only). */
+#bone { position: absolute; inset: 0; z-index: 55; pointer-events: none;
+  background: radial-gradient(ellipse 75% 95% at 82% 12%, rgba(243,226,182,.85), rgba(233,220,184,.45) 45%, rgba(233,220,184,.12) 80%); mix-blend-mode: soft-light; }
+:is(.room-live, .room-fp, .room-stop, .room-arena, .light-off) #bone { display: none; }
+/* the title's own lamp is the red safelight in the top right corner, so its bone pool sits over the prints on the left, keeping the safelight red */
+#stage.at-title #bone { background: radial-gradient(ellipse 60% 85% at 26% 22%, rgba(243,226,182,.8), rgba(233,220,184,.4) 45%, rgba(233,220,184,0) 85%); }

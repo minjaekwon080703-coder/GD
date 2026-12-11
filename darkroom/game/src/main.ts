@@ -8,6 +8,9 @@ import { startApp } from './ui/app';
 
 startApp();
 
+// the bone light on the flat screens is on by default; ?light=off hides it for comparisons
+if (new URLSearchParams(window.location.search).get('light') === 'off') document.documentElement.classList.add('light-off');
+
 // UI overhaul drafts: ?look=a or ?look=b in the address dresses the screens in that look.
 const look = new URLSearchParams(window.location.search).get('look');
 if (look === 'a' || look === 'b') document.documentElement.classList.add(`look-${look}`);

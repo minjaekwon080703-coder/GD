@@ -59,7 +59,7 @@ import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 const stage = document.getElementById('stage')!;
 stage.innerHTML = '<div id="set"></div><div id="hud"></div><div id="fx"></div>' +
   '<div id="grain"><div class="vig"></div><svg width="1280" height="720" viewBox="0 0 1280 720" aria-hidden="true"><filter id="fgrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="1280" height="720" filter="url(#fgrain)"></rect></svg></div>' +
-  '<div id="veil"></div><div id="toast"></div>';
+  '<div id="veil"></div><div id="bone" aria-hidden="true"></div><div id="toast"></div>';
 const setEl = document.getElementById('set')!;
 const hudEl = document.getElementById('hud')!;
 const fxEl = document.getElementById('fx')!;
