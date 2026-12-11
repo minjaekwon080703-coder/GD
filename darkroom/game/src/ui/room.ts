@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { footstep, sfx } from './audio';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
+import { RAY_BEDROOM } from '../data/ray-lines';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -854,6 +855,57 @@ export function installRoom(stage: HTMLElement): void {
   { const pa = new THREE.Vector3(WR - 0.1, 3.0, DZ - 3.1), pb = new THREE.Vector3(WR - 0.1, 4.05, DZ - 3.3); sideStr.scale.y = pa.distanceTo(pb); sideStr.position.copy(pa).add(pb).multiplyScalar(0.5); sideStr.lookAt(pb); sideStr.rotateX(Math.PI / 2); }
   riddles.push({ obj: sideNote, name: 'The note from under the door', act: () => { flick(sideNote); openSide(); } });
   riddles.push({ obj: sideClue, name: 'What the note led to', act: () => { flick(sideClue); openSide(); } });
+  // ---- Ray Doyle's old bedroom in Shaw's house (person picked a new photo-cutout room, Dec 11). The same walls and map
+  // table, dressed his way: Kessler's darkroom things are hidden and his own stand in their spots. Every piece is a flat
+  // cutout of a licensed Adobe Stock photo (art/game/ray/room, ids in art/game/kit/SOURCES.md). Lines marked DRAFT.
+  const RR = 'game/ray/room/';
+  const rayRoom = new THREE.Group(); rayRoom.visible = false; scene.add(rayRoom);
+  const rayUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
+  const stand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
+    const c = cutout(tex(RR + src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb8b8b8); rayRoom.add(c); return c;
+  };
+  // the cadet's cot along the left wall, where the sink was: his cards laid out on it
+  const bed = stand('bed.webp', 7.2, 4.4, WL + 2.4, FLOOR + 2.2, 0, Math.PI / 2);
+  const bedLine = { line: RAY_BEDROOM[0]! };
+  rayUses.push({ obj: bed, name: 'The cot: your cards, laid out on it', act: () => { say(bedLine.line); clickIn('[data-what="n-deck"]')(); } });
+  // the footlocker at the foot of the cot, a brass padlock on it (the class photo riddle)
+  const locker = stand('locker.webp', 2.3, 2.2, WL + 2.6, FLOOR + 1.1, 5.4, Math.PI / 2);
+  rayUses.push({ obj: locker, name: 'The footlocker: a brass padlock, four numbers', act: () => { anim(500, sway(locker, 0.03)); openWhat('rriddle-photo'); } });
+  // the class photo over the cot
+  const classPhoto = pinned(RR + 'classphoto.webp', 1.5, 2.0, WL + 0.06, 4.6, -1.6, Math.PI / 2, 0.03); scene.remove(classPhoto); rayRoom.add(classPhoto);
+  rayUses.push({ obj: classPhoto, name: 'The academy class photo', act: () => { flick(classPhoto); openWhat('rriddle-photo'); } });
+  // the desk in the back left corner (the enlarger's spot) with the portable typewriter on it
+  const desk = stand('desk.webp', 4.4, 3.0, WL + 3.6, FLOOR + 1.5, WB + 2.9, 0);
+  const tw = stand('typewriter.webp', 1.9, 1.04, WL + 3.6, FLOOR + 3.0 + 0.42, WB + 3.0, 0);
+  rayUses.push({ obj: tw, name: 'The portable typewriter', act: () => { anim(500, sway(tw, 0.03)); openWhat('rriddle-typewriter'); } });
+  rayUses.push({ obj: desk, name: 'Your old desk', act: () => { flick(desk); say('Homework, then the exam, then the badge. Same desk.'); } });   // DRAFT
+  // the dresser in the back right corner (the filing cabinet's spot) with Mother's radio on top
+  const dresser = stand('dresser.webp', 3.4, 3.2, WR - 1.4, FLOOR + 1.6, WB + 2.6, 0);
+  const rradio = stand('radio.webp', 2.0, 1.22, WR - 1.4, FLOOR + 3.2 + 0.52, WB + 2.7, 0);
+  rayUses.push({ obj: rradio, name: 'Mother\u2019s radio', act: () => { anim(900, (k) => { rradio.rotation.z = Math.sin(k * Math.PI * 8) * 0.012 * (1 - k); }); openWhat('rriddle-radio'); } });
+  rayUses.push({ obj: dresser, name: 'The dresser', act: () => { flick(dresser); say('Two shirts and a tie. Everything else is his.'); } });   // DRAFT
+  // the closet in the front right corner: a hatch in its ceiling, a pull string hanging down
+  const hatch = new THREE.Group(); hatch.position.set(WR - 2.6, CEIL - 0.03, WF - 2.6); rayRoom.add(hatch);
+  { const lid = cutout(shape(300, 300, (g) => { g.beginPath(); g.rect(12, 12, 276, 276); g.fill(); g.stroke(); }), 2.4, 2.4); lid.rotation.x = Math.PI / 2; hatch.add(lid);
+    const cordT = shape(40, 600, (g) => { g.beginPath(); g.rect(16, 0, 8, 560); g.fill(); g.stroke(); g.beginPath(); g.arc(20, 572, 18, 0, Math.PI * 2); g.fill(); g.stroke(); });
+    const pull = cutout(cordT, 0.22, 2.6); pull.position.set(0.6, -1.3, 0.6); pull.rotation.y = -Math.PI / 4; hatch.add(pull); }
+  { const lamp2 = new THREE.PointLight(0xe9dcb8, 30, 9, 1.4); lamp2.position.set(WR - 4, 4.5, WF - 4); rayRoom.add(lamp2); }
+  rayUses.push({ obj: hatch, name: 'A hatch in the closet ceiling', act: () => { anim(600, (k) => { hatch.rotation.x = there(k) * 0.05; }); openWhat('rriddle-hatch'); } });
+  const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
+  const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
+  for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
+  let dressed = '';
+  const dressStep = (): void => {
+    const nt = stage.querySelector<HTMLElement>('.night');
+    if (!nt) return;
+    const hero = nt.dataset.hero ?? 'kessler', lp = Number(nt.dataset.loop ?? 1);
+    bedLine.line = RAY_BEDROOM[Math.min(RAY_BEDROOM.length - 1, lp >= 5 ? 2 : lp >= 2 ? 1 : 0)]!;
+    if (hero === dressed) return;
+    dressed = hero; const ray = hero === 'ray';
+    for (const o of kesslerOnly) o.visible = !ray;
+    rayRoom.visible = ray; lampCut.visible = !ray && !top;
+    dirty = true; renderer.shadowMap.needsUpdate = true;
+  };
   // dim bone-yellow light in each corner you can turn to, and the red bulb reaching the walls when it flashes
   for (const [x, y, z] of [[0, 6.5, WB + 3.5], [WL + 4, 5.5, 0], [WR - 4.5, 4.5, 0.5], [0, 6, WF - 4]] as const) { const p = new THREE.PointLight(0xe9dcb8, 48, 0, 1.3); p.position.set(x, y, z); scene.add(p); }
   const redRoom = new THREE.PointLight(0xff2a18, 0, 0, 1.2); redRoom.position.copy(lamp.position); scene.add(redRoom);
@@ -904,7 +956,7 @@ export function installRoom(stage: HTMLElement): void {
   window.addEventListener('blur', () => held.clear());
   function setTop(on: boolean): void {
     top = on; dirty = true; if (on) didTop = true;
-    lampCut.visible = cord.visible = cone.visible = !on;
+    lampCut.visible = cord.visible = cone.visible = !on; if (dressed === 'ray') lampCut.visible = false;
     document.documentElement.classList.toggle('room-top', on);
   }
   // the view follows the cursor: it leans toward where you point, and pushing to a screen edge keeps turning you
@@ -949,6 +1001,7 @@ export function installRoom(stage: HTMLElement): void {
     { obj: doorG, name: 'The door: pause, settings, quit', act: clickIn('[data-what="pause"]') },
     { obj: board, name: 'The map: look down at it (Space)', act: () => setTop(true) },
     ...riddles,
+    ...rayUses,
     ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
@@ -1504,7 +1557,7 @@ export function installRoom(stage: HTMLElement): void {
     if (grabStep(now)) moved = true;
     if (weatherStep(now)) moved = true;
     if (blindsStep(now)) moved = true;
-    if (mode === 'map') { photoStep(); radioStep(); }
+    if (mode === 'map') { photoStep(); radioStep(); dressStep(); }
     // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
     if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });

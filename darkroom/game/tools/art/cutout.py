@@ -1,7 +1,7 @@
 """Turn a photo of one object on a white background into a paper cutout for the 3D rooms:
 background removed (flood from the border), greyscale with a warm paper tone, a coarse print dot,
 and a pale paper rim so it reads as cut out with scissors.
-usage: cutout.py in.jpg out.webp [--crop x0,y0,x1,y1 as fractions] [--white 238] [--h 420]"""
+usage: cutout.py in.jpg out.webp [--crop x0,y0,x1,y1 as fractions] [--white 238] [--h 420] [--holes 1]"""
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -22,6 +22,8 @@ def main() -> None:
     m = ImageOps.expand(m, 2, 255)                      # a white frame so one flood reaches every side
     ImageDraw.floodfill(m, (0, 0), 128, thresh=0)
     bg = np.asarray(m)[2:-2, 2:-2] == 128
+    if 'holes' in opt:                                  # also clear white inside closed shapes (a desk's knee hole)
+        bg = bg | (near > 0)
     alpha = Image.fromarray((~bg).astype(np.uint8) * 255).filter(ImageFilter.MedianFilter(5))
     alpha = alpha.filter(ImageFilter.MinFilter(3))       # eat the white fringe
     box = alpha.getbbox()

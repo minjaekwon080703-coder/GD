@@ -23,3 +23,4 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 - Licensed but not used: Adobe Stock 459116929 (fired casings, side view only).
 
 - Ray Doyle puppet (Dec 10): 1173601708 (boy in grey suit: head, jacket), 1020500156 (grey suit: legs, sleeves). Free tier.
+- Ray bedroom (Dec 11), art/game/ray/room: cot 262669340, footlocker 211659665, radio 282055855, typewriter 252116692, dresser 272158480, class photo 445719818, desk 537092138. Free tier.
