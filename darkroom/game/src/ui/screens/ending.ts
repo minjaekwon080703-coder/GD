@@ -319,6 +319,20 @@ function framesFor(id: EndingId, how: 'hang' | 'walk' | undefined): Frame[] {
 /** How many frames an ending has, the photo included. */
 export const endingLength = (id: EndingId): number => FRAMES[id].length + 1;
 
+// Each ending's own frame pictures (one atlas per hero, cells 560x420, 6 across; tools/art/endings/frames/build.py).
+// Public-domain photos from Wikimedia Commons; no picture is shared with another ending. Endings without an entry still use P/KIT.
+const FRAME_ART: Partial<Record<EndingId, [atlas: string, cells: number[]]>> = {
+  'stay-granted': ['game/pruitt/end-frames.webp', [0, 1, 2, 3]], 'out-of-turn': ['game/pruitt/end-frames.webp', [4, 5, 6, 7, 8]],
+  'on-retainer': ['game/pruitt/end-frames.webp', [9, 10, 11, 12]], 'the-friends-name': ['game/pruitt/end-frames.webp', [13, 14, 15, 16, 17, 18]],
+  'pruitt-too-many-loops': ['game/pruitt/end-frames.webp', [19, 20, 21]],
+};
+const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4 };
+const framePic = (id: EndingId, k: number, look: string): string | null => {
+  const a = FRAME_ART[id], cell = a?.[1][k];
+  if (!a || cell === undefined) return null;
+  const rows = FRAME_ROWS[a[0]] ?? 4, col = cell % 6, row = Math.floor(cell / 6);
+  return `<i style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:4/3;translate:0 -50%;background:url(${a[0]}) ${col * 20}% ${rows > 1 ? (row * 100) / (rows - 1) : 0}% / 600% ${rows * 100}% no-repeat;filter:${look}"></i>`;
+};
 const thing = ([w, css]: Thing): string => `<img src="${KIT[w]}" alt="" style="position:absolute;${css};filter:grayscale(1)${w === 'phone' ? ';box-shadow:0 8px 16px #000' : ''}">`;
 /** One cell of the sheet, cropped like object-fit: cover (the cell keeps its shape and is centred). */
 const sheetPic = (id: EndingId): string => {
@@ -326,22 +340,22 @@ const sheetPic = (id: EndingId): string => {
   return `<i role="img" aria-label="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:940/704;translate:0 -50%;` +
     `background:url(${B(SHEET)}) ${col * 20}% ${(row * 100) / 3}% / 600% 400% no-repeat"></i>`;
 };
-const pic = (f: Frame | 'photo', id: EndingId): string => (f === 'photo'
+const pic = (f: Frame | 'photo', id: EndingId, k = -1): string => (f === 'photo'
   ? (PHOTO[id] ? `<img src="${B(PHOTO[id]!)}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : sheetPic(id))
-  : `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
+  : framePic(id, k, f.look ?? DIM) ?? `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
 
 /** The ending on screen at frame `at` (0 = the first frame; the last is the photo). */
 export function endingHtml(id: EndingId, how: 'hang' | 'walk' | undefined, at: number): string {
   const fr = framesFor(id, how), all: (Frame | 'photo')[] = [...fr, 'photo'], i = Math.min(at, all.length - 1), last = i === all.length - 1;
   const x0 = 640 - 93 - i * 200; // the current frame sits in the middle of the strip
   const strip = '<div class="e-strip"><i class="e-holes"></i><i class="e-holes b"></i>' +
-    `<div class="e-roll" style="translate:${x0}px 0">${all.map((f, k) => `<div class="e-fr${k === i ? ' now' : k < i ? ' past' : ''}" style="left:${k * 200}px">${pic(f, id)}</div><span class="e-no" style="left:${k * 200}px">${k + 14}A</span>`).join('')}</div></div>`;
+    `<div class="e-roll" style="translate:${x0}px 0">${all.map((f, k) => `<div class="e-fr${k === i ? ' now' : k < i ? ' past' : ''}" style="left:${k * 200}px">${pic(f, id, k)}</div><span class="e-no" style="left:${k * 200}px">${k + 14}A</span>`).join('')}</div></div>`;
   const line = last ? LAST[id] : (all[i] as Frame).line, stage = line.startsWith('*');
   const m = /^(Shaw|Deacon|Sergeant): (.*)$/.exec(line);
   const text = stage ? `<p class="e-line e-stage">${esc(line.slice(1))}</p>`
     : m ? `<p class="e-line"><b>${m[1]}:</b> ${typedHtml(m[2]!, 'them')}</p>` : `<p class="e-line">${typedHtml(line)}</p>`;
   return `<div class="screen ending e-${id}" data-act="e-next">${strip}` +
-    `<div class="e-big${last ? ' photo' : ''}" data-k="${i}">${pic(all[i]!, id)}<i class="e-vig"></i></div>${text}` +
+    `<div class="e-big${last ? ' photo' : ''}" data-k="${i}">${pic(all[i]!, id, i)}<i class="e-vig"></i></div>${text}` +
     `<div class="e-side">KODAK SAFETY FILM  ${i + 1} OF ${all.length}</div>` +
     (last ? `${VOICE[id] ? `<p class="e-voice">${esc(VOICE[id]!)}</p>` : ''}${UNDER[id] ? `<p class="e-voice e-under">${esc(UNDER[id]!)}</p>` : ''}<div class="e-stamp"><i>[${NAME[id]}]</i></div>` +
       '<div class="e-end"><span class="btnwrap"><button class="pbtn big" data-act="e-end">THE END</button></span></div>' : '') + '</div>';
