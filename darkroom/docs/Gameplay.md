@@ -301,7 +301,20 @@ Decided December 10, 2026 (structure C, Concept v1.md). **Built after the gimmic
 - **How many** (decided December 10, 2026): **not fixed: each game holds between 1 and 5**, picked at random from a larger pool, so replays differ. (Working assumption, not yet confirmed: one open at a time, the next opening once one closes.)
 - **On the case board** (decided December 10, 2026): **one small index card in a corner per open side case**: the witness's problem, then the clue's place and hour once found.
 - **In the office room too** (decided December 10, 2026): once read, **the note stays pinned on the wall by the door** where it came in; **the clue gets pinned beside it, with string between**. Clicking either opens the case so far.
-- **Rewards: cash or keepsakes**, never main-case clue memories, Nerve or Guilt off, so they help the run without solving the story.
+- **Rewards: cash or keepsakes**, never main-case clue memories, Nerve or Guilt off, so they help the run without solving the story. *(Replaced December 11, 2026: see "Much stronger rewards" below.)*
+- **Much stronger rewards** (person asked December 11, 2026, picked A "a favor owed for good"): closing a case pays **$40 to $60** and the witness **owes you a favor for the rest of the game, kept every loop, for all five heroes**. Still never clues or Guilt off. Kessler also gets the case's keepsake when it has one (they are his; the other heroes no longer get them). Favors (DRAFT numbers, tuned with the balance bot, tools/sim/owed.sim.ts):
+  - The stolen camera, **Hirsch's early prints**: the first 4 rows of the map start face-up every night, fog or not.
+  - The missing sister, **Dot's coat check**: carry 5 keepsakes instead of 4.
+  - The shakedown, **Russo's coffee**: +1 Nerve on the first turn of every street fight.
+  - The widow's watch, **Mrs. Feld's nephew**: the first knockout each night costs no time.
+  - The ferryman's debt, **Gus's ferry**: once a night, cross to another lane with no walking time.
+  - The bent badge, **Doyle's old beat**: ambushes (and John's patrol catches) are half as likely.
+  - The love letters, **an envelope that smells of violets**: +$20 at the start of every night.
+  - The fixed fight, **Danny Kowalski**: every street fight, the first of them starts with 10 less Grit.
+  - The poor box, **Father Quinlan's prayers**: the first Wound each night is struck out.
+  - The barman's stock, **Mac's first round**: +1 Nerve on the first turn of every fight.
+  - Hidden: the switchboard girl, every interrogation starts with 12 less Composure; Room 512, +1 maximum Nerve every night (the strongest, kept because it takes the matchbook hunt).
+  - The case board shows an **[OWED]** index card under the side card: favor names, with what each does in the hover note. Bot (loop 3): a single favor saves about 10 to 45 minutes a night (Room 512 more), five together 120 to 200.
 - **Kept apart from the main case** (Concept v1.md: main-case memories stay separate from general loop rewards): their notes sit on a corner of the case board, not tied to the WHO slot.
 - **Built December 10, 2026** (first pass, placeholder writing in src/data/sides.ts, DRAFT numbers): a pool of 10 (the stolen camera, the missing sister, the shakedown, the widow's watch, the ferryman's debt, the bent badge, the love letters, the fixed fight, the poor box, the barman's stock; 10 asked for by the person to reduce overlap). A new game picks 1 to 5; one is open at a time. **The note comes under the office door** (the walkable room); reading it opens the case. **On a later loop**, visiting the clue's stop (pawn shop, diner, booth, evidence room, chapel or doctor) finds the clue: a place and an hour (about an hour wide). Walking into that place in that hour starts a street fight; a win pays the case's keepsake (cash if you can't carry it) or cash, and the next note comes under the door. A loss keeps the trail open. Its corner card on the case board shows the case and, once found, the place and hour.
 - **To set when built:** how many side cases a game holds and how they're picked (random per game), how a side case opens and closes, their notes on the case board, and the other playable characters' place, since they were parked until side cases exist.
