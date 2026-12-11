@@ -20,6 +20,7 @@ import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { RAY_ENDINGS } from '../data/ray-night';
+import { NORA_ENDINGS } from '../data/nora-night';
 import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Outcome, Stance, ToldLie } from '../engine/types';
@@ -29,6 +30,8 @@ import { backOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim }
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
+import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
+import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
@@ -107,7 +110,7 @@ const ui = {
   /** The ending's film strip: which frame is up. */
   endF: 0,
   /** Who the next new game is played as (the case files on the desk). */
-  hero: 'kessler' as 'kessler' | 'ray',
+  hero: 'kessler' as 'kessler' | 'ray' | 'nora',
   /** Ray's keepsakes that need a card: the pencil stub (rewrite) and the pitch pipe (both sides). */
   rayPick: null as null | 'pencil' | 'pitch',
   screen: 'title' as 'title' | 'menu' | 'fight' | 'night',
@@ -202,8 +205,9 @@ function stampAt(f: Fight, key: number): [number, number] {
 }
 
 const rayHero = (): boolean => ui.night?.run.hero === 'ray';
+const noraHero = (): boolean => ui.night?.run.hero === 'nora';
 function buildSet(key0: string, f: Fight | null): void {
-  const key = key0 + (rayHero() ? ':ray' : '');
+  const key = key0 + (rayHero() ? ':ray' : noraHero() ? ':nora' : '');
   if (ui.setKey === key) return;
   ui.setKey = key;
   fxEl.innerHTML = '';
@@ -311,7 +315,7 @@ function targetOf(f: Fight): Enemy | undefined {
 function topHtml(s: Session): string {
   const f = s.fight;
   const lighter = !f.usedKeepsakes.includes('lighter');
-  const ray = f.hero === 'ray'; // Ray carries no lighter: his badge works by itself (Flash it)
+  const ray = f.hero === 'ray' || f.hero === 'nora'; // Ray and Nora carry no lighter (Ray's badge works by itself; Nora has the funeral card)
   const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
@@ -341,10 +345,17 @@ function pocketHtml(f: Fight, n: Night): string {
   if (n.items.includes('speed-loader')) b.push(['f-item" data-id="speed-loader', 'SPEED LOADER', 'Two more in the cylinder: +2 Nerve this turn.', true]);
   if (n.items.includes('smelling-salts')) b.push(['f-item" data-id="smelling-salts', 'SMELLING SALTS', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('handcuffs') && f.kind === 'street') b.push(['f-item" data-id="handcuffs', 'HANDCUFFS', 'End this street fight at once: no card, no cash, Heat +2. Not against bosses.', true]);
+  // Nora's keepsakes and items (Gameplay.md, Nora Malone).
+  if (f.keepsakes.includes('funeral-card')) b.push(['f-nora" data-k="funeral-card', 'FUNERAL CARD', 'Once a fight: call in what your target owes at 2 a mark, in Dewey’s name, without the Deacon’s book (no Undertow).', fresh('funeral-card')]);
+  if (f.keepsakes.includes('rosary')) b.push(['f-nora" data-k="rosary', 'ROSARY', 'Once a fight: the water goes down a little, and the card the bay took this turn comes back.', fresh('rosary')]);
+  if (n.items.includes('candle-stub')) b.push(['f-item" data-id="candle-stub', 'CANDLE STUB', 'Two more lit off the stub: +2 Nerve this turn.', true]);
+  if (n.items.includes('sealed-envelope')) b.push(['f-item" data-id="sealed-envelope', 'SEALED ENVELOPE', 'Hand it to your target: 2 Owed marks.', true]);
+  if (n.items.includes('holy-water')) b.push(['f-item" data-id="holy-water', 'HOLY WATER', 'Remove 1 Wound card on the spot.', true]);
+  if (n.items.includes('hush-money') && f.kind === 'street') b.push(['f-item" data-id="hush-money', 'HUSH MONEY', 'Pay them off: the street fight ends at once, no card, no cash. The water rises.', true]);
   if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
-  return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${412 + i * 118}px;top:${44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
+  return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${b.length > 2 ? 412 + (i % 2) * 124 : 412 + i * 118}px;top:${b.length > 2 ? 44 + Math.floor(i / 2) * 30 : 44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
 }
 
 /** The second line of a move slip: what the move does besides its minutes. */
@@ -422,6 +433,7 @@ function oppHtml(s: Session, V: View): string {
       for (const st of Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]) if (b.statuses[st] > 0) notes.push(['bt neg', `${STATUS_NOTE[st]} <b>[${b.statuses[st]}]</b>`]);
       if (b.windup) notes.push(['bt lie', 'WOUND UP']);
       if (b.feint) notes.push(['bt lie', 'FEINTED']);
+      if (b.owed) notes.push(['bt owed', `OWES <b>[${b.owed}]</b> ${b.owed === 1 ? 'LINE' : 'LINES'}`]);
     }
     notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, at.notes[0] + (i % 2) * 6, at.notes[1] + i * 30, i % 2 ? -2 : 3, n[1]); });
     return h;
@@ -435,7 +447,7 @@ function oppHtml(s: Session, V: View): string {
     const p = slot(i, n), w = n >= 4 ? 132 : 150;
     const x = Math.round(FEET.x + p.dx - w / 2 + 8), y = Math.max(44, Math.round(FEET.y - 312 * p.s - 108)) + (i % 2) * 8;
     const sl = slipFor(e), b = base.enemies.find((q) => q.key === e.key);
-    const marks = b ? (Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]).filter((st) => b.statuses[st] > 0).map((st) => st.toUpperCase()).concat(b.windup ? ['WOUND UP'] : [], b.feint ? ['FEINTED'] : []) : [];
+    const marks = b ? (Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]).filter((st) => b.statuses[st] > 0).map((st) => st.toUpperCase()).concat(b.windup ? ['WOUND UP'] : [], b.feint ? ['FEINTED'] : [], b.owed ? [`OWES ${b.owed}`] : []) : [];
     const aimed = target?.key === e.key && !V.over;
     h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(`${sl.m.name}: ${sl.m.text}`) : ''}">` +
       `<span class="who">${label(e.name)}<b>[${v.hp}]</b></span>` +
@@ -460,6 +472,8 @@ function meHtml(s: Session): string {
   for (const id of [...new Set(f.standing.map((h) => h.from))]) notes.push(['bt', `HABIT ${label(CARDS[id]?.name ?? id)}`, CARDS[id] ? resolveInst({ uid: 0, id }).text : '']);
   for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
   if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
+  // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
+  if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
   if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
   if (ui.picking) {
@@ -485,8 +499,21 @@ function cylinderHtml(f: Fight): string {
   ui.nerveShown = f.nerve;
   return h + '</button>';
 }
+// Nora Malone's Nerve (picked Dec 10, 2026): votive candles in an iron rack. One lit candle per point of Nerve;
+// a spent one is snuffed, with a thread of smoke. Two rows of four.
+function votiveHtml(f: Fight): string {
+  const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
+  let h = `<button class="pile votrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} lit" title="Your Nerve. Each lit candle pays for 1 point of a card's cost. They are all lit again next turn."><i class="vot-rack"></i>`;
+  for (let i = 0; i < Math.min(total, 8); i++) {
+    const lit = i < f.nerve, fresh = !lit && i < was, row = i < 4 ? 1 : 0, col = i % 4;
+    h += `<img class="vot${lit ? '' : ' out'}${fresh ? ' snuff' : ''}" src="game/nora/candle-${lit ? 'lit' : 'out'}.webp" alt="" style="left:${4 + col * 46 + row * 20}px;top:${row ? 48 : 4}px">`;
+  }
+  ui.nerveShown = f.nerve;
+  return h + '</button>';
+}
 function matchesHtml(f: Fight): string {
   if (f.hero === 'ray') return cylinderHtml(f);
+  if (f.hero === 'nora') return votiveHtml(f);
   const total = Math.max(f.maxNerve, f.nerve);
   const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
   let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
@@ -792,6 +819,8 @@ function overlayHtml(): string {
   if (o === 'call' && ui.night) return callHtml(ui.night);
   if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
   if (o === 'bedroom' && ui.night?.ray) return bedroomHtml(ui.night);
+  if (o === 'counting' && ui.night?.nora) return countingHtml(ui.night);
+  if (o?.startsWith('nriddle-') && ui.night?.nora) return noraRiddleHtml(ui.night, o.slice(8) as NoraRiddle, ui.riddle);
   if (o?.startsWith('rriddle-') && ui.night?.ray) return rayRiddleHtml(ui.night, o.slice(8) as RayRiddle, ui.riddle);
   if (o?.startsWith('riddle-') && ui.night) return riddleHtml(ui.night, o.slice(7) as Riddle, ui.riddle);
   const deck = deckOverlay();
@@ -1187,7 +1216,7 @@ if (import.meta.env.DEV) {
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
-  w.__drHero = (h: 'kessler' | 'ray'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
+  w.__drHero = (h: 'kessler' | 'ray' | 'nora'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
 // Dev builds only: jump straight to a reward screen (for screenshots of SHARPEN ONE / CUT ONE).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
@@ -1301,7 +1330,7 @@ function dawnEnter(ph: DawnPhase): void {
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
   if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
   if (ph === 'keep') return; // waits for the pick
-  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
+  if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
     dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
   else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
 }
@@ -1441,7 +1470,7 @@ function nightDo(action: NightAction): boolean {
   if (n.ending && !before.ending) {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
     // Ray's five go after Kessler's nine in the endings string.
-    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending);
+    const i = (ENDINGS as readonly string[]).includes(n.ending) ? (ENDINGS as readonly string[]).indexOf(n.ending) : (RAY_ENDINGS as readonly string[]).includes(n.ending) ? ENDINGS.length + (RAY_ENDINGS as readonly string[]).indexOf(n.ending) : ENDINGS.length + RAY_ENDINGS.length + (NORA_ENDINGS as readonly string[]).indexOf(n.ending);
     if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
@@ -1577,7 +1606,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     case 'start': ui.overlay = 'select'; break;
-    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : 'kessler'; startNight(false); break;
+    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
     case 'content-ok': ui.overlay = null; break;
@@ -1618,7 +1647,7 @@ function onClick(ev: MouseEvent): void {
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dig': act({ t: 'dig' }, null); break;
-    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
+    case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage', ...(targetOf(s.fight) ? { target: targetOf(s.fight)!.key } : {}) })) toast(el.dataset.id === 'bandage' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;
     case 'replay': if (s) beginFight(s.seed); break;
     case 'again': beginFight(null); break;
@@ -1668,6 +1697,19 @@ function onClick(ev: MouseEvent): void {
       if (ui.night) { const st = stepNight(ui.night, { t: 'dial', number }); if (!st.error) nightDo({ t: 'dial', number }); ui.riddle.said = st.error ? (st.error === 'Nobody picks up' ? 'It rings and rings. Nobody picks up.' : 'Dead air. Whoever it was, they’re gone.') : (st.state.log[st.state.log.length - 1]?.text ?? ''); }
       break;
     }
+    case 'nriddle-key': {
+      // Nora's counting-room riddles: marks go in until the lock is full, then it's tried.
+      const which = ui.overlay?.startsWith('nriddle-') ? ui.overlay.slice(8) as NoraRiddle : null, k = el.dataset.k ?? '';
+      if (!which) break;
+      if (k === '<') { ui.riddle = newRiddleUi(); break; }
+      if (k !== 'pull') ui.riddle.input += k;
+      const len = NORA_RIDDLE_LEN[which] ?? 0;
+      if (k !== 'pull' && ui.riddle.input.length < len) break;
+      const answer = ui.riddle.input; ui.riddle = newRiddleUi();
+      if (!nightDo({ t: 'noraRiddle', which, ...(answer ? { answer } : {}) })) toast(which === 'hymns' ? 'The cash box stays shut.' : which === 'adder' ? 'The drawer doesn’t give.' : 'Not that page.', 2000);
+      break;
+    }
+    case 'n-blotter': nightDo({ t: 'blotter' }); break;
     case 'rriddle-key': {
       // Ray's bedroom riddles: marks go in until the lock is full, then it's tried.
       const which = ui.overlay?.startsWith('rriddle-') ? ui.overlay.slice(8) as RayRiddle : null, k = el.dataset.k ?? '';
@@ -1695,6 +1737,11 @@ function onClick(ev: MouseEvent): void {
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;
     case 'flip': if (ui.sess) { act({ t: 'flip', uid: Number(el.dataset.uid) }, null); } break;
+    case 'f-nora': {
+      const k = el.dataset.k as 'funeral-card' | 'rosary', t = s ? targetOf(s.fight) : undefined;
+      act({ t: 'nora-keep', id: k, ...(t ? { target: t.key } : {}) } as FightAction, null);
+      break;
+    }
     case 'f-ray': {
       const k = el.dataset.k;
       if (k === 'whistle') act({ t: 'keep', id: 'whistle' }, null);

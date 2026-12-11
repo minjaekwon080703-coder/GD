@@ -7,6 +7,8 @@ import { boonCash, boonsFor, canKeepDead, maxNerve, type Boon, type Night } from
 import { STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
 import { loyaltyTier } from '../../data/ray-night';
+import { COUNTING_ROOM, DEACON_DAWN, LEDGER_LINES, PRAYER } from '../../data/nora-lines';
+import { UNDERTOW, undertowTier } from '../../data/nora-night';
 import { looseCardHtml } from '../card';
 import { placeArt, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
@@ -115,9 +117,51 @@ export function rayCallFor(n: Night, loop: number): { text: string; hint: string
   return { text: [wake, `Shaw: ${table}`, `Shaw: ${hint}`, RAY_BEDROOM[Math.min(loop - 1, 2)]!].join('\n\n'), hint: `Shaw: ${hint}` };
 }
 
+/** Nora's game has no voice either. Loop 1 opens in the counting room at 9:50; every dawn after, she kneels at the
+ *  six o'clock prayer beside the Deacon, he has a word for her by how deep she is, and at ten o'clock one line in
+ *  the day's ledger, in a hand that isn't hers, is the hint (Script - Nora Malone, sections 1 and 2). */
+const COUNTING = [
+  '9:50. Thursday’s take, counted twice. It’s out by three dollars. It’s always out by three dollars, Dewey. Somebody at the club thinks I can’t add.',
+  'Deacon: Still here, child. You’ll go blind on my arithmetic. You know what this book is, Nora? It’s not money. It’s who owes. Every man in this city owes somebody. You only have to write it down, and wait.',
+  'Deacon: And when it comes due, you call it in. All of it, at once. A small debt is a nuisance. A column of them is a sermon.',
+  'And if they hit back first?',
+  'Deacon: Then the account’s settled, and you start a new page. A debt doesn’t survive a fist, child. That’s the only mercy on the waterfront.',
+  'He sets a fold of bills on the blotter. Take it or don’t. The water’s deep either way. Every dollar of his I’ve ever taken, I can feel round my ankles.',
+  '10:00. He’s gone to the club. I’ve got eight hours, and a ledger with my brother’s name in it somewhere. I’m going to find out who drowned you, Dewey. And then I’m going to send them a bill.',
+];
+function ledgerLine(n: Night, loop: number): string[] {
+  const nr = n.run.nora!, rooms = nr.rooms, L = LEDGER_LINES;
+  const sightings = n.nora?.sightings ?? 0;
+  const pick = (): string[] => {
+    if (loop === 1) return L[0]!;
+    if (!nr.seen && nr.undertow < UNDERTOW.deep) return L[1]!;
+    if (nr.seen && sightings === 0) return L[2]!;
+    if (nr.seen && sightings < 2) return L[3]!;
+    if (!rooms.includes('hymns')) return L[4]!;
+    if (!rooms.includes('adder')) return L[5]!;
+    if (!rooms.includes('window')) return L[6]!;
+    if (!rooms.includes('ledger')) return L[7]!;
+    return L[3]!;
+  };
+  return pick();
+}
+export function noraCallFor(n: Night, loop: number): { text: string; hint: string } {
+  const nr = n.run.nora!, [, entry, read] = ledgerLine(n, loop);
+  const hint = `The ledger: ${entry} ${read}`;
+  if (loop === 1) return { text: [...COUNTING, `In the day’s ledger, a line in a hand that isn’t mine. ${entry}`, read!].join('\n\n'), hint };
+  const p = PRAYER[Math.min(loop, PRAYER.length) - 1]!, tier = (['Shallow', 'Deep', 'Under'] as const)[undertowTier(nr.undertow)];
+  const mine = nr.seen && p[2] && p[2] !== '(n/a)' ? p[2] : p[1]!;
+  const deacon = DEACON_DAWN[tier]![(loop - 2) % DEACON_DAWN[tier]!.length]!;
+  const lines = ['Six o’clock. The rail. The Deacon kneels beside me.', `Deacon: ${p[0]}`, mine, `Deacon: ${deacon}`];
+  if (nr.undertow >= UNDERTOW.under) lines.push('One of my cards is gone this morning. Not in my coat, not in the books. The bay kept it. I don’t think it gives things back.');
+  lines.push(COUNTING_ROOM[Math.min(loop - 1, 2)]!, `10:00. A line in the day’s ledger, in a hand that isn’t mine. ${entry}`, read!);
+  return { text: lines.join('\n\n'), hint };
+}
+
 /** What the voice says as loop `loop` starts. `n` is the night that just ended (or the one starting, on the first night). */
 export function callFor(n: Night, loop: number): { text: string; hint: string } {
   if (n.run.hero === 'ray') return rayCallFor(n, loop);
+  if (n.run.hero === 'nora') return noraCallFor(n, loop);
   const hint = hintFor(n, loop), lines = [FLAVOR[loop], loop === 1 ? ROOM : '', hint].filter((x): x is string => !!x);
   if (n.run.guilt >= NIGHT.highGuilt) lines.push(POSTSCRIPT[loop % POSTSCRIPT.length]!);
   if (WEATHER_LINE[n.weather]) lines.push(WEATHER_LINE[n.weather]!);

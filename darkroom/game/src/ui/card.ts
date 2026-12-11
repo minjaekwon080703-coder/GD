@@ -19,6 +19,8 @@ export interface CardV {
   finish: string | null;
   /** Ray Doyle's typed index cards: which side is up, the card stock, and whether it can be turned over. */
   ray?: { face: 'b' | 's'; stock: string; two: boolean; turned: boolean };
+  /** Nora Malone's holy cards: the printing (rarity), the family's picture, and the Blackmail price. */
+  nora?: { print: string; family: string; blackmail: number | null; entry: boolean };
 }
 
 const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
@@ -49,6 +51,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : null,
     finish: c.finish ?? null,
+    ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
     ...(def.hero === 'ray' ? { ray: { face: def.face === 's' ? 's' as const : 'b' as const, stock: def.stock ?? 'white', two: !!CARDS[c0.id]?.twin && !c0.turned, turned: !!c0.turned } } : {}),
   };
 }
@@ -74,6 +77,29 @@ function rayCardHtml(v: CardV, seed: number, inHand: boolean): string {
   return h + (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
 }
 
+/** Nora Malone's card: a holy card (picked Dec 10, 2026). A picture in an arched window, a prayer-card frame, the
+ *  card's words set like a prayer. The printing is the rarity: plain sepia, hand-tinted, gilt-edged, die-cut lace.
+ *  Each family has its own picture (licensed photos, toned): Entries a pen, Calling in keys, Penance candles,
+ *  Deep water the pier, Search a lantern, Plain hands and a rosary. Starters are sepia with the plain picture. */
+const NORA_PIC: Record<string, string> = { entries: 'entries', callin: 'callin', penance: 'penance', deep: 'deep', search: 'search' };
+function noraCardHtml(v: CardV, seed: number, inHand: boolean): string {
+  const nv = v.nora!, pr = nv.print === 'start' ? 'sepia' : nv.print;
+  const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
+  const r = dice(seed * 13 + 7);
+  // starters take the picture of what they do: a note is an Entry, the funeral notice is Search
+  const fam = nv.print === 'start' ? (nv.entry ? 'entries' : v.type.toLowerCase().includes('evidence') ? 'search' : nv.family) : nv.family;
+  const pic = `game/nora/v-${NORA_PIC[fam] ?? 'plain'}.webp`;
+  const bm = nv.blackmail !== null ? `<span class="hc-bm">BLACKMAIL +${nv.blackmail}</span>` : '';
+  return `<div class="cd hc hc-${pr} hc-f-${esc(nv.family)}${v.finish ? ` fin-${v.finish}` : ''}${state}" style="--tilt:${(r() * 1.4 - .7).toFixed(2)}deg">` +
+    `<div class="hc-pp"></div><div class="hc-win"><img src="${pic}" alt=""></div>` +
+    (v.junk ? '' : `<span class="hc-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`) +
+    `<div class="hc-nm">${esc(v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
+    `<div class="hc-ty">${esc(v.type.toLowerCase())}${nv.entry ? ' · entry' : ''}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
+    (v.keywords.length ? `<div class="hc-keys">${v.keywords.filter((k) => k.toLowerCase() !== 'entry').map((k) => `<span>${esc(k)}</span>`).join(' · ')}</div>` : '') +
+    `<div class="hc-tx${v.long ? ' long' : ''}">${v.textHtml}</div>${bm}` +
+    (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
+}
+
 // Torn edges: street cards are torn all round, interrogation cards are cut straight,
 // and cards for both are torn on the left half and cut on the right.
 const edgeCache: Record<string, string> = {};
@@ -94,6 +120,7 @@ const PAPER_IMG = { news: 'game/cards/paper-newsprint.webp', file: 'game/cards/p
 /** The card is always built 200 x 300 and shrunk where it is shown smaller. */
 export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
   if (v.ray) return rayCardHtml(v, seed, inHand);
+  if (v.nora) return noraCardHtml(v, seed, inHand);
   const state = v.junk ? '' : !v.usable ? ' nouse' : inHand && !v.playable ? ' cant' : '';
   const name = plain(v.name);
   const r = dice(seed * 7 + 3);

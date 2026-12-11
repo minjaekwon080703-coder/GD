@@ -16,3 +16,7 @@
   --label: 'Boston Traffic', 'Courier New', monospace;  /* labels and buttons */
   --type: 'Courier Prime', 'Courier New', monospace;    /* reading text */
 }
+/* Nora Malone's holy cards: IM Fell English (SIL Open Font License, Igino Marini) */
+@font-face { font-family: 'IM Fell'; font-style: normal; src: url('./fonts/im-fell.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IM Fell'; font-style: italic; src: url('./fonts/im-fell-italic.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'IM Fell SC'; src: url('./fonts/im-fell-sc.woff2') format('woff2'); font-display: swap; }

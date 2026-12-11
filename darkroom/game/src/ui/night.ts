@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { canUpgradeAt, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canUpgradeAt, heroItems, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
@@ -129,7 +129,7 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += `<img class="n-hat" src="${n.ray ? 'game/ray/pz/head.webp' : 'game/map/hat.webp'}" alt="You are here" style="left:${hereX - 40}px;top:${hereY - 40}px">` + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
@@ -249,6 +249,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
     case 'chapel':
       if (u.pick === 'remove') h += deckPick(n, 'WHICH CARD DO YOU LEAVE BEHIND', n.deck.map((c) => ({ uid: c.uid, id: c.id, up: !!c.up })), 'n-stop" data-do="remove', 'REMOVE');
       else h += row(btn('n-pick', 'REMOVE A CARD', ' data-what="remove"', s.used ? 'off' : ''), s.used ? 'One card a visit.' : 'It is gone for the rest of the night.');
+      for (const it of heroItems(n).filter((x) => x.at === 'chapel')) h += row(btn('n-stop', `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));
       break;
     case 'doctor':
       h += row(btn('n-stop', 'GET PATCHED UP', ' data-do="heal"', s.used || !wounds(n).length ? 'off' : ''), wounds(n).length ? `You carry ${wounds(n).length} Wound card${wounds(n).length === 1 ? '' : 's'}.` : 'You have no Wounds.');
@@ -267,7 +268,8 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       h += row(btn('n-stop', 'SIT A WHILE', ' data-do="sit"', s.used ? 'off' : ''), n.heat > 0 || s.used ? `Lie low: Heat -${NIGHT.boothHeat}.` : `Nobody is looking for you, so you hear a tip instead: the face-down pins in the next ${NIGHT.tipRows} rows turn over.`);
       break;
     case 'diner':
-      h += row(btn('n-stop', `COFFEE  ${cost(ITEM.coffee!.price)}`, ' data-do="item" data-id="coffee"', n.cash < price(n, ITEM.coffee!.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), `${ITEM.coffee!.text} It goes in a pocket: drink it from the map.`);
+      // What the counter sells depends on who's asking (Kessler's coffee; Ray's and Nora's own items).
+      for (const it of heroItems(n).filter((x) => x.at === 'diner')) h += row(btn('n-stop', `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), `${esc(it.text)} It goes in a pocket.`);
       break;
     case 'flashback': {
       const done = n.flashbackTaken, full = n.run.nerveBonus >= NIGHT.nerveBonusCap;
@@ -288,12 +290,13 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
         if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
       });
       h += `<div class="fine">You can carry ${NIGHT.keepsakeSlots} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
-      for (const it of ITEMS.filter((x) => x.at === 'pawn')) {
+      for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
         const sold = s.sold.includes(it.id);
         h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));
       }
       h += '<h4>THE INFORMANT</h4>' +
-        row(btn('n-stop', `A TIP  ${cost(PRICE.tip)}`, ' data-do="tip"', s.sold.includes('tip') || n.cash < price(n, PRICE.tip) ? 'off' : ''), `The face-down pins in the next ${NIGHT.tipRows} rows turn over.`) +
+        (n.nora ? row(btn('n-stop', 'A TIP  A PAGE OF THE BOOKS', ' data-do="tip"', s.sold.includes('tip') ? 'off' : ''), `He'll take a page of the Deacon's books instead of cash. The face-down pins in the next ${NIGHT.tipRows} rows turn over. It pulls you under a little.`)
+          : row(btn('n-stop', `A TIP  ${cost(PRICE.tip)}`, ' data-do="tip"', s.sold.includes('tip') || n.cash < price(n, PRICE.tip) ? 'off' : ''), `The face-down pins in the next ${NIGHT.tipRows} rows turn over.`)) +
         row(btn('n-stop', `PAY HIM OFF  ${tag(PRICE.payoff)}`, ' data-do="payoff"', n.heat <= 0 || n.cash < PRICE.payoff ? 'off' : ''), `Heat -${NIGHT.payoffHeat}. This price never goes up.`) +
         row(btn('n-pick', 'SHARPEN A DIRTY CARD  FREE', ' data-what="dirty"', s.dirtyDone || !n.deck.some((c) => canUpgradeAt(c, 'pawn')) ? 'off' : ''), 'He upgrades one Dirty card for nothing. He will remember that he did.');
       break;
@@ -525,6 +528,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at) : '') + testHtml(n, u, opts) +
+    (m.m === 'map' && n.row === 0 && n.nora ? `<button class="n-shelf n-bedroom" data-act="open" data-what="counting" title="The counting room: the desk, the ledgers, the window onto the chapel." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE COUNTING ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.ray ? `<button class="n-shelf n-bedroom" data-act="open" data-what="bedroom" title="Upstairs: my old room." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[MY OLD ROOM]</button>` : '') +
     (m.m === 'map' && n.row === 0 && n.run.unlocked?.length ? `<button class="n-shelf" data-act="open" data-what="shelf" title="The shelf by the office door." style="position:absolute;left:990px;top:560px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE SHELF]</button>` : '') +
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
