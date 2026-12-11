@@ -13,6 +13,7 @@ import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { RAY_BEDROOM } from '../data/ray-lines';
 import { TANK_ROOM } from '../data/john-lines';
+import { COUNTING_ROOM } from '../data/nora-lines';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -530,6 +531,7 @@ export function installRoom(stage: HTMLElement): void {
 
   // the door in the right wall, your coat and hat on the hook beside it
   const DZ = -1.6;
+  const NORA_SAFE = 'His safe. I know the combination. He thinks I don\u2019t.';
   const doorG = new THREE.Group(); scene.add(doorG);
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 9.0, 3.8), plankMat(0.8, 1.4, 0x4a3c30)); door.position.set(WR - 0.08, FLOOR + 4.5, DZ); doorG.add(door);
   const jamb = new THREE.MeshStandardMaterial({ color: 0x1e1812, roughness: 0.9 });
@@ -831,7 +833,7 @@ export function installRoom(stage: HTMLElement): void {
   dial.rotation.z = Math.PI / 2; dial.position.set(WR - 0.58, 2.3, 7.2); safe.add(dial);
   const safeHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.6), metal); safeHandle.position.set(WR - 0.58, 1.75, 7.6); safe.add(safeHandle);
   const safeCut = flatten(safe, 'game/props/safe.webp', 1.96, 2.5, WR - 0.1, 2.2, 7.2, -Math.PI / 2);
-  riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, sway(safeCut, 0.03)); openRiddle('safe')(); } });
+  riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, sway(safeCut, 0.03)); if (dressed === 'nora') say(NORA_SAFE); else openRiddle('safe')(); } });
   // the cabinet in the front right corner
   const corner = new THREE.Group(); scene.add(corner);
   const cBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 4.4, 1.6), wood); cBody.position.set(WR - 1.6, FLOOR + 2.2, WF - 1.0); cBody.castShadow = cBody.receiveShadow = true; corner.add(cBody);
@@ -936,6 +938,42 @@ export function installRoom(stage: HTMLElement): void {
   const bucket = jstand('bucket.webp', 1.7, 1.78, WL + 2.6, FLOOR + 0.89, WF - 4.2, Math.PI * 0.8);
   johnUses.push({ obj: bucket, name: 'The bucket', act: () => { anim(500, sway(bucket, 0.04)); say(TANK_BUCKET); } });
   { const bulb = new THREE.PointLight(0xe9dcb8, 26, 10, 1.4); bulb.position.set(WL + 4, 5.5, WB + 4); johnRoom.add(bulb); }
+  // ---- Nora Malone's counting room over the chapel (person picked a photo-cutout room, Dec 11). The Deacon's desk with the
+  // adding machine where the sink was, the ledgers she keeps, a window onto the lit chapel, the hymn board beside it, the
+  // safe (Kessler's stays: it's the Deacon's here) and his private ledger on the shelf. Cutouts of licensed Adobe Stock
+  // photos (art/game/nora/room; the desk is Ray's, ids in art/game/kit/SOURCES.md).
+  const NR = 'game/nora/room/';
+  // (NORA_SAFE, by the safe, is a new line from the loose-ends thread, shown to the person with the draft)
+  const noraRoom = new THREE.Group(); noraRoom.visible = false; scene.add(noraRoom);
+  const noraUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
+  const nstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
+    const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); noraRoom.add(c); return c;
+  };
+  const countLine = { line: COUNTING_ROOM[0]! };
+  nstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
+  const adder = nstand(NR + 'adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.4 + 0.85, 1.6, Math.PI / 2);
+  noraUses.push({ obj: adder, name: 'The adding machine: a total on the tape', act: () => { anim(500, sway(adder, 0.03)); openWhat('nriddle-adder'); } });
+  const nbooks = nstand(NR + 'ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.4 + 0.5, -0.9, Math.PI / 2);
+  noraUses.push({ obj: nbooks, name: 'The ledgers: your cards, kept in them', act: () => { say(countLine.line); clickIn('[data-what="n-deck"]')(); } });
+  // the window onto the chapel, in the left wall past the desk: the votives lit in a pattern
+  const cwin = new THREE.Group(); cwin.position.set(WL + 0.06, 4.4, -6.6); cwin.rotation.y = Math.PI / 2; noraRoom.add(cwin);
+  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.8), new THREE.MeshStandardMaterial({ map: tex(NR + 'chapel.webp'), color: 0x9a948a, emissive: 0x2a2418, roughness: 0.3 }));
+    cwin.add(glass);
+    const frameT = shape(300, 400, (g) => { g.beginPath(); g.rect(6, 6, 288, 388); g.rect(26, 26, 248, 348); g.fill('evenodd'); g.stroke(); g.beginPath(); g.rect(144, 20, 12, 360); g.rect(20, 194, 260, 12); g.fill(); g.stroke(); });
+    const frame = cutout(frameT, 4.0, 5.33); frame.position.z = 0.03; cwin.add(frame);
+    const glow = new THREE.PointLight(0xffd9a0, 14, 7, 1.5); glow.position.set(0, 0, 1.2); cwin.add(glow); }
+  noraUses.push({ obj: cwin, name: 'The chapel window: the votives lit in a pattern', act: () => { flick(cwin); openWhat('nriddle-window'); } });
+  // the hymn board on the back wall, left of the case board: four numbers on paper slips
+  const hymn = new THREE.Group(); hymn.position.set(-9.4, 4.0, WB + 0.06); noraRoom.add(hymn);
+  { const boardT = shape(200, 340, (g) => { g.beginPath(); g.moveTo(100, 6); g.lineTo(194, 50); g.lineTo(194, 334); g.lineTo(6, 334); g.lineTo(6, 50); g.closePath(); g.fill(); g.stroke(); });
+    hymn.add(cutout(boardT, 1.7, 2.9));
+    ['77', '104', '312', '29'].forEach((n, i) => { const sl = cutout(paper([n], 1.2, 0.46, { size: 0.3 }), 1.2, 0.46); sl.position.set(0, 0.55 - i * 0.56, 0.03); hymn.add(sl); }); }
+  noraUses.push({ obj: hymn, name: 'The hymn board: Sunday\u2019s numbers', act: () => { flick(hymn); openWhat('nriddle-hymns'); } });
+  // his private ledger, standing on the shelf by the safe
+  const pled = nstand(NR + 'ledger-red.webp', 0.9, 1.34, 7.4, 1.68 + 0.67, WF - 0.6, Math.PI);
+  nstand(NR + 'ledger-green.webp', 0.9, 1.34, 6.5, 1.68 + 0.67, WF - 0.62, Math.PI);
+  nstand(NR + 'ledger-buff.webp', 0.9, 1.34, 5.6, 1.68 + 0.67, WF - 0.6, Math.PI);
+  noraUses.push({ obj: pled, name: 'A red ledger you\u2019ve never been allowed to open', act: () => { anim(500, sway(pled, 0.03)); openWhat('nriddle-ledger'); } });
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
   const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
@@ -945,11 +983,13 @@ export function installRoom(stage: HTMLElement): void {
     if (!nt) return;
     const hero = nt.dataset.hero ?? 'kessler', lp = Number(nt.dataset.loop ?? 1);
     bedLine.line = RAY_BEDROOM[Math.min(RAY_BEDROOM.length - 1, lp >= 5 ? 2 : lp >= 2 ? 1 : 0)]!;
+    countLine.line = COUNTING_ROOM[Math.min(COUNTING_ROOM.length - 1, lp - 1)]!;
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
     for (const o of kesslerOnly) o.visible = !own;
-    rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john';
+    rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora';
+    safe.visible = !own || hero === 'nora';   // the Deacon's safe in Nora's counting room
     lampCut.visible = !own && !top;
     dirty = true; renderer.shadowMap.needsUpdate = true;
   };
@@ -1053,6 +1093,7 @@ export function installRoom(stage: HTMLElement): void {
     ...riddles,
     ...rayUses,
     ...johnUses,
+    ...noraUses,
     ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
