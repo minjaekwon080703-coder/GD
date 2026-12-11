@@ -1241,3 +1241,71 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
   background: radial-gradient(ellipse at 50% 100%, rgba(40,22,10,.75), rgba(120,70,30,.35) 45%, rgba(0,0,0,0) 75%); mix-blend-mode: multiply; }
 @keyframes scorch-quiver { 0% { translate: 0 0; } 100% { translate: .6px -.6px; } }
 @media (prefers-reduced-motion: reduce) { .held-lighter, .held-lighter * { animation: none !important; } .f-slot.scorch .cd { animation: none; } }
+
+/* ---------------------------------------------------------------- the Flashback cut scene (cut.ts): bone paper, the past */
+#cut { position: absolute; inset: 0; z-index: 900; background: #0b0a08; cursor: pointer; animation: cut-in .7s ease-out; overflow: hidden; }
+#cut.out { animation: cut-out .45s ease-in forwards; }
+@keyframes cut-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes cut-out { 100% { opacity: 0; } }
+#cut .cut-bar { position: absolute; left: 0; right: 0; height: 92px; background: #000; z-index: 5; }
+#cut .cut-bar.top { top: 0; animation: bar-top .9s cubic-bezier(.2,.8,.2,1); } #cut .cut-bar.bot { bottom: 0; animation: bar-bot .9s cubic-bezier(.2,.8,.2,1); }
+@keyframes bar-top { 0% { translate: 0 -92px; } } @keyframes bar-bot { 0% { translate: 0 92px; } }
+/* the print: bone paper, a ragged edge, a slow camera move */
+#cut .cut-frame { position: absolute; left: 34px; top: 104px; width: 1212px; height: 404px; overflow: hidden; background: #1a1712;
+  clip-path: polygon(0 1.2%, 6% 0, 14% 1%, 25% .2%, 37% 1.3%, 49% 0, 61% 1%, 74% .3%, 86% 1.2%, 100% 0, 99.6% 30%, 100% 62%, 99.5% 100%, 87% 99%, 72% 100%, 58% 98.8%, 44% 100%, 30% 99%, 16% 100%, 0 99.2%, .4% 66%, 0 34%);
+  animation: cut-shot .55s ease-out; }
+#cut .cut-frame.first { animation: cut-shot 1.2s ease-out; }
+@keyframes cut-shot { 0% { opacity: 0; filter: brightness(2.2); } 12% { opacity: 1; filter: brightness(.35); } 22% { filter: brightness(1.6); } 34% { filter: brightness(.8); } 100% { filter: none; } }
+#cut .cut-print, #cut .cut-bit { filter: grayscale(1) sepia(.42) brightness(.92) contrast(1.12); }
+#cut .cut-print { position: absolute; inset: -8%; background-size: cover; background-repeat: no-repeat; animation: 16s linear forwards; }
+#cut .pan-in { animation-name: pan-in; } #cut .pan-out { animation-name: pan-out; } #cut .pan-l { animation-name: pan-l; } #cut .pan-r { animation-name: pan-r; }
+@keyframes pan-in { 0% { transform: scale(1); } 100% { transform: scale(1.16); } }
+@keyframes pan-out { 0% { transform: scale(1.18); } 100% { transform: scale(1.02); } }
+@keyframes pan-l { 0% { transform: scale(1.1) translateX(3%); } 100% { transform: scale(1.1) translateX(-3%); } }
+@keyframes pan-r { 0% { transform: scale(1.1) translateX(-3%); } 100% { transform: scale(1.1) translateX(3%); } }
+#cut .cut-bit { position: absolute; height: auto; filter: grayscale(1) sepia(.42) brightness(.9) contrast(1.15) drop-shadow(0 8px 10px rgba(0,0,0,.8)); animation: bit-drift 16s ease-in-out forwards; }
+@keyframes bit-drift { 0% { translate: 0 0; } 100% { translate: -8px -4px; } }
+/* the cut-outs' own small motions */
+#cut .mv-pour { animation: mv-pour 3s ease-in-out infinite alternate; transform-origin: 50% 90%; }
+@keyframes mv-pour { 0% { rotate: -20deg; } 100% { rotate: -48deg; } }
+#cut .mv-slide { animation: mv-slide 4s ease-out forwards; }
+@keyframes mv-slide { 0% { translate: -60px 6px; } 100% { translate: 40px -4px; } }
+#cut .mv-sway { animation: mv-sway 3.4s ease-in-out infinite alternate; } @keyframes mv-sway { 100% { translate: 6px 0; rotate: 1.5deg; } }
+#cut .mv-walk { animation: mv-walk 9s linear forwards; } @keyframes mv-walk { 100% { translate: 220px 0; } }
+#cut .mv-flinch { animation: mv-flinch .5s ease-out 1; } @keyframes mv-flinch { 30% { translate: -8px 0; } }
+#cut .mv-glow { animation: mv-glow 2s ease-in-out infinite alternate; } @keyframes mv-glow { 0% { filter: grayscale(1) sepia(.5) brightness(.8); } 100% { filter: grayscale(1) sepia(.5) brightness(1.35) drop-shadow(0 0 18px rgba(255,235,200,.6)); } }
+#cut .mv-set { animation: mv-set 3s ease-in-out forwards; } @keyframes mv-set { 0% { rotate: -40deg; } 60% { rotate: 6deg; } 100% { rotate: 0deg; } }
+#cut .mv-pocket { animation: mv-pocket 3.6s ease-in .6s forwards; } @keyframes mv-pocket { 70% { opacity: 1; } 100% { translate: 160px 180px; rotate: 30deg; opacity: 0; } }
+#cut .mv-fill { opacity: 0; animation: mv-fill 3.2s ease-in 1.2s forwards; } @keyframes mv-fill { 100% { opacity: 1; } }
+/* the torn hole where the man beside him stood: black card through the paper; in the last beat it fills */
+#cut .cut-hole { position: absolute; left: 47%; top: 20%; width: 11%; height: 66%; background: #050505; box-shadow: 0 0 0 3px #cfc3a4, 0 0 18px rgba(0,0,0,.9);
+  clip-path: polygon(20% 4%, 46% 0, 70% 6%, 96% 2%, 88% 22%, 100% 44%, 90% 66%, 98% 88%, 74% 100%, 48% 94%, 22% 100%, 6% 84%, 12% 60%, 0 38%, 10% 18%); }
+#cut .cut-hole.filled { background: url(/game/kit/silhouette.webp) 50% 30% / 82% auto no-repeat, #1d1a14; animation: hole-fill 4s ease-in 1s backwards; }
+@keyframes hole-fill { 0% { background-color: #050505; filter: brightness(0); } 100% { filter: none; } }
+#cut .cut-flash { position: absolute; inset: 0; background: #fffaf0; opacity: 0; animation: cut-flash 1.4s ease-out .9s; pointer-events: none; }
+@keyframes cut-flash { 0% { opacity: 0; } 6% { opacity: .95; } 100% { opacity: 0; } }
+#cut .cut-grain { position: absolute; inset: -20%; pointer-events: none; opacity: .14; mix-blend-mode: overlay;
+  background: url(/game/cards/paper-newsprint.webp) 0 0 / 300px 450px; animation: grain .28s steps(3) infinite; }
+@keyframes grain { 33% { translate: -4% 3%; } 66% { translate: 3% -2%; } 100% { translate: -1% -4%; } }
+#cut .cut-leak { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 10% 0%, rgba(255,230,190,.22), rgba(0,0,0,0) 45%), radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.65));
+  animation: leak 5s ease-in-out infinite alternate; }
+@keyframes leak { 0% { opacity: .7; } 45% { opacity: 1; } 52% { opacity: .55; } 100% { opacity: .9; } }
+/* around it: FLASHBACK and its number on bone scraps, the place, the narration, the film strip */
+#cut .cut-head { position: absolute; left: 40px; top: 30px; z-index: 6; display: flex; gap: 14px; align-items: center; }
+#cut .cut-fb, #cut .cut-place { background: #cfc3a4; color: #17140f; padding: 6px 14px 3px; clip-path: polygon(2% 8%, 98% 0, 100% 90%, 0 100%); }
+#cut .cut-fb { font-family: '28 Days Later', 'Boston Traffic', monospace; font-size: 30px; letter-spacing: 2px; rotate: -2deg; }
+#cut .cut-place { font-family: 'Boston Traffic', monospace; font-size: 15px; letter-spacing: 2px; rotate: 1.5deg; animation: cut-in .6s ease-out; }
+#cut .cut-n { font-family: 'Top Secret', monospace; font-size: 22px; color: #cfc3a4; }
+#cut .cut-line { position: absolute; left: 150px; right: 150px; top: 524px; z-index: 6; margin: 0; text-align: center;
+  font-family: 'Courier Prime', 'Courier New', monospace; font-size: 19px; line-height: 27px; color: #b9b2a2; }
+#cut .cut-strip { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 6; display: flex; gap: 6px; padding: 6px 10px; background: #000; border-top: 4px dotted #2c2a26; border-bottom: 4px dotted #2c2a26; }
+#cut .cut-strip span { width: 44px; height: 30px; background: #111; color: #5d5a52; font: 14px/30px 'Top Secret', monospace; text-align: center; }
+#cut .cut-strip .seen { background: #8f866f; } #cut .cut-strip .now { background: #cfc3a4; outline: 2px solid #b4b4b4; translate: 0 -4px; }
+#cut .cut-give { position: absolute; right: 44px; bottom: 112px; z-index: 6; display: flex; gap: 12px; opacity: 0; pointer-events: none; }
+#cut .cut-give b { font: 26px 'Top Secret', monospace; color: #cfc3a4; border: 3px solid #cfc3a4; padding: 4px 10px 0; rotate: -6deg; }
+#cut.ending .cut-give { animation: give-stamp .45s cubic-bezier(.2,1.6,.4,1) forwards; }
+@keyframes give-stamp { 0% { opacity: 0; scale: 2.2; } 100% { opacity: 1; scale: 1; } }
+#cut .cut-more { position: absolute; right: 60px; bottom: 34px; z-index: 6; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 13px solid #8f1a14;
+  animation: more-bob 1s ease-in-out infinite alternate; }
+@keyframes more-bob { 100% { translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { #cut *, #cut { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }

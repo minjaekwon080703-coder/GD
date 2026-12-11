@@ -68,6 +68,7 @@ import { installLens } from './lens';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
+import { playFlashback } from './cut';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
@@ -1866,6 +1867,8 @@ function onClick(ev: MouseEvent): void {
       const d = el.dataset;
       const ok = nightDo({ t: 'stop', do: d.do!, ...(d.i ? { i: Number(d.i) } : {}), ...(d.uid ? { uid: Number(d.uid) } : {}), ...(d.id ? { id: d.id } : {}), ...(d.trade ? { trade: d.trade } : {}) });
       if (ok) { ui.nui.pick = null; ui.nui.trade = null; }
+      // the Flashback plays as a cut scene (cut.ts); the night goes on underneath once it's over
+      if (ok && d.do === 'relive' && ui.night) { const n = ui.night; playFlashback(n.run.hero ?? 'kessler', n.run.nerveBonus, [`[+1 NERVE]`, `[${NIGHT.flashbackMinutes} MIN]`], () => render()); }
       break;
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
