@@ -64,7 +64,7 @@ import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
-import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -921,7 +921,7 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(DEV || settings.endings.some((i) => i < ENDINGS.length));
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);

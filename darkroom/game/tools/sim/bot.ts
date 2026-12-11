@@ -57,8 +57,8 @@ function candidates(f: Fight): FightAction[] {
 }
 
 /** Play one whole fight. */
-export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number }): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}),
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number } }): FightResult {
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
     ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
     ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
     ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),

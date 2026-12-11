@@ -4,7 +4,7 @@
 import { CARDS } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
@@ -179,7 +179,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     }
     v.shelf = shelf.map((it, i) => ({ ...it, x: xs[i % 7], y: ys[i % 7], r: rs[i % 7] }));
     // the two keepsakes on the wall behind the bars
-    const full = n.keepsakes.length >= NIGHT.keepsakeSlots;
+    const full = n.keepsakes.length >= keepsakeSlots(n);
     (['watch', 'book'] as const).forEach((slot, i) => {
       const id = s.keepsakes[i];
       if (!id) return;
