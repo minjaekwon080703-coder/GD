@@ -171,7 +171,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   // ---- Nora Malone: cornering Dewey (Script - Nora Malone, section 5; numbers DRAFT) ----
   // Three lies; clam-up Stalls; he bolts for his boat. Puppet borrowed from the table nobodies until his own is made.
   dewey: {
-    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [70, 70], puppet: 'nob4', usualTag: 'motive', openingLie: 'dm-dead',
+    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [60, 60], puppet: 'nob4', usualTag: 'motive', openingLie: 'dm-dead',
     cycle: [['dm-picture'], ['dm-nothing'], ['dm-left'], ['dm-candle'], ['dm-dead'], ['dm-mother'], ['bolt'], ['dm-nothing'], ['dm-picture']],
     moves: [
       { id: 'dm-dead', name: "Dewey Malone's dead", kind: 'lie', lie: { id: 'dm-dead', tag: 'opportunity', block: 10 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage' },
@@ -180,7 +180,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'dm-nothing', name: "I've got nothing to say to you", kind: 'stall', fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
       { id: 'dm-candle', name: 'Light a candle for me', kind: 'stall', fx: [{ k: 'stall', n: 9 }], text: 'A Stall: 9 minutes' },
       { id: 'dm-mother', name: 'You look like Mother', kind: 'other', fx: [{ k: 'heal', n: 8 }], text: 'Gets back 8 Composure' },
-      { id: 'bolt', name: "I've got a boat", kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has a boat to catch: gone in 3 turns unless you break him' },
+      { id: 'bolt', name: "I've got a boat", kind: 'other', fx: [{ k: 'bolt', turns: 4 }], text: 'He has a boat to catch: gone in 4 turns unless you break him' },
     ],
   },
   // ---- the other suspects (Gameplay.md, Suspect move lists) ----

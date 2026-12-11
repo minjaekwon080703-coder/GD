@@ -7,6 +7,7 @@ import { CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
 import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
+import { NORA_REWARDS, NORA_STARTING_DECK } from '../../src/data/nora';
 import { resolveInst, worksIn } from '../../src/engine/cards';
 import { seedRng, nextInt, type Rng } from '../../src/engine/rng';
 import type { CardDef, CardInst, Fight, FightAction } from '../../src/engine/types';
@@ -20,7 +21,9 @@ function score(f: Fight): number {
   const lost = incoming(f).reduce((s, r) => s + r.lost, 0);
   // Lasting things are worth a little up front: habits in play, Edge and Cool.
   const lasting = f.habitsPlayed.length * 6 + f.edge * 3 + f.cool * 3;
-  return -hpLeft * 1.0 - lost * 1.3 + lasting + f.hand.length * 0.5;
+  // Nora's Owed marks are damage in the bank (Blackmail calls them in at about 4 a mark); Undertow costs her later.
+  const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + (e.owed ?? 0), 0) * 3 - (f.undertow ?? 0) * 0.3 : 0;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + owed + f.hand.length * 0.5;
 }
 
 function candidates(f: Fight): FightAction[] {
@@ -47,9 +50,10 @@ function candidates(f: Fight): FightAction[] {
 }
 
 /** Play one whole fight. */
-export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray'; word?: number }): FightResult {
+export function playFight(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora'; word?: number; undertow?: number; sightings?: number }): FightResult {
   let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}),
-    ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}) }).state;
+    ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
+    ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}) }).state;
   let guard = 0;
   while (f.phase === 'player' && guard++ < 1500) {
     const base = score(f);
@@ -94,9 +98,9 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 }
 
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
-export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' = 'kessler'): [CardInst[], Rng] {
-  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : STARTING_DECK)];
-  const pool = (hero === 'ray' ? RAY_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
+export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' = 'kessler'): [CardInst[], Rng] {
+  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : STARTING_DECK)];
+  const pool = (hero === 'ray' ? RAY_REWARDS : hero === 'nora' ? NORA_REWARDS : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   for (let i = 0; i < adds; i++) {
     // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
     const offer: CardDef[] = [];
