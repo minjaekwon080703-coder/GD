@@ -35,7 +35,7 @@ const PHOTO: Partial<Record<EndingId, string>> = {
   'half-truth': '2ea94a90b8ca096abdbb044c0682835b', 'too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c', erased: '0ae69f67f01cc51806a0e0af124deab3',
 };
 /** The four other heroes' 21 ending photos share one sheet (6 x 4 cells of 940 x 704), so they cost the build one file. */
-const SHEET = '03623435fbd54cdce1dc96940e56c2bb';
+const SHEET = '7d0a98de22738ffb74aebbc3ba0f2316';
 const CELL: EndingId[] = [
   'two-names', 'fathers-name', 'like-father', 'wrong-man', 'ray-too-many-loops',
   'he-walks-in', 'called-in', 'the-ferry', 'new-books', 'strangers-grave', 'nora-too-many-loops',

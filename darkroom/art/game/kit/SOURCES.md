@@ -32,8 +32,13 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 - Dewey Malone's head (loose-ends thread, Dec 11): Adobe Stock 246244147, cut with rembg and printed like the table nobodies into a copy of nob4's atlas (game/src/ui/art.ts DEWEY). Script: dewey_head.py, kept in /mnt/project-files/darkroom/loose-ends-2/tools/.
 
 ### Ending photos (Ray, Nora, John, Pruitt)
-One sheet, art/blobs/03623435fbd54cdce1dc96940e56c2bb.webp (6 x 4 cells, 940 x 704), made by game/tools/art/endings/endings.py
+One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 704), made by game/tools/art/endings/endings2.py (on top of endings.py)
 (sources expected in /tmp/endsrc; rembg isnet-general-use cutouts of the faces). Adobe Stock (free licence):
 - Faces: 1173601708 (Ray), 310060381 (Nora), 468714326 (John), 227531059 (Pruitt), the same photos as their puppets.
 - 376877232 noir office desk with typewriter (backgrounds), 306268183 old paper (cards, Courier page), 363924454 cell bars.
+- Scene photos (redo, one per ending): 168632369 sink drain, 349966576 porch, 240886769 empty frame, 314870095 church door, 112735425 old letters, 307649099 cemetery, 72335662 park at night, 429766379 clock tower, 330595920 money envelope, 1901067359 ledger page.
 - Also reused from the game: back/pier-fog, john/plain + room/envelope, nora/frame + v-plain, pruitt/original + room/fog, kit/clock-*, kit/envelope.
+
+### Night map stop prints and furniture boxes (loose-ends thread, Dec 11)
+- art/game/map/print-*.webp: pawn 354514010, gym 308985297, doctor 661254376, darkroom 560960487, booth 120955140.
+- art/game/props/box: metal-side 702106560, metal-top 446068088 (papered on the sides/top of furniture boxes in room.ts photoBox).
