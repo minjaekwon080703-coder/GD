@@ -31,6 +31,19 @@ const LINES: Record<Board, string> = {
   booth: 'A booth at the back and nobody asking. I let the street forget me.',
   pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
 };
+// How each counter works, in the hero's own words, typed after the place's first line (the person
+// asked, Dec 11, for real instructions at every stop; no key-hint bars: the story teaches).
+const HOW: Record<Board, string> = {
+  pawn: 'Cards on the shelf, keepsakes on the wall, all for cash. His slips sharpen a Dirty card, or get me a copy of one I carry. The hotter I am, the more he charges.',
+  diner: 'Whatever stands on the counter, the tag says what it costs. I pick it up, it goes in a pocket, and it works in a fight later.',
+  chapel: 'I can lay one card from my deck on the rail by the candles. It stays there, out of my deck for good. Fewer cards, and the good ones come round sooner.',
+  doctor: 'He takes every Wound out of my deck. No cash, just the time it takes.',
+  gym: 'I pick a card off the counter and work it until it hits harder. One for the visit; a second one costs more time.',
+  dark: 'I pick a print from the spread and develop it: it comes out stronger. One for the visit; a second one costs more time.',
+  evid: 'A card in each box. I sign one out and it goes in my deck. Only one.',
+  booth: 'Sitting here, the street forgets me: my Heat goes down. With no Heat at all, I hear what waits in the next rows instead.',
+  pub: 'The barman talks for free. The sailors play for cash, and a win is a card off their table. A bottle by the neck starts a bar fight. One of them a visit.',
+};
 // Pruitt's finishing stop is Edith Pell's all-night court reporter's office: the same two slots, her words.
 const EDITH_LINE = 'An all-night court reporter’s office. She types for the morning courts. I’ve known her twenty years.';
 const EDITH_SECOND = 'Edith can make a page two ways twice as strong: a certified copy, if I bring her two of the same. Or she reads it back to me. Sometimes she strikes it instead.';
@@ -102,13 +115,13 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
   Object.assign(v, {
     placeName: n.pruitt && stop === 'dark' ? 'COURT REPORTER' : FULL[stop], costStamp: s.paid ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
-    cash: n.cash, heat: n.heat, showCash: stop === 'pawn' || stop === 'diner' || stop === 'pub', showHeat: stop === 'pawn',
+    cash: n.cash, heat: n.heat, showCash: false, // the cash is drawn big below (cashHtml) showHeat: stop === 'pawn',
     showDeck: stop === 'chapel' || stop === 'gym' || stop === 'dark' || stop === 'pawn' || stop === 'doctor' || stop === 'evid', deckCount: n.deck.length,
     thread: raw(threadHtml(n)), resultOn: !!u.result, result: u.result, rx: 900, ry: 404,
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : EDITH_LINE) : stop === 'dark' && u.second ? DARK_SECOND : LINES[stop]);
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${EDITH_LINE} ${HOW.dark}`) : stop === 'dark' && u.second ? DARK_SECOND : `${LINES[stop]} ${HOW[stop]}`);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
@@ -303,7 +316,10 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   choices.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });
   v.choices = choices;
-  return fill('stops', BOARD.stops!, v);
+  return fill('stops', BOARD.stops!, v) + (stop === 'pawn' || stop === 'diner' || stop === 'pub' ? cashHtml(n.cash) : '');
 }
+/** The cash in his pocket, big enough to read across the counter: the bills photo and a torn price tag (tick.ts makes it move). */
+const cashHtml = (cash: number): string =>
+  `<div class="st-cash" data-tick="cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><span class="st-cash-tag"><small>CASH</small>$${cash}</span></div>`;
 /** The night has moved on (a fight started, the map is back): forget the counter. */
 export const forgetStop = (): void => { su = null; };

@@ -104,5 +104,6 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
   v.contCls = ready && !a.cont ? 'lit' : 'off';
   v.contAria = ready ? 'Continue to the map' : mustCut ? 'Cut one keepsake loose first' : 'Take one card first';
   v.cont = () => { if (ready && !a.cont) on.cont(); };
-  return fill('reward', BOARD.reward!, v);
+  // the cash readout moves when the cash lands in it (tick.ts)
+  return fill('reward', BOARD.reward!, v).replace('>CASH</span> <span style="', '>CASH</span> <span data-tick="cash" style="');
 }

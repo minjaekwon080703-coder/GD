@@ -16,7 +16,7 @@ import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
 import { fightTurn } from './murmur';
 import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
-import { NIGHT } from '../data/night';
+import { ITEM, KEEPSAKE, NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
@@ -66,6 +66,7 @@ import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
+import { tickGain, tickReset, tickScan } from './tick';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
@@ -652,6 +653,7 @@ function renderFight(s: Session): void {
   put('me', meHtml(s));
   put('piles', pilesHtml(s.fight));
   put('hand', handHtml(s.fight, V)).className = ui.burning || ui.picking ? 'burning' : '';
+  tickReset(`fight${s.no}`); tickScan(stage, settings.motion); // the numbers move as the turn plays out, not only at its end
 }
 // The hand slides in from the envelope.
 function dealIn(wait = 0): void {
@@ -976,8 +978,40 @@ function lookClasses(): string {
 }
 function render(): void {
   drawScreen();
+  tickReset(ui.screen === 'fight' && ui.sess ? `fight${ui.sess.no}` : ui.night ? 'night' : ui.screen);
+  tickScan(stage, settings.motion);  // every number that changed moves (tick.ts)
+  gainsCheck();
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
+}
+// Everything gained during play gets its moment (the person, Dec 11): a card into the deck, an item into
+// a pocket, a keepsake on the thread, a memory, a riddle solved, a matchbook, a favor owed. The night's lists
+// are compared with the last draw; whatever is new pops up where you clicked as a paper slip (tick.ts).
+let gainsWas: { night: Night | null; lists: Record<string, string[]> } = { night: null, lists: {} };
+function gainsCheck(): void {
+  const n = ui.night;
+  if (!n) { gainsWas = { night: null, lists: {} }; return; }
+  const r = n.run, hero = r.ray ?? r.nora ?? r.john ?? r.pruitt;
+  const lists: Record<string, string[]> = {
+    deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], memory: [...r.memories],
+    riddle: [...(r.office ?? []), ...(hero?.rooms ?? []).map(String)], matchbook: [...(r.matchbooks ?? [])], favor: [...(r.owed ?? [])], unlocked: [...(r.unlocked ?? [])],
+  };
+  const was = gainsWas.night === n ? gainsWas.lists : null;
+  gainsWas = { night: n, lists };
+  if (!was || !settings.motion) return;
+  const say: string[] = [];
+  for (const [k, now] of Object.entries(lists)) {
+    const left = [...(was[k] ?? [])], added: string[] = [];
+    for (const x of now) { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); else added.push(x); }
+    if (!added.length || added.length > 3) continue; // a whole new deck at dawn is not a gain
+    for (const x of added) {
+      const id = k === 'deck' ? x.split(':')[1]! : x;
+      const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : undefined) ?? '';
+      const head = { deck: 'INTO THE DECK', item: 'INTO A POCKET', keepsake: 'ON THE THREAD', memory: 'A NEW MEMORY', riddle: 'SOLVED', matchbook: 'A MATCHBOOK', favor: 'A FAVOR OWED', unlocked: 'YOURS TO KEEP' }[k]!;
+      say.push(name ? `${head}: ${name.toUpperCase()}` : head);
+    }
+  }
+  say.slice(0, 3).forEach((t, i) => tickGain(t, i));
 }
 /** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
 const FIGHT_MUSIC: Record<string, audio.Track> = {
@@ -1353,7 +1387,8 @@ if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drRewa
   const n = ui.night!;
   for (const id of ['hook', 'body-shot', 'cold-stare', 'brace', 'one-two']) n.deck.push({ uid: n.nextUid++, id });
   n.mode = { m: 'reward', cards: [{ id: 'uppercut' }, { id: 'bright-lamp' }, { id: 'take-a-breath' }], why: 'You won. Take one.' };
-  ui.after = { place: placeOf(n), stamp: '[WON] [14 MIN]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+  n.cash += 8; // a little cash too, so the cash animation can be seen
+  ui.after = { place: placeOf(n), stamp: '[WON] [14 MIN]', none: false, stand: false, cashGain: 8, heat: 0, clue: null, mems: [], drop: null,
     offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
   ui.screen = 'night';
   render();

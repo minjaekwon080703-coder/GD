@@ -31,7 +31,7 @@ export function installTips(stage: HTMLElement): void {
     tip.style.left = `${clampX(x + 24)}px`; tip.style.top = `${y + 28 + h > 720 - pad ? Math.max(pad, y - h - 20) : y + 28}px`;
   };
 
-  const WAIT = 800;   // ms of resting on a thing before its note shows (the person picked 0.8 s)
+  const WAIT = 600;   // ms of resting on a thing before its note shows (the person picked 0.6 s, Dec 11)
   let lastX = 0, lastY = 0, quiet: HTMLElement | null = null;   // a clicked thing stays quiet until the pointer leaves it
   const words = (el: HTMLElement): string => el.title || el.dataset.tip || '';
   const point = (el: HTMLElement | null, ev: MouseEvent): void => {

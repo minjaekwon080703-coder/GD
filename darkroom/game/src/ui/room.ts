@@ -13,6 +13,7 @@ import { footstep, sfx } from './audio';
 import { hush as murmurHush, idleTick, readNight } from './murmur';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
+import { NIGHT } from '../data/night';
 import { RAY_BEDROOM } from '../data/ray-lines';
 import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
@@ -1224,7 +1225,7 @@ export function installRoom(stage: HTMLElement): void {
   window.addEventListener('keyup', (ev) => { held.delete(ev.code); });
   window.addEventListener('blur', () => held.clear());
   function setTop(on: boolean): void {
-    top = on; dirty = true; if (on) didTop = true;
+    top = on; dirty = true; if (on) { didTop = true; if (didWalk) teachSoon(); }
     lampCut.visible = cord.visible = cone.visible = !on; if (dressed && dressed !== 'kessler') lampCut.visible = false;
     document.documentElement.classList.toggle('room-top', on);
   }
@@ -1328,7 +1329,7 @@ export function installRoom(stage: HTMLElement): void {
     const tr = (held.has('ArrowLeft') ? 1 : 0) - (held.has('ArrowRight') ? 1 : 0);
     if (tr) { me.yaw += tr * 2.2 * dt; dirty = true; }
     if (!f && !sd) return;
-    didWalk = true;
+    if (!didWalk) { didWalk = true; if (didTop) teachSoon(); }
     const sp = SPEED * (held.has('ShiftLeft') || held.has('ShiftRight') ? 1.6 : 1) * dt / Math.hypot(f, sd);
     const sy = Math.sin(me.yaw), cy = Math.cos(me.yaw);
     const dx = (-sy * f + cy * sd) * sp, dz = (-cy * f - sy * sd) * sp;
@@ -1343,6 +1344,28 @@ export function installRoom(stage: HTMLElement): void {
   let lastStep = 0, doorWas = 0;
   let sideWas = '';
   let walkT = 0, awayWas = false, doorOpen = 0, nudgeT = 0, didWalk = false, didTop = false;
+  // How the night works, in the hero's own words: once he can walk and lean over the map, standing
+  // idle at the table brings the next thing he'd remind himself of, each said once (kept across loops).
+  // The person asked for real instructions in the darkroom (Dec 11); no key-hint bars.
+  const TEACH = [
+    'The next row of pins is where I can go tonight. Down my own lane is a short walk; every lane I cross costs me more.',
+    'A pin turned face down is a place I haven\'t heard about. I find out what it is when I walk in.',
+    `Every counter costs me ${NIGHT.stopMinutes} minutes, the first time I do anything there. The clock on the wall is all I get. At six it\'s over, either way.`,
+    'Cash goes at the counters: the diner, the pawn shop, the pub. A fight in the street puts some back in my pocket, if I win it.',
+    'What I\'ve proved goes on the board on the back wall. My cards are by the sink, if I want to count what I carry.',
+    'The worse I play it, the redder this room gets. I notice. I don\'t say anything.',
+  ];
+  const taught = (): number => Number(localStorage.getItem('dr-taught') ?? 0) || 0;
+  function teachSoon(): void {
+    window.clearTimeout(nudgeT);
+    if (taught() >= TEACH.length) return;
+    nudgeT = window.setTimeout(() => {
+      if (mode !== 'map') return;
+      if (busy() || top || sayEl.classList.contains('on')) { teachSoon(); return; }
+      const i = taught(); if (i >= TEACH.length) return;
+      say(TEACH[i]!); localStorage.setItem('dr-taught', String(i + 1)); teachSoon();
+    }, 14000);
+  }
   function use(): void {
     if (!aimed) return;
     ui3.classList.remove('reach'); void ui3.offsetWidth; ui3.classList.add('reach');
@@ -1831,6 +1854,7 @@ export function installRoom(stage: HTMLElement): void {
       // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
       window.clearTimeout(nudgeT);
       if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long bar, he said. Lean over the map.' : 'W, A, S, D. The long bar for the map. He said it like I\'d forget.'); }, 25000);
+      else if (m === 'map') teachSoon();
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); } else if (was === 'fp') { lookTableOff(); placeSrc = ''; }
     }
     // standing at the table doing nothing: the hero murmurs to themselves (ui/murmur.ts)
