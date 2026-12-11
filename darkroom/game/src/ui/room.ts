@@ -601,6 +601,22 @@ export function installRoom(stage: HTMLElement): void {
     g.traverse((o) => { if (o !== g) o.visible = false; });
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb8b8b8); g.add(c); return c;
   };
+  /** A piece of furniture with depth: the photo cutout stays its front, and a box behind it is papered with other
+   *  photos (a side photo on both sides, a top photo on top), a collage rather than a true model (person, Dec 11). */
+  const photoBox = (w: number, h: number, d: number, side: string, top: string, x: number, y: number, z: number): THREE.Mesh => {
+    const sideM = new THREE.MeshStandardMaterial({ map: tex(side), roughness: 0.75, color: 0x9a968e });
+    const topM = new THREE.MeshStandardMaterial({ map: tex(top), roughness: 0.6, color: 0xa8a49c });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 1 });
+    const none = new THREE.MeshBasicMaterial({ visible: false });
+    // +x, -x, +y, -y, +z (front: the cutout covers it), -z
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [sideM, sideM, topM, dark, none, dark]);
+    m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
+    // a pale scissor edge down the front corners and along the top, like the cutouts' rim
+    const rimM = new THREE.MeshStandardMaterial({ color: 0xd8cfb8, roughness: 1 });
+    for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.05), rimM); r.position.set(sx * w / 2, 0, d / 2); m.add(r); }
+    for (const sz of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.05), rimM); r.position.set(0, h / 2, sz * d / 2); m.add(r); }
+    return m;
+  };
   const sway = (c: THREE.Object3D, amt = 0.04) => (k: number): void => { c.rotation.z = Math.sin(k * Math.PI * 4) * amt * (1 - k); };
   /** A flat paper shape: dark card with a pale scissor edge, drawn once on a canvas (for things with no photo). */
   const shape = (wPx: number, hPx: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Texture => {
@@ -662,6 +678,7 @@ export function installRoom(stage: HTMLElement): void {
     const tray = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.4), steel); tray.position.set(WR - 1.3, FLOOR + 1.1 + i * 1.9, WB + 1.8); dg.add(tray);
   }
   const cabCut = flatten(cab, 'game/props/filing.webp', 3.3, 6.0, WR - 1.4, FLOOR + 3.0, WB + 2.6, 0);
+  cab.add(photoBox(2.7, 5.7, 2.1, 'game/props/box/metal-side.webp', 'game/props/box/metal-top.webp', WR - 1.4, FLOOR + 2.85, WB + 1.5));
   looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.', play: () => anim(1500, (k) => { sway(cabCut, 0.03)(k); }) });
   // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
   const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
