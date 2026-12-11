@@ -89,7 +89,16 @@ let topOfBest = 0;
 function climb(hero: Hero, side: 'street' | 'interrogation', enc: string, rng: Rng): [number, string[]] {
   const pool = POOL[hero].filter((d) => (d.side === side || d.side === 'both') && !d.fx.some((e) => e.k === 'loseHalf')).map((d) => d.id);
   const pick = (): string => { let j: number; [j, rng] = nextInt(rng, 0, pool.length - 1); return pool[j]!; };
-  let starters = [...START[hero]], adds = Array.from({ length: 10 }, pick);
+  // SEED_COMBO=1: start from a deck built around the hero's own combo cards (what a player going for it would do).
+  const SEEDS_FOR: Record<Hero, string[]> = {
+    kessler: ['haymaker', 'rhythm', 'pick-it-back-up', 'double-down', 'sleight-of-hand', 'cheap-shot'],
+    ray: ['r-ride-along', 'r-book-him', 'r-book-him', 'r-back-on-the-beat', 'r-shift-change', 'r-revolving-door', 'pick-it-back-up'],
+    nora: ['n-interest-on-interest', 'n-call-in-the-whole-debt', 'n-keep-the-receipt', 'n-the-whole-column', 'n-sins-of-the-fathers', 'double-down'],
+    john: ['j-bottoms-up', 'j-last-orders', 'j-same-again', 'j-swig', 'j-hair-of-the-dog', 'double-down'],
+    pruitt: ['p-long-cross', 'p-closing-argument', 'p-back-to-the-witness', 'p-isn-t-it-true', 'p-isn-t-it-true', 'p-hand-that-feeds', 'double-down'],
+  };
+  const seeded = process.env.SEED_COMBO ? SEEDS_FOR[hero].filter((id) => CARDS[id] && (CARDS[id]!.side === side || CARDS[id]!.side === 'both' || CARDS[id]!.twin)) : [];
+  let starters = [...START[hero]], adds = [...seeded, ...Array.from({ length: 10 - Math.min(10, seeded.length) }, pick)].slice(0, Math.max(10, seeded.length));
   const make = (s: string[], a: string[]) => [...s, ...a];
   let best = evalDeck(hero, enc, make(starters, adds)); topOfBest = lastTop;
   for (let it = 0; it < ITERS; it++) {
@@ -97,7 +106,7 @@ function climb(hero: Hero, side: 'street' | 'interrogation', enc: string, rng: R
     [r, rng] = nextInt(rng, 0, 9);
     if (r < 2 && s.length > START[hero].length - 5) { let j: number; [j, rng] = nextInt(rng, 0, s.length - 1); s.splice(j, 1); }
     else if (r < 3 && s.length < START[hero].length) s.push(START[hero][s.length]!);
-    else { let j: number; [j, rng] = nextInt(rng, 0, a.length - 1); a[j] = pick(); }
+    else { let j: number; [j, rng] = nextInt(rng, 0, a.length - 1); if (r === 9 && a.length < 14) a.push(pick()); else a[j] = pick(); }
     if (a.filter((x) => x === a[0]).length > 2) continue;
     const v = evalDeck(hero, enc, make(s, a));
     if (v >= best) { best = v; starters = s; adds = a; topOfBest = lastTop; }

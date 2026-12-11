@@ -110,10 +110,10 @@ describe('payoffs for long turns', () => {
 describe('each hero gets an engine and a finisher', () => {
   it('Ray: Book him cashes the whole Chain, then it drops to 0', () => {
     let f = rich(begin({ hero: 'ray', cards: Array(8).fill(rayId('Nightstick')) }));
-    f = tweak(hand(f, rayId('Book him')), (g) => { g.chain = 6; });
+    f = tweak(hand(f, rayId('Book him')), (g) => { g.chain = 6; g.enemies[0]!.hp = 500; });
     const h0 = hp(f);
     f = play(f, rayId('Book him'), { face: 's' });
-    expect(h0 - hp(f)).toBe(5 * 7 + 3); // a Strike adds 1 Chain first, and Strikes deal +1 per 2 Chain
+    expect(h0 - hp(f)).toBe(7 * 7 + 3); // a Strike adds 1 Chain first, and Strikes deal +1 per 2 Chain
     expect(f.chain).toBe(0);
   });
   it('Ray: Back on the beat returns the last card other side up', () => {
@@ -138,12 +138,12 @@ describe('each hero gets an engine and a finisher', () => {
   });
   it('John: Last orders pays per Drink and sobers him up; Bottoms up boosts the next Strike', () => {
     let f = rich(begin({ hero: 'john', drink: 4, heat: 0, cards: Array(8).fill(johnId('Duck')) }));
-    f = hand(f, johnId('Bottoms up'), johnId('Swig'), johnId('Last orders'));
+    f = tweak(hand(f, johnId('Bottoms up'), johnId('Swig'), johnId('Last orders')), (g) => { g.enemies[0]!.hp = 500; });
     f = play(f, johnId('Bottoms up')); f = play(f, johnId('Swig')); // +2 Drink: 6, drunk text from 5
     expect(f.drink).toBe(6);
     const h0 = hp(f);
     f = play(f, johnId('Last orders'));
-    expect(h0 - hp(f)).toBe(5 * 6 + 3);
+    expect(h0 - hp(f)).toBe(7 * 6 + 3);
     expect(f.drink).toBe(0);
   });
   it('Pruitt: Long cross keeps the line open once a turn; Back to the witness returns a Leading card for 0', () => {
@@ -158,5 +158,15 @@ describe('each hero gets an engine and a finisher', () => {
     expect(f.line!.open).toBe(true);
     f = play(f, pruittId('Yes or no?'));
     expect(f.line!.open).toBe(false);
+  });
+});
+
+describe('combo edge cases', () => {
+  it('Contact sheet with Quick hands+ survives a reshuffle mid-return', () => {
+    let f = rich(hand(street(), 'quick-hands+', 'jab', 'jab', 'contact-sheet+'));
+    f = tweak(f, (g) => { g.draw = []; });
+    f = play(f, 'quick-hands'); f = play(f, 'jab'); f = play(f, 'jab');
+    f = play(f, 'contact-sheet');
+    expect(f.hand.length).toBeGreaterThan(0);
   });
 });

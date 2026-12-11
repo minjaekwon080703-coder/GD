@@ -1585,11 +1585,9 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       }
       case 'discardToHand': {
         let left = num(e.n);
-        for (let i = f.discard.length - 1; i >= 0 && left > 0; i--) {
-          const c = f.discard[i]!;
-          if (returner(c.id) || c.id === 'wound' || CARDS[c.id]?.type === 'doubt') continue;
-          if (returnToHand(f, c, events)) left--;
-        }
+        // Pick them first: a return can draw (Quick hands), and a draw can shuffle the discard pile away.
+        const top = [...f.discard].reverse().filter((c) => !returner(c.id) && c.id !== 'wound' && CARDS[c.id]?.type !== 'doubt');
+        for (const c of top) { if (left <= 0) break; if (returnToHand(f, c, events)) left--; }
         break;
       }
       case 'discardToTop': {

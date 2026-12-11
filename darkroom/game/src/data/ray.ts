@@ -206,7 +206,7 @@ export const TRAIL_CARD_IDS = TRAIL_CARDS.map((c) => c.id);
 const RAY_COMBO = [
   ...fam('chains', [
     { name: 'Ride along', stock: 'M', cost: [2, 1], b: { type: 'habit', fx: [habit('turnover', [chain(2)])], text: 'Whenever a card turns over, +2 Chain' }, s: { type: 'habit', fx: [habit('turnover', [chain(1), draw(1)])], text: 'Whenever a card turns over, +1 Chain and draw 1' } },
-    { name: 'Book him', stock: 'M', cost: 2, b: { type: 'pressure', fx: [dmg(0, per('chain', U(4))), { k: 'chainSpend' }], text: `${T(4)} damage per Chain, then Chain drops to 0` }, s: { type: 'strike', fx: [dmg(0, per('chain', U(5))), { k: 'chainSpend' }], text: `${T(5)} damage per Chain, then Chain drops to 0` } },
+    { name: 'Book him', stock: 'M', cost: 2, b: { type: 'pressure', fx: [dmg(0, per('chain', U(6))), { k: 'chainSpend' }], text: `${T(6)} damage per Chain, then Chain drops to 0` }, s: { type: 'strike', fx: [dmg(0, per('chain', U(7))), { k: 'chainSpend' }], text: `${T(7)} damage per Chain, then Chain drops to 0` } },
   ]),
   ...fam('turnover', [
     { name: 'Back on the beat', stock: 'B', cost: 0, kw: { returns: true }, b: { type: 'calm', fx: [{ k: 'returnLast', flip: true }], text: 'Return the last card you played to your hand, other side up' }, s: { type: 'calm', fx: [{ k: 'returnLast', flip: true }, chain(1)], text: 'Return the last card you played to your hand, other side up. +1 Chain' } },
