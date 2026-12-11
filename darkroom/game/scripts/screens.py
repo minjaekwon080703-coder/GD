@@ -108,7 +108,9 @@ def fix_dawn(t):
         el = block(t, '<div class="fr">')
         t = t.replace(el, '{{frames}}' if first else '', 1)
         first = False
-    return swap(t, [('width: 2214px; padding-left: 40px; --from: -1430px; --to: 510px', 'width: {{reelW}}px; padding-left: 40px; --from: {{reelFrom}}px; --to: {{reelTo}}px')])
+    # the hand on the receiver is the playable's own (Kessler's is the board's)
+    return swap(t, [('width: 2214px; padding-left: 40px; --from: -1430px; --to: 510px', 'width: {{reelW}}px; padding-left: 40px; --from: {{reelFrom}}px; --to: {{reelTo}}px'),
+                    ('class="rec {{recCls}}" src="blobs/fa68b6f30851a9d6136108d303dcd673.webp" alt="His hand holding the telephone receiver"', 'class="rec {{recCls}}" src="{{recSrc}}" alt="A hand holding the telephone receiver"')])
 
 
 def fix_pause(t):

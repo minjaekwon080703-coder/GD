@@ -226,6 +226,12 @@ function frames(n: Night): { html: string; count: number } {
   return { html, count };
 }
 
+// the hand on the receiver at the 10:00 call: each playable's own (Stock photos, see art/game/kit/SOURCES.md)
+const CALL_HAND: Record<string, string> = {
+  kessler: 'blobs/fa68b6f30851a9d6136108d303dcd673.webp', ray: 'game/ray/call-hand.webp', nora: 'game/nora/call-hand.webp',
+  john: 'game/john/call-hand.webp', pruitt: 'game/pruitt/call-hand.webp',
+};
+
 export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon) => void = () => {}): string {
   const art = placeArt(d.place), street = d.place.kind !== 'room';
   const fr = d.ph === 'reel' ? frames(n) : { html: '', count: 0 }, w = Math.round(40 + fr.count * FRAME);
@@ -236,7 +242,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
     hd: 180, md: 0, clockStamp: '[6:00 A.M.]', reelFast: d.fast ? 'fast' : '',
     frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 784), reelTo: 510,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
-    typed: d.boon?.picking ? '' : typed, curOn: !d.boon?.picking && !(d.boon?.show && !d.boon.pick), recCls: d.rec, showPlace: false, callTime: '[10:00 P.M.]',
+    typed: d.boon?.picking ? '' : typed, curOn: !d.boon?.picking && !(d.boon?.show && !d.boon.pick), recCls: d.rec, recSrc: CALL_HAND[n.run.hero ?? 'kessler'] ?? CALL_HAND.kessler, showPlace: false, callTime: '[10:00 P.M.]',
     choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor(n.run.guilt).map((b, i, all) => ({
       t: b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip, go: () => boonGo(b),
       x: Math.round(640 - all.length * 140 + i * 280 + 20), r: [-2, 1, -1][i % 3],

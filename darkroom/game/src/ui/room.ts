@@ -46,6 +46,23 @@ function tex(src: string, repeat?: [number, number]): THREE.Texture {
   return t;
 }
 const canvasTex = (c: HTMLCanvasElement): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+/** The stop counters' and interrogation tables' surfaces (person, Dec 11: every stop its own table and shade). Real
+ *  photos (licensed Adobe Stock, ids in art/game/kit/SOURCES.md) packed in one picture, 768 x 384 each, cut apart here. */
+const SURF = ['mahogany', 'marble', 'steel', 'felt', 'vintage', 'whitewood', 'grunge', 'scratched', 'bluewood'] as const;
+type Surf = typeof SURF[number];
+const surfs = new Map<string, THREE.Texture>();
+function surf(name: Surf, repeat: [number, number]): THREE.Texture {
+  const key = name + repeat.join(',');
+  let t = surfs.get(key);
+  if (t) return t;
+  const c = document.createElement('canvas'); c.width = 768; c.height = 384;
+  t = canvasTex(c); t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(...repeat); surfs.set(key, t);
+  const tt = t;
+  void image('game/back/surfaces.webp').then((im) => { c.getContext('2d')!.drawImage(im, 0, -SURF.indexOf(name) * 384); tt.needsUpdate = true; dirty = true; });
+  return t;
+}
+/** Draft B of the tables (?tables=b): the old planks everywhere, only the shade changes. */
+const TABLES_B = /[?&]tables=b\b/.test(window.location.search);
 
 /** A flat cutout: a plane with a picture that has see-through edges, casting a shadow. */
 function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: number } = {}): THREE.Mesh {
@@ -1384,6 +1401,30 @@ export function installRoom(stage: HTMLElement): void {
   placeWall.position.set(0, 2.2, -7.3); placeWall.visible = false; scene.add(placeWall);
   let placeSrc = '';
   const ACROSS = { pos: new THREE.Vector3(0.2, 1.75, 8.6), look: new THREE.Vector3(0, 1.35, -6) };
+  // Interrogations: the table across from him takes the place's own surface, darker than the stops' (person, Dec 11).
+  // Keyed by the place photo behind the suspect (backdrops.ts ROOM / STREET strips).
+  const tableM = table.material as THREE.MeshStandardMaterial, tablePlanks = tableM.map!, tableCol = tableM.color.getHex();
+  const FP_LOOK: [string, Surf, number][] = [
+    ['8ff30a0a', 'felt', 0x34302e],        // the photo studio
+    ['598d5e44', 'marble', 0x5a5650],      // the hotel bar
+    ['149cd729', 'grunge', 0x44423c],      // the Courier building
+    ['be4a307e', 'mahogany', 0x3c2622],    // the jazz club
+    ['f2163da6', 'whitewood', 0x4a4a54],   // the chapel
+    ['c223aadf', 'scratched', 0x40362a],   // the pub
+    ['9bd17e07', 'mahogany', 0x46302a],    // the bar
+    ['0adfe47d', 'steel', 0x464c52],       // the precinct
+    ['8d25bc35', 'vintage', 0x3e4044],     // the docks
+    ['de6029cc', 'bluewood', 0x343c44],    // the waterfront
+    ['6708da26', 'grunge', 0x3a3a36],      // downtown
+    ['2cda7094', 'scratched', 0x463e30],   // market street
+    ['4a528909', 'mahogany', 0x302228],    // the jazz stage
+    ['65f9ea65', 'vintage', 0x3e3a34],     // the hill street
+  ];
+  const lookTable = (src: string): void => {
+    const L = FP_LOOK.find(([id]) => src.includes(id));
+    tableM.map = L && !TABLES_B ? surf(L[1], [1.2, 1.6]) : tablePlanks; tableM.color.set(L ? L[2] : 0x4e443a); tableM.needsUpdate = true;
+  };
+  const lookTableOff = (): void => { tableM.map = tablePlanks; tableM.color.setHex(tableCol); tableM.needsUpdate = true; };
   const fpBack = (): HTMLImageElement | null => stage.classList.contains('fp') ? stage.querySelector<HTMLImageElement>('#set img.bd-strip') : null;
 
   // ---- the final fight. It is fought inside the forged photograph, so the photograph is a real sheet of paper here:
@@ -1446,13 +1487,42 @@ export function installRoom(stage: HTMLElement): void {
   // they look. You don't walk here: the view leans with the cursor, inside limits.
   const SO = new THREE.Vector3(200, 0, 0);
   const stopG = new THREE.Group(); stopG.position.copy(SO); stopG.visible = false; scene.add(stopG);
+  const stopTopM = plankMat(3, 0.6, 0x6a5848), stopFrontM = plankMat(3, 1, 0x2e261f), stopWallM = wallMat(4, 1.4);
+  const plankTop = stopTopM.map!, plankFront = stopFrontM.map!;
+  // Every stop its own counter and its own shade, so no two look alike (person, Dec 11): [counter top, counter front,
+  // top colour, front colour, wall colour]. The photos are grey; the colour gives each place its tint.
+  type Look = [top: Surf, front: Surf, tc: number, fc: number, wc: number];
+  const STOP_LOOK: Record<string, Look> = {
+    PUB: ['mahogany', 'mahogany', 0x9a6a4a, 0x5a3a2a, 0xbd3d09],
+    'ALL NIGHT DINER': ['marble', 'steel', 0x7e8482, 0x7e8a8c, 0x23777b],
+    'PAWN SHOP': ['scratched', 'grunge', 0x8e8662, 0x5a5034, 0x866e0e],
+    CHAPEL: ['whitewood', 'whitewood', 0x9c9888, 0x5a5850, 0x3a3a96],
+    'DOCTORS BACK ROOM': ['steel', 'whitewood', 0x8a968a, 0x6a7a6c, 0x46924e],
+    'BOXING GYM': ['vintage', 'felt', 0xa08a62, 0x6a5840, 0xa86c18],
+    DARKROOM: ['felt', 'grunge', 0x5a3030, 0x3e2424, 0xb11105],
+    'EVIDENCE ROOM': ['grunge', 'steel', 0x8e928a, 0x5c625c, 0x5c7044],
+    'QUIET BOOTH': ['mahogany', 'bluewood', 0x7a5058, 0x3e4a5a, 0x702054],
+    precinct: ['steel', 'grunge', 0x8a9096, 0x4e545a, 0x3d5979],
+    'hotel-bar': ['marble', 'mahogany', 0x7c7466, 0x4e3428, 0x855d21],
+    'jazz-club': ['mahogany', 'bluewood', 0x6a4048, 0x34404e, 0x4a1e76],
+    courier: ['grunge', 'scratched', 0x9a968a, 0x5a5648, 0x625e3e],
+    studio: ['felt', 'steel', 0x6a6460, 0x50504e, 0x5e564e],
+    waterfront: ['vintage', 'bluewood', 0x8a8a80, 0x3e4c54, 0x285c78],
+  };
+  const lookStop = (kind: string): void => {
+    const L = STOP_LOOK[kind];
+    stopTopM.map = L && !TABLES_B ? surf(L[0], [3, 0.6]) : plankTop; stopTopM.color.set(L ? L[2] : 0x6a5848); if (L) stopTopM.color.multiplyScalar(0.58);   // the lamp is close: keep the photo from burning out
+    stopFrontM.map = L && !TABLES_B ? surf(L[1], [3, 0.7]) : plankFront; stopFrontM.color.set(L ? L[3] : 0x2e261f); if (L) stopFrontM.color.multiplyScalar(0.8);
+    stopWallM.color.set(L ? L[4] : 0x6a6258);
+    stopTopM.needsUpdate = stopFrontM.needsUpdate = true;
+  };
   {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), plankMat(4, 10, 0x2a241e)); fl.rotation.x = -Math.PI / 2; fl.position.set(0, -3.2, 0); fl.receiveShadow = true; stopG.add(fl);
-    const bw = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), wallMat(4, 1.4)); bw.position.set(0, 3.2, -7); bw.receiveShadow = true; stopG.add(bw);
-    for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), wallMat(3, 1.4)); sw.position.set(sx * 16, 3.2, 0); sw.rotation.y = -sx * Math.PI / 2; stopG.add(sw); }
+    const bw = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), stopWallM); bw.position.set(0, 3.2, -7); bw.receiveShadow = true; stopG.add(bw);
+    for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), stopWallM); sw.position.set(sx * 16, 3.2, 0); sw.rotation.y = -sx * Math.PI / 2; stopG.add(sw); }
     // The counter is card, not a block: a flat sheet on top, a sheet hanging down the front, and a pale cut edge where they meet.
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(30, 4.4), plankMat(3, 0.6, 0x6a5848)); top.rotation.x = -Math.PI / 2; top.position.set(0, 0, 0.55); top.receiveShadow = true; stopG.add(top);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), plankMat(3, 1, 0x2e261f)); front.position.set(0, -1.6, 2.75); front.receiveShadow = true; stopG.add(front);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(30, 4.4), stopTopM); top.rotation.x = -Math.PI / 2; top.position.set(0, 0, 0.55); top.receiveShadow = true; stopG.add(top);
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), stopFrontM); front.position.set(0, -1.6, 2.75); front.receiveShadow = true; stopG.add(front);
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.07), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); edge.position.set(0, -0.035, 2.752); stopG.add(edge);
     const bar = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.5), plankMat(6, 0.12, 0x3a3028)); bar.position.set(0, -0.4, -6.75); stopG.add(bar);
     const barEdge = new THREE.Mesh(new THREE.PlaneGeometry(30, 0.06), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); barEdge.position.set(0, -0.15, -6.74); stopG.add(barEdge);
@@ -1620,7 +1690,7 @@ export function installRoom(stage: HTMLElement): void {
   SHEET_PROPS.flashback = SHEET_PROPS.studio!; SHEET_PROPS.phone = SHEET_PROPS.blank!;
   const BAR = -0.15;
   function dressStop(kind: string): void {
-    dress.clear(); things = [];
+    dress.clear(); things = []; lookStop(kind);
     for (const [src, w, h, x, y, where, name, line, move] of STOP_PROPS[kind] ?? SHEET_PROPS[kind] ?? []) {
       const o = cutout(tex(src), w, h);
       (o.material as THREE.MeshStandardMaterial).color.set(where === 'stand' || where === 'flat' ? 0x7c7c7c : 0xb4b4b4);   // the lamp is close: keep the paper from burning out
@@ -1695,7 +1765,7 @@ export function installRoom(stage: HTMLElement): void {
       // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
       window.clearTimeout(nudgeT);
       if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long bar, he said. Lean over the map.' : 'W, A, S, D. The long bar for the map. He said it like I\'d forget.'); }, 25000);
-      if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
+      if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); } else if (was === 'fp') { lookTableOff(); placeSrc = ''; }
     }
     if (!mode) return;
     if (mode === 'fp' && tears) {
@@ -1704,6 +1774,7 @@ export function installRoom(stage: HTMLElement): void {
       fpTorn.set(tornNow());
     } else if (mode === 'fp' && back && (back.src !== placeSrc || !placeWall.visible)) {
       placeSrc = back.src; placeWall.visible = true; if (fpTorn) fpTorn.g.visible = false;
+      lookTable(placeSrc);
       const t = tex(placeSrc); placeMat.map = t; placeMat.needsUpdate = true; dirty = true;
     }
     if (mode === 'arena' && arena) arena.wall.set(tornNow());

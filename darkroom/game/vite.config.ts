@@ -7,7 +7,7 @@ const cardArt = readdirSync(new URL('../art/cards', import.meta.url)).filter((f)
 
 // Small pictures written into the built code as data: URLs, so the published game
 // needs fewer files (the game link holds at most 512). Code must name each path in full.
-const INLINE = ['game/map/print-pawn.webp', 'game/map/print-gym.webp', 'game/map/print-doctor.webp', 'game/map/print-darkroom.webp', 'game/map/print-booth.webp', 'game/props/box/metal-side.webp', 'game/props/box/metal-top.webp', 'game/props/box/wood-side.webp', 'game/props/box/wood-top.webp', 'game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp',
+const INLINE = ['game/ray/call-hand.webp', 'game/nora/call-hand.webp', 'game/john/call-hand.webp', 'game/pruitt/call-hand.webp', 'game/map/print-pawn.webp', 'game/map/print-gym.webp', 'game/map/print-doctor.webp', 'game/map/print-darkroom.webp', 'game/map/print-booth.webp', 'game/props/box/metal-side.webp', 'game/props/box/metal-top.webp', 'game/props/box/wood-side.webp', 'game/props/box/wood-top.webp', 'game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp',
   // Harold Pruitt's card papers, aspirin tin and tablet, and the small puppet pieces; and four small older pictures, to make room
   'game/pruitt/carbon.webp', 'game/pruitt/original.webp', 'game/pruitt/certified.webp', 'game/pruitt/exhibit.webp', 'game/pruitt/tablet.webp', 'game/pruitt/tin.webp',
   'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp',
