@@ -1182,13 +1182,6 @@
   "license": "CC BY-SA 4.0",
   "link": "https://commons.wikimedia.org/wiki/File:Fan_2024.jpg"
  },
- "j-mean-drunk": {
-  "site": "Wikimedia Commons",
-  "title": "Man holding a ship in a bottle at home.jpg",
-  "creator": "Shixart1985",
-  "license": "CC BY 2.0",
-  "link": "https://commons.wikimedia.org/wiki/File:Man_holding_a_ship_in_a_bottle_at_home.jpg"
- },
  "j-pickled": {
   "site": "Wikimedia Commons",
   "title": "Single gherkin pickle jar, 2026-09-30.jpeg",
@@ -2085,26 +2078,12 @@
   "license": "Public domain",
   "link": "https://commons.wikimedia.org/wiki/File:Crossofashes.jpg"
  },
- "j-last-call": {
-  "site": "Wikimedia Commons",
-  "title": "Have a Seat (33936429554).jpg",
-  "creator": "Jason Jacobs from Honolulu, USA",
-  "license": "CC BY 2.0",
-  "link": "https://commons.wikimedia.org/wiki/File:Have_a_Seat_(33936429554).jpg"
- },
  "j-punch-drunk": {
   "site": "Wikimedia Commons",
   "title": "Tony Galento's short-lived moment of glory. From the Waterbury Evening Democrat, June 29, 1939.png",
   "creator": "The Waterbury Democrat (or N/A: no visible watermark or other accreditation)",
   "license": "Public domain",
   "link": "https://commons.wikimedia.org/wiki/File:Tony_Galento%27s_short-lived_moment_of_glory._From_the_Waterbury_Evening_Democrat,_June_29,_1939.png"
- },
- "j-over-the-line": {
-  "site": "Wikimedia Commons",
-  "title": "Always-Ready chalk line advertisement, The Carpenter, December 1926.jpg",
-  "creator": "The Always-Ready Chalk Line Co. (advertiser); copywriter and artist unknown",
-  "license": "Public domain",
-  "link": "https://commons.wikimedia.org/wiki/File:Always-Ready_chalk_line_advertisement,_The_Carpenter,_December_1926.jpg"
  },
  "j-steady-hands": {
   "site": "Wikimedia Commons",
@@ -2336,6 +2315,111 @@
   "creator": "William Heath",
   "license": "CC BY 4.0",
   "link": "https://commons.wikimedia.org/wiki/File:A_disgruntled_portly_man_standing_next_to_a_town_water_pump_Wellcome_V0011221.jpg"
+ },
+ "r-footwork": {
+  "site": "Wikimedia Commons",
+  "title": "StateLibQld 2 196459 Two young boys wearing boxing gloves are having fun sparring outdoors, 1934.jpg",
+  "creator": "unknown",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:StateLibQld_2_196459_Two_young_boys_wearing_boxing_gloves_are_having_fun_sparring_outdoors,_1934.jpg"
+ },
+ "r-procedure": {
+  "site": "Wikimedia Commons",
+  "title": "El Monte Police Officer Manuel Anthony \"Tony\" Arceo.jpg",
+  "creator": "El Monte Police Officer Manuel Anthony \"Tony\" Arceo",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:El_Monte_Police_Officer_Manuel_Anthony_%22Tony%22_Arceo.jpg"
+ },
+ "r-hunch": {
+  "site": "Wikimedia Commons",
+  "title": "BigComboTrailer.jpg",
+  "creator": "Allied Artists",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:BigComboTrailer.jpg"
+ },
+ "n-carbon-receipt": {
+  "site": "Wikimedia Commons",
+  "title": "(Text page to) Receipt book of Pleasan Hill Land Association. (to accompany) Plan Of Building Lots Of The Pleasant Hill Land (IA dr text-page-to-receipt-book-of-pleasan-hill-land-association-to-accompany-3427005).jpg",
+  "creator": "Hunter, C.M.\nPleasant Hill Land Association",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:(Text_page_to)_Receipt_book_of_Pleasan_Hill_Land_Association._(to_accompany)_Plan_Of_Building_Lots_Of_The_Pleasant_Hill_Land_(IA_dr_text-page-to-receipt-book-of-pleasan-hill-land-association-to-accompany-3427005).jpg"
+ },
+ "n-cooked-books": {
+  "site": "Wikimedia Commons",
+  "title": "A burning book 📖.jpg",
+  "creator": "Eazy01",
+  "license": "CC0",
+  "link": "https://commons.wikimedia.org/wiki/File:A_burning_book_%F0%9F%93%96.jpg"
+ },
+ "j-plain-speaking": {
+  "site": "Wikimedia Commons",
+  "title": "Seikaku ER-56 20190217.jpg",
+  "creator": "Solomon203",
+  "license": "CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Seikaku_ER-56_20190217.jpg"
+ },
+ "j-nothing-to-lose": {
+  "site": "Wikimedia Commons",
+  "title": "Aarong leather wallet.jpg",
+  "creator": "Nafis Fuad Ayon",
+  "license": "CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Aarong_leather_wallet.jpg"
+ },
+ "j-tucked-under-the-door": {
+  "site": "Wikimedia Commons",
+  "title": "Netherlands 1894 5c envelope unused G5c.jpg",
+  "creator": "Netherlands Post",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:Netherlands_1894_5c_envelope_unused_G5c.jpg"
+ },
+ "p-short-and-plain": {
+  "site": "Wikimedia Commons",
+  "title": "Wooden pencils sharpened with knife.jpg",
+  "creator": "PoetVeches",
+  "license": "CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Wooden_pencils_sharpened_with_knife.jpg"
+ },
+ "p-breaking-point": {
+  "site": "Wikimedia Commons",
+  "title": "Refraction effects pencil appears broken in water.jpg",
+  "creator": "Kunal B Mehta",
+  "license": "CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Refraction_effects_pencil_appears_broken_in_water.jpg"
+ },
+ "p-paid-in-advance": {
+  "site": "Wikimedia Commons",
+  "title": "Eastern Telegraph Company receipt 1944.jpg",
+  "creator": "Eastern Telegraph Company Limited",
+  "license": "Public domain",
+  "link": "https://commons.wikimedia.org/wiki/File:Eastern_Telegraph_Company_receipt_1944.jpg"
+ },
+ "p-play-dead": {
+  "site": "Wikimedia Commons",
+  "title": "A monstrous man clutching a fainted woman Wellcome L0033511.jpg",
+  "creator": "unknown",
+  "license": "CC BY 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:A_monstrous_man_clutching_a_fainted_woman_Wellcome_L0033511.jpg"
+ },
+ "j-last-call": {
+  "site": "Wikimedia Commons",
+  "title": "Two Bar Stools (2897079476).jpg",
+  "creator": "Rennett Stowe from USA",
+  "license": "CC BY 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Two_Bar_Stools_(2897079476).jpg"
+ },
+ "j-mean-drunk": {
+  "site": "Wikimedia Commons",
+  "title": "Kasser’s 51 American Whiskey (Quart Bottle).jpg",
+  "creator": "Typosruinjokes",
+  "license": "CC0",
+  "link": "https://commons.wikimedia.org/wiki/File:Kasser%E2%80%99s_51_American_Whiskey_(Quart_Bottle).jpg"
+ },
+ "j-over-the-line": {
+  "site": "Wikimedia Commons",
+  "title": "\"Police Line\" Tape.jpg",
+  "creator": "Minnesota Historical Society",
+  "license": "CC BY-SA 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:%22Police_Line%22_Tape.jpg"
  },
  "pick-it-back-up": {
   "site": "Wikimedia Commons",

@@ -15,7 +15,6 @@ Adobe Stock stopped giving new licences, so most pictures come from Wikimedia Co
 - picks.txt: `card-id ov:<photo key>` points at a photo in /tmp/ca/ov/<key>.jpg (copies of the picked photos and all metadata are kept in the project files, darkroom/card-art/photos/). A bare number is an Adobe Stock id.
 - `python3 build_art.py` builds the atlases; `python3 credits.py` writes CREDITS.md, sources.json and the HELP > CREDITS line (game/src/data/card-art-credits.gen.ts).
 - With the dev server running (npx vite in game/), `node fit.cjs` measures every card and writes game/src/data/card-fit.gen.ts: how much to shrink each picture so it clears the card text (too cramped = small and faint).
-- Cards still without a picture: r-footwork, r-procedure, r-hunch, n-carbon-receipt, n-cooked-books, j-plain-speaking, j-nothing-to-lose, j-tucked-under-the-door, p-short-and-plain, p-breaking-point, p-paid-in-advance, p-play-dead.
 
 ## Combo cards (Dec 11)
 

@@ -171,7 +171,6 @@ j-hair-of-the-dog ov:j-hair-of-the-dog_w2
 j-bender ov:j-bender_2
 j-belligerent ov:j-belligerent_w1
 j-room-is-spinning ov:j-room-is-spinning_w1
-j-mean-drunk ov:j-mean-drunk_w2
 j-pickled ov:j-pickled_w2
 j-bottom-of-the-bottle ov:j-bottom-of-the-bottle_0
 j-straight-answer ov:j-straight-answer_w1
@@ -300,9 +299,7 @@ n-standing-order ov:n-standing-order_r0
 n-envelope-under-the-door ov:n-envelope-under-the-door_r2
 n-clean-hands ov:n-clean-hands_r5
 n-lenten ov:n-lenten_r0
-j-last-call ov:j-last-call_r5
 j-punch-drunk ov:j-punch-drunk_r0
-j-over-the-line ov:j-over-the-line_r2
 j-steady-hands ov:j-steady-hands_r0
 j-swear-on-it ov:j-swear-on-it_r1
 j-lay-low ov:j-lay-low_r1
@@ -336,3 +333,18 @@ p-hearsay ov:p-hearsay_q3
 p-run-for-it ov:p-run-for-it_q3
 p-fumble-for-change ov:p-fumble-for-change_q5
 j-gut-feeling ov:j-gut-feeling_q3
+r-footwork ov:r-footwork_z7
+r-procedure ov:r-procedure_z6
+r-hunch ov:r-hunch_z2
+n-carbon-receipt ov:n-carbon-receipt_z3
+n-cooked-books ov:n-cooked-books_z3
+j-plain-speaking ov:j-plain-speaking_z4
+j-nothing-to-lose ov:j-nothing-to-lose_z4
+j-tucked-under-the-door ov:j-tucked-under-the-door_z7
+p-short-and-plain ov:p-short-and-plain_z7
+p-breaking-point ov:p-breaking-point_z1
+p-paid-in-advance ov:p-paid-in-advance_z0
+p-play-dead ov:p-play-dead_z0
+j-last-call ov:j-last-call_z4
+j-mean-drunk ov:j-mean-drunk_z3
+j-over-the-line ov:j-over-the-line_z1
