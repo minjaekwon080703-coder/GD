@@ -57,7 +57,7 @@ import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
 import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
-import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
+import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave } from './save';
@@ -154,6 +154,8 @@ const ui = {
   deckTab: 'all' as DeckTab,
   /** Settings were opened from the pause notebook (BACK returns there), and the ending lifted off the string. */
   pauseBack: false, lift: null as number | null,
+  /** Whose endings the ENDINGS string shows (a tab per hero, Dec 11). */
+  endTab: 'kessler' as EndTab,
   /** What is pinned and tied on the case board. */
   caseUi: newCaseUi(),
   /** Dawn and the 10:00 call, while they play. */
@@ -808,6 +810,8 @@ function tutHtml(f: Fight): string {
 // The title screen is the darkroom from the Design canvas (the markup is in set.ts).
 /** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
 const DEV = /[?&]dev\b/.test(window.location.search);
+/** The other four heroes (title line, case files, endings tabs) show once Kessler's case has been closed once, by any of his endings. */
+function othersOpen(): boolean { return DEV || settings.endings.some((i) => i < ENDINGS.length); }
 const GUILT_TRY = /[?&]guilt=\d/.test(window.location.search) ? Number(new URLSearchParams(window.location.search).get('guilt')) : null;
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
@@ -819,7 +823,7 @@ function titleHtml(): string {
   // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
   html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
   // the drying line of the five heroes goes in under the title stamp (the layer that drifts -18px), over the wall
-  const dr = titleLine(), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
+  const dr = titleLine(othersOpen()), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
   if (at > 0) html = html.slice(0, at) + dr.html + html.slice(at);
   return `<div class="screen ttl${settings.motion ? '' : ' still'}${at > 0 ? dr.cls : ''}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
 }
@@ -893,7 +897,7 @@ function pauseOverlay(view: PauseView): string {
   const n = ui.night;
   settings.form.full = fullScreenOn() ? 0 : 1;
   return pauseHtml({
-    view, set: settings.form, found: settings.endings, lift: ui.lift,
+    view, set: settings.form, found: settings.endings, lift: ui.lift, tab: ui.endTab, open: othersOpen(),
     night: n && view === 'pause' ? { loop: n.run.loop, time: stampTime(22 * 60 + n.clock), heat: n.heat, hint: ui.hint, lines: n.log.filter((l) => l.kind !== 'roll' && l.kind !== 'head').slice(-4).map((l) => l.text) } : null,
   }, {
     resume: () => { ui.overlay = null; },
@@ -923,7 +927,7 @@ function overlayHtml(): string {
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
   }
-  if (o === 'select') return selectHtml(DEV || settings.endings.some((i) => i < ENDINGS.length));
+  if (o === 'select') return selectHtml(othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
@@ -1043,7 +1047,7 @@ function drawScreen(): void {
     if (book) book.scrollTop = book.scrollHeight;
     else if (same && same === veilEl.querySelector('.pop h3')?.textContent) { const b = veilEl.querySelector('.body'); if (b) b.scrollTop = scroll; }
   }
-  syncCorner(stage);
+  syncCorner(stage, ui.night?.run.hero ?? ui.hero ?? 'kessler', 22 * 60 + (ui.night?.clock ?? 0));
 }
 
 // ------------------------------------------------------------ animation: puppets, stamps, cards in flight
@@ -1753,8 +1757,12 @@ function onClick(ev: MouseEvent): void {
   switch (actName) {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
-    case 'start': ui.overlay = 'select'; break;
+    // A new player goes straight into Kessler's case; the other four case files only come out once one of his endings is reached (Dec 11).
+    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.overlay = null; ui.hero = 'kessler'; startNight(false); } break;
     // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
+    case 'end-tab':
+      if (el.classList.contains('locked')) { toast('SEALED. Close Kessler’s case first.', 2400); break; }
+      ui.endTab = (['kessler', 'ray', 'nora', 'john', 'pruitt'] as const).find((h) => h === el.dataset.hero) ?? 'kessler'; ui.lift = null; break;
     case 'corner-set':
       if (ui.overlay === 'pause' || ui.overlay === 'panel') { ui.overlay = null; ui.pauseBack = false; }
       else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; }

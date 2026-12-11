@@ -1,4 +1,4 @@
-"""Make the game's cursor images from photo cutouts (art/game/cursor/*.png, max 48 px so browsers accept them).
+"""Make the game's cursor images (one per hero: Kessler loupe, Ray round, Nora pencil, John nail, Pruitt nib) from photo cutouts (art/game/cursor/*.png, max 48 px so browsers accept them).
 nib = fountain pen photo (Wikimedia, Auckland Museum AM 1982.39-1, CC BY 4.0); hand = Kessler's pointing hand photo;
 loupe = the kit magnifier photo. Each gets a thin dark rim so it reads on pale paper and on the dark room.
 usage: cursors.py <path to the pen photo jpg>"""
@@ -50,5 +50,11 @@ def loupe() -> None:
     fit(tone(im)).save(os.path.join(OUT, 'loupe.png'))
     fit(tone(im, (1.0, 0.6, 0.5))).save(os.path.join(OUT, 'loupe-on.png'))
 
+def nail() -> None:
+    # John Doe: a nail out of the drunk tank (the kit's desk spike, its point turned to the upper left)
+    im = Image.open(os.path.join(ART, 'kit/spike.webp')).convert('RGBA').rotate(-135, resample=Image.BICUBIC, expand=True)
+    fit(tone(im)).save(os.path.join(OUT, 'nail.png'))
+    fit(tone(im, (1.0, 0.6, 0.5))).save(os.path.join(OUT, 'nail-on.png'))
+
 if __name__ == '__main__':
-    nib(sys.argv[1]); hand(); loupe()
+    nib(sys.argv[1]); hand(); loupe(); nail()

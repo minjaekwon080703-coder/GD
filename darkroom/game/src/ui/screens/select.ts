@@ -14,8 +14,7 @@ const HEROES: Hero[] = [
 
 /** The case files on the desk (Dec 11 rebuild): each one is a photo of a real manila folder (art/game/select/folder.webp),
  * the hero's picture slid under its paper clip, a typed label on the tab and the opening line typed on a slip inside.
- * Drafts: ?files=a five folders spread on the desk, ?files=b one pile, the one you point at slides out. */
-export const FILES_LOOK = (new URLSearchParams(location.search).get('files') ?? 'a').toLowerCase();
+ * Spread on the desk, three across the top and two below (picked Dec 11). */
 export function selectHtml(rayOpen: boolean): string {
   const folder = (h: Hero, i: number): string => {
     const sealed = h.id !== 'kessler' && !rayOpen;
@@ -27,6 +26,6 @@ export function selectHtml(rayOpen: boolean): string {
       `<span class="cf-slip"><b>${esc(h.title)}</b><span>${esc(h.line)}</span></span>` +
       `${sealed ? '<i class="cf-seal">SEALED</i>' : ''}</button>`;
   };
-  return `<div class="ov sel files-${FILES_LOOK}"><div class="cf-desk">${HEROES.map(folder).join('')}</div>` +
+  return `<div class="ov sel files-a"><div class="cf-desk">${HEROES.map(folder).join('')}</div>` +
     '<div class="sel-foot"><button class="pbtn" data-act="close">BACK</button></div></div>';
 }

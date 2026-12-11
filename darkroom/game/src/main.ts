@@ -28,5 +28,3 @@ if (look === 'a' || look === 'b' || look === 'c' || look === 'mix') {
     root.style.setProperty('--my', (ev.clientY / window.innerHeight * 2 - 1).toFixed(3));
   });
 }
-// the game's own cursor (drafts Dec 11): ?cur=a pen nib, b pointing hand, c magnifier
-document.documentElement.classList.add(`cur-${(new URLSearchParams(window.location.search).get('cur') ?? 'a').toLowerCase()}`);
