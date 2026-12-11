@@ -58,6 +58,15 @@ export interface FightSetup {
   loyaltyTier?: number;
   /** The St. Michael medal is still unused tonight. */
   medal?: boolean;
+  // ---- Nora Malone ----
+  /** Her Undertow (0 to 100). */
+  undertow?: number;
+  /** Dewey's trail marks found tonight. */
+  sightings?: number;
+  /** Old debts: suspects she broke in an earlier loop start owing her (enemy def id -> marks). */
+  debts?: Record<string, number>;
+  /** Opponents (enemy def ids) who have seen Dewey tonight (Asked after him). */
+  sawDewey?: string[];
 }
 
 export function startFight(s: FightSetup): Step<Fight> {
@@ -67,7 +76,8 @@ export function startFight(s: FightSetup): Step<Fight> {
   const events: Event[] = [];
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' ? { fades: true } : {}) }));
+  // An overprinted holy card (Nora's 'fog') doesn't Fade: it raises her Undertow when played instead.
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
@@ -102,6 +112,20 @@ export function startFight(s: FightSetup): Step<Fight> {
   for (const id of enc.enemies) {
     const e = buildEnemy(id, f.nextKey++, hour, (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
     f.enemies.push(e);
+  }
+  if (s.hero === 'nora') {
+    f.hero = 'nora'; f.undertow = s.undertow ?? 0; f.undertowStart = f.undertow; f.under = []; f.pressBack = [];
+    f.bayAt = f.keepsakes.includes('tide-chart') ? FIGHT.bayAtChart : FIGHT.bayAt;
+    f.sightings = s.sightings ?? 0; f.blackmailFight = 0; f.entryMore = 0;
+    for (const e of f.enemies) {
+      // Old debts: the books remember who she broke in an earlier loop.
+      const owed = (s.debts?.[e.def] ?? 0);
+      if (owed) { e.owed = owed; events.push({ t: 'owed', enemy: e.key, n: owed }); }
+      if (s.sawDewey?.includes(e.def)) e.sawDewey = true;
+    }
+    // Her red-ink pen: every fight starts with one line already written.
+    const head = f.enemies[0];
+    if (head && f.keepsakes.includes('red-pen')) { head.owed = (head.owed ?? 0) + 1; events.push({ t: 'owed', enemy: head.key, n: head.owed }); }
   }
   if (f.hero === 'ray' && enc.kind === 'interrogation' && f.wordStart) {
     // The word spreads: every badge flashed tonight makes the next suspect readier for him.
@@ -181,6 +205,12 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'streetTurn': return f.streetTurn ?? 0;
     case 'preventedTurn': return f.calm;
     case 'enemies': return alive(f).length;
+    case 'owed': { const e = ctx?.target && !ctx.target.gone ? ctx.target : alive(f)[0]; return e?.owed ?? 0; }
+    case 'undertow': return f.undertow ?? 0;
+    case 'under': return f.under?.length ?? 0;
+    case 'sightings': return f.sightings ?? 0;
+    case 'turnsPassed': return f.turn;
+    case 'blackmailFight': return f.blackmailFight ?? 0;
   }
 }
 
@@ -279,6 +309,9 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   const r = resolveInst(c);
   if (r.def.blank) return 'This side is crossed out';
   if (r.def.needTrail && counter(f, 'trail') < r.def.needTrail) return `Needs Trail ${r.def.needTrail}`;
+  if (r.def.needSightings && counter(f, 'sightings') < r.def.needSightings) return `Needs ${r.def.needSightings} Sightings`;
+  const pays = r.fx.find((e) => e.k === 'cash' && e.n < 0);
+  if (pays && pays.k === 'cash' && f.cash < -pays.n) return 'Not enough cash';
   if (c.locked) return "Held down: can't be played this turn";
   if (r.def.type === 'wound') return hasFlag(f, 'scarTissue') && f.kind === 'street' ? null : "A Wound can't be played";
   if (f.table && r.def.side === 'street' && r.def.type !== 'doubt') return guards(f) ? (cardCostOk(f, c) ? null : 'Not enough Nerve') : 'No bodyguard left to hit';
@@ -321,13 +354,19 @@ export interface FightResult {
   /** Ray: Word this fight added, and whether the St. Michael medal was spent. */
   word?: number;
   medalUsed?: boolean;
+  /** Nora: the Undertow at the end, Blackmail played, whether a win was a clean break, cards the bay took. */
+  undertow?: number;
+  blackmail?: number;
+  clean?: boolean;
+  under?: number;
 }
 
 export function fightResult(f: Fight): FightResult {
   if (!f.outcome) throw new Error('The fight is not over');
-  const piles = [...f.hand, ...f.draw, ...f.discard, ...f.burned, ...f.habitsPlayed, ...(f.turnBack ?? [])];
+  const piles = [...f.hand, ...f.draw, ...f.discard, ...f.burned, ...f.habitsPlayed, ...(f.turnBack ?? []), ...(f.under ?? []), ...(f.pressBack ?? [])];
   return {
     ...(f.hero === 'ray' ? { word: f.word ?? 0, medalUsed: !!f.medalUsed } : {}),
+    ...(f.hero === 'nora' ? { undertow: f.undertow ?? 0, blackmail: f.blackmailFight ?? 0, clean: !!f.cleanBreak || !f.blackmailFight, under: f.under?.length ?? 0 } : {}),
     outcome: f.outcome, minutes: f.elapsed, minutesLost: f.minutesLost, turns: f.turn,
     guilt: f.guilt, heat: f.heat, cashDelta: f.cash - f.cashStart,
     newCards: piles.filter((c) => c.uid >= f.baseUid && !c.temp).map((c) => ({ uid: c.uid, id: c.id })),
@@ -406,6 +445,60 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     for (const e of alive(f)) { e.gone = 'fled'; events.push({ t: 'fled', enemy: e.key }); }
     f.rewardLost = true; f.heat += FIGHT.handcuffsHeat;
     events.push({ t: 'say', who: 'ray', text: "I cuff him to the drainpipe. He'll be there till morning. So will his story." }, { t: 'heat', n: FIGHT.handcuffsHeat, why: 'Handcuffs' });
+    settle(f, events);
+    return { state: f, events };
+  }
+
+  // ---- Nora ----
+  if (action.t === 'nora-keep') {
+    if (f.hero !== 'nora' || !f.keepsakes.includes(action.id) || f.usedKeepsakes.includes(action.id)) return fail('Not now');
+    f.usedKeepsakes.push(action.id);
+    events.push({ t: 'keepsake', id: action.id });
+    if (action.id === 'funeral-card') {
+      // Dewey's funeral card: call in what's owed at half value, without his book (no Undertow).
+      const t = enemyByKey(f, (action as { target?: number }).target) ?? alive(f).find((e) => (e.owed ?? 0) > 0) ?? alive(f)[0];
+      if (t) callIn(f, t, FIGHT.funeralPerMark, 0, { card: { id: 'funeral-card', up: false, uid: -3 }, type: f.kind === 'street' ? 'strike' : 'pressure', dirty: false, ghost: false, x: 0, target: t, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth: 0 }, events);
+      events.push({ t: 'say', who: 'nora', text: '"In loving memory." I call it in in his name. Not the Deacon\'s.' });
+    } else {
+      // The rosary: the water goes down a little, and what the bay took this turn comes back.
+      addUndertow(f, -FIGHT.rosary, events);
+      const back = f.under?.find((c) => c.uid === f.bayLast);
+      if (back) { f.under = f.under!.filter((c) => c !== back); f.hand.push(back); events.push({ t: 'bay', uid: back.uid, back: true }); }
+      events.push({ t: 'say', who: 'nora', text: 'The beads, worn flat. Somebody prayed it to the bone. I pray it a little further.' });
+    }
+    settle(f, events);
+    return { state: f, events };
+  }
+  if (action.t === 'nora-item') {
+    if (f.hero !== 'nora') return fail('Not now');
+    if (action.id === 'candle-stub') {
+      f.nerve += FIGHT.candleStub;
+      events.push({ t: 'say', who: 'nora', text: 'Two more lit off the stub. The wax burns my fingers.' }, { t: 'buff', what: 'nerve', n: FIGHT.candleStub });
+      return { state: f, events };
+    }
+    if (action.id === 'sealed-envelope') {
+      const t = enemyByKey(f, action.target) ?? alive(f)[0];
+      if (!t) return fail('Nobody to hand it to');
+      oweMarks(f, t, FIGHT.envelopeOwed, events);
+      events.push({ t: 'say', who: 'nora', text: "I hand it across. He doesn't open it. He knows what's in it." });
+      return { state: f, events };
+    }
+    if (action.id === 'holy-water') {
+      for (const pile of [f.hand, f.discard, f.draw]) {
+        const k = pile.findIndex((c) => c.id === 'wound');
+        if (k < 0) continue;
+        const [c] = pile.splice(k, 1);
+        f.removed.push(c!.uid);
+        events.push({ t: 'say', who: 'nora', text: 'Cold on the cut. Father Keane would call it a waste of a blessing.' });
+        return { state: f, events };
+      }
+      return fail('You have no Wound to clear');
+    }
+    if (f.kind !== 'street' || f.boss) return fail('Not here');
+    for (const e of alive(f)) { e.gone = 'fled'; events.push({ t: 'fled', enemy: e.key }); }
+    f.rewardLost = true;
+    addUndertow(f, FIGHT.hushMoney, events);
+    events.push({ t: 'say', who: 'nora', text: "I fold the Deacon's money into his hand. He goes. The water comes up to my waist." });
     settle(f, events);
     return { state: f, events };
   }
@@ -546,6 +639,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   (f.playedAll ??= {})[card.id] = (f.playedAll[card.id] ?? 0) + 1;
   const target = tableTarget(f, pc, enemyByKey(f, action.target));
   events.push({ t: 'play', uid: card.uid, id: pc.id, up: r.up, cost: paid });
+  if (f.hero === 'nora') {
+    // Standing order: the first card each turn puts 1 Owed.
+    if (hasFlag(f, 'firstOwes') && f.played.filter((p) => p.fromHand).length === 0) { const t = target ?? alive(f)[0]; if (t) oweMarks(f, t, flagTotal(f, 'firstOwes'), events); }
+    // Blackmail pulls her down; an overprinted card (the printer's secret) does too.
+    if (r.def.blackmail !== undefined) { f.blackmailFight = (f.blackmailFight ?? 0) + 1; addUndertow(f, r.def.blackmail, events); }
+    if (card.finish === 'fog') addUndertow(f, FIGHT.overprint, events);
+  }
 
   // A Wound played through Scar tissue.
   if (r.def.type === 'wound') {
@@ -658,6 +758,64 @@ function breakChain(f: Fight, why: string, events: Event[]): void {
   fire(f, 'chainBreak', events);
 }
 
+// ---------- Nora Malone: Owed marks, calling in, the Undertow, the bay ----------
+
+function oweMarks(f: Fight, e: Enemy, n: number, events: Event[]): void {
+  if (n <= 0 || e.gone) return;
+  e.owed = (e.owed ?? 0) + n;
+  events.push({ t: 'owed', enemy: e.key, n: e.owed });
+}
+/** Call in: n damage per Owed mark (+plus once), as a Strike on the street and Pressure across the table; then the marks go. */
+function callIn(f: Fight, t: Enemy, perMark: number, plus: number, ctx: Ctx, events: Event[], keep?: number | 'all', cash?: number): void {
+  const marks = t.owed ?? 0;
+  const mult = hasFlag(f, 'owedDouble') ? 2 : 1;
+  const total = (perMark + flagTotal(f, 'squeeze')) * marks * mult + (marks ? plus : 0);
+  if (total > 0) hurt(f, t, cardDamage(f, total, ctx, t), events);
+  const paid = (cash ?? 0) * marks + (f.keepsakes.includes('cufflink') ? marks : 0);
+  if (paid) { f.cash += paid; events.push({ t: 'cash', n: paid, why: 'Called in' }); }
+  if (keep !== 'all') t.owed = Math.min(marks, keep ?? 0);
+  if (hasFlag(f, 'collector') && !t.gone) t.owed = (t.owed ?? 0) + flagTotal(f, 'collector');
+  events.push({ t: 'owed', enemy: t.key, n: t.owed ?? 0 });
+  fire(f, 'callIn', events);
+}
+function addUndertow(f: Fight, n: number, events: Event[]): void {
+  if (f.hero !== 'nora' || !n) return;
+  const was = f.undertow ?? 0;
+  f.undertow = Math.max(0, Math.min(100, was + n));
+  if (f.undertow !== was) events.push({ t: 'undertow', n: f.undertow - was, now: f.undertow });
+}
+/** A hit that wounds her settles the account: that opponent's Owed marks are wiped. */
+function settleAccount(f: Fight, e: Enemy | undefined, events: Event[]): void {
+  if (f.hero !== 'nora' || !e || !e.owed) return;
+  let left = 0;
+  if (f.keepsakes.includes('hatpin') && !f.usedKeepsakes.includes('hatpin')) { f.usedKeepsakes.push('hatpin'); left = Math.ceil(e.owed / 2); events.push({ t: 'keepsake', id: 'hatpin' }); }
+  if (hasFlag(f, 'owedFloor')) left = Math.max(left, Math.min(e.owed, 2));
+  if (left >= e.owed) return;
+  e.owed = left;
+  events.push({ t: 'owed', enemy: e.key, n: left, wiped: true });
+}
+/** Past 30 Undertow (45 with Coyle's tide chart), at the start of each turn the bay takes one random card from her hand. */
+function bayTakes(f: Fight, events: Event[]): void {
+  if (f.hero !== 'nora') return;
+  // The fake press card: the first thing the bay took comes back.
+  for (const c of f.pressBack ?? []) { f.hand.push(c); events.push({ t: 'bay', uid: c.uid, back: true }); }
+  if (f.pressBack) f.pressBack = [];
+  if ((f.undertow ?? 0) < (f.bayAt ?? FIGHT.bayAt) || !f.hand.length) return;
+  if (hasFlag(f, 'stillWater') && f.bayTurn === f.turn - 1) return;
+  const [i, rng] = nextInt(f.rng, 0, f.hand.length - 1);
+  f.rng = rng;
+  const [c] = f.hand.splice(i, 1);
+  const press = f.keepsakes.includes('press-card') && !f.usedKeepsakes.includes('press-card');
+  if (press) { f.usedKeepsakes.push('press-card'); (f.pressBack ??= []).push(c!); } else (f.under ??= []).push(c!);
+  f.bayLast = press ? undefined : c!.uid;
+  f.bayTurn = f.turn;
+  events.push({ t: 'bay', uid: c!.uid });
+  fire(f, 'bayTakes', events);
+  if (hasFlag(f, 'lowTide')) { const n = 3 * flagTotal(f, 'lowTide'); f.calm += n; events.push({ t: 'calm', n, total: f.calm }); }
+  if (hasFlag(f, 'bottomFeeder')) { const t = alive(f)[0]; if (t) oweMarks(f, t, flagTotal(f, 'bottomFeeder'), events); }
+  if (hasFlag(f, 'drownedLuck')) drawCards(f, flagTotal(f, 'drownedLuck'), events);
+}
+
 /** Replay a card as a ghost copy: free, and the real card stays wherever it went. */
 function replay(f: Fight, g: Ghost, events: Event[], depth = 0): void {
   if (f.outcome || depth > 20) return;
@@ -703,6 +861,7 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
   }
   run(f, ctx.fx ?? r.fx, ctx, events);
   if (ctx.type === 'calm') fire(f, 'calm', events);
+  if (ctx.type === 'calm' && f.hero === 'nora' && hasFlag(f, 'calmLowers')) addUndertow(f, -flagTotal(f, 'calmLowers'), events);
 }
 
 function test(f: Fight, cond: Cond, ctx: Ctx): boolean {
@@ -714,6 +873,8 @@ function test(f: Fight, cond: Cond, ctx: Ctx): boolean {
   if ('turned' in cond) return !!ctx.turned;
   if ('kind' in cond) return f.kind === cond.kind;
   if ('kesslerHurt' in cond) return !!e && !!f.kesslerHurt?.includes(e.def);
+  if ('below' in cond) return counter(f, cond.below[0], ctx) < cond.below[1];
+  if ('seenDewey' in cond) return !!e?.sawDewey;
   return counter(f, cond.atLeast[0], ctx) >= cond.atLeast[1];
 }
 
@@ -765,6 +926,57 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       case 'turnHand': {
         for (const c of f.hand) if (isTwo(c) && !c.turned) c.showing = faceOf(c) === 'b' ? 's' : 'b';
         events.push({ t: 'note', text: 'Every card in your hand turns over.' });
+        break;
+      }
+      // ---- Nora ----
+      case 'owe': {
+        const n = num(e.n) + (e.per ? Math.min(e.per.cap ?? 99, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0);
+        const entry = !!resolve(ctx.card.id).def.kw?.entry && !ctx.ghost;
+        const more = entry && n > 0 ? f.entryMore ?? 0 : 0;
+        if (more) f.entryMore = 0;
+        const targets = e.all ? alive(f) : [ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]].filter((t): t is Enemy => !!t);
+        for (const t of targets) {
+          if (e.ifShown && (t.cancelled || !e.ifShown.includes(shownMove(t).kind))) continue;
+          oweMarks(f, t, n + more, events);
+        }
+        break;
+      }
+      case 'owedDouble': { const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]; if (t) oweMarks(f, t, Math.min(e.cap, t.owed ?? 0), events); break; }
+      case 'callIn': {
+        const targets = e.all ? alive(f) : [ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]].filter((t): t is Enemy => !!t);
+        const plus = e.plus ? num(e.plus.n) * Math.floor(counter(f, e.plus.c, ctx) / (e.plus.every ?? 1)) : 0;
+        for (const t of targets) callIn(f, t, num(e.n), plus, ctx, events, e.keep, e.cash);
+        break;
+      }
+      case 'unowe': {
+        const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0];
+        if (!t || !t.owed) break;
+        const k = e.n === 'all' ? t.owed : Math.min(e.n, t.owed);
+        t.owed -= k;
+        events.push({ t: 'owed', enemy: t.key, n: t.owed });
+        if (e.undertowPer) addUndertow(f, -k * e.undertowPer, events);
+        break;
+      }
+      case 'undertow': addUndertow(f, e.n, events); break;
+      case 'goUnder': {
+        const c = f.hand.find((h) => ctx.picks.includes(h.uid));
+        if (!c) break;
+        f.hand = f.hand.filter((h) => h !== c);
+        (f.under ??= []).push(c);
+        events.push({ t: 'bay', uid: c.uid });
+        break;
+      }
+      case 'bringBack': {
+        for (let i = 0; i < e.n && f.under?.length; i++) { const c = f.under.pop()!; f.hand.push(c); events.push({ t: 'bay', uid: c.uid, back: true }); }
+        break;
+      }
+      case 'cleanBreak': if (ctx.target?.gone === 'beaten') { f.cleanBreak = true; addUndertow(f, -FIGHT.spareHim, events); events.push({ t: 'note', text: 'A clean break.' }); } break;
+      case 'cash': f.cash += e.n; events.push({ t: 'cash', n: e.n, why: resolve(ctx.card.id).def.name }); break;
+      case 'unwound': {
+        const out = f.hand.filter((c) => c.id === 'wound');
+        f.hand = f.hand.filter((c) => c.id !== 'wound');
+        for (const c of out) f.removed.push(c.uid);
+        if (out.length) events.push({ t: 'note', text: `${out.length} Wound${out.length === 1 ? '' : 's'} gone.` });
         break;
       }
       case 'drawEvidence': {
@@ -919,7 +1131,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       }
       case 'nextStrike': f.nextStrikeBonus += num(e.n); break;
       case 'habit': f.standing.push({ on: e.on, fx: e.fx, from: ctx.card.id }); break;
-      case 'flag': f.standing.push({ flag: e.flag, n: e.n === undefined ? 1 : num(e.n), from: ctx.card.id }); break;
+      case 'flag': if (e.flag === 'doubleEntry') { f.entryMore = (f.entryMore ?? 0) + 1; break; } f.standing.push({ flag: e.flag, n: e.n === undefined ? 1 : num(e.n), from: ctx.card.id }); break;
     }
   }
 }
@@ -1060,7 +1272,8 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
   for (const uid of got) if (f.hand.find((c) => c.uid === uid)?.id === 'regret') lose(f, f.loop >= 5 ? FIGHT.regretMinutesLate : FIGHT.regretMinutes, 0, 'Regret', events);
 }
 
-function addWound(f: Fight, why: string, events: Event[]): void {
+function addWound(f: Fight, why: string, events: Event[], by?: Enemy): void {
+  settleAccount(f, by, events);
   if (f.medal && !f.medalUsed) {
     f.medalUsed = true;
     events.push({ t: 'keepsake', id: 'st-michael' }, { t: 'note', text: "St. Michael: the first thing that should put him down doesn't." });
@@ -1100,6 +1313,10 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0);
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
+  if (f.hero === 'nora') {
+    f.entryMore = 0;
+    f.bayLast = undefined; // the rosary only brings back this turn's card
+  }
   for (const c of f.hand) delete c.locked;
 
   for (const [turn, id] of f.reinforce.filter(([t]) => t === f.turn)) {
@@ -1123,6 +1340,11 @@ function beginTurn(f: Fight, events: Event[]): void {
   for (const c of f.turnBack ?? []) { f.hand.push(c); events.push({ t: 'turned', uid: c.uid }); fire(f, 'turnover', events); }
   if (f.turnBack) f.turnBack = [];
   drawCards(f, f.drawPerTurn, events);
+  if (f.hero === 'nora') {
+    bayTakes(f, events);
+    if (hasFlag(f, 'compound')) for (const e of alive(f)) if ((e.owed ?? 0) >= 2) oweMarks(f, e, flagTotal(f, 'compound'), events);
+    if (hasFlag(f, 'kneeler') && (f.undertow ?? 0) < 30) { const n = 2 * flagTotal(f, 'kneeler'); f.calm += n; events.push({ t: 'calm', n, total: f.calm }); }
+  }
 
   // Moves that mess with "your next hand".
   for (; f.discardsNext > 0 && f.hand.length; f.discardsNext--) {
@@ -1328,7 +1550,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
           lose(f, lost, stop, m.name, events, e.key);
           if (lost > 0 && !f.chainKeep && !f.keepsakes.includes('coyle-brass')) breakChain(f, `${m.name} landed`, events);
           if (lost >= 10) fire(f, 'bigHit', events);
-          if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events);
+          if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events, e);
         }
         break;
       }
@@ -1368,7 +1590,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if ((e.hurtTurn ?? 0) >= x.need) events.push({ t: 'note', text: `${m.name}: you kept him busy. It doesn't run.` });
         else { f.heat += x.heat; events.push({ t: 'heat', n: x.heat, why: m.name }); }
         break;
-      case 'wound': addWound(f, m.name, events); break;
+      case 'wound': addWound(f, m.name, events, e); break;
       case 'word': if (f.hero === 'ray') { f.word = (f.word ?? 0) + x.n; events.push({ t: 'word', n: x.n }); } break;
       case 'give': {
         const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : {}) };

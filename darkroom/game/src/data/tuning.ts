@@ -37,6 +37,16 @@ export const FIGHT = {
   wordComposure: 1, // each Word tonight: +1 Composure at the start of every interrogation
   speedLoader: 2, // Nerve from the speed loader
   handcuffsHeat: 2,
+  // Nora Malone (Card pool - Nora Malone.md, DRAFT):
+  bayAt: 30, // the bay starts taking a card from her hand each turn at this Undertow
+  bayAtChart: 45, // ... with Coyle's tide chart
+  funeralPerMark: 2, // Dewey's funeral card: call in at half value (Dewey's dirt is 4)
+  rosary: 5, // Undertow the rosary takes off
+  candleStub: 2, // Nerve from the candle stub
+  envelopeOwed: 2, // Owed marks from the sealed envelope
+  hushMoney: 5, // Undertow hush money adds
+  overprint: 2, // Undertow an overprinted card adds each play
+  spareHim: 5, // Undertow off for a break with Spare him
   absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
 } as const;
 

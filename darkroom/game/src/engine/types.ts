@@ -14,9 +14,11 @@ export type Tag = 'motive' | 'means' | 'opportunity' | 'none' | 'any';
 export type Status = 'dazed' | 'winded' | 'sweating' | 'flustered';
 export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' | 'clock' | 'memory' | 'junk'
   // Ray Doyle's families (Card pool - Ray Doyle.md)
-  | 'chains' | 'book' | 'offbook' | 'turnover' | 'trail';
+  | 'chains' | 'book' | 'offbook' | 'turnover' | 'trail'
+  // Nora Malone's families (Card pool - Nora Malone.md)
+  | 'entries' | 'callin' | 'penance' | 'deep' | 'search';
 /** Who is playing: Kessler, or another character after the first solve (Gameplay.md, Other playable characters). */
-export type Hero = 'kessler' | 'ray';
+export type Hero = 'kessler' | 'ray' | 'nora';
 /** Ray's two-sided cards: the typed badge side (front) or the pencil street side (back). */
 export type Face = 'b' | 's';
 
@@ -42,7 +44,14 @@ export type Counter =
   | 'badgeFight' | 'streetFight' // badge / street sides played this fight
   | 'badgeTurn' | 'streetTurn' // ... this turn
   | 'preventedTurn' // minutes your Calm has prevented this turn
-  | 'enemies'; // opponents still standing
+  | 'enemies' // opponents still standing
+  // Nora Malone (Card pool - Nora Malone.md):
+  | 'owed' // Owed marks on the target
+  | 'undertow' // her Undertow right now
+  | 'under' // cards the bay has taken this fight
+  | 'sightings' // Dewey's trail marks found tonight
+  | 'turnsPassed' // turns gone by this fight (this one included)
+  | 'blackmailFight'; // Blackmail cards played this fight
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
 
@@ -54,10 +63,13 @@ export type Cond =
   | { clammed: true } // the target has clammed up this fight (Ray)
   | { turned: true } // this card was turned over (Ray's Turnover)
   | { kind: FightKind }
-  | { kesslerHurt: true }; // Kessler already beat this opponent tonight (Ray's trail)
+  | { kesslerHurt: true } // Kessler already beat this opponent tonight (Ray's trail)
+  | { below: [Counter, number] } // a counter is under a number (Nora: Undertow under 30)
+  | { seenDewey: true }; // the target has seen Dewey tonight (Nora's Asked after him)
 
 export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
-  | 'chainBreak' | 'chain5' | 'turnover' | 'street'; // Ray
+  | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
+  | 'bayTakes' | 'callIn'; // Nora
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -77,7 +89,19 @@ export type Flag =
   | 'thirdBadgeFree' // every third badge side costs 0
   | 'streetPlus' // street sides deal +n
   | 'turnedBadgePlus' | 'turnedStreetPlus' // turned-over sides deal +n
-  | 'trailPlus'; // Trail counts +n for every card
+  | 'trailPlus' // Trail counts +n for every card
+  // Nora:
+  | 'owedDouble' // Owed marks count double when called in (Sins of the fathers)
+  | 'squeeze' // calling in deals +n per mark
+  | 'collector' // each call-in puts 1 Owed back
+  | 'owedFloor' // a big hit can't take their Owed below 2 (Accounts receivable)
+  | 'firstOwes' // your first card each turn puts 1 Owed (Standing order)
+  | 'stillWater' // the bay takes a card only every other turn
+  | 'calmLowers' // each Calm lowers the Undertow by n (Benediction)
+  | 'compound' // at the start of each turn, +1 Owed if they owe 2 or more
+  | 'kneeler' // at the start of each turn, if Undertow is under 30, prevent 2 minutes
+  | 'lowTide' | 'bottomFeeder' | 'drownedLuck' // whenever the bay takes a card: prevent 3 / +1 Owed / draw 1
+  | 'doubleEntry'; // your next Entry this turn puts 1 more
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
@@ -124,7 +148,18 @@ export type Effect =
   | { k: 'wordZero' }
   | { k: 'turnHand' } // turn over every two-sided card in your hand
   | { k: 'nerveNext'; n: N } // +n Nerve next turn
-  | { k: 'nextLieLess'; n: N }; // the target's next lie blocks n less
+  | { k: 'nextLieLess'; n: N } // the target's next lie blocks n less
+  // Nora:
+  | { k: 'owe'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; all?: boolean; ifShown?: MoveKind[] } // put Owed marks on the target
+  | { k: 'owedDouble'; cap: number } // double their Owed (up to +cap)
+  | { k: 'callIn'; n: N; keep?: number | 'all'; plus?: { c: Counter; n: N; every?: number }; all?: boolean; cash?: number } // Blackmail: deal n per Owed mark, then remove them
+  | { k: 'unowe'; n: number | 'all'; undertowPer?: number } // remove Owed marks (Let it go: -1 Undertow per mark)
+  | { k: 'undertow'; n: number } // Undertow up or down
+  | { k: 'goUnder' } // put the picked card from your hand under
+  | { k: 'bringBack'; n: number } // bring back cards from under into your hand
+  | { k: 'cleanBreak' } // if this breaks the suspect, the break counts as clean (Spare him)
+  | { k: 'cash'; n: number } // pay cash (negative) or get it
+  | { k: 'unwound' }; // remove every Wound in your hand
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -133,6 +168,7 @@ export interface Keywords {
   fades?: boolean; // burned if still in hand at the end of the turn
   sellOut?: boolean; // to play it, burn another real card from your hand (not a Wound, Doubt or Regret)
   turnover?: boolean; // Ray: after one side is played, it comes back next turn showing the other side
+  entry?: boolean; // Nora: an Entry card (puts Owed marks; read by Double entry)
 }
 
 export interface CardDef {
@@ -177,6 +213,14 @@ export interface CardDef {
   /** Turnover extras: the turned-over side costs 0 (Flip side) / plays twice (Coin toss). */
   turnedFree?: boolean;
   turnedTwice?: boolean;
+  /** Nora's holy-card printing (rarity): plain sepia, hand-tinted, gilt-edged, die-cut lace. */
+  print?: 'sepia' | 'tinted' | 'gilt' | 'lace' | 'start';
+  /** Nora: a Blackmail card (printed). It raises the Undertow by this much when played (3 unless the card says). */
+  blackmail?: number;
+  /** Nora: only works in this kind of fight (Pressure point, Settle up). */
+  only?: FightKind;
+  /** Nora: only playable with this many Sightings (Same table). */
+  needSightings?: number;
 }
 
 /** One real copy of a card in a deck. */
@@ -316,6 +360,10 @@ export interface Enemy {
   clam?: number;
   /** He has clammed up at least once this fight. */
   clammed?: boolean;
+  /** Nora: Owed marks on him (ledger lines). */
+  owed?: number;
+  /** Nora: he has seen Dewey tonight (Asked after him). */
+  sawDewey?: boolean;
   puppet: string;
 }
 
@@ -486,6 +534,30 @@ export interface Fight {
   medalUsed?: boolean;
   /** The pencil stub: this copy's two sides swap numbers for the fight. */
   swapped?: number[];
+  // ---- Nora Malone (Card pool - Nora Malone.md) ----
+  /** Her Undertow, 0 to 100 (carried from the night; the night takes back the change). */
+  undertow?: number;
+  undertowStart?: number;
+  /** The bay starts taking cards at this Undertow (30; Coyle's tide chart makes it 45). */
+  bayAt?: number;
+  /** Cards the bay has taken this fight (out of play till the fight ends). */
+  under?: CardInst[];
+  /** The fake press card: the first card the bay takes comes back next turn. */
+  pressBack?: CardInst[];
+  /** Dewey's trail marks found tonight. */
+  sightings?: number;
+  /** Blackmail cards played this fight; and whether the break is clean (no Blackmail, or Spare him). */
+  blackmailFight?: number;
+  cleanBreak?: boolean;
+  /** The rosary: the bay takes nothing this turn. */
+  bayRest?: boolean;
+  /** The card the bay took this turn (the rosary brings it back), and the turn it last took one (Still water). */
+  bayLast?: number;
+  bayTurn?: number;
+  /** Double entry: the next Entry this turn puts this many more. */
+  entryMore?: number;
+  /** Cash the cufflink paid this fight. */
+  cufflinkCash?: number;
 }
 
 /** Everything the screen and the logs need to know about what just happened. */
@@ -528,6 +600,10 @@ export type Event =
   | { t: 'turned'; uid: number }
   /** A line spoken (Ray's own lines, the shared cast's reactions), shown like the old self's cut-ins. */
   | { t: 'say'; who: string; text: string }
+  /** Nora: Owed marks on an opponent changed; the Undertow moved; the bay took a card or gave one back. */
+  | { t: 'owed'; enemy: number; n: number; wiped?: boolean }
+  | { t: 'undertow'; n: number; now: number }
+  | { t: 'bay'; uid: number; back?: boolean }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =
@@ -535,6 +611,8 @@ export type FightAction =
   | { t: 'flip'; uid: number } // Ray: turn a card over in the hand (free)
   | { t: 'keep'; id: 'whistle' | 'pencil'; uid?: number } // Ray's keepsakes used in a fight
   | { t: 'ray-item'; id: 'speed-loader' | 'smelling-salts' | 'handcuffs' }
+  | { t: 'nora-keep'; id: 'funeral-card' | 'rosary' } // Nora's keepsakes used in a fight
+  | { t: 'nora-item'; id: 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money'; target?: number }
   | { t: 'end' }
   | { t: 'stance'; s: Stance } // interrogations: lean in, sit back or stand up, once a turn, free
   | { t: 'lighter'; uid: number }
