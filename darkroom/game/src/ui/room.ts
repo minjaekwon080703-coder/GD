@@ -506,7 +506,7 @@ export function installRoom(stage: HTMLElement): void {
   ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, (WF + WB) / 2); scene.add(ceil);
   const RH = CEIL - FLOOR, MID = (CEIL + FLOOR) / 2;
   const wall = (w: number, x: number, z: number, ry: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, RH), wallMat(w / 9, 1.2)); m.position.set(x, MID, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
-  wall(WR - WL, 0, WB, 0); wall(WR - WL, 0, WF, Math.PI); wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2); wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2);
+  const walls = [wall(WR - WL, 0, WB, 0), wall(WR - WL, 0, WF, Math.PI), wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2), wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2)];
   // the table is a real table now: a thick top and four legs
   const tableMat = plankMat(2, 1, 0x4a3e34);
   { // all card: a skirt hanging from each edge of the top with a pale cut edge, and four flat legs
@@ -686,7 +686,7 @@ export function installRoom(stage: HTMLElement): void {
   const cb2 = (w: number, h: number, d: number, x: number, y: number, z: number): void => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wood); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; chair.add(m); };
   cb2(1.6, 0.18, 1.6, 0, -1.0, 0); cb2(1.6, 2.2, 0.16, 0, 0.1, 0.72);
   for (const [dx, dz] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] as const) cb2(0.16, 2.1, 0.16, dx, FLOOR + 1.05, dz);
-  flatten(chair, 'game/props/chair.webp', 1.86, 3.9, 0, FLOOR + 1.95, 0, Math.PI);
+  const chairCut = flatten(chair, 'game/props/chair.webp', 1.86, 3.9, 0, FLOOR + 1.95, 0, Math.PI);
   chair.position.set(-6.5, 0, 9.6); chair.rotation.y = 0.5;
   looks.push({ obj: chair, name: 'Your chair', line: 'You haven\'t sat in it since this started.', play: () => anim(700, (k) => { chair.position.z = 9.6 + there(k) * 0.5; chair.rotation.y = 0.5 + there(k) * 0.12; }) });
   const cab = new THREE.Group(); scene.add(cab);
@@ -1032,10 +1032,10 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); noraRoom.add(c); return c;
   };
   const countLine = { line: COUNTING_ROOM[0]! };
-  deepen(nstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2), 1.8, WOOD);
-  const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.4 + 0.85, 1.6, Math.PI / 2);
+  deepen(nstand('game/nora/room/desk.webp', 5.0, 3.78, WL + 2.2, FLOOR + 1.89, 0.6, Math.PI / 2), 1.8, WOOD);   // the Deacon's roll-top (Commons, PD)
+  const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.78 + 0.85, 1.6, Math.PI / 2);
   noraUses.push({ obj: adder, name: 'The adding machine: a total on the tape', act: () => { anim(500, sway(adder, 0.03)); openWhat('nriddle-adder'); } });
-  const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.4 + 0.5, -0.9, Math.PI / 2);
+  const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.78 + 0.5, -0.9, Math.PI / 2);
   noraUses.push({ obj: nbooks, name: 'The ledgers: your cards, kept in them', act: () => { say(countLine.line); clickIn('[data-what="n-deck"]')(); } });
   // the window onto the chapel, in the left wall past the desk: the votives lit in a pattern
   const cwin = new THREE.Group(); cwin.position.set(WL + 0.06, 4.4, -6.6); cwin.rotation.y = Math.PI / 2; noraRoom.add(cwin);
@@ -1087,6 +1087,23 @@ export function installRoom(stage: HTMLElement): void {
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
   const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
+  // Each hero's room its own walls, floor, door, window view and chair (person, Dec 11: "never use the same image for
+  // objects"). Public-domain / CC0 photos from Wikimedia Commons (art/game/<hero>/room/SOURCES.md); Kessler keeps his.
+  type RoomLook = { wall: string; wallRep: number; floor: string; floorRep: number; door: string; win: string; chair: string };
+  const HERO_LOOK: Record<string, RoomLook> = {
+    nora: { wall: 'game/nora/room/wall.webp', wallRep: 18, floor: 'game/nora/room/floor.webp', floorRep: 5, door: 'game/nora/room/door.webp', win: 'game/nora/room/window.webp', chair: 'game/nora/room/chair.webp' },
+  };
+  const doorMat0 = door.material as THREE.MeshStandardMaterial, winMap0 = (win.material as THREE.MeshStandardMaterial).map, chairMap0 = (chairCut.material as THREE.MeshStandardMaterial).map;
+  const floorMap0 = (floor.material as THREE.MeshStandardMaterial).map, wallMaps0 = walls.map((w) => (w.material as THREE.MeshStandardMaterial).map);
+  const lookDoor = new THREE.MeshStandardMaterial({ roughness: 0.9, color: 0x9a948a });
+  const dressLook = (hero: string): void => {
+    const L = HERO_LOOK[hero];
+    walls.forEach((w, i) => { const m = w.material as THREE.MeshStandardMaterial, len = (w.geometry as THREE.PlaneGeometry).parameters.width; m.map = L ? tex(L.wall, [len / L.wallRep, 1]) : wallMaps0[i]!; m.color.set(L ? 0x8a8478 : 0x6a6258); m.needsUpdate = true; });
+    { const m = floor.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.floor, [(WR - WL) / L.floorRep, (WF - WB) / L.floorRep]) : floorMap0; m.color.set(L ? 0x5a5048 : 0x2a241e); m.needsUpdate = true; }
+    if (L) { lookDoor.map = tex(L.door); lookDoor.needsUpdate = true; door.material = lookDoor; } else door.material = doorMat0;
+    { const m = win.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.win) : winMap0; m.needsUpdate = true; }
+    { const m = chairCut.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.chair) : chairMap0; m.needsUpdate = true; }
+  };
   let dressed = '';
   const dressStep = (): void => {
     const nt = stage.querySelector<HTMLElement>('.night');
@@ -1098,7 +1115,7 @@ export function installRoom(stage: HTMLElement): void {
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
-    heroHands(hero);
+    heroHands(hero); dressLook(hero);
     for (const o of kesslerOnly) o.visible = !own;
     rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora'; pruittRoom.visible = hero === 'pruitt';
     safe.visible = !own || hero === 'nora';
