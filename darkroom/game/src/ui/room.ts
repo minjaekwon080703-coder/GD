@@ -861,7 +861,7 @@ export function installRoom(stage: HTMLElement): void {
   riddles.push({ obj: sideClue, name: 'What the note led to', act: () => { flick(sideClue); openSide(); } });
   // ---- Ray Doyle's old bedroom in Shaw's house (person picked a new photo-cutout room, Dec 11). The same walls and map
   // table, dressed his way: Kessler's darkroom things are hidden and his own stand in their spots. Every piece is a flat
-  // cutout of a licensed Adobe Stock photo (art/game/ray/room, ids in art/game/kit/SOURCES.md). Lines marked DRAFT.
+  // cutout of a licensed Adobe Stock photo (art/game/ray/room, ids in art/game/kit/SOURCES.md).
   const RR = 'game/ray/room/';
   const rayRoom = new THREE.Group(); rayRoom.visible = false; scene.add(rayRoom);
   const rayUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
@@ -882,12 +882,20 @@ export function installRoom(stage: HTMLElement): void {
   const desk = stand('desk.webp', 4.4, 3.0, WL + 3.6, FLOOR + 1.5, WB + 2.9, 0);
   const tw = stand('typewriter.webp', 1.9, 1.04, WL + 3.6, FLOOR + 3.0 + 0.42, WB + 3.0, 0);
   rayUses.push({ obj: tw, name: 'The portable typewriter', act: () => { anim(500, sway(tw, 0.03)); openWhat('rriddle-typewriter'); } });
-  rayUses.push({ obj: desk, name: 'Your old desk', act: () => { flick(desk); say('Homework, then the exam, then the badge. Same desk.'); } });   // DRAFT
+  // what he calls his father shows his Loyalty (Script): low, middle, high. Written in the loose-ends thread, OK'd Dec 11.
+  const RAY_DESK = ['The lieutenant marked my answers in red at this desk. He knew all the right answers. He\u2019d had practice.',
+    'I studied for the exam at this desk. My father marked my answers in red. He was always sure of the answers.',
+    'I studied for the sergeant\u2019s exam at this desk. Pop marked my answers in red and said I\u2019d pass. I passed.'];
+  const RAY_DRESSER = ['Mother\u2019s sewing tin, top drawer. Shaw keeps it the way he keeps everything: where nobody looks.',
+    'Mother\u2019s sewing tin is still in the top drawer. My father never moved it. He never moves anything.',
+    'Two shirts, one tie, and Mother\u2019s sewing tin in the top drawer. Pop never moved it.'];
+  const loyal = (): number => { const v = Number(stage.querySelector<HTMLElement>('.night')?.dataset.loyal ?? 2); return v >= 0 && v <= 2 ? v : 2; };
+  rayUses.push({ obj: desk, name: 'Your old desk', act: () => { flick(desk); say(RAY_DESK[loyal()]!); } });
   // the dresser in the back right corner (the filing cabinet's spot) with Mother's radio on top
   const dresser = stand('dresser.webp', 3.4, 3.2, WR - 1.4, FLOOR + 1.6, WB + 2.6, 0);
   const rradio = stand('radio.webp', 2.0, 1.22, WR - 1.4, FLOOR + 3.2 + 0.52, WB + 2.7, 0);
   rayUses.push({ obj: rradio, name: 'Mother\u2019s radio', act: () => { anim(900, (k) => { rradio.rotation.z = Math.sin(k * Math.PI * 8) * 0.012 * (1 - k); }); openWhat('rriddle-radio'); } });
-  rayUses.push({ obj: dresser, name: 'The dresser', act: () => { flick(dresser); say('Two shirts and a tie. Everything else is his.'); } });   // DRAFT
+  rayUses.push({ obj: dresser, name: 'The dresser', act: () => { flick(dresser); say(RAY_DRESSER[loyal()]!); } });
   // the closet in the front right corner: a hatch in its ceiling, a pull string hanging down
   const hatch = new THREE.Group(); hatch.position.set(WR - 2.6, CEIL - 0.03, WF - 2.6); rayRoom.add(hatch);
   { const lid = cutout(shape(300, 300, (g) => { g.beginPath(); g.rect(12, 12, 276, 276); g.fill(); g.stroke(); }), 2.4, 2.4); lid.rotation.x = Math.PI / 2; hatch.add(lid);
@@ -900,7 +908,7 @@ export function installRoom(stage: HTMLElement): void {
   // across the front of the room with the sergeant's shelf of property envelopes behind them. Flat cutouts of licensed
   // Adobe Stock photos (art/game/john/room, ids in art/game/kit/SOURCES.md).
   const JR = 'game/john/room/';
-  const TANK_BUCKET = 'The bucket. Somebody had a worse night than me. Might\u2019ve been me.';   // new line (loose-ends thread), shown to the person with the draft
+  const TANK_BUCKET = 'The bucket. Somebody had a worse night than me. Might\u2019ve been me.';   // loose-ends thread, OK'd Dec 11
   const johnRoom = new THREE.Group(); johnRoom.visible = false; scene.add(johnRoom);
   const johnUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   const jstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
@@ -944,7 +952,6 @@ export function installRoom(stage: HTMLElement): void {
   // safe (Kessler's stays: it's the Deacon's here) and his private ledger on the shelf. Cutouts of licensed Adobe Stock
   // photos (art/game/nora/room; the desk is Ray's, ids in art/game/kit/SOURCES.md).
   const NR = 'game/nora/room/';
-  // (NORA_SAFE, by the safe, is a new line from the loose-ends thread, shown to the person with the draft)
   const noraRoom = new THREE.Group(); noraRoom.visible = false; scene.add(noraRoom);
   const noraUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   const nstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {

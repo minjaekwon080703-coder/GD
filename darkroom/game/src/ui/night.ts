@@ -1,5 +1,6 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
@@ -613,7 +614,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +

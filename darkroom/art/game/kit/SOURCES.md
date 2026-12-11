@@ -24,3 +24,8 @@ Adobe Stock, free tier, licensed with the person's yes. Cut out with `game/tools
 
 - Ray Doyle puppet (Dec 10): 1173601708 (boy in grey suit: head, jacket), 1020500156 (grey suit: legs, sleeves). Free tier.
 - Ray bedroom (Dec 11), art/game/ray/room: cot 262669340, footlocker 211659665, radio 282055855, typewriter 252116692, dresser 272158480, class photo 445719818, desk 537092138. Free tier.
+
+## Character rooms (loose-ends thread, Dec 11, 2026; Adobe Stock free tier)
+- John Doe's drunk tank, art/game/john/room: bars 363924454, slat bench 438515156, bucket 403655213, brick 668155639, envelope 535166474 (also Pruitt's friend's envelope), drain grate 141554100 (cropped, turned), plaster for the tally wall 1574769609 (scratches drawn on).
+- Nora Malone's counting room, art/game/nora/room: adding machine 384211143 (cut out with rembg), ledger stack 1950023073, ledger covers 214748322, chapel window view 572745113. The desk is Ray's (537092138).
+- Harold Pruitt's attorney room, art/game/pruitt/room: sign-in book 134668298 (rows drawn on), frosted glass 313897853, transcript box 258923781. The desk is Ray's.
