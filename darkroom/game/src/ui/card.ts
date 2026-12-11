@@ -77,9 +77,9 @@ function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const r = dice(seed * 17 + 3);
   const ring = j.drunk ? `<img class="jn-ring" src="game/john/ring.webp" alt="" style="left:${Math.round(r() * 30 - 10)}px;top:${Math.round(80 + r() * 50)}px;rotate:${Math.round(r() * 360)}deg">` : '';
   const kiss = nap === 'kiss' ? '<img class="jn-kiss" src="game/john/kiss.webp" alt="">' : '';
-  const bar = nap === 'bar' ? '<div class="jn-bar">THE ANCHOR</div>' : '';
+  const bar = nap === 'bar' ? '<div class="jn-band">THE ANCHOR</div>' : '';
   const sober = `<div class="jn-sober">${v.junk ? '' : `<span class="jn-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`}` +
-    `<div class="jn-nm">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
+    `<div class="jn-nm${(j.drunk ? j.soberName : v.name).length > 12 ? ' long' : ''}">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
     `<div class="jn-ty">${esc((j.drunk ? j.soberType : v.type).toLowerCase())}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
     `<div class="jn-tx${v.long ? ' long' : ''}">${j.drunk ? esc(j.soberText) : v.textHtml}</div></div>`;
   const scrawl = j.drunk ? `<div class="jn-scrawl"><div class="jn-dnm">${esc(v.name.toUpperCase())}${v.up ? '+' : ''}</div><div class="jn-dtx">${v.textHtml}</div></div>` : '';

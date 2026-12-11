@@ -984,15 +984,16 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .jn-linen .jn-pp { background-image: url(/game/john/linen.webp); }
 .jn-linen .jn-pp::after { content: ""; position: absolute; inset: 9px; border: 1.5px solid rgba(150,140,120,.35); }
 .jn-crease { position: absolute; left: 0; right: 0; top: 48%; height: 2px; background: linear-gradient(rgba(0,0,0,.1), rgba(255,255,255,.5)); }
-.jn-bar { position: absolute; left: 14px; right: 14px; top: 10px; height: 24px; border-top: 2px solid #a3242a; border-bottom: 2px solid #a3242a; color: #a3242a; font: 700 11px/24px Georgia, serif; letter-spacing: 3px; text-align: center; opacity: .85; }
+.jn-band { position: absolute; left: 14px; right: 14px; top: 10px; height: 24px; border-top: 2px solid #a3242a; border-bottom: 2px solid #a3242a; color: #a3242a; font: 700 11px/24px Georgia, serif; letter-spacing: 3px; text-align: center; opacity: .85; }
 .jn-sober { position: absolute; inset: 0; }
 .jn-cost { position: absolute; left: 12px; top: 12px; width: 30px; height: 30px; border: 2px solid #4a4744; border-radius: 50%; font-size: 26px; line-height: 30px; text-align: center; rotate: -6deg; }
 .jn-cost.less { color: #2e6b2e; border-color: #2e6b2e; }
 .jn-nm { position: absolute; left: 50px; right: 8px; top: 10px; font-size: 30px; line-height: .95; color: #2e2c2a; }
+.jn-nm.long { font-size: 23px; }
 .jn-ty { position: absolute; left: 18px; top: 58px; font-size: 19px; color: #5b5752; text-decoration: underline; }
-.jn-bar ~ .jn-sober .jn-cost { top: 42px; }
-.jn-bar ~ .jn-sober .jn-nm { top: 40px; }
-.jn-bar ~ .jn-sober .jn-ty { top: 86px; }
+.jn-band ~ .jn-sober .jn-cost { top: 42px; }
+.jn-band ~ .jn-sober .jn-nm { top: 40px; }
+.jn-band ~ .jn-sober .jn-ty { top: 86px; }
 .jn-tx { position: absolute; left: 16px; right: 12px; top: 140px; font-size: 26px; line-height: .95; }
 .jn-tx.long { font-size: 21px; top: 124px; }
 .jn-keys { position: absolute; left: 16px; right: 12px; bottom: 12px; font-size: 19px; color: #5b5752; }
