@@ -9,7 +9,7 @@ import { dice, esc, plain } from './util';
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
 import { HERO_FIT } from '../data/card-fit.gen';
-/** A hero card's own picture, cut from that hero's atlas (art/game/cardart/<hero>.webp), as an inline style; '' if it has none. */
+/** A hero card's own picture, cut from the shared atlas (art/game/cardart/heroes-a/b.webp), as an inline style; '' if it has none. */
 /** Long card text leaves less room under it, so the picture is drawn smaller (measured per card side by tools/card-art-heroes/fit.cjs). */
 // Below .62 the picture would be too small to read, so it stays at .62 and goes faint under the words instead.
 const fit = (id: string): string => { const k = HERO_FIT[id]; return !k ? '' : k >= .62 ? `;scale:${k}` : ';scale:.62;opacity:.28'; };
@@ -17,7 +17,7 @@ function heroArt(hero: string, id: string, kind: string): string {
   const a = HERO_ART[hero], t = a?.tiles[id.replace(/\.(s|d)$/, '')]?.[kind];
   if (!a || !t) return '';
   const k = 2 / 3;
-  return `width:${Math.round(t[2] * k)}px;height:${Math.round(t[3] * k)}px;background:url(game/cardart/${hero}.webp) ${Math.round(-t[0] * k)}px ${Math.round(-t[1] * k)}px/${Math.round(a.w * k)}px ${Math.round(a.h * k)}px no-repeat`;
+  return `width:${Math.round(t[2] * k)}px;height:${Math.round(t[3] * k)}px;background:url(game/cardart/${a.file}.webp) ${Math.round(-t[0] * k)}px ${Math.round(-t[1] * k)}px/${Math.round(a.w * k)}px ${Math.round(a.h * k)}px no-repeat`;
 }
 const HAS_ART = new Set(__CARD_ART__);
 
