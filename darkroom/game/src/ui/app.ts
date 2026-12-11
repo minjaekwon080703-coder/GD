@@ -67,6 +67,7 @@ import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
+import { heldBurn, syncHeld } from './held';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
@@ -579,6 +580,8 @@ function tinHtml(f: Fight): string {
   ui.nerveShown = f.nerve;
   return h + '</button>';
 }
+/** When each match was struck (performance.now), so a redraw doesn't put out a match that is still burning. */
+const MATCH_LIT: number[] = [];
 function matchesHtml(f: Fight): string {
   if (f.hero === 'ray') return cylinderHtml(f);
   if (f.hero === 'nora') return votiveHtml(f);
@@ -587,9 +590,17 @@ function matchesHtml(f: Fight): string {
   const total = Math.max(f.maxNerve, f.nerve);
   const was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
   let h = `<button class="pile matchrow" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} left" title="Your Nerve. Each match pays for 1 point of a card's cost. They all come back next turn.">`;
+  const now = performance.now();
   for (let i = 0; i < Math.min(total, 8); i++) {
-    const spent = i >= f.nerve, fresh = spent && i < was;
-    h += `<i class="mt${spent ? ' spent' : ''}${fresh ? ' flare' : ''}" style="left:${i * (total > 6 ? 17 : 23) + [0, 3, -2, 4, 1][i % 5]!}px;top:${[2, 9, 0, 12, 5][i % 5]}px;--tilt:${[-5, 3, -1, 7, -3][i % 5]}deg"><b class="top"></b><b class="bot"></b>${fresh ? '<b class="fl"></b>' : ''}</i>`;
+    const spent = i >= f.nerve;
+    if (!spent) MATCH_LIT[i] = 0;
+    else if (i < was) MATCH_LIT[i] = now + (i - f.nerve) * 120;   // just spent: it lights now (the next ones a beat later)
+    // the fight redraws many times a second while a turn plays out: a match keeps burning from where it was
+    const lit = MATCH_LIT[i] ?? 0, fresh = spent && lit > 0 && now - lit < 1500;
+    // a match being spent burns: a real flame (the lighter's fire photos) runs down the stick, smoke curls off it,
+    // and every spent match keeps a dying ember at its tip for the rest of the turn
+    const burn = fresh ? `<img class="mfl" src="game/fx/flame-${1 + (i % 3)}.webp" alt=""><img class="mfl m2" src="game/fx/flame-3.webp" alt=""><b class="mglow"></b><b class="smk"></b><b class="smk s2"></b>` : '';
+    h += `<i class="mt${spent ? ' spent' : ''}${fresh ? ' flare' : ''}" style="left:${i * (total > 6 ? 17 : 23) + [0, 3, -2, 4, 1][i % 5]!}px;top:${[2, 9, 0, 12, 5][i % 5]}px;--tilt:${[-5, 3, -1, 7, -3][i % 5]}deg;--d:${fresh ? Math.round(lit - now) : 0}ms"><b class="top"></b><b class="bot"></b>${spent ? '<b class="emb"></b>' : ''}${burn}</i>`;
   }
   ui.nerveShown = f.nerve;
   return h + '</button>';
@@ -981,23 +992,25 @@ function render(): void {
   tickReset(ui.screen === 'fight' && ui.sess ? `fight${ui.sess.no}` : ui.night ? 'night' : ui.screen);
   tickScan(stage, settings.motion);  // every number that changed moves (tick.ts)
   gainsCheck();
+  syncHeld(ui.screen === 'fight' && ui.burning, settings.motion); // the lighter in his hand (held.ts)
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
 // Everything gained during play gets its moment (the person, Dec 11): a card into the deck, an item into
 // a pocket, a keepsake on the thread, a memory, a riddle solved, a matchbook, a favor owed. The night's lists
 // are compared with the last draw; whatever is new pops up where you clicked as a paper slip (tick.ts).
-let gainsWas: { night: Night | null; lists: Record<string, string[]> } = { night: null, lists: {} };
+let gainsWas: { night: string; lists: Record<string, string[]> } = { night: '', lists: {} };
 function gainsCheck(): void {
   const n = ui.night;
-  if (!n) { gainsWas = { night: null, lists: {} }; return; }
+  if (!n) { gainsWas = { night: '', lists: {} }; return; }
   const r = n.run, hero = r.ray ?? r.nora ?? r.john ?? r.pruitt;
   const lists: Record<string, string[]> = {
     deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], memory: [...r.memories],
     riddle: [...(r.office ?? []), ...(hero?.rooms ?? []).map(String)], matchbook: [...(r.matchbooks ?? [])], favor: [...(r.owed ?? [])], unlocked: [...(r.unlocked ?? [])],
   };
-  const was = gainsWas.night === n ? gainsWas.lists : null;
-  gainsWas = { night: n, lists };
+  const key = `${r.hero ?? 'kessler'}:${r.loop}`;   // the night object is replaced on every step; the loop is what matters
+  const was = gainsWas.night === key ? gainsWas.lists : null;
+  gainsWas = { night: key, lists };
   if (!was || !settings.motion) return;
   const say: string[] = [];
   for (const [k, now] of Object.entries(lists)) {
@@ -1731,7 +1744,7 @@ function clickCard(uid: number, mode?: 'cancel' | 'tear'): void {
   const card = f.hand.find((c) => c.uid === uid);
   if (!card) return;
   const sl = grabSlot(uid);
-  if (ui.burning) { ui.burning = false; act({ t: 'lighter', uid }, sl); return; }
+  if (ui.burning) { ui.burning = false; heldBurn(); act({ t: 'lighter', uid }, sl); return; }
   if (ui.rayPick === 'pencil') { ui.rayPick = null; act({ t: 'keep', id: 'pencil', uid }, sl); return; }
   const both = ui.rayPick === 'pitch';
   if (both) { ui.rayPick = null; act({ t: 'play', uid, face: 'both', ...(targetOf(f) ? { target: targetOf(f)!.key } : {}) }, sl); return; }
@@ -2021,7 +2034,7 @@ function onClick(ev: MouseEvent): void {
       ui.picking = null;
       if (s.fight.usedKeepsakes.includes('lighter')) toast('The lighter is spent for this fight.');
       else if (!s.fight.hand.length) toast('No cards in your hand to burn.');
-      else ui.burning = !ui.burning;
+      else { ui.burning = !ui.burning; if (ui.burning) audio.sfx('lighter'); } // the lid flicks open and it lights
       break;
     case 'stance': if (s && el.dataset.s) act({ t: 'stance', s: el.dataset.s as Stance }, null); break;
     case 'end': ui.burning = false; ui.picking = null; if (s) act({ t: 'end' }, null); break;
@@ -2073,6 +2086,8 @@ export function startApp(): void {
       else return;
       render();
     });
+    // right-click puts the held lighter back on its thread
+    stage.addEventListener('contextmenu', (ev) => { if (!ui.burning) return; ev.preventDefault(); ui.burning = false; render(); });
     document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
     fitStage();
     installTips(stage);

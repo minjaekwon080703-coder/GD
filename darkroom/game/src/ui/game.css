@@ -1181,3 +1181,63 @@ span[data-tick="cash"] { font-size: 22px !important; }
 @keyframes tick-gain { 0% { opacity: 0; transform: scale(.4) translateY(12px); } 10% { opacity: 1; transform: scale(1.15) translateY(-4px); }
   18% { transform: scale(1) translateY(-6px); } 78% { opacity: 1; transform: translateY(-26px); } 100% { opacity: 0; transform: translateY(-60px); } }
 @media (prefers-reduced-motion: reduce) { .tick-gain { animation-duration: .01s; opacity: 1; } }
+
+/* ---------------------------------------------------------------- a Nerve match being spent: it really burns (the person, Dec 11) */
+.mt.flare, .mt.flare .top, .mt.flare .bot { animation-duration: 1.5s; animation-delay: var(--d, 0ms); }
+.mt .mfl { position: absolute; left: -16px; top: -62px; width: 52px; height: 84px; object-fit: contain; pointer-events: none; transform-origin: 50% 92%;
+  filter: grayscale(.85) brightness(1.5) contrast(1.15); mix-blend-mode: screen; opacity: 0; animation: mflame 1.5s ease-out var(--d, 0ms) forwards; }
+.mt .mfl.m2 { left: -8px; top: -36px; width: 36px; height: 56px; animation-name: mflame2; }
+@keyframes mflame {
+  0% { opacity: 0; transform: scale(.15, .1); } 8% { opacity: 1; transform: scale(1.35, 1.3) skewX(-8deg); }
+  20% { transform: scale(1, 1.1) skewX(6deg) translateY(6px); } 35% { transform: scale(1.1, .95) skewX(-5deg) translateY(22px); }
+  52% { opacity: 1; transform: scale(.9, 1.05) skewX(5deg) translateY(44px); } 70% { opacity: .95; transform: scale(.75, .85) skewX(-4deg) translateY(66px); }
+  86% { opacity: .7; transform: scale(.45, .5) translateY(82px); } 100% { opacity: 0; transform: scale(.15, .15) translateY(90px); } }
+@keyframes mflame2 { 0%, 6% { opacity: 0; transform: scale(.2); } 14% { opacity: .9; transform: scale(1.2) skewX(10deg); }
+  40% { transform: scale(.9) skewX(-8deg) translateY(26px); } 75% { opacity: .7; transform: scale(.6) translateY(64px); } 100% { opacity: 0; transform: scale(.2) translateY(84px); } }
+/* the light it throws on the table around it */
+.mt .mglow { position: absolute; left: -40px; top: -50px; width: 100px; height: 120px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,236,200,.55), rgba(255,220,170,.18) 55%, rgba(0,0,0,0)); mix-blend-mode: screen;
+  animation: mglow 1.5s ease-out var(--d, 0ms) forwards; }
+@keyframes mglow { 0% { opacity: 0; } 10% { opacity: 1; translate: 0 0; } 30% { opacity: .8; } 45% { opacity: 1; } 60% { opacity: .75; translate: 0 40px; } 100% { opacity: 0; translate: 0 80px; } }
+/* smoke: two grey threads curling up off the burnt head */
+.mt .smk { position: absolute; left: 4px; top: -20px; width: 12px; height: 40px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(closest-side, rgba(190,190,190,.55), rgba(150,150,150,0)); filter: blur(2px);
+  animation: msmoke 2.6s ease-out calc(var(--d, 0ms) + .5s) forwards; }
+.mt .smk.s2 { left: 0; animation-delay: calc(var(--d, 0ms) + .9s); animation-duration: 2.9s; }
+@keyframes msmoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6, .6); } 15% { opacity: .9; }
+  50% { transform: translate(-10px, -60px) scale(1.4, 1.6) rotate(-12deg); opacity: .6; } 100% { opacity: 0; transform: translate(8px, -130px) scale(2.4, 2.6) rotate(10deg); } }
+/* a spent match keeps a dying ember at its tip */
+.mt .emb { position: absolute; left: 6px; top: 26px; width: 8px; height: 8px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,226,190,.95), rgba(214,120,80,.65) 45%, rgba(0,0,0,0) 72%); filter: blur(.5px);
+  animation: memb 2.4s ease-in-out infinite alternate; }
+.mt.flare .emb { animation: memb-in 1.5s linear var(--d, 0ms) backwards, memb 2.4s ease-in-out calc(var(--d, 0ms) + 1.5s) infinite alternate; }
+@keyframes memb { 0% { opacity: .35; scale: .8; } 100% { opacity: .8; scale: 1.15; } }
+@keyframes memb-in { 0%, 80% { opacity: 0; } 100% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .mt .mfl, .mt .mglow, .mt .smk { display: none; } .mt .emb { animation: none; opacity: .6; } }
+
+/* ---------------------------------------------------------------- the lighter in his hand (held.ts): it follows the pointer, flame first */
+.held-lighter { position: absolute; left: -35px; top: 26px; width: 60px; height: 105px; z-index: 380; pointer-events: none; transform-origin: 35px 100px;
+  filter: drop-shadow(0 10px 10px rgba(0,0,0,.85)); animation: hl-in .28s ease-out; }
+.held-lighter .hl-body { position: absolute; left: 0; top: 0; width: 60px; height: 105px; }
+.held-lighter .hl-fire { position: absolute; left: 13px; top: -30px; width: 44px; height: 64px; transform-origin: 50% 100%; rotate: var(--bend, 0deg); }
+.held-lighter .hl-fire img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: grayscale(.85) brightness(1.55) contrast(1.15);
+  mix-blend-mode: screen; transform-origin: 50% 100%; animation: hl-flick .16s ease-in-out infinite alternate; }
+.held-lighter .hl-fire img.f2 { inset: 22px 8px 0; width: auto; height: auto; animation-duration: .11s; animation-direction: alternate-reverse; }
+.held-lighter .hl-glow { position: absolute; left: -60px; top: -90px; width: 180px; height: 180px; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255,236,200,.42), rgba(255,220,170,.12) 55%, rgba(0,0,0,0)); animation: hl-glow 1.3s ease-in-out infinite alternate; }
+.held-lighter.near .hl-fire { scale: 1.25 1.4; }
+.held-lighter.near .hl-glow { opacity: 1.4; scale: 1.25; }
+.held-lighter.dip { animation: hl-dip .36s ease-in forwards; }
+.held-lighter.still .hl-fire img, .held-lighter.still .hl-glow { animation: none; }
+@keyframes hl-in { 0% { opacity: 0; scale: .6; } 100% { opacity: 1; scale: 1; } }
+@keyframes hl-flick { 0% { transform: scale(1, 1) skewX(-3deg); } 100% { transform: scale(.92, 1.08) skewX(4deg); } }
+@keyframes hl-glow { 0% { opacity: .75; } 100% { opacity: 1; } }
+@keyframes hl-dip { 0% { transform: translateY(0); opacity: 1; } 55% { transform: translateY(-26px) scale(1.06); opacity: 1; } 100% { transform: translateY(30px) scale(.85); opacity: 0; } }
+/* while it's in his hand: no pointer arrow, the empty thread shows where it goes back, and a card held over starts to brown */
+html.holding #stage, html.holding #stage * { cursor: none !important; }
+html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5); }
+.f-slot.scorch .cd { filter: drop-shadow(0 9px 11px rgba(0,0,0,.85)) sepia(.55) brightness(.78) contrast(1.15) !important; animation: scorch-quiver .12s linear infinite alternate; }
+.f-slot.scorch::after { content: ''; position: absolute; left: 6%; right: 6%; bottom: 2%; height: 34%; pointer-events: none; border-radius: 40% 40% 8px 8px;
+  background: radial-gradient(ellipse at 50% 100%, rgba(40,22,10,.75), rgba(120,70,30,.35) 45%, rgba(0,0,0,0) 75%); mix-blend-mode: multiply; }
+@keyframes scorch-quiver { 0% { translate: 0 0; } 100% { translate: .6px -.6px; } }
+@media (prefers-reduced-motion: reduce) { .held-lighter, .held-lighter * { animation: none !important; } .f-slot.scorch .cd { animation: none; } }
