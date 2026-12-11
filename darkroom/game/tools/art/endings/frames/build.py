@@ -36,6 +36,18 @@ SPEC = {
   'two-names': [('r_pst1', (.05, .15, 1, 1)), ('r_type3', (.05, .1, .95, .95)), ('r_steps0', (0, .2, 1, 1)), ('r_type4', (.1, .05, .95, .85)), ('r_door4', (.15, .1, .9, .95)), ('r_sun1', (0, .1, 1, 1))],
   'ray-too-many-loops': [('r_table0', (0, 0, 1, 1)), ('r_cof2', (.2, 0, 1, .9)), ('r_rain1', (0, 0, 1, 1)), ('r_kc4', (.05, .1, .6, .85))],
  },
+ 'kessler': {
+  'confession': [('m_nb2', (.2, .3, 1, 1)), ('k_cst3', (0, .12, 1, 1)), ('k_psd4', (0, 0, 1, 1)), ('g_cap', (0, 0, .6, 1)), ('r_dt0', (.45, .1, 1, .95)), ('m_sun4', (.15, .1, 1, .95))],
+  'half-truth': [('u_cc0', (0, .55, .55, 1)), ('v_pen4', (.01, .08, .48, .93)), ('k_press1', (0, 0, .85, .82)), ('t_cg0', (.3, .64, .85, 1))],
+  'silenced': [('m_crate5', (0, .08, 1, .8)), ('m_pier2', (0, 0, 1, .88)), ('r_pw1', (.2, .2, .85, .95))],
+  'burned': [('r_key0', (.1, 0, .9, 1)), ('r_zip0', (0, 0, 1, 1)), ('o_smk2', (.1, 0, .9, .9)), ('o_clk1', (.25, .2, .7, .8))],
+  'new-fixer': [('r_back1', (.3, .25, 1, 1)), ('o_lch4', (.05, 0, .95, .8)), ('s_clk2', (.05, .1, .65, .9))],
+  'silent-dawn': [('p_hook0', (0, .05, .45, .6)), ('p_cor1', (0, 0, 1, 1)), ('t_fog3', (0, 0, 1, 1))],
+  'too-late': [('s_pol2', (0, 0, 1, 1)), ('s_pol0', (.3, .2, .9, .62)), ('k_psd5', (0, .05, 1, 1)), ('p_court1', (.28, .17, .75, .83))],
+  'erased': [('u_sh4', (.1, .3, .85, 1)), ('o_st2', (.2, .3, 1, 1))],
+  'too-many-loops': [('u_cal0', (.2, .53, .82, .85)), ('r_dt1', (0, 0, .46, 1)), ('q_door3', (0, 0, 1, 1)), ('s_bar0', (.5, .55, 1, 1))],
+  'silent-dawn:walk': [('v_cor0', (0, 0, 1, 1))],   # frame 0 when he walked in instead of hanging up (ending.ts FRAME_ALT)
+ },
 }
 # Cross-link glimpse frames (src/data/crosslinks.ts ENDING_GLIMPSE): appended after the hero's cells; ending.ts puts each one
 # at the glimpse's place (second from last before the governor's call frame).

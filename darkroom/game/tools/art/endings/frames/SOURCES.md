@@ -101,3 +101,39 @@ Captured through a browser at 1280 px, cropped 4:3, greyed and grained by build.
 - g_couple (John, the-last-note): StateLibQld 1 132107 Young couple at the Bushwacker's Ball, Bellvue Hotel, Brisbane, 1940.jpg (Public domain)
 - g_typ5 (Nora, he-walks-in): Nationale kampioenschap typen in Den Haag, blinde typist, Bestanddeelnr 906-7442.jpg (CC0)
 - g_walk1 (Ray, two-names): Man with beard and top hat walking along a road (in Bundoran) (22786682296).jpg (No restrictions)
+
+## Kessler (SPEC 'kessler', art/game/kessler/end-frames.webp)
+- m_nb2: Pen-writing-notes-studying.jpg (CC0)
+- k_cst3: Shay and McIntyre, counsel for Hains Brothers (on steps of courthouse, New York) LCCN2014682377.jpg (PD), cropped below the caption
+- k_psd4: Drouin Shire Secretary Thomas J. Ryan (behind desk) talking to Councillor Frederick Lilley (6173537493).jpg (No restrictions)
+- g_cap (confession glimpse): Italy. (A man smoking a cigarette) - NARA - 541741.tif (PD), cropped left of the wall writing
+- r_dt0: StateLibQld 1 212612 Presenter and guests at 4WK radio station, Warwick, ca.1940.jpg (PD), cropped to the wall telephone
+- m_sun4: Sunrise over the Bay of Bangkok.jpg (CC0)
+- u_cc0: Carbon Copy of Typed Letter from Alvey A. Adee ... (page 2).jpg (PD), cropped to the REGISTERED stamp
+- v_pen4: Brooklyn Kings County Penitentiary, Crown Street, Main Entrance (stereo, left half) (No restrictions)
+- k_press1: Press room of the Planet newspaper, Richmond, Virginia LCCN90706966.jpg (PD), cropped above the masthead
+- t_cg0: Cumann na mBan July 23, 1921.jpg (PD), cropped to the hats below the placards
+- m_crate5: WEST SIDE, LOADING DOCK, WITH CHERRY SHIPPING CRATES - Flathead Lake Cherry Growers Association Warehouse (HABS) (PD)
+- m_pier2: Fred C Palmer rough sea and pier Herne Bay.jpg (PD), caption cropped off
+- r_pw1: Watch and Medals of James Shuttleworth, item 3.jpg (PD)
+- r_key0: Skeletonkey.png (CC0)
+- r_zip0: Zippo-Lighter Gold-Dust w brass-insert.jpg (PD)
+- o_smk2: 2017-365-91 Smoking Candle (33401913500).jpg (CC0)
+- o_clk1: A clock hangs on a wall of roofless house in Moore, Okla., May 26, 2013 (PD)
+- r_back1: Falstaff Room, view northwest, bar and mural - Providence Biltmore Hotel (HABS) (PD)
+- o_lch4: Cockfight chair (Reading Chair), ca. 1720-30 (CH 18431709-6).jpg (PD)
+- s_clk2: Clock in the bell tower of the basilica of chiquinquira.jpg (CC0)
+- p_hook0: Magneto wall telephone 1917 open.jpg (PD), cropped to the receiver on its hook
+- p_cor1: Fremantle Prison 1899 Main corridor.jpg (PD)
+- t_fog3: Morning fog (51806352462).jpg (CC0)
+- v_cor0 (silent-dawn, walked-in version of frame 0): Corridor of main building (14157882867).jpg (No restrictions)
+- s_pol2: 台北南警察署.jpg (PD)
+- s_pol0: Bell telephone magazine (1946) (14752902671).jpg (PD), cropped to the desks
+- k_psd5: Hinman at his desk - DPLA - 2b9c2fc9b4503cca565b3fa6ba775a81.jpg (PD)
+- p_court1: St. Louis Police Lantern Slides- Courtroom. - DPLA (No restrictions), cropped inside the slide mount
+- u_sh4: Extending Shadow by using a hat on a stick.jpg (CC0)
+- o_st2: Great Holm Milton Keynes at night.jpg (CC0)
+- u_cal0: WallCalendar.jpg (PD), cropped below the year
+- r_dt1: Bell telephone magazine (1945) (14756313005).jpg (No restrictions), cropped to the desk stand telephone
+- q_door3: Puddle Treading in the City (52528741786).jpg (CC0)
+- s_bar0: Cerveceria La Mayor (Unsplash).jpg (CC0), cropped to the stools

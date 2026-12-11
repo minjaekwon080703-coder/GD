@@ -333,10 +333,15 @@ const FRAME_ART: Partial<Record<EndingId, [atlas: string, cells: number[]]>> = {
   'new-books': ['game/nora/end-frames.webp', [11, 12, 13, 14]], 'he-walks-in': ['game/nora/end-frames.webp', [15, 16, 17, 18, 24, 19, 20]], 'nora-too-many-loops': ['game/nora/end-frames.webp', [21, 22, 23]],
   'wrong-man': ['game/ray/end-frames.webp', [0, 1, 2, 3]], 'fathers-name': ['game/ray/end-frames.webp', [4, 5, 6, 7]], 'like-father': ['game/ray/end-frames.webp', [8, 9, 10, 11]],
   'two-names': ['game/ray/end-frames.webp', [12, 13, 14, 15, 22, 16, 17]], 'ray-too-many-loops': ['game/ray/end-frames.webp', [18, 19, 20, 21]],
+  confession: ['game/kessler/end-frames.webp', [0, 1, 2, 3, 4, 5]], 'half-truth': ['game/kessler/end-frames.webp', [6, 7, 8, 9]], silenced: ['game/kessler/end-frames.webp', [10, 11, 12]],
+  burned: ['game/kessler/end-frames.webp', [13, 14, 15, 16]], 'new-fixer': ['game/kessler/end-frames.webp', [17, 18, 19]], 'silent-dawn': ['game/kessler/end-frames.webp', [20, 21, 22]],
+  'too-late': ['game/kessler/end-frames.webp', [23, 24, 25, 26]], erased: ['game/kessler/end-frames.webp', [27, 28]], 'too-many-loops': ['game/kessler/end-frames.webp', [29, 30, 31, 32]],
 };
-const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4, 'game/nora/end-frames.webp': 5, 'game/ray/end-frames.webp': 4 };
-const framePic = (id: EndingId, k: number, look: string): string | null => {
-  const a = FRAME_ART[id], cell = a?.[1][k];
+// Silent dawn's first frame changes when he walks in instead of hanging up (framesFor): that version has its own cell.
+const FRAME_ALT: Partial<Record<EndingId, number>> = { 'silent-dawn': 33 };
+const FRAME_ROWS: Record<string, number> = { 'game/pruitt/end-frames.webp': 4, 'game/john/end-frames.webp': 4, 'game/nora/end-frames.webp': 5, 'game/ray/end-frames.webp': 4, 'game/kessler/end-frames.webp': 6 };
+const framePic = (id: EndingId, k: number, look: string, alt = false): string | null => {
+  const a = FRAME_ART[id], cell = alt ? FRAME_ALT[id] : a?.[1][k];
   if (!a || cell === undefined) return null;
   const rows = FRAME_ROWS[a[0]] ?? 4, col = cell % 6, row = Math.floor(cell / 6);
   return `<i style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:4/3;translate:0 -50%;background:url(${a[0]}) ${col * 20}% ${rows > 1 ? (row * 100) / (rows - 1) : 0}% / 600% ${rows * 100}% no-repeat;filter:${look}"></i>`;
@@ -350,7 +355,7 @@ const sheetPic = (id: EndingId): string => {
 };
 const pic = (f: Frame | 'photo', id: EndingId, k = -1): string => (f === 'photo'
   ? (PHOTO[id] ? `<img src="${B(PHOTO[id]!)}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : sheetPic(id))
-  : framePic(id, k, f.look ?? DIM) ?? `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
+  : framePic(id, k, f.look ?? DIM, id === 'silent-dawn' && k === 0 && f.at === 'precinct') ?? `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
 
 /** The ending on screen at frame `at` (0 = the first frame; the last is the photo). */
 export function endingHtml(id: EndingId, how: 'hang' | 'walk' | undefined, at: number): string {
