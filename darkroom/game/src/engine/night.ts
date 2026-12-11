@@ -5,7 +5,7 @@ import { CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_MEANS_CLUE, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
-  type Lane, type StopKind, type SuspectId,
+  ITEMS, type ItemDef, type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
@@ -22,6 +22,12 @@ import {
   KESSLER_ROUTE, LOYALTY, PATROL_LIFT_HEAT, POP, RAY_ENDINGS, RAY_ITEMS, RAY_KEEPSAKE_LINE, RAY_KEEPSAKES, RAY_PAWN_KEEPSAKES, RAY_RIDDLE_ANSWER, RAY_RIDDLE_LINES,
   RAY_RIDDLE_PRIZE, RAY_RIDDLES, ROUTE_HURT, TELETYPE_ROWS, TEN_OCLOCK, loyaltyTier, type RayRiddle,
 } from '../data/ray-night';
+import { NORA_REWARDS, NORA_STARTING_DECK } from '../data/nora';
+import {
+  HIDEOUTS, HIDEOUT_SHOWN, LOST_FOUND_ROWS, NORA_ENDINGS, NORA_ITEMS, NORA_KEEPSAKE_LINE, NORA_PAWN_KEEPSAKES, NORA_RIDDLE_ANSWER, NORA_RIDDLE_PRIZE, NORA_RIDDLES,
+  OLD_DEBT, SIGHTING, STRANGER, SUSPECT_AT, TIER_NAME, TRAIL_KINDS, TRAIL_SHOWN, UNDERTOW, undertowTier, type Hideout, type NoraRiddle,
+} from '../data/nora-night';
+import { DEACONS_MEN, DEWEY_CORNER, DEWEY_DODGE, DEWEY_ENDS, DEWEY_MARKS, NORA_ARRIVE, NORA_CAST, NORA_ITEM_LINES, NORA_NOBODIES, NORA_RIDDLE_ROWS, PRINTER } from '../data/nora-lines';
 import { LOYALTY_MOVES, RAY_ARRIVE, RAY_CAST, RAY_F2F_LOST, KESSLER_F2F_OPENER, RAY_ITEM_LINES, SHAW_TO_RAY, SHAWS_MEN, TYPING_POOL } from '../data/ray-lines';
 
 // ---------- what a night is made of ----------
@@ -81,6 +87,52 @@ export interface Run {
   hero?: Hero;
   /** Ray Doyle's run (only when hero is 'ray'). */
   ray?: RayRun;
+  /** Nora Malone's run (only when hero is 'nora'). */
+  nora?: NoraRun;
+}
+/** What Nora keeps from loop to loop (Gameplay.md, Nora Malone): the Undertow, old debts, her riddles, Dewey. */
+export interface NoraRun {
+  /** The Undertow, hidden like Guilt: 0 to 100. Never resets at dawn. */
+  undertow: number;
+  /** Old debts: each suspect she has broken (by enemy id) starts every later fight with this many Owed marks. */
+  debts: Record<string, number>;
+  /** Counting-room riddles solved, in order. */
+  rooms: NoraRiddle[];
+  /** She has seen Dewey alive (the twist has landed). */
+  seen?: boolean;
+  /** She has cornered him at least once (Stranger's grave needs never). */
+  cornered?: boolean;
+  /** What she did last loop that Dewey dodges, and where he hid. */
+  lastDewey?: 'ferry' | 'dirt' | 'shallow' | 'lost';
+  lastHide?: StopKind;
+  /** Cards the bay has kept for good out of her starting deck (past 60, at dawn). */
+  kept: string[];
+  /** Her Undertow has passed 30 at least once (the first sighting's trigger). */
+  wentDeep?: boolean;
+  /** The first time the bay took a card / kept one (the script's teaching beats play once). */
+  bayTaught?: boolean;
+  keptTaught?: boolean;
+}
+/** Nora's night: Dewey's trail, sightings, once-a-night things. */
+export interface NoraNight {
+  /** Dewey's trail tonight: stops he passes through, and when he leaves each. */
+  trail: { kind: StopKind; after: number }[];
+  /** Where he can be cornered tonight (null before she has seen him). */
+  hide: Hideout | null;
+  /** Trail marks found tonight, by stop kind. */
+  marks: StopKind[];
+  /** Sightings tonight (marks found, plus the chapel window's 1). */
+  sightings: number;
+  /** She has cornered Dewey tonight (one a night). */
+  met: boolean;
+  /** Kessler has crossed her path tonight. */
+  kessler?: boolean;
+  /** The envelope on the blotter (the Deacon's bills on loop 1, petty cash later) is gone tonight. */
+  blotter?: boolean;
+  /** The stranger's trade is done tonight. */
+  stranger?: boolean;
+  /** She played Blackmail on someone tonight (Dewey dodges it). */
+  dirt?: boolean;
 }
 /** What Ray keeps from loop to loop (Gameplay.md, Ray Doyle): Loyalty, the trail cards he has learned, his bedroom riddles. */
 export interface RayRun {
@@ -112,9 +164,10 @@ export interface RayNight {
 }
 /** The nine endings (Concept v1.md), in the gallery's order. */
 export const ENDINGS = ['confession', 'too-late', 'burned', 'new-fixer', 'silent-dawn', 'silenced', 'half-truth', 'too-many-loops', 'erased'] as const;
-export type EndingId = (typeof ENDINGS)[number] | (typeof RAY_ENDINGS)[number];
+export type EndingId = (typeof ENDINGS)[number] | (typeof RAY_ENDINGS)[number] | (typeof NORA_ENDINGS)[number];
 /** The ending path's choices: Crane's confession, Shaw walking up, the voice's final call, the Deacon's drawer, the Confess card. */
-export type SceneKind = 'crane' | 'shaw' | 'call' | 'negative' | 'confess' | 'ray-clue' | 'ray-kessler' | 'ray-carbon';
+export type SceneKind = 'crane' | 'shaw' | 'call' | 'negative' | 'confess' | 'ray-clue' | 'ray-kessler' | 'ray-carbon'
+  | 'nora-dewey' | 'nora-walk' | 'nora-ferry' | 'nora-books' | 'nora-stranger';
 /** Follow the stray cat this many times (one a loop) and it leads you to the stash (DRAFT). */
 export const CAT_STEPS = 3;
 export const CAT_STASH = 30;
@@ -193,12 +246,21 @@ export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r
 /** Item pockets: three, and a fourth once the office cabinet is open. */
 export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') || n.run.ray?.rooms.includes('typewriter') ? 1 : 0);
 /** The starting deck of whoever is playing. */
-export const startDeck = (run: Run): readonly string[] => (run.hero === 'ray' ? RAY_STARTING_DECK : STARTING_DECK);
+export const startDeck = (run: Run): readonly string[] => {
+  if (run.hero === 'ray') return RAY_STARTING_DECK;
+  if (run.hero !== 'nora') return STARTING_DECK;
+  // The bay keeps what it takes past 60: those copies are gone from her starting deck for good.
+  const out = [...NORA_STARTING_DECK];
+  for (const id of run.nora?.kept ?? []) { const i = out.indexOf(id); if (i >= 0) out.splice(i, 1); }
+  return out;
+};
 const lockedKeepsake = (run: Run, id: string): boolean => Object.entries(OFFICE_KEEPSAKES).some(([r, k]) => k === id && !solved(run, r as Riddle));
 export const newRun = (hero: Hero = 'kessler'): Run => ({
   loop: 1, nerveBonus: 0, memories: [], seen: { studio: false, pub: false }, sightings: [], guilt: 0,
   ...(hero === 'ray' ? { hero, ray: { loyalty: LOYALTY.start, trail: [], rooms: [] } } : {}),
+  ...(hero === 'nora' ? { hero, nora: { undertow: 0, debts: {}, rooms: [], kept: [] } } : {}),
 });
+export const isNora = (n: { run: Run }): boolean => n.run.hero === 'nora';
 export const isRay = (n: { run: Run }): boolean => n.run.hero === 'ray';
 /** The toughs that can stand over a new nobody after a warning. */
 export const GUARDS = ['dock-thug', 'hired-muscle', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug'] as const;
@@ -230,7 +292,7 @@ export interface StopState {
   heatWas?: number;
 }
 
-export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | 'coyle' | 'guard' | 'shaw' | 'final' | 'kessler' | SuspectId;
+export type FightSource = 'street' | 'ambush' | 'bar' | 'moreau' | 'choirboy' | 'side' | 'coyle' | 'guard' | 'shaw' | 'final' | 'kessler' | 'dewey' | SuspectId;
 export type SuspectFate = 'not met' | 'broken' | 'walked' | 'paid off';
 export type Mode =
   | { m: 'map' }
@@ -316,6 +378,8 @@ export interface Night {
   ending?: EndingId;
   /** Ray Doyle's night (only when the run's hero is 'ray'). */
   ray?: RayNight;
+  /** Nora Malone's night (only when the run's hero is 'nora'). */
+  nora?: NoraNight;
   /** How Silent dawn came: he hung up on the final call, or put the Confess card down. */
   endHow?: 'hang' | 'walk';
   stats: NightStats;
@@ -330,7 +394,7 @@ export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guil
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
   | { t: 'fight'; a: FightAction }
-  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' }
+  | { t: 'fightItem'; id: 'bandage' | 'snub-nose' | 'coffee' | 'speed-loader' | 'smelling-salts' | 'handcuffs' | 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money'; target?: number }
   | { t: 'endFight' }
   | { t: 'take'; i: number }
   /** On the reward screen, instead of a card: upgrade one card in the deck, or cut one out. */
@@ -349,13 +413,16 @@ export type NightAction =
   | { t: 'carry'; id: string | null }
   | { t: 'boon'; pick: Boon; id?: string }
   /** A choice in a scene (Crane's confession, Shaw, the final call, the Deacon's drawer, the Confess card). */
-  | { t: 'scene'; pick: string }
+  | { t: 'scene'; pick: string; uid?: number }
   /** The accusation on the case board: whose photo is in the WHO slot with all three clues tied to it. */
   | { t: 'accuse'; who: string }
   /** Ray's bedroom riddles, solved from the room (no time). */
   | { t: 'rayRiddle'; which: RayRiddle; answer?: string }
   /** Ray's call-box key: once a night, the desk tells him Kessler's next stop. */
   | { t: 'callbox' }
+  /** Nora's counting-room riddles, the envelope on the blotter, the stranger's trade. */
+  | { t: 'noraRiddle'; which: NoraRiddle; answer?: string }
+  | { t: 'blotter' }
   | { t: 'dev'; do: 'clock' | 'cash' | 'heat' | 'dawn' | 'place' | 'nerve' | 'draw' | 'clues' | 'accused' | 'stage2' | 'guilt' | 'negative'; n?: number; kind?: StopKind };
 
 export interface NightStep { state: Night; events: Event[]; error?: string }
@@ -396,7 +463,7 @@ export function walkOptions(n: Night): WalkOption[] {
   return lanesOf(n.map, n.row + 1).map((lane) => {
     const crossed = n.row === 0 || !n.lane ? 0 : lanesCrossed(n.map, n.row, n.lane, lane);
     const minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0)) : NIGHT.walkLane;
-    const free = false;
+    const free = crossed > 0 && !!n.nora && n.keepsakes.includes('ferry-timetable') && !n.ferryUsed; // Nora's ferry timetable
     return { lane, stop: stopAt(n.map, n.row + 1, lane)!, crossed, minutes, rolls: crossed > 0 ? 2 : 1, cab: crossed > 0 && (n.items.includes('cab-fare') || n.items.includes('patrol-lift')), free };
   });
 }
@@ -440,13 +507,14 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: startDeck(run).map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + 1,
-    keepsakes: [run.hero === 'ray' ? 'badge' : 'lighter'], items: [],
+    keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
     choirboyDown: false, drop: null, crane: false,
-    flashbackTaken: false, coffee: 0, ferryUsed: false, ...(run.loop >= 2 && run.hero !== 'ray' ? { boon: { open: true } } : {}), // Ray has no voice on the phone
+    flashbackTaken: false, coffee: 0, ferryUsed: false, ...(run.loop >= 2 && run.hero !== 'ray' && run.hero !== 'nora' ? { boon: { open: true } } : {}), // Ray and Nora have no voice on the phone
     ...(run.hero === 'ray' ? { ray: { word: 0, marks: [], met: false, hurt: [], clues: [] } } : {}),
+    ...(run.hero === 'nora' ? { nora: { trail: [], hide: null, marks: [], sightings: run.nora?.rooms.includes('window') ? 1 : 0, met: false } } : {}),
     stats: { stops: 0, fightsWon: 0, fightsLost: 0, ambushes: 0, cashEarned: 0, cardsAdded: [], memoriesEarned: [], moreau: 'not met', suspects: { vivian: 'not met', whitcomb: 'not met', deacon: 'not met', nobody: 'not met' }, choirboy: false },
     log: [],
   };
@@ -472,6 +540,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (solved(run, 'crossword')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) s.up = true; // the office's street map
   // Ray's cadet notebook (the class photo): Kessler's stops in the first rows show face-up every night.
   if (run.ray?.rooms.includes('photo')) for (const row of n.map.rows.slice(0, NIGHT.streetMapRows)) for (const s of row) if (KESSLER_ROUTE.some((r) => r.kind === s.kind)) s.up = true;
+  if (n.nora) deweysNight(n);
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -486,6 +555,15 @@ export function nextNight(n: Night, seed: string): Night {
   const best = mostPlayed(n);
   if (best) run.shawMoves = [...(n.run.shawMoves ?? []), best].slice(-NIGHT.shawMemories);
   if (n.crane && !n.craneSaved) run.craneDied = true; else delete run.craneDied;
+  if (run.nora && run.nora.undertow >= UNDERTOW.under) {
+    // Past 60, at dawn, the bay keeps one card from her deck for good.
+    const nr = run.nora = structuredClone(run.nora);
+    const left = startDeck(run);
+    if (left.length > UNDERTOW.keptFloor) {
+      const [i] = nextInt(seedRng(`${seed}/bay${run.loop}`), 0, left.length - 1);
+      nr.kept.push(left[i]!);
+    }
+  }
   return newNight(run, seed, n.settings);
 }
 
@@ -518,7 +596,11 @@ function dawnCheck(n: Night): boolean {
   say(n, 'head', "Six o'clock. The night is over.");
   // The last loop ends with nothing settled: Too many loops, or Erased at the worst Guilt.
   if (n.ray && !n.ray.met && n.run.ray && !n.run.ray.lastF2F) n.run.ray.lastF2F = 'missed';
-  if (!n.ending && n.run.loop >= NIGHT.loopLimit) endWith(n, isRay(n) ? 'ray-too-many-loops' : n.run.guilt >= NIGHT.worstGuilt ? 'erased' : 'too-many-loops');
+  if (n.nora && n.run.nora && !n.ending) {
+    const nr = n.run.nora;
+    if (n.nora.hide && !n.nora.met) nr.lastDewey = n.nora.marks.includes('waterfront') || n.path.some(([r, l]) => stopAt(n.map, r, l)?.kind === 'waterfront') ? 'ferry' : n.nora.dirt ? 'dirt' : noraTier(n) === 0 ? 'shallow' : nr.lastDewey;
+  }
+  if (!n.ending && n.run.loop >= NIGHT.loopLimit) endWith(n, isRay(n) ? 'ray-too-many-loops' : isNora(n) ? (n.run.nora?.cornered ? 'nora-too-many-loops' : 'strangers-grave') : n.run.guilt >= NIGHT.worstGuilt ? 'erased' : 'too-many-loops');
   return true;
 }
 
@@ -535,8 +617,10 @@ function endWith(n: Night, id: EndingId): void {
 
 const sideOk = (d: CardDef, side: FightKind | null): boolean => !side || d.side === side || d.side === 'both' || (!!d.twin && sideOk(CARDS[d.twin]!, side));
 /** The reward pool of whoever is playing. */
-const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? RAY_REWARDS : REWARD_POOL);
+const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? RAY_REWARDS : isNora(n) ? NORA_REWARDS : REWARD_POOL);
 const silverOf = (n: Night): readonly CardDef[] => poolOf(n).filter((d) => d.paper === 'silver');
+/** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
+export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : ITEMS);
 
 /** Roll `count` different cards. `rules[i]` narrows slot i; paper comes from the odds table. */
 function rollCards(n: Night, odds: readonly (readonly [string, number])[], rules: ((d: CardDef) => boolean)[], why: string): Offer[] {
@@ -611,6 +695,14 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
       memories: src === 'kessler' ? [...rr.trail] : [],
     } satisfies Partial<FightSetup>);
   }
+  if (n.nora && n.run.nora) {
+    // Nora: no lie memories; the books remember instead (old debts). The Undertow and Dewey's trail come in.
+    const no = n.nora, nr = n.run.nora;
+    Object.assign(setup, {
+      hero: 'nora', undertow: nr.undertow, sightings: no.sightings, debts: nr.debts, memories: [],
+      sawDewey: no.trail.filter((t) => n.clock > t.after && SUSPECT_AT[t.kind]).map((t) => SUSPECT_AT[t.kind]!),
+    } satisfies Partial<FightSetup>);
+  }
   if (src === 'final') {
     // Only the final fight takes the clue memories and the Negative.
     setup.memories = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'the-negative'].filter((id) => n.run.memories.includes(id));
@@ -621,6 +713,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   n.mode = { m: 'fight', src, stage };
   const extra: Event[] = [];
   if (n.ray) return [...rayOpeners(n, src, encounter), ...step.events];
+  if (n.nora) return [...noraOpeners(n, src, encounter), ...step.events];
   const once = (n.run.once ??= {});
   if (suspect && !once.askedLighter && n.deck.some((c) => c.id === 'matchbook')) {
     once.askedLighter = true;
@@ -733,6 +826,10 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const out = rayArrive(n, stop.kind);
     if (out) return out;
   }
+  if (n.nora) {
+    const out = noraArrive(n, stop.kind, row, lane);
+    if (out) return out;
+  }
 
   if (stop.kind === 'phone') {
     // The phone booth: it rings as you pass. The voice, cryptic; sometimes it offers a favor (Gameplay.md).
@@ -788,7 +885,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (stop.kind === 'pawn') {
     // The shelf holds one card of each paper he sells (silver is never sold).
     s.cards = (['newsprint', 'casefile', 'photo'] as const).flatMap((paper) => rollCards(n, [[paper, 1]], [() => true], `Pawn shop, ${paper}`)).map((o) => ({ ...o, price: CARD_PRICE[CARDS[o.id]!.paper]! }));
-    const forSale = n.ray ? RAY_PAWN_KEEPSAKES : KEEPSAKES.filter((k) => !lockedKeepsake(n.run, k.id)).map((k) => k.id);
+    const forSale = n.ray ? RAY_PAWN_KEEPSAKES : n.nora ? NORA_PAWN_KEEPSAKES : KEEPSAKES.filter((k) => !lockedKeepsake(n.run, k.id)).map((k) => k.id);
     const [mixed, rng] = shuffle(n.rng, forSale.filter((id) => !n.keepsakes.includes(id)));
     n.rng = rng;
     s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
@@ -852,6 +949,12 @@ function endFight(n: Night): Event[] {
   for (const c of r.newCards) n.deck.push({ uid: n.nextUid++, id: c.id });
   if (r.heat) addHeat(n, r.heat, 'In the fight');
   say(n, r.outcome === 'won' ? 'good' : 'bad', `Fight with ${name}: ${r.outcome}. ${r.turns} turn${r.turns === 1 ? '' : 's'}, ${r.minutes} minutes off the clock (${r.minutesLost} lost to hits and costs).`);
+  if (n.nora && r.undertow !== undefined) {
+    noraUndertow(n, r.undertow - n.run.nora!.undertow, '');
+    if (r.blackmail) n.nora.dirt = true;
+    if (r.under && !n.run.nora!.bayTaught) { n.run.nora!.bayTaught = true; say(n, 'stop', 'Something\u2019s gone from my hand. I didn\u2019t put it down. I can smell the bay. That\u2019s what it\u2019s like down there, Dewey. You don\u2019t let go of things. They\u2019re taken.'); }
+  }
+  if (mode.src === 'dewey') return deweyFought(n, r);
   if (n.ray) {
     if (r.word !== undefined && r.word > n.ray.word) say(n, 'bad', `Word gets round: a cop with a tin is asking questions (Word ${r.word}).`);
     if (r.word !== undefined) n.ray.word = r.word;
@@ -883,15 +986,24 @@ function endFight(n: Night): Event[] {
       n.stats.fightsWon++; n.coyleDown = true;
       n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
       say(n, 'good', `Iron Mike Coyle is down. $${NIGHT.miniBossCash} from his coat. "All right. He's back of the crates."`);
-      const hook = n.ray ? 'coyle-brass' : CARGO_HOOK;
+      const hook = n.ray ? 'coyle-brass' : n.nora ? 'tide-chart' : CARGO_HOOK;
       if (!n.keepsakes.includes(hook)) {
-        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(hook); say(n, 'good', n.ray ? RAY_KEEPSAKE_LINE[hook]! : 'His cargo hook is on the boards. You keep it.'); }
-        else { n.drop = hook; say(n, 'stop', `${n.ray ? 'His brass knuckles are' : 'His cargo hook is'} on the boards, and you are carrying four keepsakes. One has to stay behind.`); }
+        if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(hook); say(n, 'good', n.ray ? RAY_KEEPSAKE_LINE[hook]! : n.nora ? NORA_KEEPSAKE_LINE[hook]! : 'His cargo hook is on the boards. You keep it.'); }
+        else { n.drop = hook; say(n, 'stop', `${n.ray ? 'His brass knuckles are' : n.nora ? 'His tide chart is' : 'His cargo hook is'} on the boards, and you are carrying four keepsakes. One has to stay behind.`); }
       }
       if (dawnCheck(n)) return [];
       n.fight = null;
       const silver = silverOf(n);
       n.later = [{ id: silver[int(n, 0, silver.length - 1)]!.id }];
+      if (n.nora) {
+        // Coyle, falling: the body they pulled out was a stranger. Crane lives, and talks about Dewey from loop 3.
+        n.craneSaved = true;
+        say(n, 'stop', `Coyle: ${NORA_CAST.coyle!['He falls']![0]!}`);
+        say(n, 'stop', `Crane: ${NORA_CAST.crane![n.run.loop >= 3 ? 'About Dewey (loop 3 on)' : 'About Dewey (loops 1-2)']![0]!}`);
+        n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
+        delete n.later;
+        return [];
+      }
       if (n.ray) {
         // Crane won't confess to Ray ("Get me someone who wasn't there"), but he lives, and goes to the precinct himself.
         n.craneSaved = true;
@@ -966,7 +1078,7 @@ function endFight(n: Night): Event[] {
   }
 
   if (mode.src === 'moreau') {
-    if (!n.ray) for (const lie of r.honestLies) {
+    if (!n.ray && !n.nora) for (const lie of r.honestLies) {
       const mem = LIE_MEMORIES[lie];
       if (mem && !n.run.memories.includes(mem)) { n.run.memories.push(mem); n.stats.memoriesEarned.push(mem); say(n, 'good', `A memory to keep: ${CARDS[mem]!.name}.`); }
     }
@@ -975,6 +1087,7 @@ function endFight(n: Night): Event[] {
       n.stats.moreau = 'broken';
       n.stats.fightsWon++;
       if (n.ray) { say(n, 'good', 'Moreau breaks.'); if (dawnCheck(n)) return []; return rayClue(n, 'moreau', rewardCards(n, 'interrogation')); }
+      if (n.nora) { noraBroke(n, 'moreau', !!r.clean); if (dawnCheck(n)) return []; n.fight = null; n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: 'Moreau talks. Take one.' }; return []; }
       if (!n.run.memories.includes(MOREAU_MEANS_CLUE)) { n.run.memories.push(MOREAU_MEANS_CLUE); n.stats.memoriesEarned.push(MOREAU_MEANS_CLUE); say(n, 'good', 'Moreau breaks. The Means clue is yours to keep: How I did it.'); }
       if (dawnCheck(n)) return [];
       n.fight = null;
@@ -995,7 +1108,7 @@ function endFight(n: Night): Event[] {
 
   if (isSuspect(mode.src)) {
     const id = mode.src, def = SUSPECTS[id], st = n.suspects[id];
-    if (!n.ray) for (const lie of r.honestLies) {
+    if (!n.ray && !n.nora) for (const lie of r.honestLies) {
       const mem = LIE_MEMORIES[lie];
       if (mem && !n.run.memories.includes(mem)) { n.run.memories.push(mem); n.stats.memoriesEarned.push(mem); say(n, 'good', `A memory to keep: ${CARDS[mem]!.name}.`); }
     }
@@ -1008,6 +1121,17 @@ function endFight(n: Night): Event[] {
     if (r.outcome === 'won') {
       st.broken = true; n.stats.suspects[id] = 'broken'; n.stats.fightsWon++;
       if (n.ray) { say(n, 'good', `${def.short} talks.`); if (dawnCheck(n)) return []; return rayClue(n, id, rewardCards(n, 'interrogation')); }
+      if (n.nora) {
+        noraBroke(n, f.enemies[0]!.def, !!r.clean);
+        if (dawnCheck(n)) return [];
+        n.fight = null;
+        n.later = rewardCards(n, 'interrogation');
+        // The Deacon's drawer, open to the deepest bookkeeper he ever had (The new books).
+        if (id === 'deacon' && n.run.nora!.undertow >= UNDERTOW.books) { n.mode = { m: 'scene', k: 'nora-books' }; return []; }
+        n.mode = { m: 'reward', cards: n.later, why: `${def.short} talks. Take one.` };
+        delete n.later;
+        return [];
+      }
       // Stage 1: as soon as the nobody is caught, Shaw walks up to close the case (until he has been beaten once).
       if (id === 'nobody' && !n.run.stage2) n.shawNext = true;
       // The Deacon after 3:15 with Crane dead: keep the Negative, burn it, or (at the worst Guilt) take Crane's chair.
@@ -1041,7 +1165,8 @@ function endFight(n: Night): Event[] {
       n.cash += NIGHT.miniBossCash; n.stats.cashEarned += NIGHT.miniBossCash;
       say(n, 'good', `The Choirboy is down. $${NIGHT.miniBossCash} from his pockets, and the back room is open.`);
       const hymnal = n.ray ? 'pitch-pipe' : HYMNAL;
-      if (!n.keepsakes.includes(hymnal)) {
+      if (n.nora) say(n, 'stop', `The Choirboy: ${NORA_CAST.choirboy!['He falls']![0]!}`);
+      else if (!n.keepsakes.includes(hymnal)) {
         if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(hymnal); say(n, 'good', n.ray ? RAY_KEEPSAKE_LINE[hymnal]! : 'He drops his hymnal. You keep it.'); }
         else { n.drop = hymnal; say(n, 'stop', `He drops his ${n.ray ? 'pitch pipe' : 'hymnal'}, and you are carrying four keepsakes. One has to stay behind.`); }
       }
@@ -1245,6 +1370,193 @@ function rayRiddle(n: Night, which: RayRiddle, answer: string | undefined): stri
   return null;
 }
 
+// ---------- Nora Malone (Gameplay.md, Nora Malone; Script - Nora Malone) ----------
+
+/** Nora's Undertow tier tonight: 0 Shallow, 1 Deep, 2 Under. */
+export const noraTier = (n: { run: Run }): 0 | 1 | 2 => undertowTier(n.run.nora?.undertow ?? 0);
+const noraLine = (n: Night, xs: readonly string[] | undefined): string | undefined => (xs?.length ? xs[int(n, 0, xs.length - 1)] : undefined);
+
+/** Move the Undertow (night level). Crossing 30 for the first time is what lets her see Dewey. */
+function noraUndertow(n: Night, d: number, why: string): void {
+  const nr = n.run.nora;
+  if (!nr || !d) return;
+  const was = nr.undertow, tier = noraTier(n);
+  nr.undertow = Math.max(0, Math.min(100, was + d));
+  if (why) say(n, 'roll', `${why}: Undertow ${d > 0 ? '+' : ''}${nr.undertow - was} (now ${nr.undertow}).`);
+  else say(n, 'roll', `Undertow ${d > 0 ? '+' : ''}${nr.undertow - was} in the fight (now ${nr.undertow}).`);
+  if (nr.undertow >= UNDERTOW.deep) nr.wentDeep = true;
+  const now = noraTier(n);
+  if (now > tier) say(n, 'stop', now === 1 ? 'The water\u2019s at my knees now. It\u2019s always a little colder after.' : 'It\u2019s at my chin. It\u2019s very calm under here, Dewey.');
+  if (now < tier) say(n, 'stop', 'I can feel the floor under my feet again. Just.');
+}
+
+/** Tonight's Dewey: where he hides (dodging whatever she did last loop) and the trail he leaves on the way there. */
+function deweysNight(n: Night): void {
+  const no = n.nora!, nr = n.run.nora!;
+  if (!nr.seen) return;
+  // He moves his hiding place: never where he was last loop, and away from the ferry if she came to it.
+  const avoid = new Set<StopKind>([...(nr.lastHide ? [nr.lastHide] : []), ...(nr.lastDewey === 'ferry' ? ['waterfront' as StopKind] : [])]);
+  const onMap = new Set(n.map.rows.flat().map((x) => x.kind));
+  const pool = HIDEOUTS.filter((h) => !avoid.has(h.kind) && onMap.has(h.kind));
+  const hide = (pool.length ? pool : HIDEOUTS)[int(n, 0, (pool.length ? pool : HIDEOUTS).length - 1)]!;
+  no.hide = hide;
+  // His trail: up to 4 marks at other stops, each left an hour or two before he hides.
+  const kinds = TRAIL_KINDS.filter((k) => k !== hide.kind && onMap.has(k));
+  const [mixed, rng] = shuffle(n.rng, kinds);
+  n.rng = rng;
+  no.trail = mixed.slice(0, 4).map((kind, i) => ({ kind, after: Math.max(20, hide.from - 60 * (4 - i) - int(n, 0, 30)) }));
+  // The deeper she is, the more of his trail shows on the map.
+  const shown = no.trail.slice(0, TRAIL_SHOWN[noraTier(n)]).map((t) => t.kind);
+  if (no.sightings >= HIDEOUT_SHOWN || noraTier(n) === 2) shown.push(hide.kind);
+  for (const row of n.map.rows) for (const x of row) if (shown.includes(x.kind)) x.up = true;
+  say(n, 'roll', `Dewey tonight: hides at ${STOP_NAME[hide.kind].toLowerCase()} ${clockLabel(hide.from)} to ${clockLabel(hide.to)}; trail ${no.trail.map((t) => `${STOP_NAME[t.kind].toLowerCase()} after ${clockLabel(t.after)}`).join(', ')}.`);
+}
+
+/** Nora steps onto a stop: her arrival line, Kessler crossing her path, Dewey's sighting, his trail, cornering him, the stranger. */
+function noraArrive(n: Night, kind: StopKind, row: number, lane: Lane): Event[] | null {
+  void row; void lane;
+  const no = n.nora!, nr = n.run.nora!, tier = noraTier(n);
+  const key = kind === 'waterfront' && no.hide?.kind === 'waterfront' ? 'ferry' : kind;
+  const arrive = NORA_ARRIVE[key]?.[tier]?.[n.run.loop >= 3 ? 1 : 0];
+  if (arrive && kind !== 'fight') say(n, 'stop', arrive);
+  // Kessler meets her once a night, a figure crossing her path on his own walk.
+  const k = KESSLER_ROUTE.find((r) => r.kind === kind && n.clock >= r.from && n.clock <= r.to);
+  if (k && !no.kessler) {
+    no.kessler = true;
+    const K = NORA_CAST.kessler!;
+    say(n, 'stop', `Kessler: ${(n.run.loop >= 2 ? K['Deja vu']![0]!.replace(/^.*From loop 2: "?/, '').replace(/"$/, '') : K['First meeting']![0]!)}`);
+    if (nr.seen && n.run.loop >= 3) say(n, 'stop', `Kessler: ${K['If she tells him Dewey\'s alive']![0]!.replace(/^\(a long pause\)\s*/, '')}`);
+  }
+  // The first sighting: the first night her Undertow has passed 30, or loop 3, at the first stop after 2:10.
+  if (!nr.seen && n.clock >= SIGHTING.clock && (nr.wentDeep || n.run.loop >= SIGHTING.loop)) {
+    nr.seen = true;
+    n.mode = { m: 'scene', k: 'nora-dewey' };
+    n.pending = { row, lane };
+    return [];
+  }
+  if (!no.hide) return phoneStranger(n, kind);
+  // Cornering him: he's here.
+  if (kind === no.hide.kind && n.clock >= no.hide.from && n.clock <= no.hide.to && !no.met) {
+    no.met = true; nr.cornered = true;
+    say(n, 'stop', `${clockLabel(n.clock)}. ${no.hide.where[0]!.toUpperCase()}${no.hide.where.slice(1)}. Dewey.`);
+    return begin(n, 'dewey', 'dewey');
+  }
+  if (kind === no.hide.kind && !no.met) {
+    const dodge = DEWEY_DODGE.find((d) => d[0]!.startsWith(nr.lastDewey === 'ferry' ? 'She came to the ferry' : nr.lastDewey === 'dirt' ? 'She used his dirt' : nr.lastDewey === 'lost' ? 'She cornered him and lost' : 'She stayed shallow'));
+    say(n, 'stop', n.clock < no.hide.from ? 'Not yet. A cup on the table, still clean. Somebody\u2019s expected.' : `Gone. ${dodge?.[1]?.replace(/^\((note|note on the rail|across the street)\)\s*/, '') ?? 'Gone.'}`);
+  }
+  // A trail mark: he's been and gone.
+  const t = no.trail.find((x) => x.kind === kind);
+  if (t && n.clock > t.after && !no.marks.includes(kind)) {
+    no.marks.push(kind); no.sightings++;
+    const mark = DEWEY_MARKS[(no.marks.length - 1) % DEWEY_MARKS.length]!;
+    say(n, 'good', `${mark[1]} (Sightings ${no.sightings}.)`);
+    if (no.sightings === HIDEOUT_SHOWN) {
+      for (const r of n.map.rows) for (const x of r) if (x.kind === no.hide.kind) x.up = true;
+      say(n, 'good', `I know where you\u2019ll be, Dewey. ${no.hide.where[0]!.toUpperCase()}${no.hide.where.slice(1)}, ${clockLabel(no.hide.from)}.`);
+    }
+  }
+  return phoneStranger(n, kind);
+}
+/** Nora's phone booth has no voice on it: a stranger in a turned-up collar offers a trade (his face is never shown). */
+function phoneStranger(n: Night, kind: StopKind): Event[] | null {
+  if (kind === 'precinct') { say(n, 'stop', 'The precinct. The lantern over the door is lit. Nothing in there for me. Not yet.'); n.mode = { m: 'map' }; return []; }
+  if (kind !== 'phone') return null;
+  n.clock += NIGHT.phoneMinutes;
+  if (n.nora!.stranger || n.keepsakes.includes('press-card') || (n.run.unlocked ?? []).includes('press-card')) { say(n, 'stop', 'The phone booth. It doesn\u2019t ring. Nobody calls me.'); n.mode = { m: 'map' }; return []; }
+  n.mode = { m: 'scene', k: 'nora-stranger' };
+  return [];
+}
+
+/** The shared cast's lines as she sits down or squares up (Script, section 4). */
+function noraOpeners(n: Night, src: FightSource, encounter: string): Event[] {
+  const out: Event[] = [];
+  if (src === 'dewey') {
+    out.push({ t: 'say', who: 'dewey', text: DEWEY_CORNER['Sitting down']![0]! });
+    return out;
+  }
+  const key = src === 'moreau' || isSuspect(src) ? src : encounter === 'choirboy' ? 'choirboy' : encounter === 'coyle' ? 'coyle' : encounter;
+  const cast = NORA_CAST[key];
+  if (cast) {
+    const was = n.run.failed?.[failKey(src, encounter)];
+    const mine = was && was.loop < n.run.loop ? Object.entries(cast).find(([k]) => k.startsWith("Nora's opener") && k.includes(was.how === 'beat' ? 'beat' : 'walked')) : undefined;
+    if (mine) out.push({ t: 'say', who: 'nora', text: mine[1][0]! });
+    const open = (cast.Opener ?? cast['The fight starts'] ?? cast['She finds him'])?.[0];
+    if (open) out.push({ t: 'say', who: 'them', text: open });
+    const enemy = ENCOUNTERS[encounter]?.enemies[0];
+    if (enemy && n.run.nora!.debts[enemy] && cast['Old debt']) out.push({ t: 'say', who: 'them', text: cast['Old debt']![0]! });
+    if (n.run.loop >= DEJA_VU_LOOP && cast['Deja vu (loop 5)']) out.push({ t: 'say', who: 'them', text: cast['Deja vu (loop 5)']![0]! });
+    return out;
+  }
+  if (encounter === 'deacons-men') { const l = noraLine(n, DEACONS_MEN['Fight starts']); if (l) out.push({ t: 'say', who: 'them', text: l }); }
+  const nob = Object.entries(NORA_NOBODIES).find(([k]) => ENCOUNTERS[encounter]?.enemies[0] && ENEMIES[ENCOUNTERS[encounter]!.enemies[0]!]!.name.toLowerCase().includes(k.replace(/^the /i, '').split(' ')[0]!.toLowerCase()));
+  if (nob && src === 'nobody') out.push({ t: 'say', who: 'them', text: n.run.loop >= DEJA_VU_LOOP ? nob[1].dejaVu : nob[1].opener });
+  return out;
+}
+
+/** A suspect broke: the books remember (old debts), and a clean break off Whitcomb's or Vivian's table leaves a keepsake. */
+function noraBroke(n: Night, enemyId: string, clean: boolean): void {
+  const nr = n.run.nora!;
+  nr.debts[enemyId] = Math.max(nr.debts[enemyId] ?? 0, clean ? OLD_DEBT.clean : OLD_DEBT.broken);
+  const name = ENEMIES[enemyId]?.name ?? 'He';
+  const about = NORA_CAST[enemyId]?.['About Dewey'];
+  if (about) say(n, 'stop', `${name}: ${about[nr.seen && about.length > 2 ? 2 : nr.undertow >= UNDERTOW.deep && about.length > 1 ? 1 : 0]!.replace(/^\((Shallow|Deep|after she's seen him)\)\s*/, '')}`);
+  if (clean) {
+    noraUndertow(n, -UNDERTOW.clean, 'A clean break');
+    const prize = enemyId === 'whitcomb' ? 'cufflink' : enemyId === 'vivian' ? 'hatpin' : null;
+    if (prize && !n.keepsakes.includes(prize)) {
+      unlock(n, prize);
+      if (n.keepsakes.length < NIGHT.keepsakeSlots) { n.keepsakes.push(prize); say(n, 'good', NORA_KEEPSAKE_LINE[prize]!); }
+      else { n.drop = prize; say(n, 'stop', `${NORA_KEEPSAKE_LINE[prize]!} I'm carrying four keepsakes. One has to stay behind.`); }
+    }
+  }
+  say(n, 'good', `${name} is in the books now. ${clean ? 'Three lines, in red.' : 'Two lines.'} The books remember.`);
+}
+
+/** After cornering Dewey (Script, section 5, How cornering him ends). */
+function deweyFought(n: Night, r: ReturnType<typeof fightResult>): Event[] {
+  const nr = n.run.nora!, no = n.nora!;
+  nr.lastHide = no.hide?.kind;
+  if (r.outcome !== 'won') {
+    if (r.outcome !== 'dawn') n.stats.fightsLost++;
+    nr.lastDewey = 'lost';
+    say(n, 'bad', `Dewey: ${DEWEY_CORNER.Bolt![1] ?? DEWEY_CORNER.Bolt![0]!}`);
+    if (r.outcome === 'knockedOut') n.clock += FIGHT.knockoutSleep;
+    return afterFight(n);
+  }
+  n.stats.fightsWon++;
+  if (dawnCheck(n)) return [];
+  n.fight = null;
+  const proof = nr.rooms.includes('ledger');
+  if (r.blackmail && proof) {
+    say(n, 'stop', `Dewey: ${DEWEY_ENDS['He breaks to Blackmail']!}`);
+    endWith(n, 'called-in');
+    return [];
+  }
+  n.mode = { m: 'scene', k: proof && noraTier(n) === 0 && !r.blackmail ? 'nora-walk' : 'nora-ferry' };
+  return [];
+}
+
+/** The counting room's riddles: the hymn board, the adding machine, the chapel window, then the private ledger. */
+function noraRiddle(n: Night, which: NoraRiddle, answer: string | undefined): string | null {
+  const nr = n.run.nora!;
+  if (!NORA_RIDDLES.includes(which) || nr.rooms.includes(which)) return 'Already open';
+  if (which === 'ledger' && !nr.rooms.includes('window')) return 'Behind that page, a ledger I\u2019ve never been allowed to see';
+  if (which === 'window' && !nr.rooms.includes('adder')) return 'The page is in his locked drawer';
+  const want = (NORA_RIDDLE_ANSWER as Record<string, string>)[which];
+  if (want && (answer ?? '').toUpperCase().replace(/\s/g, '') !== want) return which === 'hymns' ? 'The cash box stays shut' : which === 'adder' ? 'The drawer doesn\u2019t give' : 'Not that page';
+  nr.rooms.push(which);
+  const prize = NORA_RIDDLE_PRIZE[which];
+  if (prize.keepsake) {
+    unlock(n, prize.keepsake);
+    if (!n.keepsakes.includes(prize.keepsake) && n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push(prize.keepsake);
+  }
+  if (which === 'window' && n.nora) n.nora.sightings++;
+  say(n, 'good', NORA_RIDDLE_ROWS.find((r) => r[0]!.toLowerCase().includes(which === 'hymns' ? 'hymn' : which === 'adder' ? 'adding' : which === 'window' ? 'window' : 'private'))?.[2] ?? 'It opens.');
+  if (which === 'ledger' && !nr.seen) { nr.seen = true; say(n, 'stop', 'He\u2019s alive. He\u2019s been alive the whole time. From tomorrow I\u2019m not looking for who drowned you, Dewey. I\u2019m looking for you.'); }
+  return null;
+}
+
 // ---------- stops ----------
 
 function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' }>): string | Event[] {
@@ -1381,13 +1693,13 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
         n.deck = n.deck.filter((x) => x !== twin);
         if (twin.up) c.up = true;
         c.finish = 'double';
-        s.note = n.ray ? `${TYPING_POOL['Carbon copy']} ${name} has a carbon copy.` : `Two negatives on one print: ${name} is double-exposed.`;
+        s.note = n.ray ? `${TYPING_POOL['Carbon copy']} ${name} has a carbon copy.` : n.nora ? `${PRINTER['Two-colour print']} ${name}: a two-colour print.` : `Two negatives on one print: ${name} is double-exposed.`;
       } else {
         if (!c.up) return 'Only a developed (upgraded) card can be pushed';
         const roll = int(n, 1, 3);
-        if (roll === 1) { c.finish = 'solar'; s.note = n.ray ? `${TYPING_POOL['Red ribbon']} ${name}, in red.` : `${name} comes out solarized.`; }
-        else if (roll === 2) { c.finish = 'fog'; c.fades = true; s.note = n.ray ? `${TYPING_POOL['Struck out']} ${name}, struck out.` : `${name} comes out fogged.`; }
-        else { c.was = c.id; c.id = 'wound'; c.up = false; c.finish = 'ruined'; delete c.fades; s.note = n.ray ? `The page jams and tears in the platen. ${name} is ruined: a Wound for the night.` : `${name} goes black in the tray. Ruined: a Wound for the night.`; }
+        if (roll === 1) { c.finish = 'solar'; s.note = n.ray ? `${TYPING_POOL['Red ribbon']} ${name}, in red.` : n.nora ? `${PRINTER['Gilt edge']} ${name}, gilt-edged.` : `${name} comes out solarized.`; }
+        else if (roll === 2) { c.finish = 'fog'; if (n.nora) delete c.fades; else c.fades = true; s.note = n.ray ? `${TYPING_POOL['Struck out']} ${name}, struck out.` : n.nora ? `${PRINTER.Overprinted} ${name}, overprinted.` : `${name} comes out fogged.`; }
+        else { c.was = c.id; c.id = 'wound'; c.up = false; c.finish = 'ruined'; delete c.fades; s.note = n.ray ? `The page jams and tears in the platen. ${name} is ruined: a Wound for the night.` : n.nora ? `The plate slips and smears. ${name} is ruined: a Wound for the night.` : `${name} goes black in the tray. Ruined: a Wound for the night.`; }
       }
       n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
@@ -1416,15 +1728,16 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       s.note = `Bought ${CARDS[o.id]!.name}.`;
       break;
     }
-    case 'pawn/item': case 'diner/item': {
+    case 'pawn/item': case 'diner/item': case 'chapel/item': {
       const it = ITEM[a.id ?? ''];
-      if (!it || it.at !== s.kind || (n.ray ? !RAY_ITEMS.includes(it) : RAY_ITEMS.includes(it))) return 'Not sold here';
+      if (!it || it.at !== s.kind || !heroItems(n).includes(it)) return 'Not sold here';
       if (s.kind === 'pawn' && s.sold.includes(it.id)) return 'Sold'; // DRAFT (invented): one of each item a visit
       if (n.items.length >= pocketsOf(n)) return 'Your pockets are full';
       if (!spend(price(n, it.price))) return 'Not enough cash';
       pay(); s.sold.push(it.id);
       n.items.push(it.id);
       s.note = `Bought: ${it.name}.`;
+      if (s.kind === 'chapel') pay();
       break;
     }
     case 'pawn/keepsake': {
@@ -1440,12 +1753,14 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
         n.keepsakes.push(id);
       }
       pay(); s.keepsakes[a.i!] = null;
-      s.note = n.ray ? RAY_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : `Bought: ${KEEPSAKES.find((k) => k.id === id)!.name}.`;
+      s.note = n.ray ? RAY_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.nora ? NORA_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : `Bought: ${KEEPSAKES.find((k) => k.id === id)!.name}.`;
       break;
     }
     case 'pawn/tip':
       if (s.sold.includes('tip')) return 'He has told you what he knows';
-      if (!spend(price(n, PRICE.tip))) return 'Not enough cash';
+      // Nora pays for a tip with a page of the Deacon's books, not cash: it pulls her down.
+      if (n.nora) noraUndertow(n, UNDERTOW.tip, 'Working his books for a tip');
+      else if (!spend(price(n, PRICE.tip))) return 'Not enough cash';
       pay(); s.sold.push('tip');
       flip(n, NIGHT.tipRows, 'A tip from the informant');
       s.note = `The face-down pins in the next ${NIGHT.tipRows} rows are turned over.`;
@@ -1586,6 +1901,23 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     say(n, 'stop', `${SIDE_CASE[id]!.title}: ${SIDE_CASE[id]!.note}`);
     return done();
   }
+  if (action.t === 'noraRiddle' || action.t === 'blotter') {
+    if (!n.nora) return fail('Not tonight');
+    if (n.mode.m !== 'map') return fail('Not now');
+    if (action.t === 'blotter') {
+      // The envelope on the blotter: the Deacon's bills on loop 1, the adding machine's petty cash after.
+      if (n.nora.blotter || !(n.run.loop === 1 || n.run.nora!.rooms.includes('adder'))) return fail('Nothing on the blotter');
+      n.nora.blotter = true;
+      const loop1 = n.run.loop === 1;
+      n.cash += loop1 ? UNDERTOW.billsDollars : UNDERTOW.pettyCashDollars;
+      say(n, 'stop', loop1 ? 'I take it. It sits in my purse like something washed up.' : 'Ten dollars of his petty cash. I don\u2019t have to take it. I take it.');
+      noraUndertow(n, loop1 ? UNDERTOW.bills : UNDERTOW.pettyCash, 'The Deacon\u2019s money');
+      return done();
+    }
+    const why = noraRiddle(n, action.which, action.answer);
+    return why ? fail(why) : done();
+  }
+  if (n.nora && (action.t === 'riddle' || action.t === 'accuse' || action.t === 'boon' || action.t === 'rayRiddle' || action.t === 'callbox')) return fail('Not in Nora\'s night');
   if (action.t === 'rayRiddle' || action.t === 'callbox') {
     if (!n.ray) return fail('Not tonight');
     if (n.mode.m !== 'map') return fail('Not now');
@@ -1699,6 +2031,48 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         endWith(n, 'fathers-name'); return done();
       case 'ray-carbon/burn': endWith(n, 'like-father'); return done();
       case 'ray-carbon/leave': say(n, 'stop', 'I fold the carbon back into my coat. Not tonight.'); n.mode = { m: 'map' }; return done();
+      // ---- Nora ----
+      case 'nora-dewey/on': {
+        // The sighting is over: carry on to the stop she was walking to. From tomorrow, his trail shows.
+        const p = n.pending; n.pending = null; n.mode = { m: 'map' };
+        return done(p ? arrive(n, p.row, p.lane) : []);
+      }
+      case 'nora-walk/walk': endWith(n, 'he-walks-in'); return done();
+      case 'nora-ferry/go': endWith(n, 'the-ferry'); return done();
+      case 'nora-ferry/hold':
+        if (!n.run.nora!.rooms.includes('ledger')) return fail('Hold him with what?');
+        say(n, 'stop', `Dewey: ${DEWEY_ENDS['He breaks to Blackmail']!}`);
+        noraUndertow(n, UNDERTOW.tip, 'His own book, read back to him');
+        endWith(n, 'called-in'); return done();
+      case 'nora-ferry/not':
+        say(n, 'stop', 'The ferry horn. When it stops, the rail\u2019s empty. I nearly had you.');
+        n.run.nora!.lastDewey = 'lost'; n.mode = { m: 'map' }; return done();
+      case 'nora-books/take': endWith(n, 'new-books'); return done();
+      case 'nora-books/close':
+        say(n, 'stop', 'I close the drawer. Not tonight. Not his chair.');
+        n.mode = { m: 'reward', cards: n.later ?? [], why: 'The Deacon talks. Take one.' }; delete n.later;
+        if (!n.mode.cards.length) n.mode = { m: 'map' };
+        return done();
+      case 'nora-stranger/card': case 'nora-stranger/cash': case 'nora-stranger/heat': case 'nora-stranger/no': {
+        n.nora!.stranger = true;
+        if (pick === 'no') { say(n, 'stop', 'I shake my head. When I look up, the booth is empty, and the receiver\u2019s swinging.'); n.mode = { m: 'map' }; return done(); }
+        if (pick === 'cash') { if (n.cash < STRANGER.cash) return fail('Not enough cash'); n.cash -= STRANGER.cash; }
+        if (pick === 'heat') addHeat(n, STRANGER.heat, 'The stranger\u2019s price');
+        if (pick === 'card') {
+          // He picks it, sight unseen (never a Wound).
+          const can = n.deck.filter((x) => x.id !== 'wound');
+          if (!can.length) return fail('Nothing he wants');
+          const [k, r2] = nextInt(n.rng, 0, can.length - 1); n.rng = r2;
+          const c = action.uid !== undefined ? n.deck.find((x) => x.uid === action.uid) ?? can[k]! : can[k]!;
+          n.deck = n.deck.filter((x) => x !== c);
+          say(n, 'stop', `He takes ${CARDS[c.id]!.name} without looking at it.`);
+        }
+        unlock(n, 'press-card');
+        if (n.keepsakes.length < NIGHT.keepsakeSlots) n.keepsakes.push('press-card'); else n.drop = 'press-card';
+        say(n, 'good', NORA_KEEPSAKE_LINE['press-card']!);
+        n.mode = { m: 'map' };
+        return done();
+      }
       default: return fail('Not one of the choices');
     }
   }
@@ -1738,13 +2112,15 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (action.t === 'fight' || action.t === 'fightItem') {
         if (action.t === 'fightItem' && !n.items.includes(action.id)) return fail("You don't have that");
         const fa: FightAction = action.t === 'fight' ? action.a
-          : action.id === 'speed-loader' || action.id === 'smelling-salts' || action.id === 'handcuffs' ? { t: 'ray-item', id: action.id } : { t: 'item', id: action.id };
+          : action.id === 'speed-loader' || action.id === 'smelling-salts' || action.id === 'handcuffs' ? { t: 'ray-item', id: action.id }
+          : action.id === 'candle-stub' || action.id === 'sealed-envelope' || action.id === 'holy-water' || action.id === 'hush-money' ? { t: 'nora-item', id: action.id, ...(action.target !== undefined ? { target: action.target } : {}) }
+          : { t: 'item', id: action.id };
         const step = stepFight(f, fa);
         if (step.error) return fail(step.error);
         n.fight = step.state;
         if (action.t === 'fightItem') {
           n.items.splice(n.items.indexOf(action.id), 1);
-          say(n, 'stop', n.ray && RAY_ITEM_LINES[ITEM[action.id]!.name] ? RAY_ITEM_LINES[ITEM[action.id]!.name]! : `Used: ${ITEM[action.id]!.name}.`);
+          say(n, 'stop', n.ray && RAY_ITEM_LINES[ITEM[action.id]!.name] ? RAY_ITEM_LINES[ITEM[action.id]!.name]! : n.nora && NORA_ITEM_LINES[ITEM[action.id]!.name] ? NORA_ITEM_LINES[ITEM[action.id]!.name]! : `Used: ${ITEM[action.id]!.name}.`);
         }
         return done(step.events);
       }
@@ -1778,7 +2154,18 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (action.t === 'item') {
         if (!n.items.includes(action.id)) return fail("You don't have that");
         const as = (ITEM[action.id] as { as?: string } | undefined)?.as ?? action.id; // Ray's items work like Kessler's
-        if (as === 'late-edition' && n.ray) {
+        if (action.id === 'lost-found' && n.nora) {
+          const no = n.nora, last = [...no.trail].reverse().find((t) => t.after < n.clock);
+          say(n, 'good', `${NORA_ITEM_LINES['Lost-and-found slip']!} ${last ? `He was at the ${STOP_NAME[last.kind].toLowerCase()} before ${clockLabel(last.after)}.` : no.hide ? 'Nothing yet tonight.' : 'Nobody\u2019s been asking for it.'}`);
+          if (last) for (const r of n.map.rows) for (const x of r) if (x.kind === last.kind) x.up = true;
+          flip(n, LOST_FOUND_ROWS, 'The lost-and-found slip');
+        } else if (as === 'bandage' && n.nora) {
+          const w = n.deck.find((c) => c.id === 'wound');
+          if (!w) return fail('You have no Wound to bless');
+          n.deck = n.deck.filter((c) => c !== w);
+          say(n, 'good', NORA_ITEM_LINES['Holy water']!);
+        } else if (n.nora && (action.id === 'candle-stub' || action.id === 'sealed-envelope' || action.id === 'hush-money')) return fail('Only in a fight');
+        else if (as === 'late-edition' && n.ray) {
           const last = [...KESSLER_ROUTE].reverse().find((r) => r.to < n.clock);
           say(n, 'good', last ? `${RAY_ITEM_LINES['Teletype slip']} The ${STOP_NAME[last.kind].toLowerCase()}, till ${clockLabel(last.to)}.` : 'The teletype: nothing on Kessler yet tonight.');
           flip(n, TELETYPE_ROWS, 'The teletype slip');
@@ -1827,8 +2214,14 @@ export function stepNight(night: Night, action: NightAction): NightStep {
           if (rayTier(n) === 0) addHeat(n, PATROL_LIFT_HEAT, 'The patrol car calls it in');
         }
       }
-      else if (opt.free) n.ferryUsed = true;
-      const minutes = cab ? 0 : opt.minutes;
+      else if (opt.free) {
+        n.ferryUsed = true;
+        // Nora's ferry timetable: the first crossing is free, and it shows the nearest of Dewey's trail marks.
+        const mark = n.nora?.trail.find((t) => !n.nora!.marks.includes(t.kind));
+        say(n, 'good', `The ferry, on the timetable\u2019s word: no walking time.${mark ? ` From the rail I can see the ${STOP_NAME[mark.kind].toLowerCase()}. You were there, Dewey.` : ''}`);
+        if (mark) for (const r of n.map.rows) for (const x of r) if (x.kind === mark.kind) x.up = true;
+      }
+      const minutes = cab || opt.free ? 0 : opt.minutes;
       n.clock += minutes;
       say(n, 'walk', cab ? `A cab to the ${LANE_NAME[opt.lane]}: no walking time.` : `You walk ${opt.crossed ? `across ${opt.crossed} lane${opt.crossed === 1 ? '' : 's'}` : 'on'}: ${minutes} minutes.`);
       if (dawnCheck(n)) return done();

@@ -397,6 +397,54 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined): { h
         [N, rayTier(n) === 2 ? 'Pop is a good cop. I’ve got to hold on to one thing tonight.' : 'The book’s still on the desk. Someone has to write tonight in it.'],
       ], picks };
     }
+    // ---- Nora Malone (Script - Nora Malone) ----
+    case 'nora-dewey':
+      return { head: 'THE FERRY SLIP', print: 'waterfront', lines: [
+        [N, '2:10. The ferry slip. A man at the rail, turning his collar up against the wind, the way you do it. Left side first.'],
+        [N, 'You’ve got your hat on. You never wore a hat. I buried you in yours.'],
+        [N, 'He turns round.'],
+        ['Dewey', 'Go home, Nora.'],
+        [N, 'The ferry horn. When it stops, the rail’s empty.'],
+        [N, 'I named the body by its coat. I knelt at a grave every Sunday for two years. Whose grave, Dewey?'],
+      ], picks: [['on', 'FIND HIM', 'From tomorrow his trail shows on your map: the deeper you are, the more of it. He remembers you, too.']] };
+    case 'nora-walk':
+      return { head: 'DEWEY MALONE', print: 'waterfront', lines: [
+        ['Dewey', 'I didn’t take any picture. I sat in a room in the Hills and a man showed me how to stand. And then the Deacon showed me the ferry.'],
+        [N, 'A long pause. The water knocks under the slip.'],
+        ['Dewey', 'If I go in, will you walk with me?'],
+      ], picks: [['walk', 'WALK HIM IN', 'The courthouse, together, at dawn. The case ends here.']] };
+    case 'nora-ferry': {
+      const proof = !!n.run.nora?.rooms.includes('ledger');
+      const picks: [string, string, string][] = [['go', 'LET HIM GO', 'He gets on the 4:10. The case ends here.']];
+      if (proof) picks.push(['hold', 'READ HIM HIS PAGE', 'The Deacon’s private ledger, his line in it, read back to him. He goes on the stand. The case ends here.']);
+      picks.push(['not', 'NOT TONIGHT', 'Let the horn go. He’ll be one stop ahead tomorrow.']);
+      return { head: 'THE 4:10', print: 'waterfront', lines: [
+        ['Dewey', 'The 4:10 goes in ten minutes. You could just let me get on it. You could.'],
+        [N, proof ? 'His page is in my handbag. The Deacon’s hand. Passage and keep, eighteen dollars a month.' : 'I’ve nothing on him but his face. That was always enough, before.'],
+      ], picks };
+    }
+    case 'nora-books':
+      return { head: 'THE DEACON’S DRAWER', print: 'jazz', lines: [
+        ['The Deacon', 'My own ledger. My own hand. Read back to me.'],
+        [N, 'A pause. He puts the key on the desk between us.'],
+        ['The Deacon', 'You were always the best I had. Somebody will have to keep the books after me.'],
+      ], picks: [
+        ['take', 'TAKE THE KEY', 'His chair, his drawer, your pen. The case ends here.'],
+        ['close', 'CLOSE THE DRAWER', 'Leave the key where it is. Take what he told you instead.'],
+      ] };
+    case 'nora-stranger': {
+      const cash = n.cash >= 10;
+      return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
+        [N, 'The booth’s door is folded open. A man in it with the receiver against his chest, as if he’s been waiting for me to pass.'],
+        ['The stranger', 'Miss Malone. I’ve something of your brother’s. It isn’t free.'],
+        [N, 'A press card, held up between two fingers. Dewey’s face. Somebody else’s name.'],
+      ], picks: [
+        ['card', 'A CARD FROM YOUR DECK', 'He picks one, sight unseen, and keeps it. You get the press card.'],
+        ...(cash ? [['cash', 'TEN DOLLARS', 'Out of your purse. You get the press card.'] as [string, string, string]] : []),
+        ['heat', 'LET HIM TALK ABOUT YOU', '+2 Heat: he’ll tell the wrong people where you are. You get the press card.'],
+        ['no', 'NO', 'Walk on.'],
+      ] };
+    }
     case 'confess':
       return { head: 'THE DESK SERGEANT', print: 'precinct', lines: [
         [N, 'The man I used to be is on the floor of the interview room. He isn’t getting up. On the table, the notebook, open at Crane’s page.'],

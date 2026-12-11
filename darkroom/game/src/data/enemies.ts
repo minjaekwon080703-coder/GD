@@ -168,6 +168,21 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'bolt', name: 'Bolt', kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has somewhere to be: gone in 3 turns unless you break him' },
     ],
   },
+  // ---- Nora Malone: cornering Dewey (Script - Nora Malone, section 5; numbers DRAFT) ----
+  // Three lies; clam-up Stalls; he bolts for his boat. Puppet borrowed from the table nobodies until his own is made.
+  dewey: {
+    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [70, 70], puppet: 'nob4', usualTag: 'motive', openingLie: 'dm-dead',
+    cycle: [['dm-picture'], ['dm-nothing'], ['dm-left'], ['dm-candle'], ['dm-dead'], ['dm-mother'], ['bolt'], ['dm-nothing'], ['dm-picture']],
+    moves: [
+      { id: 'dm-dead', name: "Dewey Malone's dead", kind: 'lie', lie: { id: 'dm-dead', tag: 'opportunity', block: 10 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage' },
+      { id: 'dm-picture', name: 'I took that picture', kind: 'lie', lie: { id: 'dm-picture', tag: 'means', block: 12 }, fx: [], text: 'A Means lie. Once told, it blocks the next 12 damage' },
+      { id: 'dm-left', name: 'Nobody paid me', kind: 'lie', lie: { id: 'dm-left', tag: 'motive', block: 12 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 12 damage' },
+      { id: 'dm-nothing', name: "I've got nothing to say to you", kind: 'stall', fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
+      { id: 'dm-candle', name: 'Light a candle for me', kind: 'stall', fx: [{ k: 'stall', n: 9 }], text: 'A Stall: 9 minutes' },
+      { id: 'dm-mother', name: 'You look like Mother', kind: 'other', fx: [{ k: 'heal', n: 8 }], text: 'Gets back 8 Composure' },
+      { id: 'bolt', name: "I've got a boat", kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has a boat to catch: gone in 3 turns unless you break him' },
+    ],
+  },
   // ---- the other suspects (Gameplay.md, Suspect move lists) ----
   vivian: {
     id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man',
@@ -291,6 +306,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'deacons-men': { id: 'deacons-men', name: "The Deacon's men", kind: 'street', enemies: ['deacons-man', 'deacons-man'] },
   moreau: { id: 'moreau', name: 'Felix Moreau', kind: 'interrogation', enemies: ['moreau'] },
   'kessler-f2f': { id: 'kessler-f2f', name: 'Walt Kessler', kind: 'interrogation', enemies: ['kessler-f2f'] },
+  dewey: { id: 'dewey', name: 'Dewey Malone', kind: 'interrogation', enemies: ['dewey'] },
   vivian: { id: 'vivian', name: 'Vivian Lark', kind: 'interrogation', enemies: ['vivian'] },
   whitcomb: { id: 'whitcomb', name: 'Lyle Whitcomb', kind: 'interrogation', enemies: ['whitcomb'] },
   deacon: { id: 'deacon', name: 'The Deacon', kind: 'interrogation', table: true, enemies: ['deacon', 'bodyguard', 'bodyguard'] },

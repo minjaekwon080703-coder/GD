@@ -14,10 +14,11 @@ const P = {
   docks: B('8d25bc356a914feac48febc812764e71'), downtown: B('6708da260ea8bbbd6d12a1d73c3757fa'), hills: B('65f9ea65b5de1617a65f44706f9ae3b2'),
   waterfront: B('de6029cceecd700008014ae5f8f24af2'), precinct: B('0adfe47dbf5f18ebfb41e06e50e6c4ff'), courier: B('149cd72916e165008accc956174b74e4'),
   jazz: B('be4a307e6bde773f124b1c55a9cc221d'), pub: B('c223aadf5081f2bc2311767899dbad03'), table: B('55255766a07f98ccbf7778f2bb1e739c'),
+  chapel: 'game/map/print-chapel.webp',
 } as const;
 type Place = keyof typeof P;
 /** A thing laid on the frame: a kit piece, a print, or Abrams's silhouette. */
-const KIT = { notebook: 'game/kit/notebook.webp', lighter: 'game/kit/lighter.webp', clock: 'game/kit/clock-face.webp', phone: 'game/map/print-phone.webp', envelope: 'game/kit/envelope.webp', abrams: 'game/kit/silhouette.webp' } as const;
+const KIT = { ledger: 'game/kit/notebook.webp', notebook: 'game/kit/notebook.webp', lighter: 'game/kit/lighter.webp', clock: 'game/kit/clock-face.webp', phone: 'game/map/print-phone.webp', envelope: 'game/kit/envelope.webp', abrams: 'game/kit/silhouette.webp' } as const;
 type Thing = [what: keyof typeof KIT, css: string];
 
 interface Frame { at: Place; look?: string; on?: Thing[]; line: string }
@@ -34,11 +35,15 @@ const PHOTO: Record<EndingId, string> = {
   // Ray Doyle's five borrow the nearest of Kessler's ending photos until his own are made (DRAFT).
   'two-names': 'eda24950da0517cdd2bfe0bcabee86b9', 'fathers-name': '2ea94a90b8ca096abdbb044c0682835b', 'like-father': '67c7a3e66d39f719e073000199926b28',
   'wrong-man': '84783f097830b403218272ba5017caf2', 'ray-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
+  // Nora Malone's six borrow Kessler's photos too until her own are made (DRAFT).
+  'he-walks-in': 'eda24950da0517cdd2bfe0bcabee86b9', 'called-in': '2ea94a90b8ca096abdbb044c0682835b', 'the-ferry': '83f11ec595a05693989e890e4a089f24',
+  'new-books': '52fcf965fbe1fdd7a9ef45f7df06a33a', 'strangers-grave': '84783f097830b403218272ba5017caf2', 'nora-too-many-loops': 'de28550cf96bce341fe9a4b265fd1b1c',
 };
 const NAME: Record<EndingId, string> = {
   confession: 'CONFESSION', 'too-late': 'TOO LATE', burned: 'BURNED', 'new-fixer': 'THE NEW FIXER', 'silent-dawn': 'SILENT DAWN',
   silenced: 'SILENCED', 'half-truth': 'HALF TRUTH', 'too-many-loops': 'TOO MANY LOOPS', erased: 'ERASED',
   'two-names': 'TWO NAMES', 'fathers-name': 'FATHER\'S NAME', 'like-father': 'LIKE FATHER', 'wrong-man': 'WRONG MAN', 'ray-too-many-loops': 'TOO MANY LOOPS',
+  'he-walks-in': 'HE WALKS IN', 'called-in': 'CALLED IN', 'the-ferry': 'THE FERRY', 'new-books': 'THE NEW BOOKS', 'strangers-grave': 'STRANGER\'S GRAVE', 'nora-too-many-loops': 'TOO MANY LOOPS',
 };
 const VOICE: Partial<Record<EndingId, string>> = { confession: 'Good morning, Walter.', 'half-truth': 'Nearly, Walter.' };
 /** Ray's line under the stamp (his game has no voice; Script, section 7). */
@@ -48,11 +53,55 @@ const UNDER: Partial<Record<EndingId, string>> = {
   'like-father': 'She doesn’t ask why. I didn’t either.',
   'two-names': 'Two names on one page. Mine’s at the bottom, where the typist signs.',
   'ray-too-many-loops': 'The ink’s up past my elbows now. It doesn’t bother me anymore.',
+  // Nora's lines under the stamp (Script - Nora Malone, section 7).
+  'strangers-grave': 'The take is out by three dollars. I stop counting it.',
+  'the-ferry': 'A postcard from Oakland at Christmas. No message. Your sevens, crossed.',
+  'called-in': 'I was right. That’s all I’ve got. I keep it in the drawer.',
+  'new-books': 'Everybody owes somebody. Now they owe me.',
+  'he-walks-in': 'You call me Nora all the way down the steps. Nobody else does.',
+  'nora-too-many-loops': 'They always keep.',
 };
 
 // The frames before the photo. The photo's own line is LAST. Lines marked DRAFT in Gameplay.md are the ones
 // added so a frame with Abrams's silhouette makes sense.
 const FRAMES: Record<EndingId, Frame[]> = {
+  // ---- Nora Malone (Script - Nora Malone, section 7). The chapel is the Deacon's church. ----
+  'strangers-grave': [
+    { at: 'chapel', look: DAWN, line: 'Six o’clock. I kneel at the rail beside the Deacon and say the prayer for you. The words stop at the roof.' },
+    { at: 'downtown', look: DIM, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: 'Across town a man dies for a picture you never took.' },
+    { at: 'hills', look: 'grayscale(1) brightness(.8)', line: 'Sunday. Flowers on your grave. Somebody’s grave.' },
+  ],
+  'the-ferry': [
+    { at: 'waterfront', look: DAWN, line: '4:08. The ferry slip. You’ve got your ticket in your hand and your collar up, left side first.' },
+    { at: 'waterfront', look: 'grayscale(1) brightness(.8)', line: 'I could say his name to the ticket man. I could say it to anyone. I say “go on, then”.' },
+    { at: 'docks', look: 'grayscale(1) brightness(.9)', line: 'You don’t wave. You were never one for waving.' },
+    { at: 'downtown', look: DIM, on: [ABRAMS('left:60%;bottom:-6%;height:70%;opacity:.35')], line: 'Six o’clock. The man who hangs for your lie doesn’t know your name. Neither does the city. Only me.' },
+  ],
+  'called-in': [
+    { at: 'precinct', look: DIM, line: 'I walk him in with his own sins in my handbag. He doesn’t look at me once.' },
+    { at: 'table', look: 'brightness(.5)', on: [ON_TABLE('ledger', 4)], line: 'He tells them everything. The studio, the lines he learned, the eighteen dollars a month.' },
+    { at: 'downtown', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'The governor’s on the telephone by half past five. A gate opens, somewhere I’ll never see.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.7)', line: 'They take you down the stairs for perjury. You don’t say goodbye. You say “you sound just like him”.' },
+  ],
+  'new-books': [
+    { at: 'jazz', look: RED, line: 'The Deacon’s chair. He’s in the next room, praying. I don’t wait for him to finish.' },
+    { at: 'table', look: 'brightness(.45)', on: [ON_TABLE('ledger', -5)], line: 'His drawer. His key. My pen. I start a new page in red.' },
+    { at: 'jazz', look: DIM, line: 'When he comes in, he sees me at the desk and stops. Then he smiles. He looks almost relieved.' },
+    { at: 'table', look: 'brightness(.4)', on: [['clock', 'left:34%;top:6%;width:32%'], ABRAMS('left:6%;bottom:-6%;height:80%;opacity:.3')], line: 'Six o’clock. I don’t go to prayers. Somebody has to keep the books.' },
+  ],
+  'he-walks-in': [
+    { at: 'waterfront', look: DIM, line: '4:12. The 4:10 is gone, and you’re still on the dock. You didn’t get on.' },
+    { at: 'waterfront', look: 'grayscale(1) brightness(.75)', line: '“If I go in, will you walk with me?” I’ve been walking with you all week, Dewey. You just kept going on ahead.' },
+    { at: 'downtown', look: DAWN, line: 'The courthouse steps. You hold the door for me. You’ve never held a door in your life.' },
+    { at: 'precinct', look: 'grayscale(1) brightness(.7)', line: 'Across the hall, a man in a hat is giving his own name to a desk sergeant. You stop. You know him. He doesn’t know you.' },
+    { at: 'downtown', look: 'grayscale(1) brightness(.55)', on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'They get the governor on the telephone at twenty to six. You say “I never took any picture” three times before they let you sit down.' },
+    { at: 'waterfront', look: DAWN, on: [ABRAMS('left:44%;bottom:-4%;height:86%')], line: 'The dawn comes up white over the bay. Somewhere a gate opens.' },
+  ],
+  'nora-too-many-loops': [
+    { at: 'chapel', look: DAWN, line: 'Six o’clock. The rail. The prayer. I’ve said it so often I hear it in my sleep. I don’t sleep.' },
+    { at: 'table', look: 'brightness(.45)', on: [ON_TABLE('ledger', 3)], line: 'The take is out by three dollars. I enter it. I always enter it.' },
+    { at: 'waterfront', look: 'grayscale(1) brightness(.3)', line: 'The bay’s up to my chin. It’s very calm under there. It’s very quiet.' },
+  ],
   // ---- Ray Doyle (Script - Ray Doyle, section 7). The kitchen and bedroom are Shaw's house in the Hills. ----
   'wrong-man': [
     { at: 'precinct', look: DIM, line: 'I walk Walt Kessler up the precinct steps in my father’s handcuffs. He doesn’t say a word on the way. He hums.' },
@@ -144,6 +193,12 @@ const LAST: Record<EndingId, string> = {
   'like-father': 'A cadet types my reports. Clean carbons. I tell her what time to put.',
   'two-names': 'My hands are clean. First morning in a week.',
   'ray-too-many-loops': 'Shaw: Sit down, son. We’ve got all the time in the world.',
+  'strangers-grave': 'I put them down anyway. He was somebody’s brother.',
+  'the-ferry': 'I keep paying for the stone. It’s the least I can do for whoever’s under it.',
+  'called-in': 'I write to you every week. The letters come back unopened. I file them.',
+  'new-books': 'I find your line. “D.M., passage and keep.” I raise it to twenty.',
+  'he-walks-in': 'Six o’clock. I don’t go to prayers. I don’t need to.',
+  'nora-too-many-loops': 'Deacon: Go home and sleep, child. The books will keep.',
   confession: 'Tomorrow there will be a tomorrow.',
   'half-truth': 'My watch says ten o’clock. It’s starting to rain.',
   silenced: 'I wait for the sky. It doesn’t come. The water under the pier stays black, and the telephone doesn’t ring.',
@@ -178,7 +233,7 @@ export function endingHtml(id: EndingId, how: 'hang' | 'walk' | undefined, at: n
   const strip = '<div class="e-strip"><i class="e-holes"></i><i class="e-holes b"></i>' +
     `<div class="e-roll" style="translate:${x0}px 0">${all.map((f, k) => `<div class="e-fr${k === i ? ' now' : k < i ? ' past' : ''}" style="left:${k * 200}px">${pic(f, id)}</div><span class="e-no" style="left:${k * 200}px">${k + 14}A</span>`).join('')}</div></div>`;
   const line = last ? LAST[id] : (all[i] as Frame).line, stage = line.startsWith('*');
-  const m = /^(Shaw): (.*)$/.exec(line);
+  const m = /^(Shaw|Deacon): (.*)$/.exec(line);
   const text = stage ? `<p class="e-line e-stage">${esc(line.slice(1))}</p>`
     : m ? `<p class="e-line"><b>${m[1]}:</b> ${typedHtml(m[2]!, 'them')}</p>` : `<p class="e-line">${typedHtml(line)}</p>`;
   return `<div class="screen ending e-${id}" data-act="e-next">${strip}` +
