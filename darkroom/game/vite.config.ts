@@ -10,7 +10,11 @@ const cardArt = readdirSync(new URL('../art/cards', import.meta.url)).filter((f)
 const INLINE = ['game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp',
   // Harold Pruitt's card papers, aspirin tin and tablet, and the small puppet pieces; and four small older pictures, to make room
   'game/pruitt/carbon.webp', 'game/pruitt/original.webp', 'game/pruitt/certified.webp', 'game/pruitt/exhibit.webp', 'game/pruitt/tablet.webp', 'game/pruitt/tin.webp',
-  'game/pruitt/pz/head.webp', 'game/pruitt/pz/hatHeld.webp', 'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp'];
+  'game/pruitt/pz/head.webp', 'game/pruitt/pz/hatHeld.webp', 'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp',
+  // the cutouts in John's, Nora's and Pruitt's rooms (all but the frosted glass)
+  'game/john/room/bench.webp', 'game/john/room/tally.webp', 'game/john/room/bucket.webp', 'game/john/room/brick.webp', 'game/john/room/envelope.webp', 'game/john/room/drain.webp', 'game/john/room/bars.webp',
+  'game/nora/room/adder.webp', 'game/nora/room/chapel.webp', 'game/nora/room/ledgers.webp', 'game/nora/room/ledger-red.webp', 'game/nora/room/ledger-green.webp', 'game/nora/room/ledger-buff.webp',
+  'game/pruitt/room/signin.webp', 'game/pruitt/room/box.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {

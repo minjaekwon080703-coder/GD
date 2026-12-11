@@ -907,27 +907,26 @@ export function installRoom(stage: HTMLElement): void {
   // the sink was, the tally wall scratched over it, a row of bricks over the drain in the back left corner, and bars
   // across the front of the room with the sergeant's shelf of property envelopes behind them. Flat cutouts of licensed
   // Adobe Stock photos (art/game/john/room, ids in art/game/kit/SOURCES.md).
-  const JR = 'game/john/room/';
   const TANK_BUCKET = 'The bucket. Somebody had a worse night than me. Might\u2019ve been me.';   // loose-ends thread, OK'd Dec 11
   const johnRoom = new THREE.Group(); johnRoom.visible = false; scene.add(johnRoom);
   const johnUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   const jstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
-    const c = cutout(tex(JR + src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); johnRoom.add(c); return c;
+    const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); johnRoom.add(c); return c;
   };
   const tankLine = { line: TANK_ROOM[0]! };
-  const jbench = jstand('bench.webp', 7.6, 5.5, WL + 1.7, FLOOR + 2.75, 0.4, Math.PI / 2);
+  const jbench = jstand('game/john/room/bench.webp', 7.6, 5.5, WL + 1.7, FLOOR + 2.75, 0.4, Math.PI / 2);
   johnUses.push({ obj: jbench, name: 'The bench: your napkins, laid out on it', act: () => { say(tankLine.line); clickIn('[data-what="n-deck"]')(); } });
-  const tally = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.5), new THREE.MeshStandardMaterial({ map: tex(JR + 'tally.webp'), color: 0x9a9690, roughness: 0.98, transparent: true, alphaTest: 0.4 }));
+  const tally = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.5), new THREE.MeshStandardMaterial({ map: tex('game/john/room/tally.webp'), color: 0x9a9690, roughness: 0.98, transparent: true, alphaTest: 0.4 }));
   tally.position.set(WL + 0.04, 4.4, 0.4); tally.rotation.y = Math.PI / 2; tally.receiveShadow = true; johnRoom.add(tally);
   johnUses.push({ obj: tally, name: 'The tally wall: scratches, rows of them', act: () => { openWhat('jriddle-tally'); } });
-  const drain = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ map: tex(JR + 'drain.webp'), color: 0x8a8680, roughness: 0.6 }));
+  const drain = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), new THREE.MeshStandardMaterial({ map: tex('game/john/room/drain.webp'), color: 0x8a8680, roughness: 0.6 }));
   drain.rotation.x = -Math.PI / 2; drain.position.set(WL + 4.6, FLOOR + 0.02, WB + 2.4); drain.receiveShadow = true; johnRoom.add(drain);
   johnUses.push({ obj: drain, name: 'The drain grate: four bolts', act: () => { anim(500, (k) => { drain.position.y = FLOOR + 0.02 + there(k) * 0.04; }); openWhat('jriddle-drain'); } });
   // a row of bricks low on the back wall over the drain; the third one sits proud of the others
   const bricks = new THREE.Group(); johnRoom.add(bricks);
   let looseBrick: THREE.Mesh | null = null;
   for (let row = 0; row < 2; row++) for (let i = 0; i < 4; i++) {
-    const b = cutout(tex(JR + 'brick.webp'), 1.9, 0.76); (b.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
+    const b = cutout(tex('game/john/room/brick.webp'), 1.9, 0.76); (b.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
     const loose = row === 0 && i === 2;
     b.position.set(WL + 2.2 + i * 1.95 + (row ? 0.95 : 0), FLOOR + 1.0 + row * 0.8, WB + (loose ? 0.32 : 0.08)); bricks.add(b);
     if (loose) looseBrick = b;
@@ -935,23 +934,22 @@ export function installRoom(stage: HTMLElement): void {
   johnUses.push({ obj: bricks, name: 'A row of bricks over the drain. One sits proud', act: () => { if (looseBrick) anim(500, sway(looseBrick, 0.03)); openWhat('jriddle-brick'); } });
   // the bars across the front of the room (floor to ceiling), the sergeant's shelf of property envelopes behind them
   for (let i = 0; i < 10; i++) {
-    const bars = cutout(tex(JR + 'bars.webp'), 3.0, RH); bars.position.set(WL + 1.5 + i * 3.0, MID, WF - 2.4); bars.rotation.y = Math.PI;
+    const bars = cutout(tex('game/john/room/bars.webp'), 3.0, RH); bars.position.set(WL + 1.5 + i * 3.0, MID, WF - 2.4); bars.rotation.y = Math.PI;
     bars.raycast = () => { /* you reach through them */ }; johnRoom.add(bars);
   }
   const env = new THREE.Group(); env.position.set(5.5, 1.68, WF - 0.6); johnRoom.add(env);
   for (const [dx, dy, r] of [[-1.0, 0.36, 0.05], [-0.1, 0.4, -0.04], [0.8, 0.34, 0.08]] as const) {
-    const e = cutout(tex(JR + 'envelope.webp'), 1.4, 0.7); (e.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
+    const e = cutout(tex('game/john/room/envelope.webp'), 1.4, 0.7); (e.material as THREE.MeshStandardMaterial).color.set(0xa8a8a8);
     e.position.set(dx, dy, 0); e.rotation.set(0, Math.PI, r); env.add(e);
   }
   johnUses.push({ obj: env, name: 'The property box: envelopes by year, through the bars', act: () => { anim(500, sway(env, 0.02)); openWhat('jriddle-envelope'); } });
-  const bucket = jstand('bucket.webp', 1.7, 1.78, WL + 2.6, FLOOR + 0.89, WF - 4.2, Math.PI * 0.8);
+  const bucket = jstand('game/john/room/bucket.webp', 1.7, 1.78, WL + 2.6, FLOOR + 0.89, WF - 4.2, Math.PI * 0.8);
   johnUses.push({ obj: bucket, name: 'The bucket', act: () => { anim(500, sway(bucket, 0.04)); say(TANK_BUCKET); } });
   { const bulb = new THREE.PointLight(0xe9dcb8, 26, 10, 1.4); bulb.position.set(WL + 4, 5.5, WB + 4); johnRoom.add(bulb); }
   // ---- Nora Malone's counting room over the chapel (person picked a photo-cutout room, Dec 11). The Deacon's desk with the
   // adding machine where the sink was, the ledgers she keeps, a window onto the lit chapel, the hymn board beside it, the
   // safe (Kessler's stays: it's the Deacon's here) and his private ledger on the shelf. Cutouts of licensed Adobe Stock
   // photos (art/game/nora/room; the desk is Ray's, ids in art/game/kit/SOURCES.md).
-  const NR = 'game/nora/room/';
   const noraRoom = new THREE.Group(); noraRoom.visible = false; scene.add(noraRoom);
   const noraUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   const nstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
@@ -959,13 +957,13 @@ export function installRoom(stage: HTMLElement): void {
   };
   const countLine = { line: COUNTING_ROOM[0]! };
   nstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
-  const adder = nstand(NR + 'adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.4 + 0.85, 1.6, Math.PI / 2);
+  const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.4 + 0.85, 1.6, Math.PI / 2);
   noraUses.push({ obj: adder, name: 'The adding machine: a total on the tape', act: () => { anim(500, sway(adder, 0.03)); openWhat('nriddle-adder'); } });
-  const nbooks = nstand(NR + 'ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.4 + 0.5, -0.9, Math.PI / 2);
+  const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.4 + 0.5, -0.9, Math.PI / 2);
   noraUses.push({ obj: nbooks, name: 'The ledgers: your cards, kept in them', act: () => { say(countLine.line); clickIn('[data-what="n-deck"]')(); } });
   // the window onto the chapel, in the left wall past the desk: the votives lit in a pattern
   const cwin = new THREE.Group(); cwin.position.set(WL + 0.06, 4.4, -6.6); cwin.rotation.y = Math.PI / 2; noraRoom.add(cwin);
-  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.8), new THREE.MeshStandardMaterial({ map: tex(NR + 'chapel.webp'), color: 0x9a948a, emissive: 0x2a2418, roughness: 0.3 }));
+  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.8), new THREE.MeshStandardMaterial({ map: tex('game/nora/room/chapel.webp'), color: 0x9a948a, emissive: 0x2a2418, roughness: 0.3 }));
     cwin.add(glass);
     const frameT = shape(300, 400, (g) => { g.beginPath(); g.rect(6, 6, 288, 388); g.rect(26, 26, 248, 348); g.fill('evenodd'); g.stroke(); g.beginPath(); g.rect(144, 20, 12, 360); g.rect(20, 194, 260, 12); g.fill(); g.stroke(); });
     const frame = cutout(frameT, 4.0, 5.33); frame.position.z = 0.03; cwin.add(frame);
@@ -978,15 +976,14 @@ export function installRoom(stage: HTMLElement): void {
     ['77', '104', '312', '29'].forEach((n, i) => { const sl = cutout(paper([n], 1.2, 0.46, { size: 0.3 }), 1.2, 0.46); sl.position.set(0, 0.55 - i * 0.56, 0.03); hymn.add(sl); }); }
   noraUses.push({ obj: hymn, name: 'The hymn board: Sunday\u2019s numbers', act: () => { flick(hymn); openWhat('nriddle-hymns'); } });
   // his private ledger, standing on the shelf by the safe
-  const pled = nstand(NR + 'ledger-red.webp', 0.9, 1.34, 7.4, 1.68 + 0.67, WF - 0.6, Math.PI);
-  nstand(NR + 'ledger-green.webp', 0.9, 1.34, 6.5, 1.68 + 0.67, WF - 0.62, Math.PI);
-  nstand(NR + 'ledger-buff.webp', 0.9, 1.34, 5.6, 1.68 + 0.67, WF - 0.6, Math.PI);
+  const pled = nstand('game/nora/room/ledger-red.webp', 0.9, 1.34, 7.4, 1.68 + 0.67, WF - 0.6, Math.PI);
+  nstand('game/nora/room/ledger-green.webp', 0.9, 1.34, 6.5, 1.68 + 0.67, WF - 0.62, Math.PI);
+  nstand('game/nora/room/ledger-buff.webp', 0.9, 1.34, 5.6, 1.68 + 0.67, WF - 0.6, Math.PI);
   noraUses.push({ obj: pled, name: 'A red ledger you\u2019ve never been allowed to open', act: () => { anim(500, sway(pled, 0.03)); openWhat('nriddle-ledger'); } });
   // ---- Harold Pruitt's attorney room at the county jail (person picked a photo-cutout room, Dec 11). The guard's desk with
   // the sign-in book and the friend's envelope where the sink was, the frosted glass in the back wall, the 1946 transcript
   // box on the floor by the table. Cutouts of licensed Adobe Stock photos (art/game/pruitt/room; the desk is Ray's, the
   // envelope John's, ids in art/game/kit/SOURCES.md).
-  const PR = 'game/pruitt/room/';
   const pruittRoom = new THREE.Group(); pruittRoom.visible = false; scene.add(pruittRoom);
   const pruittUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
   const pstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
@@ -995,19 +992,19 @@ export function installRoom(stage: HTMLElement): void {
   const attLine = { line: ATTORNEY_ROOM[0]! };
   const gdesk = pstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
   pruittUses.push({ obj: gdesk, name: 'The guard\u2019s desk: your papers, in the drawer', act: () => { say(attLine.line); clickIn('[data-what="n-deck"]')(); } });
-  const book = pstand(PR + 'signin.webp', 2.4, 1.76, WL + 2.3, FLOOR + 3.4 + 0.7, 1.4, Math.PI / 2 - 0.25);
+  const book = pstand('game/pruitt/room/signin.webp', 2.4, 1.76, WL + 2.3, FLOOR + 3.4 + 0.7, 1.4, Math.PI / 2 - 0.25);
   pruittUses.push({ obj: book, name: 'The guard\u2019s sign-in book', act: () => { flick(book); openWhat('priddle-book'); } });
   const penv = pstand('game/john/room/envelope.webp', 1.4, 0.7, WL + 2.3, FLOOR + 3.4 + 0.36, -1.0, Math.PI / 2);
   pruittUses.push({ obj: penv, name: 'The friend\u2019s envelope: the cigarette case it came in', act: () => { anim(500, sway(penv, 0.03)); openWhat('priddle-lining'); } });
   // the frosted glass in the back wall, right of the case board: someone draws on the fog from the other side
   const fogG = new THREE.Group(); fogG.position.set(9.6, 4.0, WB + 0.06); pruittRoom.add(fogG);
-  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.1), new THREE.MeshStandardMaterial({ map: tex(PR + 'fog.webp'), color: 0x9c9890, emissive: 0x1a1814, roughness: 0.2 }));
+  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.1), new THREE.MeshStandardMaterial({ map: tex('game/pruitt/room/fog.webp'), color: 0x9c9890, emissive: 0x1a1814, roughness: 0.2 }));
     fogG.add(glass);
     const frameT = shape(460, 310, (g) => { g.beginPath(); g.rect(4, 4, 452, 302); g.rect(22, 22, 416, 266); g.fill('evenodd'); g.stroke(); });
     const frame = cutout(frameT, 4.9, 3.3); frame.position.z = 0.03; fogG.add(frame); }
   pruittUses.push({ obj: fogG, name: 'The frosted glass', act: () => { openWhat('priddle-glass'); } });
   // the transcript box on the floor at the near end of the table, by your feet
-  const tbox = pstand(PR + 'box.webp', 1.7, 2.28, -3.2, FLOOR + 1.14, 6.4, 0.15);
+  const tbox = pstand('game/pruitt/room/box.webp', 1.7, 2.28, -3.2, FLOOR + 1.14, 6.4, 0.15);
   { const lab = cutout(paper(['1946', 'ABRAMS'], 1.1, 0.6, { size: 0.2 }), 1.1, 0.6); lab.position.set(0, 0.3, 0.02); tbox.add(lab); }
   pruittUses.push({ obj: tbox, name: 'The 1946 transcript, in its box', act: () => { anim(500, sway(tbox, 0.02)); openWhat('priddle-transcript'); } });
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
