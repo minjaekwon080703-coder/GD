@@ -17,7 +17,7 @@ describe("John's cards as data", () => {
     expect(JOHN_REWARDS.every((c) => c.hero === 'john' && c.twin === drunkId(c.id))).toBe(true);
   });
   it('both texts upgrade together', () => {
-    expect(resolve(J('Haymaker'), true).text).toBe('7 damage');
+    expect(resolve(J('Haymaker'), true).text).toBe('8 damage');
     expect(resolve(drunkId(J('Haymaker')), true).text).toBe('11 damage. Lose 2 minutes');
   });
 });
@@ -53,13 +53,13 @@ describe('Nobody believes a drunk', () => {
   it('drunk Pressure deals 3 less; Believed ignores it; the church key lets one through', () => {
     let f = tough(hand(john({ encounter: 'moreau', drink: 6 }), J('Talk it out'), J('Swear on it')));
     f = play(f, J('Talk it out'));
-    expect(500 - hp(f)).toBe(4); // 7 - 3
+    expect(500 - hp(f)).toBe(5); // 8 - 3
     const was = hp(f);
     f = play(f, J('Swear on it'));
     expect(was - hp(f)).toBe(5);
     let g = tough(hand(john({ encounter: 'moreau', drink: 6, keepsakes: ['church-key'] }), J('Talk it out')));
     g = play(g, J('Talk it out'));
-    expect(500 - hp(g)).toBe(7);
+    expect(500 - hp(g)).toBe(8);
   });
 });
 

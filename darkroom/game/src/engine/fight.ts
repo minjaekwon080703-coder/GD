@@ -1333,7 +1333,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
       n += flagTotal(f, 'heatStrike3') * Math.floor(h / 3) + flagTotal(f, 'heatStrike2') * Math.floor(h / 2);
     }
     if (ctx.type === 'pressure' && f.kind === 'interrogation' && ctx.card.uid !== -2) {
-      if (!drunk) n += flagTotal(f, 'plainSpeak');
+      // A sober man is believed: his Pressure lands 2 harder across the table (the other side of nobody believing a drunk).
+      if (!drunk) n += FIGHT.soberPressure + flagTotal(f, 'plainSpeak');
       else if (!ctx.believed) {
         // Nobody believes a drunk: 3 less, minimum 1. The church key lets the first one through.
         if (f.keepsakes.includes('church-key') && !f.keyUsed) f.keyUsed = true;

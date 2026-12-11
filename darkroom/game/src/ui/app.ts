@@ -18,7 +18,7 @@ import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
-import { evidenceOptions, guards, fightResult, incoming, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { RAY_ENDINGS } from '../data/ray-night';
 import { NORA_ENDINGS } from '../data/nora-night';
 import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
@@ -484,6 +484,8 @@ function meHtml(s: Session): string {
   for (const id of [...new Set(f.standing.map((h) => h.from))]) notes.push(['bt', `HABIT ${label(CARDS[id]?.name ?? id)}`, CARDS[id] ? resolveInst({ uid: 0, id }).text : '']);
   for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
   if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
+  // John: across a table, a sober man is believed and a drunk isn't.
+  if (f.hero === 'john' && f.kind === 'interrogation') notes.push(johnDrunk(f) ? ['bt neg', 'LIT  NOBODY BELIEVES YOU', `Drunk Pressure deals ${FIGHT.drunkPressure} less (Believed cards don’t).`] : ['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more.`]);
   // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
   if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');

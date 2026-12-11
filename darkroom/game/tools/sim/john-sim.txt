@@ -1,0 +1,22 @@
+starter           street kessler  turns   5.9  lost  21.2  win    88%
+starter           street john     turns   6.6  lost  27.8  win    78%  drink after   6.0
+starter           table  kessler  turns  13.3  lost  25.7  win    44%
+starter           table  john     turns  12.5  lost  25.9  win    42%  drink after   3.9
+early (+4)        street kessler  turns   5.7  lost  23.5  win    88%
+early (+4)        street john     turns   7.2  lost  28.7  win    77%  drink after   5.8
+early (+4)        table  kessler  turns  11.6  lost  22.6  win    59%
+early (+4)        table  john     turns  11.7  lost  24.3  win    51%  drink after   4.3
+mid (+8, 2 up)    street kessler  turns   5.4  lost  22.7  win    89%
+mid (+8, 2 up)    street john     turns   7.6  lost  31.1  win    74%  drink after   5.3
+mid (+8, 2 up)    table  kessler  turns   8.7  lost  18.4  win    74%
+mid (+8, 2 up)    table  john     turns   9.9  lost  21.6  win    57%  drink after   3.9
+late (+12, 4 up)  street kessler  turns   5.2  lost  24.0  win    90%
+late (+12, 4 up)  street john     turns   8.0  lost  30.7  win    72%  drink after   4.5
+late (+12, 4 up)  table  kessler  turns   7.4  lost  18.9  win    75%
+late (+12, 4 up)  table  john     turns   7.6  lost  17.9  win    69%  drink after   3.4
+mid deck, Drink 2, street   turns   7.8  lost  31.0  win    73%  blackouts     6%
+mid deck, Drink 2, table    turns   9.1  lost  20.4  win    60%  blackouts     5%
+mid deck, Drink 6, street   turns   6.1  lost  29.1  win    82%  blackouts    15%
+mid deck, Drink 6, table    turns  13.3  lost  24.1  win    32%  blackouts    10%
+mid deck, Drink 8, street   turns   6.0  lost  29.7  win    82%  blackouts    18%
+mid deck, Drink 8, table    turns  14.3  lost  25.1  win    27%  blackouts    16%

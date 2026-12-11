@@ -53,6 +53,7 @@ export const FIGHT = {
   pickledAt: 3,
   drinkMax: 10, // a blackout at this Drink
   drunkPressure: 3, // Nobody believes a drunk: drunk-text Pressure deals this much less (minimum 1)
+  soberPressure: 2, // ... and a sober John is believed: sober-text Pressure deals this much more (balance bot, Dec 11)
   flaskDrink: 2, // a swig from the flask: +2 Drink, draw 1
   coffeeDrink: 3, // black coffee: -3 Drink
   ryeDrink: 3, // a pint of rye: +3 Drink
