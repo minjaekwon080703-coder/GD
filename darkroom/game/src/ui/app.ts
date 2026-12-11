@@ -37,6 +37,7 @@ import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
+import { NORA_SET } from './nora-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
@@ -214,7 +215,7 @@ function buildSet(key0: string, f: Fight | null): void {
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
-  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : ''}" id="rig-k">${rayHero() ? RAY_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
