@@ -85,6 +85,8 @@ export function installRoom(stage: HTMLElement): void {
   renderer.toneMappingExposure = 1.3;
   const canvas = renderer.domElement;
   canvas.id = 'room';
+  // three.js writes display:block on its canvas; clear it so looks.css decides when the room shows (street fights must hide it)
+  canvas.style.removeProperty('display');
   stage.insertBefore(canvas, stage.firstChild!.nextSibling);
   const hitLayer = document.createElement('div');
   hitLayer.id = 'room-hits';
