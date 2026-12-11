@@ -1,0 +1,36 @@
+/* The case files (screens/select.ts): real folder photos, typed tabs and slips. */
+.ov.sel .cf-desk { position: relative; width: 1280px; height: 600px; }
+.cf { position: absolute; width: 360px; height: 242px; border: 0; padding: 0; background: none; cursor: pointer; text-align: left; rotate: var(--r);
+  filter: drop-shadow(0 12px 14px rgba(0,0,0,.85)); transition: translate .16s ease-out, rotate .16s ease-out; }
+.cf-folder { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cf-tab { position: absolute; left: 14px; top: 5px; padding: 3px 9px 1px; background: linear-gradient(rgba(232,224,207,.88), rgba(232,224,207,.88)), url(/game/cards/paper-photo.webp) 30% 40% / 300px auto;
+  font: 700 11px 'Courier Prime', monospace; letter-spacing: 1.5px; color: #1d1b18; rotate: -1deg; box-shadow: 0 1px 2px rgba(0,0,0,.35); }
+/* the picture is tucked under the photo's own paper clip (the clip sits at about 52% across the folder's top) */
+.cf-pic { position: absolute; left: 47%; top: 4%; width: 92px; height: 112px; padding: 6px 6px 14px; background: #ebe6da; rotate: 5deg; box-shadow: 0 3px 6px rgba(0,0,0,.45); z-index: 0; overflow: hidden; }
+.cf-pic img, .cf-pic > * { width: 92px; height: 112px; object-fit: cover; filter: grayscale(1) contrast(1.1); }
+.cf-folder { z-index: 0; }
+.cf-slip { position: absolute; left: 22px; bottom: 22px; width: 52%; padding: 10px 12px 9px; background: linear-gradient(rgba(226,218,200,.8), rgba(226,218,200,.8)), url(/game/cards/paper-casefile.webp) 10% 20% / 500px auto; color: #1d1b18; rotate: -1.2deg;
+  box-shadow: 0 2px 4px rgba(0,0,0,.35); clip-path: polygon(0 3%, 30% 0, 62% 4%, 100% 1%, 99% 52%, 100% 97%, 66% 100%, 34% 96%, 2% 100%, 1% 50%); }
+.cf-slip b { display: block; font: 700 15px 'Courier Prime', monospace; letter-spacing: 1.5px; margin-bottom: 5px; }
+.cf-slip span { display: block; font: 11.5px/1.32 'Courier Prime', monospace; }
+.cf-seal { position: absolute; left: 50%; top: 50%; translate: -50% -50%; rotate: -12deg; padding: 4px 16px 2px; border: 3px solid #8d1c17; color: #8d1c17; font: 400 36px var(--stamp), 'Courier New', monospace; letter-spacing: 3px; }
+.cf.sealed { cursor: default; filter: drop-shadow(0 12px 14px rgba(0,0,0,.85)) brightness(.55); }
+.cf:not(.sealed):hover, .cf:not(.sealed):focus-visible { translate: 0 -10px; rotate: 0deg; z-index: 9; }
+
+/* A: spread on the desk, three across the top and two below */
+.files-a .cf:nth-child(1) { left: 40px; top: 30px; }
+.files-a .cf:nth-child(2) { left: 460px; top: 16px; }
+.files-a .cf:nth-child(3) { left: 880px; top: 34px; }
+.files-a .cf:nth-child(4) { left: 250px; top: 316px; }
+.files-a .cf:nth-child(5) { left: 670px; top: 300px; }
+
+/* ENDINGS: an index-card tab per hero along the top of the string (screens/pause.ts) */
+.end-tabs { position: absolute; left: 250px; top: 16px; display: flex; gap: 6px; z-index: 4; }
+.end-tab { min-width: 118px; height: 34px; padding: 7px 14px 3px; border: 0; cursor: pointer; font: 700 14px 'Courier Prime', monospace; letter-spacing: 2px; color: #1d1b18 !important;
+  background: linear-gradient(rgba(216,207,187,.9), rgba(216,207,187,.9)), url(/game/cards/paper-photo.webp) calc(var(--k) * 23%) 40% / 400px auto;
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); rotate: calc((var(--k) - 2) * .6deg); translate: 0 6px; filter: brightness(.78); transition: translate .12s, filter .12s; }
+.end-tab:hover, .end-tab:focus-visible { translate: 0 2px; filter: none; }
+.end-tab.on { translate: 0 0; filter: none; box-shadow: inset 0 -3px 0 #8c2a26; }
+.end-tab.locked { cursor: default; filter: brightness(.45); }
+.end-tab.locked i { font: 400 15px var(--stamp), 'Courier New', monospace; font-style: normal; color: #8d1c17; letter-spacing: 3px; }
+.end-tab.locked:hover { translate: 0 6px; filter: brightness(.45); }

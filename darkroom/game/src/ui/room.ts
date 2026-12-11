@@ -10,6 +10,7 @@
 import { pzArm, pzCanvas } from './hero-pic';
 import * as THREE from 'three';
 import { footstep, sfx } from './audio';
+import { hush as murmurHush, idleTick, readNight } from './murmur';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { RAY_BEDROOM } from '../data/ray-lines';
@@ -46,6 +47,20 @@ function tex(src: string, repeat?: [number, number]): THREE.Texture {
   return t;
 }
 const canvasTex = (c: HTMLCanvasElement): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+/** The ceiling over a room: pressed tin papered on (picked Dec 11), a painted wooden border round the edge, one brown water stain. */
+function dressCeiling(scene: THREE.Object3D, ceil: THREE.Mesh, r: { WL: number; WR: number; WB: number; WF: number; CEIL: number }): void {
+  const W = r.WR - r.WL, D = r.WF - r.WB, cz = (r.WF + r.WB) / 2, cx = (r.WL + r.WR) / 2;
+  const mat = ceil.material as THREE.MeshStandardMaterial;
+  mat.map = tex('game/ceil/tin.webp', [W / 3.2, D / 2.25]); mat.color.set(0x9a9284); mat.needsUpdate = true;
+  const rim = new THREE.MeshStandardMaterial({ map: tex('game/props/box/wood-side.webp', [6, 0.2]), color: 0x5a4a3c, roughness: 0.95, side: THREE.DoubleSide });
+  const strip = (w: number, d: number, x: number, z: number): void => {
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, d), rim); s.rotation.x = Math.PI / 2; s.position.set(x, r.CEIL - 0.02, z); scene.add(s);
+  };
+  strip(W, 0.9, cx, r.WB + 0.45); strip(W, 0.9, cx, r.WF - 0.45); strip(0.9, D, r.WL + 0.45, cz); strip(0.9, D, r.WR - 0.45, cz);
+  const stain = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.4), new THREE.MeshStandardMaterial({ map: tex('game/ceil/plaster.webp'), color: 0xa89c88, transparent: true, opacity: 0.55, roughness: 1, depthWrite: false, side: THREE.DoubleSide }));
+  stain.rotation.set(Math.PI / 2, 0, 0.4); stain.position.set(r.WR - 7, r.CEIL - 0.03, r.WB + 5); scene.add(stain);
+}
 
 /** A flat cutout: a plane with a picture that has see-through edges, casting a shadow. */
 function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: number } = {}): THREE.Mesh {
@@ -85,6 +100,8 @@ export function installRoom(stage: HTMLElement): void {
   renderer.toneMappingExposure = 1.3;
   const canvas = renderer.domElement;
   canvas.id = 'room';
+  // three.js writes display:block on its canvas; clear it so looks.css decides when the room shows (street fights must hide it)
+  canvas.style.removeProperty('display');
   stage.insertBefore(canvas, stage.firstChild!.nextSibling);
   const hitLayer = document.createElement('div');
   hitLayer.id = 'room-hits';
@@ -489,6 +506,7 @@ export function installRoom(stage: HTMLElement): void {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, FLOOR, (WF + WB) / 2); floor.receiveShadow = true; scene.add(floor);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(WR - WL, WF - WB), new THREE.MeshStandardMaterial({ color: 0x0c0a08, roughness: 1 }));
   ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, (WF + WB) / 2); scene.add(ceil);
+  dressCeiling(scene, ceil, { WL, WR, WB, WF, CEIL });
   const RH = CEIL - FLOOR, MID = (CEIL + FLOOR) / 2;
   const wall = (w: number, x: number, z: number, ry: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, RH), wallMat(w / 9, 1.2)); m.position.set(x, MID, z); m.rotation.y = ry; m.receiveShadow = true; scene.add(m); return m; };
   wall(WR - WL, 0, WB, 0); wall(WR - WL, 0, WF, Math.PI); wall(WF - WB, WL, (WF + WB) / 2, Math.PI / 2); wall(WF - WB, WR, (WF + WB) / 2, -Math.PI / 2);
@@ -1183,8 +1201,9 @@ export function installRoom(stage: HTMLElement): void {
   ui3.innerHTML = '<div class="aim"></div><div class="aim-note"><span></span></div>' +
     '<div class="rh rh-l"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""></div>' +
     '<div class="rh rh-r"><img class="rh-open" src="game/kessler/handOpen.webp" alt=""><img class="rh-point" src="game/kessler/handPoint.webp" alt=""></div>' +
-    '';
+    '<button class="top-back" type="button">BACK</button>';   // the corner BACK presses this one while you look down at the map
   stage.appendChild(ui3);
+  ui3.querySelector('.top-back')!.addEventListener('click', () => { if (top) setTop(false); });
   // each hero reaches with their own sleeves and hands (their puppet's pieces); Kessler keeps his two photos
   const KESSLER_HANDS = [ui3.querySelector('.rh-l')!.innerHTML, ui3.querySelector('.rh-r')!.innerHTML];
   function heroHands(hero: string): void {
@@ -1200,7 +1219,9 @@ export function installRoom(stage: HTMLElement): void {
     });
   }
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
-  const ray = new THREE.Raycaster(); ray.far = 22;
+  // you have to walk up to a thing to use it: nothing lights up or answers a click from across the room (asked Dec 11)
+  const ARM = 7.5;
+  const ray = new THREE.Raycaster(); ray.far = ARM;
   const center = new THREE.Vector2(0, 0);
   const aimNoteEl = ui3.querySelector<HTMLElement>('.aim-note')!;
   function aimNoteAt(x: number, y: number, k: number): void { aimNoteEl.style.left = `${x / k}px`; aimNoteEl.style.top = `${y / k + 26}px`; }
@@ -1321,6 +1342,10 @@ export function installRoom(stage: HTMLElement): void {
         x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
       }
       const s = h.box.style; s.left = `${x0}px`; s.top = `${y0}px`; s.width = `${x1 - x0}px`; s.height = `${y1 - y0}px`;
+      // walking the office: a thing on the table only answers once you are close (the top view and the stop rooms are always in reach)
+      const far = mode === 'map' && !top && camera.position.distanceTo(h.obj.getWorldPosition(v)) > ARM;
+      s.pointerEvents = far ? 'none' : '';
+      if (far && hovered === h.obj) hovered = null;
     }
   }
 
@@ -1450,6 +1475,8 @@ export function installRoom(stage: HTMLElement): void {
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), plankMat(4, 10, 0x2a241e)); fl.rotation.x = -Math.PI / 2; fl.position.set(0, -3.2, 0); fl.receiveShadow = true; stopG.add(fl);
     const bw = new THREE.Mesh(new THREE.PlaneGeometry(40, 14), wallMat(4, 1.4)); bw.position.set(0, 3.2, -7); bw.receiveShadow = true; stopG.add(bw);
     for (const sx of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), wallMat(3, 1.4)); sw.position.set(sx * 16, 3.2, 0); sw.rotation.y = -sx * Math.PI / 2; stopG.add(sw); }
+    { const c = new THREE.Mesh(new THREE.PlaneGeometry(32, 22), new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide })); c.rotation.x = Math.PI / 2; c.position.set(0, 10.2, 4); stopG.add(c);
+      dressCeiling(stopG, c, { WL: -16, WR: 16, WB: -7, WF: 15, CEIL: 10.2 }); }
     // The counter is card, not a block: a flat sheet on top, a sheet hanging down the front, and a pale cut edge where they meet.
     const top = new THREE.Mesh(new THREE.PlaneGeometry(30, 4.4), plankMat(3, 0.6, 0x6a5848)); top.rotation.x = -Math.PI / 2; top.position.set(0, 0, 0.55); top.receiveShadow = true; stopG.add(top);
     const front = new THREE.Mesh(new THREE.PlaneGeometry(30, 3.2), plankMat(3, 1, 0x2e261f)); front.position.set(0, -1.6, 2.75); front.receiveShadow = true; stopG.add(front);
@@ -1691,12 +1718,15 @@ export function installRoom(stage: HTMLElement): void {
       if (fpTorn) fpTorn.g.visible = m === 'fp' && tears;
       if (was === 'map' && dive) { rise = { pos: dive.to.clone(), look: dive.toLook.clone() }; dive = null; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 380)); }
       if (m === 'map' && rise) { riseNow = true; fadeTo(1, 0); requestAnimationFrame(() => fadeTo(0, 500)); }
-      held.clear(); cur.inside = false;
+      held.clear(); cur.inside = false; murmurHush();
       // if you stand there a while without walking or looking at the map, Kessler mutters what the voice told him
       window.clearTimeout(nudgeT);
       if (m === 'map' && !(didWalk && didTop)) nudgeT = window.setTimeout(() => { if (mode === 'map' && !busy() && !top) say(didWalk ? 'The long bar, he said. Lean over the map.' : 'W, A, S, D. The long bar for the map. He said it like I\'d forget.'); }, 25000);
       if (m === 'fp') { camPos.copy(ACROSS.pos); camLook.copy(ACROSS.look); }
     }
+    // standing at the table doing nothing: the hero murmurs to themselves (ui/murmur.ts)
+    if (mode === 'map') readNight(stage);
+    idleTick(ui3, now, mode !== 'map' || busy() || top || !!dive || held.size > 0 || sayEl.classList.contains('on') || document.hidden);
     if (!mode) return;
     if (mode === 'fp' && tears) {
       if (!fpTorn) { fpTorn = tornWall(17.6, 6.3); fpTorn.g.position.copy(placeWall.position); scene.add(fpTorn.g); }

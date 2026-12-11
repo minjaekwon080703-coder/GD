@@ -13,6 +13,7 @@
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
 import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
+import { fightTurn } from './murmur';
 import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
 import { NIGHT } from '../data/night';
@@ -32,6 +33,7 @@ import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
 import { selectHtml } from './screens/select';
+import { syncCorner, watchCorner } from './corner';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
 import { johnRiddleHtml, tankHtml, JOHN_RIDDLE_LEN } from './screens/tank';
@@ -57,14 +59,14 @@ import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
 import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
-import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView } from './screens/pause';
+import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import * as audio from './audio';
-import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml } from './screens/office';
+import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -154,6 +156,8 @@ const ui = {
   deckTab: 'all' as DeckTab,
   /** Settings were opened from the pause notebook (BACK returns there), and the ending lifted off the string. */
   pauseBack: false, lift: null as number | null,
+  /** Whose endings the ENDINGS string shows (a tab per hero, Dec 11). */
+  endTab: 'kessler' as EndTab,
   /** What is pinned and tied on the case board. */
   caseUi: newCaseUi(),
   /** Dawn and the 10:00 call, while they play. */
@@ -710,9 +714,9 @@ const HELP: [string, [string, string][]][] = [
   ]],
   ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
-    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed" and "Night in Venice" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
+    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall" and "Peaceful Desolation" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
-    ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain.'],
+    ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
     ['Card pictures:', CARD_ART_CREDIT],
   ]],
 ];
@@ -809,6 +813,8 @@ function tutHtml(f: Fight): string {
 // The title screen is the darkroom from the Design canvas (the markup is in set.ts).
 /** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
 const DEV = /[?&]dev\b/.test(window.location.search);
+/** The other four heroes (title line, case files, endings tabs) show once Kessler's case has been closed once, by any of his endings. */
+function othersOpen(): boolean { return DEV || settings.endings.some((i) => i < ENDINGS.length); }
 const GUILT_TRY = /[?&]guilt=\d/.test(window.location.search) ? Number(new URLSearchParams(window.location.search).get('guilt')) : null;
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +
@@ -820,7 +826,7 @@ function titleHtml(): string {
   // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
   html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
   // the drying line of the five heroes goes in under the title stamp (the layer that drifts -18px), over the wall
-  const dr = titleLine(), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
+  const dr = titleLine(othersOpen()), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
   if (at > 0) html = html.slice(0, at) + dr.html + html.slice(at);
   return `<div class="screen ttl${settings.motion ? '' : ' still'}${at > 0 ? dr.cls : ''}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
 }
@@ -894,7 +900,7 @@ function pauseOverlay(view: PauseView): string {
   const n = ui.night;
   settings.form.full = fullScreenOn() ? 0 : 1;
   return pauseHtml({
-    view, set: settings.form, found: settings.endings, lift: ui.lift,
+    view, set: settings.form, found: settings.endings, lift: ui.lift, tab: ui.endTab, open: othersOpen(),
     night: n && view === 'pause' ? { loop: n.run.loop, time: stampTime(22 * 60 + n.clock), heat: n.heat, hint: ui.hint, lines: n.log.filter((l) => l.kind !== 'roll' && l.kind !== 'head').slice(-4).map((l) => l.text) } : null,
   }, {
     resume: () => { ui.overlay = null; },
@@ -922,9 +928,9 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
-  if (o === 'select') return selectHtml(DEV || settings.endings.some((i) => i < ENDINGS.length));
+  if (o === 'select') return selectHtml(othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
@@ -973,6 +979,15 @@ function render(): void {
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
+/** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
+const FIGHT_MUSIC: Record<string, audio.Track> = {
+  moreau: 'moreau', dewey: 'dewey', vivian: 'vivian', whitcomb: 'whitcomb', deacon: 'deacon', 'deacon-back': 'deacon',
+  'kessler-f2f': 'docks', choirboy: 'choirboy', coyle: 'coyle', shaw: 'shaw', 'old-self-denial': 'final', 'old-self-anger': 'final',
+};
+/** The places' own music. */
+const STOP_MUSIC: Record<string, audio.Track> = { jazz: 'club', pub: 'pub', diner: 'radio', chapel: 'chapel', hotel: 'hotel', pawn: 'pawnradio' };
+const HERO_MUSIC: Record<string, audio.Track> = { kessler: 'docks', ray: 'ray', nora: 'nora', john: 'john', pruitt: 'pruitt' };
+const POUR_ENDINGS: ReadonlySet<string> = new Set(['new-fixer', 'erased', 'silenced', 'burned']);
 /** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
 function soundScene(): audio.Scene {
   const n = ui.night, d = ui.dawn;
@@ -981,15 +996,18 @@ function soundScene(): audio.Scene {
   const clock = n ? n.clock : 0;
   if (ui.screen === 'fight' && ui.sess) {
     const over = !!ui.sess.fight.outcome && !ui.lag;
-    return { music: over ? null : ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street', rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
+    const own = FIGHT_MUSIC[ui.sess.fight.encounter];
+    return { music: over ? null : own ?? (ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street'), rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
   }
   if (n && n.mode.m === 'stop') {
     const k = n.mode.s.kind;
-    return { music: k === 'jazz' ? 'club' : k === 'pub' ? 'pub' : k === 'diner' ? 'radio' : null, rain: 'in', clock, tick: false, hiss: false };
+    return { music: STOP_MUSIC[k] ?? null, rain: 'in', clock, tick: false, hiss: false };
   }
+  // the endings: the Confession's sun clears the rain; the downpour endings pour (Sound.md)
+  if (n && n.ending) return { music: n.ending === 'confession' ? 'sun' : 'endrain', rain: POUR_ENDINGS.has(n.ending) ? 'pour' : 'off', clock, tick: false, hiss: false };
   if (n && n.mode.m === 'over') return { music: null, rain: 'off', clock, tick: false, hiss: false };
-  // the night map: in the 3D room it is spread on his office table, so the rain is outside the window
-  return { music: 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
+  // the night map: in the 3D room it is spread on his office table, so the rain is outside the window. Each playable has his or her own theme.
+  return { music: HERO_MUSIC[n?.run.hero ?? 'kessler'] ?? 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
 }
 function drawScreen(): void {
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
@@ -1044,6 +1062,7 @@ function drawScreen(): void {
     if (book) book.scrollTop = book.scrollHeight;
     else if (same && same === veilEl.querySelector('.pop h3')?.textContent) { const b = veilEl.querySelector('.body'); if (b) b.scrollTop = scroll; }
   }
+  syncCorner(stage, ui.night?.run.hero ?? ui.hero ?? 'kessler', 22 * 60 + (ui.night?.clock ?? 0));
 }
 
 // ------------------------------------------------------------ animation: puppets, stamps, cards in flight
@@ -1278,7 +1297,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       for (const e of f.enemies) if (st.en[e.key]) en[e.key] = { ...st.en[e.key]!, cancelled: false };
       st = { ...st, en };
       show(t, { hold: false, calm: 0, turn: ev.turn, lawyerIn: f.lawyerIn, base: f, clock: s.clock0 + f.elapsed - events.slice(events.indexOf(ev)).reduce((sum, x) => sum + (x.t === 'lost' ? x.n : 0), 0) });
-      at(t, () => dealIn());
+      at(t, () => { dealIn(); if (f.kind === 'street') fightTurn(stage, s, ev.turn, s.clock0 + f.elapsed, f.hero); });
       last = t + 380;
       cursor = t + 250; actAt = cursor; landAt = cursor;
     } else if (ev.t === 'over') {
@@ -1332,6 +1351,7 @@ if (import.meta.env.DEV) {
   const w = window as unknown as Record<string, unknown>;
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
+  w.__drAudio = (): unknown => audio.state();
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
   w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
 }
@@ -1753,7 +1773,17 @@ function onClick(ev: MouseEvent): void {
   switch (actName) {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
-    case 'start': ui.overlay = 'select'; break;
+    // A new player goes straight into Kessler's case; the other four case files only come out once one of his endings is reached (Dec 11).
+    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.overlay = null; ui.hero = 'kessler'; startNight(false); } break;
+    // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
+    case 'end-tab':
+      if (el.classList.contains('locked')) { toast('SEALED. Close Kessler’s case first.', 2400); break; }
+      ui.endTab = (['kessler', 'ray', 'nora', 'john', 'pruitt'] as const).find((h) => h === el.dataset.hero) ?? 'kessler'; ui.lift = null; break;
+    case 'corner-set':
+      if (ui.overlay === 'pause' || ui.overlay === 'panel') { ui.overlay = null; ui.pauseBack = false; }
+      else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; }
+      else { ui.overlay = 'panel'; ui.pauseBack = false; }
+      break;
     case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
@@ -2021,6 +2051,7 @@ export function startApp(): void {
     installTips(stage);
     void import('./room').then((m) => m.installRoom(stage));   // speed: three.js loads after the title is up
     installLens(stage);
+    watchCorner(stage);
     if (!settings.seen.content) { ui.overlay = 'content'; settings.seen.content = true; saveSettings(); } // the content note, once
     render();
   } catch (err) {

@@ -4,6 +4,20 @@
 import { BOARD } from '../boards.gen';
 import { fill, raw, type Vals } from '../tpl';
 import { esc } from '../util';
+import { ENDINGS as K_ENDINGS } from '../../engine/night';
+import { RAY_ENDINGS } from '../../data/ray-night';
+import { NORA_ENDINGS } from '../../data/nora-night';
+import { JOHN_ENDINGS } from '../../data/john-night';
+import { PRUITT_ENDINGS } from '../../data/pruitt-night';
+import { endingPhoto, endingName } from './ending';
+import type { EndingId } from '../../engine/night';
+
+/** The ENDINGS gallery has a tab per playable (Dec 11). Indexes in the saved endings list run Kessler 0-8, then Ray, Nora, John, Pruitt. */
+export type EndTab = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
+const TABS: [EndTab, string, readonly string[]][] = [
+  ['kessler', 'KESSLER', K_ENDINGS], ['ray', 'DOYLE', RAY_ENDINGS], ['nora', 'MALONE', NORA_ENDINGS], ['john', 'DOE', JOHN_ENDINGS], ['pruitt', 'PRUITT', PRUITT_ENDINGS],
+];
+const tabBase = (t: EndTab): number => { let b = 0; for (const [id, , list] of TABS) { if (id === t) return b; b += list.length; } return 0; };
 
 export type PauseView = 'pause' | 'settings' | 'endings';
 /** The form's rows. A level is 0 to 4 (five boxes); a choice is the index of its word. */
@@ -26,8 +40,10 @@ export interface PauseShow {
   set: FormSet;
   /** Which endings have been found (0 to 8). */
   found: number[];
-  /** The ending lifted off the string, if any. */
+  /** The ending lifted off the string, if any (its place in the tab's list). */
   lift: number | null;
+  /** Which hero's endings are on the string, and whether the other four are open yet (a Kessler ending found). */
+  tab: EndTab; open: boolean;
 }
 export interface PauseDo {
   resume: () => void; deck: () => void; caseBoard: () => void; settings: () => void; quit: () => void; back: () => void;
@@ -49,17 +65,32 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
       aria: kind === 'lv' ? `level ${i + 1} of 5` : t.toLowerCase(), go: () => on.set(k, i),
     }));
   }
-  const got = (i: number): boolean => p.found.includes(i);
-  v.found = ENDINGS.filter((_, i) => got(i)).length;
-  v.prints = ENDINGS.map(([name, blob], i) => {
+  const tab = p.open ? p.tab : 'kessler', base = tabBase(tab), list = TABS.find(([id]) => id === tab)![2];
+  const got = (i: number): boolean => p.found.includes(base + i);
+  // a found print's picture: Kessler's are their own files; the others' are cells of one sheet, put in after the board is filled
+  const src = (i: number): string => (tab === 'kessler' ? `blobs/${ENDINGS[i]![1]}.webp` : `sheet:${list[i]}`);
+  const nameOf = (i: number): string => (tab === 'kessler' ? ENDINGS[i]![0] : endingName(list[i] as EndingId));
+  v.found = list.filter((_, i) => got(i)).length;
+  v.prints = list.map((_, i) => {
     const top = i < 5, j = top ? i : i - 5, x = top ? 90 + j * 228 : 200 + j * 228;
     const y = top ? 92 + Math.round(Math.sin((j + 0.5) / 5 * Math.PI) * 26) : 384 + Math.round(Math.sin((j + 0.5) / 4 * Math.PI) * 26);
     return {
-      x, y, px: x + 69, py: y - 18, d: (i * 0.37).toFixed(2), src: got(i) ? `blobs/${blob}.webp` : '', got: got(i), no: !got(i), n: i + 1,
-      aria: got(i) ? `${name.toLowerCase()}, open it` : `Ending ${i + 1}, not found yet`, go: () => { if (got(i)) on.lift(i); },
+      x, y, px: x + 69, py: y - 18, d: (i * 0.37).toFixed(2), src: got(i) ? src(i) : '', got: got(i), no: !got(i), n: i + 1,
+      aria: got(i) ? `${nameOf(i).toLowerCase()}, open it` : `Ending ${i + 1}, not found yet`, go: () => { if (got(i)) on.lift(i); },
     };
   });
-  const L = p.lift != null && got(p.lift) ? p.lift : null;
-  Object.assign(v, { lifted: L != null, liftSrc: L != null ? `blobs/${ENDINGS[L]![1]}.webp` : '', liftName: L != null ? ENDINGS[L]![0] : '', liftAlt: L != null ? `The ${ENDINGS[L]![0].toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
-  return fill('pause', BOARD.pause!, v, false);
+  const L = p.lift != null && p.lift < list.length && got(p.lift) ? p.lift : null;
+  Object.assign(v, { lifted: L != null, liftSrc: L != null ? src(L) : '', liftName: L != null ? nameOf(L) : '', liftAlt: L != null ? `The ${nameOf(L).toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
+  let html = fill('pause', BOARD.pause!, v, false);
+  if (p.view !== 'endings') return html;
+  html = html.replace(/<img src="sheet:([a-z-]+)"[^>]*>/g, (m, id: string) =>
+    m.includes('width: 404px') ? `<span style="display:block;position:relative;width:404px;height:510px">${endingPhoto(id as EndingId)}</span>` : endingPhoto(id as EndingId));
+  html = html.replace('OF 9]', `OF ${list.length}]`);
+  // the tabs: index-card tabs along the top; until a Kessler ending is found the other four are blank and sealed (no names)
+  const tabs = TABS.map(([id, label], k) => {
+    const locked = !p.open && id !== 'kessler';
+    return `<button class="end-tab${id === tab ? ' on' : ''}${locked ? ' locked' : ''}" data-act="end-tab" data-hero="${id}" style="--k:${k}" aria-label="${locked ? 'Sealed' : esc(label)}">` +
+      `${locked ? '<i>SEALED</i>' : esc(label)}</button>`;
+  }).join('');
+  return html.replace(/<\/div>\s*$/, `<div class="end-tabs">${tabs}</div></div>`);
 }

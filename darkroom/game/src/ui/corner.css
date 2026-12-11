@@ -1,0 +1,51 @@
+/* One BACK spot and one SETTINGS button on every screen (corner.ts). */
+.back-moved { visibility: hidden !important; pointer-events: none !important; }
+#room-ui .top-back { display: none; position: absolute; left: 0; top: 0; }
+.room-top #room-ui .top-back { display: block; }
+#corner { position: absolute; inset: 0; z-index: 58; pointer-events: none; }
+#corner button { position: absolute; pointer-events: auto; border: 0; padding: 0; background: none; cursor: pointer; font-family: var(--label); color: #1c1a17; }
+/* BACK: a torn manila tag with a red arrow, the same in every screen */
+#corner .cn-back { display: none; min-width: 112px; height: 40px; padding: 9px 16px 6px 34px; background: linear-gradient(rgba(222,213,194,.86), rgba(222,213,194,.86)), url(/game/cards/paper-photo.webp) 20% 30% / 420px auto;
+  font-size: 17px; letter-spacing: 2px; text-align: left; rotate: -1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,.75));
+  clip-path: polygon(2% 8%, 22% 2%, 48% 6%, 76% 1%, 99% 6%, 97% 48%, 100% 94%, 70% 98%, 41% 93%, 14% 99%, 1% 92%, 3% 50%); transition: translate .12s ease-out; }
+#corner .cn-back::before { content: ''; position: absolute; left: 13px; top: 13px; border: 7px solid transparent; border-right: 11px solid #8c2a26; border-left: 0; }
+#corner.has-back .cn-back { display: block; }
+#corner .cn-back:hover, #corner .cn-back:focus-visible { translate: -3px 0; color: #8c2a26; }
+/* BACK: bottom left on every screen (picked Dec 11) */
+#corner .cn-back { left: 18px; bottom: 18px; }
+
+/* SETTINGS, top right, always: a pocket watch on its bow ring (picked Dec 11), the hands at the night's time; it swings when you point at it */
+#corner .cn-set { right: 18px; top: 10px; width: 86px; height: 96px; transform-origin: 50% 0; filter: drop-shadow(0 5px 6px rgba(0,0,0,.8)); }
+#corner .cn-set img { position: absolute; pointer-events: none; }
+#corner .cn-set > span { position: absolute; left: 50%; bottom: 2px; translate: -50% 0; padding: 3px 7px 1px; background: #d8cfbb; font-family: var(--type); font-size: 10.5px; letter-spacing: 1.5px; white-space: nowrap; rotate: -2deg; color: #1c1a17; }
+#corner .cn-set:hover, #corner .cn-set:focus-visible { animation: w-swing 1.4s ease-in-out infinite; }
+#corner .cn-set:hover > span, #corner .cn-set:focus-visible > span { color: #8c2a26; }
+.less-motion #corner .cn-set:hover, .less-motion #corner .cn-set:focus-visible { animation: none; }
+@keyframes w-swing { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+#corner .w-bow { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; border: 3px solid #9a948a; border-radius: 50%; box-sizing: border-box; }
+#corner .w-face { left: 9px; top: 12px; width: 68px; height: 68px; border-radius: 50%; box-shadow: 0 0 0 3px #8e887c, 0 0 0 5px #3a3630; }
+#corner .w-h, #corner .w-m { left: 41px; top: 18px; width: 4px; height: 28px; transform-origin: 50% 100%; object-fit: fill; }
+#corner .w-h { top: 26px; height: 20px; rotate: var(--hr); }
+#corner .w-m { rotate: var(--mn); }
+#corner.in-book .cn-set { display: none; }
+#stage.at-title #corner .cn-set { display: none; }      /* the title's own menu has SETTINGS */
+
+/* the cursor: each hero has their own (asked Dec 11; Kessler's is the magnifier), photo cutouts in art/game/cursor; red over anything you can use */
+html.hero-kessler, html.hero-kessler * { cursor: url(./cursor/loupe.png) 15 15, auto !important; }
+html.hero-kessler :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-kessler :is(button, a, [data-act]) * { cursor: url(./cursor/loupe-on.png) 15 15, pointer !important; }
+html.hero-ray, html.hero-ray * { cursor: url(./cursor/revolver.png) 2 1, auto !important; }
+html.hero-ray :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-ray :is(button, a, [data-act]) * { cursor: url(./cursor/revolver-on.png) 2 1, pointer !important; }
+html.hero-nora, html.hero-nora * { cursor: url(./cursor/pencil.png) 1 1, auto !important; }
+html.hero-nora :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-nora :is(button, a, [data-act]) * { cursor: url(./cursor/pencil-on.png) 1 1, pointer !important; }
+html.hero-john, html.hero-john * { cursor: url(./cursor/nail.png) 1 1, auto !important; }
+html.hero-john :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-john :is(button, a, [data-act]) * { cursor: url(./cursor/nail-on.png) 1 1, pointer !important; }
+html.hero-pruitt, html.hero-pruitt * { cursor: url(./cursor/nib.png) 1 1, auto !important; }
+html.hero-pruitt :is(button, a, [data-act], .room-hit.go, canvas[style*="pointer"]):not(:disabled), html.hero-pruitt :is(button, a, [data-act]) * { cursor: url(./cursor/nib-on.png) 1 1, pointer !important; }
+html :is(input, textarea) { cursor: text !important; }
+/* room for the BACK tag in the bottom left: the deck's MEMORIES note sits a little higher */
+.scr-deck > div[style*="left: 30px; top: 574px"] { top: 562px !important; }
+.scr-deck > div[style*="left: 34px; top: 612px"] { top: 596px !important; width: 150px !important; }
+/* room for the watch in the top right: place names and their stamps that sat in that corner move left of it */
+#stage div[style*="position: absolute; right: 34px; top: 20px"] { right: 112px !important; }
+#stage div[style*="position: absolute; right: 40px; top: 72px"] { right: 112px !important; }
+#stage div[style*="position: absolute; right: 40px; top: 24px"] { right: 112px !important; }

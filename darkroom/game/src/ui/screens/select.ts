@@ -12,13 +12,20 @@ const HEROES: Hero[] = [
   { id: 'pruitt', tab: 'PRUITT, H.', title: 'PEOPLE v. ABRAMS', line: 'Harold Pruitt, attorney at law. Ten o’clock, Coyle’s pier. A dying man asks if you’re his lawyer.', photo: 'game/map/print-waterfront.webp' },
 ];
 
+/** The case files on the desk (Dec 11 rebuild): each one is a photo of a real manila folder (art/game/select/folder.webp),
+ * the hero's picture slid under its paper clip, a typed label on the tab and the opening line typed on a slip inside.
+ * Spread on the desk, three across the top and two below (picked Dec 11). */
 export function selectHtml(rayOpen: boolean): string {
   const folder = (h: Hero, i: number): string => {
     const sealed = h.id !== 'kessler' && !rayOpen;
-    return `<button class="sel-f${sealed ? ' sealed' : ''}" data-act="${sealed ? 'sel-sealed' : 'sel-hero'}" data-hero="${h.id}" style="rotate:${[-3, 2, -1, 1.5, -2][i] ?? 0}deg">` +
-      `<span class="sel-tab">${esc(h.tab)}</span><span class="sel-body"><b>${esc(h.title)}</b><span class="sel-line">${esc(h.line)}</span>` +
-      (h.id === 'kessler' ? `<img src="${h.photo}" alt="">` : `<span class="sel-pic">${pzPic(h.id, 'head', 92, 112)}</span>`) + `${sealed ? '<i class="sel-seal">SEALED</i>' : ''}</span></button>`;
+    const pic = h.id === 'kessler' ? `<img src="${h.photo}" alt="">` : pzPic(h.id, 'head', 92, 112);
+    return `<button class="cf${sealed ? ' sealed' : ''}" data-act="${sealed ? 'sel-sealed' : 'sel-hero'}" data-hero="${h.id}" style="--i:${i};--r:${[-3, 2, -1.5, 1.5, -2][i] ?? 0}deg">` +
+      '<img class="cf-folder" src="game/select/folder.webp" alt="">' +
+      `<span class="cf-tab">${esc(h.tab)}</span>` +
+      `<span class="cf-pic">${pic}</span>` +
+      `<span class="cf-slip"><b>${esc(h.title)}</b><span>${esc(h.line)}</span></span>` +
+      `${sealed ? '<i class="cf-seal">SEALED</i>' : ''}</button>`;
   };
-  return `<div class="ov sel"><div class="sel-desk">${HEROES.map(folder).join('')}</div>` +
+  return `<div class="ov sel files-a"><div class="cf-desk">${HEROES.map(folder).join('')}</div>` +
     '<div class="sel-foot"><button class="pbtn" data-act="close">BACK</button></div></div>';
 }

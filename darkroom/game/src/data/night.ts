@@ -183,6 +183,8 @@ export const PAPER_ODDS = {
 } as const;
 export const CARD_PRICE: Record<string, number> = { newsprint: 6, casefile: 9, photo: 18 };
 export const PRICE = { keepsake: 30, tradeIn: 15, tip: 4, payoff: 6 } as const;
+/** The pawn shop's A COPY slip: another copy of a card you already carry, by its paper (once a visit). */
+export const COPY_PRICE: Partial<Record<string, number>> = { starter: 4, newsprint: 6, casefile: 9, photo: 15 };
 
 export interface KeepsakeDef { id: string; name: string; effect: string; text: string; inFight?: boolean }
 /** Kessler's 6 keepsakes not tied to mini bosses (8 with the hymnal and cargo hook). The lighter is the starting one.
