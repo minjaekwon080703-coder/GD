@@ -3,7 +3,6 @@
 // own line (the third layer of SET.title), and a soft bone-yellow lamp pool lights it from the left.
 import { HERO_PZ } from './hero-pz';
 
-
 /** A hero's coat + head as they sit on the rig, cropped to the chest up, `h` px tall. */
 function bust(hero: string, h: number): string {
   const f = (v: number): string => (+v.toFixed(2)).toString();
@@ -69,42 +68,29 @@ function lineHtml(): string {
   return `<div class="dr-cone"></div><div class="plx" style="position:absolute;inset:0;pointer-events:none;transform:translate(calc(var(--mx) * -12px), calc(var(--my) * -8px))">${h}</div>`;
 }
 
-
-
-// DRAFTS of a new menu (Dec 11, round 2): ?menu=a index card, ?menu=b film strip, ?menu=c grease pencil on the wall.
-const MENU = (/[?&]menu=([abc])\b/.exec(window.location.search) ?? [])[1] ?? '';
+// The menu is typed on a ruled case card pinned at the right (picked Dec 11, round 2: the grey strips read as AI-made).
 const MENU_CSS = `
-#ttl.m-a nav, #ttl.m-b nav, #ttl.m-c nav { position:absolute; margin:0 !important; }
-#ttl[class*=" m-"] .menu-btn .strip { rotate:0deg !important; filter:none !important; translate:none !important; }
-#ttl[class*=" m-"] .menu-btn .ink { background:none !important; clip-path:none !important; padding:0 !important; box-shadow:none !important; }
-#ttl[class*=" m-"] .menu-btn { min-height:0 !important; white-space:nowrap; }
+#ttl.m-card nav { position:absolute; margin:0 !important; }
+#ttl.m-card .menu-btn .strip { rotate:0deg !important; filter:none !important; translate:none !important; }
+#ttl.m-card .menu-btn .ink { background:none !important; clip-path:none !important; padding:0 !important; box-shadow:none !important; }
+#ttl.m-card .menu-btn { min-height:0 !important; white-space:nowrap; }
 
-#ttl.m-a nav { left:830px; top:-64px; width:300px; flex-direction:column !important; align-items:stretch !important; gap:0 !important; padding:40px 26px 22px;
+#ttl.m-card nav { left:830px; top:-64px; width:300px; flex-direction:column !important; align-items:stretch !important; gap:0 !important; padding:40px 26px 22px;
   background: linear-gradient(#b5463f,#b5463f) 0 32px / 100% 2px no-repeat, repeating-linear-gradient(transparent 0 33px, rgba(90,110,140,.45) 33px 34px) 0 34px / 100% 100% no-repeat, #ddd3bb;
   rotate:3deg; box-shadow:0 16px 18px rgba(0,0,0,.75); }
-#ttl.m-a nav::before { content:'CASE No. 48-117'; position:absolute; left:26px; top:10px; font:13px 'Special Elite','Courier New',monospace; color:#3a332a; letter-spacing:2px; }
-#ttl.m-a nav::after { content:''; position:absolute; left:50%; top:-8px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #c9524b, #6d2421); box-shadow:0 3px 4px rgba(0,0,0,.6); }
-#ttl.m-a .menu-btn { height:34px; justify-content:flex-start; }
-#ttl.m-a .menu-btn .ink { font:20px 'Special Elite','Courier New',monospace !important; color:#2a241d !important; letter-spacing:1px; }
-#ttl.m-a .menu-btn:hover .ink, #ttl.m-a .menu-btn.is-current .ink { color:#8f2a25 !important; text-decoration:line-through 2px; text-decoration-color:rgba(143,42,37,.0); }
-#ttl.m-a .menu-btn:hover .ink::before, #ttl.m-a .menu-btn.is-current .ink::before { content:'\\2192  '; color:#8f2a25; }
+#ttl.m-card nav::before { content:'CASE No. 48-117'; position:absolute; left:26px; top:10px; font:13px 'Special Elite','Courier New',monospace; color:#3a332a; letter-spacing:2px; }
+#ttl.m-card nav::after { content:''; position:absolute; left:50%; top:-8px; width:16px; height:16px; margin-left:-8px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #c9524b, #6d2421); box-shadow:0 3px 4px rgba(0,0,0,.6); }
+#ttl.m-card .menu-btn { height:34px; justify-content:flex-start; }
+#ttl.m-card .menu-btn .ink { font:20px 'Special Elite','Courier New',monospace !important; color:#2a241d !important; letter-spacing:1px; }
+#ttl.m-card .menu-btn:hover .ink, #ttl.m-card .menu-btn.is-current .ink { color:#8f2a25 !important; }
+#ttl.m-card .menu-btn:hover .ink::before, #ttl.m-card .menu-btn.is-current .ink::before { content:'\\2192  '; color:#8f2a25; }
 
-#ttl.m-b nav { left:-120px; top:150px; width:1400px; height:96px; gap:0 !important; justify-content:center; padding:0 40px; rotate:-1.2deg;
   background: radial-gradient(circle, #0b0a09 0 3px, transparent 3.5px) 0 7px / 22px 96px repeat-x, radial-gradient(circle, #0b0a09 0 3px, transparent 3.5px) 0 81px / 22px 96px repeat-x, #2a2621;
   box-shadow:0 14px 16px rgba(0,0,0,.8); }
-#ttl.m-b .menu-btn { width:158px; height:58px; margin:0 6px; justify-content:center; background:#13110f !important; border:1px solid #3c362e !important; }
-#ttl.m-b .menu-btn .ink { font:22px 'Covered By Your Grace','Reenie Beanie',cursive !important; color:#e4d9bf !important; letter-spacing:1px; }
-#ttl.m-b .menu-btn:hover, #ttl.m-b .menu-btn.is-current { background:#d9cba6 !important; }
-#ttl.m-b .menu-btn:hover .ink, #ttl.m-b .menu-btn.is-current .ink { color:#7d2c29 !important; }
 
-#ttl.m-c nav { left:700px; top:-6px; flex-direction:column !important; align-items:flex-start !important; gap:2px !important; }
-#ttl.m-c .menu-btn .ink { white-space:nowrap; line-height:1.15; font:28px 'Covered By Your Grace','Reenie Beanie',cursive !important; color:#e8dfca !important; letter-spacing:1px; text-shadow:0 0 1px rgba(232,223,202,.6), 0 2px 3px rgba(0,0,0,.8); position:relative; }
-#ttl.m-c .menu-btn .ink::after { content:''; position:absolute; left:-6px; right:-10px; bottom:4px; height:5px; background:#b23a33; border-radius:3px 6px 4px 5px; rotate:-1.5deg; transform:scaleX(0); transform-origin:0 50%; transition:transform .18s; opacity:.9; }
-#ttl.m-c .menu-btn:hover .ink::after, #ttl.m-c .menu-btn.is-current .ink::after { transform:scaleX(1); }
-#ttl.m-c .menu-btn:hover .ink, #ttl.m-c .menu-btn.is-current .ink { color:#fff6e2 !important; }
 `;
 
 /** Class and extra markup for the title screen. */
 export function titleLine(): { cls: string; html: string } {
-  return { cls: ` lined${MENU ? ` m-${MENU}` : ''}`, html: `<style>${CSS}${MENU ? MENU_CSS : ''}</style>${lineHtml()}` };
+  return { cls: ' lined m-card', html: `<style>${CSS}${MENU_CSS}</style>${lineHtml()}` };
 }
