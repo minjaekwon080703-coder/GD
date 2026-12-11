@@ -128,6 +128,15 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
     traits: [['gangUp', { late: true }]],
   },
+  // John Doe's catch fights (Script - John Doe, The uniforms in a catch fight): two uniforms with his description.
+  uniform: {
+    id: 'uniform', name: 'Uniform', pool: 'grit', hp: [22, 30], puppet: 'cop',
+    moves: [
+      { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(5)], text: '5 minutes' },
+      { id: 'grab', name: 'Grab', kind: 'grab', odds: 35, fx: [{ k: 'lock', n: 1 }], text: "One card in your next hand can't be played" },
+      { id: 'call-it-in', name: 'Call it in', kind: 'other', odds: 20, max: 1, fx: [{ k: 'heat', n: 1 }], text: '+1 Heat' },
+    ],
+  },
   'deacons-man': {
     id: 'deacons-man', name: "The Deacon's man", pool: 'grit', hp: [35, 50], puppet: 'men',
     moves: [
@@ -303,6 +312,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'crooked-cop': { id: 'crooked-cop', name: 'Crooked cop', kind: 'street', enemies: ['crooked-cop'] },
   'corner-boys': { id: 'corner-boys', name: 'Corner boys', kind: 'street', enemies: ['corner-boy', 'corner-boy', 'corner-boy'], reinforce: [[2, 'corner-boy', { loop: 3 }]] },
   'cop-and-thug': { id: 'cop-and-thug', name: 'Crooked cop and a dock thug', kind: 'street', enemies: ['crooked-cop', 'dock-thug'] },
+  catch: { id: 'catch', name: 'Two uniforms', kind: 'street', enemies: ['uniform', 'uniform'] },
   'deacons-men': { id: 'deacons-men', name: "The Deacon's men", kind: 'street', enemies: ['deacons-man', 'deacons-man'] },
   moreau: { id: 'moreau', name: 'Felix Moreau', kind: 'interrogation', enemies: ['moreau'] },
   'kessler-f2f': { id: 'kessler-f2f', name: 'Walt Kessler', kind: 'interrogation', enemies: ['kessler-f2f'] },

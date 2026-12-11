@@ -48,6 +48,14 @@ export const FIGHT = {
   overprint: 2, // Undertow an overprinted card adds each play
   spareHim: 5, // Undertow off for a break with Spare him
   absolution: 10, // the Deacon from loop 5: Composure back whenever a bodyguard falls
+  // John Doe (Card pool - John Doe.md, DRAFT):
+  drunkAt: 5, // the hand reads drunk text from this Drink (3 with Pickled)
+  pickledAt: 3,
+  drinkMax: 10, // a blackout at this Drink
+  drunkPressure: 3, // Nobody believes a drunk: drunk-text Pressure deals this much less (minimum 1)
+  flaskDrink: 2, // a swig from the flask: +2 Drink, draw 1
+  coffeeDrink: 3, // black coffee: -3 Drink
+  ryeDrink: 3, // a pint of rye: +3 Drink
 } as const;
 
 /** Round the way the game always rounds: halves go down, in the player's favour for costs. */

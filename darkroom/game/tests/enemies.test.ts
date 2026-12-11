@@ -8,7 +8,7 @@ const moves = (id: string, late: boolean, loop: number) => buildEnemy(id, 0, { l
 
 describe('street enemies as data', () => {
   it('has the six regular types, the cop with a thug, the Deacon\'s men and Moreau', () => {
-    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['choirboy', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'vivian', 'whitcomb']);
+    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['catch', 'choirboy', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'vivian', 'whitcomb']);
     expect(ENCOUNTERS['corner-boys']!.enemies.length).toBe(3);
     expect(ENCOUNTERS['deacons-men']!.enemies.length).toBe(2);
   });

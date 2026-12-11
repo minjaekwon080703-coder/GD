@@ -3,6 +3,7 @@
 
 import { RAY_ALL } from './ray';
 import { NORA_ALL } from './nora';
+import { JOHN_ALL } from './john';
 import type { CardDef, CardType, Effect, Family, Keywords, N, Paper, Side, Status, Tag, Counter, MoveKind } from '../engine/types';
 
 // ---- short ways to write the effect pieces ----
@@ -180,7 +181,7 @@ const OTHER: CardDef[] = [
 ];
 
 export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH];
-export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...RAY_ALL, ...NORA_ALL];
+export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL];
 export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 
 /** Kessler's 12-card starting deck. */

@@ -36,7 +36,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'echo': return ev.when === 'queued' ? { kind: 'echo', text: `${card(ev.id)} will echo next turn` } : null;
     case 'peek': return { kind: 'you', text: `You see ${who(ev.enemy)}'s next moves` };
     case 'cash': return { kind: ev.n < 0 ? 'bad' : 'good', text: `${ev.why}: ${ev.n < 0 ? '-' : '+'}$${Math.abs(ev.n)}` };
-    case 'heat': return { kind: 'bad', text: `${ev.why}: Heat +${ev.n}` };
+    case 'heat': return ev.n < 0 ? { kind: 'good', text: `${ev.why}: Heat ${ev.n}` } : { kind: 'bad', text: `${ev.why}: Heat +${ev.n}` };
     case 'guilt': return null; // hidden from players (the test panel shows the total)
     case 'joined': return { kind: 'bad', text: `${ev.name} joins the fight` };
     case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };
@@ -52,9 +52,11 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'clam': return { kind: 'bad', text: `${who(ev.enemy)} clams up: the next lie blocks more` };
     case 'word': return ev.n > 0 ? { kind: 'bad', text: 'Word spreads: a cop is asking questions tonight' } : { kind: 'good', text: 'The word on the street goes quiet' };
     case 'turned': return { kind: 'you', text: `${card(f.hand.find((c) => c.uid === ev.uid)?.id ?? '')} comes back turned over` };
-    case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' ? 'you' : 'them', text: `“${ev.text}”` };
+    case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' || ev.who === 'john' ? 'you' : 'them', text: `“${ev.text}”` };
     case 'owed': return ev.wiped ? { kind: 'bad', text: `${who(ev.enemy)} settles the account: Owed ${ev.n}` } : { kind: 'you', text: `${who(ev.enemy)} owes ${ev.n}` };
     case 'undertow': return null; // hidden, like Guilt
+    case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
+    case 'noteLeft': return { kind: 'you', text: `${card(ev.id)} is left here as a note for Kessler${ev.n > 1 ? ` (counts as ${ev.n})` : ''}` };
     case 'bay': return ev.back ? { kind: 'good', text: `${card(f.hand.find((c) => c.uid === ev.uid)?.id ?? '')} comes back up` } : { kind: 'bad', text: 'The bay takes a card from your hand' };
   }
 }

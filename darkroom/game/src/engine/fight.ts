@@ -67,6 +67,20 @@ export interface FightSetup {
   debts?: Record<string, number>;
   /** Opponents (enemy def ids) who have seen Dewey tonight (Asked after him). */
   sawDewey?: string[];
+  // ---- John Doe ----
+  /** His Drink (0 to 10), tonight's Heat, blackouts tonight (Haze). */
+  drink?: number;
+  heat?: number;
+  haze?: number;
+  /** Notes left tonight before this fight, and notes from last loop that changed Kessler's route. */
+  notesBefore?: number;
+  notesLanded?: number;
+  /** How many cards can be left here as notes this fight. */
+  noteSlots?: number;
+  /** Notes left at this stop earlier tonight (Dead letter can take one back). */
+  stopNotes?: CardInst[];
+  /** The hip flask is full (the bar fills it). */
+  flaskFull?: boolean;
 }
 
 export function startFight(s: FightSetup): Step<Fight> {
@@ -126,6 +140,12 @@ export function startFight(s: FightSetup): Step<Fight> {
     // Her red-ink pen: every fight starts with one line already written.
     const head = f.enemies[0];
     if (head && f.keepsakes.includes('red-pen')) { head.owed = (head.owed ?? 0) + 1; events.push({ t: 'owed', enemy: head.key, n: head.owed }); }
+  }
+  if (s.hero === 'john') {
+    f.hero = 'john'; f.drink = Math.max(0, Math.min(FIGHT.drinkMax - 1, s.drink ?? 0)); f.heatBase = s.heat ?? 0; f.haze = s.haze ?? 0;
+    f.notesBefore = s.notesBefore ?? 0; f.notesLanded = s.notesLanded ?? 0; f.notes = []; f.noteSlots = s.noteSlots ?? 1;
+    f.stopNotes = [...(s.stopNotes ?? [])]; f.takenBack = []; f.soberFight = 0; f.soberTurn = 0; f.flaskFull = !!s.flaskFull;
+    syncFaces(f);
   }
   if (f.hero === 'ray' && enc.kind === 'interrogation' && f.wordStart) {
     // The word spreads: every badge flashed tonight makes the next suspect readier for him.
@@ -211,6 +231,13 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'sightings': return f.sightings ?? 0;
     case 'turnsPassed': return f.turn;
     case 'blackmailFight': return f.blackmailFight ?? 0;
+    case 'drink': return f.drink ?? 0;
+    case 'heatNow': return heatNow(f);
+    case 'haze': return f.haze ?? 0;
+    case 'notesTonight': return (f.notesBefore ?? 0) + (f.notes ?? []).reduce((a, x) => a + x.n, 0);
+    case 'notesLanded': return f.notesLanded ?? 0;
+    case 'soberTurn': return f.soberTurn ?? 0;
+    case 'soberFight': return f.soberFight ?? 0;
   }
 }
 
@@ -226,6 +253,36 @@ export function faceInst(c: CardInst, face?: Face): CardInst {
   return { ...c, id: def.twin };
 }
 const isTwo = (c: CardInst): boolean => !!CARDS[c.id]?.twin;
+
+// ---------- John Doe: Drink, the hand's sober and drunk text, Heat ----------
+
+/** Heat right now: the night's, plus what this fight has added. */
+export const heatNow = (f: Fight): number => Math.max(0, Math.min(10, (f.heatBase ?? 0) + f.heat));
+/** Does John's hand read drunk text right now? (Drink 5 or more; 3 with Pickled; never on a lucid turn.) */
+export function johnDrunk(f: Fight): boolean {
+  if (f.hero !== 'john' || f.lucidTurn === f.turn) return false;
+  return (f.drink ?? 0) >= (hasFlag(f, 'pickled') ? FIGHT.pickledAt : FIGHT.drunkAt);
+}
+/** Turn every napkin to the text Drink says (a Neat card, Charlie's ink, always reads sober). */
+function syncFaces(f: Fight): void {
+  if (f.hero !== 'john') return;
+  const face: Face = johnDrunk(f) ? 's' : 'b';
+  for (const c of [...f.hand, ...f.draw, ...f.discard]) if (isTwo(c)) c.showing = c.finish === 'solar' ? 'b' : face;
+}
+function addDrink(f: Fight, n: number, events: Event[]): void {
+  if (f.hero !== 'john' || !n) return;
+  if (n > 0 && hasFlag(f, 'wagon')) { events.push({ t: 'note', text: 'On the wagon: Drink can\u2019t rise this fight.' }); return; }
+  const was = f.drink ?? 0, drunk = johnDrunk(f);
+  f.drink = Math.max(0, Math.min(FIGHT.drinkMax, was + n));
+  if (f.drink === was) return;
+  const now = johnDrunk(f);
+  events.push({ t: 'drink', n: f.drink - was, now: f.drink, ...(now !== drunk ? { flipped: now ? 'drunk' as const : 'sober' as const } : {}) });
+  if (f.drink >= FIGHT.drinkMax && !f.blackoutAfter) {
+    f.blackoutAfter = true;
+    events.push({ t: 'note', text: 'The room goes soft at the edges. He fights on, but when this is over, he\u2019s going under.' });
+  }
+  syncFaces(f);
+}
 
 /** What a copy costs to play right now (for Ray, on the side given, or the side that's up). */
 export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
@@ -284,6 +341,7 @@ export function incoming(f: Fight): Incoming[] {
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
         if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
+        if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
         for (let i = 0; i < (x.times ?? 1); i++) {
@@ -308,6 +366,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   const c = faceInst(c0, face);
   const r = resolveInst(c);
   if (r.def.blank) return 'This side is crossed out';
+  if (f.hero === 'john' && r.def.type === 'memory' && johnDrunk(f)) return 'A ring and a smear: he can\u2019t read it drunk';
   if (r.def.needTrail && counter(f, 'trail') < r.def.needTrail) return `Needs Trail ${r.def.needTrail}`;
   if (r.def.needSightings && counter(f, 'sightings') < r.def.needSightings) return `Needs ${r.def.needSightings} Sightings`;
   const pays = r.fx.find((e) => e.k === 'cash' && e.n < 0);
@@ -359,6 +418,12 @@ export interface FightResult {
   blackmail?: number;
   clean?: boolean;
   under?: number;
+  /** John: Drink at the end, a blackout when the fight ends, notes left here, notes taken back, the flask used. */
+  drink?: number;
+  blackout?: boolean;
+  notes?: NonNullable<Fight['notes']>;
+  takenBack?: number[];
+  flaskUsed?: boolean;
 }
 
 export function fightResult(f: Fight): FightResult {
@@ -366,6 +431,7 @@ export function fightResult(f: Fight): FightResult {
   const piles = [...f.hand, ...f.draw, ...f.discard, ...f.burned, ...f.habitsPlayed, ...(f.turnBack ?? []), ...(f.under ?? []), ...(f.pressBack ?? [])];
   return {
     ...(f.hero === 'ray' ? { word: f.word ?? 0, medalUsed: !!f.medalUsed } : {}),
+    ...(f.hero === 'john' ? { drink: f.drink ?? 0, blackout: !!f.blackoutAfter, notes: [...(f.notes ?? [])], takenBack: [...(f.takenBack ?? [])], flaskUsed: f.usedKeepsakes.includes('old-flask') } : {}),
     ...(f.hero === 'nora' ? { undertow: f.undertow ?? 0, blackmail: f.blackmailFight ?? 0, clean: !!f.cleanBreak || !f.blackmailFight, under: f.under?.length ?? 0 } : {}),
     outcome: f.outcome, minutes: f.elapsed, minutesLost: f.minutesLost, turns: f.turn,
     guilt: f.guilt, heat: f.heat, cashDelta: f.cash - f.cashStart,
@@ -402,6 +468,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
 
   // ---- Ray ----
   if (action.t === 'flip') {
+    if (f.hero === 'john') return fail('He doesn\u2019t pick: the drink does');
     const c = f.hand.find((h) => h.uid === action.uid);
     if (!c || !isTwo(c)) return fail('That card has only one side');
     if (c.turned) return fail('It came back turned over: only this side now');
@@ -499,6 +566,47 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     f.rewardLost = true;
     addUndertow(f, FIGHT.hushMoney, events);
     events.push({ t: 'say', who: 'nora', text: "I fold the Deacon's money into his hand. He goes. The water comes up to my waist." });
+    settle(f, events);
+    return { state: f, events };
+  }
+
+  // ---- John ----
+  if (action.t === 'john-keep') {
+    if (f.hero !== 'john' || !f.keepsakes.includes(action.id) || f.usedKeepsakes.includes(action.id)) return fail('Not now');
+    if (action.id === 'old-flask' && !f.flaskFull) return fail('Empty. The bar fills it');
+    f.usedKeepsakes.push(action.id);
+    events.push({ t: 'keepsake', id: action.id });
+    if (action.id === 'old-flask') {
+      events.push({ t: 'say', who: 'john', text: 'A swig from the flask. Somebody\u2019s initials scratched off the bottom. Courage, and a card.' });
+      addDrink(f, FIGHT.flaskDrink, events);
+      drawCards(f, 1, events);
+    } else if (action.id === 'peppermints') {
+      f.lucidTurn = f.turn;
+      events.push({ t: 'say', who: 'john', text: 'Two peppermints. The waitress says they hide it. For a minute, they do.' });
+    } else {
+      f.believeNext = true;
+      events.push({ t: 'say', who: 'john', text: 'Her handkerchief, lace. I hold it like a man with a nice house. The next thing I say, they\u2019ll believe.' });
+    }
+    syncFaces(f);
+    settle(f, events);
+    return { state: f, events };
+  }
+  if (action.t === 'john-item') {
+    if (f.hero !== 'john') return fail('Not now');
+    if (action.id === 'aspirin') {
+      for (const pile of [f.hand, f.discard, f.draw]) {
+        const k = pile.findIndex((c) => c.id === 'wound');
+        if (k < 0) continue;
+        const [c] = pile.splice(k, 1);
+        f.removed.push(c!.uid);
+        events.push({ t: 'say', who: 'john', text: 'Two aspirin, dry. They taste like the inside of a church.' });
+        return { state: f, events };
+      }
+      return fail('You have no Wound to clear');
+    }
+    const coffee = action.id === 'black-coffee';
+    events.push({ t: 'say', who: 'john', text: coffee ? 'Black coffee, scalding. The room stops tilting.' : 'A pint of rye, quick. The room starts tilting again. Good.' });
+    addDrink(f, coffee ? -FIGHT.coffeeDrink : FIGHT.ryeDrink, events);
     settle(f, events);
     return { state: f, events };
   }
@@ -620,12 +728,19 @@ interface Ctx {
   face?: Face;
   turned?: boolean;
   fx?: Effect[];
+  /** John: this card ignores Nobody believes a drunk. */
+  believed?: boolean;
 }
 
 function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t: 'play' }>, events: Event[]): void {
   // Ray's cards: play the side asked for (or the side that's up). The pitch pipe plays both, for one cost.
-  const both = action.face === 'both';
-  const face: Face | undefined = both ? 'b' : (action.face as Face | undefined);
+  const both = action.face === 'both' && f.hero !== 'john';
+  let face: Face | undefined = both ? 'b' : (action.face as Face | undefined);
+  if (f.hero === 'john') {
+    // John doesn't pick a side: Drink does. Lucid: once a turn, the first card reads sober.
+    face = card.finish === 'solar' || !johnDrunk(f) ? 'b' : 's';
+    if (face === 's' && hasFlag(f, 'lucid') && f.lucidUsed !== f.turn) { face = 'b'; f.lucidUsed = f.turn; }
+  }
   const pc = faceInst(card, face);
   const r = resolveInst(pc);
   const cost = cardCost(f, card, face);
@@ -681,8 +796,11 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     if (f.hero === 'ray' && rs.def.face) raySide(f, rs.def.face, rs.def, target, events);
     const solar = card.finish === 'solar' && f.minutesLost >= FIGHT.solarizedAfter;
     const swapFx = f.swapped?.includes(card.uid) ? swapNumbers(card, rs.def.face!) : undefined;
-    const ctx = (ghost: boolean, depth: number): Ctx => ({ card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar, held, face: rs.def.face, turned, ...(swapFx ? { fx: swapFx } : {}) });
+    const believed = !!rs.kw.believed || (f.hero === 'john' && !!f.believeNext);
+    if (f.hero === 'john') f.believeNext = false;
+    const ctx = (ghost: boolean, depth: number): Ctx => ({ card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: 0, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
     runCard(f, ctx(false, 0), events);
+    if (f.hero === 'john' && rs.def.face === 'b') { f.soberTurn = (f.soberTurn ?? 0) + 1; f.soberFight = (f.soberFight ?? 0) + 1; }
     // A double-exposed print (or Ray's carbon copy): its effect repeats the first time it's played each fight.
     if (card.finish === 'double' && !f.outcome && !(f.doubled ?? []).includes(card.uid)) {
       (f.doubled ??= []).push(card.uid);
@@ -701,6 +819,17 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     return;
   }
   delete card.turned; delete card.showing;
+  // John's Notes: left at this stop for Kessler instead of discarded, while note slots remain.
+  if (f.hero === 'john' && r.kw.note && !action.noNote && (f.notes ?? []).length < (f.noteSlots ?? 0)) {
+    let n = 1 + (hasFlag(f, 'postscript') ? 1 : 0);
+    const dbl = f.standing.findIndex((h) => 'flag' in h && h.flag === 'noteDouble');
+    if (dbl >= 0) { f.standing.splice(dbl, 1); n++; }
+    (f.notes ??= []).push({ uid: card.uid, id: card.id, ...(card.up ? { up: true } : {}), n, ...(r.kw.sure ? { sure: true } : {}), ...(r.kw.signed ? { signed: true } : {}) });
+    f.burned.push(card);
+    events.push({ t: 'noteLeft', uid: card.uid, id: card.id, n });
+    fire(f, 'note', events);
+    return;
+  }
   if (type === 'habit') f.habitsPlayed.push(card);
   else if (r.kw.burn) { f.burned.push(card); events.push({ t: 'burn', uid: card.uid, id: card.id, why: 'played' }); }
   else f.discard.push(card);
@@ -877,6 +1006,7 @@ function test(f: Fight, cond: Cond, ctx: Ctx): boolean {
   if ('kesslerHurt' in cond) return !!e && !!f.kesslerHurt?.includes(e.def);
   if ('below' in cond) return counter(f, cond.below[0], ctx) < cond.below[1];
   if ('seenDewey' in cond) return !!e?.sawDewey;
+  if ('broke' in cond) return e?.gone === 'beaten';
   return counter(f, cond.atLeast[0], ctx) >= cond.atLeast[1];
 }
 
@@ -905,6 +1035,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         if (e.timesPer) times += counter(f, e.timesPer, ctx);
         for (let i = 0; i < times; i++) {
           let targets = e.all ? alive(f) : ctx.target && !ctx.target.gone ? [ctx.target] : alive(f).slice(0, 1);
+          if (e.random && alive(f).length) { const [k, rng] = nextInt(f.rng, 0, alive(f).length - 1); f.rng = rng; targets = [alive(f)[k]!]; }
           if (e.upTo) targets = [...(ctx.target && !ctx.target.gone ? [ctx.target] : []), ...targets.filter((t) => t !== ctx.target)].slice(0, e.upTo);
           for (const t of targets) hurt(f, t, cardDamage(f, base + extra(t), ctx, t), events);
           ctx.bonus = 0;
@@ -912,12 +1043,39 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'calm': {
-        const n = solarize(num(e.n), ctx) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        const n = solarize(num(e.n), ctx) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
         break;
       }
-      case 'draw': drawCards(f, num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0), events); break;
+      case 'draw': drawCards(f, num(e.n) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0), events); break;
+      // ---- John ----
+      case 'drink': addDrink(f, e.n, events); break;
+      case 'drinkTo': addDrink(f, e.n - (f.drink ?? 0), events); break;
+      case 'heat': { const was = heatNow(f); f.heat += e.n; const d = heatNow(f) - was; if (d) events.push({ t: 'heat', n: d, why: e.n < 0 ? 'Lay low' : resolve(ctx.card.id).def.name }); break; }
+      case 'heatTo': { const was = heatNow(f); f.heat = e.n - (f.heatBase ?? 0); if (heatNow(f) !== was) events.push({ t: 'heat', n: heatNow(f) - was, why: resolve(ctx.card.id).def.name }); break; }
+      case 'blackoutAfter': if (f.hero === 'john' && !f.blackoutAfter) { f.blackoutAfter = true; events.push({ t: 'note', text: 'When this fight is over, he blacks out.' }); } break;
+      case 'discardRandom': {
+        for (let i = 0; i < e.n && f.hand.length; i++) {
+          const [k, rng] = nextInt(f.rng, 0, f.hand.length - 1);
+          f.rng = rng;
+          const [c] = f.hand.splice(k, 1);
+          f.discard.push(c!);
+          events.push({ t: 'discard', uids: [c!.uid], why: resolve(ctx.card.id).def.name });
+        }
+        break;
+      }
+      case 'soberTurn': f.lucidTurn = f.turn; syncFaces(f); events.push({ t: 'note', text: 'A lucid moment: this turn the hand reads sober.' }); break;
+      case 'deadLetter': {
+        const c = f.stopNotes?.pop();
+        if (!c) { events.push({ t: 'note', text: 'No note left here earlier tonight.' }); break; }
+        const back: CardInst = { uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), free: true };
+        f.hand.push(back);
+        (f.takenBack ??= []).push(c.uid);
+        events.push({ t: 'add', id: c.id, to: 'hand' }, { t: 'note', text: `${CARDS[c.id]?.name ?? 'The note'} comes back off the bar: it costs 0 this fight.` });
+        syncFaces(f);
+        break;
+      }
       case 'chain': addChain(f, num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0), events); break;
       case 'chainKeep': f.chainKeep = true; break;
       case 'chainRestore': if (f.hero === 'ray' && (f.chainWas ?? 0) > (f.chain ?? 0)) { f.chain = f.chainWas!; events.push({ t: 'chain', n: f.chain }); } break;
@@ -1021,7 +1179,8 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'if': run(f, test(f, e.cond, ctx) ? e.then : e.else ?? [], ctx, events); break;
-      case 'evidence': if (ctx.target) catchLie(f, ctx.target, e.tag, num(e.bonus), ctx, events); break;
+      // Nobody believes a drunk: drunk-text Evidence cancels a lie without its bonus.
+      case 'evidence': if (ctx.target) catchLie(f, ctx.target, e.tag, f.hero === 'john' && ctx.face === 's' && !ctx.believed ? 0 : num(e.bonus), ctx, events); break;
       case 'memory': {
         const t = alive(f).find((x) => shownLie(f, x)?.id === e.lie || x.told.some((l) => l.id === e.lie));
         if (!t) break;
@@ -1165,6 +1324,22 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     n += flagTotal(f, 'strikePlus') + flagTotal(f, 'killerInstinct') * ctx.strikesBefore;
     if (hasFlag(f, 'rhythm') && ctx.strikesBefore === 2) n *= 2;
     if (target.traits.includes('knowsYourHook') && ctx.strikesBefore === 0) n = Math.floor(n / 2);
+  }
+  if (f.hero === 'john') {
+    const drunk = ctx.face === 's', d = f.drink ?? 0, h = heatNow(f);
+    if (ctx.type === 'strike') {
+      if (drunk) n += flagTotal(f, 'bender');
+      n += flagTotal(f, 'dogHair') * Math.floor(d / 2) + flagTotal(f, 'pickledPlus') * Math.max(0, d - 5);
+      n += flagTotal(f, 'heatStrike3') * Math.floor(h / 3) + flagTotal(f, 'heatStrike2') * Math.floor(h / 2);
+    }
+    if (ctx.type === 'pressure' && f.kind === 'interrogation' && ctx.card.uid !== -2) {
+      if (!drunk) n += flagTotal(f, 'plainSpeak');
+      else if (!ctx.believed) {
+        // Nobody believes a drunk: 3 less, minimum 1. The church key lets the first one through.
+        if (f.keepsakes.includes('church-key') && !f.keyUsed) f.keyUsed = true;
+        else n = Math.max(1, n - FIGHT.drunkPressure);
+      }
+    }
   }
   return Math.max(0, n);
 }
@@ -1315,6 +1490,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0);
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
+  if (f.hero === 'john') f.soberTurn = 0;
   if (f.hero === 'nora') {
     f.entryMore = 0;
     f.bayLast = undefined; // the rosary only brings back this turn's card
@@ -1342,6 +1518,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   for (const c of f.turnBack ?? []) { f.hand.push(c); events.push({ t: 'turned', uid: c.uid }); fire(f, 'turnover', events); }
   if (f.turnBack) f.turnBack = [];
   drawCards(f, f.drawPerTurn, events);
+  syncFaces(f);
   if (f.hero === 'nora') {
     bayTakes(f, events);
     if (hasFlag(f, 'compound')) for (const e of alive(f)) if ((e.owed ?? 0) >= 2) oweMarks(f, e, flagTotal(f, 'compound'), events);
@@ -1370,8 +1547,9 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (locked.length) events.push({ t: 'locked', uids: locked });
 
   if (f.debt) { lose(f, f.debt, 0, 'Borrowed time', events); f.debt = 0; }
-  oldSelfVoice(f, events);
+  if (f.hero !== 'john') oldSelfVoice(f, events);
   fire(f, 'turnStart', events);
+  syncFaces(f);
   // Echoes replay after the draw.
   const ghosts = f.ghosts;
   f.ghosts = [];
@@ -1447,6 +1625,7 @@ function oldSelfVoice(f: Fight, events: Event[]): void {
 }
 
 function endTurn(f: Fight, events: Event[]): void {
+  syncFaces(f);
   fire(f, 'turnEnd', events);
   if (f.hero === 'ray' && f.strikesThisTurn === 0 && !f.chainKeep && !hasFlag(f, 'idleKeep') && f.kind === 'street') breakChain(f, 'a turn without a Strike', events);
   if (alive(f).some((e) => e.traits.includes('bleed'))) {
@@ -1470,7 +1649,7 @@ function endTurn(f: Fight, events: Event[]): void {
   const keep: CardInst[] = [];
   const gone: number[] = [];
   for (const c of f.hand) {
-    const kw = resolveInst(c).kw;
+    const kw = resolveInst(faceInst(c)).kw;
     delete c.locked;
     if (kw.fades || c.fades) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
     else if (kw.hold) { c.held = (c.held ?? 0) + 1; keep.push(c); }
@@ -1538,8 +1717,14 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
         if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
+        if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         for (let i = 0; i < (x.times ?? 1); i++) {
           tried += n;
+          if (f.hero === 'john' && hasFlag(f, 'fugitive') && heatNow(f) >= 7 && f.fugitiveTurn !== f.turn && n > 0) {
+            f.fugitiveTurn = f.turn;
+            events.push({ t: 'note', text: 'Fugitive\u2019s luck: he ducks it.' });
+            continue;
+          }
           if (f.uniform) {
             // The father's whistle: a uniform steps in and takes it.
             f.uniform = false;
@@ -1631,6 +1816,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
 
 /** Is the fight over? Sets the outcome if so. */
 function settle(f: Fight, events: Event[]): boolean {
+  syncFaces(f);
   if (f.outcome) return true;
   let outcome: Outcome | null = null;
   if (!alive(f).length) outcome = f.paidOff ? 'won' : f.rewardLost && !f.enemies.some((e) => e.gone === 'beaten') ? 'escaped' : 'won';

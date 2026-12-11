@@ -16,9 +16,11 @@ export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' 
   // Ray Doyle's families (Card pool - Ray Doyle.md)
   | 'chains' | 'book' | 'offbook' | 'turnover' | 'trail'
   // Nora Malone's families (Card pool - Nora Malone.md)
-  | 'entries' | 'callin' | 'penance' | 'deep' | 'search';
+  | 'entries' | 'callin' | 'penance' | 'deep' | 'search'
+  // John Doe's families (Card pool - John Doe.md)
+  | 'lastround' | 'dryspell' | 'onrun' | 'napkin' | 'blackout';
 /** Who is playing: Kessler, or another character after the first solve (Gameplay.md, Other playable characters). */
-export type Hero = 'kessler' | 'ray' | 'nora';
+export type Hero = 'kessler' | 'ray' | 'nora' | 'john';
 /** Ray's two-sided cards: the typed badge side (front) or the pencil street side (back). */
 export type Face = 'b' | 's';
 
@@ -51,7 +53,14 @@ export type Counter =
   | 'under' // cards the bay has taken this fight
   | 'sightings' // Dewey's trail marks found tonight
   | 'turnsPassed' // turns gone by this fight (this one included)
-  | 'blackmailFight'; // Blackmail cards played this fight
+  | 'blackmailFight' // Blackmail cards played this fight
+  // John Doe (Card pool - John Doe.md):
+  | 'drink' // his Drink right now (0 to 10)
+  | 'heatNow' // Heat right now (the night's, plus what this fight has added)
+  | 'haze' // blackouts tonight
+  | 'notesTonight' // notes left tonight (this fight's included)
+  | 'notesLanded' // notes from last loop that changed Kessler's route
+  | 'soberTurn' | 'soberFight'; // sober-text cards played this turn / this fight
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
 
@@ -65,11 +74,13 @@ export type Cond =
   | { kind: FightKind }
   | { kesslerHurt: true } // Kessler already beat this opponent tonight (Ray's trail)
   | { below: [Counter, number] } // a counter is under a number (Nora: Undertow under 30)
-  | { seenDewey: true }; // the target has seen Dewey tonight (Nora's Asked after him)
+  | { seenDewey: true } // the target has seen Dewey tonight (Nora's Asked after him)
+  | { broke: true }; // the target is beaten (John's Flophouse alibi: if this breaks the suspect)
 
 export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
-  | 'bayTakes' | 'callIn'; // Nora
+  | 'bayTakes' | 'callIn' // Nora
+  | 'note'; // John: whenever he leaves a Note
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -101,13 +112,26 @@ export type Flag =
   | 'compound' // at the start of each turn, +1 Owed if they owe 2 or more
   | 'kneeler' // at the start of each turn, if Undertow is under 30, prevent 2 minutes
   | 'lowTide' | 'bottomFeeder' | 'drownedLuck' // whenever the bay takes a card: prevent 3 / +1 Owed / draw 1
-  | 'doubleEntry'; // your next Entry this turn puts 1 more
+  | 'doubleEntry' // your next Entry this turn puts 1 more
+  // John:
+  | 'dogHair' // Strikes deal +1 per 2 Drink (Hair of the dog)
+  | 'bender' // drunk-text Strikes deal +n
+  | 'punchDrunk' // hits against you cost 1 less minute per 3 Drink
+  | 'pickled' // the hand reads drunk text from Drink 3
+  | 'pickledPlus' // Strikes deal +1 per Drink above 5
+  | 'wagon' // Drink can't rise this fight
+  | 'plainSpeak' // sober-text Pressure deals +n
+  | 'lucid' // once a turn, the first card played reads its sober text
+  | 'heatStrike3' | 'heatStrike2' // Strikes deal +1 per 3 (per 2) Heat
+  | 'fugitive' // while Heat is 7 or more, the first hit each turn costs no minutes
+  | 'postscript' // Notes left this fight count as two
+  | 'noteDouble'; // the next Note this fight counts as two (Pass it to the bartender)
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
-  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; per2?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean; upTo?: number }
-  | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number } }
-  | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number } }
+  | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; per2?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean; upTo?: number; random?: boolean }
+  | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
+  | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
   | { k: 'edge'; n: N; per?: { c: Counter; n: N; every?: number } }
@@ -159,7 +183,16 @@ export type Effect =
   | { k: 'bringBack'; n: number } // bring back cards from under into your hand
   | { k: 'cleanBreak' } // if this breaks the suspect, the break counts as clean (Spare him)
   | { k: 'cash'; n: number } // pay cash (negative) or get it
-  | { k: 'unwound' }; // remove every Wound in your hand
+  | { k: 'unwound' } // remove every Wound in your hand
+  // John:
+  | { k: 'drink'; n: number } // Drink up or down
+  | { k: 'drinkTo'; n: number } // Drink goes to n
+  | { k: 'heat'; n: number } // Heat after the fight (Lay low is -1)
+  | { k: 'heatTo'; n: number } // Heat goes to n
+  | { k: 'blackoutAfter' } // he blacks out when this fight ends
+  | { k: 'discardRandom'; n: number } // discard n random cards from your hand
+  | { k: 'soberTurn' } // this turn the hand reads sober text (Lucid moment, drunk)
+  | { k: 'deadLetter' }; // take back a Note left at this stop earlier tonight: it costs 0 this fight
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -169,6 +202,10 @@ export interface Keywords {
   sellOut?: boolean; // to play it, burn another real card from your hand (not a Wound, Doubt or Regret)
   turnover?: boolean; // Ray: after one side is played, it comes back next turn showing the other side
   entry?: boolean; // Nora: an Entry card (puts Owed marks; read by Double entry)
+  note?: boolean; // John: left at this stop as a note for Kessler instead of discarded (while note slots remain)
+  believed?: boolean; // John: ignores Nobody believes a drunk
+  sure?: boolean; // John: this note always lands (The last note)
+  signed?: boolean; // John: next loop Kessler comes to this stop first (Signed John Doe)
 }
 
 export interface CardDef {
@@ -221,6 +258,8 @@ export interface CardDef {
   only?: FightKind;
   /** Nora: only playable with this many Sightings (Same table). */
   needSightings?: number;
+  /** John's napkin stock (rarity): plain paper, printed bar napkin, linen, a lipstick kiss. */
+  napkin?: 'plain' | 'bar' | 'linen' | 'kiss' | 'start';
 }
 
 /** One real copy of a card in a deck. */
@@ -558,6 +597,39 @@ export interface Fight {
   entryMore?: number;
   /** Cash the cufflink paid this fight. */
   cufflinkCash?: number;
+  // ---- John Doe (Card pool - John Doe.md) ----
+  /** His Drink, 0 to 10 (carried from the night; the night takes back the change). */
+  drink?: number;
+  /** Heat when the fight began (f.heat is what the fight adds). */
+  heatBase?: number;
+  /** Blackouts tonight (Haze), and notes left tonight before this fight / landed last loop. */
+  haze?: number;
+  notesBefore?: number;
+  notesLanded?: number;
+  /** Notes left this fight: the card, and how many it counts as. */
+  notes?: { uid: number; id: string; up?: boolean; n: number; sure?: boolean; signed?: boolean }[];
+  /** Note slots this fight (one a stop; two with notepaper), less notes already left here tonight. */
+  noteSlots?: number;
+  /** Notes left at this stop earlier tonight that Dead letter can take back. */
+  stopNotes?: CardInst[];
+  /** Cards taken back by Dead letter (uids). */
+  takenBack?: number[];
+  /** Drink reached 10, or a card says so: he blacks out when the fight ends. */
+  blackoutAfter?: boolean;
+  /** Sober-text cards played this fight / this turn. */
+  soberFight?: number; soberTurn?: number;
+  /** The hand reads sober text this turn (Lucid moment, the peppermints). */
+  lucidTurn?: number;
+  /** The turn Lucid's once-a-turn sober read was used. */
+  lucidUsed?: number;
+  /** The church key: the first drunk-text Pressure isn't marked down (used). */
+  keyUsed?: boolean;
+  /** Vivian's handkerchief: the next card played is Believed. */
+  believeNext?: boolean;
+  /** Fugitive's luck: the turn its free hit was used. */
+  fugitiveTurn?: number;
+  /** The flask was full when the fight began (the bar fills it). */
+  flaskFull?: boolean;
 }
 
 /** Everything the screen and the logs need to know about what just happened. */
@@ -604,15 +676,20 @@ export type Event =
   | { t: 'owed'; enemy: number; n: number; wiped?: boolean }
   | { t: 'undertow'; n: number; now: number }
   | { t: 'bay'; uid: number; back?: boolean }
+  /** John: Drink moved (the hand may flip); a card was left as a note. */
+  | { t: 'drink'; n: number; now: number; flipped?: 'drunk' | 'sober' }
+  | { t: 'noteLeft'; uid: number; id: string; n: number }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =
-  | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number; face?: Face | 'both' }
+  | { t: 'play'; uid: number; target?: number; mode?: 'cancel' | 'tear'; picks?: number[]; x?: number; face?: Face | 'both'; noNote?: boolean }
   | { t: 'flip'; uid: number } // Ray: turn a card over in the hand (free)
   | { t: 'keep'; id: 'whistle' | 'pencil'; uid?: number } // Ray's keepsakes used in a fight
   | { t: 'ray-item'; id: 'speed-loader' | 'smelling-salts' | 'handcuffs' }
   | { t: 'nora-keep'; id: 'funeral-card' | 'rosary' } // Nora's keepsakes used in a fight
   | { t: 'nora-item'; id: 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money'; target?: number }
+  | { t: 'john-keep'; id: 'old-flask' | 'peppermints' | 'handkerchief' } // John's keepsakes used in a fight
+  | { t: 'john-item'; id: 'black-coffee' | 'pint-of-rye' | 'aspirin' }
   | { t: 'end' }
   | { t: 'stance'; s: Stance } // interrogations: lean in, sit back or stand up, once a turn, free
   | { t: 'lighter'; uid: number }
