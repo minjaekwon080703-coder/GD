@@ -42,6 +42,11 @@ import { describe, type Line } from './log';
 import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
+declare const __CARD_ART__: string[];
+import { warm } from './warm';
+import { BACKDROP_FILES } from './backdrops';
+import { RIGS } from './rigs';
+import { ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
 import { NORA_SET } from './nora-set';
 import { JOHN_SET } from './john-set';
 import { PRUITT_SET } from './pruitt-set';
@@ -1409,6 +1414,16 @@ function startNight(next: boolean): void {
   ui.sess = null; ui.overlay = null; ui.after = null;
   ui.screen = 'night';
   if (!next) { ui.hint = ''; ui.caseUi = newCaseUi(); dawnBegin(true); } // a case opens with the phone ringing
+  warmFights();
+}
+/** Fetch what a street fight paints while the player is still at dawn and on the map (warm.ts): this hero's puppet,
+ *  the street backdrops, the street enemies' puppets and the fight's little props, then all card art, then the rest. */
+function warmFights(): void {
+  const h = ui.night?.run.hero;
+  const hero = h === 'ray' ? RAY_SET : h === 'nora' ? NORA_SET : h === 'john' ? JOHN_SET : h === 'pruitt' ? PRUITT_SET : SET.kessler;
+  const street = STREET_ENCOUNTERS.flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => RIGS[ENEMIES[e]!.puppet])).filter(Boolean);
+  warm(hero, SET.dock_thug, BACKDROP_FILES, street, 'game/kit/notebook.webp game/kit/matches.webp game/kit/lighter.webp game/kit/envelope.webp');
+  warm(__CARD_ART__.map((id) => `cards/card-${id}.webp`), SET.felix_moreau);
 }
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call

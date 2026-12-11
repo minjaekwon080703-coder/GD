@@ -807,13 +807,14 @@ export function installRoom(stage: HTMLElement): void {
   };
   const openRiddle = (which: string) => (): void => openWhat(`riddle-${which}`);
   const riddles: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
-  // the crossword: yesterday's Courier folded on the right half of the shelf
-  const paperFold = pinned('game/cards/paper-newsprint.webp', 1.3, 1.7, 7.0, 1.68 + 0.82, WF - 0.42, Math.PI, -0.06);
-  paperFold.rotation.x = 0.16;
-  // the matchbooks he brings home from the stops: a fan of them on the shelf
-  const books = new THREE.Group(); books.position.set(5.5, 1.68, WF - 0.55); scene.add(books);
+  // the crossword: yesterday's Courier, dropped on the floor beside the chair (the puzzles are spread round the room,
+  // person's note Dec 11, so you walk between them)
+  const paperFold = pinned('game/cards/paper-newsprint.webp', 1.3, 1.7, -8.9, FLOOR + 0.03, 11.0, 0, 0);
+  paperFold.rotation.set(-Math.PI / 2, 0, 0.5);
+  // the matchbooks he brings home from the stops: a fan of them at the dry end of the sink counter
+  const books = new THREE.Group(); books.position.set(SX + 0.5, 0.1, 4.05); books.rotation.y = -Math.PI / 2; scene.add(books);
   for (const [dx, rz, hh] of [[-0.34, 0.22, 0.74], [0, -0.04, 0.82], [0.33, -0.24, 0.7]] as const) { const m = cutout(tex('game/kit/matches.webp'), hh * 0.46, hh); m.rotation.set(0, Math.PI, rz); m.position.set(dx, hh / 2, Math.abs(dx) * 0.2); books.add(m); }
-  riddles.push({ obj: books, name: 'Matchbooks from around town', act: () => { anim(500, (k) => { books.position.y = 1.68 + there(k) * 0.18; }); openWhat('matchbooks'); } });
+  riddles.push({ obj: books, name: 'Matchbooks from around town', act: () => { anim(500, (k) => { books.position.y = 0.1 + there(k) * 0.18; }); openWhat('matchbooks'); } });
   // the telephone: the dial sheet (matchbook numbers), and later the blessing call
   const phone = cutout(tex('game/props/phone.webp'), 1.5, 1.0); phone.rotation.y = Math.PI; phone.position.set(3.95, 1.68 + 0.5, WF - 0.55); scene.add(phone);
   riddles.push({ obj: phone, name: 'The telephone', act: () => { anim(420, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 6) * 0.05 * (1 - k); }); openWhat(document.documentElement.classList.contains('boon-wait') ? 'boon' : 'phone'); } });
@@ -826,7 +827,7 @@ export function installRoom(stage: HTMLElement): void {
   const shelfBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-shelf');
   riddles.push({ obj: keepShelf, name: 'The shelf by the door', act: () => { anim(450, (k) => { keepShelf.position.y = 3.5 + there(k) * 0.08; }); if (shelfBtn()) shelfBtn()!.click(); else say('Things I got back. Nothing to take down once the night has started.'); } });
   riddles.push({ obj: paperFold, name: 'The Courier, folded to the crossword', act: openRiddle('crossword') });
-  // the wall safe, right of the door
+  // the wall safe (built right of the door, then turned onto the left wall)
   const safe = new THREE.Group(); scene.add(safe);
   const safeBody = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.2, 2.6), steel); safeBody.position.set(WR - 0.2, 2.2, 7.2); safe.add(safeBody);
   const safeDoor = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.8, 2.2), metal); safeDoor.position.set(WR - 0.48, 2.2, 7.2); safe.add(safeDoor);
@@ -834,6 +835,7 @@ export function installRoom(stage: HTMLElement): void {
   dial.rotation.z = Math.PI / 2; dial.position.set(WR - 0.58, 2.3, 7.2); safe.add(dial);
   const safeHandle = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.6), metal); safeHandle.position.set(WR - 0.58, 1.75, 7.6); safe.add(safeHandle);
   const safeCut = flatten(safe, 'game/props/safe.webp', 1.96, 2.5, WR - 0.1, 2.2, 7.2, -Math.PI / 2);
+  safe.rotation.y = Math.PI; safe.position.z = 15.2;   // turned round onto the left wall, front end (z 8.0), away from the door
   riddles.push({ obj: safe, name: 'The wall safe', act: () => { anim(500, sway(safeCut, 0.03)); if (dressed === 'nora') say(NORA_SAFE); else openRiddle('safe')(); } });
   // the cabinet in the front right corner
   const corner = new THREE.Group(); scene.add(corner);
@@ -1075,6 +1077,15 @@ export function installRoom(stage: HTMLElement): void {
       if (top && /Key[WASD]|Arrow/.test(ev.code)) setTop(false);   // start walking: you come down from the top view
     }
   });
+  // Escape or a right-click also brings you down from the top view (before Escape can open the notebook)
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape' || !top || busy()) return;
+    setTop(false); ev.preventDefault(); ev.stopImmediatePropagation();
+  }, true);
+  stage.addEventListener('contextmenu', (ev) => {
+    if (!top || busy()) return;
+    setTop(false); ev.preventDefault();
+  });
   window.addEventListener('keyup', (ev) => { held.delete(ev.code); });
   window.addEventListener('blur', () => held.clear());
   function setTop(on: boolean): void {
@@ -1084,7 +1095,10 @@ export function installRoom(stage: HTMLElement): void {
   }
   // the view follows the cursor: it leans toward where you point, and pushing to a screen edge keeps turning you
   const cur = { x: 0, y: 0, inside: false };
+  // while a puzzle sheet or the phone is open the view holds still (it doesn't follow the cursor)
+  const sheetOpen = (): boolean => !!veil?.querySelector('.office, .pop');
   stage.addEventListener('mousemove', (ev) => {
+    if (sheetOpen()) { held.clear(); return; }
     const r = stage.getBoundingClientRect();
     cur.x = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / r.width) * 2 - 1));
     cur.y = Math.max(-1, Math.min(1, ((ev.clientY - r.top) / r.height) * 2 - 1));
@@ -1213,6 +1227,7 @@ export function installRoom(stage: HTMLElement): void {
   // ---- the camera: seated, looking down, leaning a little with the mouse
   let mx = 0, my = 0, hovered: THREE.Object3D | null = null;
   stage.addEventListener('mousemove', (ev) => {
+    if (sheetOpen()) { held.clear(); return; }
     const r = stage.getBoundingClientRect();
     mx = ((ev.clientX - r.left) / r.width) * 2 - 1; my = ((ev.clientY - r.top) / r.height) * 2 - 1;
   });
