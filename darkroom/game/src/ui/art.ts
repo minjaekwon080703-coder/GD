@@ -18,6 +18,7 @@ export const KESSLER: Record<CardType | 'dirty' | 'hurt', Anim> = {
   echo: { move: '', ms: 500, land: 200 },
   wound: { move: 'jab', ms: 810, land: 300 },
   doubt: { move: '', ms: 300, land: 100 },
+  objection: { move: 'keep', ms: 1200, land: 400 },
   hurt: { move: 'hit', ms: 960, land: 0 },
 };
 

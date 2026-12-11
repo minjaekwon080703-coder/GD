@@ -1,5 +1,6 @@
 // The notebook: every event of a fight written out as a line, odds rolls included.
 import { CARDS } from '../data/cards';
+import { SEALED_FACTS } from '../data/pruitt-night';
 import type { Event, Fight } from '../engine/types';
 
 export interface Line { kind: 'seed' | 'head' | 'roll' | 'you' | 'hit' | 'good' | 'bad' | 'lie' | 'them' | 'echo'; text: string }
@@ -52,11 +53,15 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'clam': return { kind: 'bad', text: `${who(ev.enemy)} clams up: the next lie blocks more` };
     case 'word': return ev.n > 0 ? { kind: 'bad', text: 'Word spreads: a cop is asking questions tonight' } : { kind: 'good', text: 'The word on the street goes quiet' };
     case 'turned': return { kind: 'you', text: `${card(f.hand.find((c) => c.uid === ev.uid)?.id ?? '')} comes back turned over` };
-    case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' || ev.who === 'john' ? 'you' : 'them', text: `“${ev.text}”` };
+    case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' || ev.who === 'john' || ev.who === 'pruitt' ? 'you' : 'them', text: `“${ev.text}”` };
     case 'owed': return ev.wiped ? { kind: 'bad', text: `${who(ev.enemy)} settles the account: Owed ${ev.n}` } : { kind: 'you', text: `${who(ev.enemy)} owes ${ev.n}` };
     case 'undertow': return null; // hidden, like Guilt
     case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
     case 'noteLeft': return { kind: 'you', text: `${card(ev.id)} is left here as a note for Kessler${ev.n > 1 ? ` (counts as ${ev.n})` : ''}` };
+    case 'line': return ev.broke ? null : { kind: 'you', text: ev.open ? `The line: ${ev.steps} step${ev.steps === 1 ? '' : 's'}` : 'The line is closed' };
+    case 'fact': { const e = f.enemies.find((x) => x.key === ev.enemy); const x = SEALED_FACTS.find((y) => y.n === ev.n); return { kind: 'good', text: `On the record: “${(e && x?.says[e.def]) ?? x?.crane ?? ''}”` }; }
+    case 'set': return { kind: 'you', text: `${card(ev.id)} is set, face-down` };
+    case 'sprung': return { kind: 'good', text: `${card(ev.id)} springs on ${who(ev.enemy)}` };
     case 'bay': return ev.back ? { kind: 'good', text: `${card(f.hand.find((c) => c.uid === ev.uid)?.id ?? '')} comes back up` } : { kind: 'bad', text: 'The bay takes a card from your hand' };
   }
 }

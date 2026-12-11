@@ -29,7 +29,7 @@ const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: '
 
 const TYPE_NAME: Record<CardType, string> = {
   strike: 'Strike', pressure: 'Pressure', 'strike/pressure': 'Strike or Pressure', evidence: 'Evidence',
-  calm: 'Calm', echo: 'Echo', habit: 'Habit', memory: 'Memory', wound: 'Wound', doubt: 'Doubt',
+  calm: 'Calm', echo: 'Echo', habit: 'Habit', memory: 'Memory', wound: 'Wound', doubt: 'Doubt', objection: 'Objection',
 };
 
 /** Everything the drawing needs about one copy. With a fight, it also says whether it can be played now. */

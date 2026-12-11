@@ -57,6 +57,13 @@ export const FIGHT = {
   flaskDrink: 2, // a swig from the flask: +2 Drink, draw 1
   coffeeDrink: 3, // black coffee: -3 Drink
   ryeDrink: 3, // a pint of rye: +3 Drink
+  // Harold Pruitt (Card pool - Harold Pruitt.md, DRAFT):
+  objectionsSet: 2, // Objections set at once (3 with Counsel's table)
+  objectionsTable: 3,
+  blackjackTurns: 3, // Coyle's blackjack: street lines at full damage for this many turns
+  aspirinBottle: 2, // Nerve from the aspirin bottle
+  deaconsEnvelope: 5, // Deacon column the Deacon's envelope adds
+  slipHeat: 1, // Slip out the back
 } as const;
 
 /** Round the way the game always rounds: halves go down, in the player's favour for costs. */

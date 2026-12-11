@@ -81,6 +81,18 @@ export interface FightSetup {
   stopNotes?: CardInst[];
   /** The hip flask is full (the bar fills it). */
   flaskFull?: boolean;
+  // ---- Harold Pruitt ----
+  /** Sealed facts on the record; the ones this suspect holds that aren't on it yet; whether one they hold already is. */
+  facts?: number;
+  holds?: number[];
+  heldOnRecord?: boolean;
+  /** The Fees columns tonight (0 to 100). */
+  deacon?: number;
+  friend?: number;
+  /** A witness walks with him. */
+  witness?: boolean;
+  /** Abrams's visitor's pass is unused tonight. */
+  pass?: boolean;
 }
 
 export function startFight(s: FightSetup): Step<Fight> {
@@ -146,6 +158,11 @@ export function startFight(s: FightSetup): Step<Fight> {
     f.notesBefore = s.notesBefore ?? 0; f.notesLanded = s.notesLanded ?? 0; f.notes = []; f.noteSlots = s.noteSlots ?? 1;
     f.stopNotes = [...(s.stopNotes ?? [])]; f.takenBack = []; f.soberFight = 0; f.soberTurn = 0; f.flaskFull = !!s.flaskFull;
     syncFaces(f);
+  }
+  if (s.hero === 'pruitt') {
+    f.hero = 'pruitt'; f.line = { open: false, steps: 0 }; f.facts = s.facts ?? 0; f.holds = [...(s.holds ?? [])]; f.heldOnRecord = !!s.heldOnRecord; f.said = [];
+    f.deaconBase = s.deacon ?? 0; f.friendBase = s.friend ?? 0; f.deacon = 0; f.friend = 0; f.billFight = 0; f.billTurn = 0; f.leadingTurn = 0; f.set = [];
+    f.witness = !!s.witness; f.passReady = !!s.pass && f.keepsakes.includes('visitors-pass'); f.blackjack = f.keepsakes.includes('blackjack');
   }
   if (f.hero === 'ray' && enc.kind === 'interrogation' && f.wordStart) {
     // The word spreads: every badge flashed tonight makes the next suspect readier for him.
@@ -238,6 +255,14 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'notesLanded': return f.notesLanded ?? 0;
     case 'soberTurn': return f.soberTurn ?? 0;
     case 'soberFight': return f.soberFight ?? 0;
+    case 'facts': return (f.facts ?? 0) + (f.said?.length ?? 0);
+    case 'factsHere': return f.heldOnRecord || (f.said?.length ?? 0) > 0 ? 1 : 0;
+    case 'steps': return f.line?.open ? f.line.steps : 0;
+    case 'billFight': return f.billFight ?? 0;
+    case 'deacon': return feesNow(f, 'deacon');
+    case 'friend': return feesNow(f, 'friend');
+    case 'fees': return feesNow(f, 'deacon') + feesNow(f, 'friend');
+    case 'witness': return f.witness ? 1 : 0;
   }
 }
 
@@ -293,6 +318,7 @@ export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
   if (r.def.type === 'wound' || c.free) return 0;
   if (r.cost === 'X') return 'X';
   if (r.def.dirty && hasFlag(f, 'dirtyFree')) return 0;
+  if (r.def.billable && hasFlag(f, 'handThatFeeds') && !f.billTurn) return 0;
   let n = r.cost;
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
   if (typeIn(r.def, f.kind) === 'evidence') n += f.evidenceTax;
@@ -379,6 +405,10 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
   if (f.kind === 'interrogation' && f.stance === 'stand' && r.def.type === 'calm') return 'Standing up: no Calm cards';
   if (r.kw.sellOut && !sellable(f, c).length) return 'Sell out: you need a real card in your hand to burn';
+  if (r.def.type === 'objection' && (f.set?.length ?? 0) >= objectionsMax(f)) return `${objectionsMax(f)} Objections set already`;
+  if (r.fx.some((e) => e.k === 'withdraw') && !f.set?.length) return 'No Objection set to take back';
+  if (r.fx.some((e) => e.k === 'reopen') && (f.rephrased || !f.lineWas || f.line?.open)) return f.rephrased ? 'Once a fight' : f.line?.open ? 'A line is open' : 'No broken line to reopen';
+  if (r.fx.some((e) => e.k === 'slip' || e.k === 'uniformIn') && (f.boss || f.encounter === 'shaw' || f.encounter === 'choirboy')) return 'Not against him';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
     const ok = alive(f).some((e) => shownLie(f, e)?.id === mem.lie || e.told.some((t) => t.id === mem.lie));
@@ -424,14 +454,20 @@ export interface FightResult {
   notes?: NonNullable<Fight['notes']>;
   takenBack?: number[];
   flaskUsed?: boolean;
+  /** Pruitt: sealed facts said this fight (they go on the record), what the Fees columns gained, the visitor's pass used. */
+  said?: number[];
+  deacon?: number;
+  friend?: number;
+  passUsed?: boolean;
 }
 
 export function fightResult(f: Fight): FightResult {
   if (!f.outcome) throw new Error('The fight is not over');
-  const piles = [...f.hand, ...f.draw, ...f.discard, ...f.burned, ...f.habitsPlayed, ...(f.turnBack ?? []), ...(f.under ?? []), ...(f.pressBack ?? [])];
+  const piles = [...f.hand, ...f.draw, ...f.discard, ...f.burned, ...f.habitsPlayed, ...(f.turnBack ?? []), ...(f.under ?? []), ...(f.pressBack ?? []), ...(f.set ?? [])];
   return {
     ...(f.hero === 'ray' ? { word: f.word ?? 0, medalUsed: !!f.medalUsed } : {}),
     ...(f.hero === 'john' ? { drink: f.drink ?? 0, blackout: !!f.blackoutAfter, notes: [...(f.notes ?? [])], takenBack: [...(f.takenBack ?? [])], flaskUsed: f.usedKeepsakes.includes('old-flask') } : {}),
+    ...(f.hero === 'pruitt' ? { said: [...(f.said ?? [])], deacon: f.deacon ?? 0, friend: f.friend ?? 0, passUsed: !!f.passUsed } : {}),
     ...(f.hero === 'nora' ? { undertow: f.undertow ?? 0, blackmail: f.blackmailFight ?? 0, clean: !!f.cleanBreak || !f.blackmailFight, under: f.under?.length ?? 0 } : {}),
     outcome: f.outcome, minutes: f.elapsed, minutesLost: f.minutesLost, turns: f.turn,
     guilt: f.guilt, heat: f.heat, cashDelta: f.cash - f.cashStart,
@@ -611,6 +647,51 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     return { state: f, events };
   }
 
+  // ---- Pruitt ----
+  if (action.t === 'pruitt-keep') {
+    if (f.hero !== 'pruitt' || !f.keepsakes.includes(action.id) || f.usedKeepsakes.includes(action.id)) return fail('Not now');
+    const e = enemyByKey(f, action.target) ?? alive(f)[0];
+    if (!e) return fail('Nobody there');
+    if (action.id === 'cigarette-case' && e.cancelled) return fail('That move is already off');
+    f.usedKeepsakes.push(action.id);
+    events.push({ t: 'keepsake', id: action.id });
+    if (action.id === 'cigarette-case') {
+      e.cancelled = true;
+      events.push({ t: 'move', enemy: e.key, move: shownMove(e).id, name: shownMove(e).name, cancelled: true }, { t: 'say', who: 'pruitt', text: 'I offer him a smoke. Nobody talks while they\u2019re lighting up.' });
+    } else {
+      e.seen = Math.max(e.seen, 3);
+      f.rng = fillQueue(e, e.seen, f.rng, alive(f).length === 1, events);
+      events.push({ t: 'peek', enemy: e.key, seen: e.seen }, { t: 'say', who: 'pruitt', text: 'I look at him over the top of the half-moons. A judge\u2019s trick. It works on everybody.' });
+    }
+    return { state: f, events };
+  }
+  if (action.t === 'pruitt-item') {
+    if (f.hero !== 'pruitt') return fail('Not now');
+    if (action.id === 'aspirin-bottle') {
+      f.nerve += FIGHT.aspirinBottle;
+      events.push({ t: 'say', who: 'pruitt', text: 'Two more, dry. The tin rattles fuller.' }, { t: 'buff', what: 'nerve', n: FIGHT.aspirinBottle });
+      return { state: f, events };
+    }
+    if (action.id === 'iodine') {
+      for (const pile of [f.hand, f.discard, f.draw]) {
+        const k = pile.findIndex((c) => c.id === 'wound');
+        if (k < 0) continue;
+        const [c] = pile.splice(k, 1);
+        f.removed.push(c!.uid);
+        events.push({ t: 'say', who: 'pruitt', text: 'Iodine. I make a noise a lawyer shouldn\u2019t make in public.' });
+        return { state: f, events };
+      }
+      return fail('You have no Wound to clear');
+    }
+    if (f.kind !== 'street' || f.boss || f.encounter === 'shaw' || f.encounter === 'choirboy') return fail('Not here');
+    for (const e of alive(f)) { e.gone = 'fled'; events.push({ t: 'fled', enemy: e.key }); }
+    f.rewardLost = true;
+    addFees(f, FIGHT.deaconsEnvelope, 0);
+    events.push({ t: 'say', who: 'pruitt', text: 'I hand him the Deacon\u2019s envelope. He weighs it, nods, and leaves. I\u2019ve seen judges do the same thing.' });
+    settle(f, events);
+    return { state: f, events };
+  }
+
   if (action.t === 'watch') {
     if (!f.keepsakes.includes('pocket-watch')) return fail("You don't have the pocket watch");
     if (f.usedKeepsakes.includes('pocket-watch')) return fail('The pocket watch has been used this fight');
@@ -762,6 +843,17 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     if (card.finish === 'fog') addUndertow(f, FIGHT.overprint, events);
   }
 
+  if (f.hero === 'pruitt') {
+    if (r.def.billable) { f.billFight = (f.billFight ?? 0) + 1; f.billTurn = (f.billTurn ?? 0) + 1; }
+    // An Objection is Set: face-down until the opponent's shown move matches.
+    if (r.def.type === 'objection') {
+      f.played.push({ uid: card.uid, id: card.id, up: r.up, cost: paid, x: 0, target: -1, fromHand: true, type: 'objection' });
+      (f.set ??= []).push(card);
+      events.push({ t: 'set', uid: card.uid, id: card.id });
+      return;
+    }
+  }
+
   // A Wound played through Scar tissue.
   if (r.def.type === 'wound') {
     f.played.push({ uid: card.uid, id: card.id, up: false, cost: 0, x: 0, target: target?.key ?? -1, fromHand: true, type: 'wound' });
@@ -885,6 +977,61 @@ function breakChain(f: Fight, why: string, events: Event[]): void {
   f.chainWas = f.chain; f.chain = 0;
   events.push({ t: 'chain', n: 0, broke: true }, { t: 'note', text: `Chain broken: ${why}.` });
   fire(f, 'chainBreak', events);
+}
+
+// ---------- Harold Pruitt: lines of questioning, sealed facts, Objections, Fees ----------
+
+/** A Fees column right now: the night's plus what this fight has added (0 to 100). */
+function feesNow(f: Fight, col: 'deacon' | 'friend'): number {
+  return Math.max(0, Math.min(100, (col === 'deacon' ? (f.deaconBase ?? 0) + (f.deacon ?? 0) : (f.friendBase ?? 0) + (f.friend ?? 0))));
+}
+function addFees(f: Fight, deacon: number, friend: number): void {
+  if (f.hero !== 'pruitt') return;
+  f.deacon = (f.deacon ?? 0) + deacon; f.friend = (f.friend ?? 0) + friend;
+}
+/** How many Objections can be set at once. */
+export const objectionsMax = (f: Fight): number => (hasFlag(f, 'counselsTable') ? FIGHT.objectionsTable : FIGHT.objectionsSet);
+function openLine(f: Fight, steps: number, events: Event[]): void {
+  if (f.hero !== 'pruitt' || f.line?.open) return;
+  f.line = { open: true, steps };
+  events.push({ t: 'line', open: true, steps });
+}
+/** A hit got through his Calm, or the suspect told a lie: the open line breaks, and its cards are spent. */
+function breakLine(f: Fight, why: string, events: Event[]): void {
+  if (f.hero !== 'pruitt' || !f.line?.open) return;
+  if (f.lineSafe === f.turn) { events.push({ t: 'note', text: `Sidebar: ${why}, and the line holds.` }); return; }
+  f.lineWas = f.line.steps;
+  f.line = { open: false, steps: 0 };
+  events.push({ t: 'line', open: false, steps: 0, broke: true }, { t: 'note', text: `The line breaks: ${why}.` });
+  // The stenographer's pencil: once a fight, a broken line picks up where it stopped, next turn.
+  if (f.keepsakes.includes('steno-pencil') && !f.usedKeepsakes.includes('steno-pencil')) { f.usedKeepsakes.push('steno-pencil'); f.pencilBack = f.lineWas; events.push({ t: 'keepsake', id: 'steno-pencil' }); }
+}
+/** The suspect says sealed facts he holds: they go on the record. */
+function sayFacts(f: Fight, e: Enemy, k: number, events: Event[]): void {
+  for (let i = 0; i < k; i++) {
+    const n = (f.holds ?? []).find((x) => !(f.said ?? []).includes(x));
+    if (n === undefined) { if (i === 0) events.push({ t: 'note', text: `${e.name} has nothing more on the record to give.` }); return; }
+    (f.said ??= []).push(n);
+    events.push({ t: 'fact', n, enemy: e.key });
+  }
+}
+/** Does an Objection set for this kind of move spring on this move? */
+function objectionFits(on: 'attack' | 'lie' | 'any', m: Move, e: Enemy): boolean {
+  if (on === 'any') return true;
+  if (on === 'lie') return !!m.lie || !!e.madeLie;
+  return m.kind === 'swing' || m.kind === 'grab' || m.kind === 'stall' || m.fx.some((x) => x.k === 'hit' || x.k === 'stall');
+}
+/** Before an opponent's move lands: the oldest set Objection that fits it springs. */
+function springObjection(f: Fight, e: Enemy, m: Move, events: Event[]): void {
+  if (f.hero !== 'pruitt' || !f.set?.length) return;
+  const i = f.set.findIndex((c) => objectionFits(CARDS[c.id]!.objection ?? 'any', m, e));
+  if (i < 0) return;
+  const [c] = f.set.splice(i, 1);
+  const r = resolveInst(c!);
+  events.push({ t: 'sprung', uid: c!.uid, id: c!.id, enemy: e.key }, { t: 'say', who: 'pruitt', text: `${r.def.name === 'Objection!' ? 'Objection!' : `Objection: ${r.def.name.toLowerCase()}.`}` });
+  run(f, r.fx, { card: { id: c!.id, up: r.up, uid: c!.uid }, type: 'objection', dirty: false, ghost: false, x: 0, target: e, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth: 0 }, events);
+  fire(f, 'objection', events);
+  if (r.kw.burn || r.kw.fades) { f.burned.push(c!); events.push({ t: 'burn', uid: c!.uid, id: c!.id, why: 'sprung' }); } else f.discard.push(c!);
 }
 
 // ---------- Nora Malone: Owed marks, calling in, the Undertow, the bay ----------
@@ -1049,6 +1196,64 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'draw': drawCards(f, num(e.n) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0), events); break;
+      // ---- Pruitt ----
+      case 'open': openLine(f, e.steps, events); break;
+      case 'step': {
+        if (!f.line?.open) break;
+        f.leadingTurn = (f.leadingTurn ?? 0) + 1;
+        f.line.steps += e.n * (hasFlag(f, 'leadingDouble') ? 2 : 1);
+        events.push({ t: 'line', open: true, steps: f.line.steps });
+        if (f.leadingTurn === 1 && hasFlag(f, 'patientMan')) drawCards(f, flagTotal(f, 'patientMan'), events);
+        break;
+      }
+      case 'close': {
+        const steps = f.line?.open ? f.line.steps : 0, wasOpen = !!f.line?.open;
+        const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0];
+        let n = num(e.n) + num(e.perStep) * steps;
+        if (e.per) n += Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)));
+        if (t) hurt(f, t, cardDamage(f, n, ctx, t), events);
+        ctx.bonus = 0;
+        // Across the table, a closed line with a step in it makes the suspect say a sealed fact (on the record even if he isn't broken).
+        if (f.kind === 'interrogation' && t && t.pool === 'composure' && wasOpen) {
+          const pass = steps === 0 && f.passReady && !f.passUsed;
+          if (steps > 0 || pass) {
+            if (pass) { f.passUsed = true; events.push({ t: 'keepsake', id: 'visitors-pass' }); }
+            sayFacts(f, t, e.two !== undefined && steps >= e.two ? 2 : 1, events);
+          }
+        }
+        if (!e.keep && f.line) { f.line = { open: false, steps: 0 }; events.push({ t: 'line', open: false, steps: 0 }); }
+        break;
+      }
+      case 'fees': addFees(f, e.deacon, e.friend); break;
+      case 'reopen': if (f.lineWas && !f.line?.open) { f.rephrased = true; openLine(f, f.lineWas, events); } break;
+      case 'oath': f.oath = true; break;
+      case 'withdraw': {
+        const c = f.set?.pop();
+        if (c) { f.hand.push(c); events.push({ t: 'add', id: c.id, to: 'hand' }); }
+        break;
+      }
+      case 'shield': f.moveShield = (f.moveShield ?? 0) + num(e.n); break;
+      case 'halveMove': f.moveHalf = true; break;
+      case 'reflect': f.moveReflect = true; break;
+      case 'lineSafe': f.lineSafe = f.turn; events.push({ t: 'note', text: 'Sidebar: the line holds this turn.' }); break;
+      case 'skipNext': if (ctx.target) ctx.target.skipNext = true; break;
+      case 'lucky': {
+        const [roll, rng] = nextInt(f.rng, 1, 3); f.rng = rng;
+        const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0];
+        events.push({ t: 'roll', what: 'Lucky swing', odds: '1 in 3', roll, result: roll === 1 ? 'connects' : 'grazes' });
+        if (t) hurt(f, t, cardDamage(f, roll === 1 ? num(e.big) : num(e.n), ctx, t), events);
+        ctx.bonus = 0;
+        break;
+      }
+      case 'uniformIn': if (f.kind === 'street' && !f.boss) { f.uniformIn = e.n; events.push({ t: 'note', text: `A uniform is on his way: ${e.n} turns.` }); } break;
+      case 'drawLess': f.drawLess = (f.drawLess ?? 0) + e.n; break;
+      case 'slip': {
+        if (f.kind !== 'street' || f.boss) break;
+        for (const x of alive(f)) { x.gone = 'fled'; events.push({ t: 'fled', enemy: x.key }); }
+        f.rewardLost = true; f.heat += FIGHT.slipHeat;
+        events.push({ t: 'heat', n: FIGHT.slipHeat, why: 'Slip out the back' });
+        break;
+      }
       // ---- John ----
       case 'drink': addDrink(f, e.n, events); break;
       case 'drinkTo': addDrink(f, e.n - (f.drink ?? 0), events); break;
@@ -1342,6 +1547,12 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
       }
     }
   }
+  if (f.hero === 'pruitt' && ctx.card.uid !== -2) {
+    const line = CARDS[ctx.card.id]?.line;
+    if (line === 'leading' && f.keepsakes.includes('loupe')) n += 2; // Moreau's loupe
+    // No good in a street fight: line cards deal half (Coyle's blackjack: full for the first 3 turns).
+    if (line && f.kind === 'street' && !(f.blackjack && f.turn <= FIGHT.blackjackTurns)) n = Math.floor(n / 2);
+  }
   return Math.max(0, n);
 }
 
@@ -1492,6 +1703,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
   if (f.hero === 'john') f.soberTurn = 0;
+  if (f.hero === 'pruitt') { f.billTurn = 0; f.leadingTurn = 0; }
   if (f.hero === 'nora') {
     f.entryMore = 0;
     f.bayLast = undefined; // the rosary only brings back this turn's card
@@ -1518,8 +1730,10 @@ function beginTurn(f: Fight, events: Event[]): void {
   // Turnover: last turn's cards come back showing their other side.
   for (const c of f.turnBack ?? []) { f.hand.push(c); events.push({ t: 'turned', uid: c.uid }); fire(f, 'turnover', events); }
   if (f.turnBack) f.turnBack = [];
-  drawCards(f, f.drawPerTurn, events);
+  drawCards(f, Math.max(0, f.drawPerTurn - (f.drawLess ?? 0)), events);
+  f.drawLess = 0;
   syncFaces(f);
+  if (f.hero === 'pruitt') pruittTurn(f, events);
   if (f.hero === 'nora') {
     bayTakes(f, events);
     if (hasFlag(f, 'compound')) for (const e of alive(f)) if ((e.owed ?? 0) >= 2) oweMarks(f, e, flagTotal(f, 'compound'), events);
@@ -1556,6 +1770,32 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.ghosts = [];
   for (const g of ghosts) replay(f, g, events);
   settle(f, events);
+}
+
+/** Pruitt at the start of a turn: the ring's Foundation, a line that comes back, a uniform turning up. */
+function pruittTurn(f: Fight, events: Event[]): void {
+  // The law school ring: every fight starts with a Foundation in hand.
+  if (f.turn === 1 && f.keepsakes.includes('law-ring') && !f.hand.some((c) => CARDS[c.id]?.line === 'foundation')) {
+    for (const pile of [f.draw, f.discard]) {
+      const k = pile.findIndex((c) => CARDS[c.id]?.line === 'foundation');
+      if (k < 0) continue;
+      const [c] = pile.splice(k, 1);
+      f.hand.push(c!);
+      events.push({ t: 'keepsake', id: 'law-ring' }, { t: 'draw', cards: [c!.uid] });
+      break;
+    }
+  }
+  if (f.pencilBack && !f.line?.open) { openLine(f, f.pencilBack, events); events.push({ t: 'note', text: 'The steno pencil: the line picks up where it stopped.' }); }
+  f.pencilBack = 0;
+  if (hasFlag(f, 'autoLine') && !f.line?.open) openLine(f, 0, events);
+  if (f.uniformIn !== undefined && f.uniformIn > 0) {
+    f.uniformIn--;
+    if (f.uniformIn === 0 && f.kind === 'street') {
+      for (const e of alive(f)) { e.gone = 'fled'; events.push({ t: 'fled', enemy: e.key }); }
+      f.rewardLost = true;
+      events.push({ t: 'say', who: 'uniform', text: 'All right, break it up. Counsellor? Go home.' });
+    }
+  }
 }
 
 // ---------- his old self's voice (Gameplay.md) ----------
@@ -1674,20 +1914,28 @@ function enemyPhase(f: Fight, events: Event[]): void {
   for (const e of [...alive(f)]) {
     if (f.minutesLost >= FIGHT.knockoutAt) break;
     const m = shownMove(e);
+    if (e.skipNext && !e.cancelled) { e.cancelled = true; e.skipNext = false; events.push({ t: 'note', text: `Mistrial: ${e.name} does nothing this turn.` }); }
     if (e.rewind) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
-    if (e.cancelled) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
+    if (!e.cancelled) springObjection(f, e, m, events);
+    if (e.cancelled) { f.moveShield = 0; f.moveHalf = false; f.moveReflect = false; events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
     events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name });
     if (m.lie) {
       const full = m.lie.block + (m.lie.perGuard ?? 0) * guards(f);
-      const block = Math.max(0, (e.statuses.flustered > 0 ? scale(full, FIGHT.windedMult) : full) + (e.clam ?? 0));
+      let block = Math.max(0, (e.statuses.flustered > 0 ? scale(full, FIGHT.windedMult) : full) + (e.clam ?? 0));
+      if (f.moveHalf) block = Math.floor(block / 2);
       e.clam = 0;
       e.told.push({ id: m.lie.id, name: m.name, tag: m.lie.tag, block });
       events.push({ t: 'lie', enemy: e.key, what: 'told', name: m.name, block });
+      // You can't lead a witness who's just told you a lie (Under oath: the next one doesn't count).
+      if (f.hero === 'pruitt' && f.line?.open) { if (f.oath) { f.oath = false; events.push({ t: 'note', text: 'Under oath: the lie stands, and so does the line.' }); } else breakLine(f, `${e.name} lies`, events); }
     }
     if (e.def === 'corner-boy' && m.id === 'jab') cornerJabs++;
     doMove(f, e, m, events);
+    f.moveShield = 0; f.moveHalf = false; f.moveReflect = false;
     if (!m.fx.some((x) => x.k === 'repeat')) e.lastDone = m.id;
   }
+  // A set Objection that Fades goes if it hasn't sprung by the end of their turn.
+  if (f.set?.length) for (const c of [...f.set]) if (resolveInst(c).kw.fades) { f.set.splice(f.set.indexOf(c), 1); f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
   if (cornerJabs >= 3 && alive(f).some((e) => e.traits.includes('gangUp'))) addWound(f, 'Gang up', events);
 
   f.mouthOff = f.mouthOffNext; f.mouthOffNext = false;
@@ -1719,8 +1967,13 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
         if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
+        if (f.moveHalf) n = Math.floor(n / 2);
+        if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
         for (let i = 0; i < (x.times ?? 1); i++) {
           tried += n;
+          let n1 = n;
+          if (f.hero === 'pruitt' && hasFlag(f, 'lawyerShield') && f.lawyerTurn !== f.turn && n1 > 0) { f.lawyerTurn = f.turn; n1 = Math.max(0, n1 - flagTotal(f, 'lawyerShield')); events.push({ t: 'note', text: 'Nobody hits a lawyer. Not that hard.' }); }
+          if (f.moveShield) { const sh = Math.min(f.moveShield, n1); f.moveShield -= sh; n1 -= sh; if (sh) events.push({ t: 'lost', n: 0, prevented: sh, why: 'Objection', enemy: e.key }); }
           if (f.hero === 'john' && hasFlag(f, 'fugitive') && heatNow(f) >= 7 && f.fugitiveTurn !== f.turn && n > 0) {
             f.fugitiveTurn = f.turn;
             events.push({ t: 'note', text: 'Fugitive\u2019s luck: he ducks it.' });
@@ -1732,19 +1985,22 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
             events.push({ t: 'say', who: 'uniform', text: 'Ow. *That\'s* the job?' });
             continue;
           }
-          const stop = noCalm ? 0 : Math.min(f.calm, x.halfCalm ? Math.floor(n / 2) : n);
+          const stop = noCalm ? 0 : Math.min(f.calm, x.halfCalm ? Math.floor(n1 / 2) : n1);
           f.calm -= stop;
-          const lost = n - stop;
+          const lost = n1 - stop;
           lose(f, lost, stop, m.name, events, e.key);
           if (lost > 0 && !f.chainKeep && !f.keepsakes.includes('coyle-brass')) breakChain(f, `${m.name} landed`, events);
+          if (lost > 0) breakLine(f, `${m.name} lands`, events);
           if (lost >= 10) fire(f, 'bigHit', events);
           if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events, e);
         }
         break;
       }
       case 'stall': {
-        const n = e.statuses.flustered > 0 ? scale(x.n, FIGHT.windedMult) : x.n;
+        let n = e.statuses.flustered > 0 ? scale(x.n, FIGHT.windedMult) : x.n;
+        if (f.moveHalf) n = Math.floor(n / 2);
         tried += n;
+        if (f.moveShield) { const sh = Math.min(f.moveShield, n); f.moveShield -= sh; n -= sh; }
         const stop = Math.min(f.calm, n);
         f.calm -= stop;
         lose(f, n - stop, stop, m.name, events, e.key);

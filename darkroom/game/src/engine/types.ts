@@ -8,7 +8,9 @@ import type { Rng } from './rng';
 export type Side = 'street' | 'interrogation' | 'both';
 export type FightKind = 'street' | 'interrogation';
 /** What a card does. 'strike/pressure' is a Strike in street fights and Pressure in interrogations. */
-export type CardType = 'strike' | 'pressure' | 'strike/pressure' | 'evidence' | 'calm' | 'echo' | 'habit' | 'memory' | 'wound' | 'doubt';
+export type CardType = 'strike' | 'pressure' | 'strike/pressure' | 'evidence' | 'calm' | 'echo' | 'habit' | 'memory' | 'wound' | 'doubt'
+  // Harold Pruitt's Objections: Set face-down, they spring on the opponent's matching move.
+  | 'objection';
 export type Paper = 'starter' | 'newsprint' | 'casefile' | 'photo' | 'silver' | 'bone' | 'junk';
 export type Tag = 'motive' | 'means' | 'opportunity' | 'none' | 'any';
 export type Status = 'dazed' | 'winded' | 'sweating' | 'flustered';
@@ -18,9 +20,11 @@ export type Family = 'plain' | 'contradictions' | 'dirty' | 'echoes' | 'onetwo' 
   // Nora Malone's families (Card pool - Nora Malone.md)
   | 'entries' | 'callin' | 'penance' | 'deep' | 'search'
   // John Doe's families (Card pool - John Doe.md)
-  | 'lastround' | 'dryspell' | 'onrun' | 'napkin' | 'blackout';
+  | 'lastround' | 'dryspell' | 'onrun' | 'napkin' | 'blackout'
+  // Harold Pruitt's families (Card pool - Harold Pruitt.md)
+  | 'lines' | 'objections' | 'billable' | 'record' | 'depth';
 /** Who is playing: Kessler, or another character after the first solve (Gameplay.md, Other playable characters). */
-export type Hero = 'kessler' | 'ray' | 'nora' | 'john';
+export type Hero = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
 /** Ray's two-sided cards: the typed badge side (front) or the pencil street side (back). */
 export type Face = 'b' | 's';
 
@@ -60,7 +64,14 @@ export type Counter =
   | 'haze' // blackouts tonight
   | 'notesTonight' // notes left tonight (this fight's included)
   | 'notesLanded' // notes from last loop that changed Kessler's route
-  | 'soberTurn' | 'soberFight'; // sober-text cards played this turn / this fight
+  | 'soberTurn' | 'soberFight' // sober-text cards played this turn / this fight
+  // Harold Pruitt (Card pool - Harold Pruitt.md):
+  | 'facts' // sealed facts on the record (the night's, plus what this fight has added)
+  | 'factsHere' // 1 if this suspect already has a fact they hold on the record
+  | 'steps' // steps in the open line
+  | 'billFight' // Billable cards played this fight
+  | 'deacon' | 'friend' | 'fees' // the Fees columns (fees is both added together)
+  | 'witness'; // 1 while a witness walks with him
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
 
@@ -80,7 +91,8 @@ export type Cond =
 export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
   | 'bayTakes' | 'callIn' // Nora
-  | 'note'; // John: whenever he leaves a Note
+  | 'note' // John: whenever he leaves a Note
+  | 'objection'; // Pruitt: whenever an Objection springs
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -125,7 +137,14 @@ export type Flag =
   | 'heatStrike3' | 'heatStrike2' // Strikes deal +1 per 3 (per 2) Heat
   | 'fugitive' // while Heat is 7 or more, the first hit each turn costs no minutes
   | 'postscript' // Notes left this fight count as two
-  | 'noteDouble'; // the next Note this fight counts as two (Pass it to the bartender)
+  | 'noteDouble' // the next Note this fight counts as two (Pass it to the bartender)
+  // Pruitt:
+  | 'patientMan' // your first Leading each turn draws 1
+  | 'leadingDouble' // Leading cards count as 2 steps
+  | 'autoLine' // each turn you start with no line open, a line opens on its own
+  | 'counselsTable' // up to 3 Objections can be set at once
+  | 'handThatFeeds' // your first Billable each turn costs 0
+  | 'lawyerShield'; // street: the first hit each turn costs n fewer minutes
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
@@ -192,7 +211,25 @@ export type Effect =
   | { k: 'blackoutAfter' } // he blacks out when this fight ends
   | { k: 'discardRandom'; n: number } // discard n random cards from your hand
   | { k: 'soberTurn' } // this turn the hand reads sober text (Lucid moment, drunk)
-  | { k: 'deadLetter' }; // take back a Note left at this stop earlier tonight: it costs 0 this fight
+  | { k: 'deadLetter' } // take back a Note left at this stop earlier tonight: it costs 0 this fight
+  // Pruitt:
+  | { k: 'open'; steps: number } // a Foundation: open a line (if none is open), with this many steps already in it
+  | { k: 'step'; n: number } // a Leading card: add steps to the open line
+  | { k: 'close'; n: N; perStep: N; per?: { c: Counter; n: N; every?: number; cap?: number }; keep?: boolean; two?: number } // a Question: close the line and deal n + perStep per step
+  | { k: 'fees'; deacon: number; friend: number } // Billable: add to the Fees columns
+  | { k: 'reopen' } // once a fight: a broken line opens again with its old steps (Rephrase)
+  | { k: 'oath' } // the next lie they tell doesn't break the line (Under oath)
+  | { k: 'withdraw' } // take a set Objection back into your hand
+  // what an Objection does when it springs (on the move being made):
+  | { k: 'shield'; n: N } // prevent up to n of this move's minutes
+  | { k: 'halveMove' } // this move's numbers are halved
+  | { k: 'lineSafe' } // the open line can't break this turn
+  | { k: 'reflect' } // they take half of this move themselves, and you lose that half less
+  | { k: 'skipNext' } // none of their moves next turn
+  | { k: 'lucky'; n: N; big: N } // n damage, or big one time in three
+  | { k: 'uniformIn'; n: number } // a uniform turns up in n turns and ends the street fight
+  | { k: 'drawLess'; n: number } // draw n fewer next turn
+  | { k: 'slip' }; // end a street fight now: no card, no cash, +1 Heat
 
 export interface Keywords {
   burn?: boolean; // once played, gone until the fight ends
@@ -260,6 +297,14 @@ export interface CardDef {
   needSightings?: number;
   /** John's napkin stock (rarity): plain paper, printed bar napkin, linen, a lipstick kiss. */
   napkin?: 'plain' | 'bar' | 'linen' | 'kiss' | 'start';
+  /** Pruitt's paper (rarity): carbon on onionskin, typed original, certified page, red-ruled exhibit. */
+  brief?: 'carbon' | 'original' | 'certified' | 'exhibit' | 'start';
+  /** Pruitt's printed tribes: a Foundation opens a line, Leading adds steps, a Question closes it. */
+  line?: 'foundation' | 'leading' | 'question';
+  /** Pruitt: a Billable card, and which Fees column it adds to. */
+  billable?: 'deacon' | 'friend' | 'both';
+  /** Pruitt: an Objection, and the move it springs on (an attack, a lie, or any move). */
+  objection?: 'attack' | 'lie' | 'any';
 }
 
 /** One real copy of a card in a deck. */
@@ -403,6 +448,8 @@ export interface Enemy {
   owed?: number;
   /** Nora: he has seen Dewey tonight (Asked after him). */
   sawDewey?: boolean;
+  /** Pruitt's Mistrial: none of his moves next turn. */
+  skipNext?: boolean;
   puppet: string;
 }
 
@@ -630,6 +677,46 @@ export interface Fight {
   fugitiveTurn?: number;
   /** The flask was full when the fight began (the bar fills it). */
   flaskFull?: boolean;
+  // ---- Harold Pruitt (Card pool - Harold Pruitt.md) ----
+  /** The line of questioning: open or not, and its steps. lineWas: the steps it had when it last broke. */
+  line?: { open: boolean; steps: number };
+  lineWas?: number;
+  /** Rephrase used; the stenographer's pencil brings a broken line back next turn (steps). */
+  rephrased?: boolean;
+  pencilBack?: number;
+  /** Under oath: the next lie doesn't break the line. Sidebar: the line can't break on this turn. */
+  oath?: boolean;
+  lineSafe?: number;
+  /** Facts on the record when the fight began; the sealed facts this suspect holds that aren't; facts said this fight. */
+  facts?: number;
+  holds?: number[];
+  heldOnRecord?: boolean;
+  said?: number[];
+  /** The Fees columns when the fight began, and what this fight has added. */
+  deaconBase?: number; friendBase?: number;
+  deacon?: number; friend?: number;
+  billFight?: number; billTurn?: number;
+  /** Leading cards played this turn (Patient man). */
+  leadingTurn?: number;
+  /** Objections set face-down, oldest first. */
+  set?: CardInst[];
+  /** What a springing Objection does to the move being made (reset after each move). */
+  moveShield?: number;
+  moveHalf?: boolean;
+  moveReflect?: boolean;
+  /** A witness walks with him tonight. */
+  witness?: boolean;
+  /** Abrams's visitor's pass: once a night, a line with no steps still gets a fact. */
+  passReady?: boolean;
+  passUsed?: boolean;
+  /** Coyle's blackjack: street lines at full damage for the first 3 turns. */
+  blackjack?: boolean;
+  /** Know your rights: a uniform turns up when this reaches 0. */
+  uniformIn?: number;
+  /** Play dead: draw this many fewer next turn. */
+  drawLess?: number;
+  /** Nobody hits a lawyer: the turn its first-hit cut was used. */
+  lawyerTurn?: number;
 }
 
 /** Everything the screen and the logs need to know about what just happened. */
@@ -679,6 +766,11 @@ export type Event =
   /** John: Drink moved (the hand may flip); a card was left as a note. */
   | { t: 'drink'; n: number; now: number; flipped?: 'drunk' | 'sober' }
   | { t: 'noteLeft'; uid: number; id: string; n: number }
+  /** Pruitt: the line opened, moved or broke; a sealed fact went on the record; an Objection was set or sprang. */
+  | { t: 'line'; open: boolean; steps: number; broke?: boolean }
+  | { t: 'fact'; n: number; enemy: number }
+  | { t: 'set'; uid: number; id: string }
+  | { t: 'sprung'; uid: number; id: string; enemy: number }
   | { t: 'over'; outcome: Outcome };
 
 export type FightAction =
@@ -690,6 +782,8 @@ export type FightAction =
   | { t: 'nora-item'; id: 'candle-stub' | 'sealed-envelope' | 'holy-water' | 'hush-money'; target?: number }
   | { t: 'john-keep'; id: 'old-flask' | 'peppermints' | 'handkerchief' } // John's keepsakes used in a fight
   | { t: 'john-item'; id: 'black-coffee' | 'pint-of-rye' | 'aspirin' }
+  | { t: 'pruitt-keep'; id: 'cigarette-case' | 'spectacles'; target?: number } // Pruitt's keepsakes used in a fight
+  | { t: 'pruitt-item'; id: 'aspirin-bottle' | 'iodine' | 'deacons-envelope' }
   | { t: 'end' }
   | { t: 'stance'; s: Stance } // interrogations: lean in, sit back or stand up, once a turn, free
   | { t: 'lighter'; uid: number }
