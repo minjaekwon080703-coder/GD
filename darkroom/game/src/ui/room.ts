@@ -617,6 +617,15 @@ export function installRoom(stage: HTMLElement): void {
     for (const sz of [-1, 1]) { const r = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.05), rimM); r.position.set(0, h / 2, sz * d / 2); m.add(r); }
     return m;
   };
+  /** Give a standing cutout a papered box behind it, d deep, as tall as hk of the photo (its top at the photo's top edge). */
+  const WOOD: [string, string] = ['game/props/box/wood-side.webp', 'game/props/box/wood-top.webp'];
+  const METAL: [string, string] = ['game/props/box/metal-side.webp', 'game/props/box/metal-top.webp'];
+  const deepen = (cut: THREE.Mesh, d: number, [side, top]: [string, string], hk = 0.94, wk = 0.92): THREE.Mesh => {
+    const p = (cut.geometry as THREE.PlaneGeometry).parameters, w = p.width * wk, h = p.height * hk;
+    const fx = Math.sin(cut.rotation.y), fz = Math.cos(cut.rotation.y), back = d / 2 + 0.03;
+    const m = photoBox(w, h, d, side, top, cut.position.x - fx * back, cut.position.y - p.height / 2 + h / 2, cut.position.z - fz * back);
+    m.rotation.y = cut.rotation.y; cut.parent!.add(m); return m;
+  };
   const sway = (c: THREE.Object3D, amt = 0.04) => (k: number): void => { c.rotation.z = Math.sin(k * Math.PI * 4) * amt * (1 - k); };
   /** A flat paper shape: dark card with a pale scissor edge, drawn once on a canvas (for things with no photo). */
   const shape = (wPx: number, hPx: number, draw: (g: CanvasRenderingContext2D) => void): THREE.Texture => {
@@ -678,7 +687,7 @@ export function installRoom(stage: HTMLElement): void {
     const tray = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.4), steel); tray.position.set(WR - 1.3, FLOOR + 1.1 + i * 1.9, WB + 1.8); dg.add(tray);
   }
   const cabCut = flatten(cab, 'game/props/filing.webp', 3.3, 6.0, WR - 1.4, FLOOR + 3.0, WB + 2.6, 0);
-  cab.add(photoBox(2.7, 5.7, 2.1, 'game/props/box/metal-side.webp', 'game/props/box/metal-top.webp', WR - 1.4, FLOOR + 2.85, WB + 1.5));
+  deepen(cabCut, 2.1, METAL, 0.95, 0.82);
   looks.push({ obj: cab, name: 'The filing cabinet', line: 'Negatives, bills, people. The middle drawer is the thinnest.', play: () => anim(1500, (k) => { sway(cabCut, 0.03)(k); }) });
   // the tongs on the sink counter, a spike of receipts on the shelf, the bulb's chain
   const spike = cutout(tex('game/kit/spike.webp'), 0.13, 1.5); spike.rotation.y = Math.PI; spike.position.set(2.9, 1.68 + 0.75, WF - 0.55); scene.add(spike);
@@ -860,6 +869,7 @@ export function installRoom(stage: HTMLElement): void {
   for (const dx of [-0.66, 0.66]) { const dr = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.9, 0.08), plankMat(0.4, 1, 0x4a3c30)); dr.position.set(WR - 1.6 + dx, FLOOR + 2.2, WF - 1.84); corner.add(dr); }
   const lock = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.36, 0.1), new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.4, metalness: 0.7 })); lock.position.set(WR - 1.6, FLOOR + 2.4, WF - 1.92); corner.add(lock);
   const cornerCut = flatten(corner, 'game/props/wardrobe.webp', 3.2, 4.6, WR - 1.7, FLOOR + 2.3, WF - 1.86, Math.PI);
+  deepen(cornerCut, 1.6, WOOD);
   riddles.push({ obj: corner, name: 'The corner cabinet', act: () => { anim(600, sway(cornerCut, 0.02)); openRiddle('cabinet')(); } });
   // the loose floorboard under the table
   const loose = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 3.2), plankMat(0.3, 1, 0x5a4a3a)); loose.position.set(-2.6, FLOOR + 0.07, 3.4); loose.rotation.set(0, 0.05, 0.03); loose.receiveShadow = true; scene.add(loose);
@@ -889,16 +899,19 @@ export function installRoom(stage: HTMLElement): void {
   };
   // the cadet's cot along the left wall, where the sink was: his cards laid out on it
   const bed = stand('bed.webp', 7.2, 4.4, WL + 2.4, FLOOR + 2.2, 0, Math.PI / 2);
+  deepen(bed, 2.0, WOOD, 0.7);
   const bedLine = { line: RAY_BEDROOM[0]! };
   rayUses.push({ obj: bed, name: 'The cot: your cards, laid out on it', act: () => { say(bedLine.line); clickIn('[data-what="n-deck"]')(); } });
   // the footlocker at the foot of the cot, a brass padlock on it (the class photo riddle)
   const locker = stand('locker.webp', 2.3, 2.2, WL + 2.6, FLOOR + 1.1, 5.4, Math.PI / 2);
+  deepen(locker, 1.6, METAL);
   rayUses.push({ obj: locker, name: 'The footlocker: a brass padlock, four numbers', act: () => { anim(500, sway(locker, 0.03)); openWhat('rriddle-photo'); } });
   // the class photo over the cot
   const classPhoto = pinned(RR + 'classphoto.webp', 1.5, 2.0, WL + 0.06, 4.6, -1.6, Math.PI / 2, 0.03); scene.remove(classPhoto); rayRoom.add(classPhoto);
   rayUses.push({ obj: classPhoto, name: 'The academy class photo', act: () => { flick(classPhoto); openWhat('rriddle-photo'); } });
   // the desk in the back left corner (the enlarger's spot) with the portable typewriter on it
   const desk = stand('desk.webp', 4.4, 3.0, WL + 3.6, FLOOR + 1.5, WB + 2.9, 0);
+  deepen(desk, 2.2, WOOD);
   const tw = stand('typewriter.webp', 1.9, 1.04, WL + 3.6, FLOOR + 3.0 + 0.42, WB + 3.0, 0);
   rayUses.push({ obj: tw, name: 'The portable typewriter', act: () => { anim(500, sway(tw, 0.03)); openWhat('rriddle-typewriter'); } });
   // what he calls his father shows his Loyalty (Script): low, middle, high. Written in the loose-ends thread, OK'd Dec 11.
@@ -912,6 +925,7 @@ export function installRoom(stage: HTMLElement): void {
   rayUses.push({ obj: desk, name: 'Your old desk', act: () => { flick(desk); say(RAY_DESK[loyal()]!); } });
   // the dresser in the back right corner (the filing cabinet's spot) with Mother's radio on top
   const dresser = stand('dresser.webp', 3.4, 3.2, WR - 1.4, FLOOR + 1.6, WB + 2.6, 0);
+  deepen(dresser, 2.0, WOOD);
   const rradio = stand('radio.webp', 2.0, 1.22, WR - 1.4, FLOOR + 3.2 + 0.52, WB + 2.7, 0);
   rayUses.push({ obj: rradio, name: 'Mother\u2019s radio', act: () => { anim(900, (k) => { rradio.rotation.z = Math.sin(k * Math.PI * 8) * 0.012 * (1 - k); }); openWhat('rriddle-radio'); } });
   rayUses.push({ obj: dresser, name: 'The dresser', act: () => { flick(dresser); say(RAY_DRESSER[loyal()]!); } });
@@ -975,7 +989,7 @@ export function installRoom(stage: HTMLElement): void {
     const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); noraRoom.add(c); return c;
   };
   const countLine = { line: COUNTING_ROOM[0]! };
-  nstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
+  deepen(nstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2), 1.8, WOOD);
   const adder = nstand('game/nora/room/adder.webp', 1.8, 1.78, WL + 2.4, FLOOR + 3.4 + 0.85, 1.6, Math.PI / 2);
   noraUses.push({ obj: adder, name: 'The adding machine: a total on the tape', act: () => { anim(500, sway(adder, 0.03)); openWhat('nriddle-adder'); } });
   const nbooks = nstand('game/nora/room/ledgers.webp', 2.6, 1.02, WL + 2.4, FLOOR + 3.4 + 0.5, -0.9, Math.PI / 2);
@@ -1010,6 +1024,7 @@ export function installRoom(stage: HTMLElement): void {
   };
   const attLine = { line: ATTORNEY_ROOM[0]! };
   const gdesk = pstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
+  deepen(gdesk, 1.8, WOOD);
   pruittUses.push({ obj: gdesk, name: 'The guard\u2019s desk: your papers, in the drawer', act: () => { say(attLine.line); clickIn('[data-what="n-deck"]')(); } });
   const book = pstand('game/pruitt/room/signin.webp', 2.4, 1.76, WL + 2.3, FLOOR + 3.4 + 0.7, 1.4, Math.PI / 2 - 0.25);
   pruittUses.push({ obj: book, name: 'The guard\u2019s sign-in book', act: () => { flick(book); openWhat('priddle-book'); } });

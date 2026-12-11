@@ -22,7 +22,10 @@ export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; se
 // Every stop's photograph (a face-down stop shows the blank print).
 const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront', precinct: 'precinct', phone: 'phone',
   pawn: 'pawn', doctor: 'doctor', gym: 'gym', darkroom: 'darkroom', booth: 'booth' };
-export const printOf = (kind: StopKind): string => `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
+/** The five newest prints are inlined in the build (vite.config.ts INLINE), so they are named in full here. */
+const INLINED: Record<string, string> = { pawn: 'game/map/print-pawn.webp', doctor: 'game/map/print-doctor.webp', gym: 'game/map/print-gym.webp',
+  darkroom: 'game/map/print-darkroom.webp', booth: 'game/map/print-booth.webp' };
+export const printOf = (kind: StopKind): string => INLINED[PRINT[kind] ?? ''] ?? `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
 const btn = (act: string, text: string, more = '', cls = ''): string => `<span class="btnwrap"><button class="pbtn ${cls}" data-act="${act}"${more}>${text}</button></span>`;
 const money = (n: number): string => `$${n}`;
