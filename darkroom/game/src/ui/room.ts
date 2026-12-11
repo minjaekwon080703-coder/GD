@@ -14,6 +14,7 @@ import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { RAY_BEDROOM } from '../data/ray-lines';
 import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
+import { ATTORNEY_ROOM } from '../data/pruitt-lines';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -974,6 +975,34 @@ export function installRoom(stage: HTMLElement): void {
   nstand(NR + 'ledger-green.webp', 0.9, 1.34, 6.5, 1.68 + 0.67, WF - 0.62, Math.PI);
   nstand(NR + 'ledger-buff.webp', 0.9, 1.34, 5.6, 1.68 + 0.67, WF - 0.6, Math.PI);
   noraUses.push({ obj: pled, name: 'A red ledger you\u2019ve never been allowed to open', act: () => { anim(500, sway(pled, 0.03)); openWhat('nriddle-ledger'); } });
+  // ---- Harold Pruitt's attorney room at the county jail (person picked a photo-cutout room, Dec 11). The guard's desk with
+  // the sign-in book and the friend's envelope where the sink was, the frosted glass in the back wall, the 1946 transcript
+  // box on the floor by the table. Cutouts of licensed Adobe Stock photos (art/game/pruitt/room; the desk is Ray's, the
+  // envelope John's, ids in art/game/kit/SOURCES.md).
+  const PR = 'game/pruitt/room/';
+  const pruittRoom = new THREE.Group(); pruittRoom.visible = false; scene.add(pruittRoom);
+  const pruittUses: { obj: THREE.Object3D; name: string; act: () => void }[] = [];
+  const pstand = (src: string, w: number, h: number, x: number, y: number, z: number, ry: number): THREE.Mesh => {
+    const c = cutout(tex(src), w, h); c.position.set(x, y, z); c.rotation.y = ry; (c.material as THREE.MeshStandardMaterial).color.set(0xb4b0aa); pruittRoom.add(c); return c;
+  };
+  const attLine = { line: ATTORNEY_ROOM[0]! };
+  const gdesk = pstand('game/ray/room/desk.webp', 5.0, 3.4, WL + 2.2, FLOOR + 1.7, 0.6, Math.PI / 2);
+  pruittUses.push({ obj: gdesk, name: 'The guard\u2019s desk: your papers, in the drawer', act: () => { say(attLine.line); clickIn('[data-what="n-deck"]')(); } });
+  const book = pstand(PR + 'signin.webp', 2.4, 1.76, WL + 2.3, FLOOR + 3.4 + 0.7, 1.4, Math.PI / 2 - 0.25);
+  pruittUses.push({ obj: book, name: 'The guard\u2019s sign-in book', act: () => { flick(book); openWhat('priddle-book'); } });
+  const penv = pstand('game/john/room/envelope.webp', 1.4, 0.7, WL + 2.3, FLOOR + 3.4 + 0.36, -1.0, Math.PI / 2);
+  pruittUses.push({ obj: penv, name: 'The friend\u2019s envelope: the cigarette case it came in', act: () => { anim(500, sway(penv, 0.03)); openWhat('priddle-lining'); } });
+  // the frosted glass in the back wall, right of the case board: someone draws on the fog from the other side
+  const fogG = new THREE.Group(); fogG.position.set(9.6, 4.0, WB + 0.06); pruittRoom.add(fogG);
+  { const glass = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.1), new THREE.MeshStandardMaterial({ map: tex(PR + 'fog.webp'), color: 0x9c9890, emissive: 0x1a1814, roughness: 0.2 }));
+    fogG.add(glass);
+    const frameT = shape(460, 310, (g) => { g.beginPath(); g.rect(4, 4, 452, 302); g.rect(22, 22, 416, 266); g.fill('evenodd'); g.stroke(); });
+    const frame = cutout(frameT, 4.9, 3.3); frame.position.z = 0.03; fogG.add(frame); }
+  pruittUses.push({ obj: fogG, name: 'The frosted glass', act: () => { openWhat('priddle-glass'); } });
+  // the transcript box on the floor at the near end of the table, by your feet
+  const tbox = pstand(PR + 'box.webp', 1.7, 2.28, -3.2, FLOOR + 1.14, 6.4, 0.15);
+  { const lab = cutout(paper(['1946', 'ABRAMS'], 1.1, 0.6, { size: 0.2 }), 1.1, 0.6); lab.position.set(0, 0.3, 0.02); tbox.add(lab); }
+  pruittUses.push({ obj: tbox, name: 'The 1946 transcript, in its box', act: () => { anim(500, sway(tbox, 0.02)); openWhat('priddle-transcript'); } });
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
   const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
@@ -983,13 +1012,15 @@ export function installRoom(stage: HTMLElement): void {
     if (!nt) return;
     const hero = nt.dataset.hero ?? 'kessler', lp = Number(nt.dataset.loop ?? 1);
     bedLine.line = RAY_BEDROOM[Math.min(RAY_BEDROOM.length - 1, lp >= 5 ? 2 : lp >= 2 ? 1 : 0)]!;
+    attLine.line = ATTORNEY_ROOM[Math.min(ATTORNEY_ROOM.length - 1, lp - 1)]!;
     countLine.line = COUNTING_ROOM[Math.min(COUNTING_ROOM.length - 1, lp - 1)]!;
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
     for (const o of kesslerOnly) o.visible = !own;
-    rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora';
-    safe.visible = !own || hero === 'nora';   // the Deacon's safe in Nora's counting room
+    rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora'; pruittRoom.visible = hero === 'pruitt';
+    safe.visible = !own || hero === 'nora';
+    sign.visible = !own;   // DARKROOM / KEEP OUT is Kessler's door only   // the Deacon's safe in Nora's counting room
     lampCut.visible = !own && !top;
     dirty = true; renderer.shadowMap.needsUpdate = true;
   };
@@ -1094,6 +1125,7 @@ export function installRoom(stage: HTMLElement): void {
     ...rayUses,
     ...johnUses,
     ...noraUses,
+    ...pruittUses,
     ...looks.map((l) => ({ obj: l.obj, name: l.name, act: () => { say(l.line); if (l.play) l.play(); else flick(l.obj); } })),
   ];
   const sayEl = document.createElement('div'); sayEl.className = 'say'; ui3.appendChild(sayEl);
