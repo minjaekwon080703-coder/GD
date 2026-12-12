@@ -962,6 +962,16 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 ### Sol Abrams (a separate game, like a DLC)
 **Picked December 10, 2026:** the crime reporter idea becomes **Sol Abrams as the main character of a separate game with its own kind of play.** He is the Courier's photographer (not a reporter). It is the one place the player meets him; in the base game the player still never does (Story.md, topic 4). **No puppet exists for him yet.** **Parked December 10, 2026 for later** (the person: being a photographer doesn't change the plan). **In the base game the player now sees his silhouette** (in Flashbacks 3 and 4 and in the endings, picked December 10, 2026; see Story.md topic 4); no appearance at all felt anticlimactic.
 
+**Designed December 11, 2026 as "Darkroom: Exposure"** (full design in **Sol Abrams - Exposure.md**, lines in **Script - Sol Abrams.md**, cards in **Card pool - Sol Abrams.md**; all drafts). In short:
+- **No time loops.** Any flashbulb near him throws Sol, unwillingly, between the 1945 night Lark dies and his 1948 execution night (10:00 pm to 6:00 am, the same night as Kessler's). The 1945 jumps close in on the 2:40 lamp while 1948 runs toward six; the game opens on the last walk at 5:59 and ends where both moments meet.
+- **1945 is a side-scroller** (the Courier, the diner, the Deacon's back room, Kessler's precinct desk, the hill street): he frames photos by hand, fights with fists, the camera and the shutter freeze, and stays out of the light, because being seen adds to the prosecution's story.
+- **1948 is a roguelike card game in the prison** (he never leaves it): his prints are the cards (Who, When, Where marks), played against four interrogators (chaplain, warden, Shaw, the governor's clemency man) as answers and as a timeline row against the court's, forged 3:15 print included. Helpers (the guard Augie Bell, Pruitt, Vivian) fetch what he hid in 1945.
+- **Twist:** he chose the shot over warning Lark, and the man beside Lark was his friend Kessler. **Meter:** Exposure (hidden). **Resource:** one roll of 36 shots.
+- **Six endings:** Six o'clock, Morning edition, Stay, The shout, Between, and Both frames (best: Lark saved and the clemency interview won). Both frames rewrites history only in his game.
+- **Unlocks** after a base ending where Abrams goes free (Confession or Half truth); about 3 to 4 hours.
+- **Look:** a silhouette at first; the paper peels back as the truth comes out, never the eyes. Puppet draft 1 (licensed Stock 496363585 body, 416697461 hat, 455646532 Graflex camera) is open: profile or front.
+- **Build rule (December 11, 2026):** it is built as a separate artifact on its own branch, merged into the main game only when the person says so.
+
 ### Turn
 | Step | What happens |
 |---|---|
