@@ -173,7 +173,7 @@
 .look-c .night .n-pin { transform: translateZ(2px); }
 .look-c .night .n-pin.next { transform: translateZ(26px) rotateX(-12deg); transform-origin: 50% 100%; filter: drop-shadow(0 18px 14px rgba(0,0,0,.85)); }
 .look-c .night .n-pin.next:hover, .look-c .night .n-pin.next:focus-visible { transform: translateZ(44px) rotateX(-18deg); scale: 1.12; translate: 0 -6px; }
-.look-c .night .n-pin em { font-size: 13px; padding: 3px 7px 2px; }
+.look-c .night .n-pin em { font-size: 17px; padding: 3px 8px 2px; }
 .look-c .night .n-pin .nm { font-size: 17px; line-height: 18px; }
 .look-c .night .n-thread.red { height: 4px; }
 .look-c .night .n-hat { transform: translateZ(20px); }

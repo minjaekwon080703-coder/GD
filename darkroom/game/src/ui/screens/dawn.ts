@@ -57,7 +57,7 @@ const FLAVOR: Record<number, string> = {
   7: 'Last time, Walter. After this, the night belongs to someone else.',
 };
 /** How the room works, in the voice's words on the first night (instead of a row of key hints on the screen). */
-const ROOM = 'You know this room, Walter. Four keys walk you through it: W, A, S, D. Your head turns where your hand goes. The city’s laid out on your table. Lean over it with the long bar, lift your hat, and set it down where you mean to be. Put a finger on anything worth a second thought.';
+const ROOM = 'You know this room, Walter. Four keys walk you through it: W, A, S, D. Your head turns where your hand goes. The city’s laid out on your table. Lean over it with the long bar, lift your hat, and set it down where you mean to be. Put a finger on anything worth a second thought. And when the print’s too small for those old eyes, hold Z: your glass comes up close for as long as you hold it.';
 // The voice mentions the weather, so the window and the night's rules are taught by the call (PLACEHOLDER lines).
 const WEATHER_LINE: Partial<Record<Night['weather'], string>> = {
   rain: 'Rain tonight. Crossing town will take you longer, but nobody looks twice at a man in the rain.',

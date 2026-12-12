@@ -96,6 +96,8 @@ const angleOf = (el: HTMLElement): number => {
   const m = /(-?[\d.]+)deg/.exec(s);
   return m ? Number(m[1]) : 0;
 };
+/** A map pin's card height in table units (104 px wide = 1.04): the print and a two-line label under it. */
+const PIN_H = 1.0;
 const font = (px: number, fam: string): string => `${px}px ${fam}, 'Courier New', monospace`;
 
 interface Hit { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; box: HTMLDivElement; up: number }
@@ -195,10 +197,10 @@ export function installRoom(stage: HTMLElement): void {
       const t = await pinTexture(el);
       if (ticket !== building) return;
       const x = el.offsetLeft + 52, y = el.offsetTop + 38, deg = angleOf(el);
-      const card = cutout(t, 1.04, 0.99);
+      const card = cutout(t, 1.04, PIN_H);
       const mat = card.material as THREE.MeshStandardMaterial;
       if (el.classList.contains('past')) mat.color.setScalar(0.5);
-      else if (el.classList.contains('far')) mat.color.setScalar(0.8);
+      else if (el.classList.contains('far')) mat.color.setScalar(0.88);
       const g = new THREE.Group();
       g.add(card);
       if (el.classList.contains('has-cat')) {   // the stray: a small paper cat that wanders along the bottom of that stop's print
@@ -209,13 +211,13 @@ export function installRoom(stage: HTMLElement): void {
       }
       if (el.classList.contains('next')) {
         // stands up off the board, leaning back on its pin
-        card.position.set(0, 0.495, 0);
-        g.position.set(wx(x), 0.02, wz(y + 49));
+        card.position.set(0, PIN_H / 2, 0);
+        g.position.set(wx(x), 0.02, wz(y + 50));
         g.rotation.set(-Math.PI / 2 + 0.85, -deg * Math.PI / 180, 0, 'YXZ');
-        nextHits.push({ el, obj: g, w: 1.04, h: 0.99, up: 0 });
+        nextHits.push({ el, obj: g, w: 1.04, h: PIN_H, up: 0 });
       } else {
-        layFlat(g, x, y + 11, deg, 0.03);
-        nextHits.push({ el, obj: g, w: 1.04, h: 0.99, up: -1 });
+        layFlat(g, x, y + 12, deg, 0.03);
+        nextHits.push({ el, obj: g, w: 1.04, h: PIN_H, up: -1 });
       }
       next.push(g);
     }
@@ -290,7 +292,7 @@ export function installRoom(stage: HTMLElement): void {
     let p = pinTex.get(key);
     if (!p) {
       p = (async () => {
-        const S = 4, c = document.createElement('canvas'); c.width = 104 * S; c.height = 99 * S;
+        const S = 4, c = document.createElement('canvas'); c.width = 104 * S; c.height = Math.round(PIN_H * 100) * S;
         const g = c.getContext('2d')!; g.scale(S, S);
         const im = await image(src);
         g.drawImage(im, 0, 0, 104, 77);
@@ -298,11 +300,23 @@ export function installRoom(stage: HTMLElement): void {
         if (name) { g.fillStyle = '#1b1b1b'; g.font = font(14, "'28 Days Later'"); g.textAlign = 'center'; g.textBaseline = 'middle'; wrap(g, name, 52, 38, 92, 15); }
         // the pin head
         const r = g.createRadialGradient(50, 3, 0.5, 52, 5, 5); r.addColorStop(0, '#9a9a9a'); r.addColorStop(1, '#222'); g.fillStyle = r; g.beginPath(); g.arc(52, 5, 4.5, 0, Math.PI * 2); g.fill();
-        // the label strip under the print
-        g.font = font(11, "'Boston Traffic'");
-        const tw = Math.min(100, g.measureText(label).width + 12);
-        g.fillStyle = '#d8d2c4'; g.fillRect(52 - tw / 2, 73, tw, 17);
-        g.fillStyle = '#141414'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 52, 82, 96);
+        // the label strip under the print: big dark type on bright paper, so it reads under the lamp (Dec 12).
+        // A long name goes on two lines rather than shrinking; the strip ends where the old one did and runs up over
+        // the bottom of the print, so the row above never hides it.
+        let size = 17;
+        g.font = `bold ${font(size, "'Boston Traffic'")}`;
+        let lines = [label];
+        if (g.measureText(label).width > 98 && label.includes(' ')) {
+          const words = label.split(' '), cut = Math.ceil(words.length / 2);
+          lines = [words.slice(0, cut).join(' '), words.slice(cut).join(' ')];
+          size = 14; g.font = `bold ${font(size, "'Boston Traffic'")}`;
+        }
+        const tw = Math.min(104, Math.max(...lines.map((l) => g.measureText(l).width)) + 12), th = lines.length * (size + 2) + 6, top = 97 - th;
+        g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 3; g.shadowOffsetY = 1.5;
+        g.fillStyle = '#efe9da'; g.fillRect(52 - tw / 2, top, tw, th); g.restore();
+        g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.8; g.strokeRect(52 - tw / 2 + 0.4, top + 0.4, tw - 0.8, th - 0.8);
+        g.fillStyle = '#050505'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        lines.forEach((l, i) => g.fillText(l, 52, top + 3 + (size + 2) * (i + 0.5) + 0.5, 100));
         return canvasTex(c);
       })();
       pinTex.set(key, p);
@@ -1349,6 +1363,7 @@ export function installRoom(stage: HTMLElement): void {
   // The person asked for real instructions in the darkroom (Dec 11); no key-hint bars.
   const TEACH = [
     'The next row of pins is where I can go tonight. Down my own lane is a short walk; every lane I cross costs me more.',
+    'Small print, and my eyes aren\'t what they were. Hold Z and the glass comes up close. Let go and it\'s back in my pocket.',
     'A pin turned face down is a place I haven\'t heard about. I find out what it is when I walk in.',
     `Every counter costs me ${NIGHT.stopMinutes} minutes, the first time I do anything there. The clock on the wall is all I get. At six it\'s over, either way.`,
     'Cash goes at the counters: the diner, the pawn shop, the pub. A fight in the street puts some back in my pocket, if I win it.',
