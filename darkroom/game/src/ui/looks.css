@@ -41,7 +41,7 @@
 .look-a .pbtn, .look-a .pbtn.tiny { font-size: 18px; min-height: 38px; padding: 9px 16px 7px; background: #d9d6cf !important; color: #111; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
 .look-a .pbtn:hover { background: #f1eee6 !important; translate: 0 -4px; }
 /* the hand: bigger cards, bigger words */
-.look-a .f-slot { transform: translateY(calc(var(--y) + 4px)) rotate(calc(var(--r) * .4)) scale(.8); }
+.look-a .f-slot { transform: translateY(calc(var(--y) + 4px)) rotate(calc(var(--r) * .4)) scale(.9); }
 .look-a .cd-text { font-size: 15px; line-height: 1.3; } .look-a .cd-text.long { font-size: 13.5px; }
 .look-a .cd-type { font-size: 14px; } .look-a .cd-name { font-size: 20px; }
 .look-a .f-slot:hover { transform: translateY(-60px) rotate(0deg) scale(1.08); }
@@ -91,7 +91,7 @@
 .look-b .pbtn, .look-b .pbtn.tiny { font-size: 17px; min-height: 36px; padding: 8px 14px 6px; background: #e2dccd !important; color: #1b1210; }
 .look-b .pbtn:hover { background: #fff6e4 !important; translate: 0 -4px; }
 /* your cards: prints laid out on the desk below the tray */
-.look-b .f-slot { transform: translateY(calc(var(--y) + 30px)) rotate(var(--r)) scale(.68); }
+.look-b .f-slot { transform: translateY(calc(var(--y) + 30px)) rotate(var(--r)) scale(.78); }
 .look-b .f-slot:hover { transform: translateY(-80px) rotate(0deg) scale(1.05); }
 .look-b .cd-text { font-size: 15px; line-height: 1.3; } .look-b .cd-text.long { font-size: 13.5px; }
 .look-b .pile.envelope { left: 40px !important; top: 560px !important; rotate: -8deg; }
@@ -150,7 +150,7 @@
 /* buttons: A's paper tags with an ink rule */
 .look-c .pbtn, .look-c .pbtn.tiny { font-size: 18px; min-height: 38px; padding: 9px 16px 7px; clip-path: none; box-shadow: inset 0 0 0 2px #151515; }
 /* the hand: A's bigger cards and words */
-.look-c .f-slot { transform: translateY(calc(var(--y) + 14px)) rotate(calc(var(--r) * .4)) scale(.8); }
+.look-c .f-slot { transform: translateY(calc(var(--y) + 14px)) rotate(calc(var(--r) * .4)) scale(.9); }
 .look-c .f-slot:hover { transform: translateY(-70px) rotate(0deg) scale(1.08); }
 .look-c .cd-type { font-size: 14px; } .look-c .cd-name { font-size: 20px; }
 /* END TURN: A's red stamp, pressed onto the desk */

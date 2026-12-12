@@ -629,7 +629,7 @@ function pilesHtml(f: Fight): string {
 function handHtml(f: Fight, V: View): string {
   if (V.hold || V.over) return '';
   if (f.kind === 'interrogation') return fpHandHtml(f);
-  const n = f.hand.length, step = n > 1 ? Math.min(118, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
+  const n = f.hand.length, step = n > 1 ? Math.min(140, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
   return f.hand.map((c, i) => {
     const v = cardView(c, f), off = i - (n - 1) / 2, turn = off * lean;
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;

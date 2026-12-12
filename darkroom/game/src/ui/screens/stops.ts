@@ -178,7 +178,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       return {
         src: cardView({ uid: 0, id: o.id }, null).art ?? NO_ART, label: d.name.toUpperCase(), w: 92, h: 64, css: `border: 4px solid ${PAPER_EDGE[d.paper] ?? '#8f8f8f'}; box-sizing: border-box`,
         price: `[$${p}]`, cls: o.sold ? 'sold' : poor ? 'poor' : '', aria: `${d.name.toLowerCase()} card, ${p} dollars${poor ? ', not enough cash' : ''}`,
-        peek: raw(`<span class="peek card">${boardCard(o.id, 40 + i, false, 0.7).html}</span>`),
+        peek: raw(`<span class="peek card">${boardCard(o.id, 40 + i, false, 0.84).html}</span>`),
         buy: () => { if (!o.sold && doStop('card', { i })) u.result = '[INTO THE DECK]'; },
       };
     });
@@ -273,7 +273,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   if (stop === 'evid') {
     v.boxes = s.cards.map((o, i) => ({
-      x: 248 + i * 250, ox: 20 + i * 150, card: boardCard(o.id, 20 + i, !!o.up, 0.84), on: u.offer === i,
+      x: 248 + i * 250, ox: 20 + i * 150, card: boardCard(o.id, 20 + i, !!o.up, 1), on: u.offer === i,
       cls: s.used ? (o.sold ? 'taken' : 'left') : u.offer === i ? 'sel' : '', aria: `${CARDS[o.id]!.name.toLowerCase()} card`, pick: () => { if (!s.used) u.offer = i; },
     }));
     if (u.offer != null && !s.used) add('TAKE IT', () => { if (doStop('take', { i: u.offer! })) u.result = '[INTO THE DECK]'; }, { cls: 'lit', aria: 'take this card' });

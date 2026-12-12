@@ -73,9 +73,9 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
   // the offered cards, dealt in a row (the SHARPEN ONE / CUT ONE slips were taken out Dec 11, 2026)
   const count = a.offer.length;
   const done = a.taken;
-  const x0 = 556 - (count - 1) * 108;
+  const x0 = 540 - (count - 1) * 124;
   v.offer = a.offer.map((o, i) => ({
-    x: x0 + i * 216, y: 150, r: [-3, 1, 3, -1][i % 4], d: (0.08 + i * 0.12).toFixed(2), card: boardCard(o.id, 70 + i, !!o.up, 0.84), on: a.sel === i,
+    x: x0 + i * 248, y: 128, r: [-3, 1, 3, -1][i % 4], d: (0.08 + i * 0.12).toFixed(2), card: boardCard(o.id, 70 + i, !!o.up, 1), on: a.sel === i,
     cls: a.taken ? (a.sel === i ? 'gone' : 'dim') : a.sel === i ? 'sel' : a.sel != null ? 'dim' : '',
     aria: (CARDS[o.id]?.name ?? o.id) + (a.sel === i ? ', picked' : ''), pick: () => on.pick(i),
   }));

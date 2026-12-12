@@ -34,14 +34,14 @@ function joins(mem: string): string {
 export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () => void }): string {
   const list = [...d.cards].sort((a, b) => (CARDS[a.id]!.name < CARDS[b.id]!.name ? -1 : CARDS[a.id]!.name > CARDS[b.id]!.name ? 1 : Number(a.up) - Number(b.up)));
   // three rows fit above the memory shelf; a big deck sits closer together
-  const cols = Math.max(9, Math.ceil(list.length / 3)), step = cols === 9 ? 116 : (1100 - 104) / (cols - 1);
+  const cols = Math.max(8, Math.ceil(list.length / 3)), step = cols === 8 ? 134 : (1100 - 120) / (cols - 1);
   const v: Vals = { count: list.length, title: d.title, sub: d.sub, back: on.back, backCls: '' };
   v.cards = list.map((c, n) => {
     const def = CARDS[c.id]!, side = SIDE[def.side] ?? 'bo', shown = d.tab === 'all' || side === d.tab;
-    const col = n % cols, row = Math.floor(n / cols), x = Math.round(172 + col * step), y = 70 + row * 164;
+    const col = n % cols, row = Math.floor(n / cols), x = Math.round(172 + col * step), y = 64 + row * 180;
     return {
-      v: raw(`<div class="bcard" style="--s:.52">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight, c.finish)}</div>`),
-      x, y, fx: -150 - (x - 172), fy: -40 - row * 164, d: (n * 0.03).toFixed(2),
+      v: raw(`<div class="bcard" style="--s:.6">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight, c.finish)}</div>`),
+      x, y, fx: -150 - (x - 172), fy: -40 - row * 180, d: (n * 0.03).toFixed(2),
       cls: (d.deal ? 'fan ' : '') + (shown ? '' : 'out'), aria: def.name + (c.up ? ', upgraded' : ''),
     };
   });
