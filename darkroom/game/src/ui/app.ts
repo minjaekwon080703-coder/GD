@@ -14,7 +14,6 @@
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
 import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
 import { fightTurn } from './murmur';
-import { pzPic } from './hero-pic';
 import { titleLine } from './title-line';
 import { ITEM, KEEPSAKE, NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
@@ -639,22 +638,34 @@ function handHtml(f: Fight, V: View): string {
   }).join('');
 }
 
-// First person (Look.md, Interrogation screen): his own hands at the foot of the screen hold the
-// cards fanned like a poker hand; the card you point at lifts out of the fan.
+// First person (Look.md, Interrogation screen): his own hands hold the two ends of a wide fan of cards,
+// the left hand at the leftmost card, the right at the rightmost, so they move out as the fan widens.
+// The hands are real photos cut out as paper (tools/art/fphands). Draft looks a/b/c (?hands=).
+export const FP = { mid: 680, scale: 0.9, bottom: 704, maxStep: 150, span: 500, maxLean: 5, arc: 5, grip: 118 };
+const FP_LOOK = (['a', 'b', 'c'] as const).find((k) => new URLSearchParams(location.search).get('hands') === k) ?? 'a';
+/** Where card i of n sits: centre x, the drop y of its foot, and its turn in degrees. */
+export function fpSpot(i: number, n: number): { x: number; y: number; r: number } {
+  const off = i - (n - 1) / 2, step = n > 1 ? Math.min(FP.maxStep, FP.span / (n - 1)) : 0, lean = n > 1 ? Math.min(FP.maxLean, 22 / (n - 1)) : 0;
+  return { x: FP.mid + off * step, y: Math.round(off * off * FP.arc), r: off * lean };
+}
 function fpHandHtml(f: Fight): string {
-  const n = f.hand.length, fan = n > 1 ? Math.min(9, 56 / (n - 1)) : 0;
+  const n = f.hand.length;
   const cards = f.hand.map((c, i) => {
-    const v = cardView(c, f), off = i - (n - 1) / 2;
+    const v = cardView(c, f), p = fpSpot(i, n);
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:540px;top:330px;--r:${(off * fan).toFixed(1)}deg;--y:0px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${Math.round(p.x - 100)}px;top:${FP.bottom - 300}px;--r:${p.r.toFixed(1)}deg;--y:${p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
-  // each hero's own sleeves and fists, from their puppet atlas (Kessler keeps his own pictures)
-  const hero = rayHero() ? 'ray' : noraHero() ? 'nora' : johnHero() ? 'john' : pruittHero() ? 'pruitt' : '';
-  if (hero) return `<div class="fp-hand fp-l" aria-hidden="true">${pzPic(hero, 'foreB', 72, 300, 'fp-sleeve')}${pzPic(hero, 'fistB', 118, 160, 'fp-fist')}</div>` +
-    cards + `<div class="fp-hand fp-r" aria-hidden="true">${pzPic(hero, 'foreF', 88, 300, 'fp-sleeve')}${pzPic(hero, 'fistF', 101, 150, 'fp-fist')}</div>`;
-  return `<div class="fp-hand fp-l" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreB.webp" alt=""><img class="fp-fist" src="game/kessler/fistB.webp" alt=""></div>` +
-    cards + `<div class="fp-hand fp-r" aria-hidden="true"><img class="fp-sleeve" src="game/kessler/foreF.webp" alt=""><img class="fp-fist" src="game/kessler/fistF.webp" alt=""></div>`;
+  if (!n) return '';
+  // each hand is pinned low on the outer side of its end card and turns with it
+  const end = (i: number, side: -1 | 1): string => {
+    const p = fpSpot(i, n), rad = (p.r * Math.PI) / 180, half = 100 * FP.scale;
+    const up = FP.grip * FP.scale;   // a little way up the card's outer side
+    const x = p.x + side * half * Math.cos(rad) + up * Math.sin(rad), y = FP.bottom + p.y + side * half * Math.sin(rad) - up * Math.cos(rad);
+    const lr = side < 0 ? 'l' : 'r';
+    return `<div class="fp-hand fp-${lr}" aria-hidden="true" style="left:${Math.round(x)}px;top:${Math.round(y)}px;rotate:${p.r.toFixed(1)}deg"><img src="game/fp/fp-${FP_LOOK}-${lr}.webp" alt=""></div>`;
+  };
+  return `<div class="fp-hands fp-look-${FP_LOOK}">${end(0, -1)}${cards}${end(n - 1, 1)}</div>`;
 }
 
 function renderFight(s: Session): void {
@@ -1395,6 +1406,7 @@ if (import.meta.env.DEV) {
   w.__drAudio = (): unknown => audio.state();
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
   w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
+  w.__drFight = (enc: string, seed = '7'): void => { dev.encounter = enc as never; beginFight(seed); render(); dealIn(); };
 }
 // Dev builds only: jump straight to a reward screen (for screenshots).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {

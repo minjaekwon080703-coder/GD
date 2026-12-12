@@ -798,17 +798,19 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
    middle, his own hands at the foot of the screen holding the cards like a poker hand. */
 .fp #rig-k { display: none; }
 .fp #opps { translate: -300px 0; }
-.fp .f-slot { transform-origin: 50% 210%; transform: rotate(var(--r)) scale(.78); }
-.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-60px) rotate(var(--r)) scale(.95); z-index: 30 !important; }
-.fp .f-slot.picked { transform: translateY(-40px) rotate(var(--r)) scale(.78); }
-.fp-hand { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)); }
-.fp-hand img, .fp-hand i { position: absolute; }
-.fp-l { left: 548px; top: 676px; width: 120px; height: 160px; rotate: 172deg; transform-origin: 60px 40px; z-index: 39; }
-.fp-l .fp-fist { left: 0; top: 0; width: 118px; height: 157px; }
-.fp-l .fp-sleeve { left: 28px; top: -230px; width: 72px; height: 286px; z-index: -1; }
-.fp-r { left: 664px; top: 690px; width: 110px; height: 150px; rotate: 204deg; transform-origin: 55px 40px; z-index: 40; }
-.fp-r .fp-fist { left: 0; top: 0; width: 101px; height: 146px; }
-.fp-r .fp-sleeve { left: 8px; top: -240px; width: 88px; height: 275px; z-index: -1; }
+.fp-hands { display: contents; }
+.fp .f-slot { transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)) scale(.9); }
+.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-150px) rotate(0deg) scale(1.12); z-index: 30 !important; }
+.fp .f-slot.picked { transform: translateY(calc(var(--y) - 46px)) rotate(var(--r)) scale(.9); }
+/* a hand's box sits on the foot corner of its end card (set in app.ts fpHandHtml); the photo is placed so its grip lands there */
+.fp-hand { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 40; filter: drop-shadow(0 8px 12px rgba(0,0,0,.8)); }
+/* --w: photo width on screen; --gx/--gy: the point of the photo that sits on the card's foot corner; --rot: its turn (left hand; the right is the mirror) */
+.fp-hand img { position: absolute; width: var(--w); left: calc(var(--gx) * -1); top: calc(var(--gy) * -1); transform-origin: var(--gx) var(--gy); rotate: var(--rot); }
+.fp-r img { left: calc(var(--gx) - var(--w)); transform-origin: calc(var(--w) - var(--gx)) var(--gy); rotate: calc(var(--rot) * -1); }
+/* A: thumb over the card from the side; B: a fist pinching the edge, dark sleeve; C: thumb across the face, fingers under the foot */
+.fp-look-a { --w: 240px; --gx: 182px; --gy: 105px; --rot: -32deg; }
+.fp-look-b { --w: 190px; --gx: 170px; --gy: 60px; --rot: 0deg; }
+.fp-look-c { --w: 300px; --gx: 196px; --gy: 99px; --rot: -22deg; }
 
 /* His old self's voice (Gameplay.md): a cut-in, in his own hand, never a prompt. */
 .oldself { font-family: 'Reenie Beanie', 'Courier Prime', cursive; font-size: 26px; line-height: 28px; color: #e2d9c6; text-shadow: 0 0 6px rgba(140, 20, 20, .55); max-width: 520px; }
@@ -845,14 +847,17 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .f-stance { position: absolute; left: 960px; top: 548px; display: flex; gap: 6px; z-index: 40; }
 .f-stance button { white-space: nowrap; border: 0; cursor: pointer; padding: 5px 8px 4px; background: #8f8f8f; color: #202020; font-family: var(--label); font-size: 13px; letter-spacing: .5px; rotate: -2deg; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); clip-path: polygon(2% 4%, 98% 1%, 99% 96%, 1% 99%); }
 .f-stance button.on { background: #d8d0bd; translate: 0 -4px; }
+/* first person: the fan runs wide, so the stance tags stack at the right edge above END TURN */
+.fp .f-stance { left: 1100px; top: 404px; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fp .f-end { left: 1086px; top: 516px; }
 .f-stance button.off { opacity: .45; cursor: default; }
-.fp #opps, .fp .fp-hand, .fp .f-slot { transition: translate .6s ease-in-out, scale .6s ease-in-out; }
+.fp #opps, .fp .fp-hand, .fp .f-slot { transition: translate .6s ease-in-out, scale .6s ease-in-out, transform .16s ease-out; }
 .fp.stance-lean #opps { scale: 1.06; translate: -300px 14px; }
-.fp.stance-lean .fp-hand { translate: 0 -22px; }
+.fp.stance-lean .fp-hand, .fp.stance-lean .f-slot { translate: 0 -22px; }
 .fp.stance-sit #opps { scale: .95; translate: -300px -6px; }
-.fp.stance-sit .fp-hand { translate: 0 18px; }
+.fp.stance-sit .fp-hand, .fp.stance-sit .f-slot { translate: 0 18px; }
 .fp.stance-stand #opps { scale: .97; translate: -300px 34px; }
-.fp.stance-stand .fp-hand { translate: 0 40px; }
+.fp.stance-stand .fp-hand, .fp.stance-stand .f-slot { translate: 0 40px; }
 
 /* The sweat bead: a lie told, and one bead of torn white paper slides down his temple (Dec 10, 2026). */
 .o-pz .sweat { position: absolute; left: 84%; top: 30%; width: 16px; height: 22px; z-index: 9; pointer-events: none;
