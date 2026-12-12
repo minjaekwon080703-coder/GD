@@ -620,9 +620,11 @@ function pilesHtml(f: Fight): string {
   h += `<img class="nail" src="game/kit/spike.webp" alt=""><div class="base"></div><span class="n">[${landed.length}]</span></button>`;
   // Interrogations: how he sits at the table (Gameplay.md, Stances). Once a turn, no Nerve.
   if (f.kind === 'interrogation') {
+    // Bigger, with what each one does written on it, under a HOW YOU SIT slip (the person, Dec 12): it pulses until you pick one.
     const tip: Record<Stance, string> = { lean: 'Lean in: Pressure cards deal 2 more, his words cost you 1 more minute.', sit: 'Sit back: his words cost you 1 minute less, Pressure cards deal 1 less.', stand: 'Stand up: Evidence cards deal 2 more, no Calm cards.' };
-    h += '<div class="f-stance">' + (['lean', 'sit', 'stand'] as Stance[]).map((x) =>
-      `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${tip[x]}">${x === 'lean' ? 'LEAN IN' : x === 'sit' ? 'SIT BACK' : 'STAND UP'}</button>`).join('') + '</div>';
+    const names = stanceNames(f);
+    h += `<div class="f-stance${f.stance ? '' : ' unset'}"><i class="f-stance-h">HOW YOU SIT <small>ONCE A TURN, FREE</small></i>` + (['lean', 'sit', 'stand'] as Stance[]).map((x) =>
+      `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${tip[x]}"><b>${names[x]}</b><small>${STANCE_DOES[x]}</small></button>`).join('') + '</div>';
   }
   return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span>END TURN</span></span></button>';
 }
@@ -782,6 +784,10 @@ function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): 
   } else out.splice(3, 0, [[290, 404, 700, 316], [400, 150], TABLE_STEP[h][0], TABLE_STEP[h][1]]);
   return out;
 }
+/** The stance tabs: what each one is called (one place, so a hero can get their own words) and what it does, in short. */
+const STANCE_NAME: Record<Stance, string> = { lean: 'LEAN IN', sit: 'SIT BACK', stand: 'STAND UP' };
+const STANCE_DOES: Record<Stance, string> = { lean: 'PRESSURE +2<br>HURT +1', sit: 'HURT \u22121<br>PRESSURE \u22121', stand: 'EVIDENCE +2<br>NO CALM' };
+const stanceNames = (_f: Fight): Record<Stance, string> => STANCE_NAME;
 function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] {
   const at = spot(f);
   const slip = many(f) ? [770, 40, 500, 110] : [at.slip[0] - 12, at.slip[1] - 14, 300, 96];
@@ -799,6 +805,7 @@ function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] 
     [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in 3 lies.'],
     [slip, [560, 170], 'LIES', 'A red slip is a lie he is about to tell. If you end the turn it is told, and becomes a red bubble that blocks your damage.'],
     [[290, 404, 700, 316], [400, 150], 'EVIDENCE', 'An Evidence card with the same clue tag as the lie (like MEANS) cancels a shown lie for bonus damage, or tears down one he already told.'],
+    [[862, 500, 418, 92], [420, 200], 'HOW YOU SIT', `Once a turn, free: pick how you sit across from him. ${stanceNames(f).lean}: your Pressure hits 2 harder, but his words cost you a minute more. ${stanceNames(f).sit}: a minute less, but Pressure hits 1 softer. ${stanceNames(f).stand}: Evidence hits 2 harder, but no Calm cards.`],
     [[566, 0, 300, 150], [420, 190], 'THE CLOCK STILL RUNS', 'His stalling costs you minutes. If he asks for a lawyer, a countdown starts: break him before it runs out.'],
   ];
 }
