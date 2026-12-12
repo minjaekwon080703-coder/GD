@@ -1330,3 +1330,12 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 @keyframes take-in { 0% { opacity: 0; scale: 1.9; } 100% { opacity: 1; scale: 1; } }
 @keyframes take-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .less-motion .scr-reward .st-b.take-stamp { animation: none; }
+/* Counter labels (Dec 12, the person: "really hard to read"): bold dark type on a paper tag, like the map pins. */
+.scr-stops .ledge:not(.stand) .ledge-name { left: 50%; bottom: auto; top: calc(100% + 4px); translate: -50% 0; width: max-content; max-width: 118px; white-space: normal; text-align: center;
+  padding: 3px 7px 2px; font-size: 13px; line-height: 14px; font-weight: bold; letter-spacing: .5px; color: #0b0b0b; background: #efe9da;
+  clip-path: polygon(1% 6%, 99% 0, 100% 94%, 0 100%); filter: drop-shadow(0 2px 3px rgba(0,0,0,.75)); z-index: 2; }
+.scr-stops .mk span { background: #e8e1cf; color: #0b0b0b; font-size: 12px; font-weight: bold; }
+.scr-stops .kp-tag, .scr-stops .ks span { font-size: 13px; font-weight: bold; color: #0b0b0b; }
+.scr-stops .slip.used { opacity: .68; }
+/* the little deck cards at the counters (chapel, gym, darkroom, pawn) and the deck/reward rows: names big enough to read */
+.scr-stops .sp-n, .scr-deck .sp-n, .scr-reward .sp-n { font-size: 10.5px; line-height: 12px; letter-spacing: -.3px; word-break: normal; overflow-wrap: normal; margin-left: -3px; margin-right: -3px; font-weight: bold; text-align: center; color: #0b0b0b; }
