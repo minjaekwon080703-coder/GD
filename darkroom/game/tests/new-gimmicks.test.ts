@@ -58,7 +58,7 @@ describe('stances', () => {
   it('standing up: no Calm cards', () => {
     const calm = { id: Object.keys(CARDS).find((k) => CARDS[k]!.type === 'calm' && CARDS[k]!.side !== 'street')! };
     const f = act(hand(begin({ encounter: 'moreau' }), calm.id), { t: 'stance', s: 'stand' });
-    expect(stepFight(f, { t: 'play', uid: f.hand[0]!.uid }).error).toBe('Standing up: no Calm cards');
+    expect(stepFight(f, { t: 'play', uid: f.hand[0]!.uid }).error).toBe('Stand up: no Calm cards');
   });
 });
 
