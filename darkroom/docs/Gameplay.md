@@ -969,7 +969,7 @@ Picked to keep, but **not a priority**: they wait until the planned work (Protot
 - **Twist:** he chose the shot over warning Lark, and the man beside Lark was his friend Kessler. **Meter:** Exposure (hidden). **Resource:** one roll of 36 shots.
 - **Six endings:** Six o'clock, Morning edition, Stay, The shout, Between, and Both frames (best: Lark saved and the clemency interview won). Both frames rewrites history only in his game.
 - **Unlocks** after a base ending where Abrams goes free (Confession or Half truth); about 3 to 4 hours.
-- **Look:** a silhouette at first; the paper peels back as the truth comes out, never the eyes. Puppet draft 1 (licensed Stock 496363585 body, 416697461 hat, 455646532 Graflex camera) is open: profile or front.
+- **Look:** a silhouette at first; the paper peels back as the truth comes out, never the eyes. Puppet draft 1 (licensed Stock 496363585 body, 416697461 hat, 455646532 Graflex camera): **profile view picked** (December 12, 2026), so he faces the way he walks.
 - **Build rule (December 11, 2026):** it is built as a separate artifact on its own branch, merged into the main game only when the person says so.
 
 ### Turn

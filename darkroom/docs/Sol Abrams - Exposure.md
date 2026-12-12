@@ -127,7 +127,7 @@ A cot, a barred window onto the yard, a stack of his old prints and the pencil h
 # Look
 
 ## How he's shown
-He starts as **the silhouette** the base game shows. As Exposure rises and the twist comes out, the paper peels back and more of him shows (coat, hands, mouth), **never the eyes**. By the last interview he's a full paper-cutout puppet from licensed photos. Look drafts to be shown before anything is built.
+He starts as **the silhouette** the base game shows. As Exposure rises and the twist comes out, the paper peels back and more of him shows (coat, hands, mouth), **never the eyes**. By the last interview he's a full paper-cutout puppet from licensed photos. **Profile view picked (December 12, 2026)**: side-on, the camera pointing where he walks (draft 1: Stock 496363585 body, 416697461 hat, 455646532 Graflex).
 
 ## Art medium
 - **1945:** hard-flash press photography: faces and wet street blown white in front, everything behind falling to pure black.
@@ -150,6 +150,5 @@ He starts as **the silhouette** the base game shows. As Exposure rises and the t
 Both frames rewrites history only in his game; the base game's night stays as it is.
 
 # Still to do
-1. **His puppet and the two looks:** draft from licensed photos and show before building.
 2. **The card list:** print marks and details per strip, caption upgrades, each interrogator's lines and moves, numbers.
 3. **Dialogue script** (Word doc like the other four), then merge into Gameplay.md on `darkroom` when you say so.

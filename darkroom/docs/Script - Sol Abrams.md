@@ -192,6 +192,7 @@ Story and kit come from "Darkroom Exposure - design draft" (the planning thread'
 | Augie (back, found it) | It was right where you said. Three years in a drain. How did you... never mind. Never mind. |
 | Augie (back, searched) | Lieutenant Shaw turned my locker out. I didn't have it, Sol. I swear I didn't have it yet. |
 | Pruitt (asked) | Sol, I'm a lawyer. I don't crawl under piers. *(a sigh)* Which pier? |
+| Sol (as Pruitt goes) | Come back tomorrow, Harold. Promise me. |
 | Pruitt (back, late) | I found it. I also found that it's four in the morning. |
 | Vivian (asked) | Give me the picture. I know that street. I've been walking it for three years. |
 | Vivian (back, followed) | Two men followed me from the Courier. I had to drop it in the river, Sol. I'm sorry. I'm so sorry. |
@@ -396,17 +397,17 @@ Story and kit come from "Darkroom Exposure - design draft" (the planning thread'
 
 *Both frames rewrites history only in this game. The base game's night stays as it is.*
 
-# 7. Questions for you
+# 7. Picks (December 12, 2026: all A)
 
 1. **Does Sol ever meet Kessler in 1948?**
-    - A. Never. He only hears of him: through the radio, and through Pruitt in Stay. **(my pick: it keeps Kessler busy in his own loop that night)**
+    - A. Never. He only hears of him: through the radio, and through Pruitt in Stay. **(picked)**
     - B. Once, in Both frames, Kessler is at the gate too, and doesn't come closer.
     - Other: type your own.
 2. **Augie Bell's role.**
-    - A. Augie is the guard who fetches, and the one who walks him at 5:59. **(my pick)**
+    - A. Augie is the guard who fetches, and the one who walks him at 5:59. **(picked)**
     - B. Split into two guards: a kind fetcher and a strict walker.
     - Other: type your own.
 3. **How much of Pruitt's "come back tomorrow" shows here?**
-    - A. One line: in the cell, Sol tells Pruitt "Come back tomorrow" when he sends him out, which is the promise in Pruitt's game. **(my pick)**
+    - A. One line: in the cell, Sol tells Pruitt "Come back tomorrow" when he sends him out, which is the promise in Pruitt's game. **(picked)**
     - B. None; the two games stay apart.
     - Other: type your own.
