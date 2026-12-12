@@ -9,7 +9,7 @@ import {
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
-import { lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
+import { guideFirstNight, lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
@@ -646,6 +646,7 @@ export const copyPrice = (n: Night, c: CardInst): number => price(n, COPY_PRICE[
 
 export function newNight(run: Run, seed: string, settings: NightSettings): Night {
   const [map, rng] = rollMap(seedRng(`${seed}/loop${run.loop}`));
+  if (run.loop <= 1 && NIGHT.guidedFirstNight) guideFirstNight(map); // fight first, then an interrogation
   const n: Night = {
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
@@ -1031,7 +1032,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     return [];
   }
   if (stop.kind === 'fight') {
-    chosenFightHeat(n, 'A street fight');
+    if (n.run.loop <= 1 && row === 1 && NIGHT.guidedFirstNight) say(n, 'stop', 'Every way out of the office runs into trouble tonight. Nobody will count this one against you.');
+    else chosenFightHeat(n, 'A street fight');
     return begin(n, streetEncounter(n, lane), 'street');
   }
   if (stop.kind === 'studio') {

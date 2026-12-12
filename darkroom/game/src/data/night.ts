@@ -30,6 +30,9 @@ export const NIGHT = {
   rainAmbush: 0.5, // rain: ambush odds halved (DRAFT)
   heatMax: 10,
   heatStreetFight: 1,
+  // The first night guides a new player (the person, Dec 12, 2026): row 1 is all street fights (no Heat for it),
+  // row 2 is one street with Moreau's photo studio, so the second stop is always an interrogation. Loop 1 only.
+  guidedFirstNight: true,
   heatFailedInterrogation: 3,
   boothHeat: 3,
   payoffHeat: 2,
