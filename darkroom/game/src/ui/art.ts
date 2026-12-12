@@ -45,6 +45,7 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   'deacons-man': { sap: 'sap', 'hold-him': 'hold', message: 'message', 'work-him-over': 'workover' },
   bodyguard: { swing: 'sap', grab: 'hold' },
   vivian: { silence: 'silence', 'hard-look': 'hardlook', 'last-story': 'goodman', 'good-man': 'goodman', composes: 'compose' },
+  moreau: { 'small-lie': 'lie', 'fake-alibi': 'lie', fuss: 'stall', lawyer: 'lawyer', 'burn-the-negatives': 'stall' },
   whitcomb: { 'smooth-lie': 'smooth', 'make-a-call': 'call', 'the-envelope': 'envelope', 'hurry-lawyer': 'hurry', 'late-edition': 'call' },
   'nobody-1': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },
   'nobody-2': { 'home-all-night': 'home', 'clam-up': 'clam', bolt: 'bolt', 'bolt-fast': 'bolt', 'shout-for-help': 'shout' },

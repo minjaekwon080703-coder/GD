@@ -1378,8 +1378,14 @@ function coverHtml(): [string, string] | null {
 }
 const REWARD_DO = {
   pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
-  take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
-  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
+  take: (): void => {
+    const a = ui.after; if (!a || a.taken || a.sel == null) return;
+    if (!nightDo({ t: 'take', i: a.sel })) return;
+    a.taken = true;
+    // taking the card moves straight on (the person, Dec 12): no CONTINUE, unless a keepsake still has to be cut loose
+    if (!ui.night?.drop) REWARD_DO.cont();
+  },
+  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) { a.cut.push(id); if ((a.taken || !a.offer.length) && !ui.night?.drop) REWARD_DO.cont(); } },
   cont: (): void => {
     const a = ui.after;
     if (!a) return;
