@@ -4,6 +4,7 @@
 // Clue rule "now": breaking Vivian / Moreau / Whitcomb gives their clue. Rule "second" (the Dec 13 change): the clue only
 // comes when you already hold one of that suspect's lie memories from an earlier night (you bring their lie back to them).
 // KEEP=1: one card remembered at each dawn, up to 3 (the Dec 13 change). Not a pass/fail test.
+// RULE=gap2 is what the game does now (Vivian at once; Moreau and Whitcomb on a break NIGHT.leadGap loops after the first).
 // Run: CASES=60 RULE=second KEEP=1 SCALES=1.2,1.25,1.15 OUT=/tmp/case.txt npx vitest run --config tools/sim/sim.config.ts tools/sim/case.sim.ts
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
@@ -59,7 +60,8 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
       const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
       for (const l of r.honestLies) if (LIE_MEMORIES[l]) c.mems.add(LIE_MEMORIES[l]!);
       const before = c.mems.has('lead-' + enc + '-' + (loop - 1)) || [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && m !== 'lead-' + enc + '-' + loop);
-      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before))) c.mems.add(s.clue);
+      const gap2 = [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && Number(m.split('-').pop()) <= loop - Number(process.env.GAP ?? NIGHT.leadGap));
+      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before)) || (rule === 'gap2' && (enc === 'vivian' || gap2))) c.mems.add(s.clue);
       else c.mems.add('lead-' + enc + '-' + loop);
     }
   }
@@ -83,6 +85,7 @@ function remember(c: Case, keep: boolean): void {
 }
 
 function run(rule: string, keep: boolean) {
+  if (process.env.LIMIT) (NIGHT as { loopLimit: number }).loopLimit = Number(process.env.LIMIT);
   let won = 0, loopsWon = 0, fights = 0, pinned = 0, pinLoops = 0, tries = 0, ends = 0; const pinBy = Array(NIGHT.loopLimit + 1).fill(0); const byLoop = Array(NIGHT.loopLimit + 1).fill(0);
   for (let k = 0; k < CASES; k++) {
     const c: Case = { mems: new Set(), kept: [], loops: 0, won: false, fights: 0, pinned: 0, tries: 0, ends: 0 };

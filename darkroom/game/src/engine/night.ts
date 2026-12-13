@@ -732,13 +732,13 @@ export function nextNight(n: Night, seed: string): Night {
 /** Moreau and Whitcomb only half break the first time: a lead tonight, the clue on a later night. True when this break gives the clue. */
 export function secondBreak(n: Night, who: string): boolean {
   const leads = (n.run.leads ??= {});
-  if (leads[who] !== undefined && leads[who]! < n.run.loop) return true;
+  if (leads[who] !== undefined && leads[who]! + NIGHT.leadGap <= n.run.loop) return true;
   if (leads[who] === undefined) leads[who] = n.run.loop;
   return false;
 }
 export const LEAD_LINE: Record<string, string> = {
-  moreau: 'Moreau breaks, but only so far. A lead, not the clue: he held a lamp for somebody. Break him again on another night and he gives up the rest.',
-  whitcomb: 'Whitcomb breaks, but only so far. A lead, not the clue: he saw a car at the pier. Break him again on another night and he gives up the rest.',
+  moreau: 'Moreau breaks, but only so far. A lead, not the clue: he held a lamp for somebody. He needs a few nights to sweat it. Break him again on a later loop (the case board says which) and he gives up the rest.',
+  whitcomb: 'Whitcomb breaks, but only so far. A lead, not the clue: he saw a car at the pier. He needs a few nights to sweat it. Break him again on a later loop (the case board says which) and he gives up the rest.',
 };
 
 // ---------- small helpers that change the night ----------

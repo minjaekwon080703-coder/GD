@@ -1,3 +1,4 @@
+import { NIGHT } from '../../data/night';
 // The case board (board: Screen-case-board): the cork with the seven photographs, the three clue
 // cards as you earn them, and the WHO slot. With two clues one photograph is left to pin; with
 // all three you pin a photograph and tie each clue to it with white string.
@@ -80,7 +81,7 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   let extra = '';
   for (const [k, [id, name]] of Object.entries(LEAD)) {
     if (have.includes(k) || leads[id] === undefined) continue;
-    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again on another night.</div>`;
+    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
   }
   return fill('case', BOARD.case!, v, false) + extra;
 }

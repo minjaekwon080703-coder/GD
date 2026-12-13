@@ -63,6 +63,7 @@ export const NIGHT = {
   worstGuilt: 75,
   // The ending path (Concept v1.md, Gameplay.md):
   finalCallAt: 420, // DRAFT (picked as the default Dec 10, 2026): the voice's final call at 5:00 am (Crane dead, the accusation made)
+  leadGap: 3, // Moreau and Whitcomb: the clue comes from a break this many loops after the first (tuned Dec 13 so the average pin lands near loop 5)
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 7, // about 7 loops: the seventh night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time

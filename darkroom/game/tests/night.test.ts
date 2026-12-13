@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
-import { MAP, RESERVED, type Lane , PLACES } from '../src/data/night';
+import { MAP, NIGHT, RESERVED, type Lane , PLACES } from '../src/data/night';
 import { lanesCrossed, lanesOf, rollMap, stopAt } from '../src/engine/map';
 import { maxNerve, moreauAt, nextNight, price, walkOptions, type Night } from '../src/engine/night';
 import { seedRng } from '../src/engine/rng';
@@ -252,7 +252,10 @@ describe("Moreau's night", () => {
     let f = go(visit(night(), 'studio', 'hills'), { t: 'stop', do: 'interrogate' });
     f = win(f);
     expect(f.run.memories).not.toContain('how-i-did-it');
-    const run = { ...f.run, loop: 2 };
+    // too soon: a break before NIGHT.leadGap loops have passed is still only the lead
+    const soon = win(go(visit({ ...night(), run: { ...f.run, loop: NIGHT.leadGap } }, 'studio', 'hills'), { t: 'stop', do: 'interrogate' }));
+    expect(soon.run.memories).not.toContain('how-i-did-it');
+    const run = { ...f.run, loop: 1 + NIGHT.leadGap };
     let g = go(visit({ ...night(), run }, 'studio', 'hills'), { t: 'stop', do: 'interrogate' });
     g = win(g);
     expect(g.run.memories).toContain('how-i-did-it');
