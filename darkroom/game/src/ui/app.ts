@@ -44,7 +44,7 @@ import { PRUITT_ENDINGS } from '../data/pruitt-night';
 import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
-import { mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { knownHtml, tutorCheck } from './tutor';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
@@ -634,7 +634,7 @@ function matchesHtml(f: Fight): string {
 function pilesHtml(f: Fight): string {
   const landed = f.discard.filter((c) => !ui.flying[c.uid]);
   let h = `<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="game/kit/envelope.webp" alt=""><span class="n">[${f.draw.length}]</span></button>` +
-    `<div class="btnwrap f-dig"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card."><span class="dg-back"></span><b>DRAW ONE</b><i>${FIGHT.digNerve} NERVE</i></button></div>` +
+    `<div class="btnwrap f-dig"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card."><b>DRAW ONE</b><i>${FIGHT.digNerve} NERVE</i></button></div>` +
     matchesHtml(f) + sc('nerve e3', 112, 462, -4, `<small>NERVE</small>[${f.nerve}]`, ` title="Nerve: what you spend to play cards. ${f.maxNerve} each turn."`);
   if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[${f.burned.length}]</b></i></button>`;
   h += '<button class="pile spike" data-act="open" data-what="discard" aria-label="Discard pile" title="The spike: your discard pile.">';
@@ -1945,6 +1945,7 @@ function onClick(ev: MouseEvent): void {
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'goal-fold': goalFold.open = !goalFold.open; break;
     case 'f-dig': act({ t: 'dig' }, null); break;
     case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage', ...(targetOf(s.fight) ? { target: targetOf(s.fight)!.key } : {}) })) toast(el.dataset.id === 'bandage' || el.dataset.id === 'aspirin' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : el.dataset.id === 'black-coffee' ? 'The room stops tilting.' : el.dataset.id === 'pint-of-rye' ? 'The room starts tilting.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;

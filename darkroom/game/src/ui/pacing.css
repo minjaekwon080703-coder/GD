@@ -1,7 +1,16 @@
 /* Loop pacing (Dec 13): the goal line, the rule cards, the murmur tutorial, the case board's loose ends, WHAT I KNOW.
    All text large and high contrast (person's rule, Dec 12). */
-.night .n-goal { position: absolute; z-index: 6; left: 300px; top: 12px; width: 680px; box-sizing: border-box; padding: 12px 18px 12px; background: #111; color: #f4efe2; font: 22px/28px 'Courier Prime', 'Courier New', monospace; rotate: -.6deg; box-shadow: 0 6px 14px rgba(0,0,0,.85); border-left: 8px solid #b0302a; pointer-events: none; }
-.night .n-goal b { display: block; font: 18px/20px 'Top Secret', monospace; letter-spacing: 2px; color: #e05a50; margin-bottom: 4px; }
+.night .n-goal { position: absolute; z-index: 6; left: 300px; top: 10px; box-sizing: border-box; cursor: pointer; pointer-events: auto; background: #e6dcc2; color: #14110c; rotate: -1.2deg; box-shadow: 0 5px 12px rgba(0,0,0,.8); transition: rotate .15s; }
+.night .n-goal:hover { rotate: .4deg; }
+/* folded: a small paper tab with a pin */
+.night .n-goal b { display: block; padding: 7px 16px 6px 34px; font: 20px/24px 'Top Secret', monospace; letter-spacing: 2px; color: #7a1410; }
+.night .n-goal p { display: none; margin: 0; }
+.night .n-goal::before { content: ''; position: absolute; left: 11px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3121a 60%, #5d0a0e); box-shadow: 2px 3px 3px rgba(0,0,0,.6); }
+/* open: a pinned clipping, newsprint paper, big dark type */
+.night .n-goal.open { width: 600px; padding: 0 0 14px; rotate: -.8deg; background: linear-gradient(#ece3cb, #ddd2b4); clip-path: polygon(0 3px, 6% 0, 14% 4px, 27% 0, 41% 3px, 55% 0, 70% 4px, 84% 0, 94% 3px, 100% 0, 100% calc(100% - 3px), 93% 100%, 80% calc(100% - 4px), 62% 100%, 47% calc(100% - 3px), 30% 100%, 15% calc(100% - 4px), 0 100%); }
+.night .n-goal.open b { padding: 12px 18px 6px 40px; font: 900 30px/32px Georgia, 'Times New Roman', serif; letter-spacing: 3px; color: #14110c; border-bottom: 3px double #14110c; margin: 0 16px 0 0; }
+.night .n-goal.open::before { left: 14px; top: 16px; }
+.night .n-goal.open p { display: block; padding: 10px 20px 0 22px; font: 26px/34px 'Special Elite', 'Courier Prime', 'Courier New', monospace; color: #14110c; }
 .night .n-rules { position: absolute; z-index: 6; left: 14px; top: 470px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
 .night .n-rule { padding: 8px 12px; background: #e9e2cf; color: #141210; font: 17px/21px 'Courier Prime', monospace; rotate: 1deg; box-shadow: 0 4px 10px rgba(0,0,0,.75); }
 .night .n-rule:nth-child(2n) { rotate: -1.2deg; }
