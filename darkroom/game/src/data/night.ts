@@ -9,6 +9,7 @@ export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
 export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct';
 
 export const NIGHT = {
+  newStreetShare: 20, // % of street rolls that meet one of the 3 new street enemies (Dec 13)
   minutes: 480, // 10:00 pm to 6:00 am
   crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
   miniBossCash: 15,

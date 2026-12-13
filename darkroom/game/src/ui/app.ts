@@ -415,10 +415,11 @@ function pocketHtml(f: Fight, n: Night): string {
 }
 
 /** The second line of a move slip: what the move does besides its minutes. */
-function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; noCalm: boolean } | undefined): string {
+function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; noCalm: boolean; witness?: boolean } | undefined): string {
   const m = shownMove(e);
   const fx = <K extends string>(k: K) => m.fx.find((x) => x.k === k) as (Extract<typeof m.fx[number], { k: K }> | undefined);
   if (m.lie) return `BLOCKS <b>[${m.lie.block + (m.lie.perGuard ?? 0) * guards(f)}]</b> ONCE TOLD`;
+  if (inc?.witness && inc.minutes) return 'AT THE WITNESS';
   if (inc?.wound) return 'AND A WOUND';
   if (inc?.noCalm) return 'CALM WONT STOP IT';
   if (fx('lawyer')) return `WALKS OUT IN <b>[${fx('lawyer')!.turns}]</b> TURNS`;
@@ -478,6 +479,7 @@ function oppHtml(s: Session, V: View): string {
     // notes under his strip
     const notes: [string, string][] = [];
     if (v.told.length > spots.length) notes.push(['bt', `AND <b>[${v.told.length - spots.length}]</b> MORE LIES`]);
+    if (V.base.ward && e.key === base.enemies[0]!.key) notes.push([`bt${V.base.ward.down ? ' neg' : ''}`, V.base.ward.down ? `${esc(V.base.ward.name.toUpperCase())} IS DOWN` : `${esc(V.base.ward.name.toUpperCase())} <b>[${V.base.ward.hp}]</b> OF ${V.base.ward.max}`]);
     if (V.lawyerIn !== null) notes.push(['bt lie', `${V.base.bolting ? 'GONE IN' : 'LAWYER IN'} <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
     if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
     const b = base.enemies.find((x) => x.key === e.key);
