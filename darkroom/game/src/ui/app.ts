@@ -67,7 +67,7 @@ import { installLens } from './lens';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
-import { playFlashback } from './cut';
+import { playCrane, playFlashback } from './cut';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
@@ -1076,6 +1076,8 @@ function drawScreen(): void {
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   // Six o'clock with nothing left to show: the night winds back.
   if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.night.ending && !ui.after && !ui.dawn) dawnBegin(false);
+  // Crane's 3:15 cut scene, once the fight and its reward are over if it struck during one
+  if (craneDue && ui.night && ui.screen === 'night' && ui.night.mode.m !== 'fight' && !ui.after && !ui.dawn) { const w = craneDue; craneDue = ''; playCrane(w, () => render()); }
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
@@ -1535,14 +1537,20 @@ function dawnEnter(ph: DawnPhase): void {
   if (ph === 'keep') return; // waits for the pick
   if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora' && ui.night?.run.hero !== 'john' && ui.night?.run.hero !== 'pruitt') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
     dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
-  else dawnT = window.setTimeout(dawnNext, DAWN_MS[ph]);
+  else { d.ready = false; dawnT = window.setTimeout(dawnReady, DAWN_MS[ph]); }
+}
+/** A dawn step has played out: the continue mark shows, and Enter or a click moves on (playtest Dec 13: no step moves on by itself). */
+function dawnReady(): void {
+  const d = ui.dawn;
+  if (!d || d.ph === 'call' || d.ph === 'keep') return;
+  d.ready = true; render();
 }
 function dawnNext(): void {
   const d = ui.dawn;
   if (!d) return;
   const afterSix = settings.motion ? 'reel' : 'title';
   dawnEnter(d.ph === 'six' ? (!d.callOnly && ui.night && canKeepAny(ui.night) ? 'keep' : afterSix) : d.ph === 'keep' ? afterSix : d.ph === 'reel' ? 'title' : 'call');
-  if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 900); }
+  if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnReady, 900); }
   render();
 }
 /** The voice, a letter at a time. Only the line of text is touched, so nothing else on the screen flickers. */
@@ -1615,16 +1623,18 @@ ${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
 /** A click hurries it: it finishes the typing, speeds the reel up, or skips a step. */
 function dawnHurry(): void {
   const d = ui.dawn;
-  if (!d || d.ph === 'keep' || (d.noHurry && d.ph !== 'call')) return;
+  if (!d || d.ph === 'keep') return;
+  if (d.ph !== 'call' && d.ready) { window.clearTimeout(dawnT); dawnNext(); return; } // the step has played: on to the next
+  if (d.noHurry && d.ph !== 'call') return;
   if (d.ph === 'call' && d.boon?.show && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first (on the call screen; in the 3D office the desk telephone rings for it after he hangs up)
   if (d.ph === 'call') {
     if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
     window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
     return;
   }
-  if (d.ph === 'reel' && !d.fast) { d.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnNext, 800); return; }
+  if (d.ph === 'reel' && !d.fast) { d.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnReady, 800); return; }
   window.clearTimeout(dawnT);
-  dawnNext();
+  dawnNext(); // a press before a step has played skips it
 }
 
 // ---- story pacing: Enter or a click moves the story on, never a timer
@@ -1639,7 +1649,7 @@ function storyOn(): boolean {
 /** A small sign the press landed: a key strike and the continue mark jumps. */
 function nudge(): void {
   audio.typeKey(0.7);
-  for (const m of stage.querySelectorAll<HTMLElement>('.cur, .e-line')) { m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge'); }
+  for (const m of stage.querySelectorAll<HTMLElement>('.cur, .e-line, .dawn-more')) { m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge'); }
 }
 function storyNext(): void {
   if (ui.dawn) { nudge(); dawnHurry(); render(); return; }
@@ -1663,6 +1673,8 @@ function endingNext(): void {
 }
 
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
+/** 3:15 struck and its cut scene hasn't played yet (where: words for where you are). */
+let craneDue = '';
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
   if (!before) return false;
@@ -1708,8 +1720,9 @@ function nightDo(action: NightAction): boolean {
   if (!before.crane && n.crane) audio.sfx('bell', { at: h1 > h0 ? 1 : 0, vol: 1.3 }); // 3:15: one bell, like a missed appointment
   if (!before.crane && n.crane) {
     // 3:15 has just passed: say so once, across the whole board
-    ui.nui.crane = true;
-    setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200);
+    // a cut scene that waits for Enter (Dec 13); with motion off, the old notice across the board
+    if (settings.motion) craneDue = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront' ? 'right in front of you' : 'wherever you are';
+    else { ui.nui.crane = true; setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200); }
   }
   return true;
 }

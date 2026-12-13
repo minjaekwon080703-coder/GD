@@ -38,6 +38,8 @@ export interface Dawn {
   place: Place;
   /** The blessing at dusk (loop 2 on): the call ends with tips to pick from. */
   boon?: { show: boolean; pick?: Boon; picking?: boolean; id?: string };
+  /** This step's animation has played: it waits for Enter or a click (nothing moves the story on by itself). */
+  ready?: boolean;
 }
 
 /** The voice's tips, one per boon (Gameplay.md, The blessing at dusk). In-world: the voice points, the city gives. */
@@ -252,7 +254,8 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
   };
   // once the last word is typed the cursor turns into the continue mark: Enter or a click hangs up
   const waiting = d.ph === 'call' && d.n >= d.text.length && d.rec !== 'down';
-  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+  const more = d.ready && d.ph !== 'call' && d.ph !== 'keep' ? '<i class="dawn-more" aria-hidden="true"></i>' : '';
+  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + more + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */

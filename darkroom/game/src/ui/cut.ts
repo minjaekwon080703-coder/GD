@@ -102,8 +102,26 @@ const OTHERS: Record<string, { shots: Shot[]; last: string[] }> = {
   ], last: ['He said he’d be here.', 'He said he’d be here. The envelope in my coat said who was paying me.', 'Two envelopes. Two men paying me. I promised him anyway.'] },
 };
 
+// ---------- 3:15: Crane dies on the waterfront (playtest Dec 13: "better indicator of Crane's death, maybe a cut scene") ----------
+// The waterfront strip from the street backdrops; Crane is the plain silhouette (no faces, no eyes).
+const PIER = B('de6029cceecd700008014ae5f8f24af2');
+const craneShots = (where: string): Shot[] => [
+  { place: 'COYLE’S PIER, 3:14 AM', bg: PIER, pan: 'in', pos: '50% 55%', bits: [[MAN, 'left:13%;top:16%;width:7%;filter:brightness(.25)', 'sway'], [CLOCK, 'left:4%;top:56%;width:11%']],
+    line: 'Coyle’s pier. Fog off the water, and an old man at the end of the boards, waiting for somebody who isn’t coming.' },
+  { place: 'COYLE’S PIER, 3:15 AM', bg: PIER, pan: 'out', pos: '60% 50%', flash: true, bits: [[MAN, 'left:13%;top:16%;width:7%;filter:brightness(.25)', 'flinch']],
+    line: 'One shot across the water. The gulls go up. Nobody else does.' },
+  { place: 'COYLE’S PIER, 3:16 AM', bg: PIER, pan: 'in', pos: '62% 70%', bits: [[MAN, 'left:42%;top:34%;width:8%;filter:brightness(0) drop-shadow(2px 0 0 #e9e4d8) drop-shadow(-2px 0 0 #e9e4d8) drop-shadow(0 2px 0 #e9e4d8) drop-shadow(0 -2px 0 #e9e4d8)', 'fall']],
+    line: `Silas Crane is dead. It happens at this minute every night, ${where}.` },
+];
+/** 3:15 has passed: Crane's death as a short cut scene. Enter or a click for each shot. */
+export function playCrane(where: string, done: () => void): void {
+  shots = craneShots(where); beats = []; seen = 0; header = '[3:15]'; title = 'THE WATERFRONT'; strip = false;
+  at = 0; gave = ['[CRANE IS DEAD]']; after = done;
+  open();
+}
+
 let el: HTMLElement | null = null;
-let shots: Shot[] = [], at = 0, after: (() => void) | null = null, beats: number[] = [], seen = 0, gave: string[] = [], header = '';
+let shots: Shot[] = [], at = 0, after: (() => void) | null = null, beats: number[] = [], seen = 0, gave: string[] = [], header = '', title = 'FLASHBACK', strip = true;
 
 /** Play a Flashback. k = which relive this is (1, 2, 3). gave = the stamps for what it gave and cost. */
 export function playFlashback(hero: string, k: number, give: string[], done: () => void): void {
@@ -115,7 +133,7 @@ export function playFlashback(hero: string, k: number, give: string[], done: () 
     const o = OTHERS[hero]!;
     shots = [...o.shots, { ...o.shots.at(-1)!, line: o.last[n - 1]!, pan: 'in' }]; beats = [n]; seen = n - 1;
   }
-  header = hero === 'kessler' || !OTHERS[hero] ? `[${n} OF 3]` : `[${n}]`;
+  header = hero === 'kessler' || !OTHERS[hero] ? `[${n} OF 3]` : `[${n}]`; title = 'FLASHBACK'; strip = true;
   at = 0; gave = give; after = done;
   open();
 }
@@ -127,7 +145,7 @@ function open(): void {
   el = document.createElement('div');
   el.id = 'cut';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'Flashback');
+  el.setAttribute('aria-label', title === 'FLASHBACK' ? 'Flashback' : 'Cut scene');
   stage.appendChild(el);
   el.addEventListener('click', (e) => { e.stopPropagation(); next(); });
   el.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -137,7 +155,7 @@ function open(): void {
 }
 function onKey(e: KeyboardEvent): void {
   if (!el) return;
-  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); return; }
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return; } // no skipping: Enter or a click, shot by shot
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); next(); return; }
   e.stopImmediatePropagation();
 }
@@ -162,16 +180,16 @@ function draw(first: boolean): void {
   const bits = s.bits.map(([src, css, move]) => `<img class="cut-bit${move ? ` mv-${move}` : ''}" src="${src}" alt="" style="${css}">`).join('');
   // the strip of seven frames: seen ones small bone prints, this relive's lifted, the rest unexposed and numbered
   const total = beats.length === 1 && header.length < 6 ? 3 : 7;
-  let strip = '';
-  for (let i = 1; i <= total; i++) strip += `<span class="${beats.includes(i) ? 'now' : i <= seen ? 'seen' : 'dark'}">${i <= seen || beats.includes(i) ? '' : i}</span>`;
+  let film = '';
+  if (strip) for (let i = 1; i <= total; i++) film += `<span class="${beats.includes(i) ? 'now' : i <= seen ? 'seen' : 'dark'}">${i <= seen || beats.includes(i) ? '' : i}</span>`;
   const hole = s.hole ? `<i class="cut-hole${s.filled ? ' filled' : ''}"></i>` : '';
   el.innerHTML =
     '<div class="cut-bar top"></div><div class="cut-bar bot"></div>' +
     `<div class="cut-frame${first ? ' first' : ''}"><div class="cut-print pan-${s.pan ?? 'in'}" style="background-image:url(${s.bg});background-position:${s.pos ?? '50% 50%'}"></div>${hole}${bits}` +
     `${s.flash ? '<i class="cut-flash"></i>' : ''}<i class="cut-grain"></i><i class="cut-leak"></i></div>` +
-    `<div class="cut-head"><span class="cut-fb">FLASHBACK</span><span class="cut-n">${header}</span><span class="cut-place">${esc(s.place)}</span></div>` +
+    `<div class="cut-head"><span class="cut-fb">${esc(title)}</span><span class="cut-n${title === 'FLASHBACK' ? '' : ' red'}">${header}</span><span class="cut-place">${esc(s.place)}</span></div>` +
     `<p class="cut-line"><span class="ty" data-voice="him">${esc(s.line)}</span></p>` +
-    `<div class="cut-strip">${strip}</div>` +
+    (film ? `<div class="cut-strip">${film}</div>` : '') +
     `<div class="cut-give">${gave.map((g) => `<b>${esc(g)}</b>`).join('')}</div>` +
     '<i class="cut-more" aria-hidden="true"></i>';
   typeNew(el, 1.1);

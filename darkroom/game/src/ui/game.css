@@ -1283,6 +1283,7 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 #cut .mv-glow { animation: mv-glow 2s ease-in-out infinite alternate; } @keyframes mv-glow { 0% { filter: grayscale(1) sepia(.5) brightness(.8); } 100% { filter: grayscale(1) sepia(.5) brightness(1.35) drop-shadow(0 0 18px rgba(255,235,200,.6)); } }
 #cut .mv-set { animation: mv-set 3s ease-in-out forwards; } @keyframes mv-set { 0% { rotate: -40deg; } 60% { rotate: 6deg; } 100% { rotate: 0deg; } }
 #cut .mv-pocket { animation: mv-pocket 3.6s ease-in .6s forwards; } @keyframes mv-pocket { 70% { opacity: 1; } 100% { translate: 160px 180px; rotate: 30deg; opacity: 0; } }
+#cut .mv-fall { animation: mv-fall 1.1s cubic-bezier(.5,0,.8,.4) .4s both; transform-origin: 50% 100%; } @keyframes mv-fall { 0% { rotate: 0deg; translate: 0 -150px; } 100% { rotate: 84deg; translate: 0 0; } }
 #cut .mv-fill { opacity: 0; animation: mv-fill 3.2s ease-in 1.2s forwards; } @keyframes mv-fill { 100% { opacity: 1; } }
 /* the torn hole where the man beside him stood: black card through the paper; in the last beat it fills */
 #cut .cut-hole { position: absolute; left: 47%; top: 20%; width: 11%; height: 66%; background: #050505; box-shadow: 0 0 0 3px #cfc3a4, 0 0 18px rgba(0,0,0,.9);
@@ -1326,3 +1327,7 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 @keyframes take-in { 0% { opacity: 0; scale: 1.9; } 100% { opacity: 1; scale: 1; } }
 @keyframes take-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 .less-motion .scr-reward .st-b.take-stamp { animation: none; }
+/* the dawn's continue mark: each step waits for Enter or a click once it has played (Dec 13) */
+.scr-dawn ~ .dawn-more, .dawn-more { position: absolute; left: 1196px; top: 640px; z-index: 30; width: 0; height: 0; border: 14px solid transparent; border-top: 19px solid #b3261e; border-bottom: 0; animation: more-bob 1.1s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,.7)); pointer-events: none; }
+.dawn-more.nudge { animation: more-jump .25s ease-out; }
+#cut .cut-n.red { font-size: 30px; line-height: 34px; padding: 4px 12px 2px; color: #f3eadb; background: #8a1b14; }
