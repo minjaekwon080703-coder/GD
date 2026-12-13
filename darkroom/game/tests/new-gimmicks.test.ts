@@ -88,7 +88,8 @@ describe('matchbook phone numbers', () => {
     expect(bad(n, { t: 'dial', number: '1234' })).toBe('Nobody picks up');
     const m = go(n, { t: 'dial', number: '4417' });
     const sr = m.run.side!;
-    expect(sr.ids[sr.at + 1]).toBe('switchboard'); // comes next, after the case you're on
+    expect(sr.ids[sr.at]).toBe('switchboard'); // pinned at once (Dec 13)
+    expect(sr.stage).toBe('open');
     expect(bad(m, { t: 'dial', number: '4417' })).toBe('The line is dead now');
     const done = night('ph2'); done.run.matchbooks = ['hotel']; done.run.side = { ids: ['camera'], at: 1, stage: 'done', loop: 1 };
     expect(go(done, { t: 'dial', number: '0512' }).run.side).toMatchObject({ at: 1, stage: 'open', ids: ['camera', 'room512'] });

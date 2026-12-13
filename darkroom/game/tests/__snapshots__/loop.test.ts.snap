@@ -220,6 +220,14 @@ exports[`one whole night, played by a script > comes out the same as the saved r
   ],
   "row": 24,
   "run": {
+    "clues": {
+      "set": 0,
+      "text": {
+        "means": 0,
+        "motive": 0,
+        "opp": 0,
+      },
+    },
     "failed": {
       "enc:cop-and-thug": {
         "how": "beat",
@@ -251,7 +259,15 @@ exports[`one whole night, played by a script > comes out the same as the saved r
       "at": 0,
       "ids": [
         "camera",
+        "fixed",
         "letters",
+        "sister",
+        "stock",
+        "watch",
+        "ferry",
+        "poorbox",
+        "badge",
+        "shakedown",
       ],
       "loop": 1,
       "stage": "note",
@@ -259,6 +275,11 @@ exports[`one whole night, played by a script > comes out the same as the saved r
     "sightings": [
       "vivian@hotel",
     ],
+    "stopMemo": {
+      "booth": "sit",
+      "evidence": "take",
+      "flashback": "relive",
+    },
   },
   "stats": {
     "ambushes": 1,

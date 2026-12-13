@@ -64,8 +64,7 @@ export const NIGHT = {
   // The ending path (Concept v1.md, Gameplay.md):
   finalCallAt: 420, // DRAFT (picked as the default Dec 10, 2026): the voice's final call at 5:00 am (Crane dead, the accusation made)
   leadGap: 4, // Moreau: the clue comes from a break this many loops after the first. Retuned Dec 13 with the one-interrogation-a-night cap:
-  // only Moreau needs the second break now (Whitcomb gives his clue at once again); bot: pin on loop 5.32 on average, 99% by loop 7, loops 5-7.
-  leadWho: ['moreau'] as readonly string[],
+  // only the Means holder needs the second break now (Moreau, or Whitcomb in the shuffle's second set-up); the Opportunity comes at once.
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 7, // about 7 loops: the seventh night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time

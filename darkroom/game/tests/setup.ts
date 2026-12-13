@@ -7,3 +7,6 @@ export const REAL_SCALES = { gritScale: FIGHT.gritScale, composureScale: FIGHT.c
 Object.assign(FIGHT as Record<string, unknown>, { gritScale: 1, composureScale: 1, hitScale: 1 });
 // The guided first night (row 1 fights, row 2 Moreau's studio) is tested on its own in first-night.test.ts.
 Object.assign(NIGHT as Record<string, unknown>, { guidedFirstNight: false });
+// The evidence shuffle (Dec 13) is tested in replay.test.ts; the older tests expect the first set-up.
+import { REPLAY } from '../src/data/replay';
+REPLAY.clueShuffle = false;

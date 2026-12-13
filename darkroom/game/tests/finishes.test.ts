@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { cardCost } from '../src/engine/fight';
 import { keepsakeSlots, maxNerve, newNight, newRun, nextNight, stepNight, walkOptions, type Night } from '../src/engine/night';
+import { sideOffer } from '../src/engine/night';
 import { lanesOf, stopAt } from '../src/engine/map';
 import type { CardInst } from '../src/engine/types';
 import { begin, hp, play, tweak } from './helpers';
@@ -197,21 +198,24 @@ describe('people remember failure', () => {
 });
 
 describe('side cases', () => {
-  it('a new game holds 1 to 5, the first waiting under the office door', () => {
-    for (let i = 0; i < 12; i++) {
-      const s = night(`sides${i}`).run.side!;
-      expect(s.ids.length).toBeGreaterThanOrEqual(1); expect(s.ids.length).toBeLessThanOrEqual(5);
+  it('a new game holds the whole pool; 3 clippings wait on the desk, a different handful next loop (Dec 13)', () => {
+    for (let i = 0; i < 6; i++) {
+      const n = night(`sides${i}`), s = n.run.side!;
+      expect(s.ids.length).toBe(10);
       expect(s.stage).toBe('note');
+      const a = sideOffer(n.run);
+      expect(a.length).toBe(3);
+      expect(sideOffer({ ...n.run, loop: 2 })).not.toEqual(a);
     }
   });
   it('note, then a clue on a later loop, then the catch at the place and hour', () => {
     let n = night('side'); n.run.side = { ids: ['camera', 'shakedown'], at: 0, stage: 'note', loop: 1 };
-    expect(bad(visit(n, 'pawn'), { t: 'sideNote' })).toBe('Nothing under the door'); // not while in a stop
-    n = go(n, { t: 'sideNote' });
+    expect(bad(visit(n, 'pawn'), { t: 'sideNote', id: 'camera' })).toBe('Nothing on the desk'); // not while in a stop
+    n = go(n, { t: 'sideNote', id: 'camera' });
     expect(n.run.side!.stage).toBe('open');
-    expect(visit(n, 'pawn').run.side!.stage).toBe('open'); // same loop: the clue isn't there yet
-    let m = nextNight(n, 'side2'); m.cash = 0;
-    m = visit(m, 'pawn');
+    expect(bad(n, { t: 'sideNote', id: 'shakedown' })).toBe('Nothing on the desk'); // one pin a night
+    let m = n; m.cash = 0;
+    m = visit(m, 'pawn'); // pinned tonight: the clue can turn up tonight
     expect(m.run.side!.stage).toBe('clue');
     m = go(m, { t: 'leave' });
     expect(visit(m, 'pub', 'docks', (x) => { x.clock = 100; }).mode.m).not.toBe('fight'); // too early
@@ -219,7 +223,7 @@ describe('side cases', () => {
     expect(f.mode).toMatchObject({ m: 'fight', src: 'side' });
     const w = win(f);
     expect(w.cash).toBe(40);
-    expect(w.run.side).toMatchObject({ at: 1, stage: 'note' });
+    expect(w.run.side).toMatchObject({ stage: 'note', closed: ['camera'] });
     expect(w.run.owed).toEqual(['camera']); // a favor owed, for good
     // Next night, and every night after: Hirsch's early prints show the first 4 rows face-up.
     const later = nextNight(w, 'side3');

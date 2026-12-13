@@ -23,8 +23,9 @@ import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
 import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { RAY_ENDINGS } from '../data/ray-night';
+import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
-import { ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { holders, stampsNow, ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { CardInst, Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -61,7 +62,7 @@ import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type D
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
-import { hasStopBoard, stopsHtml, turnSpread } from './screens/stops';
+import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
@@ -90,7 +91,9 @@ const toastEl = document.getElementById('toast')!;
 // ------------------------------------------------------------ settings (remembered if the browser allows it)
 const settings = { nerve: FIGHT.nerve as number, draw: FIGHT.draw as number, showGuilt: false, motion: true, music: true, sfx: true, tips: true, seen: {} as Record<string, boolean>,
   /** The settings form's rows (board: Screen-pause-settings-endings), and the endings found so far. */
-  form: { ...FORM_DEFAULT } as FormSet, endings: [] as number[] };
+  form: { ...FORM_DEFAULT } as FormSet, endings: [] as number[],
+  /** Achievement stamps earned in any game (Dec 13; for show only). */
+  stamps: [] as string[] };
 const NERVE_OPTIONS = [3, 4], DRAW_OPTIONS = [5, 6];
 function loadSettings(): void {
   try {
@@ -108,6 +111,7 @@ function loadSettings(): void {
       else if (saved.motion === false) settings.form.motion = 2;
       settings.motion = settings.form.motion < 2;
       if (Array.isArray(saved.endings)) settings.endings = saved.endings.filter((x: unknown) => Number.isInteger(x));
+      if (Array.isArray(saved.stamps)) settings.stamps = saved.stamps.filter((x: unknown) => typeof x === 'string');
     }
   } catch { /* no storage: the settings still work for this visit */ }
 }
@@ -950,7 +954,7 @@ function pauseOverlay(view: PauseView): string {
   const n = ui.night;
   settings.form.full = fullScreenOn() ? 0 : 1;
   return pauseHtml({
-    view, set: settings.form, found: settings.endings, lift: ui.lift, tab: ui.endTab, open: othersOpen(),
+    view, set: settings.form, found: settings.endings, stamps: settings.stamps, lift: ui.lift, tab: ui.endTab, open: othersOpen(),
     night: n && view === 'pause' ? { loop: n.run.loop, time: stampTime(22 * 60 + n.clock), heat: n.heat, hint: ui.hint, lines: n.log.filter((l) => l.kind !== 'roll' && l.kind !== 'head').slice(-4).map((l) => l.text) } : null,
   }, {
     resume: () => { ui.overlay = null; },
@@ -979,7 +983,7 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
@@ -1715,6 +1719,7 @@ function nightDo(action: NightAction): boolean {
   const step = stepNight(before, action);
   if (step.error) { toast(esc(step.error), 2400); return false; }
   const n = ui.night = step.state;
+  { const add = stampsNow(n).filter((x) => !settings.stamps.includes(x)); if (add.length) { settings.stamps.push(...add); saveSettings(); toast(`A stamp for the case file: ${add.map((x) => STAMPS.find((s) => s.id === x)?.name ?? x).join(', ')}.`, 2600); } }
   if (n.call && !ui.overlay) ui.overlay = 'call'; // the phone booth rings: the call comes up by itself
   if (n.mode.m === 'fight' && n.fight) {
     if (before.mode.m !== 'fight') {
@@ -1978,7 +1983,9 @@ function onClick(ev: MouseEvent): void {
       if (!ui.tut) { render(); toast('The tutorial will show at the start of your next fight.', 2600); return; }
       break;
     case 'matches': render(); if (s) toast(`The matches are your Nerve: ${s.fight.nerve} left this turn. A card costs the number in its top corner.`, 2800); return;
+    case 'rp-tail': if (el.dataset.id === 'let') tailOff(); else nightDo({ t: 'stop', do: 'tail', id: el.dataset.id }); break;
     case 'side-read': nightDo({ t: 'sideNote' }); break;
+    case 'side-pin': if (nightDo({ t: 'sideNote', id: el.dataset.id })) ui.overlay = 'side-note' as never; break; // the pinned case shows next
     case 'call-answer': if (nightDo({ t: 'callAnswer', yes: el.dataset.yes === '1' })) ui.overlay = null; break;
     case 'carry': nightDo({ t: 'carry', id: el.dataset.id || null }); break;
     case 'phone-key': {

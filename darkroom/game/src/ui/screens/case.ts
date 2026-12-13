@@ -19,7 +19,7 @@ const SUS: Record<string, { name: string; cx: number; cy: number; src: string }>
   nobody: { name: 'The Nobody', cx: 355, cy: 437, src: 'blobs/fe8b7a2f9ec565a720befac2783526c3.webp' },
 };
 /** key, the memory card that is the clue, its name on the board, who gave it up. */
-const CLUES: [string, string, string, string][] = [
+const CLUES0: [string, string, string, string][] = [
   ['motive', 'why-i-did-it', 'WHY I DID IT', 'vivian'], ['means', 'how-i-did-it', 'HOW I DID IT', 'moreau'], ['opp', 'when-i-did-it', 'WHERE I WAS', 'whitcomb'],
 ];
 const CLX: Record<string, number> = { motive: 380, means: 565, opp: 750 };
@@ -36,7 +36,9 @@ function lieOf(mem: string): { who: string; name: string } | null {
 }
 
 /** accused: the accusation already stands (it stays made across loops). accuse: tell the night's rules. */
-export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}, loose: string[] = []): string {
+export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}, hold: Record<'motive' | 'means' | 'opp', string> = { motive: 'vivian', means: 'moreau', opp: 'whitcomb' }, loose: string[] = []): string {
+  // the evidence shuffle (Dec 13): who holds which clue this game
+  const CLUES = CLUES0.map(([k, m, nm]) => [k, m, nm, hold[k as 'motive']] as [string, string, string, string]);
   if (accused) { c.who = 'him'; c.tied = { motive: true, means: true, opp: true }; c.done = true; }
   const have = CLUES.filter((x) => memories.includes(x[1])).map((x) => x[0]), n = have.length;
   const v: Vals = { back, backCls: '', loop };
@@ -77,11 +79,11 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   v.step = n === 0 ? '[0 OF 3] Break them. Each one holds a piece.' : n === 1 ? '[1 OF 3] Break the others.' : n === 2 ? '[2 OF 3] Motive, means and opportunity. One is missing.'
     : c.done ? '' : who ? '[3 OF 3] Tie each clue to the WHO slot.' : '[3 OF 3] Pin a photograph, then tie the clues.';
   // a lead (Moreau or Whitcomb broken once): a scrap in the empty slot saying who to break again
-  const LEAD: Record<string, [string, string]> = { means: ['moreau', 'MOREAU'], opp: ['whitcomb', 'WHITCOMB'] }; // only NIGHT.leadWho still make leads (Dec 13)
+  const LEAD: Record<string, [string, string]> = { means: [hold.means, hold.means.toUpperCase()], opp: [hold.opp, hold.opp.toUpperCase()] }; // only the Means holder still makes a lead (Dec 13 pacing)
   let extra = '';
   for (const [k, [id, name]] of Object.entries(LEAD)) {
     if (have.includes(k) || leads[id] === undefined) continue;
-    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
+    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again${k === 'opp' ? ' (or tail the killer home)' : ''} on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
   }
   // loose ends (Dec 13): stray clues from street fights and the phone, pinned to the board
   if (loose.length) extra += `<div class="case-loose"><b>LOOSE ENDS</b>${loose.slice(-4).map((t) => `<div>${t.replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
