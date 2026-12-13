@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
 }
 
 export interface EncounterDef {
@@ -308,7 +308,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- New street pool (Dec 13) ----
   'washed-up-boxer': {
-    id: 'washed-up-boxer', name: 'Washed-up boxer', pool: 'grit', hp: [40, 54], puppet: 'boxer',
+    id: 'washed-up-boxer', name: 'Washed-up boxer', pool: 'grit', hp: [40, 54], puppet: 'placeholder',
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', odds: 40, fx: [hit(5)], text: '5 minutes' },
       { id: 'one-two', name: 'One two', kind: 'swing', odds: 30, fx: [hit(4, { times: 2 })], text: '4 minutes, twice' },
@@ -318,7 +318,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['counterpunch', {}]],
   },
   shutterbug: {
-    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'shutter',
+    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'placeholder',
     moves: [
       { id: 'flashbulb', name: 'Flashbulb', kind: 'other', fx: [{ k: 'flash', n: 1 }], text: 'Blinded: your next hand is 1 card short' },
       { id: 'elbow', name: 'Elbow', kind: 'swing', fx: [hit(5)], text: '5 minutes' },
@@ -327,7 +327,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     cycle: [['flashbulb'], ['elbow'], ['flashbulb'], ['snap']],
   },
   'card-sharp': {
-    id: 'card-sharp', name: 'Card sharp', pool: 'grit', hp: [34, 46], puppet: 'sharp',
+    id: 'card-sharp', name: 'Card sharp', pool: 'grit', hp: [34, 46], puppet: 'placeholder',
     moves: [
       { id: 'deal-you-in', name: 'Deal you in', kind: 'other', odds: 35, fx: [{ k: 'give', card: 'bad-hand', to: 'deck', temp: true }, hit(2)], text: "2 minutes, and a Bad hand joins your deck for this fight: it can't be played" },
       { id: 'switchblade', name: 'Switchblade', kind: 'swing', odds: 35, fx: [hit(7)], text: '7 minutes' },
@@ -336,7 +336,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- Brought by the rule ladder and the tonight cards (Dec 13) ----
   'the-tail': {
-    id: 'the-tail', name: 'The Tail', pool: 'grit', hp: [34, 46], puppet: 'tail',
+    id: 'the-tail', name: 'The Tail', pool: 'grit', hp: [34, 46], puppet: 'placeholder',
     cycle: [['knife'], ['melt-back'], ['follow']],
     moves: [
       { id: 'knife', name: 'Knife in the dark', kind: 'swing', fx: [hit(8, { woundIfHurt: true })], text: "8 minutes, plus a Wound if Calm didn't stop all of it" },
@@ -345,7 +345,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   'vice-sergeant': {
-    id: 'vice-sergeant', name: 'Vice sergeant', pool: 'grit', hp: [52, 68], puppet: 'vice',
+    id: 'vice-sergeant', name: 'Vice sergeant', pool: 'grit', hp: [52, 68], puppet: 'placeholder',
     moves: [
       { id: 'frisk', name: 'Frisk', kind: 'grab', odds: 30, max: 2, fx: [{ k: 'frisk' }], text: `Takes one card from your next hand. Hurt him ${FIGHT.friskBack} in one turn to get it back` },
       { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(8)], text: '8 minutes' },
@@ -353,7 +353,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   cleaner: {
-    id: 'cleaner', name: 'The Cleaner', pool: 'grit', hp: [40, 52], puppet: 'cleaner',
+    id: 'cleaner', name: 'The Cleaner', pool: 'grit', hp: [40, 52], puppet: 'placeholder',
     moves: [
       { id: 'wire', name: 'Piano wire', kind: 'swing', odds: 40, fx: [hit(8)], text: '8 minutes' },
       { id: 'hush', name: 'Hush', kind: 'swing', odds: 30, fx: [hit(6, { halfCalm: true })], text: '6 minutes; Calm stops only half' },
@@ -362,7 +362,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['hunter', {}]],
   },
   torch: {
-    id: 'torch', name: 'The Torch', pool: 'grit', hp: [36, 48], puppet: 'torch',
+    id: 'torch', name: 'The Torch', pool: 'grit', hp: [36, 48], puppet: 'placeholder',
     moves: [
       { id: 'spread', name: 'Spread it', kind: 'other', odds: 40, fx: [{ k: 'burnDraw', n: 1 }, hit(3)], text: '3 minutes, and the top card of your draw pile burns for this fight' },
       { id: 'gas-can', name: 'Gas can', kind: 'swing', odds: 30, fx: [hit(6)], text: '6 minutes' },
@@ -370,7 +370,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   collector: {
-    id: 'collector', name: "Loan shark's collector", pool: 'grit', hp: [44, 58], puppet: 'collector',
+    id: 'collector', name: "Loan shark's collector", pool: 'grit', hp: [44, 58], puppet: 'placeholder',
     moves: [
       { id: 'knuckles', name: 'Brass knuckles', kind: 'swing', odds: 50, fx: [hit(4)], text: `4 minutes, +${FIGHT.vigPerTurn} for every turn this has run` },
       { id: 'interest', name: 'Interest', kind: 'swing', odds: 30, fx: [hit(2, { times: 2 })], text: `2 minutes twice, each +${FIGHT.vigPerTurn} for every turn this has run` },
