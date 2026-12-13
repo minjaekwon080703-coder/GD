@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer';
 }
 
 export interface EncounterDef {
@@ -308,7 +308,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- New street pool (Dec 13) ----
   'washed-up-boxer': {
-    id: 'washed-up-boxer', name: 'Washed-up boxer', pool: 'grit', hp: [40, 54], puppet: 'placeholder',
+    id: 'washed-up-boxer', name: 'Washed-up boxer', pool: 'grit', hp: [40, 54], puppet: 'boxer',
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', odds: 40, fx: [hit(5)], text: '5 minutes' },
       { id: 'one-two', name: 'One two', kind: 'swing', odds: 30, fx: [hit(4, { times: 2 })], text: '4 minutes, twice' },

@@ -35,6 +35,8 @@ PUPPETS = {
     'Puppet-mickey-shaw': ('shaw', ['shaw']),
     'Puppet-old-self': ('old-self', ['']),  # one character, drawn without a "pm" sheet: '' means the whole puppet
     'Puppet-old-self-table': ('old-self-t', ['']),
+    # Dec 13: the washed-up boxer, a collage from five public-domain photos (puppets/opponents/rig_boxer.py)
+    'Puppet-washed-up-boxer': ('boxer', ['']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip
