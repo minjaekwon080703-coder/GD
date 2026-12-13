@@ -166,6 +166,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }) : [];
   const picked = u.sel == null ? undefined : deck.find((c) => c.uid === u.sel);
   Object.assign(v, { showBefore: false, showAfter: false, showArrow: false, railOn: false, bx: 470, afterCls: '', cb: '', ca: '', cr: '' });
+  if (spreadOn) Object.assign(v, { rx: 880, ry: 150 }); // the result stamp clear of the cards and the stamps
   if (stop === 'chapel') {
     if (picked && !s.used) Object.assign(v, { showBefore: true, bx: 556, cb: boardCard(picked.id, 31, !!picked.up, 0.84) });
     if (u.rail) Object.assign(v, { railOn: true, cr: boardCard(u.rail.id, 31, u.rail.up, 0.84) });

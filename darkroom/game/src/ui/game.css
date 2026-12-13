@@ -1359,8 +1359,9 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 .nerve > i small { font-size: 13px; line-height: 13px; font-weight: bold; color: #7d1f1a; }
 /* Counter actions on the picked card are rubber stamps under it, like TAKE IT on the reward screen (playtest Dec 13). */
 .scr-stops .st-b.stamp { top: 410px !important; rotate: 0deg !important; translate: -50% 0; z-index: 12; filter: drop-shadow(0 10px 8px rgba(0,0,0,.8)); animation: take-in .32s cubic-bezier(.2, 1.6, .4, 1) both, take-bob 2.4s ease-in-out .32s infinite; }
-.scr-stops .st-b.stamp.at-after, .scr-stops .st-b.stamp.at-counter { left: 774px !important; }
-.scr-stops .st-b.stamp.at-before { left: 640px !important; }
+.scr-stops .st-b.stamp.at-after { left: 774px !important; }
+.scr-stops .st-b.stamp.at-counter { left: 920px !important; }
+.scr-stops .st-b.stamp.at-before { left: 850px !important; top: 300px !important; }
 .scr-stops .st-b.stamp.s1 { margin-left: 230px; } .scr-stops .st-b.stamp.s2 { margin-left: -230px; }
 .scr-stops .st-b.stamp:hover, .scr-stops .st-b.stamp:focus-visible { translate: -50% -4px; }
 .scr-stops .stamp .st-in { clip-path: none !important; background: rgba(14,14,14,.86) !important; color: #efe9dc !important; border: 3px solid #e8e2d4; outline: 1.5px solid #e8e2d4; outline-offset: 3px;
