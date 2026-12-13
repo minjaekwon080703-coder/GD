@@ -1353,3 +1353,7 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 .scr-stops .slip.used { opacity: .68; }
 /* the little deck cards at the counters (chapel, gym, darkroom, pawn) and the deck/reward rows: names big enough to read */
 .scr-stops .sp-n, .scr-deck .sp-n, .scr-reward .sp-n { font-size: 10.5px; line-height: 12px; letter-spacing: -.3px; word-break: normal; overflow-wrap: normal; margin-left: -3px; margin-right: -3px; font-weight: bold; text-align: center; color: #0b0b0b; }
+/* Nerve where the hand never covers it, big and dark (playtest Dec 13: "can't see nerve") */
+.nerve { z-index: 45; }
+.nerve > i { width: 78px; height: 54px; line-height: 26px; font-size: 26px; background: #efe9da; color: #0b0b0b; filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)); }
+.nerve > i small { font-size: 13px; line-height: 13px; font-weight: bold; color: #7d1f1a; }

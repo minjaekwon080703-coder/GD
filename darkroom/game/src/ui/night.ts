@@ -71,7 +71,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
 }
 
 // ------------------------------------------------------------ the map
-const ROW_H = 96, HERE_Y = 592;
+const ROW_H = 112, HERE_Y = 592; // rows further apart (playtest Dec 13: the minutes tags crowded the prints)
 const LANE_X: Record<Lane, number> = { docks: 420, downtown: 650, market: 742, hills: 880, street: 650 };
 function laneX(lanes: Lane[], lane: Lane): number {
   if (lanes.length === 4) return { docks: 400, downtown: 560, market: 720, hills: 880, street: 640 }[lane];
@@ -121,7 +121,7 @@ function thread(x0: number, y0: number, x1: number, y1: number, cls: string): st
 }
 
 function mapHtml(n: Night, walking: boolean): string {
-  const total = n.map.rows.length, first = Math.max(1, n.row - 1), last = Math.min(total, n.row + 5);
+  const total = n.map.rows.length, first = Math.max(1, n.row - 1), last = Math.min(total, n.row + 4);
   let strips = '', pins = '', strings = '', tags = '';
   const hereX = n.row === 0 || !n.lane ? 650 : laneX(lanesOf(n.map, n.row), n.lane), hereY = rowY(n, n.row);
   const opts = walking ? walkOptions(n) : [];
@@ -153,12 +153,12 @@ function mapHtml(n: Night, walking: boolean): string {
     if (r0 < first) continue;
     strings += thread(laneX(lanesOf(n.map, r0), l0), rowY(n, r0), laneX(lanesOf(n.map, r1), l1), rowY(n, r1), 'white');
   }
-  if (n.row === 0) pins += herePin(n, hereX - 40, hereY - 40) + sc('note bt', hereX - 150, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : n.pruitt ? 'COYLE\u2019S PIER  10 PM' : 'YOUR OFFICE  10 PM');
+  if (n.row === 0) pins += herePin(n, hereX - 40, hereY - 40) + sc('note bt', hereX - 290, hereY + 4, -2, n.ray ? 'SHAW\u2019S HOUSE  10 PM' : n.nora ? 'THE COUNTING ROOM  10 PM' : n.john ? 'THE DRUNK TANK  10 PM' : n.pruitt ? 'COYLE\u2019S PIER  10 PM' : 'YOUR OFFICE  10 PM');
   // red string to everywhere you can walk, with the minutes on a tag
   for (const o of opts) {
     const x = laneX(lanesOf(n.map, o.stop.row), o.lane), y = rowY(n, o.stop.row);
     strings += thread(hereX, hereY, x, y, 'red');
-    const mx = hereX + (x - hereX) * 0.4, my = hereY + (y - hereY) * 0.4;
+    const mx = hereX + (x - hereX) * 0.5, my = hereY + (y - hereY) * 0.3;
     tags += sc(`note bt n-min${o.crossed ? ' lie' : ''}`, mx - 30, my - 12, (x - hereX) / 60, `<b>${o.minutes}</b> MIN${o.free ? ' FERRY' : ''}`,
       ` title="${o.crossed ? `Crossing ${o.crossed} lane${o.crossed === 1 ? '' : 's'}: two ambush rolls.` : 'Down your own lane: one ambush roll.'}"`);
     if (o.cab) tags += `<button class="n-cab" data-act="n-cab" data-lane="${o.lane}" style="left:${x + 38}px;top:${y - 6}px" title="Cab fare: cross to this lane with no walking time and no ambush roll."><img src="game/map/cab-stub.webp" alt="Take a cab"></button>`;

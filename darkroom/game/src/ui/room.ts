@@ -99,7 +99,7 @@ const angleOf = (el: HTMLElement): number => {
 };
 /** A map pin's card height in table units (104 px wide = 1.04): the print and a two-line label under it. */
 const PIN_H = 1.0;
-const font = (px: number, fam: string): string => `${px}px ${fam}, 'Courier New', monospace`;
+const font = (px: number, fam: string): string => (fam.startsWith('bold ') ? `bold ${px}px ${fam.slice(5)}, 'Courier New', monospace` : `${px}px ${fam}, 'Courier New', monospace`);
 
 interface Hit { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; box: HTMLDivElement; up: number }
 
@@ -227,9 +227,16 @@ export function installRoom(stage: HTMLElement): void {
       const who = el.dataset.hero, head = who ? await pzCanvas(who, ['head']) : null;
       if (ticket !== building) return;
       const hat = head ? cutout(canvasTex(head), 0.6 * head.width / head.height, 0.6) : cutout(hatTex, 0.82, 0.6);
-      layFlat(hat, el.offsetLeft + 37, el.offsetTop + 58, -8, 0.16);   // centred on the stop you are at (it sat a stop-width to the left: playtest Dec 13)
+      layFlat(hat, el.offsetLeft + 52, el.offsetTop + 86, -8, 0.16);   // centred on the stop you are at (it sat a stop-width to the left: playtest Dec 13)
       next.push(hat);
       nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
+    }
+    // the minutes on the red strings: their own raised paper tags over the prints, so a standing print never hides them (playtest Dec 13)
+    for (const el of map.querySelectorAll<HTMLElement>('.n-min')) {
+      const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim(), lie = el.classList.contains('lie');
+      const w = Math.max(0.95, text.length * 0.13), m = lay(paper([text], w, 0.36, { size: 0.27, fam: "bold 'Courier Prime'", bg: lie ? '#9e2a22' : '#f1ebdc', ink: lie ? '#fffaf0' : '#0b0b0b', desk: true }), w, 0.36,
+        wx(el.offsetLeft + el.offsetWidth / 2), wz(el.offsetTop + el.offsetHeight / 2), angleOf(el), 0.3);
+      next.push(m);
     }
     for (const el of map.querySelectorAll<HTMLElement>('.n-cab, .n-min[title]')) nextHits.push({ el, obj: flatAnchor(el), w: el.offsetWidth / PX, h: el.offsetHeight / PX, up: -1 });
     const scr = map.closest<HTMLElement>('.night');
@@ -443,8 +450,9 @@ export function installRoom(stage: HTMLElement): void {
     // nerve: the matchbook, with the count written on it
     const nerve = find('NERVE');
     if (nerve) {
-      const mb = lay(img('game/kit/matches.webp'), 0.5, 1.08, L + 1.15, 2.55, 12, 0.03); out.push(mb);
-      const tag = lay(paper([nerve.t], 1.1, 0.3, { size: 0.22, desk: true }), 1.1, 0.3, L + 1.25, 3.3, -3); out.push(tag);
+      // further in from the table's edge and bigger, so the screen's edge never cuts it (playtest Dec 13)
+      const mb = lay(img('game/kit/matches.webp'), 0.5, 1.08, L + 1.75, 2.45, 12, 0.03); out.push(mb);
+      const tag = lay(paper([nerve.t], 1.4, 0.42, { size: 0.3, desk: true, fam: "bold 'Courier Prime'", bg: '#efe9da', ink: '#0b0b0b' }), 1.4, 0.42, L + 2.05, 3.2, -3); out.push(tag);
       hit.push({ el: nerve.e, obj: mb, w: 0.5, h: 1.08, up: -1 });
     }
     // wounds and coffee, when there are any: slips under the notebook
@@ -514,14 +522,16 @@ export function installRoom(stage: HTMLElement): void {
     }
     for (const el of map.querySelectorAll<HTMLElement>(':scope > .sc')) {
       const text = el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-      if (!text) continue;
+      if (!text || el.classList.contains('n-min')) continue;   // the minutes are raised tags of their own (rebuild)
       g.save(); g.translate(el.offsetLeft, el.offsetTop); g.rotate(angleOf(el) * Math.PI / 180);
-      g.font = font(17, "'Boston Traffic'");
-      const w = g.measureText(text).width + 18;
+      const big = el.classList.contains('n-min');   // the minutes on the red strings: big and bold (playtest Dec 13: hard to see)
+      g.font = big ? `bold ${font(24, "'Courier Prime'")}` : font(17, "'Boston Traffic'");
+      const w = g.measureText(text).width + 18, th = big ? 36 : 28;
       g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4; g.shadowOffsetY = 3;
-      g.fillStyle = el.classList.contains('lie') ? '#8c2a26' : '#d8d2c4'; g.fillRect(0, 0, w, 28);
+      g.fillStyle = el.classList.contains('lie') ? '#9e2a22' : '#ece6d6'; g.fillRect(0, 0, w, th);
       g.shadowColor = 'transparent';
-      g.fillStyle = el.classList.contains('lie') ? '#e0dcd4' : '#141414'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(text, 9, 15);
+      if (big) { g.strokeStyle = '#141414'; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, th - 2); }
+      g.fillStyle = el.classList.contains('lie') ? '#fffaf0' : '#0b0b0b'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(text, 9, th / 2 + 1);
       g.restore();
     }
     for (const el of map.querySelectorAll<HTMLElement>('.n-cab img')) { const im = await image(el.getAttribute('src')!); const b = el.parentElement!; g.drawImage(im, b.offsetLeft, b.offsetTop, 54, 30); }
