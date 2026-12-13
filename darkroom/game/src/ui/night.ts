@@ -300,7 +300,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
     case 'flashback': {
       const done = n.flashbackTaken, full = n.run.nerveBonus >= NIGHT.nerveBonusCap;
       h += row(btn('n-stop', `GO BACK TO THAT NIGHT  ${NIGHT.flashbackMinutes} MIN`, ' data-do="relive"', `big${done || full ? ' off' : ''}`),
-        done ? 'Once a night.' : full ? 'There is nothing more to steady.' : `Max Nerve +1 for good (now ${maxNerve(n)}). It takes ${NIGHT.flashbackMinutes} minutes. Walking on is free.`);
+        done ? 'Once a night.' : full ? 'There is nothing more to steady.' : `Max Nerve +1 for good (now ${maxNerve(n)}). It takes ${NIGHT.flashbackMinutes} minutes. You watch it before you walk on.`);
       break;
     }
     case 'pawn': {
@@ -332,6 +332,8 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   return h;
 }
 
+/** The Flashback has to be watched before you walk on, while there is still something to relive (playtest Dec 13). */
+export const mustWatch = (n: Night, s: StopState): boolean => s.kind === 'flashback' && !n.flashbackTaken && n.run.nerveBonus < NIGHT.nerveBonusCap;
 function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const name = STOP_NAME[s.kind];
   const hotNote = n.heat >= NIGHT.hotPricesAt && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
@@ -342,7 +344,7 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
     `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(placeLine(n, s.kind))} <span class="fine">${time}</span></p>${hotNote}` +
     (s.gone ? `<div class="n-gone">${esc(s.gone)}</div>` : '') +
     (s.note ? `<p class="n-note${s.gone ? ' big' : ''}">${esc(s.note)}</p>` : '') + (s.gone ? '' : stopBody(n, s, u)) + '</div>' +
-    `<div class="foot">${btn('n-leave', free ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
+    `<div class="foot">${mustWatch(n, s) ? `<span class="fine">Watch it first: GO BACK TO THAT NIGHT.</span> ${btn('n-leave', 'WALK ON', ' aria-disabled="true"', 'big off')}` : btn('n-leave', free ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
 }
 
 // ------------------------------------------------------------ the ending path's scenes (Writing 2 - scenes.md section 7)

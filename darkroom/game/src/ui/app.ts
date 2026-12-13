@@ -43,7 +43,7 @@ import { PRUITT_ENDINGS } from '../data/pruitt-night';
 import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
-import { newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
 declare const __CARD_ART__: string[];
@@ -1865,7 +1865,7 @@ function onClick(ev: MouseEvent): void {
     case 'n-walk': walkThen(el.dataset.lane!, false); break;
     case 'n-cab': walkThen(el.dataset.lane!, true); break;
     case 'n-wait': nightDo({ t: 'wait' }); break;
-    case 'n-leave': nightDo({ t: 'leave' }); break;
+    case 'n-leave': if (ui.night?.mode.m === 'stop' && mustWatch(ui.night, ui.night.mode.s)) { toast('Watch it first.', 1600); break; } nightDo({ t: 'leave' }); break;
     case 'e-end': window.clearTimeout(endT); toTitle(); break;
     case 'e-next': endingNext(); break;
     case 'n-scene': {

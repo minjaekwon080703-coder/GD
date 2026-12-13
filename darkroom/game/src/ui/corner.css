@@ -49,3 +49,5 @@ html :is(input, textarea) { cursor: text !important; }
 #stage div[style*="position: absolute; right: 34px; top: 20px"] { right: 112px !important; }
 #stage div[style*="position: absolute; right: 40px; top: 72px"] { right: 112px !important; }
 #stage div[style*="position: absolute; right: 40px; top: 24px"] { right: 112px !important; }
+#corner .cn-back.off { opacity: .55; cursor: not-allowed; }
+#corner.at-stop .cn-back { bottom: 150px; font-size: 20px; min-width: 130px; height: 46px; } /* above his hands on the counter */
