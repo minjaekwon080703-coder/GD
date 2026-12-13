@@ -7,6 +7,7 @@ import './ui/game.css';
 import './ui/looks.css';
 import './ui/corner.css';
 import './ui/select.css';
+import './ui/readable.css';
 import { startApp } from './ui/app';
 
 startApp();

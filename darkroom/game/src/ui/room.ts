@@ -18,6 +18,7 @@ import { RAY_BEDROOM } from '../data/ray-lines';
 import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
 import { ATTORNEY_ROOM } from '../data/pruitt-lines';
+import { textLevel } from './textfit';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -317,8 +318,9 @@ export function installRoom(stage: HTMLElement): void {
   const kit = new Map<string, THREE.Texture>();
   const paperCache = new Map<string, THREE.Texture>();
   /** A torn paper slip with typed lines on it, as a texture; w and h in table units. */
-  function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign } = {}): THREE.Texture {
-    const key = JSON.stringify([lines, w, h, o]);
+  function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign; desk?: boolean } = {}): THREE.Texture {
+    const grow = o.desk ? [1, 1.1, 1.2][textLevel()] ?? 1 : 1; // the desk's HUD slips follow TEXT SIZE
+    const key = JSON.stringify([lines, w, h, o, grow]);
     let t = paperCache.get(key);
     if (t) return t;
     const S = 160, c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
@@ -334,7 +336,7 @@ export function installRoom(stage: HTMLElement): void {
     for (let i = 11; i >= 0; i--) g.lineTo(cw * i / 12, ch - jag(i, 4) * e);
     for (let i = 5; i >= 1; i--) g.lineTo(jag(i, 5) * e, ch * i / 6);
     g.closePath(); g.fill();
-    const size = (o.size ?? 0.2) * S;
+    const size = Math.min((o.size ?? 0.2) * grow, h * 0.8 / Math.max(1, lines.length) / 1.1) * S;
     g.fillStyle = o.ink ?? '#141414'; g.font = font(size, o.fam ?? "'Boston Traffic'"); g.textBaseline = 'middle'; g.textAlign = o.align ?? 'center';
     const x = (o.align ?? 'center') === 'center' ? cw / 2 : size * 0.6;
     lines.forEach((l, i) => g.fillText(l, x, ch / 2 + (i - (lines.length - 1) / 2) * size * 1.25, cw - size));
@@ -375,13 +377,13 @@ export function installRoom(stage: HTMLElement): void {
       g.position.set(L - 0.3, 0.02, -2.9); g.rotation.set(-0.55, 0.25, 0, 'YXZ');
       out.push(g);
       hit.push({ el: clockEl, obj: g, w: 1.5, h: 1.5, up: -2 });
-      const tag = lay(paper([time], 1.3, 0.38, { size: 0.24, fam: "'Top Secret'" }), 1.3, 0.38, L - 0.3, -1.9, -2);
+      const tag = lay(paper([time], 1.3, 0.38, { size: 0.29, desk: true, fam: "'Top Secret'" }), 1.3, 0.38, L - 0.3, -1.9, -2);
       out.push(tag);
     }
     // the 3:15 and 6:00 countdowns, typed on slips beside the clock
     const crane = find('3:15'), dawn = find('6:00');
-    if (crane) { const m = lay(paper([crane.t], 1.7, 0.36, { size: 0.19, bg: crane.e.classList.contains('lie') ? '#8c2a26' : undefined, ink: crane.e.classList.contains('lie') ? '#e8e2d6' : undefined }), 1.7, 0.36, L + 1.45, -3.0, 3); out.push(m); hit.push({ el: crane.e, obj: m, w: 1.7, h: 0.36, up: -1 }); }
-    if (dawn) { const m = lay(paper([dawn.t], 1.7, 0.36, { size: 0.19 }), 1.7, 0.36, L + 1.4, -2.5, -2); out.push(m); hit.push({ el: dawn.e, obj: m, w: 1.7, h: 0.36, up: -1 }); }
+    if (crane) { const m = lay(paper([crane.t], 2.1, 0.46, { size: 0.33, desk: true, bg: crane.e.classList.contains('lie') ? '#8c2a26' : undefined, ink: crane.e.classList.contains('lie') ? '#e8e2d6' : undefined }), 2.1, 0.46, L + 1.6, -3.05, 3); out.push(m); hit.push({ el: crane.e, obj: m, w: 2.1, h: 0.46, up: -1 }); }
+    if (dawn) { const m = lay(paper([dawn.t], 2.1, 0.46, { size: 0.33, desk: true }), 2.1, 0.46, L + 1.55, -2.5, -2); out.push(m); hit.push({ el: dawn.e, obj: m, w: 2.1, h: 0.46, up: -1 }); }
 
     // the Heat notice, as it is now: the torn wanted-notice with the number
     const notice = side.querySelector<HTMLElement>('.n-notice');
@@ -392,9 +394,9 @@ export function installRoom(stage: HTMLElement): void {
       if (!t) {
         const c = document.createElement('canvas'); c.width = 840; c.height = 384; const g = c.getContext('2d')!;
         g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, 840, 384); g.globalAlpha = 0.45; g.drawImage(await image('game/map/notice.webp'), 0, 0, 840, 384); g.globalAlpha = 1;
-        g.fillStyle = '#161616'; g.font = font(54, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 26);
+        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 22);
         g.fillStyle = hot ? '#8c2a26' : '#161616'; g.font = font(130, "'Top Secret'"); g.textAlign = 'right'; g.fillText(strip(notice.querySelector('b')), 800, 10);
-        g.textAlign = 'left'; g.font = font(52, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
+        g.textAlign = 'left'; g.font = font(70, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
         t = canvasTex(c); paperCache.set(key, t);
       }
       const m = lay(t, 2.3, 1.05, L + 0.1, -0.85, -2); out.push(m); hit.push({ el: notice, obj: m, w: 2.3, h: 1.05, up: -1 });
@@ -421,14 +423,14 @@ export function installRoom(stage: HTMLElement): void {
     const cash = find('CASH');
     if (cash) {
       const bills = lay(img('game/map/bills.webp'), 1.5, 0.9, L - 0.35, 2.6, -6, 0.03); out.push(bills);
-      const band = lay(paper([cash.t.replace('CASH ', '')], 0.62, 0.36, { size: 0.24, fam: "'Top Secret'" }), 0.62, 0.36, L - 0.35, 2.6, -6, 0.05); out.push(band);
+      const band = lay(paper([cash.t.replace('CASH ', '')], 0.62, 0.36, { size: 0.28, desk: true, fam: "'Top Secret'" }), 0.62, 0.36, L - 0.35, 2.6, -6, 0.05); out.push(band);
       hit.push({ el: side.querySelector<HTMLElement>('.n-cash') ?? cash.e, obj: bills, w: 1.5, h: 0.9, up: -1 });
     }
     // nerve: the matchbook, with the count written on it
     const nerve = find('NERVE');
     if (nerve) {
       const mb = lay(img('game/kit/matches.webp'), 0.5, 1.08, L + 1.15, 2.55, 12, 0.03); out.push(mb);
-      const tag = lay(paper([nerve.t], 1.1, 0.3, { size: 0.17 }), 1.1, 0.3, L + 1.25, 3.3, -3); out.push(tag);
+      const tag = lay(paper([nerve.t], 1.1, 0.3, { size: 0.22, desk: true }), 1.1, 0.3, L + 1.25, 3.3, -3); out.push(tag);
       hit.push({ el: nerve.e, obj: mb, w: 0.5, h: 1.08, up: -1 });
     }
     // wounds and coffee, when there are any: slips under the notebook
@@ -436,7 +438,7 @@ export function installRoom(stage: HTMLElement): void {
     for (const word of ['WOUNDS', 'COFFEE']) {
       const n = find(word); if (!n) continue;
       const lie = n.e.classList.contains('lie');
-      const m = lay(paper([n.t], 1.25, 0.32, { size: 0.17, bg: lie ? '#8c2a26' : undefined, ink: lie ? '#e8e2d6' : undefined }), 1.25, 0.32, L + 1.25, z, 2); out.push(m);
+      const m = lay(paper([n.t], 1.25, 0.32, { size: 0.22, desk: true, bg: lie ? '#8c2a26' : undefined, ink: lie ? '#e8e2d6' : undefined }), 1.25, 0.32, L + 1.25, z, 2); out.push(m);
       hit.push({ el: n.e, obj: m, w: 1.25, h: 0.32, up: -1 }); z += 0.38;
     }
 
@@ -447,23 +449,23 @@ export function installRoom(stage: HTMLElement): void {
       const name = strip(k);
       const x = right + (i % 2) * 0.9, zz = 2.2 + Math.floor(i / 2) * 1.0;
       const m = /LIGHTER/.test(name) ? lay(img('game/kit/lighter.webp'), 0.45, 0.8, x, zz, 18, 0.03)
-        : lay(paper([name], 1.2, 0.3, { size: 0.15 }), 1.2, 0.3, x, zz, i % 2 ? 4 : -4);
+        : lay(paper([name], 1.2, 0.3, { size: 0.2, desk: true }), 1.2, 0.3, x, zz, i % 2 ? 4 : -4);
       out.push(m); hit.push({ el: k, obj: m, w: /LIGHTER/.test(name) ? 0.45 : 1.2, h: /LIGHTER/.test(name) ? 0.8 : 0.3, up: -1 });
     });
     // pockets: what you carry, as tags you click to use
     [...side.querySelectorAll<HTMLElement>('[data-act="n-item"]')].forEach((b, i) => {
-      const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.16, bg: b.classList.contains('off') ? '#8f8a80' : undefined }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
+      const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.22, desk: true, bg: b.classList.contains('off') ? '#8f8a80' : undefined }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
       out.push(m); hit.push({ el: b, obj: m, w: 1.25, h: 0.32, up: -1 });
     });
     // the deck: the envelope; the rest of the tools as tags along the table's front edge
     const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
     if (deck) { const m = lay(img('game/kit/envelope.webp'), 0.95, 1.34, right + 0.55, -1.3, 8, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: 0.95, h: 1.34, up: -1 });
-      out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.15 }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
+      out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.19, desk: true }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
     const tools: [string, string][] = [['[data-what="case"]', 'CASE BOARD'], ['[data-what="pause"]', 'PAUSE'], ['[data-what="help"]', 'HELP'], ['[data-act="title"]', 'QUIT']];
     tools.forEach(([sel, name], i) => {
       const b = side.querySelector<HTMLElement>(sel); if (!b) return;
       const w = 0.4 + name.length * 0.14;
-      const m = lay(paper([name], w, 0.42, { size: 0.23, bg: name === 'QUIT' ? '#8f8a80' : undefined }), w, 0.42, right + 0.2 + (i % 2) * 1.5, 0.2 + Math.floor(i / 2) * 0.6, i % 2 ? 3 : -2);
+      const m = lay(paper([name], w, 0.42, { size: 0.29, desk: true, bg: name === 'QUIT' ? '#8f8a80' : undefined }), w, 0.42, right + 0.2 + (i % 2) * 1.5, 0.2 + Math.floor(i / 2) * 0.6, i % 2 ? 3 : -2);
       out.push(m); hit.push({ el: b, obj: m, w, h: 0.42, up: -1 });
     });
     // the line about tonight's job, on a slip

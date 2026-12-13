@@ -72,6 +72,7 @@ import { playFlashback } from './cut';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
+import { setTextLevel, startTextFit } from './textfit';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -928,6 +929,7 @@ function pauseOverlay(view: PauseView): string {
       settings.form[key] = value;
       if (key === 'motion') settings.motion = value < 2;
       if (key === 'full') fullScreen(value === 0);
+      if (key === 'tsize') setTextLevel(value);
       if (key === 'music' || key === 'sound') audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
       saveSettings();
     },
@@ -2052,6 +2054,7 @@ export function startApp(): void {
   window.addEventListener('error', (e) => showError(e.error ?? e.message));
   try {
     loadSettings();
+    setTextLevel(settings.form.tsize); startTextFit(); // TEXT SIZE: no text under the floor (textfit.ts)
     audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
     // browsers keep sound off until the first click or key press
     for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });

@@ -1,0 +1,44 @@
+/* Readable text (Dec 12 pass, with TEXT SIZE in Settings and textfit.ts for the size floor).
+   Same paper scraps as before, cut a little lighter, with darker ink, so labels stand off the
+   halftone and the photos behind them. Cards are left to their own styles. */
+
+/* paper scraps, tags, slips and buttons: lighter stock, near-black ink */
+.sc > i, .note > i, .slip > i, .etag, .lt-tag > i, .sc.dark > i { --tint: rgba(255,255,255,.3); color: #0f0f0f; }
+.pbtn { --tint: rgba(255,255,255,.32); color: #0f0f0f; }
+.pbtn:hover, .pbtn:focus-visible { --tint: rgba(255,255,255,.48); }
+.pbtn.on { --tint: rgba(255,255,255,.55); }
+/* a button that is not chosen still has to be readable: a shade darker, not a black smear */
+.pbtn.off { --tint: rgba(0,0,0,.1); color: #0f0f0f; }
+.pbtn.off:hover { --tint: rgba(255,255,255,.12); }
+.slip .l2 { color: #141414; }
+#np-strip .what { color: #0f0f0f; }
+
+/* board buttons and tags (stops, reward, deck, pause notebook, case board): lighter paper */
+:is(.scr-reward, .scr-stops, .scr-deck, .scr-pause, .scr-case, .scr-dawn) .st-in { background-color: #c6c4be; color: #0f0f0f; }
+:is(.scr-reward, .scr-stops, .scr-deck, .scr-pause, .scr-case, .scr-dawn) .st-b.lit .st-in { background-color: #dedcd6; }
+.scr-case .pr .nm { background: #c6c4be; color: #0f0f0f; }
+
+/* the fight notebook: bigger, darker handwriting on lighter paper */
+.pop.nbk { background: linear-gradient(rgba(236,232,222,.62), rgba(236,232,222,.62)), #c9c6be url(/game/cards/paper-newsprint.webp) center / cover; }
+.logbook { font-size: 30px; line-height: 1.02; color: #101010; }
+.logbook .l-seed, .logbook .l-roll, .logbook .l-dim { color: #2c2c2c; }
+.logbook .l-roll { font-size: 26px; }
+.pop .foot > span:first-child { color: #1a1a1a; }
+
+/* How to play / content note body text: full ink */
+.pop .body, .pop .body p { color: #141414; }
+
+/* their next move: the slip grows down instead of running under the pocket watch */
+#h-opp .slip > i { height: auto; min-height: 52px; max-width: 290px; }
+#h-opp .slip .l2 { white-space: normal; line-height: 1.15; }
+
+/* How to play: the tabs wrap to a second row instead of running off the page */
+.tabs { flex-wrap: wrap; row-gap: 6px; }
+
+/* fight corner: HELP moves over so the bigger SETTINGS doesn't cover it */
+.btnwrap:has(> .pbtn[data-what="help"]) { left: 532px !important; }
+
+/* popup footers (How to play, notebook): wrap rather than push CLOSE off the page */
+.pop .foot { flex-wrap: wrap; row-gap: 8px; }
+/* keepsake tags on the pawn shelf stay on one line */
+.kp-tag { white-space: nowrap; }
