@@ -22,7 +22,9 @@ const INLINE = ['game/ray/call-hand.webp', 'game/nora/call-hand.webp', 'game/joh
   // the Flashback cut scene's own prints (Dec 11)
   'game/flashback/table.webp', 'game/flashback/courier.webp', 'game/flashback/studio.webp', 'game/flashback/court.webp', 'game/flashback/backroom.webp', 'game/flashback/police.webp', 'game/flashback/visit.webp', 'game/flashback/morgue.webp', 'game/flashback/bench.webp',
   // the first-person interrogation hands (Dec 13)
-  'game/fp/fp-a-l.webp', 'game/fp/fp-a-r.webp'];
+  'game/fp/fp-a-l.webp', 'game/fp/fp-a-r.webp',
+  // Moreau's glasses (3 KB), to make room for his table puppet's sheet (Dec 13)
+  'game/moreau/glasses.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {
