@@ -1616,7 +1616,7 @@ ${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
 function dawnHurry(): void {
   const d = ui.dawn;
   if (!d || d.ph === 'keep' || (d.noHurry && d.ph !== 'call')) return;
-  if (d.ph === 'call' && d.boon && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first
+  if (d.ph === 'call' && d.boon?.show && !d.boon.pick && d.n >= d.text.length) return; // pick a tip first (on the call screen; in the 3D office the desk telephone rings for it after he hangs up)
   if (d.ph === 'call') {
     if (d.n < d.text.length) { window.clearTimeout(typeT); d.n = d.text.length; dawnTyped(); return; }
     window.clearTimeout(dawnT); d.rec = 'down'; dawnT = window.setTimeout(dawnEnd, 500);
