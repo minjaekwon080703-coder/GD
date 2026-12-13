@@ -40,6 +40,7 @@ const B = (id: string): string => `blobs/${id}.webp`;
 export const KEEP_ART: Record<string, string> = {
   lighter: B('6760d212963c178c10342184b758bc41'), 'pocket-watch': B('cdd0ccc8a4830a15941ea2795dab60a7'),
   notebook: B('ea56a26e528ce2698b112a85270ea9fc'), clipping: B('270051ea1c9a38672023e47228d9051e'),
+  'old-badge': 'game/kit/old-badge.webp',
 };
 const NO_ART = B('c2a5b54976c2480c82ec153b64124c65');
 export const keepName = (id: string): string => (KEEPSAKE[id]?.name ?? id).replace(/^The /, '').toUpperCase();
