@@ -22,6 +22,10 @@ const SUS: Record<string, { clue: string; lies: string[] }> = {
   vivian: { clue: 'why-i-did-it', lies: ['good-man'] },
   whitcomb: { clue: 'when-i-did-it', lies: ['smooth-lie'] },
 };
+// SETUP=1: the evidence shuffle's second set-up (Dec 13): Whitcomb holds the Means, Moreau the Opportunity (Vivian always the Motive).
+const SETUP = Number(process.env.SETUP ?? 0), FIRST = 'vivian';
+if (SETUP) { SUS.whitcomb!.clue = 'how-i-did-it'; SUS.moreau!.clue = 'when-i-did-it'; }
+const WR: Record<string, [number, number]> = {};
 const STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
 
 interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
@@ -56,12 +60,13 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     if (clock > 5 * 60 + 15 && (accusedAtStart || ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m)))) break;
     const r = fight(enc);
     if (!r) return;
+    if (SUS[enc]) { WR[enc] ??= [0, 0]; WR[enc]![1]++; if (r.outcome === 'won') WR[enc]![0]++; }
     if (SUS[enc] && r.outcome === 'won') {
       const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
       for (const l of r.honestLies) if (LIE_MEMORIES[l]) c.mems.add(LIE_MEMORIES[l]!);
       const before = c.mems.has('lead-' + enc + '-' + (loop - 1)) || [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && m !== 'lead-' + enc + '-' + loop);
       const gap2 = [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && Number(m.split('-').pop()) <= loop - Number(process.env.GAP ?? NIGHT.leadGap));
-      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before)) || (rule === 'gap2' && (enc === 'vivian' || gap2))) c.mems.add(s.clue);
+      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === FIRST || before)) || (rule === 'gap2' && (enc === FIRST || gap2))) c.mems.add(s.clue);
       else c.mems.add('lead-' + enc + '-' + loop);
     }
   }
@@ -104,5 +109,5 @@ test('case report', () => {
   const r = run(rule, keep);
   const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
   Object.assign(FIGHT as Record<string, unknown>, orig);
-  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + '\n', { flag: 'a' });
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n`, { flag: 'a' });
 });

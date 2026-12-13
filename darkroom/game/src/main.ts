@@ -9,6 +9,7 @@ import './ui/corner.css';
 import './ui/select.css';
 import './ui/readable.css';
 import './ui/round2.css';
+import './ui/replay.css';
 import { startApp } from './ui/app';
 
 startApp();

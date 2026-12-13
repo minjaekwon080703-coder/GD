@@ -2,7 +2,7 @@
 // the room, from its spot: the shelf crossword, the wall safe, the corner cabinet, the loose floorboard.
 // The room opens one by setting the overlay to "riddle-<which>" (data-act="open" data-what="riddle-safe").
 // No prompts: what's written on the objects is the only guide.
-import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, solved, type Night, type Riddle } from '../../engine/night';
+import { CABINET_FRAMES, MATCH_SETS, matchSetDone, RIDDLES, sideNow, sideOffer, solved, type Night, type Riddle } from '../../engine/night';
 import { esc } from '../util';
 import { OWED, SIDE_CASE, SIDE_CASES } from '../../data/sides';
 import { KEEPSAKE, STOP_NAME } from '../../data/night';
@@ -96,6 +96,18 @@ export function riddleKey(which: Riddle, u: RiddleUi, k: string): 'try' | null {
 
 /** The note under the door, and once read, the case so far. Opened as the overlay "side-note". */
 export function sideNoteHtml(n: Night): string {
+  // Dec 13: at dawn, the clippings on the desk. Pin one to chase tonight.
+  const offer = n.mode.m === 'map' ? sideOffer(n.run) : [];
+  if (offer.length) {
+    const now = sideNow(n.run), xs = offer.length === 3 ? [70, 456, 842] : offer.length === 2 ? [263, 649] : [456];
+    return `<div class="office rp-clips"><h2>THE MORNING PAPERS</h2><div class="sub">Clipped and left on the desk. Pin one: that is the side case you chase tonight.</div>` +
+      offer.map((cid, i) => {
+        const c = SIDE_CASE[cid]!, mine = cid === now && n.run.side?.stage !== 'note';
+        return `<div class="rp-clip" style="left:${xs[i]}px;rotate:${[-1.5, 1, -0.6][i]}deg"><span class="pin"></span>${mine ? '<span class="now">[STILL OPEN]</span>' : ''}` +
+          `<div class="hd">${esc(c.title)}</div><div class="bd">${esc(c.note)}</div>` +
+          `<button data-act="side-pin" data-id="${cid}" aria-label="pin ${esc(c.title.toLowerCase())} and chase it tonight">PIN IT</button></div>`;
+      }).join('') + `<button class="shut" data-act="close">[NOT TONIGHT]</button></div>`;
+  }
   const id = sideNow(n.run), sr = n.run.side, c = id ? SIDE_CASE[id] : undefined;
   let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">`;
   const shut = `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button>`;

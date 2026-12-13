@@ -1,0 +1,32 @@
+/* Replay changes (Dec 13, 2026): the counter's paper (new offer, keeper memory, the man in the window),
+   the clippings on the desk, the endings board hints and the achievement stamps. Large, high-contrast text. */
+.rp-veil { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: rgba(0,0,0,.62); z-index: 20; }
+.rp-tail { position: absolute; left: 330px; top: 150px; width: 620px; box-sizing: border-box; padding: 22px 26px 22px 170px; background: #161616; color: #f1ece0; outline: 3px solid #b04a44; box-shadow: 0 16px 40px rgba(0,0,0,.85); font-family: 'Courier Prime', 'Courier New', monospace; }
+.rp-tail b { display: block; font-family: 'Top Secret', 'Courier New', monospace; font-size: 26px; line-height: 30px; margin-bottom: 10px; }
+.rp-tail p { margin: 0 0 16px; font-size: 19px; line-height: 25px; }
+.rp-fig { position: absolute; left: 22px; top: 22px; width: 126px; height: 240px; object-fit: contain; object-position: top; filter: drop-shadow(0 0 14px rgba(255,220,160,.5)); }
+.rp-btns { display: flex; flex-direction: column; gap: 10px; }
+.rp-btns button { display: flex; align-items: baseline; gap: 12px; text-align: left; padding: 10px 14px 8px; border: 0; cursor: pointer; background: #ece6d6; color: #111; }
+.rp-btns button span { font-family: 'Top Secret', 'Courier New', monospace; font-size: 20px; white-space: nowrap; }
+.rp-btns button small { font-family: 'Courier Prime', monospace; font-size: 16px; line-height: 20px; }
+.rp-btns button:hover, .rp-btns button:focus-visible { background: #b04a44; color: #fff; }
+
+/* the clippings on the office desk */
+.rp-clips { position: absolute; inset: 0; background: rgba(8,8,8,.94); z-index: 30; }
+.rp-clips h2 { position: absolute; left: 0; right: 0; top: 26px; margin: 0; text-align: center; font-family: 'Top Secret', 'Courier New', monospace; font-size: 30px; color: #ece6d6; letter-spacing: 1px; }
+.rp-clips .sub { position: absolute; left: 0; right: 0; top: 70px; text-align: center; font-family: 'Courier Prime', monospace; font-size: 18px; color: #cfc8b8; }
+.rp-clip { position: absolute; top: 116px; width: 368px; min-height: 420px; padding: 22px 22px 80px; box-sizing: border-box; background: #e4dcc6; color: #111; box-shadow: 0 14px 30px rgba(0,0,0,.8); font-family: 'Courier Prime', 'Courier New', monospace; }
+.rp-clip .hd { font-family: 'Top Secret', 'Courier New', monospace; font-size: 21px; line-height: 25px; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
+.rp-clip .bd { font-size: 16px; line-height: 21px; white-space: pre-line; }
+.rp-clip .pin { position: absolute; left: 50%; top: -10px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #b04a44; box-shadow: 0 3px 4px rgba(0,0,0,.6); }
+.rp-clip button { position: absolute; left: 22px; right: 22px; bottom: 18px; padding: 10px 0 8px; text-align: center; border: 0; cursor: pointer; background: #111; color: #ece6d6; font-family: 'Top Secret', 'Courier New', monospace; font-size: 20px; }
+.rp-clip button:hover, .rp-clip button:focus-visible { background: #b04a44; }
+.rp-clip .now { position: absolute; right: 14px; top: 14px; font-family: 'Top Secret', monospace; font-size: 15px; color: #b04a44; border: 2px solid #b04a44; padding: 2px 6px 0; rotate: 6deg; }
+.rp-clips .shut { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 8px 18px 6px; border: 0; cursor: pointer; background: #a4a4a4; color: #111; font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; }
+
+/* the endings board: a hint under each print not found yet, and the stamps along the bottom */
+.end-hint { position: absolute; width: 142px; padding: 7px 8px 6px; box-sizing: border-box; background: #ece6d6; color: #111; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 14.5px; line-height: 17px; box-shadow: 0 6px 12px rgba(0,0,0,.7); z-index: 3; }
+.end-hint b { display: block; font-family: 'Top Secret', 'Courier New', monospace; font-size: 13px; margin-bottom: 3px; }
+.end-stamps { position: absolute; left: 160px; width: 1080px; top: 598px; display: flex; flex-wrap: wrap; gap: 8px 10px; z-index: 3; }
+.end-stamp { padding: 5px 9px 3px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 16px; line-height: 18px; border: 3px solid #8a8a8a; color: #b8b8b8; background: rgba(0,0,0,.55); cursor: help; }
+.end-stamp.got { border-color: #d24a40; color: #ff6a5e; background: rgba(30,0,0,.6); rotate: -2deg; }

@@ -4,13 +4,14 @@
 import { CARDS } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
 import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
 import { fill, raw, type Vals } from '../tpl';
 import { typed } from '../typer';
 import { esc, stampTime } from '../util';
+import { TAIL_TEXT } from '../../data/replay';
 import { boardCard, KEEP_ART, keepName } from './reward';
 
 type Board = 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'dark' | 'evid' | 'booth' | 'pub';
@@ -83,6 +84,8 @@ interface StopUi {
   woundsIn: number;
   healed: boolean;
   pub: '' | 'gossip' | 'lost';
+  /** The man from the pier: LET HIM GO put his card away (the slips stay). */
+  tailOff?: boolean;
   /** The deck along the counter turns like a carousel: the card in the middle, big (playtest Dec 13). -1 = not set yet. */
   rot: number;
 }
@@ -125,7 +128,9 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${EDITH_LINE} ${HOW.dark}`) : stop === 'dark' && u.second ? DARK_SECOND : `${LINES[stop]} ${HOW[stop]}`);
+  // Dec 13: the keeper who remembers you speaks first; tonight's new offer is told after the place's own lines.
+  const tw0 = twistHere(n, s), mem = s.remember ? `${s.remember} ` : '', twl = tw0 ? ` New tonight, ${tw0.label}: ${tw0.text}` : '';
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${mem}${EDITH_LINE} ${HOW.dark}${twl}`) : stop === 'dark' && u.second ? DARK_SECOND : `${mem}${LINES[stop]} ${HOW[stop]}${twl}`);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
@@ -325,6 +330,16 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: typed('The barman talks. Next time you sit Moreau down, you will know how he starts.'), gossipA: '[HIS FIRST 2 MOVES]' });
     add('LEAVE', leave, { aria: 'leave the pub' });
   }
+  // ----- Dec 13: the loop 3 twist, the loop 5 keeper who remembers you, and the man from the pier passing the window -----
+  const extra = extraHtml(n, s, u);
+  const tw = twistHere(n, s), first: Vals[] = [];
+  const front = (text: string, go: () => void, opt: Vals = {}): void => { first.push({ t: text, go, cls: 'lit', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
+  if (s.tail) {
+    front(s.tail === 'near' ? 'CLOSE IN' : 'ON HIS HEELS', () => { if (doStop('tail', { id: 'close' })) su = null; }, { aria: s.tail === 'near' ? 'close in on the man from the pier' : 'follow the man from the pier closely, he may have friends' });
+    if (s.tail === 'seen' && n.clock < 385) front('HANG BACK', () => { doStop('tail', { id: 'far' }); }, { aria: 'hang back and pick him up at his next stop' });
+  }
+  if (tw) front(tw.label, () => { if (doStop('twist')) u.result = '[DONE]'; }, { hasP: !!(tw.cost || tw.minutes), p: [tw.cost ? `$${tw.cost}` : '', tw.minutes ? `${tw.minutes} MIN` : ''].filter(Boolean).map((x) => `[${x}]`).join(' '), cls: tw.cost > n.cash ? 'off' : 'lit', aria: `${tw.label.toLowerCase()}: ${tw.text}` });
+  choices.unshift(...first);
   // What you do to the picked card is a rubber stamp hanging over it, like TAKE IT on the reward screen (playtest Dec 13);
   // the rest (people, LEAVE) stay slips down the left. SECOND ONE is a stamp over the counter.
   const slips = choices.filter((c) => !c.stamp), stamps = choices.filter((c) => c.stamp === true), second = choices.filter((c) => c.stamp === 'second');
@@ -336,8 +351,20 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const arrows = spreadOn && count > 1 ? `<button class="sp-turn l" data-act="sp-turn" data-d="-1" aria-label="turn the cards left"${u.rot <= 0 ? ' disabled' : ''}>◂</button>` +
     `<button class="sp-turn r" data-act="sp-turn" data-d="1" aria-label="turn the cards right"${u.rot >= count - 1 ? ' disabled' : ''}>▸</button>` +
     `<span class="sp-count">${u.rot + 1} / ${count}</span>` : '';
-  return fill('stops', BOARD.stops!, v) + arrows + (stop === 'pawn' || stop === 'diner' || stop === 'pub' ? cashHtml(n.cash) : '');
+  return fill('stops', BOARD.stops!, v) + arrows + extra + (stop === 'pawn' || stop === 'diner' || stop === 'pub' ? cashHtml(n.cash) : '');
 }
+/** The man from the pier passing the window (3:45 to 5:00): a card over the counter until you choose. LET HIM GO puts it away; the slips stay. */
+function extraHtml(n: Night, s: StopState, u: StopUi): string {
+  if (!s.tail || u.tailOff) return '';
+  const far = s.tail === 'seen' && n.clock < 385;
+  const b = (id: string, t: string, why: string): string => `<button data-act="rp-tail" data-id="${id}" aria-label="${esc(`${t.toLowerCase()}: ${why}`)}"><span>${t}</span><small>${esc(why)}</small></button>`;
+  return `<div class="rp-veil"><div class="rp-tail"><img src="game/kit/silhouette.webp" alt="" class="rp-fig" data-nobody="${n.run.nobody ?? 1}">` +
+    `<b>THE MAN FROM THE PIER</b><p>${esc(s.tail === 'near' ? TAIL_TEXT.farNext : TAIL_TEXT.seen)}</p><div class="rp-btns">` +
+    b('close', s.tail === 'near' ? 'CLOSE IN' : 'ON HIS HEELS', s.tail === 'near' ? 'Small odds he has friends.' : TAIL_TEXT.close) + (far ? b('far', 'HANG BACK', TAIL_TEXT.far) : '') + b('let', 'LET HIM GO', 'Stay here. You can still follow him from the slips.') +
+    '</div></div></div>';
+}
+/** LET HIM GO: put the man in the window away (the slips to follow him stay). */
+export function tailOff(): void { if (su) su.tailOff = true; }
 /** The cash in his pocket, big enough to read across the counter: the bills photo and a torn price tag (tick.ts makes it move). */
 const cashHtml = (cash: number): string =>
   `<div class="st-cash" data-tick="cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><span class="st-cash-tag"><small>CASH</small>$${cash}</span></div>`;
