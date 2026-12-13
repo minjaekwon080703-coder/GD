@@ -640,9 +640,9 @@ function handHtml(f: Fight, V: View): string {
 
 // First person (Look.md, Interrogation screen): his own hands hold the two ends of a wide fan of cards,
 // the left hand at the leftmost card, the right at the rightmost, so they move out as the fan widens.
-// The hands are real photos cut out as paper (tools/art/fphands). Draft looks a/b/c (?hands=).
+// The hands are real photos cut out as paper (tools/art/fphands, look A).
 export const FP = { mid: 680, scale: 0.9, bottom: 704, maxStep: 150, span: 500, maxLean: 5, arc: 5, grip: 118 };
-const FP_LOOK = (['a', 'b', 'c'] as const).find((k) => new URLSearchParams(location.search).get('hands') === k) ?? 'a';
+const FP_LOOK = 'a';   // the person picked A (thumb over the card), Dec 13; b/c stay in tools/art/fphands/build.py
 /** Where card i of n sits: centre x, the drop y of its foot, and its turn in degrees. */
 export function fpSpot(i: number, n: number): { x: number; y: number; r: number } {
   const off = i - (n - 1) / 2, step = n > 1 ? Math.min(FP.maxStep, FP.span / (n - 1)) : 0, lean = n > 1 ? Math.min(FP.maxLean, 22 / (n - 1)) : 0;

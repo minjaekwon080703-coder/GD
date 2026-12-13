@@ -807,10 +807,8 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 /* --w: photo width on screen; --gx/--gy: the point of the photo that sits on the card's foot corner; --rot: its turn (left hand; the right is the mirror) */
 .fp-hand img { position: absolute; width: var(--w); left: calc(var(--gx) * -1); top: calc(var(--gy) * -1); transform-origin: var(--gx) var(--gy); rotate: var(--rot); }
 .fp-r img { left: calc(var(--gx) - var(--w)); transform-origin: calc(var(--w) - var(--gx)) var(--gy); rotate: calc(var(--rot) * -1); }
-/* A: thumb over the card from the side; B: a fist pinching the edge, dark sleeve; C: thumb across the face, fingers under the foot */
+/* A: thumb over the card from the side (picked Dec 13) */
 .fp-look-a { --w: 240px; --gx: 182px; --gy: 105px; --rot: -32deg; }
-.fp-look-b { --w: 190px; --gx: 170px; --gy: 60px; --rot: 0deg; }
-.fp-look-c { --w: 300px; --gx: 196px; --gy: 99px; --rot: -22deg; }
 
 /* His old self's voice (Gameplay.md): a cut-in, in his own hand, never a prompt. */
 .oldself { font-family: 'Reenie Beanie', 'Courier Prime', cursive; font-size: 26px; line-height: 28px; color: #e2d9c6; text-shadow: 0 0 6px rgba(140, 20, 20, .55); max-width: 520px; }
