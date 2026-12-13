@@ -22,7 +22,8 @@ PUPPETS = {
     'Puppet-the-choirboy': ('choir', ['choir']),
     'Puppet-vivian-lark-table': ('vivian', ['vivian_t']),
     'Puppet-lyle-whitcomb-table': ('whitcomb', ['whitcomb_t']),
-    'Puppet-the-deacon-table': ('deacon', ['deacon_t']),  # his two guards on this board are not used: the bodyguards stay the Deacon's men
+    'Puppet-the-deacon-table': ('deacon', ['deacon_t']),
+    'Puppet-moreau-table': ('moreau-t', ['moreau_t']),  # Dec 12: Moreau sits at the table like the other suspects  # his two guards on this board are not used: the bodyguards stay the Deacon's men
     'Puppet-random-nobody-table-1': ('nob1', ['nob1_t']),
     'Puppet-random-nobody-table-2': ('nob2', ['nob2_t']),
     'Puppet-random-nobody-table-3': ('nob3', ['nob3_t']),

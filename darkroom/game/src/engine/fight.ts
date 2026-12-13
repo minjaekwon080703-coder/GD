@@ -4,6 +4,7 @@
 import { CARDS, REWARD_POOL } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
+import { stanceOf } from '../data/stances';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
 import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
@@ -369,7 +370,7 @@ export function incoming(f: Fight): Incoming[] {
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
-        if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
+        if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
@@ -406,7 +407,10 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
-  if (f.kind === 'interrogation' && f.stance === 'stand' && r.def.type === 'calm') return 'Standing up: no Calm cards';
+  if (f.kind === 'interrogation' && f.stance === 'stand') {
+    const st = stanceOf(f.hero, 'stand');
+    if (f.hero === 'ray' ? r.def.face === 's' : f.hero !== 'nora' && f.hero !== 'pruitt' && r.def.type === 'calm') return `${st.name.charAt(0)}${st.name.slice(1).toLowerCase()}: ${f.hero === 'ray' ? 'no street sides' : 'no Calm cards'}`;
+  }
   if (r.kw.sellOut && !sellable(f, c).length) return 'Sell out: you need a real card in your hand to burn';
   if (r.def.type === 'objection' && (f.set?.length ?? 0) >= objectionsMax(f)) return `${objectionsMax(f)} Objections set already`;
   if (r.fx.some((e) => e.k === 'withdraw') && !f.set?.length) return 'No Objection set to take back';
@@ -851,7 +855,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     // Standing order: the first card each turn puts 1 Owed.
     if (hasFlag(f, 'firstOwes') && f.played.filter((p) => p.fromHand).length === 0) { const t = target ?? alive(f)[0]; if (t) oweMarks(f, t, flagTotal(f, 'firstOwes'), events); }
     // Blackmail pulls her down; an overprinted card (the printer's secret) does too.
-    if (r.def.blackmail !== undefined) { f.blackmailFight = (f.blackmailFight ?? 0) + 1; addUndertow(f, r.def.blackmail, events); }
+    if (r.def.blackmail !== undefined) { f.blackmailFight = (f.blackmailFight ?? 0) + 1; addUndertow(f, Math.max(0, r.def.blackmail + (f.kind === 'interrogation' ? (f.stance === 'sit' ? -FIGHT.stanceBonus : f.stance === 'stand' ? FIGHT.stanceBonus : 0) : 0)), events); }
     if (card.finish === 'fog') addUndertow(f, FIGHT.overprint, events);
   }
 
@@ -1107,7 +1111,8 @@ function oweMarks(f: Fight, e: Enemy, n: number, events: Event[]): void {
 function callIn(f: Fight, t: Enemy, perMark: number, plus: number, ctx: Ctx, events: Event[], keep?: number | 'all', cash?: number): void {
   const marks = t.owed ?? 0;
   const mult = hasFlag(f, 'owedDouble') ? 2 : 1;
-  const total = (perMark + flagTotal(f, 'squeeze')) * marks * mult + (marks ? plus : 0);
+  const ledger = f.hero === 'nora' && f.kind === 'interrogation' && f.stance === 'stand' ? 1 : 0; // Open the ledger
+  const total = (perMark + flagTotal(f, 'squeeze') + ledger) * marks * mult + (marks ? plus : 0);
   if (total > 0) hurt(f, t, cardDamage(f, total, ctx, t), events);
   const paid = (cash ?? 0) * marks + (f.keepsakes.includes('cufflink') ? marks : 0);
   if (paid) { f.cash += paid; events.push({ t: 'cash', n: paid, why: 'Called in' }); }
@@ -1273,6 +1278,8 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         const steps = f.line?.open ? f.line.steps : 0, wasOpen = !!f.line?.open;
         const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0];
         let n = num(e.n) + num(e.perStep) * steps;
+        if (f.hero === 'pruitt' && f.kind === 'interrogation') n += f.stance === 'lean' ? steps : f.stance === 'sit' ? -FIGHT.stanceBonus : 0; // Approach / Take a seat
+        n = Math.max(0, n);
         if (e.per) n += Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)));
         if (t) hurt(f, t, cardDamage(f, n, ctx, t), events);
         ctx.bonus = 0;
@@ -1363,8 +1370,9 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       case 'owe': {
         const n = num(e.n) + (e.per ? Math.min(e.per.cap ?? 99, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0);
         const entry = !!resolve(ctx.card.id).def.kw?.entry && !ctx.ghost;
-        const more = entry && n > 0 ? f.entryMore ?? 0 : 0;
+        let more = entry && n > 0 ? f.entryMore ?? 0 : 0;
         if (more) f.entryMore = 0;
+        if (entry && n > 0 && f.hero === 'nora' && f.kind === 'interrogation' && f.stance === 'lean') more += 1; // Lean close
         const targets = e.all ? alive(f) : [ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]].filter((t): t is Enemy => !!t);
         for (const t of targets) {
           if (e.ifShown && (t.cancelled || !e.ifShown.includes(shownMove(t).kind))) continue;
@@ -1620,11 +1628,19 @@ function fire(f: Fight, on: Trigger, events: Event[]): void {
 /** A solarized print hits 50% harder once 30 minutes are lost this fight. */
 const solarize = (n: number, ctx: Ctx): number => (ctx.solar ? Math.floor(n * FIGHT.solarizedMult) : n);
 
+/** How you sit across the table, on one hit of a card (data/stances.ts). John's In his face and Nora's ledger work elsewhere. */
+function stanceDamage(f: Fight, ctx: Ctx): number {
+  const pressure = ctx.type === 'pressure' || ctx.type === 'strike/pressure', b = FIGHT.stanceBonus;
+  switch (f.hero ?? 'kessler') {
+    case 'ray': return f.stance === 'lean' ? (ctx.face === 's' ? 1 : 0) : f.stance === 'sit' ? (ctx.face === 's' ? -1 : 0) : ctx.face === 'b' ? b : 0;
+    case 'nora': return f.stance === 'sit' && ctx.card.uid !== -2 && resolve(ctx.card.id).def.blackmail !== undefined ? -b : 0;
+    case 'john': case 'pruitt': return 0;
+    default: return f.stance === 'lean' ? (pressure ? b : 0) : f.stance === 'sit' ? (pressure ? -1 : 0) : ctx.type === 'evidence' ? b : 0;
+  }
+}
 function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
   let n = solarize(base, ctx) + f.edge + ctx.bonus;
-  if (f.stance === 'lean' && (ctx.type === 'pressure' || ctx.type === 'strike/pressure')) n += FIGHT.stanceBonus;
-  if (f.stance === 'stand' && ctx.type === 'evidence') n += FIGHT.stanceBonus;
-  if (f.stance === 'sit' && (ctx.type === 'pressure' || ctx.type === 'strike/pressure')) n -= 1;
+  if (f.kind === 'interrogation' && f.stance) n += stanceDamage(f, ctx);
   if (f.hero === 'ray') {
     if (ctx.face === 's') n += flagTotal(f, 'streetPlus');
     if (ctx.turned) n += flagTotal(f, ctx.face === 'b' ? 'turnedBadgePlus' : 'turnedStreetPlus');
@@ -1646,7 +1662,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     if (ctx.type === 'pressure' && f.kind === 'interrogation' && ctx.card.uid !== -2) {
       // A sober man is believed: his Pressure lands 2 harder across the table (the other side of nobody believing a drunk).
       if (!drunk) n += FIGHT.soberPressure + flagTotal(f, 'plainSpeak');
-      else if (!ctx.believed) {
+      else if (!ctx.believed && !(f.stance === 'lean')) { // In his face: the drunk talk lands anyway
         // Nobody believes a drunk: 3 less, minimum 1. The church key lets the first one through.
         if (f.keepsakes.includes('church-key') && !f.keyUsed) f.keyUsed = true;
         else n = Math.max(1, n - FIGHT.drunkPressure);
@@ -1976,6 +1992,7 @@ function oldSelfVoice(f: Fight, events: Event[]): void {
 
 function endTurn(f: Fight, events: Event[]): void {
   syncFaces(f);
+  if (f.hero === 'john' && f.kind === 'interrogation' && (f.stance === 'sit' || f.stance === 'stand')) addDrink(f, f.stance === 'sit' ? 1 : -1, events); // Slump / Straighten up
   fire(f, 'turnEnd', events);
   if (f.hero === 'ray' && f.strikesThisTurn === 0 && !f.chainKeep && !hasFlag(f, 'idleKeep') && f.kind === 'street') breakChain(f, 'a turn without a Strike', events);
   if (alive(f).some((e) => e.traits.includes('bleed'))) {
@@ -2036,7 +2053,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
       e.told.push({ id: m.lie.id, name: m.name, tag: m.lie.tag, block });
       events.push({ t: 'lie', enemy: e.key, what: 'told', name: m.name, block });
       // You can't lead a witness who's just told you a lie (Under oath: the next one doesn't count).
-      if (f.hero === 'pruitt' && f.line?.open) { if (f.oath) { f.oath = false; events.push({ t: 'note', text: 'Under oath: the lie stands, and so does the line.' }); } else breakLine(f, `${e.name} lies`, events); }
+      if (f.hero === 'pruitt' && f.line?.open) { if (f.kind === 'interrogation' && f.stance === 'stand') events.push({ t: 'note', text: 'For the record: the lie goes in the transcript, and the line holds.' }); else if (f.oath) { f.oath = false; events.push({ t: 'note', text: 'Under oath: the lie stands, and so does the line.' }); } else breakLine(f, `${e.name} lies`, events); }
     }
     if (e.def === 'corner-boy' && m.id === 'jab') cornerJabs++;
     doMove(f, e, m, events);
@@ -2074,7 +2091,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
-        if (f.kind === 'interrogation') n = Math.max(0, n + (f.stance === 'lean' ? 1 : f.stance === 'sit' ? -1 : 0)); // leaning in, his words land harder; sitting back, softer
+        if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         if (f.moveHalf) n = Math.floor(n / 2);
         if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
