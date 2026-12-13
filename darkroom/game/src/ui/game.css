@@ -138,7 +138,7 @@ img { -webkit-user-drag: none; user-select: none; }
 .btnwrap { display: inline-block; filter: drop-shadow(0 4px 5px rgba(0,0,0,.65)); }
 button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 
-.f-end { position: absolute; left: 1008px; top: 600px; min-height: 44px; }
+.f-end { position: absolute; left: 1044px; top: 604px; min-height: 44px; }
 .f-end > span { display: block; transform: rotate(-3deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,.65)); transition: translate .15s ease-out; }
 .f-end > span > span { display: block; white-space: nowrap; padding: 8px 15px 7px; background: #b4b4b4; color: #202020; font-family: var(--label); font-size: 20px; letter-spacing: 1px; line-height: 1; clip-path: polygon(1.5% 2%, 98.6% .8%, 97.4% 98.2%, .6% 97%); }
 .f-end:hover > span, .f-end:focus-visible > span { translate: 0 -3px; }
@@ -215,21 +215,21 @@ button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 .cd-lock { position: absolute; left: 50%; top: 42%; translate: -50% -50%; rotate: -14deg; padding: 6px 10px 3px; background: #1c1c1c; color: #b4b4b4; font-family: var(--stamp); font-size: 20px; white-space: nowrap; box-shadow: 0 3px 6px rgba(0,0,0,.7); }
 
 /* ---------------------------------------------------------------- the hand */
-.f-slot { position: absolute; width: 200px; height: 300px; transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)) scale(.7); transition: transform .16s ease-out; }
+.f-slot { position: absolute; width: 200px; height: 300px; transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)) scale(.82); transition: transform .16s ease-out; }
 .f-slot > div { pointer-events: none; }
-.f-slot:hover, .f-slot:focus-visible { transform: translateY(-6px) rotate(0deg) scale(1); z-index: 20 !important; }
+.f-slot:hover, .f-slot:focus-visible { transform: translateY(-6px) rotate(0deg) scale(1.1); z-index: 20 !important; }
 .f-slot.deal { animation: fdeal .34s cubic-bezier(.2, .8, .3, 1) var(--d, 0ms) backwards; }
-@keyframes fdeal { 0% { transform: translate(-260px, 260px) rotate(-30deg) scale(.5); opacity: 0; } 100% { transform: translateY(var(--y)) rotate(var(--r)) scale(.7); opacity: 1; } }
+@keyframes fdeal { 0% { transform: translate(-260px, 260px) rotate(-30deg) scale(.5); opacity: 0; } 100% { transform: translateY(var(--y)) rotate(var(--r)) scale(.82); opacity: 1; } }
 .burning .f-slot { cursor: crosshair; }
 .burning .f-slot:hover .cd { filter: drop-shadow(0 9px 11px rgba(0,0,0,.85)) brightness(.62) contrast(1.2); }
 /* played: it lifts to the middle, then flies onto the spike (or where --sx/--sy say) */
 .f-slot.pl { animation: fplay 1.25s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; }
-@keyframes fplay { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.7); } 28%, 58% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); } 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.42); } }
+@keyframes fplay { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.82); } 28%, 58% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); } 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.42); } }
 .f-slot.pl.gone { animation-name: fplayfade; }
-@keyframes fplayfade { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.7); } 28%, 58% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); opacity: 1; } 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.3); opacity: 0; } }
+@keyframes fplayfade { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.82); } 28%, 58% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); opacity: 1; } 100% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)) scale(.3); opacity: 0; } }
 /* burned: its edges blacken and it crumbles into grey ash */
 .f-slot.burn { animation: fburn 2.2s ease-in-out forwards; pointer-events: none; }
-@keyframes fburn { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.7); opacity: 1; filter: none; } 26%, 46% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); opacity: 1; filter: none; }
+@keyframes fburn { 0% { transform: translateY(var(--y)) rotate(var(--r)) scale(.82); opacity: 1; filter: none; } 26%, 46% { transform: translate(var(--mx), var(--my)) rotate(0deg) scale(1); opacity: 1; filter: none; }
   80% { transform: translate(var(--mx), var(--my)) rotate(5deg) skewX(7deg) scale(.9, .78); opacity: 1; filter: brightness(.4) contrast(1.3); }
   100% { transform: translate(var(--mx), calc(var(--my) + 30px)) rotate(9deg) skewX(12deg) scale(.66, .45); opacity: 0; filter: brightness(.12); } }
 .f-char { position: absolute; inset: 4px; pointer-events: none; opacity: 0; background: radial-gradient(ellipse 62% 64% at 50% 50%, rgba(0,0,0,0) 28%, rgba(8,8,8,.94) 80%); }
@@ -320,8 +320,8 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .pop .pbtn { background: #cdcdcd; }
 .pop .pbtn.off { background: #6c6c6c; }
 .pilegrid { display: flex; flex-wrap: wrap; gap: 14px 12px; padding: 4px 6px 10px; }
-.minislot { position: relative; width: 140px; height: 210px; }
-.minislot .cd { transform: scale(.7); transform-origin: 0 0; }
+.minislot { position: relative; width: 168px; height: 252px; }
+.minislot .cd { transform: scale(.84); transform-origin: 0 0; }
 .minislot .count { position: absolute; right: -4px; top: -6px; z-index: 2; padding: 3px 6px 0; background: #1c1c1c; color: #b4b4b4; font-family: var(--stamp); font-size: 15px; rotate: 6deg; }
 .pop.nbk { width: 720px; padding-top: 34px; background: #b3b3b3 url(/game/cards/paper-newsprint.webp) center / cover; }
 .pop.nbk::before { content: ''; position: absolute; left: 14px; right: 14px; top: 8px; height: 14px; background: radial-gradient(circle, #151515 0 4px, rgba(0,0,0,0) 4.6px) 0 0 / 22px 14px repeat-x; }
@@ -483,7 +483,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .wait .etag, .wait .ehit { pointer-events: none; }
 
 /* a card picked for a discard */
-.f-slot.picked { transform: translateY(-34px) rotate(0deg) scale(.7); }
+.f-slot.picked { transform: translateY(-34px) rotate(0deg) scale(.82); }
 .f-slot.picked .cd { outline: 3px dashed #c4c4c4; outline-offset: 3px; }
 
 /* the fight test menu and its deck builder */
@@ -492,7 +492,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .devgrid { display: flex; flex-wrap: wrap; gap: 10px 10px; margin-bottom: 4px; }
 .sheet .pbtn.off, .dev .pbtn.off { background: #6c6c6c; }
 .sheet .pbtn.on { background: #d4d4d4; outline: 2px solid #1c1c1c; outline-offset: -4px; }
-.minislot.pick { height: 232px; }
+.minislot.pick { height: 276px; }
 .addcard { display: block; width: 140px; height: 210px; transition: translate .12s ease-out; }
 .addcard:hover, .addcard:focus-visible { translate: 0 -4px; }
 .dropcard { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; padding: 3px 0 0; background: #1c1c1c; color: #b4b4b4; font-family: var(--label); font-size: 10px; letter-spacing: 1px; text-align: center; }
@@ -798,17 +798,17 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
    middle, his own hands at the foot of the screen holding the cards like a poker hand. */
 .fp #rig-k { display: none; }
 .fp #opps { translate: -300px 0; }
-.fp .f-slot { transform-origin: 50% 210%; transform: rotate(var(--r)) scale(.78); }
-.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-60px) rotate(var(--r)) scale(.95); z-index: 30 !important; }
-.fp .f-slot.picked { transform: translateY(-40px) rotate(var(--r)) scale(.78); }
-.fp-hand { position: absolute; pointer-events: none; filter: drop-shadow(0 6px 12px rgba(0,0,0,.85)); }
-.fp-hand img, .fp-hand i { position: absolute; }
-.fp-l { left: 548px; top: 676px; width: 120px; height: 160px; rotate: 172deg; transform-origin: 60px 40px; z-index: 39; }
-.fp-l .fp-fist { left: 0; top: 0; width: 118px; height: 157px; }
-.fp-l .fp-sleeve { left: 28px; top: -230px; width: 72px; height: 286px; z-index: -1; }
-.fp-r { left: 664px; top: 690px; width: 110px; height: 150px; rotate: 204deg; transform-origin: 55px 40px; z-index: 40; }
-.fp-r .fp-fist { left: 0; top: 0; width: 101px; height: 146px; }
-.fp-r .fp-sleeve { left: 8px; top: -240px; width: 88px; height: 275px; z-index: -1; }
+.fp-hands { display: contents; }
+.fp .f-slot { transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)) scale(.9); }
+.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-150px) rotate(0deg) scale(1.12); z-index: 30 !important; }
+.fp .f-slot.picked { transform: translateY(calc(var(--y) - 46px)) rotate(var(--r)) scale(.9); }
+/* a hand's box sits on the foot corner of its end card (set in app.ts fpHandHtml); the photo is placed so its grip lands there */
+.fp-hand { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 40; filter: drop-shadow(0 8px 12px rgba(0,0,0,.8)); }
+/* --w: photo width on screen; --gx/--gy: the point of the photo that sits on the card's foot corner; --rot: its turn (left hand; the right is the mirror) */
+.fp-hand img { position: absolute; width: var(--w); left: calc(var(--gx) * -1); top: calc(var(--gy) * -1); transform-origin: var(--gx) var(--gy); rotate: var(--rot); }
+.fp-r img { left: calc(var(--gx) - var(--w)); transform-origin: calc(var(--w) - var(--gx)) var(--gy); rotate: calc(var(--rot) * -1); }
+/* A: thumb over the card from the side (picked Dec 13) */
+.fp-look-a { --w: 240px; --gx: 182px; --gy: 105px; --rot: -32deg; }
 
 /* His old self's voice (Gameplay.md): a cut-in, in his own hand, never a prompt. */
 .oldself { font-family: 'Reenie Beanie', 'Courier Prime', cursive; font-size: 26px; line-height: 28px; color: #e2d9c6; text-shadow: 0 0 6px rgba(140, 20, 20, .55); max-width: 520px; }
@@ -845,14 +845,17 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .f-stance { position: absolute; left: 960px; top: 548px; display: flex; gap: 6px; z-index: 40; }
 .f-stance button { white-space: nowrap; border: 0; cursor: pointer; padding: 5px 8px 4px; background: #8f8f8f; color: #202020; font-family: var(--label); font-size: 13px; letter-spacing: .5px; rotate: -2deg; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); clip-path: polygon(2% 4%, 98% 1%, 99% 96%, 1% 99%); }
 .f-stance button.on { background: #d8d0bd; translate: 0 -4px; }
+/* first person: the fan runs wide, so the stance tags stack at the right edge above END TURN */
+.fp .f-stance { left: 1100px; top: 404px; flex-direction: column; align-items: flex-start; gap: 8px; }
+.fp .f-end { left: 1086px; top: 516px; }
 .f-stance button.off { opacity: .45; cursor: default; }
-.fp #opps, .fp .fp-hand, .fp .f-slot { transition: translate .6s ease-in-out, scale .6s ease-in-out; }
+.fp #opps, .fp .fp-hand, .fp .f-slot { transition: translate .6s ease-in-out, scale .6s ease-in-out, transform .16s ease-out; }
 .fp.stance-lean #opps { scale: 1.06; translate: -300px 14px; }
-.fp.stance-lean .fp-hand { translate: 0 -22px; }
+.fp.stance-lean .fp-hand, .fp.stance-lean .f-slot { translate: 0 -22px; }
 .fp.stance-sit #opps { scale: .95; translate: -300px -6px; }
-.fp.stance-sit .fp-hand { translate: 0 18px; }
+.fp.stance-sit .fp-hand, .fp.stance-sit .f-slot { translate: 0 18px; }
 .fp.stance-stand #opps { scale: .97; translate: -300px 34px; }
-.fp.stance-stand .fp-hand { translate: 0 40px; }
+.fp.stance-stand .fp-hand, .fp.stance-stand .f-slot { translate: 0 40px; }
 
 /* The sweat bead: a lie told, and one bead of torn white paper slides down his temple (Dec 10, 2026). */
 .o-pz .sweat { position: absolute; left: 84%; top: 30%; width: 16px; height: 22px; z-index: 9; pointer-events: none;
