@@ -131,3 +131,18 @@ export function lanesCrossed(m: NightMap, row: number, from: Lane, to: Lane): nu
   void LANE_ORDER;
   return Math.min(...own.map((o) => Math.abs(pos(o) - pos(to))));
 }
+
+/**
+ * The guided first night (loop 1 only): every stop on row 1 is a face-up street fight, and row 2 narrows to
+ * one street with Moreau's photo studio on it (he is in from 10:00 pm to 1:00 am), so the walk is a fight, then
+ * an interrogation. Changes the map in place and uses no randomness, so the rest of the night rolls the same.
+ */
+export function guideFirstNight(m: NightMap): NightMap {
+  m.rows[0] = (m.rows[0] ?? []).map((s) => ({ row: 1, lane: s.lane, kind: 'fight', up: true }));
+  m.rows[1] = [{ row: 2, lane: 'street', kind: 'studio', up: true }];
+  if (!m.chokes.includes(2)) m.chokes = [2, ...m.chokes];
+  m.studio = [2, ...m.studio.filter((r) => r > 2)];
+  m.pub = m.pub.filter((r) => r > 2);
+  for (const k of Object.keys(m.places) as (keyof NightMap['places'])[]) m.places[k] = m.places[k].filter((r) => r > 2);
+  return m;
+}

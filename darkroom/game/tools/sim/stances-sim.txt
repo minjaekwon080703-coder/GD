@@ -1,0 +1,20 @@
+kessler  none   turns   5.3  lost  17.2  win    83%
+kessler  lean   turns   4.9  lost  15.8  win    86%
+kessler  sit    turns   5.9  lost  18.7  win    74%
+kessler  stand  turns   4.6  lost  22.6  win    75%
+ray      none   turns  12.9  lost  18.3  win    66%
+ray      lean   turns  11.0  lost  17.2  win    74%
+ray      sit    turns  12.4  lost  19.2  win    61%
+ray      stand  turns  12.3  lost  17.6  win    62%
+nora     none   turns   5.9  lost  12.3  win    77%  undertow   1.8
+nora     lean   turns   4.9  lost  12.2  win    84%  undertow   2.1
+nora     sit    turns   6.1  lost  12.4  win    77%  undertow   0.6
+nora     stand  turns   5.7  lost  12.1  win    80%  undertow   3.8
+john     none   turns   7.9  lost  18.5  win    60%  drink   3.4
+john     lean   turns   7.5  lost  18.6  win    62%  drink   3.4
+john     sit    turns   9.9  lost  21.9  win    48%  drink   6.1
+john     stand  turns   6.2  lost  24.3  win    54%  drink   0.3
+pruitt   none   turns  17.0  lost  18.9  win    48%
+pruitt   lean   turns  13.6  lost  18.5  win    53%
+pruitt   sit    turns  17.7  lost  20.5  win    36%
+pruitt   stand  turns  12.0  lost  16.9  win    57%

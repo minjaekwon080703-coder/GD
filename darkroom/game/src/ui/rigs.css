@@ -1868,6 +1868,127 @@
 @media (prefers-reduced-motion: reduce){.rig-deacon .g,.rig-deacon .pc,.rig-deacon .scrap,.rig-deacon .prop{animation:none !important}}
 .rig-deacon .g-deacon_t-head{scale:.9}
 @media (prefers-reduced-motion: reduce){.rig-deacon .pz,.rig-deacon .pz *{animation:none !important}}
+/* ---- Puppet-moreau-table ---- */
+.rig-moreau-t .g-moreau_t-root{transform-origin:400px 960px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-torso{transform-origin:400px 700px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-head{transform-origin:400px 352px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-fu{transform-origin:213.8px 418px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-ff{transform-origin:180px 650px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-fh{transform-origin:296px 786px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-nu{transform-origin:586.8px 428px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-nf{transform-origin:620px 654px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-nh{transform-origin:504px 786px;rotate:0deg}
+.rig-moreau-t .g-moreau_t-arms{transform-origin:400px 700px;rotate:0deg}
+@keyframes i-moreau_t-torso--moreau-t{0%,100%{rotate:0deg}50%{rotate:0.7deg}}
+.rig-moreau-t .g-moreau_t-torso{animation:i-moreau_t-torso--moreau-t 4.6s ease-in-out 0s infinite}
+@keyframes i-moreau_t-arms--moreau-t{0%,100%{rotate:0deg}50%{rotate:0.7deg}}
+.rig-moreau-t .g-moreau_t-arms{animation:i-moreau_t-arms--moreau-t 4.6s ease-in-out 0s infinite}
+@keyframes i-moreau_t-head--moreau-t{0%,100%{rotate:0deg}30%{rotate:-4deg}60%{rotate:3deg}}
+.rig-moreau-t .g-moreau_t-head{animation:i-moreau_t-head--moreau-t 3.4s ease-in-out -.5s infinite}
+@keyframes i-moreau_t-fh--moreau-t{0%,100%{rotate:0deg}50%{rotate:4deg}}
+.rig-moreau-t .g-moreau_t-fh{animation:i-moreau_t-fh--moreau-t 1.7s ease-in-out 0s infinite}
+@keyframes i-moreau_t-nh--moreau-t{0%,100%{rotate:0deg}50%{rotate:-3deg}}
+.rig-moreau-t .g-moreau_t-nh{animation:i-moreau_t-nh--moreau-t 2.3s ease-in-out -.4s infinite}
+@keyframes lie-moreau_t-torso--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:2deg;--lift:0.2px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-torso{animation:lie-moreau_t-torso--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-head--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:-9deg;--lift:0.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-head{animation:lie-moreau_t-head--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-nu--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:82deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-nu{animation:lie-moreau_t-nu--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-nf--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:88deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-nf{animation:lie-moreau_t-nf--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-nh--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:-170deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-nh{animation:lie-moreau_t-nh--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-arms--moreau-t{0%{rotate:0deg;--lift:0.0px}26%,66%{rotate:2deg;--lift:0.2px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lie .g-moreau_t-arms{animation:lie-moreau_t-arms--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+@keyframes lie-moreau_t-root--moreau-t{0%{rotate:0deg;translate:0 0}26%,66%{rotate:0deg;translate:0 -4px}100%{rotate:0deg;translate:0 0}}
+.rig-moreau-t .mv-lie .g-moreau_t-root{animation:lie-moreau_t-root--moreau-t 1.7s ease-in-out 0.00s 1 backwards}
+.rig-moreau-t .mv-lie .moreau_t-pinchR{animation:lie-moreau_t-s-pinchR--moreau-t 1.7s linear 0.00s 1 backwards}
+@keyframes lie-moreau_t-s-pinchR--moreau-t{0%,17.9%{opacity:0}18%,74%{opacity:1}74.1%,100%{opacity:0}}
+.rig-moreau-t .mv-lie .moreau_t-handR{animation:lie-moreau_t-h-handR--moreau-t 1.7s linear 0.00s 1 backwards}
+@keyframes lie-moreau_t-h-handR--moreau-t{0%,17.9%{opacity:1}18%,74%{opacity:0}74.1%,100%{opacity:1}}
+@keyframes stall-moreau_t-torso--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:-3deg;--lift:0.3px}38%{rotate:3deg;--lift:0.3px}58%{rotate:-3deg;--lift:0.3px}78%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-torso{animation:stall-moreau_t-torso--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-head--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:-7deg;--lift:0.6px}38%{rotate:7deg;--lift:0.6px}58%{rotate:-7deg;--lift:0.6px}78%{rotate:7deg;--lift:0.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-head{animation:stall-moreau_t-head--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-fu--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:8deg;--lift:0.7px}38%{rotate:0deg;--lift:0.0px}58%{rotate:8deg;--lift:0.7px}78%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-fu{animation:stall-moreau_t-fu--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-ff--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:20deg;--lift:1.8px}38%{rotate:-10deg;--lift:0.9px}58%{rotate:20deg;--lift:1.8px}78%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-ff{animation:stall-moreau_t-ff--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-fh--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:-16deg;--lift:1.4px}38%{rotate:12deg;--lift:1.1px}58%{rotate:-16deg;--lift:1.4px}78%{rotate:12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-fh{animation:stall-moreau_t-fh--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-nu--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:0deg;--lift:0.0px}38%{rotate:-8deg;--lift:0.7px}58%{rotate:0deg;--lift:0.0px}78%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-nu{animation:stall-moreau_t-nu--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-nf--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:10deg;--lift:0.9px}38%{rotate:-20deg;--lift:1.8px}58%{rotate:10deg;--lift:0.9px}78%{rotate:-20deg;--lift:1.8px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-nf{animation:stall-moreau_t-nf--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-nh--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:12deg;--lift:1.1px}38%{rotate:-16deg;--lift:1.4px}58%{rotate:12deg;--lift:1.1px}78%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-nh{animation:stall-moreau_t-nh--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes stall-moreau_t-arms--moreau-t{0%{rotate:0deg;--lift:0.0px}18%{rotate:-3deg;--lift:0.3px}38%{rotate:3deg;--lift:0.3px}58%{rotate:-3deg;--lift:0.3px}78%{rotate:3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-stall .g-moreau_t-arms{animation:stall-moreau_t-arms--moreau-t 2.2s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-torso--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-torso{animation:lawyer-moreau_t-torso--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-head--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-head{animation:lawyer-moreau_t-head--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-nu--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:-74deg;--lift:6.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-nu{animation:lawyer-moreau_t-nu--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-nf--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:130deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-nf{animation:lawyer-moreau_t-nf--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-nh--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:34deg;--lift:3.1px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-nh{animation:lawyer-moreau_t-nh--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-arms--moreau-t{0%{rotate:0deg;--lift:0.0px}28%,74%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-arms{animation:lawyer-moreau_t-arms--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes lawyer-moreau_t-root--moreau-t{0%{rotate:0deg;translate:0 0}28%,74%{rotate:0deg;translate:0 -8px}100%{rotate:0deg;translate:0 0}}
+.rig-moreau-t .mv-lawyer .g-moreau_t-root{animation:lawyer-moreau_t-root--moreau-t 1.8s ease-in-out 0.00s 1 backwards}
+@keyframes hit-moreau_t-torso--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-torso{animation:hit-moreau_t-torso--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-head--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:-18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-head{animation:hit-moreau_t-head--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-fu--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-fu{animation:hit-moreau_t-fu--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-ff--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-ff{animation:hit-moreau_t-ff--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-nu--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-nu{animation:hit-moreau_t-nu--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-nf--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-nf{animation:hit-moreau_t-nf--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-arms--moreau-t{0%{rotate:0deg;--lift:0.0px}20%{rotate:-4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-hit .g-moreau_t-arms{animation:hit-moreau_t-arms--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-moreau_t-root--moreau-t{0%{rotate:0deg;translate:0 0}20%{rotate:0deg;translate:0 -10px}100%{rotate:0deg;translate:0 0}}
+.rig-moreau-t .mv-hit .g-moreau_t-root{animation:hit-moreau_t-root--moreau-t .8s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes crack-moreau_t-torso--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-torso{animation:crack-moreau_t-torso--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-head--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-head{animation:crack-moreau_t-head--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-fu--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:-96deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-fu{animation:crack-moreau_t-fu--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-ff--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:-84deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-ff{animation:crack-moreau_t-ff--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-fh--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:180deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-fh{animation:crack-moreau_t-fh--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-nu--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:98deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-nu{animation:crack-moreau_t-nu--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-nf--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:80deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-nf{animation:crack-moreau_t-nf--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-nh--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:-178deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-nh{animation:crack-moreau_t-nh--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-arms--moreau-t{0%{rotate:0deg;--lift:0.0px}30%,82%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-moreau-t .mv-crack .g-moreau_t-arms{animation:crack-moreau_t-arms--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+@keyframes crack-moreau_t-root--moreau-t{0%{rotate:0deg;translate:0 0}30%,82%{rotate:0deg;translate:0 10px}100%{rotate:0deg;translate:0 0}}
+.rig-moreau-t .mv-crack .g-moreau_t-root{animation:crack-moreau_t-root--moreau-t 2.4s ease-in-out 0.00s 1 backwards}
+.rig-moreau-t .moreau_t-pinchR{opacity:0}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-moreau-t .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-moreau-t .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-moreau-t .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-moreau-t .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-moreau-t .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-moreau-t .scraps{position:absolute;inset:0}
+.rig-moreau-t .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-moreau-t .mv-hit .scrap{animation-name:scrap--moreau-t;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap--moreau-t{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-moreau-t .g,.rig-moreau-t .pc,.rig-moreau-t .scrap,.rig-moreau-t .prop{animation:none !important}}
+.rig-moreau-t .g-moreau_t-head{translate:0 10px}
+@media (prefers-reduced-motion: reduce){.rig-moreau-t .pz,.rig-moreau-t .pz *{animation:none !important}}
 /* ---- Puppet-random-nobody-table-1 ---- */
 .rig-nob1 .g-nob1_t-root{transform-origin:400px 960px;rotate:0deg}
 .rig-nob1 .g-nob1_t-torso{transform-origin:400px 700px;rotate:0deg}

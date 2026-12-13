@@ -1,6 +1,7 @@
 // The screen after a fight (board: Screen-reward). The place stays, the opponent is slumped or gone,
 // and what the fight gave you lies in front of you: the offered cards, a clue, a memory, cash,
-// a mini boss's keepsake. Nothing is skipped: a card must be taken before CONTINUE lights.
+// a mini boss's keepsake. Nothing is skipped: a card must be taken. Taking it moves straight on (app.ts REWARD_DO.take); CONTINUE is only for a
+// reward with no cards, or after cutting a keepsake loose.
 import { CARDS } from '../../data/cards';
 import { KEEPSAKE } from '../../data/night';
 import { keepsakeSlots, type Night, type Offer } from '../../engine/night';

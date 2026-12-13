@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
 }
 
 export interface EncounterDef {
@@ -149,7 +149,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   moreau: {
-    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau', usualTag: 'means', crackAt: 3, openingLie: 'small-lie',
+    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau-t', usualTag: 'means', crackAt: 3, openingLie: 'small-lie',
     traits: [['toldBefore', { loop: 5 }]],
     moves: [
       { id: 'small-lie', name: 'Small lie', kind: 'lie', odds: 45, lie: { id: 'small-lie', tag: 'means', block: 4 }, fx: [], text: 'A Means lie. Once told, it blocks the next 4 damage' },

@@ -64,6 +64,7 @@ import { hasStopBoard, stopsHtml } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
+import { stanceOf } from '../data/stances';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
@@ -620,9 +621,11 @@ function pilesHtml(f: Fight): string {
   h += `<img class="nail" src="game/kit/spike.webp" alt=""><div class="base"></div><span class="n">[${landed.length}]</span></button>`;
   // Interrogations: how he sits at the table (Gameplay.md, Stances). Once a turn, no Nerve.
   if (f.kind === 'interrogation') {
-    const tip: Record<Stance, string> = { lean: 'Lean in: Pressure cards deal 2 more, his words cost you 1 more minute.', sit: 'Sit back: his words cost you 1 minute less, Pressure cards deal 1 less.', stand: 'Stand up: Evidence cards deal 2 more, no Calm cards.' };
-    h += '<div class="f-stance">' + (['lean', 'sit', 'stand'] as Stance[]).map((x) =>
-      `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${tip[x]}">${x === 'lean' ? 'LEAN IN' : x === 'sit' ? 'SIT BACK' : 'STAND UP'}</button>`).join('') + '</div>';
+    // Bigger, with what each one does written on it, under a HOW YOU SIT slip (the person, Dec 12): it pulses until you pick one.
+    h += `<div class="f-stance${f.stance ? '' : ' unset'}"><i class="f-stance-h">HOW YOU SIT <small>ONCE A TURN, FREE</small></i>` + (['lean', 'sit', 'stand'] as Stance[]).map((x) => {
+      const st = stanceOf(f.hero, x);
+      return `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${esc(st.tip)}"><b>${st.name}</b><small>${st.does.join('<br>')}</small></button>`;
+    }).join('') + '</div>';
   }
   return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span>END TURN</span></span></button>';
 }
@@ -811,6 +814,7 @@ function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] 
     [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in 3 lies.'],
     [slip, [560, 170], 'LIES', 'A red slip is a lie he is about to tell. If you end the turn it is told, and becomes a red bubble that blocks your damage.'],
     [[290, 404, 700, 316], [400, 150], 'EVIDENCE', 'An Evidence card with the same clue tag as the lie (like MEANS) cancels a shown lie for bonus damage, or tears down one he already told.'],
+    [[1094, 258, 180, 240], [560, 200], 'HOW YOU SIT', `Once a turn, free: pick how you sit across from him. Each way helps one thing and costs another. ${(['lean', 'sit', 'stand'] as Stance[]).map((x) => stanceOf(f.hero, x).tip).join(' ')}`],
     [[566, 0, 300, 150], [420, 190], 'THE CLOCK STILL RUNS', 'His stalling costs you minutes. If he asks for a lawyer, a countdown starts: break him before it runs out.'],
   ];
 }
@@ -1391,8 +1395,14 @@ function coverHtml(): [string, string] | null {
 }
 const REWARD_DO = {
   pick: (i: number): void => { const a = ui.after; if (a && !a.taken) a.sel = a.sel === i ? null : i; },
-  take: (): void => { const a = ui.after; if (!a || a.taken || a.sel == null) return; if (nightDo({ t: 'take', i: a.sel })) a.taken = true; },
-  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) a.cut.push(id); },
+  take: (): void => {
+    const a = ui.after; if (!a || a.taken || a.sel == null) return;
+    if (!nightDo({ t: 'take', i: a.sel })) return;
+    a.taken = true;
+    // taking the card moves straight on (the person, Dec 12): no CONTINUE, unless a keepsake still has to be cut loose
+    if (!ui.night?.drop) REWARD_DO.cont();
+  },
+  cut: (id: string): void => { const a = ui.after; if (a && nightDo({ t: 'cut', id })) { a.cut.push(id); if ((a.taken || !a.offer.length) && !ui.night?.drop) REWARD_DO.cont(); } },
   cont: (): void => {
     const a = ui.after;
     if (!a) return;
