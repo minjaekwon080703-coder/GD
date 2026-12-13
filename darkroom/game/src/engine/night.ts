@@ -419,6 +419,8 @@ export interface StopState {
   dirtyDone: boolean;
   /** The pawn shop's A COPY has been used this visit. */
   copied?: boolean;
+  /** Nobody you came for is here: the page says so with this stamp (and only WALK ON). */
+  gone?: string;
   /** What just happened here, for the screen. */
   note: string;
   /** Heat as you walked in (the quiet booth's torn notice shows it). */
@@ -1043,14 +1045,16 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   for (const id of who) if (!n.run.sightings.includes(`${id}@${stop.kind}`)) n.run.sightings.push(`${id}@${stop.kind}`);
   if (stop.kind === 'waterfront' && !who.length) {
     const st = n.suspects.nobody, gone = st.broken || n.stats.suspects.nobody !== 'not met';
-    if (n.craneSaved) { say(n, 'stop', 'The waterfront. Coyle’s boys are gone, and so is the old man. The fog has the pier to itself.'); n.mode = { m: 'map' }; return []; }
+    if (n.craneSaved) { const t = 'The waterfront. Coyle’s boys are gone, and so is the old man. The fog has the pier to itself.'; say(n, 'stop', t); n.mode = { m: 'stop', s: emptyStop('waterfront', t, '[CRANE IS SAFE]') }; return []; }
     if (n.clock < NIGHT.crane && !gone) {
       // Early: Coyle's pier. Fight him to reach Crane, or wait in the fog for 3:15.
       n.mode = { m: 'stop', s: { kind: 'waterfront', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: n.run.craneDied ? CRANE_DIED : '' } };
       return [];
     }
-    say(n, 'stop', gone ? 'The waterfront. Uniforms and chalk on the boards. Nothing left here for you tonight.' : 'The waterfront. Chalk on the boards where Crane lay. Whoever did it is long gone.');
-    n.mode = { m: 'map' };
+    const t = gone ? 'The waterfront. Uniforms and chalk on the boards. Nothing left here for you tonight.' : 'The waterfront. Chalk on the boards where Crane lay. Whoever did it is long gone.';
+    say(n, 'stop', t);
+    // its own page (playtest Dec 13: walking in used to drop you straight back on the map, so it looked like nothing was there)
+    n.mode = { m: 'stop', s: emptyStop('waterfront', `${t} Crane dies here at 3:15. Come before then to reach him; the killer is on the pier from 3:15 to 3:45.`, n.clock >= NIGHT.crane ? '[CRANE IS DEAD]' : '[NOBODY HERE]') };
     return [];
   }
   if (stop.kind === 'precinct') {
@@ -1062,8 +1066,12 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     return [];
   }
   if ((stop.kind === 'hotel' || stop.kind === 'courier') && !who.length) {
-    say(n, 'stop', stop.kind === 'hotel' ? 'The hotel bar. Her stool is empty.' : 'The Courier building. The presses are quiet and his office is dark.');
-    n.mode = { m: 'map' };
+    const t = stop.kind === 'hotel' ? 'The hotel bar. Her stool is empty.' : 'The Courier building. The presses are quiet and his office is dark.';
+    say(n, 'stop', t);
+    const id: SuspectId = stop.kind === 'hotel' ? 'vivian' : 'whitcomb', st = n.suspects[id];
+    const next = SUSPECTS[id].schedule.find((x) => x.place !== stop.kind && n.clock < x.to);
+    const where = st.broken ? 'You already broke her.' : next ? `${stop.kind === 'hotel' ? 'She' : 'He'} left${n.clock >= SUSPECTS[id].schedule[0]!.to ? ` at ${clockLabel(SUSPECTS[id].schedule[0]!.to)}` : ''}. Try the ${STOP_NAME[next.place].toLowerCase()} from ${clockLabel(next.from)} to ${clockLabel(next.to)}.` : 'Gone for the night.';
+    n.mode = { m: 'stop', s: emptyStop(stop.kind, `${t} ${where}`, stop.kind === 'hotel' ? '[VIVIAN LEFT]' : '[WHITCOMB LEFT]') };
     return [];
   }
   const s: StopState = { kind: stop.kind, paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who, dirtyDone: false, note: '' };
@@ -1087,6 +1095,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   return [];
 }
 
+const emptyStop = (kind: StopKind, note: string, gone: string): StopState => ({ kind, paid: true, used: true, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note, gone });
 const precinctStop = (): StopState => ({ kind: 'precinct', paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who: [], dirtyDone: false, note: '' });
 
 /** The Deacon has a third bodyguard: from loop 3, in the jazz club's back room only. */

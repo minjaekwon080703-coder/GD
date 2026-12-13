@@ -104,10 +104,10 @@ describe('the nobody in a night: the scene, 3:15 to 3:45', () => {
     expect(n.stats.suspects.nobody).toBe('walked');
     expect(n.heat).toBe(NIGHT.heatFailedInterrogation);
     const again = visit(n, 'waterfront', 'docks', (c) => { c.clock = 330; c.heat = 0; });
-    expect(again.mode.m).toBe('map');
+    expect(again.mode.m === 'stop' && again.mode.s.gone).toBeTruthy(); // its own empty page, nothing to do there
   });
 
   it('after 3:45 the pier is empty', () => {
-    expect(visit(night(), 'waterfront', 'docks', (c) => { c.clock = 350; }).mode.m).toBe('map');
+    expect(visit(night(), 'waterfront', 'docks', (c) => { c.clock = 350; }).mode).toMatchObject({ m: 'stop', s: { gone: '[CRANE IS DEAD]', who: [] } });
   });
 });

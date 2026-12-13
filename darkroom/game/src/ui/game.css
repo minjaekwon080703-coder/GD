@@ -667,6 +667,10 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .n-sheet .foot { display: flex; justify-content: flex-end; margin-top: 10px; }
 .n-sheet h4 { margin: 12px 0 6px; font-family: var(--label); font-weight: normal; font-size: 13px; letter-spacing: 2px; color: #3a3a3a; border-bottom: 2px solid rgba(30,30,30,.55); padding-bottom: 2px; }
 .n-sheet .row { gap: 12px; } .n-sheet .row .btnwrap { flex: none; }
+.n-sheet .n-gone { display: inline-block; margin: 6px 0 10px; padding: 6px 16px 3px; border: 4px solid #8a1b14; color: #8a1b14; font-family: var(--stamp); font-size: 40px; line-height: 44px; letter-spacing: 2px; rotate: -4deg; mix-blend-mode: multiply; animation: gone-stamp .35s cubic-bezier(.3,1.6,.6,1) both; }
+.n-sheet .n-gone.sm { font-size: 26px; line-height: 30px; border-width: 3px; padding: 4px 12px 2px; }
+@keyframes gone-stamp { from { opacity: 0; scale: 1.7; } to { opacity: 1; scale: 1; } }
+.n-sheet .n-note.big { font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 19px; line-height: 27px; color: #111; }
 .n-sheet .n-note { font-family: var(--stamp); font-size: 15px; padding: 4px 0; border-top: 1px dashed rgba(30,30,30,.5); border-bottom: 1px dashed rgba(30,30,30,.5); }
 .n-sheet .n-tradein { padding-left: 22px; }
 .n-sheet .pilegrid { padding-top: 10px; }

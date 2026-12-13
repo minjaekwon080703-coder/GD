@@ -225,7 +225,7 @@ export function installRoom(stage: HTMLElement): void {
       const who = el.dataset.hero, head = who ? await pzCanvas(who, ['head']) : null;
       if (ticket !== building) return;
       const hat = head ? cutout(canvasTex(head), 0.6 * head.width / head.height, 0.6) : cutout(hatTex, 0.82, 0.6);
-      layFlat(hat, el.offsetLeft - 138, el.offsetTop + 70, -14, 0.16);   // a little left and down, clear of the minutes tags
+      layFlat(hat, el.offsetLeft + 37, el.offsetTop + 58, -8, 0.16);   // centred on the stop you are at (it sat a stop-width to the left: playtest Dec 13)
       next.push(hat);
       nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
     }

@@ -45,7 +45,7 @@ describe('saving Crane', () => {
     expect(n.log.some((l) => /still breathing/.test(l.text))).toBe(true);
     // no murder, so nobody on the pier
     const w = visit(n, 'waterfront');
-    expect(w.mode.m).toBe('map');
+    expect(w.mode.m === 'stop' && w.mode.s.gone).toBe('[CRANE IS SAFE]');
   });
 
   it('sit on it is Half truth; shut him up is Silenced (and Guilt)', () => {

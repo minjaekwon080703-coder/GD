@@ -248,11 +248,11 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   }
   if (s.kind === 'jazz') {
     if (here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, drinking in the front room.${warn('whitcomb')}`);
-    else h += `<p>${n.run.sightings.includes('whitcomb@jazz') ? 'Whitcomb is not in the front room. He drinks here 2:30 am to 5:00 am.' : 'Nobody you want in the front room.'}</p>`;
+    else h += `<div class="n-gone sm">${n.clock >= 420 ? '[WHITCOMB LEFT]' : '[WHITCOMB NOT IN]'}</div><p class="n-note big">${n.clock >= 420 ? 'Whitcomb drank here until 5:00 am. He has gone home.' : 'Whitcomb is not in the front room. He drinks here 2:30 am to 5:00 am.'}</p>`;
     if (!n.choirboyDown) h += row(btn('n-stop', 'FIGHT THE CHOIRBOY', ' data-do="choirboy"', 'big'), 'He guards the back room. A mini boss: he counters clean Strikes, and every verse he sings makes his punches harder. Dirty cards slip past his Counter.');
     else h += '<p>The Choirboy is down. The back room door is open.</p>';
     if (here('deacon')) h += ask('deacon', !n.choirboyDown, n.choirboyDown ? `The Deacon and ${n.run.loop >= NIGHT.thirdChairLoop ? 'three' : 'two'} bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}` : 'The Deacon is in the back room, behind the Choirboy.');
-    else if (n.choirboyDown) h += '<p>The back room is empty.</p>';
+    else if (n.choirboyDown || n.clock >= 360) h += `<div class="n-gone sm">[THE DEACON LEFT]</div><p class="n-note big">The back room is empty.${n.clock >= 360 && !n.suspects.deacon.broken ? ' He kneels in the chapel from 4:30 am.' : ''}</p>`;
   }
   switch (s.kind) {
     case 'precinct':
@@ -336,11 +336,12 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const name = STOP_NAME[s.kind];
   const hotNote = n.heat >= NIGHT.hotPricesAt && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
   const free = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' || s.kind === 'precinct';
-  const time = free ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
+  const time = free || s.gone ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
   return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(s.kind)}" alt="">${PRINT[s.kind] ? '' : `<b class="nm">${label(name)}</b>`}<span class="pin"></span></div>` +
     `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(placeLine(n, s.kind))} <span class="fine">${time}</span></p>${hotNote}` +
-    (s.note ? `<p class="n-note">${esc(s.note)}</p>` : '') + stopBody(n, s, u) + '</div>' +
+    (s.gone ? `<div class="n-gone">${esc(s.gone)}</div>` : '') +
+    (s.note ? `<p class="n-note${s.gone ? ' big' : ''}">${esc(s.note)}</p>` : '') + (s.gone ? '' : stopBody(n, s, u)) + '</div>' +
     `<div class="foot">${btn('n-leave', free ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
 }
 

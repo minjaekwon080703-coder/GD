@@ -32,12 +32,14 @@ describe('where the suspects are', () => {
     expect(whoIsAt(n, 'chapel', 300)).toEqual(['vivian']);
   });
 
-  it('an empty hotel bar or Courier is a pin you walk through; seeing someone is remembered', () => {
+  it('an empty hotel bar or Courier gets its own page that says who left; seeing someone is remembered', () => {
     const late = visit(night(), 'hotel', 'downtown', (c) => { c.clock = 200; });
-    expect(late.mode.m).toBe('map'); expect(late.run.sightings).toEqual([]);
+    // its own page now: VIVIAN LEFT, and where she went (playtest Dec 13)
+    expect(late.mode).toMatchObject({ m: 'stop', s: { gone: '[VIVIAN LEFT]', who: [] } }); expect(late.run.sightings).toEqual([]);
+    expect(late.mode.m === 'stop' && late.mode.s.note).toMatch(/chapel from 1:30/i);
     const early = visit(night(), 'hotel', 'downtown');
     expect(early.mode.m).toBe('stop'); expect(early.run.sightings).toEqual(['vivian@hotel']);
-    expect(visit(night(), 'courier', 'downtown', (c) => { c.clock = 250; }).mode.m).toBe('map');
+    expect(visit(night(), 'courier', 'downtown', (c) => { c.clock = 250; }).mode).toMatchObject({ m: 'stop', s: { gone: '[WHITCOMB LEFT]' } });
   });
 });
 
