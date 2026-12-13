@@ -47,11 +47,12 @@ export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () 
   });
   for (const t of ['all', 'st', 'in', 'bo'] as DeckTab[]) { v['tc_' + t] = d.tab === t ? 'lit' : ''; v['tab_' + t] = () => on.tab(t); }
   let shelf = 0;
+  const many = d.mems.filter((id) => id !== 'the-negative').length, gap = Math.min(122, (1010 - 190) / Math.max(1, many - 1));
   v.mems = d.mems.map((id) => {
     const def = CARDS[id], c = cardView({ uid: 0, id }, null), neg = id === 'the-negative';
     const tag = CLUES[id] ?? (c.tag ? c.tag.toUpperCase() : ''), who = joins(id);
     return {
-      x: neg ? 620 : 190 + shelf++ * 96, r: neg ? 0 : [-3, 2, -1, 3][shelf % 4], name: (def?.name ?? id).toUpperCase(), art: c.art ?? NO_ART,
+      x: neg ? 1150 : Math.round(190 + shelf++ * gap), r: neg ? 0 : [-3, 2, -1, 3][shelf % 4], name: (def?.name ?? id).toUpperCase(), art: c.art ?? NO_ART,
       tag: tag ? `[${tag}]` : '', loop: '', who, aria: `Memory: ${def?.name ?? id}${who ? `, joins ${who}` : ''}`,
     };
   });

@@ -64,8 +64,10 @@ export interface Run {
   guilt: number;
   /** Which of the five nobodies is tonight's killer (1 to 5): picked once for each new game, the same every loop. */
   nobody?: number;
-  /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. */
+  /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. Not set since Dec 13, 2026 (see kept). */
   deadCard?: string;
+  /** Cards remembered from dead nights (Dec 13, 2026): one picked at each dawn joins every starting deck after, up to 3 (the oldest goes). */
+  kept?: string[];
   /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
   office?: Riddle[];
   /** People remember failure: the last time someone beat him, by who ('enc:<id>' for street crews), and on which loop. */
@@ -76,6 +78,8 @@ export interface Run {
   owed?: string[];
   /** The accusation on the case board: his own photo, with all three clues tied to it. It stays made (Dec 10, 2026). */
   accused?: 'him';
+  /** Moreau and Whitcomb, broken once: they let a lead slip, and give up the clue only when broken again on a later night (Dec 13, 2026). Holds the loop of the first break. */
+  leads?: Record<string, number>;
   /** Wrong accusations made so far (each one is a warning: the killer changes). */
   warnings?: number;
   /** After a warning, a new random tough stands over the new nobody at the scene (Concept v1.md). An encounter id. */
@@ -508,6 +512,8 @@ export interface Night {
   shawNext?: boolean;
   /** After Shaw falls on the steps, go back into the precinct. */
   resume?: 'precinct';
+  /** The stop to stand in again after this fight (the jazz club, once the Choirboy is down). */
+  backTo?: StopState;
   /** A reward waiting behind a scene (Coyle's silver print behind Crane's confession). */
   later?: Offer[];
   /** The voice's final call has come tonight. */
@@ -653,7 +659,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
-    deck: startDeck(run).map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + 1,
+    deck: [...startDeck(run), ...(run.kept ?? [])].map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
     keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
@@ -721,6 +727,19 @@ export function nextNight(n: Night, seed: string): Night {
   }
   return newNight(run, seed, n.settings);
 }
+
+// ---------- leads (Dec 13, 2026) ----------
+/** Moreau and Whitcomb only half break the first time: a lead tonight, the clue on a later night. True when this break gives the clue. */
+export function secondBreak(n: Night, who: string): boolean {
+  const leads = (n.run.leads ??= {});
+  if (leads[who] !== undefined && leads[who]! < n.run.loop) return true;
+  if (leads[who] === undefined) leads[who] = n.run.loop;
+  return false;
+}
+export const LEAD_LINE: Record<string, string> = {
+  moreau: 'Moreau breaks, but only so far. A lead, not the clue: he held a lamp for somebody. Break him again on another night and he gives up the rest.',
+  whitcomb: 'Whitcomb breaks, but only so far. A lead, not the clue: he saw a car at the pier. Break him again on another night and he gives up the rest.',
+};
 
 // ---------- small helpers that change the night ----------
 
@@ -1110,6 +1129,7 @@ function afterFight(n: Night): Event[] {
   if (n.john?.blackoutDue) { n.pending = null; johnBlackout(n); if (dawnCheck(n)) return []; n.mode = { m: 'map' }; return []; }
   if (n.pending) return arrive(n, n.pending.row, n.pending.lane);
   if (n.shawNext) { n.shawNext = false; n.mode = { m: 'scene', k: 'shaw', at: 'scene' }; return []; }
+  if (n.backTo) { const s = n.backTo; delete n.backTo; if (n.choirboyDown && s.kind === 'jazz') { n.mode = { m: 'stop', s }; return []; } }
   if (n.resume === 'precinct') { delete n.resume; n.mode = n.ray ? { m: 'scene', k: 'ray-carbon' } : { m: 'stop', s: precinctStop() }; return []; }
   n.mode = { m: 'map' };
   return [];
@@ -1320,7 +1340,10 @@ function endFight(n: Night): Event[] {
       n.stats.fightsWon++;
       if (n.ray) { say(n, 'good', 'Moreau breaks.'); if (dawnCheck(n)) return []; return rayClue(n, 'moreau', rewardCards(n, 'interrogation')); }
       if (n.nora) { noraBroke(n, 'moreau', !!r.clean); if (dawnCheck(n)) return []; n.fight = null; n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: 'Moreau talks. Take one.' }; return []; }
-      if (!n.run.memories.includes(MOREAU_MEANS_CLUE)) { n.run.memories.push(MOREAU_MEANS_CLUE); n.stats.memoriesEarned.push(MOREAU_MEANS_CLUE); say(n, 'good', 'Moreau breaks. The Means clue is yours to keep: How I did it.'); }
+      if (!n.run.memories.includes(MOREAU_MEANS_CLUE)) {
+        if (secondBreak(n, 'moreau')) { n.run.memories.push(MOREAU_MEANS_CLUE); n.stats.memoriesEarned.push(MOREAU_MEANS_CLUE); say(n, 'good', 'Moreau breaks again, and this time all the way. The Means clue is yours to keep: How I did it.'); }
+        else say(n, 'good', LEAD_LINE.moreau!);
+      }
       if (dawnCheck(n)) return [];
       n.fight = null;
       n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: 'Moreau talks. Take one.' };
@@ -1374,7 +1397,10 @@ function endFight(n: Night): Event[] {
         return [];
       }
       if (!def.prize) say(n, 'good', def.prizeLine);
-      else if (!n.run.memories.includes(def.prize)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', def.prizeLine); }
+      else if (!n.run.memories.includes(def.prize)) {
+        if (id !== 'whitcomb' || secondBreak(n, id)) { n.run.memories.push(def.prize); n.stats.memoriesEarned.push(def.prize); say(n, 'good', id === 'whitcomb' ? 'Whitcomb breaks again, and this time all the way. The Opportunity clue is yours to keep: When I did it.' : def.prizeLine); }
+        else say(n, 'good', LEAD_LINE.whitcomb!);
+      }
       if (dawnCheck(n)) return [];
       n.fight = null;
       n.mode = { m: 'reward', cards: rewardCards(n, 'interrogation'), why: `${def.short} talks. Take one.` };
@@ -2367,6 +2393,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
   if (s.kind === 'jazz' && a.do === 'choirboy') {
     if (n.choirboyDown) return 'The Choirboy is already down';
     say(n, 'stop', 'You walk up to the back room door. The Choirboy stops humming.');
+    n.backTo = s; // win, and you're still in the club: the back room is open (playtest Dec 13: you couldn't get back to the Deacon)
     return begin(n, 'choirboy', 'choirboy');
   }
   if (a.do === 'witness') {
@@ -3020,11 +3047,14 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     case 'over': {
       if (action.t !== 'keepDead') return fail('The night is over');
       // A card from a dead night: one card of tonight's deck comes round again tomorrow.
-      if (action.uid === null) { delete n.run.deadCard; return done(); }
+      if (action.uid === null) return done();
       const c = n.deck.find((x) => x.uid === action.uid);
       if (!c || !canKeepDead(c)) return fail('That one goes back with the rest');
-      n.run.deadCard = c.id;
-      say(n, 'good', `A card from a dead night: ${CARDS[c.id]!.name} will be offered in tomorrow's first reward.`);
+      // Kept (Dec 13, 2026): it joins every starting deck from tomorrow on. Up to 3; a fourth pushes out the oldest.
+      const kept = [...(n.run.kept ?? []), c.id];
+      const gone = kept.length > NIGHT.keptMax ? kept.shift() : undefined;
+      n.run.kept = kept;
+      say(n, 'good', `Kept: ${CARDS[c.id]!.name} starts every night with me from now on.${gone ? ` ${CARDS[gone]!.name} doesn't.` : ''}`);
       return done();
     }
 

@@ -146,4 +146,29 @@ export const MURMURS: Record<MurmurHero, Murmurs> = {
 
 /** How often (picked Dec 11: "chattier"). Seconds of doing nothing in the room before the first murmur, then the gap
  *  between murmurs; in street fights, the chance a fight gets one line, from this turn on. */
-export const MURMUR = { firstIdle: 12, gapMin: 25, gapMax: 40, fightChance: 0.5, fightFromTurn: 3 } as const;
+// Playtest round 2: murmurs come sooner and more often, and now and then nudge at the room's next unsolved riddle.
+export const MURMUR = { firstIdle: 7, gapMin: 14, gapMax: 24, fightChance: 0.7, fightFromTurn: 2, hintChance: 0.35 } as const;
+
+/** Nudges toward each hero's room riddles, keyed by the riddle that is next to solve. Each is a nudge, never the answer. */
+export const RIDDLE_HINTS: Record<string, string[]> = {
+  crossword: ['That crossword on the shelf. One word left. Four letters, falls on this town every night.', 'Weather word, four letters. I could do it in my sleep. I am, mostly.'],
+  safe: ['The safe wants numbers. The phone on the desk has letters on its dial. Funny, that.', 'Spell a word on a telephone and you get a number. Old cop trick.'],
+  cabinet: ['Four frames in the cabinet, four clocks. Put them in the order the night goes.', 'Ten-twenty, then later, then later still. The cabinet likes things in order.'],
+  floor: ['That board by the cabinet creaks different. Hollow.', 'A loose board is a man\'s best safe. Pry it up and see who agrees.'],
+  photo: ['The class photo. Only the ones still on the force count. Ranked, top down.', 'Cap numbers. Lieutenant first. [time]. The locker has four wheels.'],
+  radio: ['Mother\'s recipe card. That margin number was never an oven temperature.', 'Pound cake at a number that would burn the house down. Try it on the dial.'],
+  typewriter: ['The ribbon reads backwards. Something in this room reads things the right way round.', 'Hold it to the shaving mirror. [time].'],
+  hatch: ['Pop says there\'s nothing in the closet but coats. Pop says a lot of things.', 'That pole with the hook. The closet ceiling.'],
+  hymns: ['Sunday\'s hymns on the board, Dewey. Read the first lines. Just the first letters.', 'Four hymns, four letters. The cash box only wants a word.'],
+  adder: ['The adding machine tape. Turn it over, Dewey. Numbers make words upside down.', 'Old trick on a calculator: flip it and it spells. Who does it spell?'],
+  window: ['The votives burn in a pattern. Row, then column. That\'s a page number.', 'Three candles lit on the rack. Read where they sit, Dewey, and open the ledger there.'],
+  ledger: ['The red ledger. Three doors open, it\'s the last one left.', 'You were never allowed to open it. Nobody\'s here to stop you now.'],
+  tally: ['The wall. Somebody else\'s scratches in with mine. One of them has an arrow.', 'Third from the drain. Says so right there, if you look past my marks.'],
+  brick: ['The crossword behind the brick. Read down the side. First letters.', 'Where a drunk sleeps it off. Five letters. I\'d know.'],
+  envelope: ['The property box goes by year. Which year was I first in here?', 'Envelopes by year. The year it all went sideways.'],
+  drain: ['Four bolts on the drain. The spoon\'s bent just right for them.', 'Something under the grate. Always is, in a place like this.'],
+  book: ['The record will show I signed in every Thursday. Three I missed. Those dates are the numbers.', 'The sign-in book. Look for the gaps, not the signatures.'],
+  glass: ['The frosted glass. A number, written backwards on the far side. Read it in something that shines.', 'Let the record reflect: the case has a shine on it.'],
+  transcript: ['The 1946 transcript. The page the glass gave me. Turn to it.', 'Two hundred and something. Counsel will turn to the page.'],
+  lining: ['The cigarette case. The lining sits wrong. Something folded behind it.', 'The friend\'s envelope came in a case. Cases have linings.'],
+};

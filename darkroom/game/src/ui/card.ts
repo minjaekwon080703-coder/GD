@@ -27,6 +27,8 @@ export interface CardV {
   paper: 'news' | 'file' | 'photo' | 'silver' | 'bone'; mode: 'torn' | 'cut' | 'half';
   tag: string | null; keywords: string[]; textHtml: string; long: boolean;
   dirty: boolean; time: number; borrowed: number; up: boolean; locked: boolean; junk: boolean;
+  /** A card that feeds the hero's danger (Nora's Blackmail, Pruitt's Billable, John's Drink, Ray's Word, Kessler's borrowed time): red outline. */
+  risk?: boolean;
   usable: boolean; playable: boolean; why: string | null; art: string | null;
   /** A darkroom finish (double, solar, fog, ruined), shown as a stamp and a print look. */
   finish: string | null;
@@ -69,6 +71,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
+    risk: !junk && (def.blackmail !== undefined || !!def.billable || !!debt || r.fx.some((e) => (e.k === 'drink' || e.k === 'word') && Number(e.n) > 0)),
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
     ...(def.hero === 'john' ? { john: johnBits(c0, def.face === 's') } : {}),
     ...(def.hero === 'pruitt' ? { pruitt: { brief: def.brief ?? 'carbon', line: def.line ?? null, billable: def.billable ?? null, objection: def.objection ?? null } } : {}),
@@ -198,6 +201,10 @@ const PAPER_IMG = { news: 'game/cards/paper-newsprint.webp', file: 'game/cards/p
 
 /** The card is always built 200 x 300 and shrunk where it is shown smaller. */
 export function cardHtml(v: CardV, seed: number, inHand: boolean): string {
+  const h = cardHtml0(v, seed, inHand);
+  return v.risk ? h.replace('<div class="cd ', '<div class="cd cd-risk ') : h;
+}
+function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
   if (v.ray) return rayCardHtml(v, seed, inHand);
   if (v.nora) return noraCardHtml(v, seed, inHand);
   if (v.john) return johnCardHtml(v, seed, inHand);

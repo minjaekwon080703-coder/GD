@@ -966,7 +966,7 @@ export function installRoom(stage: HTMLElement): void {
   riddles.push({ obj: loose, name: 'A floorboard that sits wrong', act: () => { anim(600, (k) => { loose.rotation.z = 0.03 + there(k) * 0.12; }); openRiddle('floor')(); } });
 
   // a side case arrives as a note under the door: an envelope on the floor there while the game's own (hidden) button exists
-  const doorNote = cutout(tex('game/kit/envelope.webp'), 1.3, 1.8); doorNote.rotation.set(-Math.PI / 2, 0, 0.5); doorNote.position.set(WR - 1.6, FLOOR + 0.04, DZ + 0.4); doorNote.visible = false; scene.add(doorNote);
+  const doorNote = cutout(tex('game/kit/envelope.webp'), 1.3, 1.8); doorNote.rotation.set(-Math.PI / 2, 0, 0.5); doorNote.position.set(WR - 2.2, FLOOR + 0.04, DZ + 0.4); doorNote.scale.setScalar(1.35); doorNote.visible = false; scene.add(doorNote);
   const doorNoteBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-door');
   riddles.push({ obj: doorNote, name: 'Something slipped under the door', act: () => { anim(400, (k) => { doorNote.position.y = FLOOR + 0.04 + there(k) * 0.5; }); doorNoteBtn()?.click(); } });
   // once read, the side case's note hangs pinned on the wall by the door; when its clue is found that is pinned beside
@@ -1449,7 +1449,10 @@ export function installRoom(stage: HTMLElement): void {
       }
       const s = h.box.style; s.left = `${x0}px`; s.top = `${y0}px`; s.width = `${x1 - x0}px`; s.height = `${y1 - y0}px`;
       // walking the office: a thing on the table only answers once you are close (the top view and the stop rooms are always in reach)
-      const far = mode === 'map' && !top && camera.position.distanceTo(h.obj.getWorldPosition(v)) > ARM;
+      h.obj.getWorldPosition(v);
+      // things on the floor (the file slid under the door) are measured flat, so you can bend for them
+      const reach = v.y < FLOOR + 0.6 ? Math.hypot(camera.position.x - v.x, camera.position.z - v.z) : camera.position.distanceTo(v);
+      const far = mode === 'map' && !top && reach > ARM;
       s.pointerEvents = far ? 'none' : '';
       if (far && hovered === h.obj) hovered = null;
     }

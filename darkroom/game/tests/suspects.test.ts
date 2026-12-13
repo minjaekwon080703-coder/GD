@@ -195,8 +195,11 @@ describe('the Deacon', () => {
     expect(n.choirboyDown).toBe(true); expect(n.cash).toBe(cash + NIGHT.miniBossCash); expect(n.keepsakes).toContain('hymnal');
     expect(n.mode.m === 'reward' && n.mode.cards.length).toBe(1);
     n = go(n, { t: 'take', i: 0 });
+    // still standing in the club: the back room is open now (Dec 13, 2026)
+    expect(n.mode.m === 'stop' && n.mode.s.kind).toBe('jazz');
+    expect(question(n, 'deacon').fight!.table).toBe(true);
     // back at the club later the same night, the door is open
-    const back = visit(n, 'jazz', 'downtown');
+    const back = visit(go(n, { t: 'leave' }), 'jazz', 'downtown');
     expect(question(back, 'deacon').fight!.table).toBe(true);
     expect(bad(back, { t: 'stop', do: 'choirboy' })).toMatch(/already/);
   });

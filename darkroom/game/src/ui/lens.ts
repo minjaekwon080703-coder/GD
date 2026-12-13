@@ -1,6 +1,6 @@
 /** The magnifier: hold Z and the pointer becomes a loupe. Everything under it is shown bigger, inside a ring;
  *  the rest of the screen goes dim. Let go and it is gone, so it never sits over anything. Off in settings: MAGNIFIER OFF. */
-const ZOOM = 2.2, R = 130;
+const ZOOM = 2.2, R = 200; // circle radius in stage px (was 130; playtest asked for a bigger circle)
 
 export function installLens(stage: HTMLElement): void {
   const ring = document.createElement('div');

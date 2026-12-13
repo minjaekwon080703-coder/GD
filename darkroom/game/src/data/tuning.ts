@@ -12,9 +12,9 @@ export const FIGHT = {
   windedMult: 0.75, // Winded / Flustered: 25% fewer minutes, lies block 25% less
   // Harder fights (picked Dec 10, 2026, plan A): every opponent's Grit/Composure and every hit and Stall
   // is scaled by these on top of the numbers in enemies.ts. Tuned with the balance bot (tools/sim).
-  gritScale: 1.1, // street enemies' Grit
-  composureScale: 1.15, // suspects' Composure
-  hitScale: 1.1, // minutes from hits and Stalls (rounded, so small hits often stay the same)
+  gritScale: 1.15, // street enemies' Grit (1.1 until Dec 13, 2026: the person asked for harder, longer loops)
+  composureScale: 1.2, // suspects' Composure (1.15 until Dec 13, 2026)
+  hitScale: 1.15, // (1.1 until Dec 13, 2026) minutes from hits and Stalls (rounded, so small hits often stay the same)
   loopScale: 0.1, // +10% Grit and Composure each loop after the first
   warnedScale: 0.25, // a warned suspect has +25% Composure
   lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"

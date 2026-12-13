@@ -35,7 +35,7 @@ function lieOf(mem: string): { who: string; name: string } | null {
 }
 
 /** accused: the accusation already stands (it stays made across loops). accuse: tell the night's rules. */
-export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}): string {
+export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}): string {
   if (accused) { c.who = 'him'; c.tied = { motive: true, means: true, opp: true }; c.done = true; }
   const have = CLUES.filter((x) => memories.includes(x[1])).map((x) => x[0]), n = have.length;
   const v: Vals = { back, backCls: '', loop };
@@ -45,7 +45,7 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
     v['lie_' + id] = lies[0] ? lies[0].name + ': caught' : '';
   }
   const choosing = n >= 3 && !c.done;
-  v.offerHim = n >= 2 && c.who !== 'him' && !c.done;
+  v.offerHim = n >= 3 && c.who !== 'him' && !c.done; // pinning needs motive, means and opportunity (person, Dec 13)
   v.pinHim = () => { if (!c.done) { c.who = 'him'; c.tied = {}; } };
   for (const id of Object.keys(SUS)) {
     const can = choosing && c.who !== id;
@@ -55,7 +55,7 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   }
   const who = c.who;
   Object.assign(v, {
-    whoEmpty: !who, whoFilled: !!who, whoHint: n < 2 ? 'Nothing fits here yet.' : 'One photograph is left to pin.',
+    whoEmpty: !who, whoFilled: !!who, whoHint: n < 3 ? 'Nothing pins here until all three are found.' : 'Pin a photograph here.',
     whoSrc: who && who !== 'him' ? SUS[who]!.src : HIM, whoAlt: who === 'him' ? 'His own photograph, hat brim down' : who ? SUS[who]!.name : '', whoPos: who === 'him' ? '50% 30%' : '50% 50%',
   });
   const lines: Vals[] = [];
@@ -71,9 +71,16 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   }
   v.lines = lines;
   const wrong = c.done && who !== 'him';
-  v.verdict = c.done ? (wrong ? '[WRONG] [THE KILLER CHANGES]' : '[ACCUSED] [THE PRECINCT OPENS AFTER 3:15]') : who === 'him' && n === 2 ? '[PINNED]' : '';
+  v.verdict = c.done ? (wrong ? '[WRONG] [THE KILLER CHANGES]' : '[ACCUSED] [THE PRECINCT OPENS AFTER 3:15]') : '';
   v.verdictColor = wrong ? '#b04a44' : '#d8d8d8';
-  v.step = n === 0 ? '[0 OF 3] Break them. Each one holds a piece.' : n === 1 ? '[1 OF 3] Break the others.' : n === 2 ? (who ? '[2 OF 3] The accusation needs the third.' : '[2 OF 3] One photograph is left.')
+  v.step = n === 0 ? '[0 OF 3] Break them. Each one holds a piece.' : n === 1 ? '[1 OF 3] Break the others.' : n === 2 ? '[2 OF 3] Motive, means and opportunity. One is missing.'
     : c.done ? '' : who ? '[3 OF 3] Tie each clue to the WHO slot.' : '[3 OF 3] Pin a photograph, then tie the clues.';
-  return fill('case', BOARD.case!, v, false);
+  // a lead (Moreau or Whitcomb broken once): a scrap in the empty slot saying who to break again
+  const LEAD: Record<string, [string, string]> = { means: ['moreau', 'MOREAU'], opp: ['whitcomb', 'WHITCOMB'] };
+  let extra = '';
+  for (const [k, [id, name]] of Object.entries(LEAD)) {
+    if (have.includes(k) || leads[id] === undefined) continue;
+    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again on another night.</div>`;
+  }
+  return fill('case', BOARD.case!, v, false) + extra;
 }

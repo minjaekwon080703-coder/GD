@@ -78,23 +78,20 @@ describe('Sell out', () => {
 });
 
 describe('a card from a dead night', () => {
-  it('is picked at dawn and offered in the next night\'s first reward only', async () => {
+  it('is picked at dawn and joins every starting deck after, up to 3 (the oldest goes)', async () => {
     const { nextNight } = await import('../src/engine/night');
-    const { win: winIt } = await import('./night-helpers');
     let n = night('dead'); n.deck.push({ uid: 80, id: 'tire-iron', up: true });
     expect(bad(n, { t: 'keepDead', uid: 80 })).not.toBe(''); // only once the night is over
     n = go(n, { t: 'dev', do: 'dawn' });
-
     n = go(n, { t: 'keepDead', uid: 80 });
-    expect(n.run.deadCard).toBe('tire-iron');
-    let m = nextNight(n, 'dead2');
-    m = visit(m, 'fight');
-    expect(m.mode.m).toBe('fight');
-    const r = winIt(m);
-    if (r.mode.m !== 'reward') throw new Error('no reward');
-    const o = r.mode.cards.find((c) => c.dead)!;
-    expect(o.id).toBe('tire-iron'); expect(o.up).toBeUndefined();
-    expect(r.run.deadCard).toBeUndefined();
+    expect(n.run.kept).toEqual(['tire-iron']);
+    const m = nextNight(n, 'dead2');
+    expect(m.deck.filter((c) => c.id === 'tire-iron').length).toBe(1);
+    expect(m.deck.find((c) => c.id === 'tire-iron')!.up).toBeUndefined(); // plain side
+    m.run.kept = ['jab', 'jab', 'tire-iron'];
+    let o = go(m, { t: 'dev', do: 'dawn' }); o.deck.push({ uid: 81, id: 'haymaker' });
+    o = go(o, { t: 'keepDead', uid: 81 });
+    expect(o.run.kept).toEqual(['jab', 'tire-iron', 'haymaker']);
   });
 });
 

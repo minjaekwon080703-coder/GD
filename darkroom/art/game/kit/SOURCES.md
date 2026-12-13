@@ -57,3 +57,8 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - game/src/ui/cursor/pencil*.png: "Wooden pencils sharpened with knife.jpg" by PoetVeches, CC BY-SA 4.0 (Nora's cursor).
 - game/src/ui/cursor/loupe*.png and nail*.png: the kit's own magnifier and spike photos (Kessler, John). Made by game/tools/art/cursors.py.
 - art/game/kit/old-badge.webp: "Badge of the Montgomery County Police Department.png" by Montgomery County Police Department, public domain (https://commons.wikimedia.org/wiki/File:Badge_of_the_Montgomery_County_Police_Department.png). Cut out for the Old badge keepsake.
+
+## Playtest round 2 (Dec 13, 2026)
+- funeral-card.webp: built from the "Prayer card" card photo (Albrecht Dürer, Study of hands, 1506, public domain, see tools/card-art-heroes/sources.json n-prayer-card) on a mourning card, Special Elite type.
+- smokes.webp: cut out from the "Bummed smoke" card photo (see tools/card-art-heroes/sources.json j-bummed-smoke).
+- silhouette.webp: the same Abrams outline, repainted as a printed paper cutout (coat seams, hat band, back light, grain).

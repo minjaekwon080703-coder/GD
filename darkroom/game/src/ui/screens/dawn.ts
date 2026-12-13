@@ -6,7 +6,7 @@ import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
 import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
 import { PRUITT_OPENING } from '../../data/pruitt-lines';
-import { STARTING_DECK } from '../../data/cards';
+import { CARDS, STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
 import { loyaltyTier } from '../../data/ray-night';
 import { COUNTING_ROOM, DEACON_DAWN, LEDGER_LINES, PRAYER } from '../../data/nora-lines';
@@ -21,6 +21,8 @@ import { esc } from '../util';
 export type DawnPhase = 'six' | 'keep' | 'reel' | 'title' | 'call';
 export interface Dawn {
   ph: DawnPhase;
+  /** The card picked to keep (its uid); the KEEP stamp hangs over it until pressed. */
+  keepSel?: number;
   /** Letters of the call typed so far. */
   n: number;
   fast: boolean;
@@ -255,7 +257,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
   // once the last word is typed the cursor turns into the continue mark: Enter or a click hangs up
   const waiting = d.ph === 'call' && d.n >= d.text.length && d.rec !== 'down';
   const more = d.ready && d.ph !== 'call' && d.ph !== 'keep' ? '<i class="dawn-more" aria-hidden="true"></i>' : '';
-  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + more + (d.ph === 'keep' ? keepHtml(n) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + more + (d.ph === 'keep' ? keepHtml(n, d.keepSel) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
@@ -273,29 +275,35 @@ export function leaveHtml(): string {
 
 /** The KEPT row: the card from a dead night, beside the memories and the rest. */
 function keptCardHtml(n: Night): string {
-  const id = n.run.deadCard;
+  const id = n.run.kept?.[n.run.kept.length - 1] ?? n.run.deadCard;
   if (!id) return '';
   return `<div style="position:absolute;inset:0;pointer-events:none;z-index:3"><div style="position:absolute;left:1000px;top:196px;rotate:4deg;animation:fadein--dawn .5s .6s both"><div style="transform:scale(.36);transform-origin:0 0;width:200px;height:300px">${looseCardHtml(id, 77)}</div></div>` +
-    `<div style="position:absolute;left:990px;top:316px;animation:fadein--dawn .5s .6s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:13px;color:#b4b4b4;display:inline-block;transform:rotate(-2deg);opacity:.92;white-space:nowrap">[IN HIS POCKET]</span></div></div>`;
+    `<div style="position:absolute;left:990px;top:316px;animation:fadein--dawn .5s .6s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#e0e0e0;display:inline-block;transform:rotate(-2deg);white-space:nowrap">[KEPT]</span></div></div>`;
 }
 
 /** Can anything come back from tonight? (The dead night's card: Gameplay.md.) */
 export const canKeepAny = (n: Night): boolean => n.deck.some(canKeepDead);
 
-// A card from a dead night. Kessler's own words lead into it; there is no prompt.
-const KEEP_LINE = 'Six o’clock. It all goes back in the box: the cash, the bruises, the cards I played. Almost all of it. Something always stays in my coat pocket. I never know what until I reach for it.';
-function keepHtml(n: Night): string {
+// A card from a dead night (Dec 13, 2026: kept for good, up to 3). Kessler's own words lead into it.
+// Click a card: a KEEP stamp slams in over it; press the stamp to keep it.
+const KEEP_LINE = 'Six o’clock. It all goes back in the box: the cash, the bruises, the cards I played. Almost all of it. One thing stays in my coat pocket, every night from now on. I get to pick it.';
+function keepHtml(n: Night, sel?: number): string {
   const cards = n.deck.filter(canKeepDead);
   const seen = new Set<string>(), uniq = cards.filter((c) => { const k = `${c.id}|${c.up ? 1 : 0}|${c.finish ?? ''}`; if (seen.has(k)) return false; seen.add(k); return true; });
-  const per = Math.min(10, uniq.length), w = 92, gap = 14, rows = Math.ceil(uniq.length / per);
+  const per = Math.min(9, uniq.length), w = 106, gap = 18, rows = Math.ceil(uniq.length / per);
+  const kept = n.run.kept ?? [], full = kept.length >= NIGHT.keptMax;
   let h = `<div class="keepdead" style="position:absolute;inset:0;z-index:4">` +
-    `<div class="voice" style="position:absolute;left:140px;top:214px;width:1000px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(KEEP_LINE)}</div>`;
+    `<div class="voice" style="position:absolute;left:140px;top:150px;width:1000px;font-family:'Courier Prime',monospace;font-size:19px;line-height:27px;color:#e6dfcf">${esc(KEEP_LINE)}</div>` +
+    `<div class="kd-count">KEPT ${kept.length} OF ${NIGHT.keptMax}${kept.length ? ': ' + kept.map((id) => esc(CARDS[id]?.name ?? id)).join(', ') : ''}${full ? `. A NEW ONE PUSHES OUT ${esc((CARDS[kept[0]!]?.name ?? '').toUpperCase())}` : ''}</div>`;
+  let stamp = '';
   uniq.forEach((c, i) => {
     const row = Math.floor(i / per), col = i % per, inRow = Math.min(per, uniq.length - row * per);
-    const x = Math.round(640 - (inRow * (w + gap) - gap) / 2 + col * (w + gap)), y = 300 + row * 150 + (col % 2) * 6;
-    h += `<button class="kd-card" data-act="dead-keep" data-uid="${c.uid}" aria-label="keep ${esc(c.id.replace(/-/g, ' '))}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:138px;padding:0;border:0;background:none;cursor:pointer;rotate:${[-3, 2, -1, 3, -2][i % 5]}deg">` +
-      `<div style="transform:scale(.46);transform-origin:0 0;width:200px;height:300px;pointer-events:none">${looseCardHtml(c.id, 80 + i, !!c.up, null, c.finish)}</div></button>`;
+    const x = Math.round(640 - (inRow * (w + gap) - gap) / 2 + col * (w + gap)), y = 290 + row * 172 + (col % 2) * 6;
+    const on = sel === c.uid;
+    h += `<button class="kd-card${on ? ' on' : ''}" data-act="dead-sel" data-uid="${c.uid}" aria-label="pick ${esc(c.id.replace(/-/g, ' '))}" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:159px;padding:0;border:0;background:none;cursor:pointer;rotate:${[-3, 2, -1, 3, -2][i % 5]}deg">` +
+      `<div style="transform:scale(.53);transform-origin:0 0;width:200px;height:300px;pointer-events:none">${looseCardHtml(c.id, 80 + i, !!c.up, null, c.finish)}</div></button>`;
+    if (on) stamp = `<button class="kd-stamp" data-act="dead-keep" data-uid="${c.uid}" aria-label="keep ${esc(c.id.replace(/-/g, ' '))}" style="left:${x + w / 2}px;top:${y + 52}px"><span>KEEP</span></button>`;
   });
-  h += `<button data-act="dead-keep" data-uid="" aria-label="keep nothing" style="position:absolute;left:566px;top:${310 + rows * 150}px;rotate:-1deg;padding:7px 14px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:17px;color:#151515;filter:drop-shadow(0 4px 5px rgba(0,0,0,.65))">[EMPTY POCKETS]</button>`;
+  h += stamp + `<button class="kd-none" data-act="dead-keep" data-uid="" aria-label="keep nothing" style="position:absolute;left:566px;top:${312 + rows * 172}px">[EMPTY POCKETS]</button>`;
   return h + '</div>';
 }

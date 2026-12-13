@@ -242,10 +242,20 @@ describe("Moreau's night", () => {
     f.fight!.caught.push({ lie: 'small-lie', honest: true, how: 'cancel' }, { lie: 'fake-alibi', honest: false, how: 'tear' });
     f = win(f);
     expect(f.mode.m).toBe('reward'); expect(f.moreau.broken).toBe(true);
-    expect(f.run.memories.sort()).toEqual(['how-i-did-it', 'not-so-small']);
+    expect(f.run.memories.sort()).toEqual(['not-so-small']); // the first break is only a lead (Dec 13, 2026)
+    expect(f.run.leads).toEqual({ moreau: 1 });
     expect(f.cash).toBe(0); // interrogations pay no cash
     const after = go(f, { t: 'take', i: 0 });
     expect(moreauAt(after, 'studio')).toBe(-1); expect(moreauAt(after, 'pub', 250)).toBe(-1);
+  });
+  it('the Means clue comes on a second break, on a later night (Dec 13, 2026)', () => {
+    let f = go(visit(night(), 'studio', 'hills'), { t: 'stop', do: 'interrogate' });
+    f = win(f);
+    expect(f.run.memories).not.toContain('how-i-did-it');
+    const run = { ...f.run, loop: 2 };
+    let g = go(visit({ ...night(), run }, 'studio', 'hills'), { t: 'stop', do: 'interrogate' });
+    g = win(g);
+    expect(g.run.memories).toContain('how-i-did-it');
   });
   it('failing: +3 Heat, he is warned and moves on to his next place, tougher', () => {
     let f = go(visit(night(), 'studio', 'hills'), { t: 'stop', do: 'interrogate' });

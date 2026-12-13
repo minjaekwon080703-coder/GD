@@ -1,11 +1,11 @@
 // The hero murmuring to themselves (picked Dec 11, 2026: a small tan paper scrap, "chattier" timing, a soft mumble).
 // The room calls idleTick() every frame while you stand at the table doing nothing; app.ts calls fightTurn() on each
 // street-fight turn. What the hero is (who, which tier, the clock) is read off the night screen's data attributes.
-import { MURMUR, MURMURS, type MurmurHero } from '../data/murmurs';
+import { MURMUR, MURMURS, RIDDLE_HINTS, type MurmurHero } from '../data/murmurs';
 import { mumble } from './audio';
 
-interface Who { hero: MurmurHero; tier: number; loop: number; clock: number; named: number }
-let who: Who = { hero: 'kessler', tier: 0, loop: 1, clock: 0, named: 0 };
+interface Who { hero: MurmurHero; tier: number; loop: number; clock: number; named: number; riddle: string }
+let who: Who = { hero: 'kessler', tier: 0, loop: 1, clock: 0, named: 0, riddle: '' };
 let night = '';                       // hero + loop: the lines said are kept per night, so none repeats till the next loop
 const said = new Set<string>();
 let el: HTMLElement | null = null, hideT = 0;
@@ -18,7 +18,7 @@ export function readNight(root: ParentNode): void {
   const nt = root.querySelector<HTMLElement>('.night');
   if (!nt) return;
   const h = nt.dataset.hero as MurmurHero;
-  who = { hero: HEROES.includes(h) ? h : 'kessler', tier: Number(nt.dataset.tier ?? 0), loop: Number(nt.dataset.loop ?? 1), clock: Number(nt.dataset.clock ?? 0), named: Number(nt.dataset.named ?? 0) };
+  who = { hero: HEROES.includes(h) ? h : 'kessler', tier: Number(nt.dataset.tier ?? 0), loop: Number(nt.dataset.loop ?? 1), clock: Number(nt.dataset.clock ?? 0), named: Number(nt.dataset.named ?? 0), riddle: nt.dataset.riddle ?? '' };
   const key = `${who.hero}-${who.loop}`;
   if (key !== night) { night = key; said.clear(); }
 }
@@ -28,6 +28,9 @@ function fill(line: string): string {
   return line.replace('[time]', hhmm(who.clock)).replace('[tall]', ['The tall one', 'Kessler', 'Walt'][who.named] ?? 'The tall one');
 }
 function pick(kind: 'idle' | 'fight'): string | null {
+  // now and then, a nudge at the room's next riddle instead (each hint once a night)
+  const hints = kind === 'idle' ? (RIDDLE_HINTS[who.riddle] ?? []).filter((l) => !said.has(l)) : [];
+  if (hints.length && Math.random() < MURMUR.hintChance) { const l = hints[0]!; said.add(l); return fill(l); }
   const m = MURMURS[who.hero], tier = Math.max(0, Math.min(m.idle.length - 1, who.tier));
   const pool = kind === 'fight' ? [m.fight[Math.min(m.fight.length - 1, tier)]!] : [...m.idle[tier]!, ...(who.loop >= 3 ? m.late : [])];
   const fresh = pool.filter((l) => !said.has(l));

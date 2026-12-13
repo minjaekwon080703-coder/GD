@@ -63,6 +63,7 @@ export const NIGHT = {
   worstGuilt: 75,
   // The ending path (Concept v1.md, Gameplay.md):
   finalCallAt: 420, // DRAFT (picked as the default Dec 10, 2026): the voice's final call at 5:00 am (Crane dead, the accusation made)
+  keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 7, // about 7 loops: the seventh night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
   shawMemories: 7, // the most remembered moves he keeps (one a night)

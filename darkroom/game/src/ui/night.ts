@@ -11,12 +11,16 @@ import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
 import { esc, label, sc } from './util';
 import { typedHtml } from './typer';
-import { JOHN, JOHN_STRANGER } from '../data/john-night';
+import { JOHN, JOHN_STRANGER, JOHN_RIDDLES } from '../data/john-night';
+import { RAY_RIDDLES } from '../data/ray-night';
+import { NORA_RIDDLES } from '../data/nora-night';
+import { PRUITT_RIDDLES } from '../data/pruitt-night';
+import { RIDDLES, stepNight } from '../engine/night';
 import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
 import { SAY_IT } from '../data/pruitt-lines';
 
 /** What the night screen remembers between clicks (not rules: just which list is open). */
-export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean; /** Pruitt pressed SAY IT once at the judge's house: the confirm shows. */ armed?: boolean }
+export interface NightUi { pick: 'remove' | 'upgrade' | 'dirty' | null; trade: number | null; test: boolean; crane: boolean; /** Pruitt pressed SAY IT once at the judge's house: the confirm shows. */ armed?: boolean; /** A pick that ends the case, clicked once: it asks again (playtest round 2). */ endArm?: string }
 export const newNightUi = (test = false): NightUi => ({ pick: null, trade: null, test, crane: false });
 export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; seedText: string; hint?: string }
 
@@ -566,7 +570,12 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
 function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: NightUi): string {
   const sc0 = sceneOf(n, k, at, u);
   const lines = sc0.lines.map(([who, text]) => (who ? `<p class="n-say"><b>${esc(who)}:</b> ${esc(text)}</p>` : `<p class="n-narr">${esc(text)}</p>`)).join('');
-  const picks = sc0.picks.map(([pick, text, what]) => `<div class="row">${btn('n-scene', text, ` data-pick="${pick}"`, 'big')}<span class="what">${esc(what)}</span></div>`).join('');
+  // a pick that would end the case is marked, and the first click on it only asks "are you sure?"
+  const picks = sc0.picks.map(([pick, text, what]) => {
+    const ends = endsCase(n, pick), armed = ends && u?.endArm === pick;
+    const warn = ends ? `<span class="ends-warn">${armed ? 'THIS ENDS THE CASE. CLICK AGAIN TO GO THROUGH WITH IT, OR PICK SOMETHING ELSE.' : 'THIS ENDS THE CASE'}</span>` : '';
+    return `<div class="row${ends ? ' ends' : ''}${armed ? ' armed' : ''}">${btn('n-scene', armed ? 'YES, END IT' : text, ` data-pick="${pick}"${ends ? ' data-ends="1"' : ''}`, 'big')}<span class="what">${esc(what)}${warn}</span></div>`;
+  }).join('');
   return `<div class="n-stop n-scene">${sc('headline', 286, 22, -2, label(sc0.head))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print] ?? 'The judge’s house')}</b>`}<span class="pin"></span></div>` +
     `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div></div>`;
@@ -634,7 +643,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +
@@ -656,4 +665,18 @@ export function nightLogHtml(n: Night, close: string): string {
   return '<div class="pop nbk"><h3>NOTEBOOK  THE NIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
     n.log.map((l) => `<div class="l-${l.kind === 'walk' ? 'you' : l.kind === 'stop' ? 'them' : l.kind}"><span>${l.kind === 'head' ? '' : `${esc(clockLabel(l.clock))}  `}${esc(l.text)}</span></div>`).join('') + '</div>' +
     `<div class="foot"><span>Every odds roll is written down here.</span>${close}</div></div>`;
+}
+
+/** The hero's next unsolved room riddle (for the murmurs' hints), or '' when all are open. */
+function nextRiddle(n: Night): string {
+  const r = n.run, h = r.hero ?? 'kessler';
+  const [list, done]: [readonly string[], readonly string[]] = h === 'ray' ? [RAY_RIDDLES, r.ray?.rooms ?? []] : h === 'nora' ? [NORA_RIDDLES, r.nora?.rooms ?? []]
+    : h === 'john' ? [JOHN_RIDDLES, r.john?.rooms ?? []] : h === 'pruitt' ? [PRUITT_RIDDLES, r.pruitt?.rooms ?? []] : [RIDDLES, r.office ?? []];
+  return list.find((x) => !done.includes(x)) ?? '';
+}
+
+/** Would this scene pick end the run? Tried on a copy of the night (the engine copies before it steps). */
+function endsCase(n: Night, pick: string): boolean {
+  if (pick === 'arm' || pick === 'unarm') return false;
+  try { const st = stepNight(n, { t: 'scene', pick }); return !st.error && !!st.state.ending; } catch { return false; }
 }

@@ -1,0 +1,105 @@
+// A whole case for Kessler, loop after loop (Dec 13, 2026): how many loops it takes to pin the killer and finish,
+// and how often a case is lost to the loop limit. A rough model, not the real map: each night is a list of fights in
+// a plausible order, the deck grows with each win, the clock runs on each fight's minutes plus walking.
+// Clue rule "now": breaking Vivian / Moreau / Whitcomb gives their clue. Rule "second" (the Dec 13 change): the clue only
+// comes when you already hold one of that suspect's lie memories from an earlier night (you bring their lie back to them).
+// KEEP=1: one card remembered at each dawn, up to 3 (the Dec 13 change). Not a pass/fail test.
+// Run: CASES=60 RULE=second KEEP=1 SCALES=1.2,1.25,1.15 OUT=/tmp/case.txt npx vitest run --config tools/sim/sim.config.ts tools/sim/case.sim.ts
+import { writeFileSync } from 'node:fs';
+import { test } from 'vitest';
+import { FIGHT } from '../../src/data/tuning';
+import { NIGHT } from '../../src/data/night';
+import { CARDS, LIE_MEMORIES, STARTING_DECK } from '../../src/data/cards';
+import { seedRng } from '../../src/engine/rng';
+import type { CardInst } from '../../src/engine/types';
+import { builtDeck, playFight } from './bot';
+
+const CASES = Number(process.env.CASES ?? 60);
+const WALK = 22; // minutes walking between stops, on average
+const SUS: Record<string, { clue: string; lies: string[] }> = {
+  moreau: { clue: 'how-i-did-it', lies: ['small-lie', 'fake-alibi'] },
+  vivian: { clue: 'why-i-did-it', lies: ['good-man'] },
+  whitcomb: { clue: 'when-i-did-it', lies: ['smooth-lie'] },
+};
+const STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
+
+interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
+
+function night(c: Case, loop: number, seed: number, rule: string, keep: boolean): void {
+  let clock = 0, wins = 0, i = 0;
+  const accusedAtStart = ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m));
+  const deck = (): CardInst[] => {
+    const [d] = builtDeck(seedRng(`${seed}/${loop}/${wins}`), wins, Math.floor(wins / 3), 'mixed');
+    const out = [...d]; let uid = 900;
+    for (const id of keep ? c.kept : []) out.push({ uid: uid++, id });
+    return out;
+  };
+  const fight = (enc: string): ReturnType<typeof playFight> | null => {
+    if (clock >= NIGHT.minutes) return null;
+    clock += WALK;
+    // the three clue cards come to the table for his old self (as the game's memories do)
+    const d = enc === 'old-self-denial' ? [...deck(), ...['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].map((id, k) => ({ uid: 950 + k, id }))] : deck();
+    const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop });
+    clock += r.minutes + (r.outcome === 'knockedOut' ? 60 : 0);
+    c.fights++;
+    if (r.outcome === 'won') wins++;
+    return clock <= NIGHT.minutes ? r : null;
+  };
+  // the plan: street fights between the suspects still holding a clue; after 3:15 the ending path if the accusation stands
+  const want = Object.keys(SUS).filter((s) => !c.mems.has(SUS[s]!.clue));
+  const plan: string[] = [];
+  let st = (seed + loop) % STREET.length;
+  for (const s of want) { plan.push(STREET[st++ % STREET.length]!, s); }
+  while (plan.length < 7) plan.push(STREET[st++ % STREET.length]!);
+  for (const enc of plan) {
+    if (clock > 5 * 60 + 15 && (accusedAtStart || ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m)))) break;
+    const r = fight(enc);
+    if (!r) return;
+    if (SUS[enc] && r.outcome === 'won') {
+      const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
+      for (const l of r.honestLies) if (LIE_MEMORIES[l]) c.mems.add(LIE_MEMORIES[l]!);
+      const before = c.mems.has('lead-' + enc + '-' + (loop - 1)) || [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && m !== 'lead-' + enc + '-' + loop);
+      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before))) c.mems.add(s.clue);
+      else c.mems.add('lead-' + enc + '-' + loop);
+    }
+  }
+  if (!['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m))) { remember(c, keep); return; }
+  if (!c.pinned) c.pinned = loop;
+  c.tries++;
+  // the precinct after 3:15: Shaw, then his old self (Denial at the table, then Anger)
+  clock = Math.max(clock, 5 * 60 + 15);
+  for (const enc of ['shaw', 'old-self-denial', 'old-self-anger']) {
+    const r = fight(enc);
+    if (!r || r.outcome !== 'won') { remember(c, keep); return; }
+  }
+  c.won = true; c.ends++;
+}
+/** At dawn: one card of a grown deck remembered (the bot keeps the best by its rough value), up to 3. */
+function remember(c: Case, keep: boolean): void {
+  if (!keep) return;
+  const pick = ['haymaker', 'breaking-point', 'rhythm', 'get-mean', 'second-take', 'cheap-shot', 'twice-told'].find((id) => CARDS[id] && !c.kept.includes(id));
+  if (!pick) return;
+  c.kept.push(pick); if (c.kept.length > 3) c.kept.shift();
+}
+
+function run(rule: string, keep: boolean) {
+  let won = 0, loopsWon = 0, fights = 0, pinned = 0, pinLoops = 0, tries = 0, ends = 0; const pinBy = Array(NIGHT.loopLimit + 1).fill(0); const byLoop = Array(NIGHT.loopLimit + 1).fill(0);
+  for (let k = 0; k < CASES; k++) {
+    const c: Case = { mems: new Set(), kept: [], loops: 0, won: false, fights: 0, pinned: 0, tries: 0, ends: 0 };
+    for (let loop = 1; loop <= NIGHT.loopLimit && !c.won; loop++) { c.loops = loop; night(c, loop, k, rule, keep); }
+    fights += c.fights; if (c.pinned) { pinned++; pinLoops += c.pinned; pinBy[c.pinned]++; } tries += c.tries; ends += c.ends;
+    if (c.won) { won++; loopsWon += c.loops; byLoop[c.loops]++; }
+  }
+  return { win: won / CASES, loops: won ? loopsWon / won : 0, fights: fights / CASES, byLoop, pin: pinned / CASES, pinLoop: pinned ? pinLoops / pinned : 0, pinBy, endWin: tries ? ends / tries : 0 };
+}
+
+test('case report', () => {
+  const env = process.env.SCALES?.split(',').map(Number);
+  const orig = { gritScale: FIGHT.gritScale, composureScale: FIGHT.composureScale, hitScale: FIGHT.hitScale };
+  if (env) Object.assign(FIGHT as Record<string, unknown>, { gritScale: env[0], composureScale: env[1], hitScale: env[2] });
+  const rule = process.env.RULE ?? 'now', keep = process.env.KEEP === '1';
+  const r = run(rule, keep);
+  const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
+  Object.assign(FIGHT as Record<string, unknown>, orig);
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + '\n', { flag: 'a' });
+});

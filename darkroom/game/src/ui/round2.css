@@ -1,0 +1,100 @@
+/* Playtest round 2 (Dec 13): nothing overlapping, nothing covered, nothing faint. Imported last. */
+
+/* deck screen: memory cards grow with their (now bigger) names instead of running into the photo */
+.scr-deck .mem { width: 114px !important; height: auto !important; min-height: 124px; padding: 6px 6px 8px !important; }
+.scr-deck .mem > div:first-child { height: auto !important; min-height: 20px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.scr-deck .mem > div:nth-child(2) { height: 54px !important; }
+
+/* case board: a lead scrap in an empty clue slot */
+.scr-case .case-lead, .case-lead { position: absolute; z-index: 3; width: 120px; padding: 8px 8px 10px; box-sizing: border-box; background: #e9e2cf; color: #1d1a14; font: 15px/18px 'Courier Prime', monospace; rotate: -2deg; box-shadow: 0 4px 8px rgba(0,0,0,.6); }
+.case-lead b { display: block; font: 17px/20px 'Top Secret', monospace; color: #8a1f1a; margin-bottom: 4px; letter-spacing: 1px; }
+
+/* dawn: keep one card (Dec 13). Click a card, a KEEP stamp slams in over it, press the stamp. */
+.keepdead .kd-count { position: absolute; left: 140px; top: 236px; font: 18px/22px 'Top Secret', 'Courier New', monospace; color: #e8e2d4; letter-spacing: 1px; }
+.keepdead .kd-card { transition: translate .15s, filter .15s; filter: drop-shadow(0 6px 8px rgba(0,0,0,.7)); }
+.keepdead .kd-card:hover { translate: 0 -6px; }
+.keepdead .kd-card.on { translate: 0 -10px; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 3px #e8e2d4) drop-shadow(0 10px 10px rgba(0,0,0,.8)); }
+.keepdead .kd-stamp { position: absolute; z-index: 6; translate: -50% 0; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 10px 8px rgba(0,0,0,.8)); animation: take-in .32s cubic-bezier(.2, 1.6, .4, 1) both, take-bob 2.4s ease-in-out .32s infinite; }
+.keepdead .kd-stamp span { display: block; background: rgba(14,14,14,.78); color: #e8e8e8; border: 3px solid #e8e8e8; outline: 1.5px solid #e8e8e8; outline-offset: 3px; padding: 8px 18px 5px; font: 26px/1 'Top Secret', 'Courier New', monospace; letter-spacing: 4px; rotate: -6deg; }
+.keepdead .kd-stamp:hover span { color: #fff; border-color: #fff; outline-color: #fff; }
+.less-motion .keepdead .kd-stamp { animation: none; }
+.keepdead .kd-none { rotate: -1deg; padding: 8px 16px 5px; border: 0; cursor: pointer; background: #b8b8b8; font: 18px 'Top Secret', 'Courier New', monospace; color: #151515; filter: drop-shadow(0 4px 5px rgba(0,0,0,.65)); }
+
+/* told lies: the bubble grows with its words; the clue stamp and BLOCKS sit on their own line under the words, never on them */
+.bubble { width: 250px !important; height: auto !important; min-height: 100px; box-sizing: border-box; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; column-gap: 14px; row-gap: 8px; }
+.bubble .say { position: relative !important; left: auto !important; top: auto !important; flex: 0 0 100%; width: auto !important; font-size: 17px !important; line-height: 1.25 !important; color: #f3eee4 !important; }
+.bubble .tg { position: relative !important; left: auto !important; top: auto !important; transform: rotate(-3deg) !important; font-size: 16px !important; }
+.bubble .bl { position: relative !important; left: auto !important; top: auto !important; font-size: 15px !important; color: #f3eee4 !important; }
+.bubble .bl b { font-size: 18px !important; }
+.bubble svg { z-index: 0; } .bubble .say, .bubble .tg, .bubble .bl { z-index: 1; }
+
+/* the fight notebook: the last two lines only, big and dark, and nothing spills out under it */
+.f-nb { height: 96px !important; }
+.f-nb .nb-s { top: 18px !important; bottom: 8px; overflow: hidden; font-size: 24px !important; line-height: 30px !important; color: #111 !important; }
+.f-nb .nb-s span:nth-last-child(n+3) { display: none; }
+
+/* the phone call / flashback text: a long call scrolls up (newest line kept in view by app.ts), never under the clock tag or off the screen */
+.scr-dawn .ph .voice { bottom: 92px; overflow: hidden; }
+
+/* Ray's badge-side cards: the paper-clipped photo sits small at the bottom, under the words, never on them */
+.cd.rc .rc-print { scale: .75; bottom: 40px; }
+.cd.rc .rc-clip { bottom: 92px; height: 26px; }
+
+/* at a stop the corner is a LEAVE sign, not a back button: no back arrow; it points out the door (playtest Dec 13, round 2) */
+#corner.at-stop .cn-back { padding: 10px 40px 6px 18px; background: #1d1a16; color: #f1e9d8; border: 2px solid #c9b48a; box-shadow: 0 6px 10px rgba(0,0,0,.6), inset 0 0 0 3px #1d1a16, inset 0 0 0 4px rgba(201,180,138,.5); letter-spacing: 3px; }
+#corner.at-stop .cn-back::before { left: auto; right: 14px; top: 15px; border: 7px solid transparent; border-left: 11px solid #e05a4e; border-right: 0; }
+#corner.at-stop .cn-back:hover, #corner.at-stop .cn-back:focus-visible { translate: 3px 0; color: #fff; }
+
+/* several opponents: a long name (Iron Mike Coyle) wraps; his Grit number always shows */
+.etag span.who { white-space: normal !important; overflow: visible !important; align-items: flex-start; }
+.etag span.who > b { flex: none; }
+
+/* DRAW ONE: a card pulled half out of the deck, with its price on a red tab */
+.f-dig { left: 26px !important; top: 486px !important; rotate: -6deg; }
+.f-dig .pbtn { position: relative; width: 108px; height: 62px; padding: 0 0 0 30px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  background: linear-gradient(#f1e7cf, #ddd0b0); color: #1d1a16; border: 2px solid #1d1a16; box-shadow: 3px 4px 0 rgba(0,0,0,.55); font: 800 17px/1 'Courier Prime', monospace; letter-spacing: .5px; }
+.f-dig .pbtn b { font-weight: 800; }
+.f-dig .pbtn i { font-style: normal; margin-top: 5px; background: #a3191a; color: #fff6e6; padding: 2px 6px; font-size: 13px; letter-spacing: 1px; }
+.f-dig .dg-back { position: absolute; left: 5px; top: 6px; bottom: 6px; width: 20px; border: 2px solid #1d1a16; background: repeating-linear-gradient(45deg, #7a1414 0 4px, #4b0b0b 4px 8px); }
+.f-dig .pbtn:not(.off) { animation: dig-peek 2.4s ease-in-out infinite; }
+.f-dig .pbtn:not(.off):hover { translate: 0 -8px; rotate: 3deg; box-shadow: 5px 8px 0 rgba(0,0,0,.6); }
+.f-dig .pbtn.off { filter: grayscale(1) brightness(.75); opacity: .8; }
+@keyframes dig-peek { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+.less-motion .f-dig .pbtn { animation: none !important; }
+
+/* Cards that feed your danger (Blackmail, Billable, a drink, Word, borrowed time): a red outline drawn inside the torn edge */
+.cd.cd-risk::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  box-shadow: inset 0 0 0 6px #b3121a, inset 0 0 0 8px rgba(255,235,220,.55), inset 0 0 26px 6px rgba(179,18,26,.55); }
+.cd.cd-risk.cant::after, .cd.cd-risk.nouse::after { opacity: .55; }
+
+/* the other heroes' starting keepsakes hang where the lighter does */
+.lighter.keep-hang { cursor: pointer; }
+.lighter.kh-ray { left: 20px; top: 20px; width: 70px; height: 92px; } .lighter.kh-ray img { width: 70px; height: 92px; object-fit: contain; }
+.lighter.kh-nora { left: 18px; top: 14px; width: 66px; height: 96px; rotate: -4deg; } .lighter.kh-nora img { width: 66px; height: 96px; }
+.lighter.kh-john { left: 30px; top: 8px; width: 44px; height: 110px; } .lighter.kh-john img { width: 44px; height: 110px; object-fit: contain; }
+.lighter.kh-pruitt { left: 8px; top: 40px; width: 96px; height: 40px; rotate: -12deg; } .lighter.kh-pruitt img { width: 96px; height: 40px; object-fit: contain; }
+.lighter.kh-ray:hover { translate: none; }
+
+/* Nora's candles and John's shots: out from under the card fan, up in the free space left of the hero, bigger and warm */
+#stage .votrow { left: 8px !important; top: 262px !important; scale: .9; rotate: -3deg; z-index: 5; }
+#stage .shotrow { left: 8px !important; top: 250px !important; scale: .82; z-index: 5; }
+.votrow .vot:not(.out) { filter: drop-shadow(0 0 10px rgba(255,170,60,.95)) drop-shadow(0 0 22px rgba(255,120,30,.6)) saturate(1.5); }
+.votrow .vot { width: 42px !important; mix-blend-mode: normal !important; }
+.shot:not(.drain) { filter: saturate(1.6) drop-shadow(0 0 8px rgba(230,150,50,.7)); }
+/* DRAW ONE sits under them, clear of the NERVE tag */
+.f-dig { left: 24px !important; top: 392px !important; }
+.lighter.kh-john { left: 26px; top: 4px; width: 52px; height: 124px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.8)) brightness(1.7) contrast(1.1); }
+.lighter.kh-john img { width: 52px; height: 124px; }
+.lighter.kh-nora { width: 76px; height: 110px; } .lighter.kh-nora img { width: 76px; height: 110px; }
+.f-dig .pbtn { width: auto !important; min-width: 132px; height: auto !important; padding: 8px 10px 8px 34px !important; white-space: nowrap; }
+
+/* a card's words always sit on top of its picture, with a paper halo so a doodle never hides them */
+.cd .jn-tx, .cd .jn-nm, .cd .rc-tx, .cd .jn-dtx { position: relative; z-index: 4; text-shadow: 0 0 3px #f4efe2, 0 0 3px #f4efe2, 0 0 6px #f4efe2; }
+.cd .jn-tx { position: absolute; }
+.cd .jn-doodle { z-index: 1; opacity: .7; }
+
+/* a scene pick that ends the case: red warning, and a second click to go through with it */
+.n-scene .row.ends .what { color: #1d1a16; }
+.ends-warn { display: inline-block; margin-left: 10px; padding: 2px 8px; background: #a3191a; color: #fff6e6; font: 700 15px/1.3 'Courier Prime', monospace; letter-spacing: 1px; rotate: -1deg; }
+.n-scene .row.armed .pbtn { background: #a3191a !important; color: #fff6e6 !important; animation: dig-peek 1s ease-in-out infinite; }
+.n-scene .row.armed .ends-warn { display: block; margin: 6px 0 0; }

@@ -25,7 +25,7 @@ export interface FormSet { music: number; sound: number; text: number; motion: n
 export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1, lens: 0, tsize: 0 };
 const ROWS: [keyof FormSet, 'lv' | string[]][] = [
   ['music', 'lv'], ['sound', 'lv'], ['text', ['SLOW', 'NORMAL', 'FAST', 'AT ONCE']], ['motion', ['FULL', 'LESS', 'NONE']],
-  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']], ['lens', ['ON', 'OFF']], ['tsize', ['NORMAL', 'LARGE', 'LARGER']],
+  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']], ['lens', ['ON', 'OFF']],
 ];
 const ENDINGS: [string, string][] = [
   ['CONFESSION', 'eda24950da0517cdd2bfe0bcabee86b9'], ['TOO LATE', '84783f097830b403218272ba5017caf2'], ['BURNED', '67c7a3e66d39f719e073000199926b28'],
