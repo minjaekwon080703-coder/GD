@@ -35,6 +35,15 @@ PUPPETS = {
     'Puppet-mickey-shaw': ('shaw', ['shaw']),
     'Puppet-old-self': ('old-self', ['']),  # one character, drawn without a "pm" sheet: '' means the whole puppet
     'Puppet-old-self-table': ('old-self-t', ['']),
+    # Dec 13: the 8 new enemies, built on the knife man's board from licensed Stock photos (art/game/kit/SOURCES.md)
+    'Puppet-washed-up-boxer': ('boxer', ['boxer']),
+    'Puppet-shutterbug': ('shutter', ['shutter']),
+    'Puppet-card-sharp': ('sharp', ['sharp']),
+    'Puppet-the-tail': ('tail', ['tail']),
+    'Puppet-vice-sergeant': ('vice', ['vice']),
+    'Puppet-the-cleaner': ('cleaner', ['cleaner']),
+    'Puppet-the-torch': ('torch', ['torch']),
+    'Puppet-collector': ('collector', ['collector']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip

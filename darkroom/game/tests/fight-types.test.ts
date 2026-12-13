@@ -24,7 +24,7 @@ describe('fight types', () => {
 
   it('witness: even-turn hits land on the witness, the Cleaner hunts a weak one, a downed witness loses the reward', () => {
     let f = begin({ encounter: 'cleaner' });
-    expect(f.ward).toEqual({ name: 'The witness', hp: 22, max: 22 });
+    expect(f.ward).toEqual({ name: 'The witness', hp: 26, max: 26 });
     // turn 1: the witness has fewer minutes than you, so the hunter goes for them
     f = shows(f, 'wire');
     expect(incoming(f)[0]!.witness).toBe(true);
@@ -32,7 +32,7 @@ describe('fight types', () => {
     const lost = f.minutesLost;
     f = end(f);
     expect(f.minutesLost).toBe(lost);
-    expect(f.ward!.hp).toBe(22 - 8);
+    expect(f.ward!.hp).toBe(26 - 8);
     f = tweak(f, (g) => { g.ward!.hp = 1; g.enemies[0]!.queue = ['wire']; });
     f = end(f);
     expect(f.ward!.down).toBe(true);

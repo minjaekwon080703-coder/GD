@@ -318,19 +318,19 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['counterpunch', {}]],
   },
   shutterbug: {
-    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [22, 30], puppet: 'shutter',
+    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'shutter',
     moves: [
       { id: 'flashbulb', name: 'Flashbulb', kind: 'other', fx: [{ k: 'flash', n: 1 }], text: 'Blinded: your next hand is 1 card short' },
       { id: 'elbow', name: 'Elbow', kind: 'swing', fx: [hit(5)], text: '5 minutes' },
       { id: 'snap', name: 'Got the shot', kind: 'run', fx: [{ k: 'heat', n: 1 }, { k: 'run' }], text: 'He runs with your picture: +1 Heat, and the reward goes with him' },
     ],
-    cycle: [['flashbulb'], ['elbow'], ['flashbulb'], ['elbow', { loop: 3 }], ['snap']],
+    cycle: [['flashbulb'], ['elbow'], ['flashbulb'], ['snap']],
   },
   'card-sharp': {
-    id: 'card-sharp', name: 'Card sharp', pool: 'grit', hp: [28, 38], puppet: 'sharp',
+    id: 'card-sharp', name: 'Card sharp', pool: 'grit', hp: [34, 46], puppet: 'sharp',
     moves: [
       { id: 'deal-you-in', name: 'Deal you in', kind: 'other', odds: 35, fx: [{ k: 'give', card: 'bad-hand', to: 'deck', temp: true }, hit(2)], text: "2 minutes, and a Bad hand joins your deck for this fight: it can't be played" },
-      { id: 'switchblade', name: 'Switchblade', kind: 'swing', odds: 35, fx: [hit(6)], text: '6 minutes' },
+      { id: 'switchblade', name: 'Switchblade', kind: 'swing', odds: 35, fx: [hit(7)], text: '7 minutes' },
       { id: 'palm-a-card', name: 'Palm a card', kind: 'grab', odds: 30, fx: [hit(2), { k: 'discardNext', n: 1 }], text: '2 minutes; discard one random card from your next hand' },
     ],
   },
@@ -345,10 +345,10 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   'vice-sergeant': {
-    id: 'vice-sergeant', name: 'Vice sergeant', pool: 'grit', hp: [46, 62], puppet: 'vice',
+    id: 'vice-sergeant', name: 'Vice sergeant', pool: 'grit', hp: [52, 68], puppet: 'vice',
     moves: [
       { id: 'frisk', name: 'Frisk', kind: 'grab', odds: 30, max: 2, fx: [{ k: 'frisk' }], text: `Takes one card from your next hand. Hurt him ${FIGHT.friskBack} in one turn to get it back` },
-      { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(7)], text: '7 minutes' },
+      { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(8)], text: '8 minutes' },
       { id: 'book-you', name: 'Book you', kind: 'other', odds: 25, max: 1, fx: [{ k: 'heat', n: 1 }, hit(3)], text: '3 minutes and +1 Heat' },
     ],
   },
@@ -416,7 +416,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'card-sharp': { id: 'card-sharp', name: 'Card sharp', kind: 'street', enemies: ['card-sharp'] },
   'the-tail': { id: 'the-tail', name: 'The Tail', kind: 'street', type: 'ambush', enemies: ['the-tail'] },
   'vice-sergeant': { id: 'vice-sergeant', name: 'Vice sergeant', kind: 'street', enemies: ['vice-sergeant'] },
-  cleaner: { id: 'cleaner', name: 'The Cleaner', kind: 'street', type: 'witness', witness: ['The witness', 22], enemies: ['cleaner'] },
+  cleaner: { id: 'cleaner', name: 'The Cleaner', kind: 'street', type: 'witness', witness: ['The witness', 26], enemies: ['cleaner'] },
   torch: { id: 'torch', name: 'The Torch', kind: 'street', type: 'timed', turns: 5, enemies: ['torch'] },
   collector: { id: 'collector', name: "Loan shark's collector", kind: 'street', enemies: ['collector'] },
 };

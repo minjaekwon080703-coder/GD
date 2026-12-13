@@ -62,3 +62,16 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - funeral-card.webp: built from the "Prayer card" card photo (Albrecht Dürer, Study of hands, 1506, public domain, see tools/card-art-heroes/sources.json n-prayer-card) on a mourning card, Special Elite type.
 - smokes.webp: cut out from the "Bummed smoke" card photo (see tools/card-art-heroes/sources.json j-bummed-smoke).
 - silhouette.webp: the same Abrams outline, repainted as a printed paper cutout (coat seams, hat band, back light, grain).
+
+## The 8 new enemies' puppets (Dec 13, 2026)
+Adobe Stock, free tier, licensed with the person's OK. Cut out with rembg (isnet-general-use), split into the knife man's
+joints and packed one atlas per puppet (art/blobs; boards art/boards/Puppet-<name>.dc.html; builder kept in project files darkroom/fight-types/tools/build.py).
+- Washed-up boxer: 313309185
+- Shutterbug: 399946237
+- Card sharp: 313100600
+- The Tail: 1984742753 (silhouette)
+- Vice sergeant: 361706012
+- The Cleaner: 288688746
+- The Torch: 563761445
+- Loan shark's collector: 271286490
+Also licensed but not used (wrong pose): 416697461, 445104820, 463923453.

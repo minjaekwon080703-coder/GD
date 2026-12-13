@@ -479,7 +479,7 @@ function oppHtml(s: Session, V: View): string {
     // notes under his strip
     const notes: [string, string][] = [];
     if (v.told.length > spots.length) notes.push(['bt', `AND <b>[${v.told.length - spots.length}]</b> MORE LIES`]);
-    if (V.base.ward && e.key === base.enemies[0]!.key) notes.push([`bt${V.base.ward.down ? ' neg' : ''}`, V.base.ward.down ? `${esc(V.base.ward.name.toUpperCase())} IS DOWN` : `${esc(V.base.ward.name.toUpperCase())} <b>[${V.base.ward.hp}]</b> OF ${V.base.ward.max}`]);
+    if (V.base.ward && e.key === base.enemies[0]!.key) notes.push([`bt${V.base.ward.down ? ' neg' : ''}`, V.base.ward.down ? 'WITNESS DOWN' : `WITNESS <b>[${V.base.ward.hp}]</b>`]);
     if (V.lawyerIn !== null) notes.push(['bt lie', `${V.base.bolting ? 'GONE IN' : 'LAWYER IN'} <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
     if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
     const b = base.enemies.find((x) => x.key === e.key);

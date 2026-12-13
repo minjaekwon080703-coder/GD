@@ -22,7 +22,11 @@ const SUS: Record<string, { clue: string; lies: string[] }> = {
   vivian: { clue: 'why-i-did-it', lies: ['good-man'] },
   whitcomb: { clue: 'when-i-did-it', lies: ['smooth-lie'] },
 };
-const STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
+const OLD_STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
+// NEWFOES=1 (Dec 13): the 3 new street enemies join the mix; from loop 4 the Tail (wary rule), from loop 5 one tonight card's enemy.
+const NEWFOES = process.env.NEWFOES === '1';
+const TONIGHT = ['vice-sergeant', 'cleaner', 'torch', 'collector'];
+const streetFor = (loop: number, seed: number): string[] => !NEWFOES ? OLD_STREET : [...OLD_STREET, 'washed-up-boxer', 'shutterbug', 'card-sharp', ...(loop >= 4 ? ['the-tail'] : []), ...(loop >= 5 ? [TONIGHT[(seed + loop) % TONIGHT.length]!, TONIGHT[(seed + loop) % TONIGHT.length]!] : [])];
 
 interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
 
@@ -49,6 +53,7 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
   // the plan: street fights between the suspects still holding a clue; after 3:15 the ending path if the accusation stands
   const want = Object.keys(SUS).filter((s) => !c.mems.has(SUS[s]!.clue));
   const plan: string[] = [];
+  const STREET = streetFor(loop, seed);
   let st = (seed + loop) % STREET.length;
   for (const s of want) { plan.push(STREET[st++ % STREET.length]!, s); }
   while (plan.length < 7) plan.push(STREET[st++ % STREET.length]!);

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>sharp, puppet</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@font-face{font-family:'Boston Traffic';src:url(../fonts/ce5ef62ca2fe6f88d771be8429a4dbf5.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'28 Days Later';src:url(../fonts/51be6e4f21e6ecefb34df48805c5ee32.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Top Secret';src:url(../fonts/b3f69b1ad8b68795d61ed740e48f7965.ttf) format('truetype');font-display:swap}
+body{margin:0;background:#202020}
+.g-sharp-root{transform-origin:430px 930px;rotate:0deg}
+.g-sharp-legF{transform-origin:386.7px 531.3px;rotate:0deg}
+.g-sharp-shinF{transform-origin:392.5px 704.3px;rotate:0deg}
+.g-sharp-legN{transform-origin:473.3px 531.3px;rotate:0deg}
+.g-sharp-shinN{transform-origin:473.3px 704.3px;rotate:0deg}
+.g-sharp-torso{transform-origin:430.0px 531.3px;rotate:0deg}
+.g-sharp-fu{transform-origin:363.7px 294.9px;rotate:0deg}
+.g-sharp-ff{transform-origin:381.0px 404.4px;rotate:0deg}
+.g-sharp-fh{transform-origin:484.8px 392.9px;rotate:0deg}
+.g-sharp-head{transform-origin:432.9px 266.0px;rotate:0deg}
+.g-sharp-nu{transform-origin:507.9px 294.9px;rotate:0deg}
+.g-sharp-nf{transform-origin:530.9px 410.2px;rotate:0deg}
+.g-sharp-nh{transform-origin:404.0px 387.1px;rotate:0deg}
+.g-sharp-sU{transform-origin:430.0px 531.3px;rotate:0deg}
+.g-sharp-sL{transform-origin:430.0px 531.3px;rotate:0deg}
+@keyframes i-sharp-root{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.g-sharp-root{animation:i-sharp-root 2.6s ease-in-out 0s infinite}
+@keyframes i-sharp-torso{0%,100%{rotate:0deg}50%{rotate:-1.4deg}}
+.g-sharp-torso{animation:i-sharp-torso 2.6s ease-in-out 0s infinite}
+@keyframes i-sharp-head{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.g-sharp-head{animation:i-sharp-head 3.8s ease-in-out -.6s infinite}
+@keyframes i-sharp-fu{0%,100%{rotate:0deg}50%{rotate:2deg}}
+.g-sharp-fu{animation:i-sharp-fu 2.6s ease-in-out -.4s infinite}
+@keyframes i-sharp-nu{0%,100%{rotate:0deg}50%{rotate:-2deg}}
+.g-sharp-nu{animation:i-sharp-nu 2.6s ease-in-out -.9s infinite}
+@keyframes i-sharp-nh{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.g-sharp-nh{animation:i-sharp-nh 2.0s ease-in-out 0s infinite}
+@keyframes i-sharp-sL{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.g-sharp-sL{animation:i-sharp-sL 3.1s ease-in-out -.9s infinite}
+@keyframes cut-sharp-legF{0%{rotate:0deg;--lift:0.0px}26%{rotate:0deg;--lift:0.0px}44%,58%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-legF{animation:cut-sharp-legF .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-shinF{0%{rotate:0deg;--lift:0.0px}26%{rotate:0deg;--lift:0.0px}44%,58%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-shinF{animation:cut-sharp-shinF .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-legN{0%{rotate:0deg;--lift:0.0px}26%{rotate:0deg;--lift:0.0px}44%,58%{rotate:17deg;--lift:1.5px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-legN{animation:cut-sharp-legN .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-shinN{0%{rotate:0deg;--lift:0.0px}26%{rotate:0deg;--lift:0.0px}44%,58%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-shinN{animation:cut-sharp-shinN .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-torso{0%{rotate:0deg;--lift:0.0px}26%{rotate:6deg;--lift:0.5px}44%,58%{rotate:-9deg;--lift:0.8px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-torso{animation:cut-sharp-torso .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-fu{0%{rotate:0deg;--lift:0.0px}26%{rotate:8deg;--lift:0.7px}44%,58%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-fu{animation:cut-sharp-fu .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-ff{0%{rotate:0deg;--lift:0.0px}26%{rotate:12deg;--lift:1.1px}44%,58%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-ff{animation:cut-sharp-ff .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-head{0%{rotate:0deg;--lift:0.0px}26%{rotate:3deg;--lift:0.3px}44%,58%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-head{animation:cut-sharp-head .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-nu{0%{rotate:0deg;--lift:0.0px}26%{rotate:-30deg;--lift:2.7px}44%,58%{rotate:62deg;--lift:5.6px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-nu{animation:cut-sharp-nu .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-nf{0%{rotate:0deg;--lift:0.0px}26%{rotate:56deg;--lift:5.0px}44%,58%{rotate:-34deg;--lift:3.1px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-nf{animation:cut-sharp-nf .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-nh{0%{rotate:0deg;--lift:0.0px}26%{rotate:16deg;--lift:1.4px}44%,58%{rotate:-28deg;--lift:2.5px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-nh{animation:cut-sharp-nh .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-sU{0%{rotate:0deg;--lift:0.0px}26%{rotate:-1.3deg;--lift:0.1px}44%,58%{rotate:2deg;--lift:0.2px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-sU{animation:cut-sharp-sU .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-sL{0%{rotate:0deg;--lift:0.0px}26%{rotate:0deg;--lift:0.0px}44%,58%{rotate:-5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.cut .g-sharp-sL{animation:cut-sharp-sL .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes cut-sharp-root{0%{rotate:0deg;translate:0 0}26%{rotate:0deg;translate:6px 0}44%,58%{rotate:0deg;translate:-24px 0}100%{rotate:0deg;translate:0 0}}
+.cut .g-sharp-root{animation:cut-sharp-root .8s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes feint-sharp-legF{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-7deg;--lift:0.6px}58%,74%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-legF{animation:feint-sharp-legF 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-legN{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:13deg;--lift:1.2px}58%,74%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-legN{animation:feint-sharp-legN 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-shinN{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-5deg;--lift:0.4px}58%,74%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-shinN{animation:feint-sharp-shinN 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-torso{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-6deg;--lift:0.5px}58%,74%{rotate:7deg;--lift:0.6px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-torso{animation:feint-sharp-torso 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-fu{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:0deg;--lift:0.0px}58%,74%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-fu{animation:feint-sharp-fu 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-ff{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:0deg;--lift:0.0px}58%,74%{rotate:16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-ff{animation:feint-sharp-ff 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-head{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-2deg;--lift:0.2px}58%,74%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-head{animation:feint-sharp-head 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-nu{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:32deg;--lift:2.9px}58%,74%{rotate:-16deg;--lift:1.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-nu{animation:feint-sharp-nu 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-nf{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-10deg;--lift:0.9px}58%,74%{rotate:38deg;--lift:3.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-nf{animation:feint-sharp-nf 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-nh{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-10deg;--lift:0.9px}58%,74%{rotate:10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-nh{animation:feint-sharp-nh 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-sU{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:1.3deg;--lift:0.1px}58%,74%{rotate:-0.9deg;--lift:0.1px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-sU{animation:feint-sharp-sU 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-sL{0%{rotate:0deg;--lift:0.0px}28%,40%{rotate:-3deg;--lift:0.3px}58%,74%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.feint .g-sharp-sL{animation:feint-sharp-sL 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes feint-sharp-root{0%{rotate:0deg;translate:0 0}28%,40%{rotate:0deg;translate:-18px 0}58%,74%{rotate:0deg;translate:8px 0}100%{rotate:0deg;translate:0 0}}
+.feint .g-sharp-root{animation:feint-sharp-root 1.3s ease-in-out 0.00s 1 backwards}
+@keyframes lunge-sharp-legF{0%{rotate:0deg;--lift:0.0px}22%{rotate:0deg;--lift:0.0px}42%,64%{rotate:-24deg;--lift:2.2px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-legF{animation:lunge-sharp-legF 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-shinF{0%{rotate:0deg;--lift:0.0px}22%{rotate:0deg;--lift:0.0px}42%,64%{rotate:13deg;--lift:1.2px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-shinF{animation:lunge-sharp-shinF 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-legN{0%{rotate:0deg;--lift:0.0px}22%{rotate:0deg;--lift:0.0px}42%,64%{rotate:37deg;--lift:3.3px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-legN{animation:lunge-sharp-legN 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-shinN{0%{rotate:0deg;--lift:0.0px}22%{rotate:0deg;--lift:0.0px}42%,64%{rotate:-18deg;--lift:1.6px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-shinN{animation:lunge-sharp-shinN 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-torso{0%{rotate:0deg;--lift:0.0px}22%{rotate:6deg;--lift:0.5px}42%,64%{rotate:-19deg;--lift:1.7px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-torso{animation:lunge-sharp-torso 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-fu{0%{rotate:0deg;--lift:0.0px}22%{rotate:8deg;--lift:0.7px}42%,64%{rotate:-36deg;--lift:3.2px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-fu{animation:lunge-sharp-fu 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-ff{0%{rotate:0deg;--lift:0.0px}22%{rotate:12deg;--lift:1.1px}42%,64%{rotate:-26deg;--lift:2.3px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-ff{animation:lunge-sharp-ff 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-head{0%{rotate:0deg;--lift:0.0px}22%{rotate:3deg;--lift:0.3px}42%,64%{rotate:-1deg;--lift:0.1px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-head{animation:lunge-sharp-head 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-nu{0%{rotate:0deg;--lift:0.0px}22%{rotate:-30deg;--lift:2.7px}42%,64%{rotate:84deg;--lift:7.0px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-nu{animation:lunge-sharp-nu 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-nf{0%{rotate:0deg;--lift:0.0px}22%{rotate:56deg;--lift:5.0px}42%,64%{rotate:-38deg;--lift:3.4px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-nf{animation:lunge-sharp-nf 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-nh{0%{rotate:0deg;--lift:0.0px}22%{rotate:16deg;--lift:1.4px}42%,64%{rotate:-12deg;--lift:1.1px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-nh{animation:lunge-sharp-nh 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-sU{0%{rotate:0deg;--lift:0.0px}22%{rotate:-1.3deg;--lift:0.1px}42%,64%{rotate:4.5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-sU{animation:lunge-sharp-sU 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-sL{0%{rotate:0deg;--lift:0.0px}22%{rotate:0deg;--lift:0.0px}42%,64%{rotate:-8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.lunge .g-sharp-sL{animation:lunge-sharp-sL 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes lunge-sharp-root{0%{rotate:0deg;translate:0 0}22%{rotate:0deg;translate:10px 0}42%,64%{rotate:0deg;translate:-52px 0}100%{rotate:0deg;translate:0 0}}
+.lunge .g-sharp-root{animation:lunge-sharp-root 1.1s cubic-bezier(.2,.8,.2,1) 0.00s 1 backwards}
+@keyframes twist-sharp-legF{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-14deg;--lift:1.3px}50%,74%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-legF{animation:twist-sharp-legF 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-shinF{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:7deg;--lift:0.6px}50%,74%{rotate:7deg;--lift:0.6px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-shinF{animation:twist-sharp-shinF 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-legN{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:23deg;--lift:2.1px}50%,74%{rotate:23deg;--lift:2.1px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-legN{animation:twist-sharp-legN 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-shinN{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-10deg;--lift:0.9px}50%,74%{rotate:-10deg;--lift:0.9px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-shinN{animation:twist-sharp-shinN 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-torso{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-11deg;--lift:1.0px}50%,74%{rotate:-11deg;--lift:1.0px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-torso{animation:twist-sharp-torso 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-head{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-3deg;--lift:0.3px}50%,74%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-head{animation:twist-sharp-head 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-nu{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:70deg;--lift:6.3px}50%,74%{rotate:70deg;--lift:6.3px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-nu{animation:twist-sharp-nu 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-nf{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-32deg;--lift:2.9px}50%,74%{rotate:-26deg;--lift:2.3px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-nf{animation:twist-sharp-nf 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-nh{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:0deg;--lift:0.0px}50%,74%{rotate:-56deg;--lift:5.0px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-nh{animation:twist-sharp-nh 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-sU{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:4.1deg;--lift:0.4px}50%,74%{rotate:4.1deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-sU{animation:twist-sharp-sU 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-sL{0%{rotate:0deg;--lift:0.0px}24%,36%{rotate:-3deg;--lift:0.3px}50%,74%{rotate:-3deg;--lift:0.3px}100%{rotate:0deg;--lift:0.0px}}
+.twist .g-sharp-sL{animation:twist-sharp-sL 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes twist-sharp-root{0%{rotate:0deg;translate:0 0}24%,74%{rotate:0deg;translate:-30px 0}100%{rotate:0deg;translate:0 0}}
+.twist .g-sharp-root{animation:twist-sharp-root 1.4s cubic-bezier(.3,.6,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-legF{0%{rotate:0deg;--lift:0.0px}18%{rotate:-8deg;--lift:0.7px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-legF{animation:hit-sharp-legF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-shinF{0%{rotate:0deg;--lift:0.0px}18%{rotate:7deg;--lift:0.6px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-shinF{animation:hit-sharp-shinF .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-legN{0%{rotate:0deg;--lift:0.0px}18%{rotate:13deg;--lift:1.2px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-legN{animation:hit-sharp-legN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-shinN{0%{rotate:0deg;--lift:0.0px}18%{rotate:6deg;--lift:0.5px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-shinN{animation:hit-sharp-shinN .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-torso{0%{rotate:0deg;--lift:0.0px}18%{rotate:20deg;--lift:1.8px}50%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-torso{animation:hit-sharp-torso .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-fu{0%{rotate:0deg;--lift:0.0px}18%{rotate:-38deg;--lift:3.4px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-fu{animation:hit-sharp-fu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-ff{0%{rotate:0deg;--lift:0.0px}18%{rotate:-50deg;--lift:4.5px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-ff{animation:hit-sharp-ff .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-head{0%{rotate:0deg;--lift:0.0px}18%{rotate:19deg;--lift:1.7px}50%{rotate:7deg;--lift:0.6px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-head{animation:hit-sharp-head .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-nu{0%{rotate:0deg;--lift:0.0px}18%{rotate:-42deg;--lift:3.8px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-nu{animation:hit-sharp-nu .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-nf{0%{rotate:0deg;--lift:0.0px}18%{rotate:-30deg;--lift:2.7px}50%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-nf{animation:hit-sharp-nf .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-sU{0%{rotate:0deg;--lift:0.0px}18%{rotate:-5deg;--lift:0.4px}50%{rotate:-7.4deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-sU{animation:hit-sharp-sU .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-sL{0%{rotate:0deg;--lift:0.0px}18%{rotate:9deg;--lift:0.8px}50%{rotate:-5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.hit .g-sharp-sL{animation:hit-sharp-sL .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+@keyframes hit-sharp-root{0%{rotate:0deg;translate:0 0}18%{rotate:0deg;translate:30px 0}50%{rotate:0deg;translate:8px 0}100%{rotate:0deg;translate:0 0}}
+.hit .g-sharp-root{animation:hit-sharp-root .9s cubic-bezier(.2,.7,.3,1) 0.00s 1 backwards}
+
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.scraps{position:absolute;inset:0}
+.scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.hit .scrap{animation-name:scrap;animation-duration:.8s;animation-timing-function:cubic-bezier(.15,.7,.3,1);animation-iteration-count:1;animation-fill-mode:both}
+@keyframes scrap{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+.ctl:hover .strip{translate:0 -3px}.strip{transition:translate .15s ease-out}
+.ctl:focus-visible{outline:2px solid #b3b3b3;outline-offset:4px}
+@media (prefers-reduced-motion: reduce){.g,.pc,.scrap,.prop{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 800px; height: 960px; overflow: hidden; background: #202020; font-family: 'Boston Traffic', 'Courier New', monospace; color: #c5c5c5">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 55% 35%, #282828 0%, #1c1c1c 100%)"></div><img aria-hidden="true" src="../blobs/a1efd82e218c833993d8088336631227.webp" alt="" style="position: absolute; left: 40px; top: 80px; width: 740px; height: 400px; transform: rotate(3deg) scaleX(-1); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><img aria-hidden="true" src="../blobs/b1b9b92c5233f1a2b790dcc788faee1c.webp" alt="" style="position: absolute; left: 560px; top: 250px; width: 220px; height: 430px; transform: rotate(4deg) scaleX(-1); filter: drop-shadow(0 10px 12px rgba(0,0,0,0.75))"><div aria-hidden="true" style="position: absolute; left: 24px; top: 640px; width: 260px; transform: rotate(2deg); filter: drop-shadow(0 6px 8px rgba(0,0,0,0.7))"><div style="box-sizing: border-box; padding: 10px 14px 12px; background: #999999; clip-path: polygon(0.0% 2.8%, 2.8% 1.9%, 6.4% 1.1%, 10.0% 1.9%, 13.6% 2.2%, 17.8% 1.3%, 21.8% 0.7%, 27.1% 0.0%, 33.6% 2.2%, 40.2% 1.0%, 43.4% 2.1%, 49.2% 2.6%, 53.2% 0.6%, 60.1% 1.1%, 65.5% 1.9%, 69.3% 0.8%, 74.6% 1.5%, 77.9% 2.9%, 84.2% 1.3%, 90.8% 2.4%, 95.2% 1.3%, 99.4% 0.0%, 98.5% 4.3%, 97.9% 10.0%, 99.0% 17.0%, 98.1% 20.8%, 99.5% 27.3%, 99.6% 34.1%, 98.4% 39.5%, 98.6% 45.3%, 98.7% 50.8%, 98.5% 55.0%, 98.5% 60.5%, 98.6% 67.5%, 99.6% 74.7%, 99.7% 81.4%, 99.3% 85.3%, 97.8% 90.9%, 99.6% 95.6%, 100.0% 99.0%, 93.2% 97.6%, 90.4% 97.3%, 85.5% 97.0%, 82.0% 97.2%, 77.8% 99.5%, 71.7% 99.7%, 65.7% 99.3%, 59.0% 98.2%, 55.3% 98.1%, 49.2% 97.5%, 44.5% 99.6%, 38.0% 98.9%, 34.9% 99.9%, 28.6% 98.3%, 23.9% 98.3%, 20.7% 98.2%, 14.1% 98.2%, 11.1% 98.8%, 4.4% 98.9%, 2.0% 100.0%, 1.8% 95.9%, 0.7% 91.2%, 0.9% 84.0%, 1.7% 77.9%, 1.8% 73.0%, 1.9% 68.8%, 0.9% 64.7%, 1.9% 57.9%, 2.1% 52.3%, 0.9% 47.1%, 0.9% 42.3%, 1.1% 37.5%, 0.5% 33.9%, 2.0% 28.2%, 1.5% 23.1%, 0.1% 16.8%, 0.6% 11.6%, 2.0% 8.5%, 1.9% 3.3%)"><div style="font-family: '28 Days Later', 'Courier New', monospace; font-size: 27px; line-height: 0.95; color: #222222; letter-spacing: 1px">CARD CHEAT RUN<br>OUT OF DOWNTOWN</div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px"><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div><div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div><div style="height: 2px; margin: 5px 0; background: #404040"></div></div></div></div></div><div aria-hidden="true" style="position: absolute; left: 60px; top: -80px; width: 280px; height: 230px; background: #823632; opacity: 0.12; clip-path: polygon(95.8% 50.0%, 92.4% 60.4%, 93.0% 72.6%, 83.4% 79.5%, 73.2% 83.6%, 65.1% 89.8%, 55.9% 98.4%, 44.9% 91.7%, 33.3% 94.0%, 22.8% 89.4%, 18.4% 78.0%, 13.9% 68.9%, 9.0% 60.1%, 7.3% 50.0%, 6.9% 39.4%, 13.6% 30.9%, 15.9% 19.8%, 22.9% 10.8%, 35.5% 11.8%, 44.8% 7.3%, 56.0% 0.5%, 64.6% 11.6%, 74.2% 15.0%, 85.5% 18.5%, 92.1% 27.9%, 98.5% 38.0%)"></div><div aria-hidden="true" style="position: absolute; left: -20px; top: 876px; width: 860px; height: 110px; background: #1a1a1a; clip-path: polygon(0.0% 7.2%, 3.7% 1.9%, 6.4% 7.5%, 10.6% 0.5%, 16.4% 3.6%, 19.3% 10.4%, 22.6% 6.2%, 26.8% 11.9%, 29.1% 6.5%, 31.6% 7.6%, 34.5% 9.9%, 37.2% 11.9%, 42.3% 10.7%, 45.6% 11.2%, 47.8% 6.0%, 50.5% 0.2%, 56.0% 2.0%, 58.6% 9.0%, 62.8% 6.8%, 66.4% 6.9%, 68.9% 6.7%, 73.5% 0.3%, 78.9% 8.3%, 83.0% 11.1%, 86.8% 11.7%, 89.4% 5.2%, 94.4% 11.3%, 97.9% 2.7%, 100.0% 0.0%, 100.0% 3.4%, 100.0% 6.6%, 100.0% 9.4%, 100.0% 15.1%, 100.0% 19.5%, 100.0% 22.3%, 100.0% 26.1%, 100.0% 28.6%, 100.0% 31.2%, 100.0% 34.6%, 100.0% 37.4%, 100.0% 41.8%, 100.0% 47.0%, 100.0% 50.2%, 100.0% 53.0%, 100.0% 57.5%, 100.0% 60.1%, 100.0% 65.1%, 100.0% 69.1%, 100.0% 71.5%, 100.0% 76.1%, 100.0% 80.0%, 100.0% 83.1%, 100.0% 87.0%, 100.0% 90.0%, 100.0% 93.4%, 100.0% 98.1%, 100.0% 100.0%, 95.4% 100.0%, 91.5% 100.0%, 87.9% 100.0%, 82.4% 100.0%, 78.9% 100.0%, 75.8% 100.0%, 72.5% 100.0%, 68.5% 100.0%, 63.8% 100.0%, 60.0% 100.0%, 56.8% 100.0%, 51.5% 100.0%, 49.0% 100.0%, 44.6% 100.0%, 41.6% 100.0%, 36.9% 100.0%, 32.9% 100.0%, 30.5% 100.0%, 26.2% 100.0%, 20.8% 100.0%, 15.8% 100.0%, 12.8% 100.0%, 10.3% 100.0%, 7.8% 100.0%, 3.6% 100.0%, 0.5% 100.0%, 0.0% 100.0%, 0.0% 96.5%, 0.0% 93.0%, 0.0% 89.8%, 0.0% 84.4%, 0.0% 79.6%, 0.0% 75.0%, 0.0% 69.9%, 0.0% 67.6%, 0.0% 64.8%, 0.0% 60.3%, 0.0% 56.3%, 0.0% 53.1%, 0.0% 47.7%, 0.0% 42.9%, 0.0% 40.7%, 0.0% 35.5%, 0.0% 32.2%, 0.0% 29.2%, 0.0% 24.9%, 0.0% 19.2%, 0.0% 15.9%, 0.0% 11.4%, 0.0% 7.0%, 0.0% 3.4%)"></div><div aria-hidden="true" class="pz {{animClass}}" style="position: absolute; left: 0; top: 0; width: 800px; height: 960px"><div aria-hidden="true" class="pm" style="position: absolute; left: 40px; top: 0px; width: 800px; height: 960px"><div aria-hidden="true" style="position: absolute; left: 260px; top: 908px; width: 340px; height: 30px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,0.9), rgba(0,0,0,0))"></div><div class="g g-sharp-root"><div class="g g-sharp-legF"><div class="pc sharp-thighF" style="left: 329px; top: 522px; width: 117px; height: 197px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -2px -373px / 550px 608px no-repeat"></div><div class="brad" style="left: 382.7px; top: 527.3px"></div><div class="g g-sharp-shinF"><div class="pc sharp-shinF" style="left: 347px; top: 692px; width: 99px; height: 246px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -192px -2px / 550px 608px no-repeat"></div><div class="brad" style="left: 388.5px; top: 700.3px"></div></div></div><div class="g g-sharp-legN"><div class="pc sharp-thighN" style="left: 420px; top: 520px; width: 80px; height: 199px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -373px -2px / 550px 608px no-repeat"></div><div class="brad" style="left: 469.3px; top: 527.3px"></div><div class="g g-sharp-shinN"><div class="pc sharp-shinN" style="left: 422px; top: 693px; width: 78px; height: 219px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -293px -2px / 550px 608px no-repeat"></div><div class="brad" style="left: 469.3px; top: 700.3px"></div></div></div><div class="g g-sharp-torso"><div class="g g-sharp-fu"><div class="pc sharp-upperF" style="left: 321px; top: 280px; width: 71px; height: 156px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -121px -373px / 550px 608px no-repeat"></div><div class="g g-sharp-ff"><div class="pc sharp-foreF" style="left: 375px; top: 384px; width: 113px; height: 34px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -2px -572px / 550px 608px no-repeat"></div><div class="brad" style="left: 377.0px; top: 400.4px"></div><div class="g g-sharp-fh"><div class="pc sharp-fistF" style="left: 472px; top: 358px; width: 62px; height: 50px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -481px -373px / 550px 608px no-repeat"></div><div class="brad" style="left: 480.8px; top: 388.9px"></div></div></div></div><div class="pc sharp-torso" style="left: 331px; top: 259px; width: 188px; height: 369px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -2px -2px / 550px 608px no-repeat"></div><div class="brad" style="left: 359.7px; top: 290.9px"></div><div class="brad" style="left: 428.9px; top: 262.0px"></div><div class="g g-sharp-sU"><div class="g g-sharp-sL"><img class="pc sharp-skirtL" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" style="left: 0px; top: 0px; width: 1px; height: 1px"></div><img class="pc sharp-skirtU pc-seam" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" style="left: 0px; top: 0px; width: 1px; height: 1px"><div class="brad" style="left: 426.0px; top: 527.3px"></div><div class="brad" style="left: 426.0px; top: 527.3px"></div></div><div class="g g-sharp-head"><div class="pc sharp-head" style="left: 378px; top: 164px; width: 75px; height: 114px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -250px -373px / 550px 608px no-repeat"></div></div><div class="g g-sharp-nu"><div class="pc sharp-upperN" style="left: 487px; top: 306px; width: 54px; height: 133px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -194px -373px / 550px 608px no-repeat"></div><div class="brad" style="left: 503.9px; top: 290.9px"></div><div class="g g-sharp-nf"><div class="pc sharp-foreN" style="left: 469px; top: 391px; width: 70px; height: 51px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -409px -373px / 550px 608px no-repeat"></div><div class="brad" style="left: 526.9px; top: 406.2px"></div><div class="g g-sharp-nh"><img class="pc sharp-sharp" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" style="left: 0px; top: 0px; width: 1px; height: 1px"><div class="pc sharp-fistN" style="left: 320px; top: 336px; width: 80px; height: 97px; background: url(../blobs/7c4e42b26ab9e9f7fa5f2464eb0d607f.webp) -327px -373px / 550px 608px no-repeat"></div><div class="brad" style="left: 400.0px; top: 383.1px"></div></div></div></div></div></div><div class="scraps"><div class="scrap" style="left: 430px; top: 196px; width: 16px; height: 11px; --dx: 63px; --dy: -129px; --r: -218deg; animation-delay: 0.02s; background: #6d2b28; clip-path: polygon(81.9% 50.0%, 81.6% 76.5%, 56.5% 86.8%, 34.6% 76.7%, 12.3% 63.7%, 24.0% 40.5%, 28.5% 12.7%, 58.0% 4.6%, 79.0% 25.7%)"></div><div class="scrap" style="left: 425px; top: 214px; width: 10px; height: 10px; --dx: 85px; --dy: -120px; --r: -207deg; animation-delay: 0.03s; background: #823632; clip-path: polygon(88.4% 50.0%, 86.5% 80.6%, 54.8% 77.3%, 30.8% 83.3%, 18.3% 61.5%, 11.7% 36.1%, 26.3% 9.0%, 58.6% 1.1%, 88.3% 17.9%)"></div><div class="scrap" style="left: 438px; top: 207px; width: 14px; height: 9px; --dx: 75px; --dy: 74px; --r: 116deg; animation-delay: 0.07s; background: #823632; clip-path: polygon(88.1% 50.0%, 85.3% 79.6%, 56.7% 88.1%, 32.4% 80.4%, 15.8% 62.4%, 7.2% 34.4%, 28.7% 13.1%, 58.4% 2.6%, 76.7% 27.6%)"></div><div class="scrap" style="left: 446px; top: 215px; width: 15px; height: 10px; --dx: 93px; --dy: -41px; --r: 135deg; animation-delay: 0.04s; background: #6d2b28; clip-path: polygon(89.6% 50.0%, 88.3% 82.1%, 58.4% 97.6%, 28.0% 88.2%, 10.0% 64.6%, 14.8% 37.2%, 29.0% 13.6%, 56.3% 14.1%, 77.3% 27.1%)"></div><div class="scrap" style="left: 443px; top: 213px; width: 12px; height: 8px; --dx: 113px; --dy: 110px; --r: -49deg; animation-delay: 0.08s; background: #823632; clip-path: polygon(81.5% 50.0%, 75.8% 71.6%, 57.2% 90.6%, 28.7% 86.9%, 13.6% 63.2%, 13.1% 36.6%, 29.7% 14.9%, 56.9% 10.9%, 78.5% 26.1%)"></div><div class="scrap" style="left: 429px; top: 210px; width: 14px; height: 9px; --dx: 69px; --dy: -85px; --r: 51deg; animation-delay: 0.04s; background: #823632; clip-path: polygon(96.5% 50.0%, 72.2% 68.6%, 55.0% 78.6%, 25.4% 92.6%, 7.3% 65.6%, 13.1% 36.6%, 33.1% 20.6%, 57.8% 5.6%, 81.6% 23.5%)"></div><div class="scrap" style="left: 442px; top: 194px; width: 15px; height: 13px; --dx: 32px; --dy: -138px; --r: -182deg; animation-delay: 0.06s; background: #6d2b28; clip-path: polygon(87.9% 50.0%, 77.4% 73.0%, 56.3% 85.7%, 31.5% 82.1%, 14.3% 63.0%, 13.8% 36.8%, 26.6% 9.5%, 56.7% 11.8%, 76.5% 27.7%)"></div><div class="scrap" style="left: 427px; top: 191px; width: 9px; height: 10px; --dx: 150px; --dy: -7px; --r: 75deg; animation-delay: 0.01s; background: #823632; clip-path: polygon(89.9% 50.0%, 81.9% 76.8%, 56.0% 84.1%, 32.0% 81.1%, 22.8% 59.9%, 22.0% 39.8%, 28.8% 13.2%, 55.1% 21.1%, 73.1% 30.6%)"></div><div class="scrap" style="left: 440px; top: 209px; width: 12px; height: 10px; --dx: 107px; --dy: 25px; --r: -108deg; animation-delay: 0.03s; background: #823632; clip-path: polygon(79.4% 50.0%, 85.9% 80.1%, 57.8% 94.1%, 26.1% 91.4%, 17.0% 62.0%, 17.5% 38.2%, 28.8% 13.2%, 55.7% 17.7%, 83.5% 21.9%)"></div></div></div></div><div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(ellipse 70% 60% at 90% 4%, rgba(120,43,41,0.21) 0%, rgba(120,43,41,0.08) 45%, rgba(0,0,0,0) 72%)"></div><div style="position: absolute; left: 22px; top: 838px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px"><div style="transform: rotate(-2deg); filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><h1 style="margin: 0; padding: 8px 16px 6px; background: #b8b8b8; color: #222222; font-family: '28 Days Later', 'Courier New', monospace; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: 1px; clip-path: polygon(0.0% 4.7%, 4.5% 2.6%, 11.4% 4.4%, 16.7% 1.9%, 24.9% 1.3%, 28.3% 9.0%, 34.6% 7.8%, 40.0% 0.2%, 45.6% 5.4%, 52.3% 0.4%, 58.7% 0.7%, 67.0% 6.7%, 75.5% 7.2%, 82.7% 5.3%, 89.9% 4.0%, 93.9% 3.1%, 100.0% 0.0%, 100.0% 5.5%, 100.0% 13.3%, 100.0% 20.8%, 100.0% 25.1%, 100.0% 33.7%, 100.0% 40.6%, 100.0% 47.6%, 100.0% 53.4%, 100.0% 61.0%, 100.0% 66.0%, 100.0% 70.2%, 100.0% 75.7%, 100.0% 80.6%, 100.0% 89.2%, 100.0% 94.6%, 100.0% 96.3%, 94.5% 96.3%, 88.5% 97.5%, 83.9% 95.4%, 78.5% 91.9%, 71.1% 97.1%, 62.7% 97.2%, 58.3% 93.8%, 53.2% 91.5%, 45.0% 98.8%, 37.7% 97.2%, 32.4% 94.8%, 27.2% 98.2%, 23.2% 98.5%, 14.9% 97.9%, 6.4% 92.9%, 1.8% 93.4%, 0.0% 100.0%, 0.0% 93.2%, 0.0% 85.9%, 0.0% 77.5%, 0.0% 70.8%, 0.0% 65.9%, 0.0% 57.5%, 0.0% 50.5%, 0.0% 42.6%, 0.0% 38.7%, 0.0% 33.3%, 0.0% 29.8%, 0.0% 23.0%, 0.0% 14.5%, 0.0% 9.9%, 0.0% 1.3%)">Knife man</h1></div><div style="transform: rotate(3deg); margin-left: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.6))"><p style="margin: 0; padding: 6px 12px 5px; background: #a4a4a4; color: #272727; font-family: 'Top Secret', 'Courier New', monospace; font-size: 15px; letter-spacing: 1px; clip-path: polygon(1.7% 0.6%, 96.8% 2.3%, 97.1% 96.5%, 2.7% 97.2%)">[STREET]</p></div></div><nav aria-label="Moves" style="position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><button class="ctl" onClick="{{cut}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(3.5% 2.0%, 97.7% 1.4%, 96.3% 97.5%, 1.7% 96.6%)">CUT</span></span></button><button class="ctl" onClick="{{feint}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.7% 2.1%, 97.2% 2.8%, 96.5% 98.4%, 2.2% 98.7%)">FEINT</span></span></button><button class="ctl" onClick="{{lunge}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -1deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b2b2b2; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(2.6% 3.0%, 97.9% 0.9%, 96.9% 96.2%, 1.1% 98.3%)">LUNGE</span></span></button><button class="ctl" onClick="{{twist}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: -2deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #b8b8b8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(0.2% 2.6%, 97.9% 0.6%, 99.1% 99.3%, 1.8% 99.3%)">TWIST</span></span></button><button class="ctl" onClick="{{hit}}" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer"><span class="strip" style="display: block; rotate: 1.5deg; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.6))"><span style="display: block; padding: 7px 13px 6px; background: #a8a8a8; color: #242424; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 18px; line-height: 1; clip-path: polygon(0.4% 2.0%, 99.4% 3.5%, 96.0% 99.4%, 1.9% 96.4%)">TAKE A HIT</span></span></button></nav>
+<div aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 72% at 52% 40%, rgba(0,0,0,0) 50%, rgba(0,0,0,0.66) 100%)"></div>
+<svg aria-hidden="true" width="800" height="960" viewBox="0 0 800 960" style="position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay"><filter id="ngrain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter><rect width="800" height="960" filter="url(#ngrain)"></rect></svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":800,"height":960}}'>
+class Component extends DCLogic {
+componentWillUnmount() {
+if (this._t) clearTimeout(this._t);
+}
+play(name, ms) {
+if (this._t) clearTimeout(this._t);
+this.setState({ anim: '' });
+requestAnimationFrame(() => {
+this.setState({ anim: name });
+this._t = setTimeout(() => this.setState({ anim: '' }), ms);
+});
+}
+renderVals() {
+const st = this.state || {};
+return {
+animClass: st.anim || '',
+cut: () => this.play('cut', 860),
+feint: () => this.play('feint', 1360),
+lunge: () => this.play('lunge', 1160),
+twist: () => this.play('twist', 1460),
+hit: () => this.play('hit', 960),
+};
+}
+}
+</script>
+</body>
+</html>
