@@ -20,7 +20,9 @@ const INLINE = ['game/ray/call-hand.webp', 'game/nora/call-hand.webp', 'game/joh
   // each hero room's own wall, floor, door, window view, chair and desk (Wikimedia Commons PD/CC0, Dec 11)
   'game/ray/room/wall.webp', 'game/ray/room/floor.webp', 'game/ray/room/door.webp', 'game/ray/room/window.webp', 'game/john/room/wall.webp', 'game/john/room/floor.webp', 'game/john/room/door.webp', 'game/john/room/window.webp', 'game/nora/room/wall.webp', 'game/nora/room/floor.webp', 'game/nora/room/door.webp', 'game/nora/room/window.webp', 'game/pruitt/room/wall.webp', 'game/pruitt/room/floor.webp', 'game/pruitt/room/door.webp', 'game/pruitt/room/window.webp', 'game/ray/room/chair.webp', 'game/nora/room/chair.webp', 'game/pruitt/room/chair.webp', 'game/john/room/stool.webp', 'game/nora/room/desk.webp', 'game/pruitt/room/desk.webp', 'game/pruitt/room/envelope.webp',
   // the Flashback cut scene's own prints (Dec 11)
-  'game/flashback/table.webp', 'game/flashback/courier.webp', 'game/flashback/studio.webp', 'game/flashback/court.webp', 'game/flashback/backroom.webp', 'game/flashback/police.webp', 'game/flashback/visit.webp', 'game/flashback/morgue.webp', 'game/flashback/bench.webp'];
+  'game/flashback/table.webp', 'game/flashback/courier.webp', 'game/flashback/studio.webp', 'game/flashback/court.webp', 'game/flashback/backroom.webp', 'game/flashback/police.webp', 'game/flashback/visit.webp', 'game/flashback/morgue.webp', 'game/flashback/bench.webp',
+  // the first-person interrogation hands (Dec 13)
+  'game/fp/fp-a-l.webp', 'game/fp/fp-a-r.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {

@@ -663,7 +663,7 @@ function fpHandHtml(f: Fight): string {
     const up = FP.grip * FP.scale;   // a little way up the card's outer side
     const x = p.x + side * half * Math.cos(rad) + up * Math.sin(rad), y = FP.bottom + p.y + side * half * Math.sin(rad) - up * Math.cos(rad);
     const lr = side < 0 ? 'l' : 'r';
-    return `<div class="fp-hand fp-${lr}" aria-hidden="true" style="left:${Math.round(x)}px;top:${Math.round(y)}px;rotate:${p.r.toFixed(1)}deg"><img src="game/fp/fp-${FP_LOOK}-${lr}.webp" alt=""></div>`;
+    return `<div class="fp-hand fp-${lr}" aria-hidden="true" style="left:${Math.round(x)}px;top:${Math.round(y)}px;rotate:${p.r.toFixed(1)}deg"><img src="${lr === 'l' ? 'game/fp/fp-a-l.webp' : 'game/fp/fp-a-r.webp'}" alt=""></div>`;
   };
   return `<div class="fp-hands fp-look-${FP_LOOK}">${end(0, -1)}${cards}${end(n - 1, 1)}</div>`;
 }
