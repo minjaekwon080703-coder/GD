@@ -17,7 +17,7 @@ describe('dawn and the next loop', () => {
     const next = nextNight(over, over.seed);
     expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5, nobody: over.run.nobody, side: over.run.side, craneDied: true });
     expect(over.run.nobody).toBeGreaterThanOrEqual(1); // tonight's killer stays the same from loop to loop
-    expect(next.cash).toBe(NIGHT.startCash); expect(next.heat).toBe(0); expect(next.coffee).toBe(0); expect(next.clock).toBe(0);
+    expect(next.cash).toBe(NIGHT.startCash); expect(next.heat).toBe(1); /* loop 2: PATROLS OUT */ expect(next.coffee).toBe(0); expect(next.clock).toBe(0);
     expect(next.items).toEqual([]); expect(next.keepsakes).toEqual(['lighter']);
     expect(next.deck.map((c) => c.id)).not.toContain('wound'); expect(next.deck.some((c) => c.up)).toBe(false); expect(next.deck.length).toBe(12);
     expect(next.row).toBe(0); expect(next.flashbackTaken).toBe(false);
@@ -88,15 +88,7 @@ describe('the test panel', () => {
   });
 });
 
-describe('coffee in a fight', () => {
-  it('is 1 Nerve on the spot and the cup is gone', () => {
-    const n = visit(night(), 'fight', 'docks', (c) => { c.items = ['coffee']; });
-    const before = n.fight!.nerve;
-    const after = go(n, { t: 'fightItem', id: 'coffee' });
-    expect(after.fight!.nerve).toBe(before + 1); expect(after.items).toEqual([]);
-    expect(bad(after, { t: 'fightItem', id: 'coffee' })).toMatch(/have/);
-  });
-});
+// coffee was cut (Dec 13): no test for it in a fight any more
 
 describe('one whole night, played by a script', () => {
   // A plain player: walks its own lane when it can, does the first useful thing at each stop,

@@ -36,7 +36,7 @@ describe('service stops', () => {
     expect(u.clock).toBe(25); expect(u.deck.filter((c) => c.up).length).toBe(2);
     expect(bad(u, { t: 'stop', do: 'upgrade', uid: 82 })).toMatch(/Two upgrades/);
     const d = visit(night(), 'darkroom', 'docks', add);
-    expect(bad(d, { t: 'stop', do: 'upgrade', uid: 80 })).toMatch(/can't be upgraded here/);
+    expect(go(d, { t: 'stop', do: 'upgrade', uid: 80 }).deck.find((c) => c.uid === 80)!.up).toBe(true); // the darkroom trains too (gym merged in, Dec 13)
     expect(go(d, { t: 'stop', do: 'upgrade', uid: 83 }).deck.find((c) => c.id === 'cold-stare')!.up).toBe(true);
     // an upgraded card fights upgraded
     const f = visit(go(u, { t: 'leave' }), 'fight');
@@ -57,15 +57,14 @@ describe('service stops', () => {
     expect(bad(t, { t: 'stop', do: 'take', i: 1 })).toMatch(/One card/);
     expect(go(t, { t: 'leave' }).mode.m).toBe('map');
   });
-  it('quiet booth: it happens as you sit down. -3 Heat, or a tip at Heat 0', () => {
+  it('quiet booth: it happens as you sit down. -3 Heat, or the case goal at Heat 0', () => {
     const hotBooth = visit(night(), 'booth', 'docks', (n) => { n.heat = 5; });
     expect(hotBooth.heat).toBe(2); expect(hotBooth.clock).toBe(15);
     expect(bad(hotBooth, { t: 'stop', do: 'sit' })).toMatch(/quiet minute/);
     expect(go(hotBooth, { t: 'leave' }).clock).toBe(15);
     expect(visit(night(), 'booth', 'docks', (n) => { n.heat = 2; }).heat).toBe(0);
     const tip = visit(night(), 'booth');
-    for (let r = tip.row + 1; r <= tip.row + 3; r++) expect(tip.map.rows[r - 1]!.every((s) => s.up)).toBe(true);
-    expect(tip.map.rows[tip.row + 3]!.some((s) => !s.up) || tip.map.rows[tip.row + 3]!.length === 1 || tip.map.rows[tip.row + 3]!.every((s) => s.kind === 'pub' || s.kind === 'studio')).toBe(true);
+    expect(tip.mode.m === 'stop' && tip.mode.s.note).toMatch(/MEANS is thin/);
   });
   it('flashback: +1 max Nerve for 20 minutes and 1 Guilt, once a loop, kept, capped at 6; walking past is free', () => {
     const f = visit(night(), 'flashback');
@@ -129,9 +128,9 @@ describe('the pawn shop and the diner', () => {
     expect(bad(b, { t: 'stop', do: 'card', i: 0 })).toMatch(/Sold/);
     b = go(b, { t: 'stop', do: 'item', id: 'bandage' });
     b = go(b, { t: 'stop', do: 'item', id: 'cab-fare' });
-    b = go(b, { t: 'stop', do: 'item', id: 'late-edition' });
-    expect(b.items).toEqual(['bandage', 'cab-fare', 'late-edition']); expect(b.clock).toBe(15);
-    expect(bad(b, { t: 'stop', do: 'item', id: 'snub-nose' })).toMatch(/pockets are full/);
+    b = go(b, { t: 'stop', do: 'item', id: 'snub-nose' });
+    expect(b.items).toEqual(['bandage', 'cab-fare', 'snub-nose']); expect(b.clock).toBe(15);
+    expect(bad(b, { t: 'stop', do: 'item', id: 'late-edition' })).toMatch(/Not sold here/); // the diner has it now (Dec 13)
     expect(bad(b, { t: 'stop', do: 'item', id: 'coffee' })).toMatch(/Not sold here/);
     const tip = go(b, { t: 'stop', do: 'tip' });
     expect(tip.cash).toBe(b.cash - 4);
@@ -156,11 +155,11 @@ describe('the pawn shop and the diner', () => {
     const d = go(p, { t: 'stop', do: 'dirty', uid: 84 });
     expect(d.deck.find((c) => c.id === 'cheap-shot')!.up).toBe(true); expect(d.run.guilt).toBe(1); expect(d.cash).toBe(100);
   });
-  it('the diner sells coffee for $5', () => {
-    const d = visit(night(), 'diner', 'docks', (n) => { n.cash = 12; });
-    const c = go(go(d, { t: 'stop', do: 'item', id: 'coffee' }), { t: 'stop', do: 'item', id: 'coffee' });
-    expect(c.items).toEqual(['coffee', 'coffee']); expect(c.cash).toBe(2); expect(c.clock).toBe(15);
-    expect(bad(c, { t: 'stop', do: 'item', id: 'coffee' })).toMatch(/Not enough cash/);
+  it('the diner sells the late edition (coffee cut Dec 13)', () => {
+    const d = visit(night(), 'diner', 'docks', (n) => { n.cash = 5; });
+    expect(bad(d, { t: 'stop', do: 'item', id: 'coffee' })).toMatch(/Not sold here/);
+    const c = go(d, { t: 'stop', do: 'item', id: 'late-edition' });
+    expect(c.items).toEqual(['late-edition']); expect(c.cash).toBe(2); expect(c.clock).toBe(15);
   });
 });
 

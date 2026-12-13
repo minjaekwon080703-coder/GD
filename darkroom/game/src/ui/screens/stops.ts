@@ -257,6 +257,9 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   };
   if (stop === 'chapel') {
     if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
+    // the doctor was folded into the chapel (Dec 13): the deacon at the rail patches you up for the poor box
+    const hurt = n.deck.filter((c) => c.id === 'wound').length, pp = cost(PRICE.patch);
+    if (hurt && !s.sold.includes('heal')) add('PATCH UP', () => { if (doStop('heal')) u.result = `[${hurt} WOUND${hurt === 1 ? '' : 'S'} GONE]`; }, { cls: n.cash < pp ? 'off' : 'lit', hasP: true, p: `[$${pp}]`, aria: `remove every Wound for ${pp} dollars` });
     ask('vivian'); ask('deacon');
     if (n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
     add('LEAVE', leave, { aria: 'leave the chapel' });
@@ -267,7 +270,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     v.wounds = Array.from({ length: Math.min(u.woundsIn, 5) }, (_, i) => ({ x: 300 + i * 110, dx: 750 - (300 + i * 110), cls: u.healed ? 'drop' : '' }));
   }
   if (stop === 'gym' || stop === 'dark') {
-    const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
+    const word = stop === 'gym' || (picked && CARDS[picked.id]?.side === 'street') ? 'TRAIN' : 'DEVELOP'; // the gym folded into the darkroom (Dec 13): street cards train, the rest develop
     if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', stamp: true, aria: `${word.toLowerCase()} this card` });
     if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
       if (n.pruitt) {
@@ -292,7 +295,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   if (stop === 'booth') {
     const was = s.heatWas ?? n.heat, tip = was <= 0;
-    Object.assign(v, { heat0: tip ? '' : `[HEAT ${was}]`, tearCls: tip ? '' : 'tear', boothStamp: tip ? `[TIP ${NIGHT.tipRows} ROWS]` : `[HEAT ${n.heat}]` });
+    Object.assign(v, { heat0: tip ? '' : `[HEAT ${was}]`, tearCls: tip ? '' : 'tear', boothStamp: tip ? '[THE CASE]' : `[HEAT ${n.heat}]` }); // booth tips folded into the goal line (Dec 13)
     add('LEAVE', leave, { aria: 'leave the booth' });
   }
   if (stop === 'pub') {

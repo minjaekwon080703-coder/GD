@@ -42,10 +42,10 @@ describe('one world: things in pockets', () => {
       expect(seen.length).toBe(hero === 'kessler' ? 4 : 4);
     }
   });
-  it('turns up after some won street fights from loop 2', () => {
+  it('turns up after some won street fights from loop 3 (a loop 3 unlock since Dec 13)', () => {
     let found = 0;
     for (let i = 0; i < 40; i++) {
-      const n = visit(at('kessler', 2, `p${i}`), 'fight', 'docks');
+      const n = visit(at('kessler', 3, `p${i}`), 'fight', 'docks');
       if (!n.fight) continue;
       const w = win(n);
       if (Object.values(POCKET).some((p) => said(w).includes(p))) { found++; expect(w.run.pockets?.length).toBe(1); expect(said(w)).not.toContain(POCKET.kessler); }

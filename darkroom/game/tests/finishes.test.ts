@@ -256,6 +256,7 @@ describe('favors owed (side case rewards)', () => {
   });
   it('Gus\'s ferry: one free lane crossing a night', () => {
     const n = owing(['ferry']);
+    n.run.loop = 3; // the ferry runs from loop 3 (Dec 13)
     n.row = 1; n.lane = lanesOf(n.map, 1)[0]!;
     const opts = walkOptions(n).filter((o) => o.crossed > 0);
     if (opts.length) expect(opts.every((o) => o.free)).toBe(true);

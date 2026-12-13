@@ -59,7 +59,7 @@ describe('the map is rolled from the seed', () => {
     let total = 0;
     for (let i = 0; i < 200; i++) for (const s of rollMap(seedRng(`w${i}`))[0].rows.flat()) if (!s.up) { count[s.kind] = (count[s.kind] ?? 0) + 1; total++; }
     expect(count.fight! / total).toBeGreaterThan(0.42); expect(count.fight! / total).toBeLessThan(0.48);
-    expect(count.doctor! / total).toBeGreaterThan(0.045); expect(count.doctor! / total).toBeLessThan(0.075);
+    expect(count.chapel! / total).toBeGreaterThan(0.11); expect(count.chapel! / total).toBeLessThan(0.15); expect(count.doctor).toBeUndefined(); expect(count.gym).toBeUndefined(); // merged Dec 13
     expect(count.flashback).toBeUndefined();
   });
 });
@@ -266,7 +266,7 @@ describe("Moreau's night", () => {
     f = lose(f);
     expect(f.heat).toBe(3); expect(f.moreau.warned).toBe(true); expect(f.stats.moreau).toBe('walked'); expect(f.mode.m).toBe('map');
     expect(moreauAt(f, 'studio', 100)).toBe(-1); expect(moreauAt(f, 'pub', 250)).toBe(1); expect(moreauAt(f, 'studio', 400)).toBe(2);
-    const pub = visit(f, 'pub', 'docks', (x) => { x.clock = 250; x.heat = 0; });
+    const pub = visit(f, 'pub', 'docks', (x) => { x.clock = 250; x.heat = 0; x.slots = {}; }); // the per-loop cap reset, to test his moves
     expect(pub.mode.m === 'stop' && pub.mode.s.moreau).toBe(true);
     const again = go(pub, { t: 'stop', do: 'interrogate' });
     expect(again.clock).toBe(265); // the walk and the pub's 10 minutes
@@ -274,7 +274,7 @@ describe("Moreau's night", () => {
     expect(again.fight!.enemies[0]!.told.length).toBe(1);
     const gone = lose(again);
     expect(moreauAt(gone, 'studio', 400)).toBe(2);
-    const last = lose(go(visit(gone, 'studio', 'hills', (x) => { x.clock = 400; x.heat = 0; }), { t: 'stop', do: 'interrogate' }));
+    const last = lose(go(visit(gone, 'studio', 'hills', (x) => { x.clock = 400; x.heat = 0; x.slots = {}; }), { t: 'stop', do: 'interrogate' }));
     expect(moreauAt(last, 'studio', 470)).toBe(-1); // he went home
   });
   it('memory cards join only his interrogations; gossip shows two moves once', () => {
@@ -302,7 +302,7 @@ describe('dawn', () => {
     n.run.memories = ['not-so-small']; n.run.nerveBonus = 1; n.run.guilt = 4; n.run.seen.studio = true; n.cash = 30; n.heat = 6;
     const next = nextNight(n, 'dawn');
     expect(next.run.loop).toBe(2); expect(next.run.memories).toEqual(['not-so-small']); expect(maxNerve(next)).toBe(4); expect(next.run.guilt).toBe(4);
-    expect(next.cash).toBe(20); expect(next.heat).toBe(0); expect(next.deck.length).toBe(12); expect(next.keepsakes).toEqual(['lighter']);
+    expect(next.cash).toBe(20); expect(next.heat).toBe(1); // loop 2: PATROLS OUT expect(next.deck.length).toBe(12); expect(next.keepsakes).toEqual(['lighter']);
     expect(next.map).not.toEqual(n.map);
     expect(visit(next, 'fight').fight!.loop).toBe(2);
   });

@@ -44,6 +44,7 @@ import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { knownHtml, tutorCheck } from './tutor';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
 declare const __CARD_ART__: string[];
@@ -978,7 +979,7 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
@@ -1003,6 +1004,7 @@ function overlayHtml(): string {
   else if (o === 'content') inner = contentNoteHtml();
   else if (o === 'deckbuilder') inner = deckBuilderHtml(dev);
   else if (o === 'n-log' && ui.night) inner = nightLogHtml(ui.night, closeButton());
+  else if (o === 'n-know' && ui.night) inner = '<div class="pop nbk"><h3>NOTEBOOK  WHAT I KNOW</h3><div class="body logbook know">' + knownHtml(ui.night) + `</div><div class="foot"><button class="btn" data-act="open" data-what="n-log">THE NIGHT SO FAR</button>${closeButton()}</div></div>`;
   else if (o === 'log' && s) {
     inner = '<div class="pop nbk"><h3>NOTEBOOK  THE WHOLE FIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
       s.log.map((l) => `<div class="l-${l.kind}"><span>${esc(l.text)}</span></div>`).join('') + '</div>' +
@@ -1141,6 +1143,7 @@ function drawScreen(): void {
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
   put('over', ui.screen === 'night' && ui.night && cover && !ui.dawn ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : '');
+  tutorCheck(ui.night, ui.screen !== 'night' || ui.overlay ? null : ui.dawn ? (ui.night?.mode.m === 'over' ? 'dawn' : null) : cover ? null : 'night', () => render());
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {

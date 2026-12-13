@@ -36,7 +36,7 @@ function lieOf(mem: string): { who: string; name: string } | null {
 }
 
 /** accused: the accusation already stands (it stays made across loops). accuse: tell the night's rules. */
-export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}): string {
+export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}, loose: string[] = []): string {
   if (accused) { c.who = 'him'; c.tied = { motive: true, means: true, opp: true }; c.done = true; }
   const have = CLUES.filter((x) => memories.includes(x[1])).map((x) => x[0]), n = have.length;
   const v: Vals = { back, backCls: '', loop };
@@ -77,11 +77,13 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   v.step = n === 0 ? '[0 OF 3] Break them. Each one holds a piece.' : n === 1 ? '[1 OF 3] Break the others.' : n === 2 ? '[2 OF 3] Motive, means and opportunity. One is missing.'
     : c.done ? '' : who ? '[3 OF 3] Tie each clue to the WHO slot.' : '[3 OF 3] Pin a photograph, then tie the clues.';
   // a lead (Moreau or Whitcomb broken once): a scrap in the empty slot saying who to break again
-  const LEAD: Record<string, [string, string]> = { means: ['moreau', 'MOREAU'], opp: ['whitcomb', 'WHITCOMB'] };
+  const LEAD: Record<string, [string, string]> = { means: ['moreau', 'MOREAU'], opp: ['whitcomb', 'WHITCOMB'] }; // only NIGHT.leadWho still make leads (Dec 13)
   let extra = '';
   for (const [k, [id, name]] of Object.entries(LEAD)) {
     if (have.includes(k) || leads[id] === undefined) continue;
     extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
   }
+  // loose ends (Dec 13): stray clues from street fights and the phone, pinned to the board
+  if (loose.length) extra += `<div class="case-loose"><b>LOOSE ENDS</b>${loose.slice(-4).map((t) => `<div>${t.replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
   return fill('case', BOARD.case!, v, false) + extra;
 }

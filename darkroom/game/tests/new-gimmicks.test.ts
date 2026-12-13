@@ -106,14 +106,10 @@ describe('the four planned pieces', () => {
     expect(go(m, { t: 'carry', id: null }).keepsakes).toEqual(['lighter']);
     expect(bad(visit(m, 'diner'), { t: 'carry', id: 'old-badge' })).toBe('Only before you leave the office');
   });
-  it('the phone booth rings: a hint, or with Heat a favor for hidden Guilt', () => {
+  it('the phone booth rings: a hint, never a favor (cut Dec 13)', () => {
     const a = visit(night('pb'), 'phone');
     expect(a.mode.m).toBe('map'); expect(a.call?.text).toBeTruthy();
-    let favor = null;
-    for (let i = 0; i < 30 && !favor; i++) { const v = visit(night(`pb${i}`), 'phone', 'docks', (x) => { x.heat = 5; }); if (v.call?.favor) favor = v; }
-    expect(favor).not.toBeNull();
-    const yes = go(favor!, { t: 'callAnswer', yes: true });
-    expect(yes.heat).toBe(favor!.heat - 3); expect(yes.run.guilt).toBe(favor!.run.guilt + 2); expect(yes.call).toBeUndefined();
+    for (let i = 0; i < 30; i++) expect(visit(night(`pb${i}`), 'phone', 'docks', (x) => { x.heat = 5; }).call?.favor).toBeFalsy();
   });
   it('the first suspect asks about the lighter and the matchbook, once a game', () => {
     const n = visit(night('lt'), 'studio');

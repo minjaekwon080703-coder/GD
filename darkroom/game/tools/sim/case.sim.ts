@@ -14,6 +14,12 @@ import { CARDS, LIE_MEMORIES, STARTING_DECK } from '../../src/data/cards';
 import { seedRng } from '../../src/engine/rng';
 import type { CardInst } from '../../src/engine/types';
 import { builtDeck, playFight } from './bot';
+import { goalOf } from '../../src/engine/pacing';
+import { ruleSum } from '../../src/data/rules';
+// CAP=1 (Dec 13 loop pacing): one suspect interrogation a night, the one the goal line names (a failed one still uses it);
+// the rule ladder's fight changes on (late crews +Grit after 1:00 from loop 3, wary suspects +Composure from loop 4).
+const CAP = process.env.CAP === '1';
+const OUTS: Record<string, number> = {};
 
 const CASES = Number(process.env.CASES ?? 60);
 const WALK = 22; // minutes walking between stops, on average
@@ -40,14 +46,24 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     clock += WALK;
     // the three clue cards come to the table for his old self (as the game's memories do)
     const d = enc === 'old-self-denial' ? [...deck(), ...['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].map((id, k) => ({ uid: 950 + k, id }))] : deck();
-    const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop });
+    const run = { loop, tonight: undefined };
+    const late = CAP && !SUS[enc] && enc !== 'shaw' && !enc.startsWith('old-self') && clock >= 180 ? ruleSum(run, 'lateGrit') : 0;
+    const wary = CAP && SUS[enc] && [...c.mems].some((m) => m === SUS[enc]!.clue || m.startsWith(`lead-${enc}-`)) ? ruleSum(run, 'waryComposure') : 0;
+    const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop, ...(late + wary ? { extra: { hp: late + wary } } : {}) });
     clock += r.minutes + (r.outcome === 'knockedOut' ? 60 : 0);
     c.fights++;
     if (r.outcome === 'won') wins++;
     return clock <= NIGHT.minutes ? r : null;
   };
   // the plan: street fights between the suspects still holding a clue; after 3:15 the ending path if the accusation stands
-  const want = Object.keys(SUS).filter((s) => !c.mems.has(SUS[s]!.clue));
+  let want = Object.keys(SUS).filter((s) => !c.mems.has(SUS[s]!.clue));
+  if (CAP) {
+    const leads: Record<string, number> = {};
+    for (const m of c.mems) if (m.startsWith('lead-')) { const [, who, l] = m.split('-'); leads[who!] = Math.min(leads[who!] ?? 99, Number(l)); }
+    const g = goalOf({ loop, memories: [...c.mems], leads }, 0);
+    const ripe = g.who && (g.who === 'vivian' || leads[g.who] === undefined || leads[g.who]! + Number(process.env.GAP ?? NIGHT.leadGap) <= loop);
+    want = ripe ? [g.who!] : [];
+  }
   const plan: string[] = [];
   let st = (seed + loop) % STREET.length;
   for (const s of want) { plan.push(STREET[st++ % STREET.length]!, s); }
@@ -56,12 +72,13 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     if (clock > 5 * 60 + 15 && (accusedAtStart || ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m)))) break;
     const r = fight(enc);
     if (!r) return;
+    if (SUS[enc]) { const k = `${enc}:${r.outcome}`; OUTS[k] = (OUTS[k] ?? 0) + 1; }
     if (SUS[enc] && r.outcome === 'won') {
       const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
       for (const l of r.honestLies) if (LIE_MEMORIES[l]) c.mems.add(LIE_MEMORIES[l]!);
       const before = c.mems.has('lead-' + enc + '-' + (loop - 1)) || [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && m !== 'lead-' + enc + '-' + loop);
       const gap2 = [...c.mems].some((m) => m.startsWith('lead-' + enc + '-') && Number(m.split('-').pop()) <= loop - Number(process.env.GAP ?? NIGHT.leadGap));
-      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before)) || (rule === 'gap2' && (enc === 'vivian' || gap2))) c.mems.add(s.clue);
+      if (rule === 'now' || (rule === 'second' && held) || (rule === 'twice' && before) || (rule === 'easy2' && (enc === 'vivian' || before)) || (rule === 'gap2' && (enc === 'vivian' || !(process.env.LEADS ?? NIGHT.leadWho.join(',')).split(',').includes(enc) || gap2))) c.mems.add(s.clue);
       else c.mems.add('lead-' + enc + '-' + loop);
     }
   }
@@ -86,6 +103,7 @@ function remember(c: Case, keep: boolean): void {
 
 function run(rule: string, keep: boolean) {
   if (process.env.LIMIT) (NIGHT as { loopLimit: number }).loopLimit = Number(process.env.LIMIT);
+  if (process.env.GAP) (NIGHT as { leadGap: number }).leadGap = Number(process.env.GAP);
   let won = 0, loopsWon = 0, fights = 0, pinned = 0, pinLoops = 0, tries = 0, ends = 0; const pinBy = Array(NIGHT.loopLimit + 1).fill(0); const byLoop = Array(NIGHT.loopLimit + 1).fill(0);
   for (let k = 0; k < CASES; k++) {
     const c: Case = { mems: new Set(), kept: [], loops: 0, won: false, fights: 0, pinned: 0, tries: 0, ends: 0 };
@@ -104,5 +122,5 @@ test('case report', () => {
   const r = run(rule, keep);
   const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
   Object.assign(FIGHT as Record<string, unknown>, orig);
-  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + '\n', { flag: 'a' });
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + (process.env.OUTS ? ' OUTCOMES ' + JSON.stringify(OUTS) : '') + '\n', { flag: 'a' });
 });

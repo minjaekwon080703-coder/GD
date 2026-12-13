@@ -63,7 +63,9 @@ export const NIGHT = {
   worstGuilt: 75,
   // The ending path (Concept v1.md, Gameplay.md):
   finalCallAt: 420, // DRAFT (picked as the default Dec 10, 2026): the voice's final call at 5:00 am (Crane dead, the accusation made)
-  leadGap: 3, // Moreau and Whitcomb: the clue comes from a break this many loops after the first (tuned Dec 13 so the average pin lands near loop 5)
+  leadGap: 4, // Moreau: the clue comes from a break this many loops after the first. Retuned Dec 13 with the one-interrogation-a-night cap:
+  // only Moreau needs the second break now (Whitcomb gives his clue at once again); bot: pin on loop 5.32 on average, 99% by loop 7, loops 5-7.
+  leadWho: ['moreau'] as readonly string[],
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 7, // about 7 loops: the seventh night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
@@ -86,7 +88,8 @@ export const LANE_NAME: Record<Lane, string> = { docks: 'Docks', downtown: 'Down
 
 /** Random stops (face-down pins) and their weights. */
 export const STOP_WEIGHTS: [StopKind, number][] = [
-  ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 7], ['doctor', 6], ['gym', 7], ['darkroom', 7], ['evidence', 7], ['booth', 7],
+  // Dec 13: the doctor folded into the chapel, the gym into the darkroom (their weights went with them).
+  ['fight', 45], ['pawn', 7], ['diner', 7], ['chapel', 13], ['darkroom', 14], ['evidence', 7], ['booth', 7],
 ];
 
 /** Rows kept for places that come later. Each one still draws a random stop. (The precinct, the last of them, is built.) */
@@ -186,7 +189,7 @@ export const PAPER_ODDS = {
   pawn: [['newsprint', 50], ['casefile', 40], ['photo', 10]], // DRAFT (invented): the street odds without silver
 } as const;
 export const CARD_PRICE: Record<string, number> = { newsprint: 6, casefile: 9, photo: 18 };
-export const PRICE = { keepsake: 30, tradeIn: 15, tip: 4, payoff: 6 } as const;
+export const PRICE = { keepsake: 30, tradeIn: 15, tip: 4, payoff: 6, patch: 5 } as const; // patch: the chapel's poor box for the Wounds (Dec 13, DRAFT)
 /** The pawn shop's A COPY slip: another copy of a card you already carry, by its paper (once a visit). */
 export const COPY_PRICE: Partial<Record<string, number>> = { starter: 4, newsprint: 6, casefile: 9, photo: 15 };
 
@@ -214,9 +217,9 @@ export const KEEPSAKE: Record<string, KeepsakeDef> = {
 
 export interface ItemDef { id: string; name: string; price: number; at: 'diner' | 'pawn' | 'chapel'; text: string; use: 'map' | 'fight' | 'both' | 'walk' }
 export const ITEMS: ItemDef[] = [
-  { id: 'coffee', name: 'Coffee', price: 5, at: 'diner', use: 'map', text: '+1 Nerve on the first turn of your next 2 fights.' },
   { id: 'cab-fare', name: 'Cab fare', price: 5, at: 'pawn', use: 'walk', text: 'Cross to another lane with no walking time.' },
-  { id: 'late-edition', name: 'The late edition', price: 3, at: 'pawn', use: 'map', text: 'Flip the face-down pins in the next 5 rows.' },
+  { id: 'late-edition', name: 'The late edition', price: 3, at: 'diner', // moved from the pawn shop when coffee was cut (Dec 13)
+    use: 'map', text: 'Flip the face-down pins in the next 5 rows.' },
   { id: 'bandage', name: 'Bandage', price: 4, at: 'pawn', use: 'both', text: 'Remove 1 Wound card on the spot, in a fight too.' },
   { id: 'snub-nose', name: 'Snub nose 38', price: 6, at: 'pawn', use: 'fight', text: 'End a street fight at once, with no card and no cash, for +2 Heat.' },
 ];

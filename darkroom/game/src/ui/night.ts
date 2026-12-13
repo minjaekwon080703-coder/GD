@@ -16,6 +16,8 @@ import { RAY_RIDDLES } from '../data/ray-night';
 import { NORA_RIDDLES } from '../data/nora-night';
 import { PRUITT_RIDDLES } from '../data/pruitt-night';
 import { RIDDLES, stepNight } from '../engine/night';
+import { goalOf } from '../engine/pacing';
+import { activeRules } from '../data/rules';
 import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
 import { SAY_IT } from '../data/pruitt-lines';
 
@@ -645,6 +647,7 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   const m = n.mode;
   return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
+    (m.m === 'map' ? goalHtml(n) : '') +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +
     (m.m === 'map' && n.row === 0 && n.nora ? `<button class="n-shelf n-bedroom" data-act="open" data-what="counting" title="The counting room: the desk, the ledgers, the window onto the chapel." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE COUNTING ROOM]</button>` : '') +
@@ -655,6 +658,12 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
     (m.m === 'map' && n.run.side?.stage === 'note' ? `<button class="n-door" data-act="open" data-what="side-note" title="Something was slipped under the office door." style="position:absolute;left:990px;top:600px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-3deg;background:#d9d2c2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[A NOTE UNDER THE DOOR]</button>` : '') +
     craneHtml(u) + '</div>';
 }
+/** Loop pacing (Dec 13): the live goal line and the rule cards on the map. Large, high-contrast text. */
+function goalHtml(n: Night): string {
+  const g = goalOf(n.run, n.clock, n.slots?.talk), rules = activeRules(n.run);
+  return (g.text ? `<div class="n-goal" title="The case: the weakest of motive, means and opportunity."><b>THE CASE</b>${esc(g.text)}</div>` : '') +
+    (rules.length ? `<div class="n-rules">${rules.map((r) => `<div class="n-rule${r.id === n.run.tonight ? ' tonight' : ''}" title="${esc(r.text)}"><b>${r.id === n.run.tonight ? 'TONIGHT: ' : ''}${esc(r.name)}</b><span>${esc(r.text)}</span></div>`).join('')}</div>` : '');
+}
 const craneHtml = (u: NightUi): string => (u.crane ? `<div class="n-315"><div>${sc('headline redink', 0, 0, -3, '[3:15]')}<p>On the waterfront, Crane is dead.<br>It happens at this minute every night, wherever you are.</p></div></div>` : '');
 /** What stays on top while a board screen covers the night: the test panel and the 3:15 notice. */
 export function nightOverHtml(n: Night, u: NightUi, opts: NightOpts): string {
@@ -664,7 +673,7 @@ export function nightOverHtml(n: Night, u: NightUi, opts: NightOpts): string {
 export function nightLogHtml(n: Night, close: string): string {
   return '<div class="pop nbk"><h3>NOTEBOOK  THE NIGHT SO FAR</h3><div class="body logbook" id="logbook">' +
     n.log.map((l) => `<div class="l-${l.kind === 'walk' ? 'you' : l.kind === 'stop' ? 'them' : l.kind}"><span>${l.kind === 'head' ? '' : `${esc(clockLabel(l.clock))}  `}${esc(l.text)}</span></div>`).join('') + '</div>' +
-    `<div class="foot"><span>Every odds roll is written down here.</span>${close}</div></div>`;
+    `<div class="foot"><span>Every odds roll is written down here.</span><button class="btn" data-act="open" data-what="n-know">WHAT I KNOW</button>${close}</div></div>`;
 }
 
 /** The hero's next unsolved room riddle (for the murmurs' hints), or '' when all are open. */
