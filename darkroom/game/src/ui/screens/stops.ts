@@ -83,9 +83,13 @@ interface StopUi {
   woundsIn: number;
   healed: boolean;
   pub: '' | 'gossip' | 'lost';
+  /** The deck along the counter turns like a carousel: the card in the middle, big (playtest Dec 13). -1 = not set yet. */
+  rot: number;
 }
 let su: StopUi | null = null;
-const fresh = (key: string, n: Night): StopUi => ({ key, sel: null, sharpen: false, copy: false, second: false, offer: null, trade: null, result: '', anim: '', rail: null, woundsIn: wounds(n).length, healed: false, pub: '' });
+/** Turn the counter's deck carousel one card left (-1) or right (+1). */
+export function turnSpread(d: number): void { if (su) su.rot = Math.max(0, su.rot + d); }
+const fresh = (key: string, n: Night): StopUi => ({ key, rot: -1, sel: null, sharpen: false, copy: false, second: false, offer: null, trade: null, result: '', anim: '', rail: null, woundsIn: wounds(n).length, healed: false, pub: '' });
 
 const note = (text: string): string => `<span class="peek">${esc(text)}</span>`;
 function keepBody(id: string, w: number, rot: number): string {
@@ -142,16 +146,22 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   };
   const deck = n.deck, count = deck.length;
   v.spreadOn = spreadOn;
+  // The carousel: seven cards along the counter, the middle one big enough to read; click one to bring it to the middle
+  // and pick it, or turn it with the wheel or the arrows at its ends.
+  if (u.rot < 0 || u.rot >= count) u.rot = Math.max(0, u.sel != null ? deck.findIndex((c) => c.uid === u.sel) : deck.findIndex((c) => canPick(c)));
+  u.rot = Math.min(u.rot, Math.max(0, count - 1));
+  const SLOT_X = [0, 150, 258, 352], SLOT_K = ['k0', 'k1', 'k2', 'k3'];
   v.spread = spreadOn ? deck.map((c, i) => {
     const d = CARDS[c.id]!, view = cardView(c, null), ok = canPick(c), on = u.sel === c.uid;
+    const off = i - u.rot, far = Math.abs(off), slot = far <= 3 ? SLOT_X[far]! * Math.sign(off) : Math.sign(off) * 420;
     let why = '';
     if (!ok && (stop === 'gym' || stop === 'dark')) why = d.dirty ? ', Dirty cards are sharpened at the pawn shop' : c.up ? ', already upgraded' : ', not upgraded here';
     if (!ok && stop === 'pawn') why = u.copy ? (s.copied ? ', one copy a visit' : ', he can’t get another one of those') : d.dirty ? ', already upgraded' : ', only Dirty cards';
     return {
       name: d.name.toUpperCase(), art: view.art ?? NO_ART, pcls: (c.id === 'wound' ? 'pp-wound' : PP[d.paper] ?? 'pp-np') + (d.dirty ? ' pp-dirty' : ''), plus: !!c.up,
-      x: Math.round(40 + i * ((1090 - 66) / Math.max(1, count - 1))), y: 486 + (i % 2) * 6, r: [-4, 2, -1, 3, -2][i % 5], on,
-      cls: (on ? ' sel' : '') + (!ok && !on ? ' dim' : ''), aria: d.name.toLowerCase() + (c.up ? ', upgraded' : '') + why,
-      pick: () => { if (ok) { u.sel = c.uid; u.anim = ''; u.result = ''; } },
+      x: Math.round(607 + slot), y: 486, r: far ? [-3, 2, -2, 3][i % 4] : 0, on,
+      cls: ` car ${far <= 3 ? SLOT_K[far] : 'kx'}` + (on ? ' sel' : '') + (!ok && !on ? ' dim' : ''), aria: d.name.toLowerCase() + (c.up ? ', upgraded' : '') + why,
+      pick: () => { u.rot = i; if (ok) { u.sel = c.uid; u.anim = ''; u.result = ''; } },
     };
   }) : [];
   const picked = u.sel == null ? undefined : deck.find((c) => c.uid === u.sel);
@@ -216,9 +226,9 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     ].map((x) => ({ ...x, cls: x.used ? 'used' : '', aria: x.t.toLowerCase() + (x.p ? `, ${x.p.replace(/[[\]$]/g, '')} dollars` : x.t === 'A COPY' ? ', another copy of a card you carry' : ', upgrade a Dirty card') }));
     if (u.copy && picked && !s.copied && canCopy(picked)) {
       const cp = copyPrice(n, picked);
-      add('COPY IT', () => { if (doStop('copy', { uid: picked.uid })) { u.anim = 'rise'; u.result = '[INTO THE DECK]'; } }, { cls: n.cash < cp ? 'off' : 'lit', hasP: true, p: `[$${cp}]`, aria: `another ${CARDS[picked.id]!.name.toLowerCase()} for ${cp} dollars${n.cash < cp ? ', not enough cash' : ''}` });
+      add('COPY IT', () => { if (doStop('copy', { uid: picked.uid })) { u.anim = 'rise'; u.result = '[INTO THE DECK]'; } }, { cls: n.cash < cp ? 'off' : 'lit', stamp: true, hasP: true, p: `[$${cp}]`, aria: `another ${CARDS[picked.id]!.name.toLowerCase()} for ${cp} dollars${n.cash < cp ? ', not enough cash' : ''}` });
     }
-    if (u.sharpen && picked && !s.dirtyDone) add('SHARPEN IT', () => { if (doStop('dirty', { uid: picked.uid })) { u.anim = 'jolt'; u.result = '[SHARPENED]'; } }, { cls: 'lit', aria: 'sharpen this card' });
+    if (u.sharpen && picked && !s.dirtyDone) add('SHARPEN IT', () => { if (doStop('dirty', { uid: picked.uid })) { u.anim = 'jolt'; u.result = '[SHARPENED]'; } }, { cls: 'lit', stamp: true, aria: 'sharpen this card' });
     if (u.trade != null && s.keepsakes[u.trade]) {
       const tp = cost(PRICE.tradeIn), want = u.trade;
       for (const own of n.keepsakes) add(`TRADE ${keepName(own)}`, () => { if (doStop('keepsake', { i: want, trade: own })) { u.trade = null; u.result = '[ON THE THREAD]'; } }, { hasP: true, p: `[$${tp}]`, aria: `hand over ${keepName(own).toLowerCase()} and ${tp} dollars` });
@@ -245,7 +255,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add(name, () => { if (doStop('question', { id })) su = null; }, { aria: `question ${SUSPECTS[id].name}` });
   };
   if (stop === 'chapel') {
-    if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', aria: 'remove this card from the deck' });
+    if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
     ask('vivian'); ask('deacon');
     if (n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
     add('LEAVE', leave, { aria: 'leave the chapel' });
@@ -257,17 +267,17 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   }
   if (stop === 'gym' || stop === 'dark') {
     const word = stop === 'gym' ? 'UPGRADE' : 'DEVELOP';
-    if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', aria: `${word.toLowerCase()} this card` });
+    if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', stamp: true, aria: `${word.toLowerCase()} this card` });
     if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
       if (n.pruitt) {
-        if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', aria: 'two copies of this card made into one certified copy' });
-        if (picked.up) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', aria: 'have her read it back: read back, stricken or torn up, one in three each' });
+        if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', stamp: true, aria: 'two copies of this card made into one certified copy' });
+        if (picked.up) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', stamp: true, aria: 'have her read it back: read back, stricken or torn up, one in three each' });
       } else {
-      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', aria: 'fuse two copies of this card into one double-exposed print' });
-      if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', aria: 'push this print: solarized, fogged or ruined, one in three each' });
+      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', stamp: true, aria: 'fuse two copies of this card into one double-exposed print' });
+      if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
       }
     }
-    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
+    if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { stamp: 'second', hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
     if (stop === 'dark' && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('ASK EDITH', () => { if (doStop('witness')) su = null; }, { aria: 'ask Edith to bring her machine to the pier' });
     add('LEAVE', leave, { aria: 'leave' });
   }
@@ -314,9 +324,18 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     Object.assign(v, { gameOn: u.pub === 'lost', turned: u.pub === 'lost' ? '[LOSE]' : '', gossipOn: u.pub === 'gossip', gossipText: typed('The barman talks. Next time you sit Moreau down, you will know how he starts.'), gossipA: '[HIS FIRST 2 MOVES]' });
     add('LEAVE', leave, { aria: 'leave the pub' });
   }
-  choices.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });
-  v.choices = choices;
-  return fill('stops', BOARD.stops!, v) + (stop === 'pawn' || stop === 'diner' || stop === 'pub' ? cashHtml(n.cash) : '');
+  // What you do to the picked card is a rubber stamp hanging over it, like TAKE IT on the reward screen (playtest Dec 13);
+  // the rest (people, LEAVE) stay slips down the left. SECOND ONE is a stamp over the counter.
+  const slips = choices.filter((c) => !c.stamp), stamps = choices.filter((c) => c.stamp === true), second = choices.filter((c) => c.stamp === 'second');
+  slips.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });
+  const over = stop === 'chapel' ? 'at-before' : 'at-after';
+  stamps.forEach((c, i) => { c.y = 0; c.r = 0; c.cls = `${c.cls} stamp ${over} s${i}`; });
+  second.forEach((c) => { c.y = 0; c.r = 0; c.cls = `${c.cls} stamp at-counter`; });
+  v.choices = [...slips, ...stamps, ...second];
+  const arrows = spreadOn && count > 1 ? `<button class="sp-turn l" data-act="sp-turn" data-d="-1" aria-label="turn the cards left"${u.rot <= 0 ? ' disabled' : ''}>◂</button>` +
+    `<button class="sp-turn r" data-act="sp-turn" data-d="1" aria-label="turn the cards right"${u.rot >= count - 1 ? ' disabled' : ''}>▸</button>` +
+    `<span class="sp-count">${u.rot + 1} / ${count}</span>` : '';
+  return fill('stops', BOARD.stops!, v) + arrows + (stop === 'pawn' || stop === 'diner' || stop === 'pub' ? cashHtml(n.cash) : '');
 }
 /** The cash in his pocket, big enough to read across the counter: the bills photo and a torn price tag (tick.ts makes it move). */
 const cashHtml = (cash: number): string =>

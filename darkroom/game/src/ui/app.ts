@@ -60,7 +60,7 @@ import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type D
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
-import { hasStopBoard, stopsHtml } from './screens/stops';
+import { hasStopBoard, stopsHtml, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
@@ -1875,6 +1875,7 @@ function onClick(ev: MouseEvent): void {
     case 'n-walk': walkThen(el.dataset.lane!, false); break;
     case 'n-cab': walkThen(el.dataset.lane!, true); break;
     case 'n-wait': nightDo({ t: 'wait' }); break;
+    case 'sp-turn': turnSpread(Number(el.dataset.d) || 0); break;
     case 'n-leave': if (ui.night?.mode.m === 'stop' && mustWatch(ui.night, ui.night.mode.s)) { toast('Watch it first.', 1600); break; } nightDo({ t: 'leave' }); break;
     case 'e-end': window.clearTimeout(endT); toTitle(); break;
     case 'e-next': endingNext(); break;
@@ -2104,6 +2105,15 @@ export function startApp(): void {
     });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
+    // the counter's deck carousel turns with the wheel (playtest Dec 13)
+    let wheelAt = 0;
+    stage.addEventListener('wheel', (ev) => {
+      if (!stage.querySelector('.scr-stops .sp-turn') || Math.abs(ev.deltaY) + Math.abs(ev.deltaX) < 4) return;
+      ev.preventDefault();
+      if (performance.now() - wheelAt < 90) return;
+      wheelAt = performance.now();
+      turnSpread((Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY) > 0 ? 1 : -1); render();
+    }, { passive: false });
     // Ray's cards: a right-click on a card in the hand turns it over.
     stage.addEventListener('contextmenu', (ev) => {
       const slot = (ev.target as HTMLElement).closest<HTMLElement>('[data-act="card"]');

@@ -1357,3 +1357,30 @@ html.holding .lighter.armed { opacity: .18; filter: grayscale(1) brightness(.5);
 .nerve { z-index: 45; }
 .nerve > i { width: 78px; height: 54px; line-height: 26px; font-size: 26px; background: #efe9da; color: #0b0b0b; filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)); }
 .nerve > i small { font-size: 13px; line-height: 13px; font-weight: bold; color: #7d1f1a; }
+/* Counter actions on the picked card are rubber stamps under it, like TAKE IT on the reward screen (playtest Dec 13). */
+.scr-stops .st-b.stamp { top: 410px !important; rotate: 0deg !important; translate: -50% 0; z-index: 12; filter: drop-shadow(0 10px 8px rgba(0,0,0,.8)); animation: take-in .32s cubic-bezier(.2, 1.6, .4, 1) both, take-bob 2.4s ease-in-out .32s infinite; }
+.scr-stops .st-b.stamp.at-after, .scr-stops .st-b.stamp.at-counter { left: 774px !important; }
+.scr-stops .st-b.stamp.at-before { left: 640px !important; }
+.scr-stops .st-b.stamp.s1 { margin-left: 230px; } .scr-stops .st-b.stamp.s2 { margin-left: -230px; }
+.scr-stops .st-b.stamp:hover, .scr-stops .st-b.stamp:focus-visible { translate: -50% -4px; }
+.scr-stops .stamp .st-in { clip-path: none !important; background: rgba(14,14,14,.86) !important; color: #efe9dc !important; border: 3px solid #e8e2d4; outline: 1.5px solid #e8e2d4; outline-offset: 3px;
+  padding: 8px 18px 5px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 26px; letter-spacing: 3px; rotate: -5deg; white-space: nowrap; }
+.scr-stops .stamp:hover .st-in { color: #fff; border-color: #fff; outline-color: #fff; }
+.scr-stops .stamp.off .st-in { opacity: .5; }
+.less-motion .scr-stops .st-b.stamp { animation: none; }
+/* The deck along the counter as a carousel (playtest Dec 13): seven cards show, the middle one big enough to read. */
+.scr-stops .sp.car { transform-origin: 50% 100%; transition: left .28s ease-out, scale .28s ease-out, opacity .28s, translate .18s; }
+.scr-stops .sp.car.k0 { scale: 1.8; z-index: 9; }
+.scr-stops .sp.car.k1 { scale: 1.25; z-index: 8; }
+.scr-stops .sp.car.k2 { scale: 1.02; z-index: 7; opacity: .9; }
+.scr-stops .sp.car.k3 { scale: .86; z-index: 6; opacity: .62; }
+.scr-stops .sp.car.kx { scale: .7; opacity: 0; pointer-events: none; }
+.scr-stops .sp.car.dim.k0 { opacity: .6; } .scr-stops .sp.car.dim.k1 { opacity: .42; } .scr-stops .sp.car.dim.k2, .scr-stops .sp.car.dim.k3 { opacity: .3; }
+.scr-stops .sp.car.sel { translate: 0 -14px; }
+.scr-stops .sp.car.k0 .sp-n { font-size: 9.5px; line-height: 10px; }
+.scr-stops .sp.car.k0.sel .sp-p { box-shadow: 0 0 0 2px #8c2a26, 0 0 12px rgba(140,42,38,.7); }
+.sp-turn { position: absolute; top: 528px; z-index: 12; width: 46px; height: 46px; border: 0; cursor: pointer; background: #efe9da; color: #151515; font: bold 30px/46px 'Courier Prime', monospace; padding: 0;
+  clip-path: polygon(4% 8%, 96% 0, 100% 92%, 0 100%); filter: drop-shadow(0 3px 4px rgba(0,0,0,.75)); }
+.sp-turn.l { left: 186px; } .sp-turn.r { left: 1048px; }
+.sp-turn:hover { background: #fff; } .sp-turn[disabled] { opacity: .3; cursor: default; }
+.sp-count { position: absolute; left: 1040px; top: 494px; white-space: nowrap; z-index: 12; padding: 2px 6px; background: #1a1714; color: #efe9da; font: bold 15px 'Courier Prime', monospace; }
