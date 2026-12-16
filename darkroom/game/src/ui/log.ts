@@ -56,7 +56,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' || ev.who === 'john' || ev.who === 'pruitt' ? 'you' : 'them', text: `“${ev.text}”` };
     case 'owed': return ev.wiped ? { kind: 'bad', text: `${who(ev.enemy)} settles the account: Owed ${ev.n}` } : { kind: 'you', text: `${who(ev.enemy)} owes ${ev.n}` };
     case 'undertow': return null; // hidden, like Guilt
-    case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
+    case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk. Swings land harder; across a table, nobody believes a word' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
     case 'noteLeft': return { kind: 'you', text: `${card(ev.id)} is left here as a note for Kessler${ev.n > 1 ? ` (counts as ${ev.n})` : ''}` };
     case 'line': return ev.broke ? null : { kind: 'you', text: ev.open ? `The line: ${ev.steps} step${ev.steps === 1 ? '' : 's'}` : 'The line is closed' };
     case 'fact': { const e = f.enemies.find((x) => x.key === ev.enemy); const x = SEALED_FACTS.find((y) => y.n === ev.n); return { kind: 'good', text: `On the record: “${(e && x?.says[e.def]) ?? x?.crane ?? ''}”` }; }

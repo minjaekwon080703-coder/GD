@@ -64,18 +64,21 @@ describe('saving Crane', () => {
 });
 
 describe('Mickey Shaw', () => {
-  it('stage 1: he walks up right after the nobody is caught, and beating him opens stage 2', () => {
+  it('stage 1: catching the nobody opens stage 2; Shaw walks up to take him in, no fight (round 3)', () => {
     let n = go(visit(at(night(), 300), 'waterfront'), { t: 'stop', do: 'wait' });
     n = win(go(n, { t: 'stop', do: 'question', id: 'nobody' }));
     expect(n.mode.m).toBe('reward');
+    expect(n.run.stage2).toBe(true);
     n = go(n, { t: 'take', i: 0 });
     expect(n.mode).toEqual({ m: 'scene', k: 'shaw', at: 'scene' });
-    n = go(n, { t: 'scene', pick: 'fight' });
-    expect(n.fight!.enemies[0]!.def).toBe('shaw');
-    expect(n.fight!.enemies[0]!.hp).toBe(80);
-    n = win(n);
-    expect(n.run.stage2).toBe(true);
-    expect(n.run.shawFights).toBe(1);
+    expect(bad(n, { t: 'scene', pick: 'fight' })).toBeTruthy();
+    n = go(n, { t: 'scene', pick: 'go' });
+    expect(n.mode.m).toBe('map');
+    expect(n.fight).toBeNull();
+    // his fight is on the precinct steps, at full Grit the first time
+    const steps = go(visit(at(accused(night()), 330), 'precinct'), { t: 'scene', pick: 'fight' });
+    expect(steps.fight!.enemies[0]!.def).toBe('shaw');
+    expect(steps.fight!.enemies[0]!.hp).toBe(80);
   });
 
   it('comes back +15 Grit each time, with your most-played cards as his moves', () => {

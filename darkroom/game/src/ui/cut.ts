@@ -113,10 +113,20 @@ const craneShots = (where: string): Shot[] => [
   { place: 'COYLE’S PIER, 3:16 AM', bg: PIER, pan: 'in', pos: '62% 70%', bits: [[MAN, 'left:42%;top:34%;width:8%;filter:brightness(0) drop-shadow(2px 0 0 #e9e4d8) drop-shadow(-2px 0 0 #e9e4d8) drop-shadow(0 2px 0 #e9e4d8) drop-shadow(0 -2px 0 #e9e4d8)', 'fall']],
     line: `Silas Crane is dead. It happens at this minute every night, ${where}.` },
 ];
-/** 3:15 has passed: Crane's death as a short cut scene. Enter or a click for each shot. */
-export function playCrane(where: string, done: () => void): void {
-  shots = craneShots(where); beats = []; seen = 0; header = '[3:15]'; title = 'THE WATERFRONT'; strip = false;
-  at = 0; gave = ['[CRANE IS DEAD]']; after = done;
+// round 3 playtest: waiting on the pier until 3:15 ends with you catching the man who did it, before you sit him down.
+const HERO_NAME: Record<string, string> = { kessler: 'Kessler', ray: 'Doyle', nora: 'Nora', john: 'John', pruitt: 'Pruitt' };
+const catchShots = (hero: string): Shot[] => [
+  { place: 'COYLE’S PIER, 3:16 AM', bg: PIER, pan: 'r', pos: '70% 55%', bits: [[MAN, 'left:66%;top:30%;width:7%', 'walk'], [HAT, 'left:6%;top:58%;width:12%;rotate:-8deg']],
+    line: 'He doesn’t run. He walks, like a man going home from a late shift, the gun already gone off the end of the boards.' },
+  { place: 'COYLE’S PIER, 3:16 AM', bg: PIER, pan: 'in', pos: '62% 50%', bits: [[MAN, 'left:52%;top:28%;width:9%', 'flinch'], [HAND, 'left:38%;top:34%;width:20%;rotate:-18deg', 'slide']],
+    line: `${hero === 'kessler' ? 'I' : HERO_NAME[hero] ?? 'I'} ${hero === 'kessler' ? 'get' : 'gets'} a hand on his collar before he reaches the street. He doesn’t fight it. They never do, the small ones.` },
+  { place: 'COYLE’S PIER, 3:17 AM', bg: PIER, pan: 'out', pos: '50% 60%', bits: [[MAN, 'left:44%;top:36%;width:9%;filter:brightness(.6)'], [CHAIR, 'left:42%;top:58%;width:12%']],
+    line: 'A crate by the bollards. Sit down. The fog closes in around the two of us, and the old man in the water doesn’t say a word.' },
+];
+/** 3:15 has passed: Crane's death as a short cut scene. Enter or a click for each shot. caughtBy: the hero who waited on the pier and catches the killer. */
+export function playCrane(where: string, done: () => void, caughtBy?: string): void {
+  shots = [...craneShots(where), ...(caughtBy ? catchShots(caughtBy) : [])]; beats = []; seen = 0; header = '[3:15]'; title = 'THE WATERFRONT'; strip = false;
+  at = 0; gave = caughtBy ? ['[CRANE IS DEAD]', '[CAUGHT HIM]'] : ['[CRANE IS DEAD]']; after = done;
   open();
 }
 

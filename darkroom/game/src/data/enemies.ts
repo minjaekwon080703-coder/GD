@@ -53,7 +53,7 @@ const NOBODY_MOVES: MoveRow[] = [
   { id: 'clam-up', name: 'Clam up', kind: 'stall', odds: 30, fx: [{ k: 'stall', n: 5 }], text: 'A Stall: 5 minutes' },
   { id: 'bolt', name: 'Bolt', kind: 'other', odds: 30, when: { untilLoop: 5 }, fx: [{ k: 'bolt', turns: 2 }], text: 'He gets away in 2 turns unless you break him first' },
   { id: 'bolt-fast', name: 'Bolt', kind: 'other', odds: 30, when: { loop: 5 }, fx: [{ k: 'bolt', turns: 1 }], text: 'He knows the way out: he gets away next turn unless you break him first' },
-  { id: 'shout-for-help', name: 'Shout for help', kind: 'other', odds: 15, max: 1, when: { loop: 3 }, fx: [{ k: 'backup', enemy: 'dock-thug' }], text: 'A dock thug runs in. Street cards hit him, and while he stands the lie blocks 4 more' },
+  // 'Shout for help' (a dock thug running into an interrogation) was cut in the round 3 playtest: a killer calling backup across the table read wrong.
 ];
 const nobody = (n: 1 | 2 | 3 | 4 | 5, name: string): EnemyDef => ({
   id: `nobody-${n}`, name, pool: 'composure', hp: [24, 24], puppet: `nob${n}`, usualTag: 'opportunity', openingLie: 'home-all-night', moves: NOBODY_MOVES,

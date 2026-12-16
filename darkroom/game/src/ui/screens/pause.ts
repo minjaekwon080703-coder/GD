@@ -96,7 +96,7 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
       `${locked ? '<i>SEALED</i>' : esc(label)}</button>`;
   }).join('');
   // Dec 13: a hint pinned under each print not found yet, and the case-file stamps along the bottom (for show only).
-  const hints = list.map((id, i) => {
+  const hints = L != null ? '' : list.map((id, i) => { // a lifted print hides them: they used to lie over it (round 3)
     if (got(i)) return '';
     const top = i < 5, j = top ? i : i - 5, x = top ? 90 + j * 228 : 200 + j * 228;
     const y = top ? 92 + Math.round(Math.sin((j + 0.5) / 5 * Math.PI) * 26) : 384 + Math.round(Math.sin((j + 0.5) / 4 * Math.PI) * 26);

@@ -20,6 +20,7 @@ import { ruleSum } from '../../src/data/rules';
 // the rule ladder's fight changes on (late crews +Grit after 1:00 from loop 3, wary suspects +Composure from loop 4).
 const CAP = process.env.CAP === '1';
 const OUTS: Record<string, number> = {};
+const KOS = { n: 0 };
 
 const CASES = Number(process.env.CASES ?? 60);
 const WALK = 22; // minutes walking between stops, on average
@@ -37,12 +38,15 @@ const STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-b
 interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
 
 function night(c: Case, loop: number, seed: number, rule: string, keep: boolean): void {
-  let clock = 0, wins = 0, i = 0;
+  let clock = 0, wins = 0, i = 0, kos = 0;
+  // KO=old: the knockout as the bot had it before round 3 (60 minutes all told); otherwise 30 more than FIGHT.knockoutSleep and a Wound in the deck for the rest of the night
+  const koOld = process.env.KO === 'old';
   const accusedAtStart = ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m));
   const deck = (): CardInst[] => {
     const [d] = builtDeck(seedRng(`${seed}/${loop}/${wins}`), wins, Math.floor(wins / 3), 'mixed');
     const out = [...d]; let uid = 900;
     for (const id of keep ? c.kept : []) out.push({ uid: uid++, id });
+    for (let k = 0; k < kos; k++) out.push({ uid: 980 + k, id: 'wound' });
     return out;
   };
   const fight = (enc: string): ReturnType<typeof playFight> | null => {
@@ -54,7 +58,9 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const late = CAP && !SUS[enc] && enc !== 'shaw' && !enc.startsWith('old-self') && clock >= 180 ? ruleSum(run, 'lateGrit') : 0;
     const wary = CAP && SUS[enc] && [...c.mems].some((m) => m === SUS[enc]!.clue || m.startsWith(`lead-${enc}-`)) ? ruleSum(run, 'waryComposure') : 0;
     const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop, ...(late + wary ? { extra: { hp: late + wary } } : {}) });
-    clock += r.minutes + (r.outcome === 'knockedOut' ? 60 : 0);
+    clock += r.minutes + (r.outcome === 'knockedOut' ? (koOld ? 60 : 30 + FIGHT.knockoutSleep) : 0);
+    if (r.outcome === 'knockedOut' && !koOld && FIGHT.knockoutWound) kos++;
+    if (r.outcome === 'knockedOut') KOS.n++;
     c.fights++;
     if (r.outcome === 'won') wins++;
     return clock <= NIGHT.minutes ? r : null;
@@ -126,5 +132,5 @@ test('case report', () => {
   const r = run(rule, keep);
   const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
   Object.assign(FIGHT as Record<string, unknown>, orig);
-  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n`, { flag: 'a' });
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | KO ${process.env.KO ?? 'new'}, knockouts ${(KOS.n / CASES).toFixed(2)} a case | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n`, { flag: 'a' });
 });

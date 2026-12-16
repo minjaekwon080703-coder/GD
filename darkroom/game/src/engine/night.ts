@@ -9,7 +9,7 @@ import {
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
-import { guideFirstNight, lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
+import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM } from '../data/rules';
@@ -310,6 +310,8 @@ export const keepsakeSlots = (n: Night): number => NIGHT.keepsakeSlots + (owes(n
 /** Knocked out: the minutes it costs (none the first time tonight once Mrs. Feld's nephew keeps an eye out). */
 function koSleep(n: Night): number {
   if (owedOnce(n, 'watch')) { say(n, 'good', `${OWED.watch!.name}: a cab at the curb before you hit the ground. No time lost.`); return 0; }
+  // round 3: a knockout costs more (and enemies hit a little softer): you also carry the beating, a Wound in the deck
+  if (FIGHT.knockoutWound) { n.deck.push({ uid: n.nextUid++, id: 'wound' }); say(n, 'bad', 'The pavement leaves its mark: a Wound in your deck.'); }
   return FIGHT.knockoutSleep;
 }
 const koText = (m: number): string => (m ? `You come to ${m} minutes later` : 'You come to at once');
@@ -699,6 +701,7 @@ export const copyPrice = (n: Night, c: CardInst): number => price(n, COPY_PRICE[
 export function newNight(run: Run, seed: string, settings: NightSettings): Night {
   const [map, rng] = rollMap(seedRng(`${seed}/loop${run.loop}`));
   if (run.loop <= 1 && NIGHT.guidedFirstNight) guideFirstNight(map); // fight first, then an interrogation
+  if (run.loop <= 2) earlyFlashback(map); // a Flashback within reach on the first two nights (round 3)
   const n: Night = {
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
@@ -1060,7 +1063,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const held = (moreau || isSuspect(src)) && src !== 'nobody' ? (clueOf(n.run, src) ? CLUE_MEM[clueOf(n.run, src)!] : SUSPECTS[src as SuspectId]?.prize) : undefined;
   const wary = (held && n.run.memories.includes(held)) || (n.run.leads?.[src] !== undefined && n.run.leads[src]! < n.run.loop) ? ruleSum(n.run, 'waryComposure') : 0; // broken on an earlier night
   if (lateGrit + wary) setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) + lateGrit + wary };
-  if (moreau || src === 'vivian' || src === 'whitcomb' || src === 'deacon') (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
+  if (moreau || src === 'vivian' || src === 'whitcomb' || (src === 'deacon' && !(n.choirboyDown && SUSPECTS.deacon.schedule[stage]?.back))) (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
   if (src === 'shaw') setup.extra = { hp: NIGHT.shawGrit * (n.run.shawFights ?? 0), moves: (n.run.shawMoves ?? []).map(shawMove), every: 3 };
   if (n.ray && n.run.ray) {
     // Ray: no lie memories between loops; Word, the trail and Loyalty come in instead. Trail cards only face Kessler.
@@ -1584,7 +1587,9 @@ function endFight(n: Night): Event[] {
         return [];
       }
       // Stage 1: as soon as the nobody is caught, Shaw walks up to close the case (until he has been beaten once).
-      if (id === 'nobody' && !n.run.stage2) n.shawNext = true;
+      // Catching him opens the case past the man on the pier (round 3 playtest: a forced Shaw fight right after made no sense).
+      // Shaw still walks up to take him off your hands; his fight waits on the precinct steps.
+      if (id === 'nobody') { if (!n.run.stage2) { n.run.stage2 = true; n.run.stage2Loop = n.run.loop; } n.shawNext = true; }
       // The Deacon after 3:15 with Crane dead: keep the Negative, burn it, or (at the worst Guilt) take Crane's chair.
       if (id === 'deacon' && n.crane && !n.craneSaved) {
         if (dawnCheck(n)) return [];
@@ -2570,7 +2575,8 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     const stage = suspectAt(n, id, s.kind);
     if (stage < 0 || !s.who.includes(id)) return `${SUSPECTS[id].short} is not here`;
     if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
-    if (id !== 'nobody' && n.slots?.talk && !n.ray && !n.nora && !n.john && !n.pruitt) return `${CAP_TALK} (${n.slots.talk === 'moreau' ? 'Moreau' : SUSPECTS[n.slots.talk as SuspectId]?.short ?? n.slots.talk})`;
+    const opened = id === 'deacon' && n.choirboyDown && !!SUSPECTS[id].schedule[stage]!.back; // you fought your way to his door: the back room is a free talk (round 3)
+    if (id !== 'nobody' && !opened && n.slots?.talk && !n.ray && !n.nora && !n.john && !n.pruitt) return `${CAP_TALK} (${n.slots.talk === 'moreau' ? 'Moreau' : SUSPECTS[n.slots.talk as SuspectId]?.short ?? n.slots.talk})`;
     if (id === 'nobody' && n.slots?.bossLost) return CAP_BOSS;
     if (dawnCheck(n)) return [];
     if (id === 'nobody' && n.run.guard && !n.guardDown) {
@@ -3059,7 +3065,13 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     if (n.mode.m !== 'scene') return fail('Nothing to choose');
     const k = n.mode.k, at = n.mode.at, pick = action.pick;
     switch (`${k}/${pick}`) {
+      case 'shaw/go':
+        if (at === 'steps') return fail('Mickey is in the way');
+        say(n, 'stop', 'Shaw takes the man by the elbow and walks him off the pier. He doesn\u2019t look back.');
+        n.mode = { m: 'map' };
+        return done();
       case 'shaw/fight':
+        if (at !== 'steps') return fail('Not here');
         say(n, 'stop', at === 'steps' ? 'Mickey Shaw is sitting on the precinct steps, waiting for you. He gets up.' : 'Mickey Shaw walks up out of the rain, too fast. "Case closed, Walt. Go home."');
         return done(begin(n, 'shaw', 'shaw', at === 'steps' ? 1 : 0));
       case 'crane/carry':

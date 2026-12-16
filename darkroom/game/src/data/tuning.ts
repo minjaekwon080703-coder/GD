@@ -7,14 +7,15 @@ export const FIGHT = {
   handLimit: 10,
   turnMinutes: 2, // the clock moves this much every fight turn (was 3; slowed Dec 10, 2026 so nights feel less rushed)
   knockoutAt: 60, // minutes lost in one fight
-  knockoutSleep: 30, // street knockout: you wake up this much later
+  knockoutSleep: 45, // street knockout: you wake up this much later (30 until round 3, Dec 17: the person asked for a harsher knockout)
+  knockoutWound: true, // ... and you carry a Wound card out of it (round 3)
   dazedMult: 1.5, // Dazed / Sweating: takes 50% more damage
   windedMult: 0.75, // Winded / Flustered: 25% fewer minutes, lies block 25% less
   // Harder fights (picked Dec 10, 2026, plan A): every opponent's Grit/Composure and every hit and Stall
   // is scaled by these on top of the numbers in enemies.ts. Tuned with the balance bot (tools/sim).
-  gritScale: 1.15, // street enemies' Grit (1.1 until Dec 13, 2026: the person asked for harder, longer loops)
-  composureScale: 1.2, // suspects' Composure (1.15 until Dec 13, 2026)
-  hitScale: 1.15, // (1.1 until Dec 13, 2026) minutes from hits and Stalls (rounded, so small hits often stay the same)
+  gritScale: 1.08, // round 3: slightly weaker, for the harsher knockout (1.15 Dec 13 to 17); street enemies' Grit (1.1 until Dec 13, 2026: the person asked for harder, longer loops)
+  composureScale: 1.12, // round 3 (1.2 Dec 13 to 17); suspects' Composure (1.15 until Dec 13, 2026)
+  hitScale: 1.1, // round 3 (1.15 Dec 13 to 17); (1.1 until Dec 13, 2026) minutes from hits and Stalls (rounded, so small hits often stay the same)
   loopScale: 0.1, // +10% Grit and Composure each loop after the first
   warnedScale: 0.25, // a warned suspect has +25% Composure
   lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"
@@ -53,6 +54,8 @@ export const FIGHT = {
   pickledAt: 3,
   drinkMax: 10, // a blackout at this Drink
   drunkPressure: 3, // Nobody believes a drunk: drunk-text Pressure deals this much less (minimum 1)
+  drunkTable: 0.7, // round 3: while the hand reads drunk, everything he deals across a table is cut to this share (nobody takes a drunk seriously)
+  drunkStreet: 2, // ... and on the street a drunk swings without caring: +2 to every Strike while the hand reads drunk
   soberPressure: 2, // ... and a sober John is believed: sober-text Pressure deals this much more (balance bot, Dec 11)
   flaskDrink: 2, // a swig from the flask: +2 Drink, draw 1
   coffeeDrink: 3, // black coffee: -3 Drink

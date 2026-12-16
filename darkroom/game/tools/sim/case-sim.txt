@@ -4,3 +4,7 @@ Dec 13 loop pacing (CAP=1, one interrogation a night, ladder on, bot plays plain
 SETUP 0|1 (evidence shuffle, Dec 13): PINNED 67% by loop 7, on loop 5.22 on average (pinned on loop 1..7: 0 0 0 10 15 11 4); ending won 0% of tries. rule gap2   keep yes scales 1.15/1.2/1.15: solved 0% of 60, in 0.00 loops on average, 45.5 fights a case. Solved on loop 1..7: 0 0 0 0 0 0 0 | suspect wins moreau 233/253, vivian 42/220, whitcomb 187/282
 SETUP 0|1 (evidence shuffle, Dec 13): PINNED 67% by loop 7, on loop 5.22 on average (pinned on loop 1..7: 0 0 0 10 15 11 4); ending won 0% of tries. rule gap2   keep yes scales 1.15/1.2/1.15: solved 0% of 60, in 0.00 loops on average, 45.5 fights a case. Solved on loop 1..7: 0 0 0 0 0 0 0 | suspect wins moreau 233/253, vivian 42/220, whitcomb 187/282
 Dec 13 merge (round 2 + loop pacing + replay shuffle; only the Means holder needs a second break): set-up 0 PINNED 99% by loop 7, on loop 5.30 on average (pinned on loop 1..7: 0 0 0 0 148 40 10); ending won 0% of tries | set-up 1 PINNED 89% by loop 7, on loop 5.65 on average (pinned on loop 1..7: 0 0 0 0 89 62 27); ending won 0% of tries.
+
+Round 3 (Dec 16): KO = 45 min + a Wound card; gritScale 1.08, composureScale 1.12, hitScale 1.1 (was 1.15/1.2/1.15).
+  RULE=gap2 CAP=1 200 cases. Set-up 0: pinned 98% by loop 7, avg pin loop 5.29 (was 99% / 5.30), 6.87 KOs a case (was 7.57).
+  Set-up 1: pinned 90%, avg 5.63 (was 89% / 5.65), 7.17 KOs a case.

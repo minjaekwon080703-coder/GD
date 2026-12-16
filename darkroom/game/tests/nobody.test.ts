@@ -22,10 +22,10 @@ describe('the random nobody', () => {
     expect(new Set(NOBODIES.map((id) => ENEMIES[id]!.puppet)).size).toBe(5);
   });
 
-  it('Shout for help from loop 3, the quick bolt from loop 5', () => {
+  it('no backup across the table (round 3); the quick bolt from loop 5', () => {
     expect(moves(1)).toEqual(['home-all-night', 'clam-up', 'bolt']);
-    expect(moves(3)).toEqual(['home-all-night', 'clam-up', 'bolt', 'shout-for-help']);
-    expect(moves(5)).toEqual(['home-all-night', 'clam-up', 'bolt-fast', 'shout-for-help']);
+    expect(moves(3)).toEqual(['home-all-night', 'clam-up', 'bolt']);
+    expect(moves(5)).toEqual(['home-all-night', 'clam-up', 'bolt-fast']);
   });
 
   it('Bolt: he gets away in 2 turns unless broken, and that is a missed catch', () => {
@@ -47,11 +47,6 @@ describe('the random nobody', () => {
     expect(f.outcome).toBe('escaped');
   });
 
-  it('Shout for help: a dock thug runs in, and the lie blocks 4 more while he stands', () => {
-    const f = end(shows(nobody({ loop: 3 }), 'shout-for-help'));
-    expect(f.enemies.map((e) => e.def)).toEqual(['nobody-1', 'dock-thug']);
-    expect(f.table).toBe(true);
-  });
 });
 
 describe('the nobody in a night: the scene, 3:15 to 3:45', () => {

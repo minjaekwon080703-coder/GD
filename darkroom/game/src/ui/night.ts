@@ -350,7 +350,7 @@ function stopHtml(n: Night, s: StopState, u: NightUi): string {
     `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body"><p>${typedHtml(placeLine(n, s.kind))} <span class="fine">${time}</span></p>${hotNote}` +
     (s.gone ? `<div class="n-gone">${esc(s.gone)}</div>` : '') +
     (s.note ? `<p class="n-note${s.gone ? ' big' : ''}">${esc(s.note)}</p>` : '') + (s.gone ? '' : stopBody(n, s, u)) + '</div>' +
-    `<div class="foot">${mustWatch(n, s) ? `<span class="fine">Watch it first: GO BACK TO THAT NIGHT.</span> ${btn('n-leave', 'WALK ON', ' aria-disabled="true"', 'big off')}` : btn('n-leave', free ? 'WALK ON' : 'LEAVE', '', 'big')}</div></div></div>`;
+    `<div class="foot">${mustWatch(n, s) ? `<span class="fine">Watch it first: GO BACK TO THAT NIGHT.</span> ${btn('n-leave', 'LEAVE', ' aria-disabled="true"', 'big off')}` : btn('n-leave', 'LEAVE', '', 'big')}</div></div></div>`; // one word for the way out at every stop (round 3)
 }
 
 // ------------------------------------------------------------ the ending path's scenes (Writing 2 - scenes.md section 7)
@@ -367,11 +367,11 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
       ], picks: [['fight', 'FIGHT MICKEY SHAW', 'A brawl on the steps. Win and the door is yours. Lose and he holds it till dawn.']] };
       return { head: 'MICKEY SHAW', print: 'waterfront', lines: [
         ['Shaw', 'Walt. Three years, and it takes a stiff on a pier.'],
-        ['Shaw', 'Well, you got your man. That’s that. Poor old Silas Crane, rolled by a nobody. Case closed. Go home.'],
+        ['Shaw', 'Well, you got your man. I’ll take him from here. Poor old Silas Crane, rolled by a nobody. Case closed. Go home.'],
         ['Kessler', 'Nobody’s told you his name, Mickey.'],
         ['Shaw', '...Don’t. Don’t start pulling at it. Go home, Walt.'],
         [N, SHAW_TIER[Math.min(2, guiltTier(n.run.guilt))]!],
-      ], picks: [['fight', 'FIGHT MICKEY SHAW', 'A brawl in the rain. Beat him and the case opens past the man on the pier. He remembers every time you have fought him, and hits harder for it.']] };
+      ], picks: [['go', 'LET HIM TAKE HIM IN', 'Mickey walks the man off the pier. You caught the one who did it tonight; the case now reaches back to who did it the first time. Mickey will be waiting on the precinct steps.']] };
     case 'crane':
       return { head: 'SILAS CRANE', print: 'waterfront', lines: [
         ['Crane', 'I know that voice. Took you long enough to bring a face with it.'],
@@ -504,7 +504,7 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
       ], picks: [
         ...(drain ? [['stop', 'SAY WHAT YOU SAW', late ? 'The booth, 2:20, the tall one. The loop ends where it stands. The case ends here.' : 'Not before a quarter past three: it has to come after the pier.'] as [string, string, string]] : []),
         ...(fall ? [['fall', 'SIGN FOR IT', 'Put your name, John Doe, to Crane’s killing. Abrams goes free. The case ends here.'] as [string, string, string]] : []),
-        ['leave', 'BACK OUT', 'Walk on.'],
+        ['leave', 'LEAVE', 'Walk on.'],
       ] };
     }
     case 'john-phone': {

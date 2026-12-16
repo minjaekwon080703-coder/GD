@@ -45,6 +45,9 @@ export function syncCorner(stage: HTMLElement, hero = lastHero, minutes = lastMi
   for (const el of stage.querySelectorAll<HTMLElement>('.back-moved')) el.classList.remove('back-moved');
   const all = [...stage.querySelectorAll<HTMLElement>('button, [data-act], a')].filter((el) =>
     !el.closest('#corner') && !el.querySelector('button') && (IS_BACK.test(el.textContent ?? '') || (IS_LEAVE.test(el.textContent ?? '') && !!el.closest(AT_STOP))) && seen(el));
+  // At a stop there is only LEAVE: no BACK of any kind (round 3 playtest)
+  const atStop = !!stage.querySelector(AT_STOP) && !stage.querySelector('#veil > *');
+  if (atStop) for (let i = all.length - 1; i >= 0; i--) if (!IS_LEAVE.test(all[i]!.textContent ?? '')) { all[i]!.classList.add('back-moved'); all.splice(i, 1); }
   const inVeil = all.filter((el) => el.closest('#veil'));
   const pick = (inVeil.length ? inVeil : all).at(-1) ?? null;
   target = pick;

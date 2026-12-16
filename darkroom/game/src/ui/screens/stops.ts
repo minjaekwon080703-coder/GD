@@ -295,8 +295,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       x: 248 + i * 250, ox: 20 + i * 150, card: boardCard(o.id, 20 + i, !!o.up, 1), on: u.offer === i,
       cls: s.used ? (o.sold ? 'taken' : 'left') : u.offer === i ? 'sel' : '', aria: `${CARDS[o.id]!.name.toLowerCase()} card`, pick: () => { if (!s.used) u.offer = i; },
     }));
-    if (u.offer != null && !s.used) add('TAKE IT', () => { if (doStop('take', { i: u.offer! })) u.result = '[INTO THE DECK]'; }, { cls: 'lit', aria: 'take this card' });
-    if (s.used || !s.cards.length) add('LEAVE', leave, { aria: 'leave the evidence room' });
+    if (u.offer != null && !s.used) add('TAKE IT', () => { if (doStop('take', { i: u.offer! })) u.result = '[INTO THE DECK]'; }, { cls: 'lit', stamp: true, aria: 'take this card' }); // a stamp over the card, like the other stops (round 3)
+    add('LEAVE', leave, { aria: 'leave the evidence room' }); // always a way out, even before you take one
   }
   if (stop === 'booth') {
     const was = s.heatWas ?? n.heat, tip = was <= 0;
@@ -348,7 +348,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const slips = choices.filter((c) => !c.stamp), stamps = choices.filter((c) => c.stamp === true), second = choices.filter((c) => c.stamp === 'second');
   slips.forEach((c, i) => { c.y = 228 + i * 58; c.r = [-2, 1.5, -1, 2, -1.5][i % 5]; });
   const over = stop === 'chapel' ? 'at-before' : 'at-after';
-  stamps.forEach((c, i) => { c.y = 0; c.r = 0; c.cls = `${c.cls} stamp ${over} s${i}`; });
+  stamps.forEach((c, i) => { c.y = 0; c.r = 0; c.cls = stop === 'evid' ? `${c.cls} stamp at-box b${u.offer ?? 0}` : `${c.cls} stamp ${over} s${i}`; }); // the evidence room: right under the box you picked (round 3)
   second.forEach((c) => { c.y = 0; c.r = 0; c.cls = `${c.cls} stamp at-counter`; });
   v.choices = [...slips, ...stamps, ...second];
   const arrows = spreadOn && count > 1 ? `<button class="sp-turn l" data-act="sp-turn" data-d="-1" aria-label="turn the cards left"${u.rot <= 0 ? ' disabled' : ''}>◂</button>` +

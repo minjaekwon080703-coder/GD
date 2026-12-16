@@ -146,3 +146,16 @@ export function guideFirstNight(m: NightMap): NightMap {
   for (const k of Object.keys(m.places) as (keyof NightMap['places'])[]) m.places[k] = m.places[k].filter((r) => r > 2);
   return m;
 }
+
+/** Loops 1 and 2: the Flashback sits on the first chokepoint (rows 3-8), so every route walks past it early
+ *  (round 3 playtest: "loop 3 and still no flashbacks"). It trades rows with whatever was there (the phone booth). */
+export function earlyFlashback(m: NightMap): NightMap {
+  const first = [...m.chokes].sort((x, y) => x - y).find((r) => stopAt(m, r, 'street') && stopAt(m, r, 'street')!.kind !== 'studio');
+  if (first === undefined || first === m.flashback) return m;
+  const a = stopAt(m, first, 'street'), b = stopAt(m, m.flashback, 'street');
+  if (!a || !b) return m;
+  [a.kind, b.kind] = [b.kind, a.kind];
+  a.up = b.up = true;
+  m.flashback = first;
+  return m;
+}

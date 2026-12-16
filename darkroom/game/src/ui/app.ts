@@ -548,9 +548,10 @@ function meHtml(s: Session): string {
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
   if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
   if (ui.picking) {
-    h += sc('e3', 400, 372, -1.5, `<span class="f-bt" style="font-size:15px">${ui.picking.kind === 'sell' ? 'WHAT DO YOU GIVE UP FOR IT?' : ui.picking.kind === 'dead' ? 'PICK A DARK CARD TO BURN' : 'PICK CARDS TO DISCARD'}${ui.picking.kind === 'sell' ? '' : `  [${ui.picking.picks.length}]`}</span>`) +
-      (ui.picking.kind === 'sell' ? '' : '<div class="btnwrap" style="position:absolute;left:700px;top:370px;rotate:1deg"><button class="pbtn" data-act="pick-done">DONE</button></div>') +
-      '<div class="btnwrap" style="position:absolute;left:782px;top:374px;rotate:-2deg"><button class="pbtn tiny off" data-act="pick-cancel">NEVER MIND</button></div>';
+    const up = (ui.sess?.fight.hand.length ?? 0) > 5 ? 140 : 0; // two rows of cards (round 3): the slip and its buttons sit above them
+    h += sc('e3', 400, 372 - up, -1.5, `<span class="f-bt" style="font-size:15px">${ui.picking.kind === 'sell' ? 'WHAT DO YOU GIVE UP FOR IT?' : ui.picking.kind === 'dead' ? 'PICK A DARK CARD TO BURN' : 'PICK CARDS TO DISCARD'}${ui.picking.kind === 'sell' ? '' : `  [${ui.picking.picks.length}]`}</span>`) +
+      (ui.picking.kind === 'sell' ? '' : `<div class="btnwrap" style="position:absolute;left:700px;top:${370 - up}px;rotate:1deg"><button class="pbtn" data-act="pick-done">DONE</button></div>`) +
+      `<div class="btnwrap" style="position:absolute;left:782px;top:${374 - up}px;rotate:-2deg"><button class="pbtn tiny off" data-act="pick-cancel">NEVER MIND</button></div>`;
   }
   return h;
 }
@@ -656,13 +657,21 @@ function pilesHtml(f: Fight): string {
 function handHtml(f: Fight, V: View): string {
   if (V.hold || V.over) return '';
   if (f.kind === 'interrogation') return fpHandHtml(f);
-  const n = f.hand.length, step = n > 1 ? Math.min(140, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
+  // picking cards (Shake it off and the like): the fan opens wide so every name can be read (round 3 playtest)
+  const wide = !!(ui.picking || ui.burning), n = f.hand.length, step = n > 1 ? Math.min(wide ? 190 : 140, (wide ? 900 : 560) / (n - 1)) : 0, lean = n > 1 ? Math.min(wide ? 2.5 : 4.5, (wide ? 14 : 26) / (n - 1)) : 0;
   return f.hand.map((c, i) => {
     const v = cardView(c, f), off = i - (n - 1) / 2, turn = off * lean;
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
+    const at = wide && n > 5 ? pickRows(i, n) : { x: 532 + off * step, top: 412, r: turn };
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(532 + off * step)}px;top:412px;--r:${turn.toFixed(1)}deg;--y:${Math.round(turn * turn * 0.26)}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${Math.round(at.x)}px;top:${at.top}px;--r:${at.r.toFixed(1)}deg;--y:${Math.round(at.r * at.r * 0.26)}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
+}
+/** Picking from a big hand (round 3): two rows, the first half raised above the second, so no card hides another's name. */
+function pickRows(i: number, n: number, bottom = 412, mid = 532): { x: number; top: number; r: number } {
+  const half = Math.ceil(n / 2), row = i < half ? 0 : 1, j = row ? i - half : i, k = row ? n - half : half;
+  const step = k > 1 ? Math.min(190, 820 / (k - 1)) : 0;
+  return { x: mid + (j - (k - 1) / 2) * step, top: bottom - (row ? 0 : 170), r: 0 };
 }
 
 // First person (Look.md, Interrogation screen): his own hands hold the two ends of a wide fan of cards,
@@ -671,22 +680,24 @@ function handHtml(f: Fight, V: View): string {
 export const FP = { mid: 680, scale: 0.9, bottom: 704, maxStep: 150, span: 500, maxLean: 5, arc: 5, grip: 118 };
 const FP_LOOK = 'a';   // the person picked A (thumb over the card), Dec 13; b/c stay in tools/art/fphands/build.py
 /** Where card i of n sits: centre x, the drop y of its foot, and its turn in degrees. */
-export function fpSpot(i: number, n: number): { x: number; y: number; r: number } {
-  const off = i - (n - 1) / 2, step = n > 1 ? Math.min(FP.maxStep, FP.span / (n - 1)) : 0, lean = n > 1 ? Math.min(FP.maxLean, 22 / (n - 1)) : 0;
+export function fpSpot(i: number, n: number, wide = false): { x: number; y: number; r: number } {
+  const off = i - (n - 1) / 2, step = n > 1 ? Math.min(wide ? 200 : FP.maxStep, (wide ? 880 : FP.span) / (n - 1)) : 0, lean = n > 1 ? Math.min(wide ? 2.5 : FP.maxLean, (wide ? 12 : 22) / (n - 1)) : 0;
   return { x: FP.mid + off * step, y: Math.round(off * off * FP.arc), r: off * lean };
 }
 function fpHandHtml(f: Fight): string {
-  const n = f.hand.length;
+  const n = f.hand.length, wide = !!(ui.picking || ui.burning);
+  const rows = wide && n > 5;
   const cards = f.hand.map((c, i) => {
-    const v = cardView(c, f), p = fpSpot(i, n);
+    const v = cardView(c, f), p = fpSpot(i, n, wide), q = rows ? pickRows(i, n, FP.bottom - 300, FP.mid - 100) : null;
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(p.x - 100)}px;top:${FP.bottom - 300}px;--r:${p.r.toFixed(1)}deg;--y:${p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
   if (!n) return '';
+  if (rows) return `<div class="fp-hands fp-look-${FP_LOOK}">${cards}</div>`; // his hands let go of the fan while he picks from two rows
   // each hand is pinned low on the outer side of its end card and turns with it
   const end = (i: number, side: -1 | 1): string => {
-    const p = fpSpot(i, n), rad = (p.r * Math.PI) / 180, half = 100 * FP.scale;
+    const p = fpSpot(i, n, wide), rad = (p.r * Math.PI) / 180, half = 100 * FP.scale;
     const up = FP.grip * FP.scale;   // a little way up the card's outer side
     const x = p.x + side * half * Math.cos(rad) + up * Math.sin(rad), y = FP.bottom + p.y + side * half * Math.sin(rad) - up * Math.cos(rad);
     const lr = side < 0 ? 'l' : 'r';
@@ -1036,7 +1047,7 @@ function render(): void {
   tickScan(stage, settings.motion);  // every number that changed moves (tick.ts)
   gainsCheck();
   syncHeld(ui.screen === 'fight' && ui.burning, settings.motion); // the lighter in his hand (held.ts)
-  document.querySelectorAll<HTMLElement>('.scr-dawn .voice').forEach((v) => { v.scrollTop = v.scrollHeight; }); // a long call keeps its newest line in view (Dec 13)
+  document.querySelectorAll<HTMLElement>('.scr-dawn .voice').forEach((v) => { if (v.dataset.up !== '1') v.scrollTop = v.scrollHeight; }); // a long call keeps its newest line in view (Dec 13), unless you scrolled back up to read (round 3)
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
@@ -1106,8 +1117,11 @@ function drawScreen(): void {
   // Six o'clock with nothing left to show: the night winds back.
   if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.night.ending && !ui.after && !ui.dawn) dawnBegin(false);
   // Crane's 3:15 cut scene, once the fight and its reward are over if it struck during one
-  const pier = ui.night?.mode.m === 'stop' && ui.night.mode.s.kind === 'waterfront' && ui.night.mode.s.who.length > 0; // someone to fight on the pier first
-  if (craneDue && ui.night && ui.screen === 'night' && ui.night.mode.m !== 'fight' && ui.night.mode.m !== 'reward' && !pier && !ui.after && !ui.dawn) { const w = craneDue; craneDue = ''; playCrane(w, () => render()); }
+  // round 3: it plays at once, before you sit the killer down; if you waited for him on the pier, it ends with you catching him
+  if (craneDue && ui.night && ui.screen === 'night' && ui.night.mode.m !== 'fight' && ui.night.mode.m !== 'reward' && !ui.after && !ui.dawn) {
+    const w = craneDue, nm = ui.night.mode, caught = nm.m === 'stop' && nm.s.kind === 'waterfront' && nm.s.who.includes('nobody');
+    craneDue = ''; playCrane(w, () => render(), caught ? ui.night.run.hero ?? 'kessler' : undefined);
+  }
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
@@ -1804,7 +1818,19 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
   }
   if (settings.motion) animate(s, res.events, before, action.t === 'end' ? 'end' : 'play');
   else if (action.t === 'end') reportSince(s, mark);
+  if (action.t === 'play') autoEnd(s);
   return true;
+}
+
+/** Round 3 playtest: the last card in the hand played and nothing left to do with it (DRAW ONE used or no Nerve for it):
+ *  the turn ends by itself and the next hand comes in. */
+function autoEnd(s: Session): void {
+  window.setTimeout(() => {
+    const f = s.fight;
+    if (ui.sess !== s || ui.screen !== 'fight' || f.outcome || f.hand.length || ui.picking || ui.burning || ui.choice || ui.tut) return;
+    if (!f.dug && f.nerve >= FIGHT.digNerve) return; // he can still strike a match for one more
+    if (act({ t: 'end' }, null)) render();
+  }, settings.motion ? 1100 : 300);
 }
 
 function clickCard(uid: number, mode?: 'cancel' | 'tear'): void {
@@ -2142,6 +2168,12 @@ export function startApp(): void {
     });
     ui.seedText = /[?&]seed=(\d+)/.exec(window.location.search)?.[1] ?? '';
     stage.addEventListener('click', onClick);
+    // the call's text scrolls (round 3): remember when you have scrolled up, so a redraw doesn't yank it back down
+    stage.addEventListener('scroll', (ev) => {
+      const v = ev.target as HTMLElement;
+      if (!(v instanceof HTMLElement) || !v.matches('.scr-dawn .voice')) return;
+      v.dataset.up = v.scrollTop + v.clientHeight < v.scrollHeight - 6 ? '1' : '';
+    }, { capture: true, passive: true });
     // the counter's deck carousel turns with the wheel (playtest Dec 13)
     let wheelAt = 0;
     stage.addEventListener('wheel', (ev) => {

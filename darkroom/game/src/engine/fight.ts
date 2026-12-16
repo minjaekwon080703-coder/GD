@@ -1656,6 +1656,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     const drunk = ctx.face === 's', d = f.drink ?? 0, h = heatNow(f);
     if (ctx.type === 'strike') {
       if (drunk) n += flagTotal(f, 'bender');
+      if (f.kind === 'street' && johnDrunk(f)) n += FIGHT.drunkStreet; // round 3: drunk is an edge on the street
       n += flagTotal(f, 'dogHair') * Math.floor(d / 2) + flagTotal(f, 'pickledPlus') * Math.max(0, d - 5);
       n += flagTotal(f, 'heatStrike3') * Math.floor(h / 3) + flagTotal(f, 'heatStrike2') * Math.floor(h / 2);
     }
@@ -1668,6 +1669,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
         else n = Math.max(1, n - FIGHT.drunkPressure);
       }
     }
+    // round 3: ... and a drag across a table. Drunk, everything he deals in an interrogation is cut (FIGHT.drunkTable).
+    if (f.kind === 'interrogation' && johnDrunk(f) && ctx.card.uid !== -2 && n > 0) n = Math.max(1, Math.floor(n * FIGHT.drunkTable));
   }
   if (f.hero === 'pruitt' && ctx.card.uid !== -2) {
     const line = CARDS[ctx.card.id]?.line;
@@ -1775,6 +1778,9 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
       f.rng = rng; f.draw = mixed; f.discard = []; reshuffled = true;
     }
     const c = f.draw.shift()!;
+    // Ray: a two-sided card that was played comes back round showing the side for this kind of fight, as it did at the start
+    // (round 3 playtest: after a shuffle his street sides were gone, every card came back badge side up on the street)
+    if (f.hero === 'ray' && isTwo(c) && !c.turned && !c.showing) c.showing = f.kind === 'street' ? 's' : 'b';
     f.hand.push(c);
     got.push(c.uid);
   }

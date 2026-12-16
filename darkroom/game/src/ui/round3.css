@@ -1,0 +1,29 @@
+/* Round 3 playtest fixes (Dec 17). Imported last. */
+
+/* DRAW ONE: the matchbox purely black and white (no red stripes, heads or tab) */
+.f-dig .pbtn { filter: grayscale(1) contrast(1.05) drop-shadow(3px 5px 3px rgba(0,0,0,.7)) !important; }
+.f-dig .pbtn.off { filter: grayscale(1) brightness(.7) drop-shadow(3px 5px 3px rgba(0,0,0,.7)) !important; }
+.f-dig .pbtn i { background: #141414 !important; color: #f4efe2 !important; }
+
+/* picking cards (Shake it off): the card you point at comes to the front, so its whole name shows */
+#h-hand.burning .f-slot:hover, #h-hand.burning .f-slot:focus-visible { z-index: 60 !important; }
+
+/* a keepsake's name tag on the thread wraps inside the tag instead of running off it (round 3: KESSLER'S OLD HIP FLASK) */
+.scr .kp .kp-tag { white-space: normal !important; width: 58px; font-size: 9px; line-height: 10px; overflow-wrap: anywhere; }
+.scr-stops .kp-tag { white-space: normal !important; overflow-wrap: anywhere; }
+
+/* the rule cards (PATROLS OUT, LATE CREWS...) no longer lie over the NERVE tag and the matchbox (round 3):
+   a row of title tabs along the top of the table; point at one and its words drop open under it */
+.night .n-rules { left: 500px !important; top: 58px !important; width: auto !important; flex-direction: row !important; flex-wrap: wrap; gap: 8px; max-width: 600px; pointer-events: auto !important; z-index: 7; }
+.night .n-rule { position: relative; padding: 6px 12px 5px !important; cursor: default; }
+.night .n-rule > span { display: none; position: absolute; left: 0; top: 100%; width: 300px; margin-top: 4px; padding: 8px 12px; background: inherit; color: inherit; box-shadow: 0 6px 12px rgba(0,0,0,.8); font: 17px/21px 'Courier Prime', monospace; }
+.night .n-rule:hover > span, .night .n-rule:focus-within > span { display: block; }
+.night .n-rule b { white-space: nowrap; }
+
+/* the phone call's text scrolls with the wheel or a drag on its bar (round 3); a thin dark bar on the right */
+.scr-dawn .ph .voice { overflow-y: auto !important; overscroll-behavior: contain; padding-right: 14px; scrollbar-width: thin; scrollbar-color: #8a8272 transparent; pointer-events: auto; }
+.scr-dawn .ph .voice::-webkit-scrollbar { width: 8px; }
+.scr-dawn .ph .voice::-webkit-scrollbar-thumb { background: #8a8272; }
+
+/* the evidence room's TAKE IT is a stamp under the picked box (round 3) */
+.scr-stops .st-b.stamp.at-box.b0 { left: 370px !important; } .scr-stops .st-b.stamp.at-box.b1 { left: 620px !important; } .scr-stops .st-b.stamp.at-box.b2 { left: 870px !important; }
