@@ -26,3 +26,11 @@
 .idv-b :is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.7) brightness(.3) contrast(1.1); }
 .idv-b :is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-cost"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #e9e2cf !important; text-shadow: none !important; border-color: #e9e2cf; }
 .idv-a :is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #070707 !important; text-shadow: none !important; }
+
+/* ---- what the people across from you say (ui/barks.ts): their words by their puppet, light grey Courier on a dark torn scrap ---- */
+.bark { position: absolute; z-index: 58; max-width: 360px; translate: -50% -100%; padding: 9px 16px 10px; background: #1b1a18; color: #e4e0d6;
+  font: 18px/1.32 'Courier Prime', monospace; box-shadow: 0 6px 12px rgba(0,0,0,.7); rotate: -1deg; pointer-events: none; opacity: 0; transition: opacity .35s, translate .35s;
+  clip-path: polygon(0 4%, 22% 0, 58% 3%, 100% 0, 99% 50%, 100% 96%, 70% 100%, 30% 97%, 0 100%, 1% 50%); }
+.bark.on { opacity: .96; translate: -50% calc(-100% - 6px); }
+.bark.dir { background: #2a2925; color: #bdb8ab; font-style: italic; }
+html.less-motion .bark { transition: none; }
