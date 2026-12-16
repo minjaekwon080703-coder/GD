@@ -34,3 +34,16 @@
 .bark.on { opacity: .96; translate: -50% calc(-100% - 6px); }
 .bark.dir { background: #2a2925; color: #bdb8ab; font-style: italic; }
 html.less-motion .bark { transition: none; }
+
+/* DRAW ONE: each hero pulls the extra card from their own object (Dec 17). Kessler keeps the matchbox.
+   Ray: a box of rounds; Nora: a church candle; John: a bottle; Pruitt: the tablet tin. The object stands left, words on a paper tag. */
+.f-dig:not([data-hero="kessler"]) .pbtn { background: none !important; overflow: visible !important; clip-path: none !important; }
+.f-dig:not([data-hero="kessler"]) .pbtn::before { content: ''; position: absolute; left: 0; bottom: 0; width: 70px; height: 102px; background: center bottom / contain no-repeat; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.7)); }
+.f-dig[data-hero="ray"] .pbtn::before { width: 96px; height: 80px; background-image: url(game/ray/round.webp), url(game/props/box.webp); background-size: 26px 26px, contain; background-position: 4px 0, center bottom; }
+.f-dig[data-hero="nora"] .pbtn::before { height: 160px; width: 56px; background-image: url(game/props/candle.webp); }
+.f-dig[data-hero="john"] .pbtn::before { height: 150px; width: 64px; background-image: url(game/props/bottle.webp); }
+.f-dig[data-hero="pruitt"] .pbtn::before { width: 92px; height: 86px; background-image: url(game/pruitt/tin.webp); }
+.f-dig:not([data-hero="kessler"]) .pbtn b { left: auto; right: 0; top: 2px; width: 108px; padding: 4px 0; background: #e9e2cf; box-shadow: 2px 3px 4px rgba(0,0,0,.55); rotate: 3deg; }
+.f-dig:not([data-hero="kessler"]) .pbtn i { left: auto; right: 10px; top: 38px; width: 88px; }
+.f-dig:not([data-hero="kessler"]) .pbtn.off { filter: none; }
+.f-dig:not([data-hero="kessler"]) .pbtn.off::before, .f-dig:not([data-hero="kessler"]) .pbtn.off b, .f-dig:not([data-hero="kessler"]) .pbtn.off i { filter: grayscale(1) brightness(.7); }
