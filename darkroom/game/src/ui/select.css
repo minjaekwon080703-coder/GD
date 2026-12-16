@@ -34,3 +34,20 @@
 .end-tab.locked { cursor: default; filter: brightness(.45); }
 .end-tab.locked i { font: 400 15px var(--stamp), 'Courier New', monospace; font-style: normal; color: #8d1c17; letter-spacing: 3px; }
 .end-tab.locked:hover { translate: 0 6px; filter: brightness(.45); }
+
+/* A hero's page inside the folder (playtest round 3): who they are and how they play, big and readable, then START */
+.ds-ov { background: rgba(8,8,8,.9); }
+.ds-page { position: relative; width: 820px; min-height: 470px; box-sizing: border-box; padding: 56px 60px 40px; color: #141210; rotate: -.6deg;
+  background: linear-gradient(rgba(226,218,200,.86), rgba(226,218,200,.86)), url(/game/cards/paper-casefile.webp) 20% 30% / 900px auto;
+  box-shadow: 0 18px 30px rgba(0,0,0,.85); clip-path: polygon(0 1%, 30% 0, 64% .8%, 100% 0, 99.6% 50%, 100% 100%, 66% 99.2%, 34% 100%, .4% 99.5%, 0 50%); }
+.ds-tab { position: absolute; left: 40px; top: 16px; font: 700 16px 'Courier Prime', monospace; letter-spacing: 2px; }
+.ds-pic { position: absolute; right: 52px; top: 34px; width: 112px; height: 136px; padding: 7px 7px 16px; background: #ebe6da; rotate: 4deg; box-shadow: 0 3px 6px rgba(0,0,0,.45); overflow: hidden; }
+.ds-pic img, .ds-pic > * { width: 112px; height: 136px; object-fit: cover; filter: grayscale(1) contrast(1.1); }
+.ds-title { margin: 0; font: 700 30px 'Courier Prime', monospace; letter-spacing: 3px; }
+.ds-line { width: 520px; margin: 8px 0 22px; font: 18px/1.35 'Courier Prime', monospace; }
+.ds-row { display: flex; gap: 16px; margin: 0 0 14px; align-items: baseline; }
+.ds-row b { flex: 0 0 108px; font: 700 17px 'Courier Prime', monospace; letter-spacing: 2px; color: #8c1d18; }
+.ds-row span { font: 20px/1.32 'Courier Prime', monospace; }
+.ds-go { position: absolute; right: 54px; bottom: 26px; padding: 6px 20px 2px; border: 4px solid #8d1c17; background: none; color: #8d1c17; cursor: pointer;
+  font: 400 40px var(--stamp), 'Courier New', monospace; letter-spacing: 4px; rotate: -6deg; transition: scale .12s; }
+.ds-go:hover, .ds-go:focus-visible { scale: 1.08; }

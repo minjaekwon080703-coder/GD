@@ -32,7 +32,7 @@ import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
-import { selectHtml } from './screens/select';
+import { dossierHtml, selectHtml } from './screens/select';
 import { syncCorner, watchCorner } from './corner';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
@@ -145,6 +145,8 @@ const ui = {
   sess: null as Session | null,
   sessNo: 0,
   overlay: null as string | null,
+  /** The hero whose case-file page is open on the select screen. */
+  dossier: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt',
   /** In the 3D office the blessing is not picked on the call screen: the desk telephone rings and he takes the tip there. */
   boonWait: false, boonLeave: false,
   choice: null as { uid: number; name: string; cancel: string; tear: string } | null,
@@ -986,6 +988,7 @@ function overlayHtml(): string {
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(othersOpen());
+  if (o === 'dossier') return dossierHtml(ui.dossier, othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
@@ -1712,6 +1715,9 @@ function endingNext(): void {
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
 /** 3:15 struck and its cut scene hasn't played yet (where: words for where you are). */
 let craneDue = '';
+/** A data-hero attribute as one of the five heroes (Kessler for anything else). */
+const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => (h === 'ray' || h === 'nora' || h === 'john' || h === 'pruitt' ? h : 'kessler');
+
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
   if (!before) return false;
@@ -1882,7 +1888,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     // A new player goes straight into Kessler's case; the other four case files only come out once one of his endings is reached (Dec 11).
-    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.overlay = null; ui.hero = 'kessler'; startNight(false); } break;
+    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.dossier = 'kessler'; ui.overlay = 'dossier'; } break;
     // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
     case 'end-tab':
       if (el.classList.contains('locked')) { toast('SEALED. Close Kessler’s case first.', 2400); break; }
@@ -1892,7 +1898,10 @@ function onClick(ev: MouseEvent): void {
       else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; }
       else { ui.overlay = 'panel'; ui.pauseBack = false; }
       break;
-    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
+    // A folder opens to its hero's page (how they play differently, playtest round 3); START on it begins the night.
+    case 'sel-hero': ui.dossier = heroOf(el.dataset.hero); ui.overlay = 'dossier'; break;
+    case 'sel-files': ui.overlay = 'select'; break;
+    case 'sel-go': ui.overlay = null; ui.hero = heroOf(el.dataset.hero); startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': continueNight(); break;
     case 'content-ok': ui.overlay = null; break;

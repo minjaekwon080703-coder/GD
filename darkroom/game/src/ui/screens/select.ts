@@ -15,6 +15,49 @@ const HEROES: Hero[] = [
 /** The case files on the desk (Dec 11 rebuild): each one is a photo of a real manila folder (art/game/select/folder.webp),
  * the hero's picture slid under its paper clip, a typed label on the tab and the opening line typed on a slip inside.
  * Spread on the desk, three across the top and two below (picked Dec 11). */
+/** How each hero plays differently (playtest round 3): three typed lines on a page inside the folder. Kessler's is the
+ * baseline the others are told against. */
+export const DOSSIER: Record<Hero['id'], { good: string; bad: string; plays: string }> = {
+  kessler: {
+    good: 'Even at both: fists on the street, his photographs across the table.',
+    bad: 'Guilt. What he did years ago builds up all case long, and something follows him.',
+    plays: 'Photograph cards. Matches pay for them. Develop prints in his own darkroom.',
+  },
+  ray: {
+    good: 'The street. His street side hits 2 harder in a street fight.',
+    bad: 'The badge. Show it and suspects clam up; every badge flashed tonight makes the next one harder.',
+    plays: 'Every card has two sides, badge and street. Pick one when you play it. Strikes chain.',
+  },
+  nora: {
+    good: 'Money. She keeps the books, so stops charge her a quarter less.',
+    bad: 'One Wound landing wipes every Owed mark she has written.',
+    plays: 'Mark what people owe, then call it in. Cards that sink go to the bay. Dewey is one stop ahead.',
+  },
+  john: {
+    good: 'Taking a punch. Street hits land 1 lighter, 2 lighter when he\u2019s drunk.',
+    bad: 'Wanted from the start, and nobody believes a drunk across the table.',
+    plays: 'Drink turns his napkins over, sober to drunk. He leaves notes at stops for Kessler.',
+  },
+  pruitt: {
+    good: 'The table. His lines land a quarter harder in an interrogation.',
+    bad: 'The street. Out there his lines deal only two thirds.',
+    plays: 'Open a line, lead him step by step, close it with a Question. The record stays between loops.',
+  },
+};
+
+/** The page inside a hero's folder: who they are and how they play, then START. */
+export function dossierHtml(id: Hero['id'], back: boolean): string {
+  const h = HEROES.find((x) => x.id === id) ?? HEROES[0]!, d = DOSSIER[h.id];
+  const pic = h.id === 'kessler' ? `<img src="${h.photo}" alt="">` : pzPic(h.id, 'head', 92, 112);
+  const row = (k: string, t: string): string => `<p class="ds-row"><b>${k}</b><span>${esc(t)}</span></p>`;
+  return `<div class="ov sel ds-ov"><div class="ds-page" data-hero="${h.id}">` +
+    `<span class="ds-tab">${esc(h.tab)}</span><span class="ds-pic">${pic}</span>` +
+    `<h2 class="ds-title">${esc(h.title)}</h2><p class="ds-line">${esc(h.line)}</p>` +
+    row('GOOD AT', d.good) + row('HURTS', d.bad) + row('PLAYS', d.plays) +
+    `<button class="ds-go" data-act="sel-go" data-hero="${h.id}">START</button></div>` +
+    `<div class="sel-foot"><button class="pbtn" data-act="${back ? 'sel-files' : 'close'}">${back ? 'THE OTHER FILES' : 'BACK'}</button></div></div>`;
+}
+
 export function selectHtml(rayOpen: boolean): string {
   const folder = (h: Hero, i: number): string => {
     const sealed = h.id !== 'kessler' && !rayOpen;
