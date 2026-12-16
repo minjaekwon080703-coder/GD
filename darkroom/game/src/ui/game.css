@@ -804,9 +804,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .fp #rig-k { display: none; }
 .fp #opps { translate: -300px 0; }
 .fp-hands { display: contents; }
-.fp .f-slot { transform-origin: 50% 100%; transform: translateY(var(--y)) rotate(var(--r)) scale(.9); }
-.fp .f-slot:hover, .fp .f-slot:focus-visible { transform: translateY(-150px) rotate(0deg) scale(1.12); z-index: 30 !important; }
-.fp .f-slot.picked { transform: translateY(calc(var(--y) - 46px)) rotate(var(--r)) scale(.9); }
+/* round 3 (Dec 14): the cards themselves sit, fan and lift as in a street fight (no .fp overrides); only the hands are added */
 /* a hand's box sits on the foot corner of its end card (set in app.ts fpHandHtml); the photo is placed so its grip lands there */
 .fp-hand { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 40; filter: drop-shadow(0 8px 12px rgba(0,0,0,.8)); }
 /* --w: photo width on screen; --gx/--gy: the point of the photo that sits on the card's foot corner; --rot: its turn (left hand; the right is the mirror) */

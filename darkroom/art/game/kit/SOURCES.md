@@ -62,3 +62,8 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - funeral-card.webp: built from the "Prayer card" card photo (Albrecht Dürer, Study of hands, 1506, public domain, see tools/card-art-heroes/sources.json n-prayer-card) on a mourning card, Special Elite type.
 - smokes.webp: cut out from the "Bummed smoke" card photo (see tools/card-art-heroes/sources.json j-bummed-smoke).
 - silhouette.webp: the same Abrams outline, repainted as a printed paper cutout (coat seams, hat band, back light, grain).
+
+## Playtest round 3 (Dec 14, 2026)
+- ../props/cuffs.webp (handcuffs in the fight pocket): "Handcuffs with black background" by JobsForFelonsHub, CC BY 2.0 (https://www.flickr.com/photos/144110575@N07/27654580142), fetched through Openverse; cut out and toned by tools/art/cutout.py.
+- ../nora/room/safe.webp (the Deacon's safe in Nora's counting room): "Old Safe" by scotted400, CC BY 2.0 (https://www.flickr.com/photos/scotted400/), fetched through Openverse (id 3259cb55-e2f7-4a46-af72-1244775f5576); front cropped and toned.
+- ../props/boards.webp (each hero's case board photos, 4 x 4 cells): cut from the heroes' own card photos (credits in darkroom/tools/card-art-heroes: r-lineup, r-desk-sergeant, r-his-last-stop, r-one-way-glass; n-funeral-notice, n-confession, n-ferry-stub, n-his-handwriting; j-most-wanted, j-wanted-man, j-where-am-i, j-what-did-i-do; p-exhibit-a, p-sworn-statement, p-the-deacon-s-men, p-the-petition).

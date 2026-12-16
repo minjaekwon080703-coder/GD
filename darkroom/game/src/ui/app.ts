@@ -63,7 +63,7 @@ import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
-import { hasSave, loadNight, saveNight, clearSave } from './save';
+import { hasSave, loadNight, saveNight, clearSave, allSaves, saveInfo, saveToSlot, type SaveInfo, type SaveSlot } from './save';
 import { installTips } from './tip';
 import { installLens } from './lens';
 import { stanceOf } from '../data/stances';
@@ -196,6 +196,22 @@ function toast(html: string, ms = 1800): void {
   toastEl.className = 'show';
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => { toastEl.className = ''; }, ms);
+}
+/** A stamp earned mid game: a short header drops in at the top, the stamp and what it was for (round 3). */
+function stampBanner(ids: string[]): void {
+  ids.forEach((id, k) => {
+    const st = STAMPS.find((x) => x.id === id);
+    if (!st) return;
+    window.setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'stamp-head';
+      el.innerHTML = `<small>STAMP EARNED</small><b>[${esc(st.name)}]</b><span>${esc(st.how)}</span>`;
+      stage.appendChild(el);
+      audio.sfx('stamp');
+      window.setTimeout(() => el.classList.add('out'), 3600);
+      window.setTimeout(() => el.remove(), 4200);
+    }, k * 4300);
+  });
 }
 function hideToast(): void { clearTimeout(toastTimer); toastEl.className = ''; }
 
@@ -416,8 +432,22 @@ function pocketHtml(f: Fight, n: Night): string {
   if (n.items.includes('coffee')) b.push(['f-item" data-id="coffee', 'COFFEE', 'Drink it now: +1 Nerve this turn.', true]);
   if (n.items.includes('bandage')) b.push(['f-item" data-id="bandage', 'BANDAGE', 'Remove 1 Wound card on the spot.', true]);
   if (n.items.includes('snub-nose') && f.kind === 'street') b.push(['f-item" data-id="snub-nose', 'SNUB NOSE 38', 'End this fight at once: no card, no cash, Heat +2.', true]);
-  return b.map((x, i) => `<div class="btnwrap" style="position:absolute;left:${b.length > 2 ? 412 + (i % 2) * 124 : 412 + i * 118}px;top:${b.length > 2 ? 44 + Math.floor(i / 2) * 30 : 44 + (i % 2) * 2}px;rotate:${i % 2 ? 1 : -1}deg"><button class="pbtn tiny${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}">${x[1]}</button></div>`).join('');
+  // Round 3 (Dec 14): pocket items show as their own cut-out photos (coffee is a cup, the bandage a roll), with the name under them.
+  if (!b.length) return '';
+  return '<div class="f-pocket">' + b.map((x, i) => {
+    const id = /data-id="([a-z-]+)/.exec(x[0])?.[1] ?? '', pic = ITEM_PIC[id];
+    return `<button class="fp-item${pic ? ' pic' : ''}${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}" style="rotate:${[-2, 1.5, -1, 2][i % 4]}deg">` +
+      (pic ? `<img src="${pic}" alt="">` : '') + `<span>${x[1]}</span></button>`;
+  }).join('') + '</div>';
 }
+/** The pictures of pocket items in a fight: real cut-out photos already in the game (full paths, so inlined ones resolve). */
+const ITEM_PIC: Record<string, string> = {
+  coffee: 'game/props/cup.webp', 'black-coffee': 'game/props/mug.webp', bandage: 'blobs/a6e51dee0159fac93eaa8d6f340e8654.webp', 'snub-nose': 'blobs/d65e1671b35410d662b94876c9834d50.webp',
+  'speed-loader': 'game/ray/cylinder.webp', 'smelling-salts': 'game/props/medicine.webp', handcuffs: 'game/props/cuffs.webp',
+  'candle-stub': 'game/nora/candle-lit.webp', 'sealed-envelope': 'game/kit/envelope.webp', 'holy-water': 'game/props/cross.webp', 'hush-money': 'game/map/bills.webp',
+  'pint-of-rye': 'game/props/bottle.webp', aspirin: 'game/pruitt/tin.webp', 'aspirin-bottle': 'game/props/medicine.webp', iodine: 'game/props/medicine.webp',
+  'deacons-envelope': 'game/kit/envelope.webp',
+};
 
 /** The second line of a move slip: what the move does besides its minutes. */
 function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; noCalm: boolean } | undefined): string {
@@ -656,24 +686,27 @@ function pilesHtml(f: Fight): string {
 function handHtml(f: Fight, V: View): string {
   if (V.hold || V.over) return '';
   if (f.kind === 'interrogation') return fpHandHtml(f);
-  const n = f.hand.length, step = n > 1 ? Math.min(140, 560 / (n - 1)) : 0, lean = n > 1 ? Math.min(4.5, 26 / (n - 1)) : 0;
+  const n = f.hand.length;
   return f.hand.map((c, i) => {
-    const v = cardView(c, f), off = i - (n - 1) / 2, turn = off * lean;
+    const v = cardView(c, f), p = fpSpot(i, n);
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(532 + off * step)}px;top:412px;--r:${turn.toFixed(1)}deg;--y:${Math.round(turn * turn * 0.26)}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${p.x - 100}px;top:${FP.bottom - 300}px;--r:${p.r.toFixed(1)}deg;--y:${p.y}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
 }
 
-// First person (Look.md, Interrogation screen): his own hands hold the two ends of a wide fan of cards,
+// First person (Look.md, Interrogation screen): his own hands hold the two ends of the fan of cards,
 // the left hand at the leftmost card, the right at the rightmost, so they move out as the fan widens.
 // The hands are real photos cut out as paper (tools/art/fphands, look A).
-export const FP = { mid: 680, scale: 0.9, bottom: 704, maxStep: 150, span: 500, maxLean: 5, arc: 5, grip: 118 };
+// Playtest round 3 (Dec 14): the cards sit, fan and lift exactly as in a street fight (same spots, same hover);
+// the only difference is the two hands holding the ends.
+export const FP = { mid: 632, scale: 0.82, bottom: 712, maxStep: 140, span: 560, maxLean: 4.5, lean: 26, grip: 118 };
 const FP_LOOK = 'a';   // the person picked A (thumb over the card), Dec 13; b/c stay in tools/art/fphands/build.py
-/** Where card i of n sits: centre x, the drop y of its foot, and its turn in degrees. */
+/** Where card i of n sits (the street fight's fan): centre x, the drop y of its foot, and its turn in degrees. */
 export function fpSpot(i: number, n: number): { x: number; y: number; r: number } {
-  const off = i - (n - 1) / 2, step = n > 1 ? Math.min(FP.maxStep, FP.span / (n - 1)) : 0, lean = n > 1 ? Math.min(FP.maxLean, 22 / (n - 1)) : 0;
-  return { x: FP.mid + off * step, y: Math.round(off * off * FP.arc), r: off * lean };
+  const off = i - (n - 1) / 2, step = n > 1 ? Math.min(FP.maxStep, FP.span / (n - 1)) : 0, lean = n > 1 ? Math.min(FP.maxLean, FP.lean / (n - 1)) : 0;
+  const r = off * lean;
+  return { x: Math.round(FP.mid + off * step), y: Math.round(r * r * 0.26), r };
 }
 function fpHandHtml(f: Fight): string {
   const n = f.hand.length;
@@ -681,7 +714,7 @@ function fpHandHtml(f: Fight): string {
     const v = cardView(c, f), p = fpSpot(i, n);
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(p.x - 100)}px;top:${FP.bottom - 300}px;--r:${p.r.toFixed(1)}deg;--y:${p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${p.x - 100}px;top:${FP.bottom - 300}px;--r:${p.r.toFixed(1)}deg;--y:${p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
   }).join('');
   if (!n) return '';
   // each hand is pinned low on the outer side of its end card and turns with it
@@ -768,7 +801,7 @@ const HELP: [string, [string, string][]][] = [
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall" and "Peaceful Desolation" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
-    ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
+    ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Handcuffs: "Handcuffs with black background" by JobsForFelonsHub, CC BY 2.0, via Flickr. The Deacon\u2019s safe: "Old Safe" by scotted400, CC BY 2.0, via Flickr. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
     ['Flashback photos:', '"Sinop Prison visitors boxes" by Dosseman, CC BY-SA 4.0; "Morgue" by P.J.L Laurens, CC BY-SA 3.0; "Park bench and street light on a fresh snowy night" by Nenad Stojkovic, CC BY 2.0; the rest public domain or no known restrictions. All via Wikimedia Commons, cropped and toned for the game.'],
     ['Card pictures:', CARD_ART_CREDIT],
   ]],
@@ -876,9 +909,12 @@ function titleHtml(): string {
   const test = how.replace('data-act="open" data-what="help"', 'data-act="menu"').replace('HOW TO PLAY', 'FIGHT TEST').replace('rotate: 1deg', 'rotate: -1.5deg');
   // the gallery and the cork board open from here; CONTINUE has nothing behind it yet
   const live = (html: string, name: string, what: string): string => html.replace(new RegExp(`data-act="soon"((?:(?!data-act=)[\\s\\S])*?>${name}<)`), `data-act="open" data-what="${what}"$1`);
-  let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'case');
-  // CONTINUE is live once a night has been saved; until then it says there is nothing to go back to
-  html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'continue' : 'nosave'}"$1`);
+  // round 3 (Dec 14): CASE BOARD left the title menu (it only means something inside a case); STAMPS took its place
+  let html = live(live(SET.title, 'ENDINGS', 'endings'), 'CASE BOARD', 'stamps').replace('>CASE BOARD<', '>STAMPS<');
+  // CONTINUE is live once a night has been saved; it opens the list of saves, and says under it which game is newest
+  html = html.replace(/data-act="soon"((?:(?!data-act=)[\s\S])*?>CONTINUE<)/, `data-act="${hasSave() ? 'open" data-what="saves' : 'nosave'}"$1`);
+  const newest = allSaves().sort((a, b) => b.at - a.at)[0];
+  if (newest) html = html.replace(/(>CONTINUE<\/span><\/span>)/, `$1<small class="cont-sub">${esc(saveLine(newest))}</small>`);
   // the drying line of the five heroes goes in under the title stamp (the layer that drifts -18px), over the wall
   const dr = titleLine(othersOpen()), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
   if (at > 0) html = html.slice(0, at) + dr.html + html.slice(at);
@@ -959,7 +995,7 @@ function pauseOverlay(view: PauseView): string {
   }, {
     resume: () => { ui.overlay = null; },
     deck: () => { ui.overlay = 'n-deck'; ui.deckTab = 'all'; },
-    caseBoard: () => { ui.overlay = 'case'; },
+    caseBoard: () => { ui.overlay = 'save-run'; }, // round 3: the notebook's CASE BOARD became SAVE RUN (the board is on the map and the office wall)
     settings: () => { ui.overlay = 'panel'; ui.pauseBack = true; },
     quit: toTitle,
     back: () => { ui.overlay = view === 'settings' && ui.pauseBack ? 'pause' : null; ui.pauseBack = false; ui.lift = null; },
@@ -974,8 +1010,44 @@ function pauseOverlay(view: PauseView): string {
     lift: (i) => { ui.lift = i; },
   });
 }
+const HERO_NAME: Record<string, string> = { kessler: 'KESSLER', ray: 'RAY DOYLE', nora: 'NORA MALONE', john: 'JOHN DOE', pruitt: 'HAROLD PRUITT' };
+/** One line that says which game a save is: who, which loop, what time on the night's clock. */
+function saveLine(i: SaveInfo): string { return `${HERO_NAME[i.hero] ?? i.hero.toUpperCase()} \u00B7 LOOP ${i.loop} \u00B7 ${clockText(22 * 60 + i.clock)}`; }
+function savedWhen(at: number): string {
+  if (!at) return '';
+  const d = new Date(at);
+  return `kept ${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}, ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+}
+const slotName = (slot: SaveSlot): string => (slot === 'auto' ? 'LAST NIGHT PLAYED' : `FILE ${slot}`);
+/** CONTINUE (title) and SAVE RUN (pause notebook): case-file folders, one per save, each saying which game is in it. */
+function savesHtml(saving: boolean): string {
+  const slots: SaveSlot[] = saving ? [1, 2, 3] : ['auto', 1, 2, 3];
+  const rows = slots.map((slot, k) => {
+    const i = saveInfo(slot);
+    const act = saving ? `data-act="save-slot" data-slot="${slot}"` : i ? `data-act="continue" data-slot="${slot}"` : 'disabled';
+    return `<button class="sv-file${i ? '' : ' empty'}" ${act} style="rotate:${[-1.2, 0.8, -0.5, 1.1][k]}deg">` +
+      `<b>${slotName(slot)}</b><span class="sv-what">${i ? esc(saveLine(i)) : 'EMPTY'}</span><i>${i ? esc(savedWhen(i.at)) : ''}</i>` +
+      `<em>${saving ? (i ? 'SAVE OVER IT' : 'SAVE HERE') : i ? 'CONTINUE' : ''}</em></button>`;
+  }).join('');
+  const head = saving ? 'SAVE RUN' : 'CONTINUE WHICH GAME?';
+  const sub = saving ? 'The run is saved as it stood the last time you were on the night map.' : 'The last night played is kept by itself. FILE 1 to 3 are the runs you saved with SAVE RUN.';
+  const back = saving ? '<span class="btnwrap"><button class="pbtn" data-act="open" data-what="pause">BACK</button></span>' : closeButton('BACK');
+  return `<div class="shade" data-act="veil"><div class="pop saves"><h3>${head}</h3><p class="sv-sub">${sub}</p><div class="sv-list">${rows}</div><div class="foot"><span></span>${back}</div></div></div>`;
+}
+/** STAMPS (title menu, round 3): every achievement, and what it is for once you have it. */
+function stampsHtml(): string {
+  const have = settings.stamps;
+  const rows = STAMPS.map((st, k) => {
+    const got = have.includes(st.id);
+    return `<div class="sb-stamp${got ? ' got' : ''}" style="rotate:${[-1.5, 1, -0.6, 1.4, -1][k % 5]}deg"><b>[${esc(st.name)}]</b><span>${got ? esc(st.how) : 'Not earned yet.'}</span></div>`;
+  }).join('');
+  return `<div class="shade" data-act="veil"><div class="pop stampbook"><h3>STAMPS  ${have.length} OF ${STAMPS.length}</h3><div class="sb-grid">${rows}</div><div class="foot"><span>Kept across every game. For show only.</span>${closeButton('BACK')}</div></div></div>`;
+}
 function overlayHtml(): string {
   const o = ui.overlay, s = ui.sess;
+  if (o === 'saves') return savesHtml(false);
+  if (o === 'save-run') return savesHtml(true);
+  if (o === 'stamps') return stampsHtml();
   if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
   if (o === 'case' && ui.night?.run.hero === 'pruitt') return pruittCaseHtml(ui.night);
   if (o === 'case') {
@@ -1442,7 +1514,7 @@ const REWARD_DO = {
 // Dev builds only: set a night up by hand, or send it an action (for screenshots of the ending path).
 if (import.meta.env.DEV) {
   const w = window as unknown as Record<string, unknown>;
-  w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; render(); };
+  w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; keepNight(); render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drAudio = (): unknown => audio.state();
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
@@ -1522,8 +1594,8 @@ function keepNight(): void {
   saveNight({ night: n, start: nightStart, hint: ui.hint, caseUi: ui.caseUi });
 }
 /** CONTINUE: back onto the night map where the saved night left off. */
-function continueNight(): void {
-  const s = loadNight();
+function continueNight(slot: SaveSlot = 'auto'): void {
+  const s = loadNight(slot);
   if (!s) { toast('There is no night to go back to.', 2400); return; }
   dawnStop();
   ui.night = s.night; nightStart = s.start; ui.hint = s.hint; ui.caseUi = s.caseUi;
@@ -1719,7 +1791,7 @@ function nightDo(action: NightAction): boolean {
   const step = stepNight(before, action);
   if (step.error) { toast(esc(step.error), 2400); return false; }
   const n = ui.night = step.state;
-  { const add = stampsNow(n).filter((x) => !settings.stamps.includes(x)); if (add.length) { settings.stamps.push(...add); saveSettings(); toast(`A stamp for the case file: ${add.map((x) => STAMPS.find((s) => s.id === x)?.name ?? x).join(', ')}.`, 2600); } }
+  { const add = stampsNow(n).filter((x) => !settings.stamps.includes(x)); if (add.length) { settings.stamps.push(...add); saveSettings(); stampBanner(add); } }
   if (n.call && !ui.overlay) ui.overlay = 'call'; // the phone booth rings: the call comes up by itself
   if (n.mode.m === 'fight' && n.fight) {
     if (before.mode.m !== 'fight') {
@@ -1894,7 +1966,12 @@ function onClick(ev: MouseEvent): void {
       break;
     case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
-    case 'continue': continueNight(); break;
+    case 'continue': { const sl = el.dataset.slot; continueNight(sl === '1' || sl === '2' || sl === '3' ? Number(sl) as 1 | 2 | 3 : 'auto'); break; }
+    case 'save-slot': {
+      const sl = Number(el.dataset.slot) as 1 | 2 | 3;
+      if (saveToSlot(sl)) toast(`Saved in FILE ${sl}.`, 2200); else toast('Nothing to save yet: step onto the night map first.', 2600);
+      break;
+    }
     case 'content-ok': ui.overlay = null; break;
     case 'nosave': render(); toast('There is no night to go back to yet. NEW NIGHT starts one.', 2600); return;
     case 'soon': render(); toast('Not in the game yet.', 2600); return;
@@ -1946,6 +2023,7 @@ function onClick(ev: MouseEvent): void {
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'goal-fold': goalFold.open = !goalFold.open; break;
+    case 'rule-fold': { const id = el.dataset.id ?? ''; goalFold.rules[id] = !goalFold.rules[id]; break; }
     case 'f-dig': act({ t: 'dig' }, null); break;
     case 'f-item': if (s && nightDo({ t: 'fightItem', id: el.dataset.id as 'bandage', ...(targetOf(s.fight) ? { target: targetOf(s.fight)!.key } : {}) })) toast(el.dataset.id === 'bandage' || el.dataset.id === 'aspirin' ? 'A Wound is gone.' : el.dataset.id === 'coffee' ? 'One more Nerve this turn.' : el.dataset.id === 'black-coffee' ? 'The room stops tilting.' : el.dataset.id === 'pint-of-rye' ? 'The room starts tilting.' : 'They scatter.'); break;
     case 'fight': beginFight(ui.seedText); break;

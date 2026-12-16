@@ -660,11 +660,11 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
 }
 /** Loop pacing (Dec 13): the live goal line and the rule cards on the map. Large, high-contrast text. */
 /** The case note on the map: folded to a small tab until you click it (Dec 13). */
-export const goalFold = { open: false };
+export const goalFold = { open: false, rules: {} as Record<string, boolean> };
 function goalHtml(n: Night): string {
   const g = goalOf(n.run, n.clock, n.slots?.talk), rules = activeRules(n.run);
   return (g.text ? `<div class="n-goal${goalFold.open ? ' open' : ''}" data-act="goal-fold" title="The case: the weakest of motive, means and opportunity. Click to ${goalFold.open ? 'fold it away' : 'open it'}."><b>${goalFold.open ? 'THE CASE' : 'THE CASE \u25BE'}</b><p>${esc(g.text)}</p></div>` : '') +
-    (rules.length ? `<div class="n-rules">${rules.map((r) => `<div class="n-rule${r.id === n.run.tonight ? ' tonight' : ''}" title="${esc(r.text)}"><b>${r.id === n.run.tonight ? 'TONIGHT: ' : ''}${esc(r.name)}</b><span>${esc(r.text)}</span></div>`).join('')}</div>` : '');
+    (rules.length ? `<div class="n-rules">${rules.map((r) => { const o = !!goalFold.rules[r.id]; return `<div class="n-rule${r.id === n.run.tonight ? ' tonight' : ''}${o ? ' open' : ''}" data-act="rule-fold" data-id="${esc(r.id)}" title="${esc(r.text)} Click to ${o ? 'fold it away' : 'open it'}."><b>${r.id === n.run.tonight ? 'TONIGHT: ' : ''}${esc(r.name)}${o ? '' : ' \u25BE'}</b><span>${esc(r.text)}</span></div>`; }).join('')}</div>` : '');
 }
 const craneHtml = (u: NightUi): string => (u.crane ? `<div class="n-315"><div>${sc('headline redink', 0, 0, -3, '[3:15]')}<p>On the waterfront, Crane is dead.<br>It happens at this minute every night, wherever you are.</p></div></div>` : '');
 /** What stays on top while a board screen covers the night: the test panel and the 3:15 notice. */

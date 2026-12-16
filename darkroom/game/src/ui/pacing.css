@@ -11,7 +11,13 @@
 .night .n-goal.open b { padding: 12px 18px 6px 40px; font: 900 30px/32px Georgia, 'Times New Roman', serif; letter-spacing: 3px; color: #14110c; border-bottom: 3px double #14110c; margin: 0 16px 0 0; }
 .night .n-goal.open::before { left: 14px; top: 16px; }
 .night .n-goal.open p { display: block; padding: 10px 20px 0 22px; font: 26px/34px 'Special Elite', 'Courier Prime', 'Courier New', monospace; color: #14110c; }
-.night .n-rules { position: absolute; z-index: 6; left: 14px; top: 470px; width: 300px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.night .n-rules { position: absolute; z-index: 6; left: 14px; top: 470px; width: 300px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+/* Round 3: each rule note folds to a pinned tab like THE CASE; click to open or fold it */
+.night .n-rule { position: relative; pointer-events: auto; cursor: pointer; padding-left: 34px !important; transition: rotate .15s; }
+.night .n-rule:hover { rotate: .4deg; }
+.night .n-rule::before { content: ''; position: absolute; left: 10px; top: 11px; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3121a 60%, #5d0a0e); box-shadow: 2px 3px 3px rgba(0,0,0,.6); }
+.night .n-rule:not(.open) span { display: none !important; }
+.night .n-rule.open { align-self: stretch; }
 .night .n-rule { padding: 8px 12px; background: #e9e2cf; color: #141210; font: 17px/21px 'Courier Prime', monospace; rotate: 1deg; box-shadow: 0 4px 10px rgba(0,0,0,.75); }
 .night .n-rule:nth-child(2n) { rotate: -1.2deg; }
 .night .n-rule b { display: block; font: 18px/21px 'Top Secret', monospace; letter-spacing: 1px; color: #111; }
