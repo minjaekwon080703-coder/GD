@@ -14,6 +14,17 @@ import { hush as murmurHush, idleTick, readNight } from './murmur';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { NIGHT } from '../data/night';
+import { HERE_SIGN } from './night';
+
+/** Each hero's own map table (Dec 17): how the left-hand things move (scale/shift), how tilted and messy they lie,
+ *  and their own notebook, Nerve object and deck. */
+const TABLE = {
+  kessler: { sx: 1, dx: 0, sz: 1, dz: 0, tilt: 1, mess: 0, book: 'game/kit/notebook.webp', ink: '#1b1b1b', hand: "'Reenie Beanie'", bx: 110, nerve: ['game/kit/matches.webp', 0.5, 1.08], deck: ['game/kit/envelope.webp', 0.95, 1.34] },
+  ray: { sx: 1, dx: 0.2, sz: -0.92, dz: 0, tilt: 0, mess: 0, book: 'game/kit/notebook.webp', ink: '#111', hand: "'Courier Prime'", bx: 110, nerve: ['game/ray/cylinder.webp', 0.95, 0.95], deck: ['game/kit/envelope.webp', 0.95, 1.34] },
+  nora: { sx: 0.8, dx: 0.6, sz: 0.85, dz: 0, tilt: 0.35, mess: 0, book: 'game/nora/room/ledger-red.webp', ink: '#efe6cf', hand: "'Covered By Your Grace'", bx: 180, nerve: ['game/props/candle.webp', 0.38, 1.32], deck: ['game/nora/room/ledger-green.webp', 0.9, 1.34] },
+  john: { sx: 1.05, dx: -0.1, sz: 1.05, dz: 0.1, tilt: 2.4, mess: 0.35, book: 'game/john/room/tally.webp', ink: '#e9e4da', hand: "'Reenie Beanie'", bx: 200, nerve: ['game/john/shot-full.webp', 0.8, 1.0], deck: ['game/john/room/envelope.webp', 1.6, 0.79] },
+  pruitt: { sx: 0.55, dx: 0.9, sz: 0.8, dz: -0.3, tilt: 0.15, mess: 0, book: 'game/pruitt/room/signin.webp', ink: '#1b1b1b', hand: "'Reenie Beanie'", bx: 150, nerve: ['game/pruitt/tin.webp', 0.95, 0.89], deck: ['game/pruitt/room/envelope.webp', 1.2, 1.13] },
+} as const;
 import { RAY_BEDROOM } from '../data/ray-lines';
 import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
@@ -224,9 +235,9 @@ export function installRoom(stage: HTMLElement): void {
     }
     let nextHat: typeof hatLink = null;
     for (const el of map.querySelectorAll<HTMLElement>('.n-hat')) {
-      const who = el.dataset.hero, head = who ? await pzCanvas(who, ['head']) : null;
+      const sign = HERE_SIGN[el.dataset.hero ?? ''];
       if (ticket !== building) return;
-      const hat = head ? cutout(canvasTex(head), 0.6 * head.width / head.height, 0.6) : cutout(hatTex, 0.82, 0.6);
+      const hat = sign ? cutout(tex(sign.src), Math.min(0.9, 0.6 * sign.w), Math.min(0.9, 0.6 * sign.w) / sign.w) : cutout(hatTex, 0.82, 0.6);
       layFlat(hat, el.offsetLeft + 52, el.offsetTop + 86, -8, 0.16);   // centred on the stop you are at (it sat a stop-width to the left: playtest Dec 13)
       next.push(hat);
       nextHat = { el, mesh: hat, x: hat.position.x, z: hat.position.z };
@@ -234,7 +245,7 @@ export function installRoom(stage: HTMLElement): void {
     // the minutes on the red strings: their own raised paper tags over the prints, so a standing print never hides them (playtest Dec 13)
     for (const el of map.querySelectorAll<HTMLElement>('.n-min')) {
       const text = (el.textContent ?? '').replace(/\s+/g, ' ').trim(), lie = el.classList.contains('lie');
-      const w = Math.max(0.95, text.length * 0.13), m = lay(paper([text], w, 0.36, { size: 0.27, fam: "bold 'Courier Prime'", bg: lie ? '#9e2a22' : '#f1ebdc', ink: lie ? '#fffaf0' : '#0b0b0b', desk: true }), w, 0.36,
+      const w = Math.max(0.95, text.length * 0.13), m = layAt(paper([text], w, 0.36, { size: 0.27, fam: "bold 'Courier Prime'", bg: lie ? '#9e2a22' : '#f1ebdc', ink: lie ? '#fffaf0' : '#0b0b0b', desk: true }), w, 0.36,
         wx(el.offsetLeft + el.offsetWidth / 2), wz(el.offsetTop + el.offsetHeight / 2), angleOf(el), 0.3);
       next.push(m);
     }
@@ -365,7 +376,7 @@ export function installRoom(stage: HTMLElement): void {
     return t;
   }
   /** Lay something flat at table point (x, z), turned by deg; returns the mesh. */
-  function lay(t: THREE.Texture, w: number, h: number, x: number, z: number, deg: number, lift = 0.02): THREE.Mesh {
+  function layAt(t: THREE.Texture, w: number, h: number, x: number, z: number, deg: number, lift = 0.02): THREE.Mesh {
     const m = cutout(t, w, h);
     m.rotation.set(-Math.PI / 2, 0, -deg * Math.PI / 180); m.position.set(x, lift, z);
     return m;
@@ -378,6 +389,14 @@ export function installRoom(stage: HTMLElement): void {
     const notes = [...side.querySelectorAll<HTMLElement>(':scope > .sc')].map((e) => ({ e, t: strip(e) }));
     const find = (word: string): { e: HTMLElement; t: string } | undefined => notes.find((n) => n.t.startsWith(word));
     const L = -5.0;   // the left of the table
+    // each hero lays out their own table (Dec 17): Ray squares things up and keeps the clock nearest him,
+    // Nora keeps it close and straight, John's is a mess, Pruitt stacks his papers in a tidy column
+    const who = (scr.dataset.hero ?? scr.querySelector<HTMLElement>('[data-hero]')?.dataset.hero ?? 'kessler') as keyof typeof TABLE;
+    const T = TABLE[who] ?? TABLE.kessler;
+    const jit = (x: number, z: number): number => T.mess ? (Math.sin(x * 12.9898 + z * 78.233) * 43758.5453 % 1) * T.mess : 0;
+    const lay = (t: THREE.Texture, w: number, h: number, x: number, z: number, deg: number, lift = 0.02): THREE.Mesh =>
+      x > 0 ? layAt(t, w, h, x + jit(x, z), z + jit(z, x), deg * Math.max(1, T.tilt), lift)   // the right-hand things stay put (only John's lie messier)
+        : layAt(t, w, h, (x - L) * T.sx + L + T.dx + jit(x, z), z * T.sz + T.dz + jit(z, x), deg * T.tilt + jit(x + z, 1) * 20, lift);
 
     // the clock, standing on its back leg, with its hands at the right time and the time typed under it
     const clockEl = side.querySelector<HTMLElement>('.n-clock');
@@ -395,7 +414,7 @@ export function installRoom(stage: HTMLElement): void {
         hand('game/kit/clock-hour.png', 0.42, (hr + mn / 60) / 12 * Math.PI * 2, 0.01);
         hand('game/kit/clock-minute.png', 0.6, mn / 60 * Math.PI * 2, 0.02);
       }
-      g.position.set(L - 0.3, 0.02, -2.9); g.rotation.set(-0.55, 0.25, 0, 'YXZ');
+      g.position.set((L - 0.3 - L) * T.sx + L + T.dx, 0.02, -2.9 * T.sz + T.dz); g.rotation.set(-0.55, 0.25 * T.tilt + jit(1, 2), 0, 'YXZ');
       out.push(g);
       hit.push({ el: clockEl, obj: g, w: 1.5, h: 1.5, up: -2 });
       const tag = lay(paper([time], 1.3, 0.38, { size: 0.29, desk: true, fam: "'Top Secret'" }), 1.3, 0.38, L - 0.3, -1.9, -2);
@@ -427,13 +446,13 @@ export function installRoom(stage: HTMLElement): void {
     const loop = find('LOOP'), row = find('ROW');
     const nbBtn = side.querySelector<HTMLElement>('[data-what="n-log"]');
     {
-      const key = `nb|${loop?.t}|${row?.t}`;
+      const key = `nb|${who}|${loop?.t}|${row?.t}`;
       let t = paperCache.get(key);
       if (!t) {
         const c = document.createElement('canvas'); c.width = 720; c.height = 551; const g = c.getContext('2d')!;
-        g.drawImage(await image('game/kit/notebook.webp'), 0, 0);
-        g.fillStyle = '#1b1b1b'; g.font = font(64, "'Reenie Beanie'"); g.textBaseline = 'middle';
-        g.fillText(`Loop ${(loop?.t ?? '').replace('LOOP ', '')}`, 110, 250); g.fillText(`Row ${(row?.t ?? '').replace('ROW ', '')}`, 110, 340);
+        g.drawImage(await image(T.book), 0, 0, 720, 551);
+        g.fillStyle = T.ink; g.font = font(64, T.hand); g.textBaseline = 'middle';
+        g.fillText(`Loop ${(loop?.t ?? '').replace('LOOP ', '')}`, T.bx, 250); g.fillText(`Row ${(row?.t ?? '').replace('ROW ', '')}`, T.bx, 340);
         t = canvasTex(c); paperCache.set(key, t);
       }
       const m = lay(t, 2.0, 1.53, L - 0.1, 0.85, 3); out.push(m);
@@ -451,9 +470,9 @@ export function installRoom(stage: HTMLElement): void {
     const nerve = find('NERVE');
     if (nerve) {
       // further in from the table's edge and bigger, so the screen's edge never cuts it (playtest Dec 13)
-      const mb = lay(img('game/kit/matches.webp'), 0.5, 1.08, L + 1.75, 2.45, 12, 0.03); out.push(mb);
+      const mb = lay(img(T.nerve[0]), T.nerve[1], T.nerve[2], L + 1.75, 2.45, 12, 0.03); out.push(mb);
       const tag = lay(paper([nerve.t], 1.4, 0.42, { size: 0.3, desk: true, fam: "bold 'Courier Prime'", bg: '#efe9da', ink: '#0b0b0b' }), 1.4, 0.42, L + 2.05, 3.2, -3); out.push(tag);
-      hit.push({ el: nerve.e, obj: mb, w: 0.5, h: 1.08, up: -1 });
+      hit.push({ el: nerve.e, obj: mb, w: T.nerve[1], h: T.nerve[2], up: -1 });
     }
     // wounds and coffee, when there are any: slips under the notebook
     let z = 1.9;
@@ -481,7 +500,7 @@ export function installRoom(stage: HTMLElement): void {
     });
     // the deck: the envelope; the rest of the tools as tags along the table's front edge
     const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
-    if (deck) { const m = lay(img('game/kit/envelope.webp'), 0.95, 1.34, right + 0.55, -1.3, 8, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: 0.95, h: 1.34, up: -1 });
+    if (deck) { const m = layAt(img(T.deck[0]), T.deck[1], T.deck[2], right + 0.55, -1.3, 8 * T.tilt, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: T.deck[1], h: T.deck[2], up: -1 });
       out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.19, desk: true }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
     const tools: [string, string][] = [['[data-what="case"]', 'CASE BOARD'], ['[data-what="pause"]', 'PAUSE'], ['[data-what="help"]', 'HELP'], ['[data-act="title"]', 'QUIT']];
     tools.forEach(([sel, name], i) => {

@@ -47,3 +47,8 @@ html.less-motion .bark { transition: none; }
 .f-dig:not([data-hero="kessler"]) .pbtn i { left: auto; right: 10px; top: 38px; width: 88px; }
 .f-dig:not([data-hero="kessler"]) .pbtn.off { filter: none; }
 .f-dig:not([data-hero="kessler"]) .pbtn.off::before, .f-dig:not([data-hero="kessler"]) .pbtn.off b, .f-dig:not([data-hero="kessler"]) .pbtn.off i { filter: grayscale(1) brightness(.7); }
+
+/* Night map "you are here": each hero's own sign instead of a head (Dec 17). */
+.n-hat.sign[data-hero="nora"] { width: 58px; }
+.n-hat.sign[data-hero="john"] { width: 60px; }
+.n-hat.sign[data-hero="pruitt"] { width: 118px; }

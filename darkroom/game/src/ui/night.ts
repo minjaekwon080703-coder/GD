@@ -88,11 +88,15 @@ const rowY = (n: Night, row: number): number => HERE_Y - (row - n.row) * ROW_H;
 function hoursOf(place: 'studio' | 'pub'): string {
   return MOREAU_SCHEDULE.filter((s) => s.place === place).map((s) => `${clockLabel(s.from)} to ${clockLabel(s.to)}`).join(', ');
 }
-/** "You are here": Kessler's hat, or the hero's own head off their puppet. */
+/** "You are here": Kessler's hat, or the other hero's own sign (Dec 17: a symbol, not a head). */
+export const HERE_SIGN: Record<string, { src: string; w: number }> = {
+  ray: { src: 'game/kit/old-badge.webp', w: 0.77 }, nora: { src: 'game/kit/funeral-card.webp', w: 0.68 },
+  john: { src: 'game/john/shot-full.webp', w: 0.8 }, pruitt: { src: 'game/kit/smokes.webp', w: 2.8073394 },
+};
 function herePin(n: Night, x: number, y: number): string {
   const hero = n.ray ? 'ray' : n.nora ? 'nora' : n.john ? 'john' : n.pruitt ? 'pruitt' : '';
-  const pic = hero ? pzPic(hero, 'head', 74, 74, 'n-hat', `left:${x}px;top:${y}px;`) : '';
-  return pic ? pic.replace('aria-hidden="true"', `role="img" aria-label="You are here" data-hero="${hero}"`) : `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${x}px;top:${y}px">`;
+  const sign = HERE_SIGN[hero];
+  return sign ? `<img class="n-hat sign" src="${sign.src}" alt="You are here" data-hero="${hero}" style="left:${x}px;top:${y}px">` : `<img class="n-hat" src="game/map/hat.webp" alt="You are here" style="left:${x}px;top:${y}px">`;
 }
 function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here' | 'past' | 'far', act: string): string {
   const name = s.up ? STOP_NAME[s.kind] : 'Face-down pin';
