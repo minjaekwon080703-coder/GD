@@ -11,6 +11,7 @@ import './ui/readable.css';
 import './ui/round2.css';
 import './ui/pacing.css';
 import './ui/replay.css';
+import './ui/identity.css';
 import { startApp } from './ui/app';
 
 startApp();
