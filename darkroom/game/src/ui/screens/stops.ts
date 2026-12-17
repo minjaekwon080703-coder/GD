@@ -57,12 +57,30 @@ const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string 
   'late-edition': { src: B('270051ea1c9a38672023e47228d9051e'), w: 74, h: 54, css: 'filter: grayscale(1) brightness(1.1)' },
   bandage: { src: B('a6e51dee0159fac93eaa8d6f340e8654'), w: 64, h: 48, css: '' },
   'snub-nose': { src: B('d65e1671b35410d662b94876c9834d50'), w: 64, h: 40, css: 'filter: brightness(0.75)' },
+  // the other heroes' items: cut-out Adobe Stock photos (Dec 17, art/game/items, credits in its SOURCES.md)
+  'aspirin': { src: 'game/items/aspirin.webp', w: 74, h: 52, css: 'object-fit: contain' },
+  'aspirin-bottle': { src: 'game/items/aspirin-bottle.webp', w: 24, h: 60, css: 'object-fit: contain' },
+  'borrowed-hat': { src: 'game/items/borrowed-hat.webp', w: 74, h: 46, css: 'object-fit: contain' },
+  'candle-stub': { src: 'game/items/candle-stub.webp', w: 11, h: 60, css: 'object-fit: contain' },
+  'handcuffs': { src: 'game/items/handcuffs.webp', w: 74, h: 49, css: 'object-fit: contain' },
+  'holy-water': { src: 'game/items/holy-water.webp', w: 50, h: 60, css: 'object-fit: contain' },
+  'hush-money': { src: 'game/items/hush-money.webp', w: 73, h: 60, css: 'object-fit: contain' },
+  'iodine': { src: 'game/items/iodine.webp', w: 74, h: 50, css: 'object-fit: contain' },
+  'lost-found': { src: 'game/items/lost-found.webp', w: 74, h: 39, css: 'object-fit: contain' },
+  'patrol-lift': { src: 'game/items/patrol-lift.webp', w: 74, h: 25, css: 'object-fit: contain' },
+  'pint-of-rye': { src: 'game/items/pint-of-rye.webp', w: 27, h: 60, css: 'object-fit: contain' },
+  'sealed-envelope': { src: 'game/items/sealed-envelope.webp', w: 74, h: 54, css: 'object-fit: contain' },
+  'smelling-salts': { src: 'game/items/smelling-salts.webp', w: 31, h: 60, css: 'object-fit: contain' },
+  'speed-loader': { src: 'game/items/speed-loader.webp', w: 74, h: 43, css: 'object-fit: contain' },
+  'subpoena': { src: 'game/items/subpoena.webp', w: 58, h: 60, css: 'object-fit: contain' },
+  'taxi-fare': { src: 'game/items/taxi-fare.webp', w: 59, h: 60, css: 'object-fit: contain' },
+  'teletype': { src: 'game/items/teletype.webp', w: 74, h: 54, css: 'object-fit: contain' },
 };
 // The things on the diner and pub counters: real cut-out photos, standing (game/props, game/kit, game/map).
 const PROP = (f: string, w: number, h: number): { src: string; w: number; h: number; css: string } => ({ src: `game/${f}.webp`, w, h, css: 'object-fit: contain' });
 const STAND_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
-  coffee: PROP('props/cup', 132, 90), 'black-coffee': PROP('props/cup', 132, 90), 'smelling-salts': PROP('props/medicine', 44, 104),
-  'aspirin-bottle': PROP('props/medicine', 44, 104), notepaper: PROP('kit/envelope', 110, 80), 'lost-found': PROP('kit/notebook', 96, 80),
+  coffee: PROP('props/cup', 132, 90), 'black-coffee': PROP('props/cup', 132, 90), notepaper: PROP('kit/envelope', 110, 80),
+  'aspirin': { src: 'game/items/aspirin.webp', w: 120, h: 84, css: 'object-fit: contain' }, 'aspirin-bottle': { src: 'game/items/aspirin-bottle.webp', w: 44, h: 110, css: 'object-fit: contain' }, 'borrowed-hat': { src: 'game/items/borrowed-hat.webp', w: 120, h: 75, css: 'object-fit: contain' }, 'candle-stub': { src: 'game/items/candle-stub.webp', w: 21, h: 110, css: 'object-fit: contain' }, 'handcuffs': { src: 'game/items/handcuffs.webp', w: 120, h: 80, css: 'object-fit: contain' }, 'holy-water': { src: 'game/items/holy-water.webp', w: 92, h: 110, css: 'object-fit: contain' }, 'hush-money': { src: 'game/items/hush-money.webp', w: 120, h: 98, css: 'object-fit: contain' }, 'iodine': { src: 'game/items/iodine.webp', w: 120, h: 81, css: 'object-fit: contain' }, 'lost-found': { src: 'game/items/lost-found.webp', w: 120, h: 63, css: 'object-fit: contain' }, 'patrol-lift': { src: 'game/items/patrol-lift.webp', w: 120, h: 41, css: 'object-fit: contain' }, 'pint-of-rye': { src: 'game/items/pint-of-rye.webp', w: 50, h: 110, css: 'object-fit: contain' }, 'sealed-envelope': { src: 'game/items/sealed-envelope.webp', w: 120, h: 87, css: 'object-fit: contain' }, 'smelling-salts': { src: 'game/items/smelling-salts.webp', w: 57, h: 110, css: 'object-fit: contain' }, 'speed-loader': { src: 'game/items/speed-loader.webp', w: 120, h: 70, css: 'object-fit: contain' }, 'subpoena': { src: 'game/items/subpoena.webp', w: 107, h: 110, css: 'object-fit: contain' }, 'taxi-fare': { src: 'game/items/taxi-fare.webp', w: 109, h: 110, css: 'object-fit: contain' }, 'teletype': { src: 'game/items/teletype.webp', w: 120, h: 88, css: 'object-fit: contain' },
   gossip: PROP('props/mug', 88, 104), cards: PROP('map/bills', 130, 78), barfight: PROP('props/bottle', 50, 126), moreau: PROP('props/ashtray', 120, 72), drink: PROP('props/bottle', 44, 110),
 };
 const PAPER_EDGE: Record<string, string> = { newsprint: '#8f8f8f', casefile: '#adadad', photo: '#353535', silver: '#353535' };

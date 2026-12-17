@@ -24,7 +24,11 @@ const INLINE = ['game/props/matchbox.webp', 'game/kit/old-badge.webp', 'game/kit
   // the first-person interrogation hands (Dec 13)
   'game/fp/fp-a-l.webp', 'game/fp/fp-a-r.webp',
   // Moreau's glasses (3 KB), to make room for his table puppet's sheet (Dec 13)
-  'game/moreau/glasses.webp'];
+  'game/moreau/glasses.webp',
+  // the other heroes' item and keepsake photos (Dec 17)
+  'game/items/aspirin.webp', 'game/items/aspirin-bottle.webp', 'game/items/borrowed-hat.webp', 'game/items/candle-stub.webp', 'game/items/handcuffs.webp', 'game/items/holy-water.webp', 'game/items/hush-money.webp', 'game/items/iodine.webp', 'game/items/lost-found.webp', 'game/items/patrol-lift.webp', 'game/items/pint-of-rye.webp', 'game/items/sealed-envelope.webp', 'game/items/smelling-salts.webp', 'game/items/speed-loader.webp', 'game/items/subpoena.webp', 'game/items/taxi-fare.webp', 'game/items/teletype.webp',
+  'game/keeps/call-box-key.webp', 'game/keeps/calling-card.webp', 'game/keeps/church-key.webp', 'game/keeps/coyle-brass.webp', 'game/keeps/dime.webp', 'game/keeps/ferry-timetable.webp', 'game/keeps/handkerchief.webp', 'game/keeps/law-ring.webp', 'game/keeps/loupe.webp', 'game/keeps/pencil.webp', 'game/keeps/pitch-pipe.webp', 'game/keeps/press-card.webp', 'game/keeps/red-pen.webp', 'game/keeps/rosary.webp', 'game/keeps/spectacles.webp', 'game/keeps/st-michael.webp', 'game/keeps/steno-pencil.webp', 'game/keeps/stopped-watch.webp', 'game/keeps/taped-knuckles.webp', 'game/keeps/tide-chart.webp', 'game/keeps/visitors-pass.webp', 'game/keeps/wanted-poster.webp', 'game/keeps/whistle.webp'
+];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {
