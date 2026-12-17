@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector';
 }
 
 export interface EncounterDef {
@@ -42,6 +42,10 @@ export interface EncounterDef {
   boss?: boolean;
   /** Another one every n turns, never more than cap standing: [n, enemy id, cap]. */
   every?: [number, string, number];
+  /** Fight type: 'timed' = win in `turns` or the target gets away; 'witness' = keep the witness standing (name, minutes). Ambush comes from the walk. */
+  type?: 'timed' | 'witness' | 'ambush';
+  turns?: number;
+  witness?: [string, number];
 }
 
 const hit = (n: number, o: Partial<Extract<Move['fx'][number], { k: 'hit' }>> = {}): Move['fx'][number] => ({ k: 'hit', n, ...o });
@@ -302,6 +306,78 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'verse', name: 'Verse', kind: 'other', fx: [{ k: 'verse', n: 2 }], text: 'He sings: +2 minutes on all his punches for the rest of the fight' },
     ],
   },
+  // ---- New street pool (Dec 13) ----
+  'washed-up-boxer': {
+    id: 'washed-up-boxer', name: 'Washed-up boxer', pool: 'grit', hp: [40, 54], puppet: 'boxer',
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', odds: 40, fx: [hit(5)], text: '5 minutes' },
+      { id: 'one-two', name: 'One two', kind: 'swing', odds: 30, fx: [hit(4, { times: 2 })], text: '4 minutes, twice' },
+      { id: 'clinch', name: 'Clinch', kind: 'grab', odds: 30, fx: [hit(2), { k: 'lock', n: 1 }], text: "2 minutes, and one card in your next hand can't be played" },
+      { id: 'haymaker', name: 'Haymaker', kind: 'swing', odds: L, when: { late: true }, fx: [hit(12, { wound: true })], text: '12 minutes and a Wound' },
+    ],
+    traits: [['counterpunch', {}]],
+  },
+  shutterbug: {
+    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'shutter',
+    moves: [
+      { id: 'flashbulb', name: 'Flashbulb', kind: 'other', fx: [{ k: 'flash', n: 1 }], text: 'Blinded: your next hand is 1 card short' },
+      { id: 'elbow', name: 'Elbow', kind: 'swing', fx: [hit(5)], text: '5 minutes' },
+      { id: 'snap', name: 'Got the shot', kind: 'run', fx: [{ k: 'heat', n: 1 }, { k: 'run' }], text: 'He runs with your picture: +1 Heat, and the reward goes with him' },
+    ],
+    cycle: [['flashbulb'], ['elbow'], ['flashbulb'], ['snap']],
+  },
+  'card-sharp': {
+    id: 'card-sharp', name: 'Card sharp', pool: 'grit', hp: [34, 46], puppet: 'sharp',
+    moves: [
+      { id: 'deal-you-in', name: 'Deal you in', kind: 'other', odds: 35, fx: [{ k: 'give', card: 'bad-hand', to: 'deck', temp: true }, hit(2)], text: "2 minutes, and a Bad hand joins your deck for this fight: it can't be played" },
+      { id: 'switchblade', name: 'Switchblade', kind: 'swing', odds: 35, fx: [hit(7)], text: '7 minutes' },
+      { id: 'palm-a-card', name: 'Palm a card', kind: 'grab', odds: 30, fx: [hit(2), { k: 'discardNext', n: 1 }], text: '2 minutes; discard one random card from your next hand' },
+    ],
+  },
+  // ---- Brought by the rule ladder and the tonight cards (Dec 13) ----
+  'the-tail': {
+    id: 'the-tail', name: 'The Tail', pool: 'grit', hp: [34, 46], puppet: 'tail',
+    cycle: [['knife'], ['melt-back'], ['follow']],
+    moves: [
+      { id: 'knife', name: 'Knife in the dark', kind: 'swing', fx: [hit(8, { woundIfHurt: true })], text: "8 minutes, plus a Wound if Calm didn't stop all of it" },
+      { id: 'melt-back', name: 'Melt back', kind: 'other', fx: [{ k: 'guard', n: 8 }], text: 'Back into the dark: he blocks the next 8 damage this turn' },
+      { id: 'follow', name: 'Stay on you', kind: 'grab', fx: [hit(4), { k: 'lock', n: 1 }], text: "4 minutes, and one card in your next hand can't be played" },
+    ],
+  },
+  'vice-sergeant': {
+    id: 'vice-sergeant', name: 'Vice sergeant', pool: 'grit', hp: [52, 68], puppet: 'vice',
+    moves: [
+      { id: 'frisk', name: 'Frisk', kind: 'grab', odds: 30, max: 2, fx: [{ k: 'frisk' }], text: `Takes one card from your next hand. Hurt him ${FIGHT.friskBack} in one turn to get it back` },
+      { id: 'nightstick', name: 'Nightstick', kind: 'swing', odds: 45, fx: [hit(8)], text: '8 minutes' },
+      { id: 'book-you', name: 'Book you', kind: 'other', odds: 25, max: 1, fx: [{ k: 'heat', n: 1 }, hit(3)], text: '3 minutes and +1 Heat' },
+    ],
+  },
+  cleaner: {
+    id: 'cleaner', name: 'The Cleaner', pool: 'grit', hp: [40, 52], puppet: 'cleaner',
+    moves: [
+      { id: 'wire', name: 'Piano wire', kind: 'swing', odds: 40, fx: [hit(8)], text: '8 minutes' },
+      { id: 'hush', name: 'Hush', kind: 'swing', odds: 30, fx: [hit(6, { halfCalm: true })], text: '6 minutes; Calm stops only half' },
+      { id: 'cold-stare', name: 'Cold stare', kind: 'grab', odds: 30, fx: [hit(3), { k: 'lock', n: 1 }], text: "3 minutes, and one card in your next hand can't be played" },
+    ],
+    traits: [['hunter', {}]],
+  },
+  torch: {
+    id: 'torch', name: 'The Torch', pool: 'grit', hp: [36, 48], puppet: 'torch',
+    moves: [
+      { id: 'spread', name: 'Spread it', kind: 'other', odds: 40, fx: [{ k: 'burnDraw', n: 1 }, hit(3)], text: '3 minutes, and the top card of your draw pile burns for this fight' },
+      { id: 'gas-can', name: 'Gas can', kind: 'swing', odds: 30, fx: [hit(6)], text: '6 minutes' },
+      { id: 'smoke', name: 'Smoke', kind: 'grab', odds: 30, fx: [hit(2), { k: 'lock', n: 1 }], text: "2 minutes, and one card in your next hand can't be played" },
+    ],
+  },
+  collector: {
+    id: 'collector', name: "Loan shark's collector", pool: 'grit', hp: [44, 58], puppet: 'collector',
+    moves: [
+      { id: 'knuckles', name: 'Brass knuckles', kind: 'swing', odds: 50, fx: [hit(4)], text: `4 minutes, +${FIGHT.vigPerTurn} for every turn this has run` },
+      { id: 'interest', name: 'Interest', kind: 'swing', odds: 30, fx: [hit(2, { times: 2 })], text: `2 minutes twice, each +${FIGHT.vigPerTurn} for every turn this has run` },
+      { id: 'collect', name: 'Collect', kind: 'other', odds: 20, fx: [{ k: 'lift', n: 4 }], text: 'Takes $4 of your cash (or all you have if less)' },
+    ],
+    traits: [['vig', {}]],
+  },
 };
 
 export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
@@ -334,7 +410,34 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   shaw: { id: 'shaw', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw'] },
   'old-self-denial': { id: 'old-self-denial', name: 'His old self: Denial', kind: 'interrogation', enemies: ['old-self-denial'] },
   'old-self-anger': { id: 'old-self-anger', name: 'His old self: Anger', kind: 'street', enemies: ['old-self-anger'] },
+  // Dec 13: new street pool, and the ones the rule ladder / tonight cards bring (ENEMY_HOOKS)
+  'washed-up-boxer': { id: 'washed-up-boxer', name: 'Washed-up boxer', kind: 'street', enemies: ['washed-up-boxer'] },
+  shutterbug: { id: 'shutterbug', name: 'Shutterbug', kind: 'street', enemies: ['shutterbug'] },
+  'card-sharp': { id: 'card-sharp', name: 'Card sharp', kind: 'street', enemies: ['card-sharp'] },
+  'the-tail': { id: 'the-tail', name: 'The Tail', kind: 'street', type: 'ambush', enemies: ['the-tail'] },
+  'vice-sergeant': { id: 'vice-sergeant', name: 'Vice sergeant', kind: 'street', enemies: ['vice-sergeant'] },
+  cleaner: { id: 'cleaner', name: 'The Cleaner', kind: 'street', type: 'witness', witness: ['The witness', 26], enemies: ['cleaner'] },
+  torch: { id: 'torch', name: 'The Torch', kind: 'street', type: 'timed', turns: 5, enemies: ['torch'] },
+  collector: { id: 'collector', name: "Loan shark's collector", kind: 'street', enemies: ['collector'] },
 };
+
+/** New street pool (Dec 13): a share of every street roll goes to one of these, weighted by lane. */
+export const NEW_STREET: Record<string, [string, number][]> = {
+  docks: [['washed-up-boxer', 2], ['shutterbug', 1], ['card-sharp', 1]],
+  downtown: [['washed-up-boxer', 1], ['shutterbug', 2], ['card-sharp', 1]],
+  market: [['washed-up-boxer', 1], ['shutterbug', 1], ['card-sharp', 2]],
+  hills: [['washed-up-boxer', 1], ['shutterbug', 1], ['card-sharp', 1]],
+  street: [['washed-up-boxer', 2], ['shutterbug', 1], ['card-sharp', 1]],
+};
+
+/** Enemies the loop rules bring (rule ids from data/rules.ts, the rule-ladder thread): while the rule is on, `share`% of street rolls are this fight. */
+export const ENEMY_HOOKS: { rule: string; encounter: string; share: number }[] = [
+  { rule: 'wary', encounter: 'the-tail', share: 20 }, // loop 4 ladder: suspects get wary, someone follows you (ambush)
+  { rule: 'police-sweep', encounter: 'vice-sergeant', share: 35 },
+  { rule: 'loose-ends', encounter: 'cleaner', share: 35 }, // protect a witness
+  { rule: 'docks-fire', encounter: 'torch', share: 35 }, // timed
+  { rule: 'collection-night', encounter: 'collector', share: 35 },
+];
 
 /** The six regular street fights, in the order the lane odds are written. */
 export const STREET_ENCOUNTERS = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys'] as const;

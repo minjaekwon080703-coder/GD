@@ -8,3 +8,5 @@ Dec 13 merge (round 2 + loop pacing + replay shuffle; only the Means holder need
 Round 3 (Dec 16): KO = 45 min + a Wound card; gritScale 1.08, composureScale 1.12, hitScale 1.1 (was 1.15/1.2/1.15).
   RULE=gap2 CAP=1 200 cases. Set-up 0: pinned 98% by loop 7, avg pin loop 5.29 (was 99% / 5.30), 6.87 KOs a case (was 7.57).
   Set-up 1: pinned 90%, avg 5.63 (was 89% / 5.65), 7.17 KOs a case.
+
+Dec 17 merge (fights thread + 8 new enemies, NEWFOES=1, RULE=gap2 CAP=1, 200 cases): set-up 0 pinned 100%, avg loop 5.10; set-up 1 pinned 93%, avg 5.49.

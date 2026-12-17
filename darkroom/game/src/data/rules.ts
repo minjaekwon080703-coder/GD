@@ -2,7 +2,7 @@
 // each rule stays on), then from loop 5 a random "tonight" card drawn at dawn on top of the ladder.
 // Each rule is plain data the night reads; the hero murmurs it the first time it is on (data/tutorial.ts).
 // HOOK for the fights thread: RULE_ENEMIES[ruleId] lists street encounter ids mixed into street fights while
-// that rule is on (an even share with the lane's usual crews). Fill it from the enemy data; it is empty here.
+// that rule is on (an even share with the lane's usual crews). Filled from ENEMY_HOOKS in data/enemies.ts.
 import type { Lane } from './night';
 
 export interface RuleDef {
@@ -54,7 +54,9 @@ export const TONIGHT: RuleDef[] = [
 export const RULE: Record<string, RuleDef> = Object.fromEntries([...LADDER.map((l) => l.rule), ...TONIGHT].map((r) => [r.id, r]));
 
 /** The fights thread's enemies, by rule id (HOOK: empty until the new enemies land). */
-export const RULE_ENEMIES: Record<string, string[]> = {};
+export const RULE_ENEMIES: Record<string, string[]> = {
+  wary: ['the-tail'], 'police-sweep': ['vice-sergeant'], 'loose-ends': ['cleaner'], 'docks-fire': ['torch'], 'collection-night': ['collector'],
+};
 
 export const TONIGHT_FROM = 5;
 

@@ -113,7 +113,7 @@ export function startFight(s: FightSetup): Step<Fight> {
 
   const f: Fight = {
     kind: enc.kind, encounter: enc.id, rng, turn: 0, phase: 'player', outcome: null,
-    ambush: !!s.ambush, late: hour.late, loop: hour.loop,
+    ambush: !!s.ambush || enc.type === 'ambush', late: hour.late, loop: hour.loop,
     maxNerve: s.maxNerve ?? FIGHT.nerve, drawPerTurn: s.drawPerTurn ?? FIGHT.draw, nerve: 0, calm: 0, edge: 0, cool: 0,
     hand: [], draw: [...openers, ...rest], discard: [], burned: [], habitsPlayed: [], nextUid, baseUid,
     enemies: [], nextKey: 0,
@@ -192,11 +192,21 @@ export function startFight(s: FightSetup): Step<Fight> {
     if (lawyer) { f.lawyerIn = lawyer[0]; events.push({ t: 'note', text: `His lawyer is already on the way: he walks out after ${lawyer[0]} turns.` }); }
     if (s.gossip) suspect.seen = 2;
   }
+  if (enc.type === 'timed') {
+    f.lawyerIn = enc.turns ?? FIGHT.timedTurns; f.bolting = true; f.timed = true;
+    events.push({ t: 'note', text: `Against the clock: beat ${f.enemies[0]!.name} within ${f.lawyerIn} turns or he gets away.` });
+  }
+  if (enc.type === 'witness' && enc.witness) {
+    f.ward = { name: enc.witness[0], hp: enc.witness[1], max: enc.witness[1] };
+    events.push({ t: 'note', text: `Keep ${f.ward.name} standing: some of their hits go at the witness. Your Calm covers them too.` });
+  }
   rollMoves(f, events);
   for (const id of s.extraHand ?? []) f.hand.push({ uid: f.nextUid++, id, temp: true });
 
   if (f.ambush) {
-    events.push({ t: 'note', text: 'Ambush: they act first.' });
+    // Caught cold: they act first and your first hand is half a hand.
+    f.drawLess = (f.drawLess ?? 0) + Math.ceil(f.drawPerTurn / 2);
+    events.push({ t: 'note', text: 'Ambush: they act first, and you start with half a hand.' });
     enemyPhase(f, events);
   }
   if (!settle(f, events)) beginTurn(f, events);
@@ -357,7 +367,14 @@ export function evidenceOptions(f: Fight, e: Enemy, tag: Tag): { cancel: boolean
 /** What each opponent's shown move will cost you if you end the turn now, in the order they act. */
 /** Coyle's shown Rally, for the preview of what is coming. */
 const rallyShown = (f: Fight): number => alive(f).reduce((s, e) => s + (e.cancelled ? 0 : shownMove(e).fx.reduce((t, x) => t + (x.k === 'rally' ? x.n : 0), 0)), 0);
-export interface Incoming { enemy: number; minutes: number; lost: number; wound: boolean; noCalm: boolean }
+export interface Incoming { enemy: number; minutes: number; lost: number; wound: boolean; noCalm: boolean; witness?: boolean }
+/** Protect a witness: does this enemy's hit go at the witness? Hunters go for a witness with fewer minutes left than you; the rest on even turns. */
+export function atWitness(f: Fight, e: Enemy): boolean {
+  const w = f.ward;
+  if (!w || w.down) return false;
+  if (e.traits.includes('hunter')) return w.hp <= FIGHT.knockoutAt - f.minutesLost;
+  return f.turn % 2 === 0;
+}
 export function incoming(f: Fight): Incoming[] {
   let calm = f.calm;
   const out: Incoming[] = [];
@@ -366,12 +383,14 @@ export function incoming(f: Fight): Incoming[] {
     const row: Incoming = { enemy: e.key, minutes: 0, lost: 0, wound: false, noCalm: false };
     out.push(row);
     if (e.cancelled || e.rewind) continue;
+    if (atWitness(f, e)) row.witness = true;
     for (const x of m.fx) {
       if (x.k === 'hit') {
         let n = x.n + (x.perWound ?? 0) * woundsInDeck(f) + e.verse;
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; row.wound = true; }
         if (e.def === 'dockhand') n += rallyShown(f);
+        if (e.traits.includes('vig')) n += FIGHT.vigPerTurn * Math.max(0, f.turn - 1);
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -390,6 +409,7 @@ export function incoming(f: Fight): Incoming[] {
         calm -= stop; row.minutes += n; row.lost += n - stop;
       } else if (x.k === 'wound') row.wound = true;
     }
+    if (row.witness) { row.lost = 0; row.wound = false; } // it lands on the witness, not on you
   }
   return out;
 }
@@ -1206,6 +1226,11 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
   }
   if (ctx.type === 'strike') {
     f.strikesThisTurn++;
+    if (f.strikesThisTurn > 2) for (const e of alive(f)) if (e.traits.includes('counterpunch') && !e.cancelled) {
+      const n = FIGHT.counterpunch, stop = Math.min(f.calm, n);
+      f.calm -= stop;
+      lose(f, n - stop, stop, 'Counterpunch', events, e.key);
+    }
     addChain(f, 1, events);
     if (ctx.strikesBefore === 0 && f.firstStrikeBonus) { ctx.bonus += f.firstStrikeBonus; f.firstStrikeBonus = 0; }
     if (f.strikeBoost) { ctx.bonus += f.strikeBoost; f.strikeBoost = 0; } // Bottoms up
@@ -1713,6 +1738,11 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
   }
   e.hp -= n;
   e.hurtTurn = (e.hurtTurn ?? 0) + n;
+  if (e.frisked?.length && (e.hurtTurn >= FIGHT.friskBack || e.hp <= 0)) {
+    f.hand.push(...e.frisked);
+    events.push({ t: 'note', text: `You take back what ${e.name} pocketed.` });
+    e.frisked = [];
+  }
   events.push({ t: 'dmg', enemy: e.key, n, blocked, hp: Math.max(0, e.hp) });
   if (e.hp <= 0) beat(f, e, events);
 }
@@ -1890,6 +1920,19 @@ function beginTurn(f: Fight, events: Event[]): void {
     events.push({ t: 'discard', uids: [c!.uid], why: 'Shoved' });
   }
   f.discardsNext = 0;
+  // Frisk: the vice sergeant pockets one card from this hand until you hurt him hard.
+  if (f.friskNext !== undefined) {
+    const cop = f.enemies.find((e) => e.key === f.friskNext && !e.gone), can = f.hand.filter((c) => !c.temp && !['wound', 'doubt'].includes(resolveInst(c).def.type));
+    if (cop && can.length) {
+      const [i, rng] = nextInt(f.rng, 0, can.length - 1);
+      f.rng = rng;
+      const c = can[i]!;
+      f.hand.splice(f.hand.indexOf(c), 1);
+      (cop.frisked ??= []).push(c);
+      events.push({ t: 'discard', uids: [c.uid], why: 'Frisked' }, { t: 'note', text: `${cop.name} pockets ${CARDS[c.id]?.name ?? 'a card'}. Hurt him ${FIGHT.friskBack} in one turn to get it back.` });
+    }
+    f.friskNext = undefined;
+  }
   const locked: number[] = [];
   for (; f.locksNext > 0; f.locksNext--) {
     const free = f.hand.filter((c) => !c.locked);
@@ -2094,8 +2137,16 @@ function enemyPhase(f: Fight, events: Event[]): void {
   rollMoves(f, events);
 }
 
+function hurtWard(f: Fight, n: number, stop: number, why: string, events: Event[]): void {
+  const w = f.ward!;
+  w.hp = Math.max(0, w.hp - n);
+  events.push({ t: 'note', text: `${why} goes at ${w.name}: ${n} minutes${stop ? ` (${stop} stopped)` : ''}. ${w.hp} left.` });
+  if (w.hp <= 0) { w.down = true; f.rewardLost = true; events.push({ t: 'note', text: `${w.name} goes down. Whatever they knew goes with them: no reward.` }); }
+}
+
 function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
   let tried = 0;
+  const toWard = atWitness(f, e);
   for (const x of m.fx) {
     switch (x.k) {
       case 'hit': {
@@ -2104,6 +2155,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         let noCalm = !!x.noCalm;
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; wound = true; e.windup = false; }
         if (e.def === 'dockhand') n += f.rally ?? 0;
+        if (e.traits.includes('vig')) n += FIGHT.vigPerTurn * Math.max(0, f.turn - 1);
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -2131,6 +2183,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
           const stop = noCalm ? 0 : Math.min(f.calm, x.halfCalm ? Math.floor(n1 / 2) : n1);
           f.calm -= stop;
           const lost = n1 - stop;
+          if (toWard) { hurtWard(f, lost, stop, m.name, events); continue; }
           lose(f, lost, stop, m.name, events, e.key);
           if (lost > 0 && !f.chainKeep && !f.keepsakes.includes('coyle-brass')) breakChain(f, `${m.name} landed`, events);
           if (lost > 0) breakLine(f, `${m.name} lands`, events);
@@ -2180,7 +2233,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'wound': addWound(f, m.name, events, e); break;
       case 'word': if (f.hero === 'ray') { f.word = (f.word ?? 0) + x.n; events.push({ t: 'word', n: x.n }); } break;
       case 'give': {
-        const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : {}) };
+        const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : x.temp ? { temp: true } : {}) };
         if (x.to === 'hand') f.hand.push(c); else f.discard.push(c);
         events.push({ t: 'note', text: `${m.name}: ${x.to === 'hand' ? `${CARDS[x.card]!.name} is in your hand.` : `a ${CARDS[x.card]!.name} joins your deck.`}` });
         break;
@@ -2204,6 +2257,15 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'verse': e.verse += x.n; events.push({ t: 'note', text: `${e.name} sings a verse: his punches cost ${e.verse} more.` }); break;
       case 'rally': f.rally = (f.rally ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: every dockhand hits for ${x.n} more this turn.` }); break;
       case 'guard': break; // it blocks while it is shown
+      case 'flash': f.drawLess = (f.drawLess ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: your next hand is ${x.n} card${x.n === 1 ? '' : 's'} short.` }); break;
+      case 'burnDraw':
+        for (let i = 0; i < x.n; i++) {
+          if (!f.draw.length && f.discard.length) { const [mixed, rng] = shuffle(f.rng, f.discard); f.rng = rng; f.draw = mixed; f.discard = []; }
+          const c = f.draw.shift();
+          if (c) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fire' }); }
+        }
+        break;
+      case 'frisk': f.friskNext = e.key; break;
       case 'repeat': {
         const prev = e.lastDone ? e.moves.find((mv) => mv.id === e.lastDone) : undefined;
         if (prev && !prev.fx.some((y) => y.k === 'repeat')) { events.push({ t: 'note', text: `${m.name}: ${prev.name} again.` }); doMove(f, e, prev, events); }

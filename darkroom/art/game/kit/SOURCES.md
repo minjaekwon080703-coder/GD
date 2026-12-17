@@ -78,3 +78,22 @@ Files in art/game/paper/, used by game/src/ui/paper-kit.css (9-slice border imag
 - `game/paper/index-card.webp` (500x300): "3x5 Notecard" from Wikimedia Commons (https://commons.wikimedia.org/wiki/File:3x5_Notecard.jpg), public domain. Colour toned to 0.75. Used for the interrogation stance cards and the opened THE CASE note.
 - `game/paper/tab-red.webp`: the manila folder tab above (allispossible.org.uk, CC BY 2.0) multiplied with dark red. Used for the HOW YOU SIT header, the DRAW ONE price chip and armed scene buttons.
 - Reused: the cash tag for hover notes and first-night notes, the folder tab for the shut THE CASE tab and case board name strips, the cards' newsprint scan for CLIPPINGS ON THE DESK, and the boards' grey paper scan for the clock and loop slips.
+
+## Washed-up boxer puppet (Dec 13, 2026)
+
+A collage from four public-domain photos on Wikimedia Commons (redone Dec 17) (cut and printed by puppets/opponents/cut.py, rig_boxer.py):
+- head: "Man with homemade pipe, Washington, D.C.8a03075v.jpg" (FSA/OWI, Library of Congress, public domain)
+- chest and trunks: "Bobby Fuller, boxer, ca. 1945 - photograph by Phil Ward (4328871377).jpg" (no known restrictions)
+- arms and gloves: "Max Schmeling NYWTS.jpg" (New York World-Telegram & Sun collection, Library of Congress, no known restrictions)
+- legs and boots: "South African boxer Fred) Storbeck LCCN2014691152.jpg" (Bain News Service, public domain)
+
+## Seven more street-enemy puppets (Dec 17, 2026)
+
+Collages from public-domain photos on Wikimedia Commons (Library of Congress: Harris & Ewing, Bain News Service, FSA/OWI, National Photo Company; Nationaal Archief; Fortepan; museum object photos), cut by puppets/opponents/cut.py with rig_<name>.py built by auto.py and mk_rig.py. Files in puppets/opponents/src:
+- sh_head (FSA: Edgar Coffman, Anderson County, Tennessee), sh_top and sh_legs ("PHOTOGRAPHER WITH LARGE FORMAT CAMERA LCCN2016865471"), sh_arm (J. van Tilburg, Den Haag, Nationaal Archief): Shutterbug
+- x_boater (Leo Ditrichstein), x_capsuit (John Moisant cph.3b16491), x_blacksuit (John Nance Garner cph.3b31746), p_card ("Print, playing-card, advertisement (BM 1896,0501.1616)"): Card sharp
+- x_profile ("Man, moustache, hat, portrait Fortepan 25858"), x_raincoat (James Perry Goodbody), x_blacksuit, x_overcoat (Hippolyte Ducos, 1932): The Tail
+- x_cop ("Heads White House police ... June 25"), x_cop2 ("BRITISH COMMISSION TO U.S. INSPECTOR D.O. O'DONNELL"), p_stick ("Nightstick used by St. Louis Policeman"): Vice sergeant
+- x_bowler2 ("Oscar" of Waldorf Astoria LCCN2016848257), x_bowlercoat (Eliodoro Yañez, LOC), x_cop2 sleeve, p_gloves (Hallwylska museet 85841, CC0): The Cleaner
+- x_flatcap ("Oude mannen op Waterlooplein brengen dronk uit", Nationaal Archief, CC0), x_belted (soldier in belted mackinaw, WWI portrait), x_raincoat sleeve, p_lamp (kerosene lamp, CC0): The Torch
+- x_bowlerhead (John Philip Bagwell), x_furcoat (Italo Balbo), x_cop2 and x_overcoat sleeves and legs, p_knux (brass knuckles, CC0): Loan shark's collector

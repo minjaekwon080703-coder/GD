@@ -379,7 +379,7 @@ export type MoveFx =
   | { k: 'dirtyDiscount'; n: number } // Dirty cards cost n less next turn (His last story)
   | { k: 'lateEdition'; heat: number; need: number } // +heat unless you deal him `need` Composure damage this turn
   | { k: 'wound' }
-  | { k: 'give'; card: string; to: 'deck' | 'hand'; fades?: boolean } // a card for you: a Regret, a Doubt, the Envelope
+  | { k: 'give'; card: string; to: 'deck' | 'hand'; fades?: boolean; temp?: boolean } // a card for you: a Regret, a Doubt, the Envelope
   | { k: 'heal'; n: number }
   | { k: 'hurry' } // the lawyer arrives a turn sooner
   | { k: 'nod' } // every bodyguard hits you
@@ -388,7 +388,10 @@ export type MoveFx =
   | { k: 'rally'; n: number } // Coyle's Rally: every dockhand's hit costs n more this turn
   | { k: 'guard'; n: number } // while shown: he blocks the next n damage this turn (Shaw's version of your Calm)
   | { k: 'repeat' } // he does his last move again (Shaw's version of your Echo)
-  | { k: 'word'; n: number }; // Kessler turns it round on Ray: Word +n
+  | { k: 'word'; n: number } // Kessler turns it round on Ray: Word +n
+  | { k: 'flash'; n: number } // Shutterbug's flashbulb: your next hand is n cards short
+  | { k: 'burnDraw'; n: number } // the Torch: the top n cards of your draw pile burn for this fight
+  | { k: 'frisk' }; // Vice sergeant: takes one card from your next hand until you hurt him hard in one turn
 
 export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
 
@@ -408,6 +411,9 @@ export interface Move {
 }
 
 export type Trait =
+  | 'counterpunch' // every Strike past your 2nd in a turn costs you minutes (FIGHT.counterpunch)
+  | 'vig' // his hits cost FIGHT.vigPerTurn more for every turn the fight has run
+  | 'hunter' // protect-a-witness: goes for the witness whenever they have fewer minutes left than you
   | 'knowsYourHook' // your first Strike each turn deals half damage to him
   | 'shrugItOff' // takes half damage on his Wind up turns
   | 'bleed' // each Wound in your hand at the end of your turn costs 2 minutes
@@ -450,6 +456,8 @@ export interface Enemy {
   verse: number;
   /** The shown move was turned into a lie with this tag. */
   madeLie: Tag | null;
+  /** Cards he took off you (Frisk): back to your hand when you hurt him FIGHT.friskBack in one turn. */
+  frisked?: CardInst[];
   /** Cash he has lifted from you. */
   lifted: number;
   /** Grit or Composure damage he has taken this turn (after told lies). */
@@ -591,6 +599,12 @@ export interface Fight {
   lawyerIn: number | null;
   /** The countdown in lawyerIn is him running, not a lawyer: running out ends as 'escaped'. */
   bolting?: boolean;
+  /** Who frisks your next hand (enemy key). */
+  friskNext?: number;
+  /** Protect a witness: they have their own minutes; hits at them don't cost yours. Down = no reward. */
+  ward?: { name: string; hp: number; max: number; down?: boolean };
+  /** Timed fight: the countdown in lawyerIn is the target getting away. */
+  timed?: boolean;
   /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
   table: boolean;
   /** Drew an extra card this turn. */

@@ -682,3 +682,12 @@
 @media (prefers-reduced-motion: reduce){.ttl .sway,.ttl .swing{animation:none}
 .ttl .plx,.ttl .strip,.ttl .ink{transition:none}}
 .rig-moreau .o-g-head{translate:0 10px}
+
+/* ---- the street enemies' builds: each one its own height, width and print tone, so they read apart at a glance ---- */
+.rig-sharp .g-root{transform:scale(.9, .95)}
+.rig-tail .g-root{transform:scale(.88, 1.08)}
+.rig-vice .g-root{transform:scale(1.12, 1.07)}
+.rig-cleaner .g-root{transform:scale(.94, 1.05);filter:brightness(.68) contrast(1.2)}
+.rig-torch .g-root{transform:scale(1.04, .92);filter:brightness(1.18) contrast(.95)}
+.rig-collector .g-root{transform:scale(1.12, .93)}
+.rig-shutter .g-root{filter:brightness(1.08)}

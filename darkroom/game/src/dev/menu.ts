@@ -17,7 +17,7 @@ export const newDevSetup = (): DevSetup => ({
   deck: STARTING_DECK.map((id) => ({ id })), addUp: false,
 });
 
-export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'nobody-1', 'choirboy'];
+export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'nobody-1', 'choirboy', 'washed-up-boxer', 'shutterbug', 'card-sharp', 'the-tail', 'vice-sergeant', 'cleaner', 'torch', 'collector'];
 export const LOOPS = [1, 2, 3, 5, 7];
 
 const opts = (act: string, options: (number | string)[], current: number | string, names?: string[]): string =>

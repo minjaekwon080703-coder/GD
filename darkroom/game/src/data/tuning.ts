@@ -19,6 +19,10 @@ export const FIGHT = {
   loopScale: 0.1, // +10% Grit and Composure each loop after the first
   warnedScale: 0.25, // a warned suspect has +25% Composure
   lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"
+  counterpunch: 4, // Washed-up boxer: minutes per Strike past your 2nd in a turn
+  vigPerTurn: 2, // Collector: his hits grow this much every turn
+  friskBack: 10, // Vice sergeant: hurt him this much in one turn to get your card back
+  timedTurns: 5, // timed fights: turns before the target gets away (encounters can set their own)
   bleedMinutes: 2,
   mouthOffMinutes: 2,
   wordSpreadScale: 0.1, // another suspect was warned tonight: +10% Composure

@@ -2,7 +2,7 @@
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
 import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
-import { ENCOUNTERS, ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
+import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
   ITEMS, type ItemDef, type Lane, type StopKind, type SuspectId,
@@ -1164,15 +1164,31 @@ function shawRemembers(n: Night): Event[] {
   return [{ t: 'remember', who: 'them', text: SHAW_REMEMBERS[Math.min(k, SHAW_REMEMBERS.length) - 1]! }];
 }
 
+/** Loop rules on tonight. The rule-ladder thread points this at data/rules.ts (activeRules); the bots set it too. */
+
+/** Pick from weighted rows with a 0..1 position. */
+function pickRow(rows: readonly (readonly [string, number])[], at: number): string {
+  const total = rows.reduce((s, [, w]) => s + w, 0);
+  let left = at * total;
+  for (const [id, w] of rows) { left -= w; if (left < 0) return id; }
+  return rows[rows.length - 1]![0];
+}
+
 function streetEncounter(n: Night, lane: Lane): string {
   const odds = LANE_ODDS[lane][isLate(n) ? 1 : 0];
   const [f, rng] = nextFloat(n.rng);
   n.rng = rng;
+  // One roll: the new street pool first, then the old table (tonight's rule crews take an even share of that).
+  const pct = f * 100, newPct = NIGHT.newStreetShare;
+  if (pct < newPct) {
+    const pick = pickRow(NEW_STREET[lane]!, pct / newPct);
+    say(n, 'roll', `A new face on this corner (${LANE_NAME[lane]}): ${pick}.`);
+    return pick;
+  }
   const table = STREET_ENCOUNTERS.map((id, i) => [id, odds[i]!] as const);
-  let left = f * 100, chosen: string = table[table.length - 1]![0];
-  for (const [id, w] of table) { left -= w; if (left < 0) { chosen = id; break; } }
+  let chosen: string = pickRow(table, (pct - newPct) / (100 - newPct));
   const extra = ruleEnemies(n.run).filter((id) => ENCOUNTERS[id]);
-  if (extra.length) { // the rules' own crews (fights thread hook): an even share with the usual ones
+  if (extra.length) { // the rules' own crews: an even share with the usual ones
     const [g, r2] = nextFloat(n.rng); n.rng = r2;
     if (g < extra.length / (extra.length + STREET_ENCOUNTERS.length)) chosen = extra[Math.floor(g * (extra.length + STREET_ENCOUNTERS.length)) % extra.length]!;
   }

@@ -1,0 +1,45 @@
+loop 1
+  dock-thug        lost  11.4 min  turns 4.72  won 100%  reward 100%
+  hired-muscle     lost  23.4 min  turns 7.37  won  99%  reward  99%
+  pickpocket       lost   1.2 min  turns 2.58  won  75%  reward  75%
+  knife-man        lost   7.0 min  turns 3.80  won 100%  reward 100%
+  crooked-cop      lost  23.0 min  turns 8.84  won  96%  reward  96%
+  corner-boys      lost   6.7 min  turns 5.15  won 100%  reward  96%
+  washed-up-boxer  lost  13.0 min  turns 4.57  won 100%  reward 100%
+  shutterbug       lost   1.8 min  turns 3.00  won  96%  reward  96%
+  card-sharp       lost   5.1 min  turns 4.08  won 100%  reward 100%
+  the-tail         lost  17.0 min  turns 6.12  won 100%  reward 100%
+  vice-sergeant    lost   9.1 min  turns 5.45  won 100%  reward 100%
+  cleaner          lost   1.3 min  turns 4.48  won 100%  reward  69%
+  torch            lost   4.4 min  turns 4.02  won  89%  reward  89%
+  collector        lost  10.8 min  turns 4.83  won 100%  reward 100%
+loop 3
+  dock-thug        lost  14.9 min  turns 5.20  won 100%  reward 100%
+  hired-muscle     lost  32.1 min  turns 8.83  won  93%  reward  93%
+  pickpocket       lost   2.6 min  turns 2.72  won  62%  reward  62%
+  knife-man        lost  10.4 min  turns 4.11  won 100%  reward 100%
+  crooked-cop      lost  28.0 min  turns 8.98  won  90%  reward  90%
+  corner-boys      lost  18.9 min  turns 7.23  won 100%  reward  94%
+  washed-up-boxer  lost  17.0 min  turns 5.07  won 100%  reward 100%
+  shutterbug       lost   3.5 min  turns 3.27  won  85%  reward  85%
+  card-sharp       lost   7.8 min  turns 4.54  won 100%  reward 100%
+  the-tail         lost  19.9 min  turns 6.05  won 100%  reward 100%
+  vice-sergeant    lost  13.3 min  turns 5.99  won 100%  reward 100%
+  cleaner          lost   3.8 min  turns 5.01  won 100%  reward  60%
+  torch            lost   7.4 min  turns 4.28  won  77%  reward  77%
+  collector        lost  17.1 min  turns 5.26  won  99%  reward  99%
+loop 5
+  dock-thug        lost  26.5 min  turns 7.55  won  95%  reward  95%
+  hired-muscle     lost  43.1 min  turns 8.06  won  80%  reward  80%
+  pickpocket       lost   2.4 min  turns 2.02  won  25%  reward  25%
+  knife-man        lost  14.2 min  turns 4.35  won 100%  reward 100%
+  crooked-cop      lost  43.6 min  turns 9.18  won  51%  reward  51%
+  corner-boys      lost  35.5 min  turns 8.65  won  84%  reward  79%
+  washed-up-boxer  lost  21.4 min  turns 5.44  won  99%  reward  99%
+  shutterbug       lost   5.3 min  turns 3.42  won  73%  reward  73%
+  card-sharp       lost  11.6 min  turns 4.93  won 100%  reward 100%
+  the-tail         lost  22.7 min  turns 6.30  won  99%  reward  99%
+  vice-sergeant    lost  18.1 min  turns 6.41  won 100%  reward 100%
+  cleaner          lost   6.6 min  turns 5.45  won 100%  reward  59%
+  torch            lost  10.9 min  turns 4.44  won  66%  reward  66%
+  collector        lost  23.0 min  turns 5.52  won  96%  reward  96%
