@@ -26,7 +26,7 @@ const INLINE = ['game/props/matchbox.webp', 'game/kit/old-badge.webp', 'game/kit
   // Moreau's glasses (3 KB), to make room for his table puppet's sheet (Dec 13)
   'game/moreau/glasses.webp',
   // the real paper for the cash tag, the button tabs and END TURN's stamp (Dec 17)
-  'game/paper/tab.webp', 'game/paper/cash-tag.webp', 'game/paper/stamp-rules.webp'];
+  'game/paper/tab.webp', 'game/paper/cash-tag.webp', 'game/paper/stamp-rules.webp', 'game/paper/index-card.webp', 'game/paper/tab-red.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(): Plugin {

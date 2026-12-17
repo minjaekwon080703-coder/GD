@@ -25,7 +25,7 @@
 #corner .cn-back { color: #141210; }
 #corner .cn-set > span { border-image-width: 5px 8px 1px 6px; padding: 4px 8px 2px; }
 /* the scene's armed row stays red: the tab is dyed */
-.n-scene .row.armed .pbtn { filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(.72) !important; color: #fff6e6 !important; }
+.n-scene .row.armed .pbtn { border-image-source: url(/game/paper/tab-red.webp) !important; color: #fff6e6 !important; }
 
 /* ---------------------------------------------------------------- END TURN: stamped on a tab, between real inked rules */
 .f-end > span > span { background: none !important; background-image: none !important; clip-path: none !important;
@@ -47,3 +47,50 @@
 .ptag { padding: 5px 9px 3px 26px !important; margin-left: -30px; }
 .ptag > span { color: #141210 !important; }
 .st-cash-tag { padding: 8px 14px 4px 46px; border-image-width: 7px 7px 7px 38px; rotate: 3deg; }
+
+/* Hover notes: the real manila tag (eyelet is in the photo) */
+html #tip .rim { display: none; }
+html #tip .pg { background: none !important; clip-path: none !important; border: 0 solid transparent;
+  border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 6px 6px 6px 34px stretch;
+  padding: 12px 18px 12px 40px; filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
+html #tip .pg::before { display: none; }
+html #tip span { color: #141210; }
+
+/* THE CASE: the folder tab when shut, the ruled index card when open */
+.night .n-goal { background: none !important; box-shadow: none; border: 0 solid transparent;
+  border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.75)); }
+.night .n-goal b { padding-top: 11px; }
+.night .n-goal.open { border: 0; border-image: none; clip-path: none;
+  background: url(/game/paper/index-card.webp) center / 100% 100% !important; }
+.night .n-goal.open b { padding-top: 14px; }
+
+/* Stances: ruled index cards, header on red-dyed folder stock */
+.f-stance button { background: url(/game/paper/index-card.webp) center / 100% 100% !important; clip-path: none; }
+.f-stance button:hover { filter: drop-shadow(0 3px 4px rgba(0,0,0,.7)) brightness(1.08); }
+.f-stance button.on { box-shadow: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.75)) brightness(1.12); outline: 3px solid #7d1f1a; outline-offset: -3px; }
+.f-stance button small { color: #262420; }
+.f-stance-h { background: none !important; clip-path: none; padding: 6px 12px 3px; isolation: isolate; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.f-stance-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
+  border-image: url(/game/paper/tab-red.webp) 26 44 6 30 fill / 6px 10px 2px 8px stretch; }
+
+/* The first-night notes: the big manila tag */
+.tutor-scrap { background: none !important; clip-path: none !important; box-shadow: none; border: 0 solid transparent;
+  border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 10px 10px 10px 52px stretch;
+  padding-left: 66px; filter: drop-shadow(0 14px 18px rgba(0,0,0,.85)); }
+.tutor-scrap span { color: #8a1a14; }
+
+/* Clippings on the desk: a real newsprint scan */
+.night .n-door { background: url(/game/cards/paper-newsprint.webp) center / cover !important; }
+
+/* Case board name strips: folder stock */
+.scr-case .pr .nm { background: none !important; border: 0 solid transparent;
+  border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 5px 8px 1px 6px stretch; padding-top: 7px; }
+
+/* DRAW ONE price chip: red-dyed folder stock under the white type */
+.f-dig .pbtn i { background: none !important; isolation: isolate; }
+.f-dig .pbtn i::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
+  border-image: url(/game/paper/tab-red.webp) 26 44 6 30 fill / 3px 5px 1px 4px stretch; }
+
+/* Grey clock and loop slips on the call, dawn and KO screens: the boards' own grey paper scan */
+div[style*="background: #a4a4a4"] { background-image: url(/blobs/d65e1671b35410d662b94876c9834d50.webp) !important; background-size: cover !important; background-position: center !important; }
