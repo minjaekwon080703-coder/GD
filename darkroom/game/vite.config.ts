@@ -17,6 +17,7 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   'game/kit/envelope.webp',
   // Dec 17: the black cat (body, eyes, paw)
   'game/props/cat-body.webp', 'game/props/cat-eyes.webp', 'game/props/cat-paw.webp', 'game/paper/cash-tag-black.webp',
+  'game/props/cat-beckon.webp', 'game/props/cat-beckon-eyes.webp', 'game/props/cat-front.webp', 'game/props/cat-front-eyes.webp', 'game/props/cat-side.webp', 'game/props/cat-side-eyes.webp', 'game/props/cat-back.webp', 'game/props/cat-yawn.webp', 'game/props/cat-profile.webp', 'game/props/cat-phone.webp', 'game/props/cat-phone-eyes.webp',
   // the cutouts in John's, Nora's and Pruitt's rooms (all but the frosted glass)
   'game/john/room/bench.webp', 'game/john/room/tally.webp', 'game/john/room/bucket.webp', 'game/john/room/brick.webp', 'game/john/room/envelope.webp', 'game/john/room/drain.webp', 'game/john/room/bars.webp',
   'game/nora/room/adder.webp', 'game/nora/room/chapel.webp', 'game/nora/room/ledgers.webp', 'game/nora/room/ledger-red.webp', 'game/nora/room/ledger-green.webp', 'game/nora/room/ledger-buff.webp',

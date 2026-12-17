@@ -594,7 +594,7 @@ function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?
   }).join('');
   return `<div class="n-stop n-scene${cat ? ' has-cat' : ''}">${sc('headline', 286, 22, -2, label(sc0.head))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print] ?? 'The judge’s house')}</b>`}<span class="pin"></span></div>` +
-    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div>${cat ? catHtml('n-cat') : ''}</div>`;
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div>${cat ? catHtml('n-cat', k === 'call' ? 'phone' : k === 'crane' ? ['side', 'profile'] : ['front', 'sit']) : ''}</div>`;
 }
 const CAT_WHO = 'The cat';
 

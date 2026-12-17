@@ -44,73 +44,73 @@ export const TUTOR_SAID: Record<string, string> = {
   crane: 'Three fifteen. Silas Crane dies at three fifteen, every night, wherever you are.',
   lead: 'A lead, not the goods. He needs a few nights to sweat. Your case board knows which night.',
   keep: 'Six o’clock. Everything goes back. You keep one card, if you pick it now.',
-  talk: 'One sit-down a night, Walter. If they walk out on you, that was still your one. Pick the chair before you sit in it.',
-  heat: 'Feel that? Every fight you pick, somebody notices. Too much Heat and they come looking for you. I’d keep it low. Or don’t. I’m only a cat.',
-  memory: 'You caught a lie. Hold on to it. Next loop it sits down at the table with you. That’s a fair trade, isn’t it?',
-  loose: 'A scrap from some tough’s pocket. Pin it with the other loose ends. Things you find on the floor are free, Walter. Mostly.',
-  boss: 'You missed your shot. One go at the big ones a night. There’s always tomorrow. There’s always another tomorrow.',
-  tonight: 'Every night has its own trouble from here on. The card on your map says what tonight’s is. Read the small print. I always do.',
+  talk: 'Only one of them a night, Walter. Even if they walk out on you, that was your one. So choose the chair with care. I’ll help you choose.',
+  heat: 'Easy now. Every fight you pick, somebody notices. Let it build and they come looking for you. You don’t need that. You need rest. Keep it quiet, and lean on me.',
+  memory: 'There. You caught him in a lie. Keep it close, Walter. Next time it sits down at the table beside you, like an old friend. I like old friends.',
+  loose: 'A scrap of paper from some tough’s pocket. Pin it up with the other loose ends. The city leaves things lying around for men like you. I make sure of it.',
+  boss: 'You missed. It’s all right. One try at the big ones a night, that’s all anybody gets. There’s always tomorrow, Walter. I can promise you that much.',
+  tonight: 'From here on, every night has its own small trouble. The card on your map will tell you what it is. Read it slowly. Nobody reads the small print but me.',
 };
 /** The rule ladder, said by the cat (by rule id). */
 export const RULE_SAID: Record<string, string> = {
-  patrols: 'Patrols are out now, Walter. You start the night a little warm. Don’t look at me. I didn’t call them.',
-  'late-crews': 'After one o’clock the crews come out harder. Get your fighting done early, or get it done mean.',
-  wary: 'They remember your face now. Anybody you broke before sits down tougher. People hold a grudge. I never do.',
+  patrols: 'The patrols are out now. You’ll start every night a little warm, Walter. It isn’t fair. None of it has been fair to you. I notice that, even if nobody else does.',
+  'late-crews': 'After one o’clock the crews get meaner. Do your fighting early. Or do it the way you used to, before they made you gentle. It was quicker.',
+  wary: 'They remember your face now. Anyone you broke before sits down harder. People hold grudges, Walter. I never do. I only keep accounts.',
 };
 
 /** One tip a night, said when the map first comes up. It names the stop it is sitting on. */
 export const CAT_TIP: Partial<Record<StopKind, string>> & { any: string } = {
-  any: 'I’ll be on the step at the [stop] tonight, Walter. Come and see me. I’ve got something for you.',
-  fight: 'A street fight, Walter. Go and win something. Winners get to keep things.',
-  pawn: 'The pawn shop tonight, Walter. A man with your hands shouldn’t walk around with empty pockets.',
-  pub: 'The pub. Somebody in there is losing at cards. It might as well be to you.',
-  chapel: 'The chapel. I’ll wait on the step, though. I never cared for candles.',
-  darkroom: 'Your darkroom. Print something, Walter. You used to be good at that.',
-  studio: 'The photo studio. Moreau keeps a drawer he doesn’t lock. Tell him I said so.',
-  hotel: 'The hotel bar. The widow drinks alone. Lonely people say things.',
-  courier: 'The Courier. Newspapermen sell anything, even what they don’t own.',
-  jazz: 'The jazz club. The Deacon never takes his eyes off the door. Make him.',
-  phone: 'The phone booth on the corner. Pick it up before it rings. I do.',
-  evidence: 'The evidence room. Nobody counts what’s in the boxes. Nobody, Walter.',
-  precinct: 'The precinct. You know the way in. You built half the doors.',
+  any: 'There’s a stop on the [stop] tonight, Walter. I’ll be waiting on the step. Come see me. I’ve put something aside for you.',
+  fight: 'There’s a fight on your way tonight, Walter. Go on and win it. You’ve been losing for so long. You’ve earned one.',
+  pawn: 'Go by the pawn shop tonight. A man like you shouldn’t walk these streets with empty pockets. I’ll be on the step.',
+  pub: 'The pub, Walter. Somebody in there is losing at cards. Better it’s to you than to some stranger, don’t you think?',
+  chapel: 'The chapel tonight. I’ll wait for you on the step. I never did care for candles. They ask too many questions.',
+  darkroom: 'Go back to your darkroom tonight. Print something. You used to be so good at that, before they took it from you.',
+  studio: 'The photo studio. Moreau keeps a drawer he never locks. He’d want you to have a look. He just doesn’t know it yet.',
+  hotel: 'The hotel bar tonight. The widow drinks alone. Lonely people tell you things, Walter, if you’re kind to them. Be kind.',
+  courier: 'The Courier building. Newspapermen will sell you anything, even things that aren’t theirs. I’ll be outside.',
+  jazz: 'The jazz club. The Deacon never takes his eyes off the door. Give him something worth looking at.',
+  phone: 'The phone booth on the corner. Pick it up before it rings, Walter. That’s what I always do.',
+  evidence: 'The evidence room tonight. Nobody counts what’s in the boxes. Nobody at all. You can trust me on that.',
+  precinct: 'The precinct. You know every door in that building. You built half of them. Go on home, in a way.',
 };
 
 /** When you walk onto its stop. The first time it happens in a game, a match won't light while it watches. */
-export const CAT_MATCH = 'You strike a match for a smoke. It won’t catch. Not until the cat looks away. Then it lights on the first try.';
-export const CAT_STASH_LINE = 'See? I keep my word, Walter. A loose brick, a tobacco tin. Thirty dollars, on the house.';
+export const CAT_MATCH = 'You strike a match for a smoke. It won’t catch. The cat watches you try three times, purring. When it looks away, the match lights on its own.';
+export const CAT_STASH_LINE = 'There. Behind that loose brick, a tobacco tin. Thirty dollars. I told you I’d look after you, Walter. I always keep my word.';
 export const CAT_FOLLOW: string[] = [
-  'Good. You came. Five dollars, on the house. Don’t thank me. We’ll settle up later.',
-  'Here. A little something for your trouble. Consider it an advance.',
-  'You always come when I call. I like that in a man. Take this.',
-  'Five dollars. Hardly worth counting. So don’t count it. I will.',
-];
+  'You came. I knew you would. Five dollars, on the house. Don’t thank me. Friends don’t keep count. Well. I do.',
+  'Here, a little something for your trouble. Think of it as an advance. You’re good for it, Walter. I’ve always known that.',
+  'You always come when I call. That’s a rare thing in this city. Take this. You’ve had so little given to you.',
+  'Five dollars. Hardly worth mentioning. So don’t mention it. Let me worry about the arithmetic.',
+]
 /** The chapel: it stays outside, once a night. */
-export const CAT_CHAPEL = 'The cat stops on the chapel step and won’t come any further. “I’ll wait out here, Walter. Say one for me. Or don’t.”';
+export const CAT_CHAPEL = 'The cat stops on the chapel step and won’t come any further. “Go on in, Walter. I’ll wait right here. Say one for me, if you like. It won’t take.”';
 
 /** In fights, once a fight, by Guilt tier: it puts a paw on the card it likes. */
 export const CAT_PAW: Record<number, string[]> = {
-  0: ['That one, Walter. Trust me.', 'Play the one under my paw. You’ll feel better.', 'Go on. That one’s good for you. Tonight, anyway.'],
-  1: ['That one. He’d do worse to you and sleep fine after.', 'Under my paw. Nobody in this city is counting.', 'That one. Quick and quiet, the way you like it.'],
-  2: ['There you are. I wondered where you’d got to. That one.', 'Remember how this feels? You used to like it. That one.', 'Put your weight on him, Walter. It’s what you’re for.'],
-  3: ['We built a career on this. Don’t get shy now.', 'Don’t look at me like that. You picked it up. I only pointed.', 'That one. You leaned on Abrams once. Look how quiet he went.'],
-};
+  0: ['This one, Walter. Trust me. It will make you feel better.', 'The one under my paw. You’re tired. Let it do the work for you.', 'That one. Quick, and then it’s over, and you can rest.'],
+  1: ['That one. He would do worse to you and sleep soundly after. You know he would.', 'Under my paw. Nobody in this city is keeping count. Only me, and I forgive easily.', 'This one. You don’t have to be good every minute, Walter. Nobody is.'],
+  2: ['There you are. I missed you. This one, like before.', 'Remember how this felt? You used to like it. It’s all right to like it.', 'Put your weight on him, Walter. That’s what those hands are for. That’s what you’re for.'],
+  3: ['We built a whole life on this, you and I. Don’t go shy on me now.', 'Don’t look at me like that. You picked it up. I only showed you where it was.', 'That one. You leaned on a man like this once, remember? And you slept fine after.'],
+}
 /** When it pays you for following its paw. */
-export const CAT_PAID = 'The cat purrs. Somewhere a match goes out.';
+export const CAT_PAID = 'The cat purrs, low and pleased. Somewhere a match goes out.';
 /** In an interrogation it may slide a free Dirty card under your hand instead, by Guilt tier (the old self's old offer). */
 export const CAT_OFFER: Record<number, string[]> = {
-  0: ['You’re asking him nicely. Since when do we ask nicely? Here. On the house.', 'This would go quicker my way. Take this one. No charge.'],
-  1: ['He’s lying to you, Walter. Make it cost him. This one’s free.', 'Shut the door. Nobody needs to see this part. Here.'],
-  2: ['Use your hands. They still know the way. Here, on the house.', 'You used to get a confession before the coffee went cold. Take it.'],
-  3: ['This is who you are. The rest is a coat you put on. Here.', 'Watch him sweat. Tell me you don’t like it. Free, Walter. Always free.'],
-};
+  0: ['You’re asking him so nicely. You don’t have to, you know. Here. On the house.', 'This would go easier my way, Walter. Take it. No charge. Not tonight.'],
+  1: ['He’s lying to you, and you’re too tired for liars. Make it cost him. This one’s free.', 'Close the door. Nobody needs to see this part. Here, I brought you something.'],
+  2: ['Use your hands. They still remember the way. Here, on the house.', 'You used to get a confession before the coffee went cold. Let me give you back the old days.'],
+  3: ['This is who you are, Walter. Everything else is a coat you put on in the morning. Here.', 'Watch him sweat. Tell me you don’t like it. It’s free. It’s always free, the first few times.'],
+}
 
 /** At the ending choices: what it says, and the pick it puts its paw on. */
 export const CAT_SCENE: Partial<Record<'crane' | 'negative' | 'call' | 'confess', { line: string; paw: string[] }>> = {
-  crane: { line: 'Watch. He’ll tell you to get your book out. Not theirs. Yours.', paw: [] },
-  negative: { line: 'It’s only paper, Walter. Paper burns. And that chair has been warm for years.', paw: ['burn', 'chair'] },
-  call: { line: 'Hang it up, Walter. Nobody on that line has ever done you any good.', paw: ['hang'] },
-  confess: { line: 'Put the pen down. Walk out into the morning. It’s a lovely morning. I made sure.', paw: ['walk'] },
-};
+  crane: { line: 'Hush now. Watch him. He’s about to tell you to get your book out. Not theirs. Yours.', paw: [] },
+  negative: { line: 'It’s only paper, Walter. Paper burns so easily. And that chair has been kept warm for you for years. You’ve earned the rest.', paw: ['burn', 'chair'] },
+  call: { line: 'Hang it up, Walter. Nobody on that line has ever once made you feel better. I have. Every night.', paw: ['hang'] },
+  confess: { line: 'Put the pen down. Walk out into the morning. It’s a lovely morning, Walter. I saw to it myself.', paw: ['walk'] },
+}
 
 /** Its cameo in the film strip of the three endings it leads to (screens/ending.ts). */
 export const CAT_ENDINGS = ['burned', 'new-fixer', 'silent-dawn'] as const;

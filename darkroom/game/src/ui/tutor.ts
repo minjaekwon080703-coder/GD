@@ -10,6 +10,7 @@ import { mumble } from './audio';
 import { CAT_CHAPEL, CAT_MATCH, RULE_SAID, TUTOR_SAID, tutorWho } from '../data/cat';
 import { catTalks } from '../engine/night';
 import { catHtml } from './cat';
+import type { CatPose } from './cat';
 import { esc } from './util';
 
 const lies = new Set(Object.values(LIE_MEMORIES));
@@ -63,12 +64,14 @@ export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redr
   if (next && cat) {
     const text = TUTOR_SAID[next.key] ?? RULE_SAID[next.key.replace(/^rule-/, '')] ?? next.line;
     el.innerHTML = tutorWho(next.key) === 'cat'
-      ? `<div class="tutor-scrap catsay">${catHtml()}<p>“${esc(text)}”</p>${go0}</div>`
+      ? `<div class="tutor-scrap catsay">${catHtml('', ['sit', 'front'])}<p>“${esc(text)}”</p>${go0}</div>`
       : `<div class="tutor-scrap phone"><h4>THE VOICE ON THE LINE</h4><p>“${esc(text)}”</p>${go0}</div>`;
   } else if (next) el.innerHTML = `<div class="tutor-scrap"><p>${esc(kessler ? next.line : next.plain)}</p>${go0}</div>`;
   else {
     const narr = said === CAT_CHAPEL || said === CAT_MATCH;
-    el.innerHTML = `<div class="tutor-scrap catsay">${catHtml()}<p${narr ? ' class="narr"' : ''}>${esc(narr ? said! : `“${said}”`)}</p>${go0}</div>`;
+    // its pose fits what it is doing: beckoning with tonight's tip, its back to the chapel, glancing off while the match won't light
+    const pose: CatPose | CatPose[] = said === CAT_CHAPEL ? 'back' : said === CAT_MATCH ? ['side', 'profile'] : said === n.catTip ? 'beckon' : ['front', 'sit'];
+    el.innerHTML = `<div class="tutor-scrap catsay">${catHtml('', pose)}<p${narr ? ' class="narr"' : ''}>${esc(narr ? said! : `“${said}”`)}</p>${go0}</div>`;
   }
   if (!host) (document.getElementById('stage') ?? document.body).appendChild(el); // inside the stage so it scales with the game
   mumble((next ? next.line : said!).length, next && !(cat && tutorWho(next.key) === 'cat') ? 'mid' : 'deep');

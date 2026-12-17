@@ -767,7 +767,7 @@ function fpHandHtml(f: Fight): string {
 function renderFight(s: Session): void {
   const V = look(s);
   updateSet(s.fight, V);
-  put('top', topHtml(s) + (s.fight.cat && s.fight.catDone ? catHtml('f-cat') : '')); // once it has spoken, the cat sits on the table's edge
+  put('top', topHtml(s) + (s.fight.cat && s.fight.catDone ? catHtml('f-cat', s.fight.catPaw != null ? 'beckon' : ['side', 'back', 'front']) : '')); // once it has spoken, the cat sits on the table's edge
   put('opp', oppHtml(s, V));
   put('me', meHtml(s));
   put('piles', pilesHtml(s.fight));
@@ -1909,7 +1909,7 @@ function record(events: Event[]): number {
     if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
     if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
     // The black cat (Kessler): what it says when it puts its paw down, and the purr when you follow it.
-    if (ev.t === 'cat') window.setTimeout(() => toast(`<div class="f-catsay">${catHtml()}<p>${esc(ev.paid ? ev.text : `“${ev.text}”`)}</p></div>`, ev.paid ? 2600 : 4600), settings.motion ? 700 : 0);
+    if (ev.t === 'cat') window.setTimeout(() => toast(`<div class="f-catsay">${catHtml('', ev.paid ? 'yawn' : 'beckon')}<p>${esc(ev.paid ? ev.text : `“${ev.text}”`)}</p></div>`, ev.paid ? 2600 : 4600), settings.motion ? 700 : 0);
   }
   return mark;
 }

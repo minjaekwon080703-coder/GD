@@ -111,6 +111,27 @@ function catCutout(w: number, h: number): THREE.Mesh {
   const eyes = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); eyes.position.z = 0.004; body.add(eyes); catEyes.add(mat);
   return body;
 }
+/** The sill cat changes how it sits every 8 s or so (Dec 17): photo, eye layer (hidden when its eyes don't show) and
+ *  width (the poses are narrower than the sitting photo). Its feet stay on the sill. */
+const SILL_POSES: [string, string, number][] = [
+  ['game/props/cat-body.webp', 'game/props/cat-eyes.webp', 324 / 360], ['game/props/cat-side.webp', 'game/props/cat-side-eyes.webp', 293 / 420],
+  ['game/props/cat-back.webp', '', 280 / 420], ['game/props/cat-front.webp', 'game/props/cat-front-eyes.webp', 296 / 420],
+  ['game/props/cat-yawn.webp', '', 305 / 420], ['game/props/cat-profile.webp', '', 276 / 420],
+];
+let sillPose = 0, sillNext = 0;
+function poseCat(cat: THREE.Mesh, w: number, h: number, now: number): boolean {
+  if (now < sillNext) return false;
+  const first = sillNext === 0;
+  sillNext = now + 7000 + Math.random() * 5000;
+  if (first) return false;
+  sillPose = (sillPose + 1 + Math.floor(Math.random() * (SILL_POSES.length - 1))) % SILL_POSES.length;
+  const [img, eyes, aspect] = SILL_POSES[sillPose]!;
+  (cat.material as THREE.MeshStandardMaterial).map = tex(img);
+  const e = cat.children[0] as THREE.Mesh, em = e.material as THREE.MeshBasicMaterial;
+  e.visible = !!eyes; if (eyes) em.map = tex(eyes);
+  cat.scale.x = (aspect * h) / w;
+  return true;
+}
 function tintCats(): boolean {
   const c = document.documentElement.style.getPropertyValue('--cat-eye').trim();
   if (!c || c === catEyeWas) return false;
@@ -1978,6 +1999,7 @@ export function installRoom(stage: HTMLElement): void {
   function frame(now: number): void {
     requestAnimationFrame(frame);
     if (tintCats()) dirty = true;
+    if (poseCat(sillCat, 1.0, 1.11, now)) dirty = true;
     const back = fpBack();
     const sScr = stopScr();
     const tears = !!stage.querySelector('#set > .bd-tear');

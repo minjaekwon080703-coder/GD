@@ -9,6 +9,7 @@ import type { EndingId } from '../../engine/night';
 import { typedHtml } from '../typer';
 import { esc } from '../util';
 import { catHtml } from '../cat';
+import type { CatPose } from '../cat';
 
 const B = (id: string): string => `blobs/${id}.webp`;
 // the places (Screen-backdrops-street / -rooms) and the table's edge
@@ -365,10 +366,10 @@ const sheetPic = (id: EndingId): string => {
 };
 /** The black cat in the film strip of the three endings it leads to (Dec 17): by the fire, on the Deacon's desk, on
  *  the phone booth's roof. Never named. Sized in % of the frame, so it fits the small strip and the big frame alike. */
-const CAMEO: Partial<Record<EndingId, [number, string]>> = {
-  burned: [1, 'right:6%;bottom:4%;width:20%'], 'new-fixer': [1, 'left:5%;bottom:6%;width:18%'], 'silent-dawn': [0, 'left:61%;top:-2%;width:15%'],
+const CAMEO: Partial<Record<EndingId, [number, string, CatPose]>> = {
+  burned: [1, 'right:6%;bottom:4%;width:12%', 'side'], 'new-fixer': [1, 'left:5%;bottom:6%;width:12%', 'front'], 'silent-dawn': [0, 'left:63%;top:6%;width:10%', 'back'],
 };
-const cameo = (id: EndingId, k: number): string => (CAMEO[id]?.[0] === k ? `<span style="position:absolute;z-index:2;${CAMEO[id]![1]}">${catHtml('end-cat')}</span>` : '');
+const cameo = (id: EndingId, k: number): string => (CAMEO[id]?.[0] === k ? `<span style="position:absolute;z-index:2;${CAMEO[id]![1]}">${catHtml('end-cat', CAMEO[id]![2])}</span>` : '');
 const pic = (f: Frame | 'photo', id: EndingId, k = -1): string => cameo(id, k) + (f === 'photo'
   ? (PHOTO[id] ? `<img src="${B(PHOTO[id]!)}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : sheetPic(id))
   : framePic(id, k, f.look ?? DIM, id === 'silent-dawn' && k === 0 && f.at === 'precinct') ?? `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
