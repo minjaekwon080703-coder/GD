@@ -12,6 +12,7 @@ import { fill, raw, type Vals } from '../tpl';
 import { typed } from '../typer';
 import { esc, stampTime } from '../util';
 import { TAIL_TEXT } from '../../data/replay';
+import { SIMPLE, unlocked } from '../../data/simplify';
 import { boardCard, KEEP_ART, keepName } from './reward';
 
 type Board = 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'dark' | 'evid' | 'booth' | 'pub';
@@ -295,13 +296,13 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   if (stop === 'gym' || stop === 'dark') {
     const word = stop === 'gym' || (picked && CARDS[picked.id]?.side === 'street') ? 'TRAIN' : 'DEVELOP'; // the gym folded into the darkroom (Dec 13): street cards train, the rest develop
     if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', stamp: true, aria: `${word.toLowerCase()} this card` });
-    if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked)) {
+    if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked) && unlocked(n.run, 'fuse')) {
       if (n.pruitt) {
         if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', stamp: true, aria: 'two copies of this card made into one certified copy' });
-        if (picked.up) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', stamp: true, aria: 'have her read it back: read back, stricken or torn up, one in three each' });
+        if (picked.up && !SIMPLE.fuseOnly) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', stamp: true, aria: 'have her read it back: read back, stricken or torn up, one in three each' });
       } else {
       if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', stamp: true, aria: 'fuse two copies of this card into one double-exposed print' });
-      if (picked.up) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
+      if (picked.up && !SIMPLE.fuseOnly) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
       }
     }
     if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { stamp: 'second', hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
@@ -332,7 +333,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     };
     stand('gossip', 262, -3, 'GOSSIP', '[FREE]', state(u.pub === 'gossip'), 'gossip about Moreau, free', 'Lean on the bar and the barman talks. Next time you sit Moreau down, you will know how he starts.',
       () => { if (!lock && doStop('gossip')) { u.pub = 'gossip'; u.result = '[HE TALKS]'; } });
-    stand('cards', 372, 4, 'CARDS', `[$${bet}]`, state(u.pub === 'lost', n.cash < bet), `the card game, bet ${bet} dollars`, `The sailors' table. $${bet} on the cloth. Win and you take a card off them.`, () => {
+    if (unlocked(n.run, 'cardGame')) stand('cards', 372, 4, 'CARDS', `[$${bet}]`, state(u.pub === 'lost', n.cash < bet), `the card game, bet ${bet} dollars`, `The sailors' table. $${bet} on the cloth. Win and you take a card off them.`, () => {
       if (lock || n.cash < bet) return;
       // a win goes to the table with three cards on it; a loss stays here with the turned card
       const after = step({ t: 'stop', do: 'cardgame' });

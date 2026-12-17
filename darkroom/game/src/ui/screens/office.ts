@@ -176,7 +176,8 @@ export function callHtml(n: Night): string {
   let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` + stamp('THE PHONE BOOTH', 200, 60);
   if (!c) return h + line('The line is dead.') + `<button data-act="close" style="position:absolute;left:1110px;top:640px;padding:6px 12px 4px;border:0;cursor:pointer;background:#a4a4a4;font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#151515">[LEAVE IT]</button></div>`;
   h += `<div style="position:absolute;left:260px;top:170px;width:760px;font-family:'Reenie Beanie','Courier Prime',cursive;font-size:30px;line-height:34px;color:#e2d9c6">${esc(c.text)}</div>`;
-  if (c.favor) h += key('call-answer', 'data-yes="1"', 'SAY YES', 430, 470, 170) + key('call-answer', 'data-yes="0"', 'HANG UP', 660, 470, 170);
+  if (c.lay) h += key('call-answer', 'data-yes="1"', 'LAY LOW HERE · 10 MIN · HEAT −2', 330, 470, 400) + key('call-answer', 'data-yes="0"', 'HANG UP', 760, 470, 170);
+  else if (c.favor) h += key('call-answer', 'data-yes="1"', 'SAY YES', 430, 470, 170) + key('call-answer', 'data-yes="0"', 'HANG UP', 660, 470, 170);
   else h += key('call-answer', 'data-yes="0"', 'HANG UP', 555, 470, 170);
   return h + '</div>';
 }

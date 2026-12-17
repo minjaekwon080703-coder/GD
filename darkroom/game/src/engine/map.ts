@@ -2,6 +2,7 @@
 // where the bridge is, the three chokepoints, the studio and pub rows, and every stop.
 // Pure: the same random state always gives the same map.
 
+import { SIMPLE } from '../data/simplify';
 import { LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
 import { nextInt, pickWeighted, type Rng } from './rng';
 
@@ -51,6 +52,8 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
   const split: [number, number] = [s0, s0 + MAP.split.length - 1];
   const b0 = int(Math.max(MAP.bridge.from, split[1] + 1), MAP.bridge.to);
   const bridge: [number, number] = [b0, b0 + MAP.bridge.length - 1];
+  // Simplify #4 (Dec 17): three lanes all night. The rolls stay so the rest of the map rolls from the same numbers.
+  if (SIMPLE.noSplitBridge) { split[0] = split[1] = -1; bridge[0] = bridge[1] = -1; }
   const chokes: number[] = [];
   for (const [a, b] of MAP.chokeBands) {
     const free: number[] = [];
@@ -157,5 +160,16 @@ export function earlyFlashback(m: NightMap): NightMap {
   [a.kind, b.kind] = [b.kind, a.kind];
   a.up = b.up = true;
   m.flashback = first;
+  return m;
+}
+
+/** Simplify #22 and part 5 (Kessler): the diner's pins become pawn shops, the quiet booth's go to the chapel or the
+ *  darkroom (its Heat drop moved to the phone booth), and before loop 2 the evidence room's pins are a pawn shop or a chapel. */
+export function mergeStops(m: NightMap, merged: boolean, evidenceOpen: boolean): NightMap {
+  for (const row of m.rows) for (const s of row) {
+    if (merged && s.kind === 'diner') s.kind = 'pawn';
+    else if (merged && s.kind === 'booth') s.kind = s.row % 2 ? 'chapel' : 'darkroom';
+    else if (!evidenceOpen && s.kind === 'evidence') s.kind = s.row % 2 ? 'chapel' : 'pawn';
+  }
   return m;
 }

@@ -1,7 +1,7 @@
 // One night: the clock, the map, Heat, cash, the deck, keepsakes, items, stops and Moreau.
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
-import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STARTING_DECK } from '../data/cards';
+import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
@@ -9,7 +9,7 @@ import {
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
-import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, rollMap, stopAt, type NightMap, type Stop } from './map';
+import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, mergeStops, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM } from '../data/rules';
@@ -17,6 +17,7 @@ import { CAP_BOSS, CAP_TALK, goalOf, stopIs } from './pacing';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
 import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, SHAW_REMEMBERS, CRANE_DIED, type Failure } from '../data/remember';
 import { OWED, SIDE_CASE, SIDE_CASES } from '../data/sides';
+import { FAVORS_KEPT, HEAT5, SET_KEEPSAKE, SIMPLE, heat5For, heatStep, laddered, mergedStopsFor, unlocked } from '../data/simplify';
 import { CLUE_MEM, CLUE_NAME, CLUE_SETUPS, CLUE_TEXT, HOLDER_NAME, LEAD_TEXT, PERK_LINE, REMEMBER, REPLAY, TAIL_KINDS, TAIL_LEAD, TAIL_TEXT, TWIST, type ClueType, type Holder, type Twist } from '../data/replay';
 import { NOBODIES } from '../data/enemies';
 import type { Move } from './types';
@@ -298,7 +299,9 @@ export const CAT_STEPS = 3;
 export const CAT_STASH = 30;
 /** A keepsake unlocked for good: the office shelf can send it out with him from 10:00. */
 /** Does a closed side case owe you this favor? (Any of the five heroes.) */
-export const owes = (run: Run, id: string): boolean => !!run.owed?.includes(id);
+export const owes = (run: Run, id: string): boolean => !!run.owed?.includes(id) && favorKept(id);
+/** Side case favors trimmed to six (simplify #38): the cut ones are never owed. */
+export const favorKept = (id: string): boolean => !SIMPLE.favors6 || (FAVORS_KEPT as readonly string[]).includes(id);
 /** A once-a-night favor: true (and marked used) the first time tonight. */
 function owedOnce(n: Night, id: string): boolean {
   if (!owes(n.run, id) || n.owedUsed?.includes(id)) return false;
@@ -356,11 +359,22 @@ const CAT_LINES = [
   'The same black cat. Different street. It looks back once, the way a man does when he wants to be followed.',
 ];
 /** The three matchbook sets, and what a full set gives for good (DRAFT). */
-export const MATCH_SETS: { id: 'bars' | 'allnight' | 'rackets'; name: string; kinds: StopKind[]; gives: string }[] = [
+const OLD_SETS: { id: 'bars' | 'allnight' | 'rackets' | 'counters'; name: string; kinds: StopKind[]; gives: string }[] = [
   { id: 'bars', name: 'The bars', kinds: ['pub', 'hotel', 'jazz'], gives: 'Your tab is good all over town: +$5 at the start of every night.' },
   { id: 'allnight', name: 'The all-nighters', kinds: ['diner', 'pawn', 'chapel'], gives: 'The all-night pharmacy remembers you: every night starts with a Bandage in your pocket.' },
   { id: 'rackets', name: 'The rackets', kinds: ['evidence', 'booth', 'darkroom'], gives: 'Word gets around: your first fight each night, you start with +1 Nerve.' },
 ];
+/** Simplify #40: two sets, and a finished one puts a keepsake on the office shelf for good (setKeepsake). */
+const SHELF_SETS: typeof OLD_SETS = [
+  { id: 'bars', name: 'The bars', kinds: ['pub', 'hotel', 'jazz'], gives: 'Something waits on the shelf by the office door.' },
+  { id: 'counters', name: 'The counters', kinds: ['pawn', 'chapel', 'darkroom', 'evidence'], gives: 'Something waits on the shelf by the office door.' },
+];
+export const MATCH_SETS = SIMPLE.matchToShelf ? SHELF_SETS : OLD_SETS;
+/** The keepsake a finished set unlocks (Kessler's set list; the other heroes get the first pawn keepsake of theirs not yet unlocked). */
+export function setKeepsake(run: Run, set: string): string | undefined {
+  const own = (run.hero ?? 'kessler') === 'kessler' ? [SET_KEEPSAKE[set]!] : (run.hero === 'ray' ? RAY_PAWN_KEEPSAKES : run.hero === 'nora' ? NORA_PAWN_KEEPSAKES : run.hero === 'john' ? JOHN_PAWN_KEEPSAKES : PRUITT_PAWN_KEEPSAKES);
+  return own.find((k) => k && !run.unlocked?.includes(k));
+}
 export const matchSetDone = (run: Run, id: string): boolean => {
   const set = MATCH_SETS.find((x) => x.id === id);
   return !!set && set.kinds.every((k) => run.matchbooks?.includes(k));
@@ -384,7 +398,7 @@ export const sideNow = (run: Run): string | null => (run.side && run.side.stage 
  *  Empty once one is pinned tonight. The case you are chasing comes first. */
 export function sideOffer(run: Run): string[] {
   const sr = run.side;
-  if (!sr || sr.pinLoop === run.loop) return [];
+  if (!sr || sr.pinLoop === run.loop || !unlocked(run, 'sides')) return []; // simplify part 5: side cases from loop 3
   const open = sr.ids.filter((id) => !sr.closed?.includes(id) && !SIDE_CASE[id]?.hidden);
   if (!open.length) return [];
   const cur = sideNow(run), first = cur && sr.stage !== 'note' && open.includes(cur) ? [cur] : [];
@@ -496,7 +510,7 @@ export interface Night {
   /** Once-a-night favors (side cases) already used tonight. */
   owedUsed?: string[];
   /** The phone booth's call, waiting to be read (and maybe answered yes or no). */
-  call?: { text: string; favor?: boolean };
+  call?: { text: string; favor?: boolean; /** Simplify #29: Heat is up, so the booth offers to lay low (10 minutes, Heat down). */ lay?: boolean };
   rng: Rng;
   run: Run;
   settings: NightSettings;
@@ -633,7 +647,9 @@ export const isLate = (n: Night): boolean => n.clock >= NIGHT.lateAt;
 export const guiltTier = (guilt: number): 0 | 1 | 2 | 3 => (guilt >= NIGHT.worstGuilt ? 3 : guilt >= NIGHT.highGuilt ? 2 : guilt >= NIGHT.middleGuilt ? 1 : 0);
 export const maxNerve = (n: Night): number => Math.min(FIGHT.maxNerveCap, n.settings.nerve + n.run.nerveBonus + (n.run.owed?.includes('room512') ? 1 : 0));
 export const wounds = (n: Night): CardInst[] => n.deck.filter((c) => c.id === 'wound');
-export const hot = (n: Night): boolean => n.heat >= NIGHT.hotPricesAt;
+export const hot = (n: Night): boolean => !heat5For(n.run.hero) && n.heat >= NIGHT.hotPricesAt; // simplify #19: Heat no longer raises prices
+/** The top of the Heat meter: 5 pips for Kessler (simplify #19), 10 before. */
+export const heatMax = (n: Night): number => (heat5For(n.run.hero) ? HEAT5.max : NIGHT.heatMax);
 /** A shop price: $2 more at Heat 7 or higher. */
 export const price = (n: Night, base: number): number => Math.max(1, Math.floor((base + (hot(n) ? NIGHT.hotPriceExtra : 0) + ruleSum(n.run, 'prices')) * (n.run.hero === 'nora' ? FIGHT.noraPrice : 1)));
 
@@ -641,6 +657,7 @@ export const price = (n: Night, base: number): number => Math.max(1, Math.floor(
 export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
   const st = n.suspects[id];
   if (st.broken || (id === 'nobody' && n.craneSaved)) return -1;
+  if (id !== 'nobody' && !unlocked(n.run, 'suspects')) return -1; // simplify part 5: Vivian, Whitcomb and the Deacon from loop 2
   const h = n.pruitt?.held; // Pruitt's subpoena: he stays put an hour longer
   if (h && h.id === id && h.place === place && clock >= SUSPECTS[id].schedule[h.stage]!.from && clock < h.until && h.stage >= st.minStage) return h.stage;
   return SUSPECTS[id].schedule.findIndex((s, i) => i >= st.minStage && s.place === place && clock >= s.from && clock < s.to);
@@ -702,9 +719,10 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   const [map, rng] = rollMap(seedRng(`${seed}/loop${run.loop}`));
   if (run.loop <= 1 && NIGHT.guidedFirstNight) guideFirstNight(map); // fight first, then an interrogation
   if (run.loop <= 2) earlyFlashback(map); // a Flashback within reach on the first two nights (round 3)
+  mergeStops(map, mergedStopsFor(run.hero), unlocked(run, 'evidence')); // simplify #22, part 5
   const n: Night = {
     seed, rng, run: structuredClone(run), settings: { ...settings },
-    weather: run.loop <= 1 ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
+    weather: run.loop <= 1 || SIMPLE.noWeather ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: [...startDeck(run), ...(run.kept ?? [])].map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
     keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
@@ -737,25 +755,26 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     n.run.clues = REPLAY.clueShuffle ? { set: v, text } : { set: 0, text: { motive: 0, means: 0, opp: 0 } };
   }
   // The killer's walk home after the pier (Kessler's case): two stops, in order, from 3:45.
-  if ((run.hero ?? 'kessler') === 'kessler') {
-    const [kinds] = shuffle(seedRng(`${seed}/tail${run.loop}`), TAIL_KINDS);
+  if ((run.hero ?? 'kessler') === 'kessler' && unlocked(run, 'tail')) { // simplify part 5: the tail from loop 3
+    const tailKinds = mergedStopsFor(run.hero) ? [...new Set(TAIL_KINDS.map((k) => (k === 'diner' ? 'pawn' : k)).filter((k) => k !== 'booth'))] : TAIL_KINDS;
+    const [kinds] = shuffle(seedRng(`${seed}/tail${run.loop}`), tailKinds);
     n.tail = { route: [kinds[0]!, kinds[1]!], state: 'none' };
   }
   // The stray cat sits on one random stop's step, past the first rows, until you've found the stash.
-  if ((n.run.cat?.steps ?? 0) < CAT_STEPS) {
+  if (!SIMPLE.noCat && (n.run.cat?.steps ?? 0) < CAT_STEPS) {
     const spots = n.map.rows.slice(2, -2).flat().filter((s) => !s.reserved && !['fight', 'flashback', 'waterfront'].includes(s.kind));
     if (spots.length) spots[nextInt(seedRng(`${seed}/cat${run.loop}`), 0, spots.length - 1)[0]]!.cat = true;
   }
   if (n.run.carry && n.run.unlocked?.includes(n.run.carry) && !n.keepsakes.includes(n.run.carry)) n.keepsakes.push(n.run.carry); // carried from the office shelf
-  if (matchSetDone(n.run, 'bars')) n.cash += 5;
-  if (matchSetDone(n.run, 'allnight')) n.items.push('bandage'); // the all-nighters (coffee was cut Dec 13)
+  if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'bars')) n.cash += 5;
+  if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'allnight')) n.items.push('bandage'); // the all-nighters (coffee was cut Dec 13)
   // The rule ladder and tonight's card (Dec 13): a card is drawn from loop 5, never last night's.
   if (n.run.loop >= TONIGHT_FROM) {
     const pool = TONIGHT.filter((r) => r.id !== run.tonight);
     n.run.tonight = pool[nextInt(seedRng(`${seed}/tonight${run.loop}`), 0, pool.length - 1)[0]]!.id;
   } else delete n.run.tonight;
   for (const r of activeRules(n.run)) {
-    if (r.startHeat) n.heat = Math.max(n.heat, r.startHeat);
+    if (r.startHeat) n.heat = Math.max(n.heat, heatStep(r.startHeat, heat5For(run.hero)));
     if (r.cash) n.cash = Math.max(0, n.cash + r.cash);
     if (r.fog) n.weather = 'fog';
   }
@@ -772,7 +791,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (n.john) johnsNight(n);
   if (n.pruitt) pruittsNight(n);
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
-  say(n, 'roll', `Tonight's map: the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; ` +
+  say(n, 'roll', `Tonight's map: ${map.split[0] < 0 ? 'three lanes all night; ' : `the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; `}` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
   return n;
 }
@@ -829,6 +848,7 @@ function breakClue(n: Night, who: Holder): void {
 /** The loop 3 twist on offer at this counter, if any (once a night each). */
 export function twistHere(n: Night, s: StopState): Twist | null {
   const tw = TWIST[s.kind];
+  if (SIMPLE.fuseOnly && tw?.do === 'roll') return null; // simplify #24: the darkroom's loop 3 news is Fuse now
   if (!tw || n.run.loop < REPLAY.twistLoop || s.twisted || n.twists?.includes(s.kind)) return null;
   if ((tw.do === 'waitress' || tw.do === 'regular') && (n.run.hero ?? 'kessler') !== 'kessler') return null; // their nights have no clue board
   if (tw.do === 'shelf' && !s.cards.some((o) => !o.sold)) return null;
@@ -864,7 +884,7 @@ function stopTwist(n: Night, s: StopState): string | Event[] {
 /** Loop 5 on: the keeper remembers the last thing you did here, says so, and does you a turn (once a night). */
 function rememberYou(n: Night, s: StopState): void {
   const lines = REMEMBER[s.kind], memo = n.run.stopMemo?.[s.kind];
-  if (n.run.loop < REPLAY.rememberLoop || !lines || !memo || n.remembered?.includes(s.kind)) return;
+  if (SIMPLE.noKeeperMemo || n.run.loop < REPLAY.rememberLoop || !lines || !memo || n.remembered?.includes(s.kind)) return;
   const [line, perk] = lines[memo] ?? lines._!;
   (n.remembered ??= []).push(s.kind); (n.run.once ??= {}).remembered = true;
   if (perk === 'free') s.paid = true;
@@ -881,8 +901,8 @@ function tailCheck(n: Night, s: StopState): void {
   const t = n.tail;
   if (!t || t.state === 'done' || !n.crane || n.craneSaved || n.suspects.nobody.broken || n.clock < REPLAY.tailFrom || n.clock >= REPLAY.tailTo) return;
   const leg = n.clock < REPLAY.tailSplit ? 0 : 1;
-  if (t.state === 'far' && s.kind === t.route[1]) s.tail = 'near';
-  else if (t.state === 'none' && s.kind === t.route[leg]) s.tail = 'seen';
+  if (t.state === 'far' && stopIs(s.kind, t.route[1], n.run.hero)) s.tail = 'near';
+  else if (t.state === 'none' && stopIs(s.kind, t.route[leg]!, n.run.hero)) s.tail = 'seen';
   if (s.tail) say(n, 'stop', s.tail === 'near' ? TAIL_TEXT.farNext : TAIL_TEXT.seen);
 }
 function stopTail(n: Night, s: StopState, how: string | undefined): string | Event[] {
@@ -936,7 +956,10 @@ function addHeat(n: Night, d: number, why: string): void {
   const before = n.heat;
   // Ray at high Loyalty: patrols are called off, and a little less sticks to him (DRAFT: 1 less on gains of 2 or more).
   if (isRay(n) && d >= 2 && rayTier(n) === 2) d -= 1;
-  n.heat = Math.max(0, Math.min(NIGHT.heatMax, n.heat + d));
+  const h5 = heat5For(n.run.hero);
+  d = heatStep(d, h5); // simplify #19: the 0-5 meter moves half as far
+  if (d > 0 && h5 && laddered(n.run.hero) && n.run.loop <= 1) return; // and nothing raises it on loop 1
+  n.heat = Math.max(0, Math.min(heatMax(n), n.heat + d));
   if (n.heat !== before) say(n, d > 0 ? 'bad' : 'good', `${why}: Heat ${d > 0 ? '+' : ''}${n.heat - before} (now ${n.heat}).`);
 }
 function addCard(n: Night, id: string, up = false): void {
@@ -980,7 +1003,8 @@ function endWith(n: Night, id: EndingId): void {
 const sideOk = (d: CardDef, side: FightKind | null, deep = 0): boolean => !side || d.side === side || d.side === 'both' || (!!d.twin && !deep && sideOk(CARDS[d.twin]!, side, 1)); // John's faces are twins both ways
 /** The reward pool of whoever is playing. */
 // The combo cards (return to hand and friends) are in every hero's pool; Kessler's REWARD_POOL already holds them.
-const poolOf = (n: Night): readonly CardDef[] => (isRay(n) ? [...RAY_REWARDS, ...COMBO_CARDS] : isNora(n) ? [...NORA_REWARDS, ...COMBO_CARDS] : isJohn(n) ? [...JOHN_REWARDS, ...COMBO_CARDS] : isPruitt(n) ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL);
+const poolOf = (n: Night): readonly CardDef[] => [...poolOf0(n), ...(SIMPLE.noStances ? STANCE_CARDS : [])]; // simplify #14: the how-you-sit cards
+const poolOf0 = (n: Night): readonly CardDef[] => (isRay(n) ? [...RAY_REWARDS, ...COMBO_CARDS] : isNora(n) ? [...NORA_REWARDS, ...COMBO_CARDS] : isJohn(n) ? [...JOHN_REWARDS, ...COMBO_CARDS] : isPruitt(n) ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL);
 const silverOf = (n: Night): readonly CardDef[] => poolOf(n).filter((d) => d.paper === 'silver');
 /** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
 export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : n.run.hero === 'john' ? JOHN_ITEMS : n.run.hero === 'pruitt' ? PRUITT_ITEMS : ITEMS);
@@ -1031,12 +1055,12 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const suspect = moreau || isSuspect(src);
   const warned = moreau ? n.moreau.warned : isSuspect(src) ? n.suspects[src].warned : false;
   // Word spreads: someone else was warned tonight.
-  const wordSpread = suspect && ((!moreau && n.moreau.warned) || SUSPECT_IDS.some((id) => id !== src && n.suspects[id].warned));
+  const wordSpread = !SIMPLE.noWarnSpread && suspect && ((!moreau && n.moreau.warned) || SUSPECT_IDS.some((id) => id !== src && n.suspects[id].warned));
   // Only this suspect's own lie memories join.
   const lies = new Set(suspect ? ENEMIES[ENCOUNTERS[encounter]!.enemies[0]!]!.moves.flatMap((m) => (m.lie ? [m.lie.id] : [])) : []);
   let firstTurnNerve = 0;
   if (n.coffee > 0) { firstTurnNerve++; n.coffee--; }
-  if (matchSetDone(n.run, 'rackets') && !n.racketsUsed) { firstTurnNerve++; n.racketsUsed = true; }
+  if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'rackets') && !n.racketsUsed) { firstTurnNerve++; n.racketsUsed = true; }
   if (owes(n.run, 'stock')) firstTurnNerve++; // Mac's first round
   if (owes(n.run, 'shakedown') && ENCOUNTERS[encounter]!.kind === 'street') firstTurnNerve++; // Russo's coffee, out on the street
   const [roll, rng] = nextFloat(n.rng);
@@ -1197,7 +1221,7 @@ function streetEncounter(n: Night, lane: Lane): string {
 }
 
 function chosenFightHeat(n: Night, why: string): void {
-  if (n.keepsakes.includes('old-badge') && n.heat < NIGHT.oldBadgeUntil) { say(n, 'good', `${why}: the old badge keeps it quiet. No Heat.`); return; }
+  if (n.keepsakes.includes('old-badge') && n.heat < (heat5For(n.run.hero) ? Math.ceil(NIGHT.oldBadgeUntil / 2) : NIGHT.oldBadgeUntil)) { say(n, 'good', `${why}: the old badge keeps it quiet. No Heat.`); return; }
   addHeat(n, NIGHT.heatStreetFight, why);
 }
 
@@ -1227,16 +1251,20 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (set && !n.run.matchbooks?.includes(stop.kind)) {
     (n.run.matchbooks ??= []).push(stop.kind);
     say(n, 'good', `A matchbook from the ${STOP_NAME[stop.kind].toLowerCase()} goes in your pocket.`);
-    if (matchSetDone(n.run, set.id)) say(n, 'good', `${set.name}: the set is complete. ${set.gives}`);
+    if (matchSetDone(n.run, set.id)) {
+      say(n, 'good', `${set.name}: the set is complete. ${set.gives}`);
+      const k = SIMPLE.matchToShelf ? setKeepsake(n.run, set.id) : undefined;
+      if (k) { (n.run.unlocked ??= []).push(k); say(n, 'good', `${KEEPSAKE[k]?.name ?? k} is on the office shelf now, for good. One shelf keepsake can come with you from 10:00.`); }
+    }
     const hid = SIDE_CASES.find((c) => c.hidden?.matchbook === stop.kind);
     if (hid) say(n, 'stop', 'Inside the cover, a number in pencil, the kind of thing you write down in a hurry.');
   }
-  const sid = sideNow(n.run), side = sid ? SIDE_CASE[sid] : undefined, sr = n.run.side;
-  if (side && sr && sr.stage === 'open' && sr.loop < n.run.loop && stopIs(stop.kind, side.clueAt)) {
+  const sid = unlocked(n.run, 'sides') ? sideNow(n.run) : null, side = sid ? SIDE_CASE[sid] : undefined, sr = n.run.side;
+  if (side && sr && sr.stage === 'open' && sr.loop < n.run.loop && stopIs(stop.kind, side.clueAt, n.run.hero)) {
     sr.stage = 'clue'; sr.loop = n.run.loop;
     say(n, 'good', `${side.title}: ${side.clue}`);
   }
-  if (side && sr && sr.stage === 'clue' && stopIs(stop.kind, side.catchAt) && n.clock >= side.from && n.clock <= side.to) {
+  if (side && sr && sr.stage === 'clue' && stopIs(stop.kind, side.catchAt, n.run.hero) && n.clock >= side.from && n.clock <= side.to) {
     say(n, 'stop', `${side.title}: they're here, right on time.`);
     return begin(n, side.encounter, 'side');
   }
@@ -1263,6 +1291,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     // The phone booth: it rings as you pass. The voice, cryptic; sometimes it offers a favor (Gameplay.md).
     n.clock += NIGHT.phoneMinutes;
     n.call = phoneCall(n);
+    if (mergedStopsFor(n.run.hero) && SIMPLE.boothInPhone && n.heat > 0) n.call.lay = true; // the quiet booth lives here now
     say(n, 'stop', `The phone booth rings. ${n.call.text}`);
     n.mode = { m: 'map' };
     return [];
@@ -1301,6 +1330,13 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     n.mode = { m: 'stop', s: precinctStop() };
     return [];
   }
+  if ((stop.kind === 'hotel' || stop.kind === 'courier' || stop.kind === 'jazz') && !unlocked(n.run, 'suspects')) {
+    // Simplify part 5: loop 1 is Moreau's night. The other suspects' places are shut until loop 2.
+    const t = stop.kind === 'hotel' ? 'The hotel bar. A chain across the door: private party.' : stop.kind === 'courier' ? 'The Courier building. The night man won’t let anybody up.' : 'The jazz club. Dark tonight. A card in the window says the band is back tomorrow.';
+    say(n, 'stop', t);
+    n.mode = { m: 'stop', s: emptyStop(stop.kind, t, '[CLOSED TONIGHT]') };
+    return [];
+  }
   if ((stop.kind === 'hotel' || stop.kind === 'courier') && !who.length) {
     const t = stop.kind === 'hotel' ? 'The hotel bar. Her stool is empty.' : 'The Courier building. The presses are quiet and his office is dark.';
     say(n, 'stop', t);
@@ -1323,7 +1359,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const forSale = n.ray ? RAY_PAWN_KEEPSAKES : n.nora ? NORA_PAWN_KEEPSAKES : n.john ? JOHN_PAWN_KEEPSAKES : n.pruitt ? PRUITT_PAWN_KEEPSAKES : KEEPSAKES.filter((k) => !lockedKeepsake(n.run, k.id)).map((k) => k.id);
     const [mixed, rng] = shuffle(n.rng, forSale.filter((id) => !n.keepsakes.includes(id)));
     n.rng = rng;
-    s.keepsakes = mixed.slice(0, NIGHT.pawnKeepsakes);
+    s.keepsakes = unlocked(n.run, 'keepsakeShop') ? mixed.slice(0, NIGHT.pawnKeepsakes) : []; // simplify part 5: keepsakes for sale from loop 2
   }
   n.mode = { m: 'stop', s };
   rememberYou(n, s);
@@ -1536,7 +1572,7 @@ function endFight(n: Night): Event[] {
       if (kessler && side.keepsake) unlock(n, side.keepsake);
       say(n, 'good', `${side.title}, closed. ${side.done} $${side.cash}.`);
       const owed = OWED[side.id];
-      if (owed && !owes(n.run, side.id)) { (n.run.owed ??= []).push(side.id); say(n, 'good', `A favor owed, for good: ${owed.name}. ${owed.text} ${owed.line}`); }
+      if (owed && favorKept(side.id) && !owes(n.run, side.id)) { (n.run.owed ??= []).push(side.id); say(n, 'good', `A favor owed, for good: ${owed.name}. ${owed.text} ${owed.line}`); }
       (sr.closed ??= []).push(side.id);
       sr.stage = sr.ids.some((id) => !sr.closed!.includes(id) && !SIDE_CASE[id]?.hidden) ? 'note' : 'done';
       sr.loop = n.run.loop;
@@ -1661,7 +1697,7 @@ function endFight(n: Night): Event[] {
     n.cash += cash;
     n.stats.cashEarned += cash;
     say(n, 'good', `From their pockets: $${cash}.`);
-    if (mode.src === 'street' || mode.src === 'ambush') {
+    if ((mode.src === 'street' || mode.src === 'ambush') && unlocked(n.run, 'sides')) { // stray clues come with the side cases (loop 3)
       const [hit, roll, rng] = rollChance(n.rng, NIGHT.strayClueOdds); n.rng = rng;
       say(n, 'roll', `Stray clue: ${NIGHT.strayClueOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
       if (hit) { const t = strayClue(n); if (t) say(n, 'good', `Something else falls out of their pockets. ${t}`); }
@@ -2680,6 +2716,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       break;
     case 'pub/cardgame': {
       if (s.used) return 'You have had your one thing at the pub';
+      if (!unlocked(n.run, 'cardGame')) return 'No game tonight. The sailors are still sober'; // simplify part 5: from loop 2
       if (!spend(NIGHT.cardGameBet)) return `The sailors want $${NIGHT.cardGameBet} on the table`;
       pay(); s.used = true; (n.run.stopMemo ??= {}).pub = 'cardgame';
       const [win, roll, rng] = rollChance(n.rng, NIGHT.cardGameWin);
@@ -2743,6 +2780,8 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       if (s.upgrades !== 1) return s.upgrades === 0 ? 'Develop one card first' : 'Two prints a visit at most';
       if (!c || !canFinish(c)) return "That card can't take a finish";
       const name = CARDS[c.id]!.name;
+      if (!unlocked(n.run, 'fuse')) return 'Not tonight'; // simplify part 5: Fuse from loop 3
+      if (a.do === 'push' && SIMPLE.fuseOnly) return 'Push it is gone'; // simplify #24
       if (a.do === 'fuse') {
         const twin = fuseTwin(n.deck, c);
         if (!twin) return 'Fuse needs two copies of the same card';
@@ -2904,7 +2943,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     if (n.mode.m === 'over') return fail('The night is over');
     if (action.do === 'cash') n.cash = Math.max(0, n.cash + (action.n ?? 10));
     if ((action.do === 'nerve' || action.do === 'draw') && action.n) n.settings[action.do] = action.n; // from the next fight on
-    if (action.do === 'heat') n.heat = Math.max(0, Math.min(NIGHT.heatMax, action.n ?? 0));
+    if (action.do === 'heat') n.heat = Math.max(0, Math.min(heatMax(n), action.n ?? 0));
     if (action.do === 'place' && action.kind) {
       // test panel: every stop on the next row becomes this kind, face-up
       if (n.mode.m !== 'map') return fail('Only from the map');
@@ -2941,8 +2980,15 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   if (action.t === 'callAnswer') {
     // The phone booth's favor: say yes and the voice takes Heat off, for hidden Guilt.
     if (!n.call) return fail('Nobody on the line');
-    const fav = n.call.favor;
+    const fav = n.call.favor, lay = n.call.lay;
     n.call = undefined;
+    if (lay && action.yes) {
+      n.clock += NIGHT.stopMinutes;
+      addHeat(n, -NIGHT.boothHeat, 'Laying low in the booth');
+      say(n, 'stop', 'You pull the door shut and let the street forget you for a while.');
+      dawnCheck(n);
+      return done();
+    }
     if (fav && action.yes) { addHeat(n, -NIGHT.phoneFavor[0], 'A favor on the phone'); n.run.guilt += NIGHT.phoneFavor[1]; say(n, 'stop', '“Done. Don’t thank me. You’ll pay.”'); }
     else if (fav) say(n, 'stop', '“Suit yourself, detective.” The line clicks.');
     return done();
@@ -3476,13 +3522,14 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (!cab && n.heat > 0 && n.row > 0) {
         // Ray: at high Loyalty the patrols are called off (half the odds); at low, Shaw's men are out looking (DRAFT x1.5).
         const loyal = n.ray ? [1.5, 1, 0.5][rayTier(n)]! : 1;
-        const chance = n.heat * NIGHT.ambushPerHeat * loyal * (n.weather === 'rain' ? NIGHT.rainAmbush : 1) * (owes(n.run, 'badge') ? 0.5 : 1) * ruleMul(n.run, 'ambush'); // nobody looks twice in the rain; Doyle's old beat halves it
+        const chance = n.heat * (heat5For(n.run.hero) ? HEAT5.perPip : NIGHT.ambushPerHeat) * loyal * (n.weather === 'rain' ? NIGHT.rainAmbush : 1) * (owes(n.run, 'badge') ? 0.5 : 1) * ruleMul(n.run, 'ambush'); // nobody looks twice in the rain; Doyle's old beat halves it
         for (let i = 0; i < opt.rolls; i++) {
           const [hit, roll, rng] = rollChance(n.rng, chance);
           n.rng = rng;
           say(n, 'roll', `Ambush roll${opt.rolls > 1 ? ` ${i + 1} of ${opt.rolls}` : ''}: ${(chance * 100).toFixed(0)}% at Heat ${n.heat}. Roll ${roll.toFixed(3)}: ${hit ? 'ambushed' : 'clear'}.`);
           if (!hit) continue;
-          const band = AMBUSHERS.find(([lo, hi]) => n.heat >= lo && n.heat <= hi)!;
+          const hv = heat5For(n.run.hero) ? Math.min(10, n.heat * 2) : n.heat; // who comes still goes by the old 0-10 bands
+          const band = AMBUSHERS.find(([lo, hi]) => hv >= lo && hv <= hi)!;
           let [who, rng2] = pickWeighted(n.rng, band[2]);
           n.rng = rng2;
           if (n.ray && rayTier(n) === 0) who = isLate(n) ? 'cop-and-thug' : 'crooked-cop'; // Shaw's men

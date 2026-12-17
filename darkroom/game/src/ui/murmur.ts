@@ -2,6 +2,7 @@
 // The room calls idleTick() every frame while you stand at the table doing nothing; app.ts calls fightTurn() on each
 // street-fight turn. What the hero is (who, which tier, the clock) is read off the night screen's data attributes.
 import { MURMUR, MURMURS, RIDDLE_HINTS, type MurmurHero } from '../data/murmurs';
+import { SIMPLE } from '../data/simplify';
 import { mumble } from './audio';
 
 interface Who { hero: MurmurHero; tier: number; loop: number; clock: number; named: number; riddle: string }
@@ -29,7 +30,8 @@ function fill(line: string): string {
 }
 function pick(kind: 'idle' | 'fight'): string | null {
   // now and then, a nudge at the room's next riddle instead (each hint once a night)
-  const hints = kind === 'idle' ? (RIDDLE_HINTS[who.riddle] ?? []).filter((l) => !said.has(l)) : [];
+  // simplify #41: the riddles are a secret, no hints
+  const hints = kind === 'idle' && !SIMPLE.shortTutor ? (RIDDLE_HINTS[who.riddle] ?? []).filter((l) => !said.has(l)) : [];
   if (hints.length && Math.random() < MURMUR.hintChance) { const l = hints[0]!; said.add(l); return fill(l); }
   const m = MURMURS[who.hero], tier = Math.max(0, Math.min(m.idle.length - 1, who.tier));
   const pool = kind === 'fight' ? [m.fight[Math.min(m.fight.length - 1, tier)]!] : [...m.idle[tier]!, ...(who.loop >= 3 ? m.late : [])];

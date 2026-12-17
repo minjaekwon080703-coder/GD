@@ -8,6 +8,9 @@ import { dice, esc, plain } from './util';
 
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
+import { stanceOf } from '../data/stances';
+import { plainWords } from '../data/simplify';
+import type { Hero } from '../engine/types';
 import { HERO_FIT } from '../data/card-fit.gen';
 import { COMBO_ART } from '../data/combo-art.gen';
 /** A hero card's own picture, cut from the shared atlas (art/game/cardart/heroes-a/b.webp), as an inline style; '' if it has none. */
@@ -21,6 +24,11 @@ function heroArt(hero: string, id: string, kind: string): string {
   return `width:${Math.round(t[2] * k)}px;height:${Math.round(t[3] * k)}px;background:url(game/cardart/${a.file}.webp) ${Math.round(-t[0] * k)}px ${Math.round(-t[1] * k)}px/${Math.round(a.w * k)}px ${Math.round(a.h * k)}px no-repeat`;
 }
 const HAS_ART = new Set(__CARD_ART__);
+/** The how-you-sit cards borrow the starting deck's pictures (simplify #14). */
+const SIT_ART = { lean: 'lean-in', sit: 'keep-cool', stand: 'matchbook' } as const;
+/** Whose stance names the how-you-sit cards show (set by the app when a night is on screen). */
+let cardHero: Hero = 'kessler';
+export const setCardHero = (h: Hero | undefined): void => { cardHero = h ?? 'kessler'; };
 
 export interface CardV {
   id: string; uid: number; name: string; cost: string; less: boolean; type: string;
@@ -59,17 +67,19 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const cost = f ? cardCost(f, c0) : r.cost;
   const why = f ? whyNot(f, c0) : null;
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
-  const textHtml = esc(def.text).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
+  const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
+  const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
+  const textHtml = esc(text0).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
-    id: def.id, uid: c.uid, name: def.name, cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
-    type: TYPE_NAME[f ? typeIn(def, f.kind) : def.type], paper,
+    id: def.id, uid: c.uid, name: sit ? sit.name.charAt(0) + sit.name.slice(1).toLowerCase() : plainWords(def.name), cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
+    type: plainWords(TYPE_NAME[f ? typeIn(def, f.kind) : def.type]), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
-    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: r.text.length > 78,
+    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text).length > 78,
     dirty: !!def.dirty, time: def.timeCost ?? 0, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
-    art: HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
+    art: def.sit ? `cards/card-${SIT_ART[def.sit]}.webp` : HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
     risk: !junk && (def.blackmail !== undefined || !!def.billable || !!debt || r.fx.some((e) => (e.k === 'drink' || e.k === 'word') && Number(e.n) > 0)),
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
