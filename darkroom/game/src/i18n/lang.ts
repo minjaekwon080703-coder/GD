@@ -16,8 +16,9 @@
 export type Lang = 'en' | 'ko';
 const KEY = 'darkroom-lang';
 
-let lang: Lang = 'en';
-try { lang = window.localStorage.getItem(KEY) === 'ko' ? 'ko' : 'en'; } catch { /* no storage: English */ }
+// Korean was dropped (Dec 17): the game is English only; the translator and ko/ files stay in the repo, unused
+const lang: Lang = 'en';
+try { window.localStorage.removeItem(KEY); } catch { /* fine */ }
 export const getLang = (): Lang => lang;
 
 type Dict = Record<string, string>;
@@ -65,17 +66,8 @@ function build(d: Dict): void {
 
 /** Loads the language file (its own small download, only when Korean is on). */
 export function loadLang(): Promise<void> {
-  if (lang === 'en') return Promise.resolve();
-  if (!loading) {
-    loading = import('./ko').then(async (m) => {
-      const st = document.createElement('style'); st.textContent = m.KO_CSS; document.head.appendChild(st);
-      build(m.KO);
-      // the 3D room draws its paper slips once and keeps them: the Korean letters must be in before the first one
-      const fams = ["'Courier Prime'", "'Reenie Beanie'", "'Top Secret'", "'Boston Traffic'", "'28 Days Later'"];
-      await Promise.race([Promise.all(fams.map((f) => document.fonts.load(`20px ${f}`, '가'))), new Promise((r) => setTimeout(r, 4000))]).catch(() => undefined);
-    });
-  }
-  return loading;
+  void build; void loading;
+  return Promise.resolve(); // English only: the Korean file is never loaded (and not in the build)
 }
 
 const miss = new Set<string>();
