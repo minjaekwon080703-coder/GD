@@ -14,5 +14,11 @@ if stand:
     tail = tail.replace('STAND = {', 'STAND = {**' + stand + ', **{', 1)
     i = tail.index('STAND = {**'); j = tail.index('\n', i)
     tail = tail[:j] + '}' + tail[j:]
+# SLIM: the collage rigs (auto.py) use narrower shoulders than the dock heavy
+import re as _re
+for k, v in (("FS, FE, FW", "(352, 330), (342, 470), (338, 606)"), ("NS, NE, NW", "(502, 330), (510, 470), (508, 606)"),
+             ("FH, FK, FA", "(404, 520), (400, 712), (396, 870)"), ("NH, NK, NA", "(454, 520), (460, 712), (464, 870)")):
+    if len(sys.argv) > 5 and sys.argv[5] == 'slim':
+        head = _re.sub(_re.escape(k) + r" = \([^#\n]*\)(?=\s)", k + " = " + v, head)
 open(f'rig_{name}.py', 'w').write(head + open(pfile).read() + '\n' + tail)
 print('wrote', f'rig_{name}.py')
