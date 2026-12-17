@@ -33,7 +33,8 @@ import type { CardInst, Enemy, Event, Fight, FightAction, Hero, Outcome, Stance,
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
-import { cardHtml, cardView, looseCardHtml } from './card';
+import { cardHtml, cardView, looseCardHtml, setCardHero } from './card';
+import { SIMPLE, plainWords } from '../data/simplify';
 import { dossierHtml, selectHtml } from './screens/select';
 import { syncCorner, watchCorner } from './corner';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
@@ -489,7 +490,9 @@ function slipLine(f: Fight, e: Enemy, inc: { minutes: number; wound: boolean; no
   if (m.kind === 'stall') return 'A STALL  MINUTES LOST';
   return inc?.minutes ? 'MINUTES LOST' : '';
 }
-const STATUS_NOTE = { dazed: 'DAZED  TAKES HALF AGAIN', winded: 'WINDED  HITS SOFTER', sweating: 'SWEATING', flustered: 'FLUSTERED  WEAKER LIES' } as const;
+const STATUS_NOTE0 = { dazed: 'DAZED  TAKES HALF AGAIN', winded: 'WINDED  HITS SOFTER', sweating: 'SWEATING', flustered: 'FLUSTERED  WEAKER LIES' } as const;
+// simplify #12: two statuses, one name each in both fights
+const STATUS_NOTE = SIMPLE.twoStatuses ? { dazed: 'RATTLED  TAKES HALF AGAIN', winded: 'OFF BALANCE  WEAKER MOVES', sweating: 'RATTLED  TAKES HALF AGAIN', flustered: 'OFF BALANCE  WEAKER MOVES' } as const : STATUS_NOTE0;
 
 function oppHtml(s: Session, V: View): string {
   const f = s.fight, base = V.base;
@@ -504,7 +507,7 @@ function oppHtml(s: Session, V: View): string {
     let l1 = `<span>${label(m.name)}</span>`;
     if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
     else if (row?.minutes) l1 += `<b>[${row.minutes}]</b>`;
-    const l2 = cancelled ? (f.kind === 'interrogation' ? 'CAUGHT  HE STAYS QUIET' : 'STOPPED') : slipLine(base, b, row);
+    const l2 = cancelled ? (f.kind === 'interrogation' ? 'CAUGHT  HE STAYS QUIET' : 'STOPPED') : plainWords(slipLine(base, b, row));
     return { m, l1, l2, lie: !!lie, cancelled };
   };
 
@@ -512,7 +515,7 @@ function oppHtml(s: Session, V: View): string {
     const e = f.enemies[0]!, v = V.en[e.key]!, at = spot(f);
     const sl = v.gone ? null : slipFor(e);
     if (sl) {
-      h += `<div class="sc slip${sl.lie ? ' lie' : ''}${sl.cancelled ? ' caught' : ''}" style="left:${at.slip[0]}px;top:${at.slip[1]}px;transform:rotate(-2deg)" title="${esc(`${sl.m.name}: ${sl.m.text}`)}">` +
+      h += `<div class="sc slip${sl.lie ? ' lie' : ''}${sl.cancelled ? ' caught' : ''}" style="left:${at.slip[0]}px;top:${at.slip[1]}px;transform:rotate(-2deg)" title="${esc(plainWords(`${sl.m.name}: ${sl.m.text}`))}">` +
         `<i><div class="l1${plain(sl.m.name).length > 12 ? ' long' : ''}">${sl.l1}</div><div class="l2">${sl.l2}</div></i></div>` + pin(at.slip[0] + 84, at.slip[1] - 2);
     }
     // his name, and the strip that tears shorter as he loses Grit or Composure
@@ -560,7 +563,7 @@ function oppHtml(s: Session, V: View): string {
     const sl = slipFor(e), b = base.enemies.find((q) => q.key === e.key);
     const marks = b ? (Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]).filter((st) => b.statuses[st] > 0).map((st) => st.toUpperCase()).concat(b.windup ? ['WOUND UP'] : [], b.feint ? ['FEINTED'] : [], b.owed ? [`OWES ${b.owed}`] : []) : [];
     const aimed = target?.key === e.key && !V.over;
-    h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(`${sl.m.name}: ${sl.m.text}`) : ''}">` +
+    h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(plainWords(`${sl.m.name}: ${sl.m.text}`)) : ''}">` +
       `<span class="who">${label(e.name)}<b>[${v.hp}]</b></span>` +
       (sl ? `<span class="does">${sl.l1}</span><span class="more">${sl.l2}</span>` : '') +
       (marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
@@ -694,7 +697,7 @@ function pilesHtml(f: Fight): string {
   });
   h += `<img class="nail" src="game/kit/spike.webp" alt=""><div class="base"></div><span class="n">[${landed.length}]</span></button>`;
   // Interrogations: how he sits at the table (Gameplay.md, Stances). Once a turn, no Nerve.
-  if (f.kind === 'interrogation') {
+  if (f.kind === 'interrogation' && !SIMPLE.noStances) {
     // Bigger, with what each one does written on it, under a HOW YOU SIT slip (the person, Dec 12): it pulses until you pick one.
     h += `<div class="f-stance${f.stance ? '' : ' unset'}"><i class="f-stance-h">HOW YOU SIT <small>ONCE A TURN, FREE</small></i>` + (['lean', 'sit', 'stand'] as Stance[]).map((x) => {
       const st = stanceOf(f.hero, x);
@@ -1206,6 +1209,7 @@ function soundScene(): audio.Scene {
   return { music: HERO_MUSIC[n?.run.hero ?? 'kessler'] ?? 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
 }
 function drawScreen(): void {
+  setCardHero(ui.night?.run.hero ?? ui.sess?.fight.hero); // the how-you-sit cards read as this hero's (simplify #14)
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   // Six o'clock with nothing left to show: the night winds back.

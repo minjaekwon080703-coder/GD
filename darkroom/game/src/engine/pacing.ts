@@ -2,11 +2,15 @@
 // Kept apart from engine/night.ts so the other Dec 13 threads (stop twists, fights) touch different files.
 import { MOREAU_SCHEDULE, NIGHT, STOP_NAME, SUSPECTS, type StopKind } from '../data/night';
 import { CLUE_SETUPS } from '../data/replay';
+import { mergedStopsFor } from '../data/simplify';
+import type { Hero } from './types';
 
 /** Stops folded into others (Dec 13): the doctor into the chapel (the deacon patches you), the gym into the darkroom (develop or train).
  *  Old data that still names the doctor or the gym (side cases, trails) means the stop it was folded into. */
 export const MERGED: Partial<Record<StopKind, StopKind>> = { doctor: 'chapel', gym: 'darkroom' };
-export const stopIs = (kind: StopKind, want: StopKind): boolean => kind === want || MERGED[want] === kind;
+/** Kessler's counters merged in the simplify pass (#22): the diner into the pawn shop, the quiet booth into the phone booth. */
+export const MERGED_K: Partial<Record<StopKind, StopKind>> = { diner: 'pawn', booth: 'phone' };
+export const stopIs = (kind: StopKind, want: StopKind, hero?: Hero): boolean => kind === want || MERGED[want] === kind || (mergedStopsFor(hero) && MERGED_K[want] === kind);
 
 export type Piece = 'motive' | 'means' | 'opportunity';
 const PIECES0: { k: Piece; mem: string; who: 'vivian' | 'moreau' | 'whitcomb' }[] = [

@@ -1,0 +1,34 @@
+/* Simplify pass (Dec 17, 2026): show, don't tell. Kessler's Heat lights, the searchlight, tonight's two chairs, the torn lead photo,
+   the rule cards folded to a card back. Large, high-contrast text (the person's readability rule). Imported last. */
+
+/* Heat: five lamps instead of a number */
+.night .n-notice.h5 b.pips { display: flex; gap: 6px; align-items: center; font-size: 0; }
+.night .n-notice.h5 b.pips em { width: 16px; height: 16px; border-radius: 50%; background: #2b2723; box-shadow: inset 0 0 0 2px #514a40; transition: background .4s, box-shadow .4s; }
+.night .n-notice.h5 b.pips em.on { background: radial-gradient(circle at 40% 35%, #fff4d2, #e0a63a 55%, #8a3d12); box-shadow: 0 0 10px 3px rgba(240, 170, 60, .7); }
+.night .n-notice.h5.hot b.pips em.on { background: radial-gradient(circle at 40% 35%, #ffd9cf, #d2452f 55%, #6d140c); box-shadow: 0 0 12px 4px rgba(220, 60, 40, .75); }
+
+/* the searchlight: a beam that sweeps the map, wider and brighter with every lamp lit */
+.night .n-search { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.night .n-search i { position: absolute; left: 1180px; top: -60px; width: 1500px; height: calc(80px + 260px * var(--h)); transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(255, 244, 205, calc(.10 + .22 * var(--h))), rgba(255, 244, 205, 0) 85%);
+  clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); mix-blend-mode: screen; animation: dr-sweep calc(9s - 4s * var(--h)) ease-in-out infinite alternate; }
+@keyframes dr-sweep { from { transform: rotate(118deg); } to { transform: rotate(168deg); } }
+@media (prefers-reduced-motion: reduce) { .night .n-search i { animation: none; transform: rotate(140deg); } }
+
+/* tonight's two shots: a sit-down and a big fight, as chairs; knocked over once used */
+.night .n-chairs { position: absolute; left: 1040px; top: 330px; display: flex; gap: 14px; z-index: 6; }
+.night .n-chair { width: 78px; text-align: center; }
+.night .n-chair img { width: 64px; height: 76px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.7)); transition: transform .5s; }
+.night .n-chair.used img { transform: rotate(-82deg) translate(-14px, 10px); filter: drop-shadow(0 4px 5px rgba(0,0,0,.7)) brightness(.55); }
+.night .n-chair b { display: block; margin-top: 2px; padding: 2px 4px 1px; background: #e9e2cf; color: #151515; font: 14px/16px 'Top Secret', 'Courier New', monospace; letter-spacing: .5px; }
+.night .n-chair.used b { background: #8a1f1a; color: #f3ead6; }
+
+/* the lead: half his photo, torn down the middle, the loop to come back stamped on it */
+.scr-case .case-lead.torn, .case-lead.torn { width: 92px; padding: 0; background: none; box-shadow: none; rotate: -4deg; }
+.case-lead.torn img { display: block; width: 120px; height: 150px; object-fit: cover; filter: grayscale(1) contrast(1.1);
+  clip-path: polygon(0 0, 74% 0, 66% 9%, 76% 20%, 63% 31%, 74% 44%, 61% 56%, 72% 68%, 60% 80%, 70% 91%, 64% 100%, 0 100%); box-shadow: 0 4px 8px rgba(0,0,0,.6); }
+.case-lead.torn em { position: absolute; left: -6px; bottom: 14px; padding: 3px 7px 1px; border: 3px solid #8a1f1a; color: #8a1f1a; background: rgba(233, 226, 207, .9);
+  font: 22px/24px 'Top Secret', 'Courier New', monospace; font-style: normal; rotate: -9deg; letter-spacing: 1px; }
+
+/* the rule cards: folded to their pinned name, and they turn over while you point at them */
+.night .n-rule:hover span { display: block !important; }

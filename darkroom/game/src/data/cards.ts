@@ -5,6 +5,7 @@ import { RAY_ALL } from './ray';
 import { NORA_ALL } from './nora';
 import { JOHN_ALL } from './john';
 import { PRUITT_ALL } from './pruitt';
+import { STANCE_CARD } from './simplify';
 import type { CardDef, CardType, Effect, Family, Keywords, N, Paper, Side, Status, Tag, Counter, MoveKind } from '../engine/types';
 
 // ---- short ways to write the effect pieces ----
@@ -210,8 +211,14 @@ const OTHER: CardDef[] = [
   { ...make('interrogation', 'bone', 'memory', { name: 'How I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'means', n: 15 }], text: 'Cancel or tear down one of his Means denials. 15 damage' }), canUpgrade: false },
 ];
 
+// ---- how you sit (simplify #14, Dec 17): the stance tabs became three cards every hero can find ----
+// Their names and rules are the hero's own (data/stances.ts); ui/card.ts writes them in for whoever is playing.
+export const STANCE_CARDS: readonly CardDef[] = (['lean', 'sit', 'stand'] as const).map((st) => ({
+  ...make('interrogation', 'casefile', 'plain', { name: st === 'lean' ? 'Lean in close' : st === 'sit' ? 'Sit back' : 'Stand up', type: 'habit', cost: 0, fx: [{ k: 'stance', s: st }], text: 'How you sit for the rest of the interrogation' }),
+  id: STANCE_CARD[st], canUpgrade: false, sit: st,
+}));
 export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH, ...COMBO];
-export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL, ...PRUITT_ALL];
+export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...STANCE_CARDS, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL, ...PRUITT_ALL];
 export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 
 /** Kessler's 12-card starting deck. */

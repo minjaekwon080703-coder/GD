@@ -1,5 +1,6 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { HEAT5, SIMPLE, heat5For } from '../data/simplify';
 import { pzPic } from './hero-pic';
 import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
@@ -15,7 +16,7 @@ import { JOHN, JOHN_STRANGER, JOHN_RIDDLES } from '../data/john-night';
 import { RAY_RIDDLES } from '../data/ray-night';
 import { NORA_RIDDLES } from '../data/nora-night';
 import { PRUITT_RIDDLES } from '../data/pruitt-night';
-import { RIDDLES, stepNight } from '../engine/night';
+import { RIDDLES, hot, stepNight } from '../engine/night';
 import { goalOf } from '../engine/pacing';
 import { activeRules } from '../data/rules';
 import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
@@ -43,7 +44,8 @@ const tag = (n: number): string => `<span class="d">$${n}</span>`;
 
 // ------------------------------------------------------------ the left column: clock, Heat, cash, pockets, keepsakes
 function sideHtml(n: Night, showGuilt: boolean): string {
-  const heatWord = n.heat === 0 ? 'NOBODY IS LOOKING' : n.heat <= 3 ? 'MUGGERS ABOUT' : n.heat <= 6 ? 'COPS ASKING' : "THE DEACON'S MEN";
+  const h5 = heat5For(n.run.hero), hv = h5 ? n.heat * 2 : n.heat; // simplify #19: Kessler's meter runs 0 to 5
+  const heatWord = hv === 0 ? 'NOBODY IS LOOKING' : hv <= 3 ? 'MUGGERS ABOUT' : hv <= 6 ? 'COPS ASKING' : "THE DEACON'S MEN";
   let h = '<div class="n-side">' +
     `<div class="n-clock" title="The night ends at 6:00 am."><img src="game/kit/clock-face.webp" alt=""><b>${esc(clockLabel(n.clock).replace(' ', '').toUpperCase())}</b></div>` +
     sc('note bt', 150, 30, 3, `LOOP <b>[${n.run.loop}]</b>`) +
@@ -51,7 +53,8 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     (n.crane ? sc('note bt lie', 150, 92, 2, '<b>[3:15]</b> CRANE IS DEAD', ' title="3:15 is a fixed point of every night. It has passed."')
       : sc('note bt', 150, 92, 2, `<b>[3:15]</b> IN <b>[${span(NIGHT.crane - n.clock)}]</b>`, ' title="3:15 am: Crane dies on the waterfront. It happens every night at this time, wherever you are."')) +
     sc('note bt', 146, 120, -1, `<b>[6:00]</b> IN <b>[${span(NIGHT.minutes - n.clock)}]</b>`, ' title="6:00 am: the night ends, wherever you are."') +
-    `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="${n.john ? 'Heat: 4% chance a patrol catches you per point on every walk. A catch costs an hour. At 7 or more, shops charge $2 extra.' : 'Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra.'}"><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
+    (h5 ? `<div class="n-notice h5${n.heat >= 4 ? ' hot' : ''}" title="Heat: the more of these are lit, the more likely they jump you on the way (${Math.round(HEAT5.perPip * 100)}% a light, twice when you cross lanes)."><span>HEAT</span><b class="pips">${Array.from({ length: HEAT5.max }, (_, i) => `<em class="${i < n.heat ? 'on' : ''}"></em>`).join('')}</b><i>${heatWord}</i></div>` :
+    `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="${n.john ? 'Heat: 4% chance a patrol catches you per point on every walk. A catch costs an hour. At 7 or more, shops charge $2 extra.' : 'Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra.'}"><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>`) +
     `<div class="n-cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><i></i><u></u></div>` +
     sc('note bt cash', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
     sc('note bt e2', 142, 258, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
@@ -179,7 +182,7 @@ function mapHtml(n: Night, walking: boolean): string {
   if (walking && opts.length) {
     foot = '<div class="n-next"><h5>WHERE NEXT</h5>' + opts.map((o) => `<div>${btn('n-walk', `${label(LANE_NAME[o.lane])}  <span class="d">${o.minutes}</span> MIN`, ` data-lane="${o.lane}"`, o.crossed ? 'off' : '')}` +
       `<span>${o.stop.up ? label(STOP_NAME[o.stop.kind]) : 'FACE DOWN'}</span>${o.cab ? btn('n-cab', 'CAB', ` data-lane="${o.lane}" title="Use your cab fare: no walking time, no ambush roll."`, 'tiny') : ''}</div>`).join('') +
-      `<p>Forward only. Your own lane is ${NIGHT.walkLane} minutes; crossing is ${NIGHT.walkCross} for each lane crossed${n.heat ? `, and rolls for an ambush twice (${n.heat * 2}% each)` : ''}.</p></div>`;
+      `<p>Forward only. Your own lane is ${NIGHT.walkLane} minutes; crossing is ${NIGHT.walkCross} for each lane crossed${n.heat ? `, and rolls for an ambush twice (${n.heat * (heat5For(n.run.hero) ? HEAT5.perPip * 100 : 2)}% each)` : ''}.</p></div>`;
   }
   if (walking && !opts.length) foot = `<div class="rowbtns" style="left:520px;top:340px">${btn('n-wait', 'THE STREETS RUN OUT  WAIT FOR DAWN', '', 'big')}</div>`;
   return `<div class="n-map">${strips}${strings}${pins}${tags}${heads}${foot}</div>`;
@@ -346,7 +349,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
 export const mustWatch = (n: Night, s: StopState): boolean => s.kind === 'flashback' && !n.flashbackTaken && n.run.nerveBonus < NIGHT.nerveBonusCap;
 function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const name = STOP_NAME[s.kind];
-  const hotNote = n.heat >= NIGHT.hotPricesAt && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
+  const hotNote = hot(n) && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
   const free = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' || s.kind === 'precinct';
   const time = free || s.gone ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
   return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
@@ -651,7 +654,8 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   const m = n.mode;
   return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
-    (m.m === 'map' ? goalHtml(n) : '') +
+    (m.m === 'map' ? goalHtml(n) + chairsHtml(n) : '') +
+    (heat5For(n.run.hero) && n.heat > 0 ? `<div class="n-search" style="--h:${n.heat / HEAT5.max}" aria-hidden="true"><i></i></div>` : '') +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
     (m.m === 'stop' ? stopHtml(n, m.s, u) : m.m === 'reward' ? rewardHtml(n, m.cards, m.why) : m.m === 'scene' ? sceneHtml(n, m.k, m.at, u) : '') + testHtml(n, u, opts) +
     (m.m === 'map' && n.row === 0 && n.nora ? `<button class="n-shelf n-bedroom" data-act="open" data-what="counting" title="The counting room: the desk, the ledgers, the window onto the chapel." style="position:absolute;left:990px;top:500px;padding:8px 12px 6px;border:0;cursor:pointer;rotate:-2deg;background:#bdb4a2;font-family:'Top Secret','Courier New',monospace;font-size:14px;color:#151515;box-shadow:0 6px 14px rgba(0,0,0,.6)">[THE COUNTING ROOM]</button>` : '') +
@@ -669,6 +673,13 @@ function goalHtml(n: Night): string {
   const g = goalOf(n.run, n.clock, n.slots?.talk), rules = activeRules(n.run);
   return (g.text ? `<div class="n-goal${goalFold.open ? ' open' : ''}" data-act="goal-fold" title="The case: the weakest of motive, means and opportunity. Click to ${goalFold.open ? 'fold it away' : 'open it'}."><b>${goalFold.open ? 'THE CASE' : 'THE CASE \u25BE'}</b><p>${esc(g.text)}</p></div>` : '') +
     (rules.length ? `<div class="n-rules">${rules.map((r) => { const o = !!goalFold.rules[r.id]; return `<div class="n-rule${r.id === n.run.tonight ? ' tonight' : ''}${o ? ' open' : ''}" data-act="rule-fold" data-id="${esc(r.id)}" title="${esc(r.text)} Click to ${o ? 'fold it away' : 'open it'}."><b>${r.id === n.run.tonight ? 'TONIGHT: ' : ''}${esc(r.name)}${o ? '' : ' \u25BE'}</b><span>${esc(r.text)}</span></div>`; }).join('')}</div>` : '');
+}
+/** Simplify part 6: tonight's two shots as two chairs by the case note (Kessler). Knocked over once used. */
+function chairsHtml(n: Night): string {
+  if ((n.run.hero ?? 'kessler') !== 'kessler' || !SIMPLE.shortTutor) return '';
+  const talk = !!n.slots?.talk, boss = !!n.slots?.bossLost;
+  const chair = (used: boolean, label: string, tip: string): string => `<div class="n-chair${used ? ' used' : ''}" title="${esc(tip)}"><img src="game/props/chair.webp" alt=""><b>${label}</b></div>`;
+  return `<div class="n-chairs">${chair(talk, 'SIT-DOWN', talk ? 'Tonight’s sit-down is used. One a night, even if they walk.' : 'One suspect sit-down a night. This chair is still free.')}${chair(boss, 'BIG FIGHT', boss ? 'You had your shot at a big fight tonight.' : 'One try at a big fight a night. Still yours.')}</div>`;
 }
 const craneHtml = (u: NightUi): string => (u.crane ? `<div class="n-315"><div>${sc('headline redink', 0, 0, -3, '[3:15]')}<p>On the waterfront, Crane is dead.<br>It happens at this minute every night, wherever you are.</p></div></div>` : '');
 /** What stays on top while a board screen covers the night: the test panel and the 3:15 notice. */

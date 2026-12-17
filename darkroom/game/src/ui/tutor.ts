@@ -1,6 +1,7 @@
 // The murmur tutorial (Dec 13, 2026): the first time each essential comes up, the hero murmurs it big and waits
 // for a click. Once per save (run.taught). Lines in data/tutorial.ts; the NOTEBOOK's WHAT I KNOW page lists them.
 import { TUTOR, TUTOR_LINE } from '../data/tutorial';
+import { SIMPLE, TUTOR_KEPT } from '../data/simplify';
 import { LADDER, TONIGHT_FROM } from '../data/rules';
 import { LIE_MEMORIES } from '../data/cards';
 import { goalOf } from '../engine/pacing';
@@ -40,7 +41,7 @@ export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redr
   const taught = (n.run.taught ??= []);
   if (shown && !taught.includes(shown) && host) return; // still waiting for the click
   // at dawn only the keep-a-card line; everything else waits for the map (not over the 10:00 call)
-  const next = TUTOR.find((t) => !taught.includes(t.key) && (where === 'dawn') === (t.key === 'keep') && due(n, t.key));
+  const next = TUTOR.find((t) => (!SIMPLE.shortTutor || (TUTOR_KEPT as readonly string[]).includes(t.key)) && !taught.includes(t.key) && (where === 'dawn') === (t.key === 'keep') && due(n, t.key));
   if (!next) { host?.remove(); shown = ''; return; }
   shown = next.key;
   const kessler = (n.run.hero ?? 'kessler') === 'kessler';

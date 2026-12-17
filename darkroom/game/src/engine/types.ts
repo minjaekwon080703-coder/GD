@@ -169,6 +169,7 @@ export type Effect =
   | { k: 'extraStrike'; n: N } // counts as n more Strikes played this turn (for Strike chains)
   | { k: 'cool'; n: N }
   | { k: 'nerve'; n: N }
+  | { k: 'stance'; s: Stance } // simplify #14: how you sit at the table, as a card
   | { k: 'pay'; n: N } // lose minutes as your own cost
   | { k: 'debt'; n: N } // lose minutes at the start of next turn
   | { k: 'addCard'; card: string; n: N; fades?: boolean }
@@ -268,6 +269,8 @@ export interface Keywords {
 
 export interface CardDef {
   id: string;
+  /** Simplify #14: a how-you-sit card (its name and rule come from the hero's stances). */
+  sit?: Stance;
   name: string;
   side: Side;
   type: CardType;

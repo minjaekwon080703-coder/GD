@@ -5,6 +5,7 @@ import { CARDS, REWARD_POOL } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
 import { stanceOf } from '../data/stances';
+import { SIMPLE, plainWords } from '../data/simplify';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
 import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
@@ -1477,6 +1478,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       case 'extraStrike': f.strikesThisTurn += num(e.n); addChain(f, num(e.n), events); break;
       case 'cool': f.cool += num(e.n); events.push({ t: 'buff', what: 'cool', n: num(e.n) }); break;
       case 'nerve': f.nerve += num(e.n); events.push({ t: 'buff', what: 'nerve', n: num(e.n) }); break;
+      case 'stance': if (f.kind === 'interrogation') { f.stance = e.s; f.stanceTurn = f.turn; events.push({ t: 'stance', s: e.s }); } break;
       case 'pay': lose(f, num(e.n), 0, `${resolve(ctx.card.id).def.name}`, events); break;
       case 'debt': f.debt += num(e.n); break;
       case 'addCard': {
@@ -2233,9 +2235,9 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'wound': addWound(f, m.name, events, e); break;
       case 'word': if (f.hero === 'ray') { f.word = (f.word ?? 0) + x.n; events.push({ t: 'word', n: x.n }); } break;
       case 'give': {
-        const c: CardInst = { uid: f.nextUid++, id: x.card, ...(x.fades ? { fades: true, temp: true } : x.temp ? { temp: true } : {}) };
+        const c: CardInst = { uid: f.nextUid++, id: SIMPLE.onlyWound && x.card === 'doubt' ? 'wound' : x.card, ...(x.fades ? { fades: true, temp: true } : x.temp ? { temp: true } : {}) };
         if (x.to === 'hand') f.hand.push(c); else f.discard.push(c);
-        events.push({ t: 'note', text: `${m.name}: ${x.to === 'hand' ? `${CARDS[x.card]!.name} is in your hand.` : `a ${CARDS[x.card]!.name} joins your deck.`}` });
+        events.push({ t: 'note', text: plainWords(`${m.name}: ${x.to === 'hand' ? `${CARDS[c.id]!.name} is in your hand.` : `a ${CARDS[c.id]!.name} joins your deck.`}`) });
         break;
       }
       case 'heal': {

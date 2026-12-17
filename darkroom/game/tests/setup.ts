@@ -13,3 +13,7 @@ Object.assign(NIGHT as Record<string, unknown>, { guidedFirstNight: false });
 // The evidence shuffle (Dec 13) is tested in replay.test.ts; the older tests expect the first set-up.
 import { REPLAY } from '../src/data/replay';
 REPLAY.clueShuffle = false;
+// The simplify pass (Dec 17) is tested in simplify.test.ts with its switches on; the older tests expect the game before it.
+import { SIMPLE } from '../src/data/simplify';
+export const REAL_SIMPLE = { ...SIMPLE };
+for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[]) (SIMPLE as Record<string, boolean>)[k] = false;
