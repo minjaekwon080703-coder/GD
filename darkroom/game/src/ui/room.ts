@@ -640,9 +640,7 @@ export function installRoom(stage: HTMLElement): void {
   // left wall above the sink: clippings
   looks.push({ obj: pinned('game/title/clipping-photo.webp', 1.1, 1.0, WL + 0.05, 5.3, -2.2, Math.PI / 2, 0.04), name: 'A clipping', line: 'A face from the society page. You cut it out for a reason you forgot.' });
   looks.push({ obj: pinned('game/title/bay-bridge.webp', 1.3, 1.05, WL + 0.05, 5.4, 2.4, Math.PI / 2, -0.05), name: 'A clipping: the bridge', line: 'The bridge in fog. The city looks better when you can\'t see it.' });
-  // right wall, past the door: the street map of the city
-  const sm = pinned('game/map/street-map.webp', 2.4, 5.6, WR - 0.05, 2.6, -7.2, -Math.PI / 2);
-  looks.push({ obj: sm, name: 'The city map', line: 'Every place you can reach tonight is on it. Most of them are trouble.' });
+  // (the city map that hung on the right wall was taken down, playtest round 3: the map is the table)
   // the enlarger's bench in the back left corner, built from the room's own planks
   const bench = plankMat(1, 0.5, 0x3a322a);
   const enl = new THREE.Group(); scene.add(enl);
@@ -872,7 +870,7 @@ export function installRoom(stage: HTMLElement): void {
 
   // the case board isn't bare: the faces you've been chasing, tied with red string
   const faces: [string, number, number, number][] = [['game/cards/photo-turned-away.webp', -3.6, 5.2, 0.05], ['game/cards/photo-runner.webp', 3.3, 5.0, -0.04], ['game/cards/photo-old-photo.webp', -3.9, 2.2, -0.03], ['game/cards/photo-rain-wall.webp', 3.7, 2.4, 0.04]];
-  for (const [src, x, y, t] of faces) pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t);
+  const faceMeshes = faces.map(([src, x, y, t]) => pinned(src, 1.9, 1.34, x, y, CB.z + 0.1, 0, t));
   // Red yarn, not taut rods: every string hangs a little between two red push pins stuck in the cork beside the
   // photos (not on the clips). Picked Dec 11 (C, "worked over"): an uneven chain, a string wound round one pin, a
   // cut end hanging, two notes on the yarn.
@@ -896,9 +894,6 @@ export function installRoom(stage: HTMLElement): void {
   };
   // where a photo takes a pin: its corners and side midpoints, just inside the edge (photos are 1.9 x 1.34)
   const pinOn = (i: number, cx: -1 | 0 | 1, cy: -1 | 0 | 1): THREE.Vector3 => { const [, x, y] = faces[i]!; return at(x + cx * 0.82, y + cy * 0.55); };
-  const note = (lines: string[], x: number, y: number, tilt: number): void => {
-    const m = cutout(paper(lines, 1.1, 0.6, { size: 0.17, bg: '#d9d0bc' }), 1.1, 0.6); m.position.set(x, y, ZS + 0.05); m.rotation.z = tilt; scene.add(m);
-  };
   {
     const a0 = pinOn(0, 1, 0), a1 = pinOn(1, -1, 1), a2 = pinOn(2, 1, -1), a3 = pinOn(3, -1, 0), mid = at(0.6, 3.9), low = at(-0.9, 2.0);
     [a0, a1, a2, a3, mid, low].forEach(tack);
@@ -907,9 +902,36 @@ export function installRoom(stage: HTMLElement): void {
     yarn([a2, low, a3], 0.5);           // slack, along the bottom
     yarn([a1, a3], 0.08);               // short and tight, down the right
     yarn([low, at(-1.05, 0.9)], 0.0);   // the cut end, hanging
-    note(['WHO PAID?'], -1.3, 4.6, -0.06);
-    note(['10:40?'], 2.62, 3.75, 0.05);
   }
+  // Playtest round 3 (Dec 14): every hero's board is their own: its own photos (one picture of 16 cells, art/game/props/
+  // boards.webp, cut from the heroes' card photos), its own two notes on the yarn, its own board shade and frame.
+  const boardNotes: Record<string, [string, string]> = { kessler: ['WHO PAID?', '10:40?'], ray: ['SHAW 3:15?', 'WHO SIGNED?'], nora: ['DEWEY OWED?', 'THE DEACON'], john: ['WHO AM I?', 'THE BAR, 11?'], pruitt: ['1946', 'WHO LIED?'] };
+  const noteSets: Record<string, THREE.Group> = {};
+  for (const [h, [a, b]] of Object.entries(boardNotes)) {
+    const g = new THREE.Group(); g.visible = h === 'kessler'; scene.add(g); noteSets[h] = g;
+    for (const [text, x, y, tilt] of [[a, -1.3, 4.6, -0.06], [b, 2.62, 3.75, 0.05]] as const) {
+      const m = cutout(paper([text], 1.3, 0.6, { size: 0.17, bg: '#d9d0bc' }), 1.3, 0.6); m.position.set(x, y, ZS + 0.05); m.rotation.z = tilt; g.add(m);
+    }
+  }
+  const BOARD_ROW: Record<string, number> = { ray: 0, nora: 1, john: 2, pruitt: 3 };
+  const BOARD_SHADE: Record<string, number> = { kessler: 0xc4bcae, ray: 0x8c9096, nora: 0xb09a80, john: 0x8a857c, pruitt: 0xb4ac98 };
+  const faceMaps0 = faceMeshes.map((m) => (m.material as THREE.MeshStandardMaterial).map);
+  const boardCells: THREE.Texture[] = [];
+  const dressBoard = (hero: string): void => {
+    const row = BOARD_ROW[hero];
+    faceMeshes.forEach((m, i) => {
+      const mat = m.material as THREE.MeshStandardMaterial;
+      if (row == null) { mat.map = faceMaps0[i]!; }
+      else {
+        const k = row * 4 + i;
+        boardCells[k] ??= (() => { const t = tex('game/props/boards.webp'); t.repeat.set(0.25, 0.25); t.offset.set(i * 0.25, 1 - (row + 1) * 0.25); return t; })();
+        mat.map = boardCells[k]!;
+      }
+      mat.needsUpdate = true;
+    });
+    (cb.material as THREE.MeshStandardMaterial).color.set(BOARD_SHADE[hero] ?? BOARD_SHADE.kessler!);
+    for (const [h, g] of Object.entries(noteSets)) g.visible = h === (hero in noteSets ? hero : 'kessler');
+  };
   // the front wall: a calendar and the rent notice
   const cal = cutout(paper(['DECEMBER', '', '9  10  11  12', 'rent due the 12th'], 1.6, 2.0, { size: 0.12 }), 1.6, 2.0); cal.rotation.y = Math.PI; cal.position.set(1.2, 4.2, WF - 0.06); scene.add(cal);
   looks.push({ obj: cal, name: 'The calendar', line: 'Every night is the same night. The calendar hasn\'t noticed.' });
@@ -938,8 +960,20 @@ export function installRoom(stage: HTMLElement): void {
   const keepShelf = new THREE.Group(); keepShelf.position.set(WR - 0.12, 3.5, DZ + 6.6); keepShelf.rotation.y = -Math.PI / 2; scene.add(keepShelf);
   { const plank = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.16), plankMat(1, 0.05, 0x5a4c40)); plank.position.y = -0.08; keepShelf.add(plank);
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.03), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); edge.position.set(0, 0.005, 0.01); keepShelf.add(edge);
-    const bx = cutout(tex('game/props/box.webp'), 1.0, 0.72); bx.position.set(-0.3, 0.36, 0.02); keepShelf.add(bx);
-    const cn = cutout(tex('game/props/can.webp'), 0.6, 0.6); cn.position.set(0.55, 0.3, 0.03); keepShelf.add(cn); }
+  }
+  // what stands on that shelf is each hero's own (playtest round 3: not the same box and can in every room)
+  const SHELF_STUFF: Record<string, [string, number, number][]> = {
+    kessler: [['game/props/box.webp', 1.0, 0.72], ['game/props/can.webp', 0.6, 0.6]],
+    ray: [['game/ray/cylinder.webp', 0.7, 0.62], ['game/props/ashtray.webp', 0.9, 0.5]],
+    nora: [['game/props/candle.webp', 0.4, 0.9], ['game/props/cross.webp', 0.5, 0.8]],
+    john: [['game/props/bottle.webp', 0.34, 0.95], ['game/john/shot-empty.webp', 0.4, 0.45]],
+    pruitt: [['game/pruitt/tin.webp', 0.7, 0.5], ['game/props/medicine.webp', 0.32, 0.76]],
+  };
+  const shelfSets: Record<string, THREE.Group> = {};
+  for (const [h, list] of Object.entries(SHELF_STUFF)) {
+    const g = new THREE.Group(); g.visible = h === 'kessler'; keepShelf.add(g); shelfSets[h] = g;
+    list.forEach(([src, w, hh], i) => { const m = cutout(tex(src), w, hh); m.position.set(i ? 0.55 : -0.3, hh / 2, 0.02 + i * 0.01); g.add(m); });
+  }
   const shelfBtn = (): HTMLElement | null => stage.querySelector<HTMLElement>('.night .n-shelf');
   riddles.push({ obj: keepShelf, name: 'The shelf by the door', act: () => { anim(450, (k) => { keepShelf.position.y = 3.5 + there(k) * 0.08; }); if (shelfBtn()) shelfBtn()!.click(); else say('Things I got back. Nothing to take down once the night has started.'); } });
   riddles.push({ obj: paperFold, name: 'The Courier, folded to the crossword', act: openRiddle('crossword') });
@@ -1156,6 +1190,7 @@ export function installRoom(stage: HTMLElement): void {
       const [cw, ch] = L?.chairWH ?? [1.86, 3.9]; chairCut.scale.set(cw / 1.86, ch / 3.9, 1); chairCut.position.y = FLOOR + ch / 2; }
   };
   let dressed = '';
+  let safeMap0: THREE.Texture | null = null;
   const dressStep = (): void => {
     const nt = stage.querySelector<HTMLElement>('.night');
     if (!nt) return;
@@ -1166,7 +1201,8 @@ export function installRoom(stage: HTMLElement): void {
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
-    heroHands(hero); dressLook(hero);
+    heroHands(hero); dressLook(hero); dressBoard(hero);
+    for (const [h, g] of Object.entries(shelfSets)) g.visible = h === (hero in shelfSets ? hero : 'kessler');
     { const Lo = LAYOUT[hero] ?? LAYOUT.kessler!;
       chairAt.x = Lo.chair[0]; chairAt.z = Lo.chair[1]; chairAt.r = Lo.chair[2]; chair.position.set(chairAt.x, 0, chairAt.z); chair.rotation.y = chairAt.r;
       placeWin(Lo.win[0], Lo.win[1]);
@@ -1175,6 +1211,10 @@ export function installRoom(stage: HTMLElement): void {
     for (const o of kesslerOnly) o.visible = !own;
     rayRoom.visible = hero === 'ray'; johnRoom.visible = hero === 'john'; noraRoom.visible = hero === 'nora'; pruittRoom.visible = hero === 'pruitt';
     safe.visible = !own || hero === 'nora';
+    { // the Deacon's safe in Nora's room is his own iron box, not Kessler's (playtest round 3)
+      const m = safeCut.material as THREE.MeshStandardMaterial;
+      safeMap0 ??= m.map; m.map = hero === 'nora' ? tex('game/nora/room/safe.webp') : safeMap0; m.needsUpdate = true;
+      safeCut.scale.x = hero === 'nora' ? 1.4 / 1.96 : 1; }
     sign.visible = !own;   // DARKROOM / KEEP OUT is Kessler's door only   // the Deacon's safe in Nora's counting room
     lampCut.visible = !own && !top;
     dirty = true; renderer.shadowMap.needsUpdate = true;
@@ -1217,7 +1257,6 @@ export function installRoom(stage: HTMLElement): void {
   const solid = (x: number, z: number): boolean =>
     x < WL + 0.9 || x > WR - 0.9 || z < WB + 0.9 || z > WF - 0.9 ||
     (x > -9.3 && x < 9.3 && z > -6.3 && z < 6.3) ||                  // the table
-    Math.hypot(x - chairAt.x, z - chairAt.z) < 1.9 ||                  // your chair
     (FOOT[dressed] ?? FOOT.kessler!)(x, z);
   // what stands on the floor in each hero's room (each room is laid out its own way, person Dec 11)
   const FOOT: Record<string, (x: number, z: number) => boolean> = {
@@ -1361,12 +1400,29 @@ export function installRoom(stage: HTMLElement): void {
     const dx = (-sy * f + cy * sd) * sp, dz = (-cy * f - sy * sd) * sp;
     if (!solid(me.x + dx, me.z)) me.x += dx;          // slide along whatever stops you
     if (!solid(me.x, me.z + dz)) me.z += dz;
+    shoveChair();
     dirty = true;
     // footsteps on the boards, quicker when he hurries
     const now = performance.now(), stride = held.has('ShiftLeft') || held.has('ShiftRight') ? 360 : 520;
     if (now - lastStep > stride) { lastStep = now; footstep(); }
     ui3.classList.add('walking'); clearTimeout(walkT); walkT = window.setTimeout(() => ui3.classList.remove('walking'), 160);
   }
+  /** The chair no longer blocks the way (playtest round 3): walk into it and it scrapes aside, unless a wall or the
+   *  table is behind it; then you stop. */
+  function shoveChair(): void {
+    const R = 1.5, d = Math.hypot(me.x - chairAt.x, me.z - chairAt.z);
+    if (d >= R) return;
+    const ux = d > 0.01 ? (chairAt.x - me.x) / d : 0, uz = d > 0.01 ? (chairAt.z - me.z) / d : 1, push = R - d;
+    const nx = chairAt.x + ux * push, nz = chairAt.z + uz * push;
+    const free = (x: number, z: number): boolean => x > WL + 1.4 && x < WR - 1.4 && z > WB + 1.4 && z < WF - 1.4 && !(x > -10.2 && x < 10.2 && z > -7.2 && z < 7.2) && !(FOOT[dressed] ?? FOOT.kessler!)(x, z);
+    if (free(nx, nz)) { chairAt.x = nx; chairAt.z = nz; }
+    else if (free(nx, chairAt.z)) chairAt.x = nx;
+    else if (free(chairAt.x, nz)) chairAt.z = nz;
+    else { me.x = chairAt.x - ux * R; me.z = chairAt.z - uz * R; return; }   // pinned against something: it won't go
+    chair.position.set(chairAt.x, 0, chairAt.z);
+    if (performance.now() - scrapeAt > 700) { scrapeAt = performance.now(); sfx('slide', { vol: 0.5, rate: 0.7 }); }
+  }
+  let scrapeAt = 0;
   let lastStep = 0, doorWas = 0;
   let sideWas = '';
   let walkT = 0, awayWas = false, doorOpen = 0, nudgeT = 0, didWalk = false, didTop = false;

@@ -11,7 +11,7 @@ import { JOHN_ENDINGS } from '../../data/john-night';
 import { PRUITT_ENDINGS } from '../../data/pruitt-night';
 import { endingPhoto, endingName } from './ending';
 import type { EndingId } from '../../engine/night';
-import { ENDING_HINT, STAMPS } from '../../data/replay';
+import { ENDING_HINT } from '../../data/replay';
 
 /** The ENDINGS gallery has a tab per playable (Dec 11). Indexes in the saved endings list run Kessler 0-8, then Ray, Nora, John, Pruitt. */
 export type EndTab = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
@@ -85,6 +85,8 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   const L = p.lift != null && p.lift < list.length && got(p.lift) ? p.lift : null;
   Object.assign(v, { lifted: L != null, liftSrc: L != null ? src(L) : '', liftName: L != null ? nameOf(L) : '', liftAlt: L != null ? `The ${nameOf(L).toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
   let html = fill('pause', BOARD.pause!, v, false);
+  // round 3 (Dec 14): CASE BOARD in the notebook is SAVE RUN now (the board itself is on the map and the office wall)
+  if (p.view === 'pause') html = html.replace('>CASE BOARD<', '>SAVE RUN<');
   if (p.view !== 'endings') return html;
   html = html.replace(/<img src="sheet:([a-z-]+)"[^>]*>/g, (m, id: string) =>
     m.includes('width: 404px') ? `<span style="display:block;position:relative;width:404px;height:510px">${endingPhoto(id as EndingId)}</span>` : endingPhoto(id as EndingId));
@@ -95,14 +97,13 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
     return `<button class="end-tab${id === tab ? ' on' : ''}${locked ? ' locked' : ''}" data-act="end-tab" data-hero="${id}" style="--k:${k}" aria-label="${locked ? 'Sealed' : esc(label)}">` +
       `${locked ? '<i>SEALED</i>' : esc(label)}</button>`;
   }).join('');
-  // Dec 13: a hint pinned under each print not found yet, and the case-file stamps along the bottom (for show only).
+  // Dec 13: a hint pinned under each print not found yet.
   const hints = L != null ? '' : list.map((id, i) => { // a lifted print hides them: they used to lie over it (round 3)
     if (got(i)) return '';
     const top = i < 5, j = top ? i : i - 5, x = top ? 90 + j * 228 : 200 + j * 228;
     const y = top ? 92 + Math.round(Math.sin((j + 0.5) / 5 * Math.PI) * 26) : 384 + Math.round(Math.sin((j + 0.5) / 4 * Math.PI) * 26);
     return `<div class="end-hint" style="left:${x + 4}px;top:${y + 34}px;rotate:${[-1.5, 1, -0.8, 1.5][i % 4]}deg"><b>[HINT]</b>${esc(ENDING_HINT[id] ?? '')}</div>`;
   }).join('');
-  const have = p.stamps ?? [];
-  const stamps = `<div class="end-stamps">${STAMPS.map((s) => `<span class="end-stamp${have.includes(s.id) ? ' got' : ''}" title="${esc(s.how)}" aria-label="${esc(`${s.name}: ${s.how}${have.includes(s.id) ? ' Earned.' : ' Not yet.'}`)}">${esc(s.name)}</span>`).join('')}</div>`;
-  return html.replace(/<\/div>\s*$/, `<div class="end-tabs">${tabs}</div>${hints}${stamps}</div>`);
+  // the stamps moved to their own STAMPS page on the title menu (round 3), where each says what it is for
+  return html.replace(/<\/div>\s*$/, `<div class="end-tabs">${tabs}</div>${hints}</div>`);
 }

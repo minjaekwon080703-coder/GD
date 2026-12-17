@@ -15,9 +15,14 @@ export function saveNight(s: Saved): void {
   try { window.localStorage.setItem(KEY, JSON.stringify({ v: VERSION, at: Date.now(), ...s })); } catch { /* no storage: CONTINUE stays off */ }
 }
 
-export function loadNight(): Saved | null {
+/** Where a save lives: the running autosave, or one of the SAVE RUN slots (round 3, Dec 14). */
+export type SaveSlot = 'auto' | 1 | 2 | 3;
+export const SLOTS: SaveSlot[] = ['auto', 1, 2, 3];
+const keyOf = (slot: SaveSlot): string => (slot === 'auto' ? KEY : `${KEY}-${slot}`);
+
+export function loadNight(slot: SaveSlot = 'auto'): Saved | null {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(KEY) || 'null');
+    const raw = JSON.parse(window.localStorage.getItem(keyOf(slot)) || 'null');
     if (!raw || raw.v !== VERSION) return null;
     const n = raw.night as Night;
     if (!n || !n.run || !n.map?.rows?.length || n.mode?.m !== 'map' || !Array.isArray(n.deck)) return null;
@@ -30,9 +35,31 @@ export function loadNight(): Saved | null {
   } catch { return null; }
 }
 
-export const hasSave = (): boolean => loadNight() !== null;
+/** What CONTINUE shows for a save, so you know which game it is: the hero, the night, the clock, when it was kept. */
+export interface SaveInfo { slot: SaveSlot; hero: string; loop: number; clock: number; at: number }
+export function saveInfo(slot: SaveSlot): SaveInfo | null {
+  const s = loadNight(slot);
+  if (!s) return null;
+  let at = 0;
+  try { at = Number(JSON.parse(window.localStorage.getItem(keyOf(slot)) || '{}').at) || 0; } catch { /* no date */ }
+  return { slot, hero: s.night.run.hero ?? 'kessler', loop: s.night.run.loop, clock: s.night.clock, at };
+}
+export const allSaves = (): SaveInfo[] => SLOTS.map(saveInfo).filter((x): x is SaveInfo => !!x);
 
-/** The case is over (an ending): there is no night to go back to. */
+/** SAVE RUN: the night as it stood the last time you were on the map goes into a slot of its own (kept through endings). */
+export function saveToSlot(slot: Exclude<SaveSlot, 'auto'>): boolean {
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (!raw) return false;
+    const o = JSON.parse(raw); o.at = Date.now();
+    window.localStorage.setItem(keyOf(slot), JSON.stringify(o));
+    return true;
+  } catch { return false; }
+}
+
+export const hasSave = (): boolean => allSaves().length > 0;
+
+/** The case is over (an ending): the running night is gone (the SAVE RUN slots stay). */
 export function clearSave(): void {
   try { window.localStorage.removeItem(KEY); } catch { /* nothing kept */ }
 }
