@@ -107,5 +107,7 @@ export function rewardHtml(n: Night, a: After, on: RewardDo): string {
   v.contAria = ready ? 'Continue to the map' : mustCut ? 'Cut one keepsake loose first' : 'Take one card first';
   v.cont = () => { if (ready && !a.cont) on.cont(); };
   // the cash readout moves when the cash lands in it (tick.ts)
-  return fill('reward', BOARD.reward!, v).replace('>CASH</span> <span style="', '>CASH</span> <span data-tick="cash" style="');
+  // the cash on a real manila tag (paper-kit.css .ptag)
+  return fill('reward', BOARD.reward!, v).replace(/<div style="([^"]*)">(<span [^>]*>CASH<\/span>)/g, '<div class="ptag" style="$1">$2')
+    .replace('>CASH</span> <span style="', '>CASH</span> <span data-tick="cash" style="');
 }

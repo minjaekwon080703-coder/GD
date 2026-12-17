@@ -62,3 +62,9 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 - funeral-card.webp: built from the "Prayer card" card photo (Albrecht Dürer, Study of hands, 1506, public domain, see tools/card-art-heroes/sources.json n-prayer-card) on a mourning card, Special Elite type.
 - smokes.webp: cut out from the "Bummed smoke" card photo (see tools/card-art-heroes/sources.json j-bummed-smoke).
 - silhouette.webp: the same Abrams outline, repainted as a printed paper cutout (coat seams, hat band, back light, grain).
+
+## Real paper for the cash, the buttons and END TURN (Dec 17, 2026)
+Files in art/game/paper/, used by game/src/ui/paper-kit.css (9-slice border images) and room.ts paper({ kit }).
+- cash-tag.webp: the right-hand tag of "荷札 - paper tags" by karitsu, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:%E8%8D%B7%E6%9C%AD_-_paper_tags_(6882913383).jpg ; straightened, left half mirrored (the photo cut the right corner off), turned so the eyelet is on the left, toned down.
+- tab.webp: the tab of "Manila folder" by allispossible.org.uk, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Manila_folder.jpg ; cut out, toned toward grey.
+- stamp-rules.webp: the two inked rules of "Censored stamp" by Piotr VaGla Waglowski, public domain, https://commons.wikimedia.org/wiki/File:Censored_stamp.jpg ; the letters taken out, the red ink kept as alpha.

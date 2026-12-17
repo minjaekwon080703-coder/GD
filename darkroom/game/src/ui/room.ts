@@ -339,13 +339,27 @@ export function installRoom(stage: HTMLElement): void {
   const kit = new Map<string, THREE.Texture>();
   const paperCache = new Map<string, THREE.Texture>();
   /** A torn paper slip with typed lines on it, as a texture; w and h in table units. */
-  function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign; desk?: boolean } = {}): THREE.Texture {
+  function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign; desk?: boolean; kit?: 'tab' | 'tag'; dim?: boolean } = {}): THREE.Texture {
     const grow = o.desk ? [1, 1.1, 1.2][textLevel()] ?? 1 : 1; // the desk's HUD slips follow TEXT SIZE
-    const key = JSON.stringify([lines, w, h, o, grow]);
+    const kitIm = o.kit ? PAPER_KIT[o.kit] : undefined, kitReady = !!kitIm?.complete && kitIm.naturalWidth > 0;
+    const key = JSON.stringify([lines, w, h, o, grow, kitReady]);
     let t = paperCache.get(key);
     if (t) return t;
     const S = 160, c = document.createElement('canvas'); c.width = Math.round(w * S); c.height = Math.round(h * S);
     const g = c.getContext('2d')!;
+    if (kitIm && kitReady) {
+      // real paper (paper-kit.css): the scan's edges kept, its middle stretched to the slip's size
+      const [st, sr, sb, sl] = o.kit === 'tab' ? [26, 44, 6, 30] : [14, 12, 14, 72];
+      const k = c.height / kitIm.naturalHeight;
+      nine(g, kitIm, [st, sr, sb, sl], [st * k, sr * k, sb * k, sl * k], c.width, c.height);
+      if (o.dim) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(0,0,0,.38)'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
+      const size = Math.min((o.size ?? 0.2) * grow * S, c.height * 0.62);
+      const left = o.kit === 'tag' ? sl * k * 0.95 : 0;
+      g.fillStyle = o.ink ?? '#141210'; g.font = font(size, o.fam ?? "'Boston Traffic'"); g.textBaseline = 'middle'; g.textAlign = 'center';
+      g.fillText(lines.join(' '), left + (c.width - left) / 2, c.height * (o.kit === 'tab' ? 0.58 : 0.52), c.width - left - size * 0.4);
+      t = canvasTex(c); paperCache.set(key, t);
+      return t;
+    }
     g.fillStyle = o.bg ?? '#d9d2c1';
     g.beginPath();
     // a torn edge: a few wobbles along each side
@@ -444,7 +458,7 @@ export function installRoom(stage: HTMLElement): void {
     const cash = find('CASH');
     if (cash) {
       const bills = lay(img('game/map/bills.webp'), 1.5, 0.9, L - 0.35, 2.6, -6, 0.03); out.push(bills);
-      const band = lay(paper([cash.t.replace('CASH ', '')], 0.62, 0.36, { size: 0.28, desk: true, fam: "'Top Secret'" }), 0.62, 0.36, L - 0.35, 2.6, -6, 0.05); out.push(band);
+      const band = lay(paper([cash.t.replace('CASH ', '')], 0.9, 0.42, { size: 0.28, desk: true, fam: "'Top Secret'", kit: 'tag' }), 0.9, 0.42, L - 0.2, 2.75, -6, 0.05); out.push(band);
       hit.push({ el: side.querySelector<HTMLElement>('.n-cash') ?? cash.e, obj: bills, w: 1.5, h: 0.9, up: -1 });
     }
     // nerve: the matchbook, with the count written on it
@@ -476,18 +490,18 @@ export function installRoom(stage: HTMLElement): void {
     });
     // pockets: what you carry, as tags you click to use
     [...side.querySelectorAll<HTMLElement>('[data-act="n-item"]')].forEach((b, i) => {
-      const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.22, desk: true, bg: b.classList.contains('off') ? '#8f8a80' : undefined }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
+      const m = lay(paper([strip(b)], 1.25, 0.32, { size: 0.22, desk: true, kit: 'tab', dim: b.classList.contains('off') }), 1.25, 0.32, right + 0.3, -3.6 + i * 0.42, i % 2 ? 2 : -2);
       out.push(m); hit.push({ el: b, obj: m, w: 1.25, h: 0.32, up: -1 });
     });
     // the deck: the envelope; the rest of the tools as tags along the table's front edge
     const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
     if (deck) { const m = lay(img('game/kit/envelope.webp'), 0.95, 1.34, right + 0.55, -1.3, 8, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: 0.95, h: 1.34, up: -1 });
-      out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.19, desk: true }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
+      out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.19, desk: true, kit: 'tab' }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
     const tools: [string, string][] = [['[data-what="case"]', 'CASE BOARD'], ['[data-what="pause"]', 'PAUSE'], ['[data-what="help"]', 'HELP'], ['[data-act="title"]', 'QUIT']];
     tools.forEach(([sel, name], i) => {
       const b = side.querySelector<HTMLElement>(sel); if (!b) return;
       const w = 0.4 + name.length * 0.14;
-      const m = lay(paper([name], w, 0.42, { size: 0.29, desk: true, bg: name === 'QUIT' ? '#8f8a80' : undefined }), w, 0.42, right + 0.2 + (i % 2) * 1.5, 0.2 + Math.floor(i / 2) * 0.6, i % 2 ? 3 : -2);
+      const m = lay(paper([name], w, 0.42, { size: 0.29, desk: true, kit: 'tab', dim: name === 'QUIT' }), w, 0.42, right + 0.2 + (i % 2) * 1.5, 0.2 + Math.floor(i / 2) * 0.6, i % 2 ? 3 : -2);
       out.push(m); hit.push({ el: b, obj: m, w, h: 0.42, up: -1 });
     });
     // the line about tonight's job, on a slip
@@ -1406,6 +1420,7 @@ export function installRoom(stage: HTMLElement): void {
   // watch only the HUD (where night.ts writes the map), never our own hit boxes
   new MutationObserver(queue).observe(stage.querySelector('#hud') ?? stage, { childList: true, subtree: true });
   void document.fonts?.ready.then(queue);
+  for (const im of Object.values(PAPER_KIT)) if (!im.complete) im.addEventListener('load', queue, { once: true });   // the real paper slips, once loaded
 
   // ---- the lamp's red flashes: none at zero Guilt; more often, longer and brighter as it grows
   let flashUntil = 0, flashPeak = 0, nextFlash = performance.now() + 2000;
@@ -2014,4 +2029,20 @@ function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, m
   for (const w of words) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; }
   if (line) lines.push(line);
   lines.forEach((l, i) => g.fillText(l, x, y + (i - (lines.length - 1) / 2) * lh));
+}
+
+/** The real paper scans for the desk's cash tag and button tabs (paper-kit.css); paths named in full for the build's inliner. */
+const PAPER_KIT: Record<'tab' | 'tag', HTMLImageElement> = (() => {
+  const load = (src: string): HTMLImageElement => { const im = new Image(); im.src = src; return im; };
+  return { tab: load('game/paper/tab.webp'), tag: load('game/paper/cash-tag.webp') };
+})();
+
+/** Draw `im` 9-slice into a w x h canvas: src slices [top, right, bottom, left] kept at dst sizes, the rest stretched. */
+function nine(g: CanvasRenderingContext2D, im: HTMLImageElement, [st, sr, sb, sl]: number[], [dt, dr, db, dl]: number[], w: number, h: number): void {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  const sx = [0, sl!, W - sr!, W], sy = [0, st!, H - sb!, H], dx = [0, dl!, w - dr!, w], dy = [0, dt!, h - db!, h];
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const sw = sx[i + 1]! - sx[i]!, sh = sy[j + 1]! - sy[j]!, ww = dx[i + 1]! - dx[i]!, hh = dy[j + 1]! - dy[j]!;
+    if (sw > 0 && sh > 0 && ww > 0 && hh > 0) g.drawImage(im, sx[i]!, sy[j]!, sw, sh, dx[i]!, dy[j]!, ww, hh);
+  }
 }
