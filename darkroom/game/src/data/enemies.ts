@@ -268,19 +268,19 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // Shaw keeps his own scaling: +15 Grit each time he comes back (night.ts), not the +10% a loop.
   shaw: {
-    id: 'shaw', name: 'Mickey Shaw', pool: 'grit', hp: [90, 90], puppet: 'shaw', noLoop: true, steady: true,
+    id: 'shaw', name: 'Mickey Shaw', pool: 'grit', hp: [115, 115], puppet: 'shaw', noLoop: true, steady: true,
     cycle: [['stick'], ['grapple'], ['charge'], ['by-the-book', { loop: 6 }]],
     moves: [
-      { id: 'stick', name: 'Nightstick', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
+      { id: 'stick', name: 'Nightstick', kind: 'swing', fx: [hit(12)], text: '12 minutes' },
       { id: 'grapple', name: 'Grapple', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
-      { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(12, { wound: true })], text: '12 minutes and a Wound' },
+      { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(16, { wound: true })], text: '16 minutes and a Wound' },
       { id: 'by-the-book', name: 'By the book', kind: 'other', when: { loop: 6 }, fx: [{ k: 'heal', n: 12 }, { k: 'heat', n: 1 }], text: 'Gets back 12 Grit, and +1 Heat' },
     ],
   },
   // His old self, phase 1 (Denial): his moves are the twelve lies Kessler told all game (Story.md, The lies he tells).
   // DRAFT (invented): Composure 80, every denial blocks 10, a Lean in Stall after every two.
   'old-self-denial': {
-    id: 'old-self-denial', name: 'His old self', pool: 'composure', hp: [90, 90], puppet: 'old-self-t', noLoop: true, openingLie: 'deny-1', // no steady: the Accusation must land whole
+    id: 'old-self-denial', name: 'His old self', pool: 'composure', hp: [110, 110], puppet: 'old-self-t', noLoop: true, openingLie: 'deny-1', // no steady: the Accusation must land whole
     cycle: [['deny-1'], ['deny-2'], ['lean-in'], ['deny-3'], ['deny-4'], ['lean-in'], ['deny-5'], ['deny-6'], ['lean-in'], ['deny-7'], ['deny-8'], ['lean-in'], ['deny-9'], ['deny-10'], ['lean-in'], ['deny-11'], ['deny-12'], ['lean-in']],
     moves: [
       ...([
@@ -288,14 +288,14 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
         ['motive', 'Abrams had it coming.'], ['means', 'Never had a reason to come up here.'], ['opportunity', 'I was nowhere near this crowd the night Lark died.'],
         ['means', 'I never had the patience for this work.'], ['opportunity', 'Just a name on a job.'], ['none', 'He\u2019s got nothing on me.'],
         ['motive', 'I hardly knew Abrams.'], ['means', 'Malone took that picture.'], ['none', 'I don\u2019t know who pays his lawyer.'],
-      ] as [Tag, string][]).map(([tag, name], i): MoveRow => ({ id: `deny-${i + 1}`, name, kind: 'lie', lie: { id: `deny-${i + 1}`, tag, block: 10 }, fx: [], text: `A ${tag === 'none' ? 'denial with no clue against it' : `${tag[0]!.toUpperCase()}${tag.slice(1)} denial`}. Once told, it blocks the next 10 damage` })),
-      { id: 'lean-in', name: 'Lean in', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
+      ] as [Tag, string][]).map(([tag, name], i): MoveRow => ({ id: `deny-${i + 1}`, name, kind: 'lie', lie: { id: `deny-${i + 1}`, tag, block: 13 }, fx: [], text: `A ${tag === 'none' ? 'denial with no clue against it' : `${tag[0]!.toUpperCase()}${tag.slice(1)} denial`}. Once told, it blocks the next 13 damage` })),
+      { id: 'lean-in', name: 'Lean in', kind: 'stall', fx: [{ k: 'stall', n: 11 }], text: 'A Stall: 11 minutes' },
     ],
   },
   // Phase 2 (Anger): he fights the way Kessler used to. Every Dirty card played tonight joins his cycle (night.ts).
   // DRAFT (invented): Grit 100 and these three moves.
   'old-self-anger': {
-    id: 'old-self-anger', name: 'His old self', pool: 'grit', hp: [112, 112], puppet: 'old-self', noLoop: true, steady: true,
+    id: 'old-self-anger', name: 'His old self', pool: 'grit', hp: [125, 125], puppet: 'old-self', noLoop: true, steady: true,
     cycle: [['jab'], ['lean-on'], ['rough']],
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },
