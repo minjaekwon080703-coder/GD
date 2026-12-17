@@ -16,7 +16,7 @@
 @media (prefers-reduced-motion: reduce) { .night .n-search i { animation: none; transform: rotate(140deg); } }
 
 /* tonight's two shots: a sit-down and a big fight, as chairs; knocked over once used */
-.night .n-chairs { position: absolute; left: 1010px; top: 96px; display: flex; gap: 14px; z-index: 6; }
+.night .n-chairs { position: absolute; left: 1040px; top: 330px; display: flex; gap: 14px; z-index: 6; }
 .night .n-chair { width: 78px; text-align: center; }
 .night .n-chair img { width: 64px; height: 76px; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.7)); transition: transform .5s; }
 .night .n-chair.used img { transform: rotate(-82deg) translate(-14px, 10px); filter: drop-shadow(0 4px 5px rgba(0,0,0,.7)) brightness(.55); }
