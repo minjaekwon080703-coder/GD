@@ -11,6 +11,8 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   // Harold Pruitt's card papers, aspirin tin and tablet, and the small puppet pieces; and four small older pictures, to make room
   'game/pruitt/carbon.webp', 'game/pruitt/original.webp', 'game/pruitt/certified.webp', 'game/pruitt/exhibit.webp', 'game/pruitt/tablet.webp', 'game/pruitt/tin.webp',
   'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp',
+  // Dec 17: eight tiny Kessler/Moreau pieces, to make room on the game link for the eight street-enemy puppet atlases
+  'game/kessler/pointF.webp', 'game/kessler/foreB.webp', 'game/cards/paper-casefile.webp', 'game/kessler/jabF.webp', 'game/kessler/fistB.webp', 'game/moreau/upperF.webp', 'game/kessler/fistF.webp', 'game/kessler/upperB.webp',
   // the cutouts in John's, Nora's and Pruitt's rooms (all but the frosted glass)
   'game/john/room/bench.webp', 'game/john/room/tally.webp', 'game/john/room/bucket.webp', 'game/john/room/brick.webp', 'game/john/room/envelope.webp', 'game/john/room/drain.webp', 'game/john/room/bars.webp',
   'game/nora/room/adder.webp', 'game/nora/room/chapel.webp', 'game/nora/room/ledgers.webp', 'game/nora/room/ledger-red.webp', 'game/nora/room/ledger-green.webp', 'game/nora/room/ledger-buff.webp',
