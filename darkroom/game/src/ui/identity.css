@@ -1,0 +1,52 @@
+/* Each hero's own identity (playtest round 3): their own red mark on risky cards instead of the red outline,
+   and darker card papers for the noir look. Imported last. */
+
+/* ---- risky cards (the ones that feed the hero's danger): each hero marks them their own way ---- */
+.cd.rc.cd-risk::after, .cd.hc.cd-risk::after, .cd.jn.cd-risk::after, .cd.pt.cd-risk::after { box-shadow: none; inset: auto; }
+/* Ray: typed in the red half of the ribbon: the name in red and a red row of x's struck under it */
+.cd.rc.cd-risk .rc-nm { color: #b0161c !important; }
+.cd.rc.cd-risk::after { content: 'xxxxxxxxxxxxxxxx'; left: 16px; right: 16px; top: 58px; height: 16px; font: 700 15px/16px 'Courier Prime', monospace; letter-spacing: 1px;
+  color: #b0161c; opacity: .9; overflow: hidden; white-space: nowrap; }
+/* Nora: red ink. A blot from her pen in the corner and her red underline under the name */
+.cd.hc.cd-risk::after { right: 6px; top: 6px; width: 64px; height: 58px;
+  background: radial-gradient(circle at 42% 46%, #9e1218 0 30%, transparent 31%), radial-gradient(circle at 70% 28%, #9e1218 0 9%, transparent 10%),
+    radial-gradient(circle at 22% 74%, #9e1218 0 7%, transparent 8%), radial-gradient(circle at 78% 70%, #9e1218 0 5%, transparent 6%), radial-gradient(circle at 56% 84%, #9e1218 0 4%, transparent 5%);
+  opacity: .9; rotate: 12deg; }
+.cd.hc.cd-risk .hc-nm { text-decoration: underline 3px #9e1218; text-underline-offset: 4px; }
+/* John: a red ring off the bottom of a glass of red, half on the napkin */
+.cd.jn.cd-risk::after { right: -14px; bottom: 26px; width: 92px; height: 92px; border-radius: 50%;
+  box-shadow: inset 0 0 0 5px rgba(150,18,26,.75), inset 0 0 0 8px rgba(150,18,26,.22), 0 0 0 1px rgba(150,18,26,.3); rotate: -20deg; clip-path: polygon(0 0, 100% 0, 100% 64%, 54% 100%, 0 100%); }
+/* Pruitt: the court reporter's red pencil, a bracket down the margin and OBJ. beside it */
+.cd.pt.cd-risk::after { content: 'OBJ.'; left: 6px; top: 60px; bottom: 70px; width: 26px; border: 3px solid #a3141b; border-right: 0; border-radius: 6px 0 0 6px;
+  font: 700 17px/1 'Reenie Beanie', cursive; color: #a3141b; writing-mode: vertical-rl; rotate: 180deg; text-align: center; padding-top: 4px; box-sizing: border-box; }
+
+/* Darker papers for the four other heroes: dark grey paper, black ink (picked Dec 17, option A). */
+:is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.6) brightness(.66) contrast(1.06); }
+:is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) { color: #0a0a0a; }
+:is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #070707 !important; text-shadow: none !important; }
+
+/* ---- what the people across from you say (ui/barks.ts): their words by their puppet, light grey Courier on a dark torn scrap ---- */
+.bark { position: absolute; z-index: 58; max-width: 360px; translate: -50% -100%; padding: 9px 16px 10px; background: #1b1a18; color: #e4e0d6;
+  font: 18px/1.32 'Courier Prime', monospace; box-shadow: 0 6px 12px rgba(0,0,0,.7); rotate: -1deg; pointer-events: none; opacity: 0; transition: opacity .35s, translate .35s;
+  clip-path: polygon(0 4%, 22% 0, 58% 3%, 100% 0, 99% 50%, 100% 96%, 70% 100%, 30% 97%, 0 100%, 1% 50%); }
+.bark.on { opacity: .96; translate: -50% calc(-100% - 6px); }
+.bark.dir { background: #2a2925; color: #bdb8ab; font-style: italic; }
+html.less-motion .bark { transition: none; }
+
+/* DRAW ONE: each hero pulls the extra card from their own object (Dec 17). Kessler keeps the matchbox.
+   Ray: a box of rounds; Nora: a church candle; John: a bottle; Pruitt: the tablet tin. The object stands left, words on a paper tag. */
+.f-dig:not([data-hero="kessler"]) .pbtn { background: none !important; overflow: visible !important; clip-path: none !important; }
+.f-dig:not([data-hero="kessler"]) .pbtn::before { content: ''; position: absolute; left: 0; bottom: 0; width: 70px; height: 102px; background: center bottom / contain no-repeat; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.7)); }
+.f-dig[data-hero="ray"] .pbtn::before { width: 96px; height: 80px; background-image: url(game/ray/round.webp), url(game/props/box.webp); background-size: 26px 26px, contain; background-position: 4px 0, center bottom; }
+.f-dig[data-hero="nora"] .pbtn::before { height: 160px; width: 56px; background-image: url(game/props/candle.webp); }
+.f-dig[data-hero="john"] .pbtn::before { height: 150px; width: 64px; background-image: url(game/props/bottle.webp); }
+.f-dig[data-hero="pruitt"] .pbtn::before { width: 92px; height: 86px; background-image: url(game/pruitt/tin.webp); }
+.f-dig:not([data-hero="kessler"]) .pbtn b { left: auto; right: 0; top: 2px; width: 108px; padding: 4px 0; background: #e9e2cf; box-shadow: 2px 3px 4px rgba(0,0,0,.55); rotate: 3deg; }
+.f-dig:not([data-hero="kessler"]) .pbtn i { left: auto; right: 10px; top: 38px; width: 88px; }
+.f-dig:not([data-hero="kessler"]) .pbtn.off { filter: none; }
+.f-dig:not([data-hero="kessler"]) .pbtn.off::before, .f-dig:not([data-hero="kessler"]) .pbtn.off b, .f-dig:not([data-hero="kessler"]) .pbtn.off i { filter: grayscale(1) brightness(.7); }
+
+/* Night map "you are here": each hero's own sign instead of a head (Dec 17). */
+.n-hat.sign[data-hero="nora"] { width: 58px; }
+.n-hat.sign[data-hero="john"] { width: 60px; }
+.n-hat.sign[data-hero="pruitt"] { width: 118px; }

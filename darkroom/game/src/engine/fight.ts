@@ -285,6 +285,11 @@ const isTwo = (c: CardInst): boolean => !!CARDS[c.id]?.twin;
 /** Heat right now: the night's, plus what this fight has added. */
 export const heatNow = (f: Fight): number => Math.max(0, Math.min(10, (f.heatBase ?? 0) + f.heat));
 /** Does John's hand read drunk text right now? (Drink 5 or more; 3 with Pickled; never on a lucid turn.) */
+/** John Doe's strength (playtest round 3): on the street every hit on him lands 1 lighter, 2 while he's drunk. */
+export function johnTough(f: Fight): number {
+  if (f.hero !== 'john' || f.kind !== 'street') return 0;
+  return johnDrunk(f) ? FIGHT.johnToughDrunk : FIGHT.johnTough;
+}
 export function johnDrunk(f: Fight): boolean {
   if (f.hero !== 'john' || f.lucidTurn === f.turn) return false;
   return (f.drink ?? 0) >= (hasFlag(f, 'pickled') ? FIGHT.pickledAt : FIGHT.drunkAt);
@@ -372,6 +377,7 @@ export function incoming(f: Fight): Incoming[] {
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
+        n = Math.max(0, n - johnTough(f)); // John's strength: used to taking a punch on the street
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
         for (let i = 0; i < (x.times ?? 1); i++) {
@@ -1643,6 +1649,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
   if (f.kind === 'interrogation' && f.stance) n += stanceDamage(f, ctx);
   if (f.hero === 'ray') {
     if (ctx.face === 's') n += flagTotal(f, 'streetPlus');
+    // Ray's strength (playtest round 3): his street side hits harder in a street fight.
+    if (ctx.face === 's' && f.kind === 'street' && ctx.type === 'strike') n += FIGHT.rayStreet;
     if (ctx.turned) n += flagTotal(f, ctx.face === 'b' ? 'turnedBadgePlus' : 'turnedStreetPlus');
     // Held chains: Strikes deal +1 for every 2 Chain (every 1 with Title fight).
     if (ctx.type === 'strike') n += hasFlag(f, 'chainPer1') ? f.chain ?? 0 : Math.floor((f.chain ?? 0) / 2);
@@ -1677,6 +1685,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     if (line === 'leading' && f.keepsakes.includes('loupe')) n += 2; // Moreau's loupe
     // No good in a street fight: line cards deal two thirds (FIGHT.streetLines) (Coyle's blackjack: full for the first 3 turns).
     if (line && f.kind === 'street' && !(f.blackjack && f.turn <= FIGHT.blackjackTurns)) n = Math.floor(n * FIGHT.streetLines);
+    // His strength, the other side of it (playtest round 3): across the table his lines land a quarter harder.
+    if (line && f.kind === 'interrogation') n = Math.ceil(n * FIGHT.tableLines);
   }
   return Math.max(0, n);
 }
@@ -2099,6 +2109,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
+        n = Math.max(0, n - johnTough(f)); // John's strength: used to taking a punch on the street
         if (f.moveHalf) n = Math.floor(n / 2);
         if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
         for (let i = 0; i < (x.times ?? 1); i++) {

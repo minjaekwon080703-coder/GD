@@ -14,6 +14,7 @@
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
 import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
 import { fightTurn } from './murmur';
+import { barkFor, caughtLine, hurtLine, murmurFor, showBark } from './barks';
 import { titleLine } from './title-line';
 import { ITEM, KEEPSAKE, NIGHT } from '../data/night';
 import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
@@ -32,7 +33,7 @@ import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev
 import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, looseCardHtml } from './card';
-import { selectHtml } from './screens/select';
+import { dossierHtml, selectHtml } from './screens/select';
 import { syncCorner, watchCorner } from './corner';
 import { bedroomHtml, rayRiddleHtml, RAY_RIDDLE_LEN } from './screens/bedroom';
 import { countingHtml, noraRiddleHtml, NORA_RIDDLE_LEN } from './screens/counting';
@@ -145,6 +146,8 @@ const ui = {
   sess: null as Session | null,
   sessNo: 0,
   overlay: null as string | null,
+  /** The hero whose case-file page is open on the select screen. */
+  dossier: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt',
   /** In the 3D office the blessing is not picked on the call screen: the desk telephone rings and he takes the tip there. */
   boonWait: false, boonLeave: false,
   choice: null as { uid: number; name: string; cancel: string; tear: string } | null,
@@ -248,6 +251,20 @@ function stampAt(f: Fight, key: number): [number, number] {
   return [FEET.x + p.dx - 40, Math.round(FEET.y - 190 * p.s)];
 }
 
+const heroNow = (f: Fight): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => f.hero ?? 'kessler';
+/** The people across from you mutter while you take your time (playtest round 3): after 14 s with no input, then every 25-40 s. */
+let idleSince = performance.now(), idleNext = 0;
+for (const t of ['keydown', 'pointerdown', 'wheel'] as const) window.addEventListener(t, () => { idleSince = performance.now(); idleNext = 0; }, { passive: true, capture: true });
+window.setInterval(() => {
+  const f = ui.screen === 'fight' && ui.sess && !ui.lag && !ui.overlay ? ui.sess.fight : null;
+  if (!f || f.outcome) { idleSince = performance.now(); idleNext = 0; return; }
+  const now = performance.now(), due = idleNext || idleSince + 14000;
+  if (now < due) return;
+  idleNext = now + 25000 + Math.random() * 15000;
+  const up = f.enemies.filter((e) => !e.gone), e = up[Math.floor(Math.random() * up.length)];
+  const l = e ? murmurFor(e.def, heroNow(f)) : null;
+  if (e && l) { const [x, y] = stampAt(f, e.key); showBark(stage, x, y - 130, l, 4200); }
+}, 1000);
 const rayHero = (): boolean => ui.night?.run.hero === 'ray';
 const noraHero = (): boolean => ui.night?.run.hero === 'nora';
 const johnHero = (): boolean => ui.night?.run.hero === 'john';
@@ -665,7 +682,7 @@ function matchesHtml(f: Fight): string {
 function pilesHtml(f: Fight): string {
   const landed = f.discard.filter((c) => !ui.flying[c.uid]);
   let h = `<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="game/kit/envelope.webp" alt=""><span class="n">[${f.draw.length}]</span></button>` +
-    `<div class="btnwrap f-dig"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card."><b>DRAW ONE</b><i>${FIGHT.digNerve} NERVE</i></button></div>` +
+    `<div class="btnwrap f-dig" data-hero="${heroOf(f.hero)}"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card."><b>DRAW ONE</b><i>${FIGHT.digNerve} NERVE</i></button></div>` +
     matchesHtml(f) + sc('nerve e3', 112, 462, -4, `<small>NERVE</small>[${f.nerve}]`, ` title="Nerve: what you spend to play cards. ${f.maxNerve} each turn."`);
   if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[${f.burned.length}]</b></i></button>`;
   h += '<button class="pile spike" data-act="open" data-what="discard" aria-label="Discard pile" title="The spike: your discard pile.">';
@@ -1069,6 +1086,7 @@ function overlayHtml(): string {
     return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
   }
   if (o === 'select') return selectHtml(othersOpen());
+  if (o === 'dossier') return dossierHtml(ui.dossier, othersOpen());
   if (o === 'side-note' && ui.night) return sideNoteHtml(ui.night);
   if (o === 'matchbooks' && ui.night) return matchbookHtml(ui.night);
   if (o === 'boon' && ui.night) return boonRoomHtml(ui.night);
@@ -1409,6 +1427,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
   };
   const toldNow = (key: number) => f.enemies.find((e) => e.key === key)?.told.map((l) => ({ ...l })) ?? [];
   const foe = (key: number) => f.enemies.find((e) => e.key === key);
+  let playedDirty = false, hurtSaid = false;
 
   if (kind === 'end') show(0, { hold: true });
   else show(0, { base: f });
@@ -1417,6 +1436,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'play') {
       const def = CARDS[ev.id]!;
       kMove = def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)];
+      playedDirty = !!def.dirty; hurtSaid = false;
       actAt = ev.ghost ? Math.max(last, cursor) + (ghostGap || 450) : start;
       ghostGap = 0; hits = 0;
       landAt = actAt + kMove.land;
@@ -1426,6 +1446,8 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       const t = Math.max(landAt, cursor) + hits * 230, n = hits++, [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
       at(t, () => {
         if (ev.n > 0) { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x + (n % 4) * 26, y + (n % 4) * 32, `[${ev.n}]`); }
+        // his own words when it lands (not every time: about half the cards across a table)
+        if (ev.n > 0 && e && !hurtSaid && Math.random() < 0.5) { hurtSaid = true; const l = hurtLine(e.def, playedDirty, heroNow(f)); if (l) at(t + 380, () => showBark(stage, x, y - 130, l)); }
         else stamp(x + (n % 4) * 26, y + (n % 4) * 32, 'BLOCKED', 'word grey');
       });
       show(t, {}, [ev.enemy, { hp: ev.hp, told: toldNow(ev.enemy) }]);
@@ -1438,6 +1460,8 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       if (ev.what === 'cancelled' || ev.what === 'torn') {
         const t = Math.max(actAt, landAt - 180);
         at(t, () => { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x - 30, y - 66, 'CAUGHT', 'word clue'); });
+        const cl = e ? caughtLine(e.def, heroNow(f)) : null;
+        if (cl) at(t + 500, () => showBark(stage, x, y - 130, cl));
         show(t, { caught: st.caught + 1 }, [ev.enemy, ev.what === 'cancelled' ? { cancelled: true } : { told: toldNow(ev.enemy) }]);
       } else if (ev.what === 'told') { at(impact + 120, () => sweat(ev.enemy)); show(impact, {}, [ev.enemy, { told: toldNow(ev.enemy) }]); }
       else show(landAt, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
@@ -1460,6 +1484,9 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       const a: Anim = ev.cancelled || !e || !mv ? { move: e ? oppHurt(e).move : '', ms: 700, land: 300 } : oppAnim(e, mv);
       const t0 = Math.max(200, moveEnd - 350), [x, y] = stampAt(f, ev.enemy);
       at(t0, () => { oplay(ev.enemy, a); if (ev.cancelled) stamp(x, y, f.kind === 'interrogation' ? 'SAYS NOTHING' : 'STOPPED', 'word grey'); });
+      // what he says as he makes the move, in his own voice (playtest round 3)
+      const bl = !ev.cancelled && e && mv ? barkFor(e.def, mv, heroNow(f), f.loop >= 3) : null;
+      if (bl) at(t0 + 80, () => showBark(stage, x, y - 130, bl));
       impact = t0 + a.land;
       moveEnd = t0 + a.ms;
       last = Math.max(last, impact);
@@ -1798,6 +1825,9 @@ function endingNext(): void {
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
 /** 3:15 struck and its cut scene hasn't played yet (where: words for where you are). */
 let craneDue = '';
+/** A data-hero attribute as one of the five heroes (Kessler for anything else). */
+const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => (h === 'ray' || h === 'nora' || h === 'john' || h === 'pruitt' ? h : 'kessler');
+
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
   if (!before) return false;
@@ -1980,7 +2010,7 @@ function onClick(ev: MouseEvent): void {
     case 'board': boardClick(Number(el.dataset.h)); break;
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     // A new player goes straight into Kessler's case; the other four case files only come out once one of his endings is reached (Dec 11).
-    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.overlay = null; ui.hero = 'kessler'; startNight(false); } break;
+    case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.dossier = 'kessler'; ui.overlay = 'dossier'; } break;
     // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
     case 'end-tab':
       if (el.classList.contains('locked')) { toast('SEALED. Close Kessler’s case first.', 2400); break; }
@@ -1990,7 +2020,10 @@ function onClick(ev: MouseEvent): void {
       else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; }
       else { ui.overlay = 'panel'; ui.pauseBack = false; }
       break;
-    case 'sel-hero': ui.overlay = null; ui.hero = el.dataset.hero === 'ray' ? 'ray' : el.dataset.hero === 'nora' ? 'nora' : el.dataset.hero === 'john' ? 'john' : el.dataset.hero === 'pruitt' ? 'pruitt' : 'kessler'; startNight(false); break;
+    // A folder opens to its hero's page (how they play differently, playtest round 3); START on it begins the night.
+    case 'sel-hero': ui.dossier = heroOf(el.dataset.hero); ui.overlay = 'dossier'; break;
+    case 'sel-files': ui.overlay = 'select'; break;
+    case 'sel-go': ui.overlay = null; ui.hero = heroOf(el.dataset.hero); startNight(false); break;
     case 'sel-sealed': toast('SEALED. Close Kessler’s case first.', 2400); break;
     case 'continue': { const sl = el.dataset.slot; continueNight(sl === '1' || sl === '2' || sl === '3' ? Number(sl) as 1 | 2 | 3 : 'auto'); break; }
     case 'save-slot': {

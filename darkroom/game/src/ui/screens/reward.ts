@@ -41,8 +41,14 @@ export const KEEP_ART: Record<string, string> = {
   lighter: B('6760d212963c178c10342184b758bc41'), 'pocket-watch': B('cdd0ccc8a4830a15941ea2795dab60a7'),
   notebook: B('ea56a26e528ce2698b112a85270ea9fc'), clipping: B('270051ea1c9a38672023e47228d9051e'),
   'old-badge': 'game/kit/old-badge.webp',
-  // the other heroes' starting keepsakes hang as pictures too (round 3: a long name ran off its tag)
+  // the other heroes' keepsakes: cut-out Adobe Stock photos (Dec 17, art/game/keeps)
   badge: 'game/kit/old-badge.webp', 'funeral-card': 'game/kit/funeral-card.webp', 'old-flask': 'game/props/bottle.webp', 'cigarette-case': 'game/kit/smokes.webp',
+  'call-box-key': 'game/keeps/call-box-key.webp', 'calling-card': 'game/keeps/calling-card.webp', 'church-key': 'game/keeps/church-key.webp', 'coyle-brass': 'game/keeps/coyle-brass.webp',
+  'dime': 'game/keeps/dime.webp', 'ferry-timetable': 'game/keeps/ferry-timetable.webp', 'handkerchief': 'game/keeps/handkerchief.webp', 'law-ring': 'game/keeps/law-ring.webp',
+  'loupe': 'game/keeps/loupe.webp', 'pencil': 'game/keeps/pencil.webp', 'pitch-pipe': 'game/keeps/pitch-pipe.webp', 'press-card': 'game/keeps/press-card.webp',
+  'red-pen': 'game/keeps/red-pen.webp', 'rosary': 'game/keeps/rosary.webp', 'spectacles': 'game/keeps/spectacles.webp', 'st-michael': 'game/keeps/st-michael.webp',
+  'steno-pencil': 'game/keeps/steno-pencil.webp', 'stopped-watch': 'game/keeps/stopped-watch.webp', 'taped-knuckles': 'game/keeps/taped-knuckles.webp', 'tide-chart': 'game/keeps/tide-chart.webp',
+  'visitors-pass': 'game/keeps/visitors-pass.webp', 'wanted-poster': 'game/keeps/wanted-poster.webp', 'whistle': 'game/keeps/whistle.webp',
 };
 const NO_ART = B('c2a5b54976c2480c82ec153b64124c65');
 export const keepName = (id: string): string => (KEEPSAKE[id]?.name ?? id).replace(/^The /, '').toUpperCase();

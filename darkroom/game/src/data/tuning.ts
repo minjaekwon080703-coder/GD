@@ -63,6 +63,11 @@ export const FIGHT = {
   // Harold Pruitt (Card pool - Harold Pruitt.md, DRAFT):
   objectionsSet: 2, // Objections set at once (3 with Counsel's table)
   objectionsTable: 3,
+  // Each hero's strength, the other side of their weakness (playtest round 3, DRAFT numbers)
+  rayStreet: 2, // Ray: his street-side Strikes deal this much more in street fights
+  johnTough: 1, johnToughDrunk: 2, // John: street hits on him land this much lighter (drunk: the second number)
+  tableLines: 1.25, // Pruitt: his line cards deal this much across the table
+  noraPrice: 0.75, // Nora: stop prices (she knows what everything is worth), rounded down, never under $1
   streetLines: 2 / 3, // No good in a street fight: line cards deal this much there (was 1/2; balance bot, Dec 11)
   blackjackTurns: 3, // Coyle's blackjack: street lines at full damage for this many turns
   aspirinBottle: 2, // Nerve from the aspirin bottle

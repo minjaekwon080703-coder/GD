@@ -12,6 +12,7 @@ import './ui/round2.css';
 import './ui/pacing.css';
 import './ui/replay.css';
 import './ui/round3.css';
+import './ui/identity.css';
 import { startApp } from './ui/app';
 
 startApp();

@@ -4,7 +4,10 @@ import { FIGHT } from '../src/data/tuning';
 import { NIGHT } from '../src/data/night';
 
 export const REAL_SCALES = { gritScale: FIGHT.gritScale, composureScale: FIGHT.composureScale, hitScale: FIGHT.hitScale };
+export const REAL_STRENGTHS = { rayStreet: FIGHT.rayStreet, johnTough: FIGHT.johnTough, johnToughDrunk: FIGHT.johnToughDrunk, tableLines: FIGHT.tableLines, noraPrice: FIGHT.noraPrice };
 Object.assign(FIGHT as Record<string, unknown>, { gritScale: 1, composureScale: 1, hitScale: 1, knockoutWound: false, drunkTable: 1, drunkStreet: 0 }); // the knockout Wound (round 3) is tested in round3.test.ts
+// Each hero's strength (playtest round 3) is tested in strengths.test.ts; the older tests expect the numbers without it.
+Object.assign(FIGHT as Record<string, unknown>, { rayStreet: 0, johnTough: 0, johnToughDrunk: 0, tableLines: 1, noraPrice: 1 });
 // The guided first night (row 1 fights, row 2 Moreau's studio) is tested on its own in first-night.test.ts.
 Object.assign(NIGHT as Record<string, unknown>, { guidedFirstNight: false });
 // The evidence shuffle (Dec 13) is tested in replay.test.ts; the older tests expect the first set-up.

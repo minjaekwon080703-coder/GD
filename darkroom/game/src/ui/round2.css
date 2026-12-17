@@ -78,7 +78,9 @@
 /* Nora's candles and John's shots: out from under the card fan, up in the free space left of the hero, bigger and warm */
 #stage .votrow { left: 8px !important; top: 262px !important; scale: .9; rotate: -3deg; z-index: 5; }
 #stage .shotrow { left: 8px !important; top: 250px !important; scale: .82; z-index: 5; }
-.votrow .vot:not(.out) { filter: drop-shadow(0 0 10px rgba(255,170,60,.95)) drop-shadow(0 0 22px rgba(255,120,30,.6)) saturate(1.5); }
+.votrow .vot:not(.out) { filter: grayscale(1) contrast(1.15) brightness(1.1) drop-shadow(0 0 9px rgba(255,255,255,.75)) drop-shadow(0 0 20px rgba(220,220,220,.35)); }
+.votrow .vot.out { filter: grayscale(1) brightness(.85) !important; }
+/* Nora's candles carry no colour (playtest round 3): black and white with a white glow */
 .votrow .vot { width: 42px !important; mix-blend-mode: normal !important; }
 .shot:not(.drain) { filter: saturate(1.6) drop-shadow(0 0 8px rgba(230,150,50,.7)); }
 /* DRAW ONE sits under them, clear of the NERVE tag */

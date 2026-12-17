@@ -635,7 +635,7 @@ export const maxNerve = (n: Night): number => Math.min(FIGHT.maxNerveCap, n.sett
 export const wounds = (n: Night): CardInst[] => n.deck.filter((c) => c.id === 'wound');
 export const hot = (n: Night): boolean => n.heat >= NIGHT.hotPricesAt;
 /** A shop price: $2 more at Heat 7 or higher. */
-export const price = (n: Night, base: number): number => Math.max(1, base + (hot(n) ? NIGHT.hotPriceExtra : 0) + ruleSum(n.run, 'prices'));
+export const price = (n: Night, base: number): number => Math.max(1, Math.floor((base + (hot(n) ? NIGHT.hotPriceExtra : 0) + ruleSum(n.run, 'prices')) * (n.run.hero === 'nora' ? FIGHT.noraPrice : 1)));
 
 /** Is this suspect at this place right now? The stage of their schedule, or -1. */
 export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
