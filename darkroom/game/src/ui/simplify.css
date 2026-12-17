@@ -8,7 +8,7 @@
 .night .n-notice.h5.hot b.pips em.on { background: radial-gradient(circle at 40% 35%, #ffd9cf, #d2452f 55%, #6d140c); box-shadow: 0 0 12px 4px rgba(220, 60, 40, .75); }
 
 /* the searchlight: a beam that sweeps the map, wider and brighter with every lamp lit */
-.night .n-search { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
+.night .n-search { position: absolute; inset: 0; pointer-events: none !important; overflow: hidden; z-index: 4; }
 .night .n-search i { position: absolute; left: 1180px; top: -60px; width: 1500px; height: calc(80px + 260px * var(--h)); transform-origin: 0 50%;
   background: linear-gradient(90deg, rgba(255, 244, 205, calc(.10 + .22 * var(--h))), rgba(255, 244, 205, 0) 85%);
   clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); mix-blend-mode: screen; animation: dr-sweep calc(9s - 4s * var(--h)) ease-in-out infinite alternate; }
@@ -25,3 +25,4 @@
 
 /* the rule cards: folded to their pinned name, and they turn over while you point at them */
 .night .n-rule:hover span { display: block !important; }
+.night .n-search i { pointer-events: none !important; }

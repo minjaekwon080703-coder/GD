@@ -33,16 +33,20 @@ function due(n: Night, key: string): boolean {
 }
 
 let shown = '';
+/** The open scrap's key catcher: dropped whenever the scrap goes, so it never keeps eating keys (qf Dec 17: map dead after a loop). */
+let catcher: ((e: KeyboardEvent) => void) | null = null;
+const dropCatcher = (): void => { if (catcher) window.removeEventListener('keydown', catcher, true); catcher = null; };
 /** Called after every redraw of the night. Puts up the next unsaid line, if any; a click saves it and redraws. */
 export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redraw: () => void): void {
   const onNight = !!where;
   const host = document.getElementById('tutor');
-  if (!n || !onNight || n.ending) { host?.remove(); shown = ''; return; }
+  if (!n || !onNight || n.ending) { host?.remove(); shown = ''; dropCatcher(); return; }
   const taught = (n.run.taught ??= []);
   if (shown && !taught.includes(shown) && host) return; // still waiting for the click
+  dropCatcher();
   // at dawn only the keep-a-card line; everything else waits for the map (not over the 10:00 call)
   const next = TUTOR.find((t) => (!SIMPLE.shortTutor || (TUTOR_KEPT as readonly string[]).includes(t.key)) && !taught.includes(t.key) && (where === 'dawn') === (t.key === 'keep') && due(n, t.key));
-  if (!next) { host?.remove(); shown = ''; return; }
+  if (!next) { host?.remove(); shown = ''; dropCatcher(); return; }
   shown = next.key;
   const kessler = (n.run.hero ?? 'kessler') === 'kessler';
   const el = host ?? Object.assign(document.createElement('div'), { id: 'tutor' });
@@ -53,14 +57,14 @@ export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redr
   mumble(next.line.length, 'mid');
   const go = (e: Event): void => {
     e.stopPropagation(); e.preventDefault();
-    el.removeEventListener('pointerdown', go, true); window.removeEventListener('keydown', key, true);
+    el.removeEventListener('pointerdown', go, true); dropCatcher();
     if (!taught.includes(next.key)) taught.push(next.key);
     el.remove(); shown = '';
     redraw();
   };
-  const key = (e: KeyboardEvent): void => { if (e.key === 'Enter' || e.key === ' ') go(e); else { e.stopPropagation(); e.preventDefault(); } };
+  const key = (e: KeyboardEvent): void => { if (!el.isConnected) { dropCatcher(); return; } if (e.key === 'Enter' || e.key === ' ') go(e); else { e.stopPropagation(); e.preventDefault(); } };
   el.addEventListener('pointerdown', go, true);
-  window.addEventListener('keydown', key, true);
+  catcher = key; window.addEventListener('keydown', key, true);
 }
 
 /** The NOTEBOOK's WHAT I KNOW page: every line said so far, in the order they were said. */
