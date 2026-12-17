@@ -20,12 +20,10 @@
 .cd.pt.cd-risk::after { content: 'OBJ.'; left: 6px; top: 60px; bottom: 70px; width: 26px; border: 3px solid #a3141b; border-right: 0; border-radius: 6px 0 0 6px;
   font: 700 17px/1 'Reenie Beanie', cursive; color: #a3141b; writing-mode: vertical-rl; rotate: 180deg; text-align: center; padding-top: 4px; box-sizing: border-box; }
 
-/* ---- DRAFT: darker papers (A: dark grey paper, black ink; B: charcoal paper, bone ink) ---- */
-.idv-a :is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.6) brightness(.66) contrast(1.06); }
-.idv-a :is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) { color: #0a0a0a; }
-.idv-b :is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.7) brightness(.3) contrast(1.1); }
-.idv-b :is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-cost"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #e9e2cf !important; text-shadow: none !important; border-color: #e9e2cf; }
-.idv-a :is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #070707 !important; text-shadow: none !important; }
+/* Darker papers for the four other heroes: dark grey paper, black ink (picked Dec 17, option A). */
+:is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.6) brightness(.66) contrast(1.06); }
+:is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) { color: #0a0a0a; }
+:is(.cd.rc, .cd.hc, .cd.jn, .cd.pt) :is([class*="-nm"], [class*="-tx"], [class*="-ty"], [class*="-keys"], [class*="-body"], [class*="-dir"], [class*="-q"], [class*="-dnm"], [class*="-dtx"], [class*="-face"], [class*="-lines"]) { color: #070707 !important; text-shadow: none !important; }
 
 /* ---- what the people across from you say (ui/barks.ts): their words by their puppet, light grey Courier on a dark torn scrap ---- */
 .bark { position: absolute; z-index: 58; max-width: 360px; translate: -50% -100%; padding: 9px 16px 10px; background: #1b1a18; color: #e4e0d6;
