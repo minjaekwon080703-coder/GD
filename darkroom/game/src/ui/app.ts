@@ -570,7 +570,7 @@ function oppHtml(s: Session, V: View): string {
 function meHtml(s: Session): string {
   const f = s.fight, notes: [string, string, string][] = [];
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
-  if (f.kind === 'street') notes.push(['bt', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
+  if (f.kind === 'street') notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
   if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
   if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
   if (f.strikesThisTurn) notes.push(['bt', `STRIKES <b>[${f.strikesThisTurn}]</b>`, 'Strikes played this turn.']);
@@ -698,7 +698,7 @@ function pilesHtml(f: Fight): string {
       return `<button class="${f.stance === x ? 'on' : ''}${f.stanceTurn === f.turn && f.stance !== x ? ' off' : ''}" data-act="stance" data-s="${x}" title="${esc(st.tip)}"><b>${st.name}</b><small>${st.does.join('<br>')}</small></button>`;
     }).join('') + '</div>';
   }
-  return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span>END TURN</span></span></button>';
+  return h + '<button class="f-end" data-act="end" aria-label="End turn"><span><span><b>END TURN</b></span></span></button>';
 }
 
 function handHtml(f: Fight, V: View): string {
@@ -831,6 +831,7 @@ const HELP: [string, [string, string][]][] = [
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
     ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Handcuffs: "Handcuffs with black background" by JobsForFelonsHub, CC BY 2.0, via Flickr. The Deacon\u2019s safe: "Old Safe" by scotted400, CC BY 2.0, via Flickr. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
     ['Flashback photos:', '"Sinop Prison visitors boxes" by Dosseman, CC BY-SA 4.0; "Morgue" by P.J.L Laurens, CC BY-SA 3.0; "Park bench and street light on a fresh snowy night" by Nenad Stojkovic, CC BY 2.0; the rest public domain or no known restrictions. All via Wikimedia Commons, cropped and toned for the game.'],
+    ['Paper:', 'The cash tag: "荷札 - paper tags" by karitsu, CC BY-SA 2.0. The button tabs: "Manila folder" by allispossible.org.uk, CC BY 2.0. The END TURN stamp: "Censored stamp" by Piotr VaGla Waglowski, public domain. The stance cards and THE CASE notes: "3x5 Notecard", public domain. The red header and price chips are the same folder tab, toned red. All via Wikimedia Commons; cut out, toned and stretched for the game.'],
     ['Card pictures:', CARD_ART_CREDIT],
   ]],
 ];

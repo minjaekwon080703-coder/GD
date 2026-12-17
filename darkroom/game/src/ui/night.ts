@@ -53,7 +53,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     sc('note bt', 146, 120, -1, `<b>[6:00]</b> IN <b>[${span(NIGHT.minutes - n.clock)}]</b>`, ' title="6:00 am: the night ends, wherever you are."') +
     `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="${n.john ? 'Heat: 4% chance a patrol catches you per point on every walk. A catch costs an hour. At 7 or more, shops charge $2 extra.' : 'Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra.'}"><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>` +
     `<div class="n-cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><i></i><u></u></div>` +
-    sc('note bt', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
+    sc('note bt cash', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
     sc('note bt e2', 142, 258, 2, `NERVE <b>[${maxNerve(n)}]</b>`) +
     (wounds(n).length ? sc('note bt lie', 142, 288, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
     (n.john ? sc(`note bt${n.john.drink >= 8 ? ' lie' : ''}`, 142, 318, -1, n.john.drink >= 8 ? 'SEEING DOUBLE' : n.john.drink >= 5 ? 'LIT' : n.john.drink >= 3 ? 'WARM' : 'DRY', ' title="How drunk John is. Lit (Drink 5 or more): the whole hand reads drunk. Seeing double: close to blacking out."') +

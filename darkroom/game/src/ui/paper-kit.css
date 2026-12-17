@@ -1,0 +1,96 @@
+/* Real paper for the cash, the buttons and END TURN (Dec 17, the person: "cash, buttons, end turn are the fixes").
+   Three scans from Wikimedia Commons (art/game/paper, credits in art/game/kit/SOURCES.md), drawn as 9-slice
+   border images: the real edges and corners stay as photographed, the middle stretches to fit the words.
+   - cash-tag.webp:   a manila shipping tag with its eyelet (the eyelet end sits on the left)
+   - tab.webp:        the worn tab of a manila file folder (every button)
+   - stamp-rules.webp: the two inked rules of a real red rubber-stamp print (END TURN is stamped between them) */
+
+/* ---------------------------------------------------------------- buttons: file-folder tabs */
+.pbtn:not(.f-dig .pbtn), .st-b:not(.stamp):not(.take-stamp) .st-in, #corner .cn-back, #corner .cn-set > span {
+  background: none !important; background-image: none !important; clip-path: none !important; box-shadow: none !important;
+  border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 8px 13px 2px 9px stretch;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.55));
+}
+.pbtn:not(.f-dig .pbtn) { color: #141210; }
+.pbtn:not(.f-dig .pbtn):hover, .pbtn:not(.f-dig .pbtn):focus-visible, .st-b:not(.stamp):not(.take-stamp):hover .st-in { filter: brightness(1.12) drop-shadow(0 4px 3px rgba(0,0,0,.6)); }
+.pbtn.on:not(.f-dig .pbtn) { filter: brightness(1.16) drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+/* off: the same tab left in the dark, the words still readable */
+.pbtn.off:not(.f-dig .pbtn), .st-b.off .st-in { filter: brightness(.62) drop-shadow(0 2px 2px rgba(0,0,0,.55)); color: #0c0c0c; }
+.pbtn.off:not(.f-dig .pbtn):hover { filter: brightness(.74) drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+.st-b.lit .st-in { filter: brightness(1.14) drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+/* a little more room on top, where the tab's rounded corners are */
+.pbtn:not(.f-dig .pbtn) { padding-top: 10px; }
+.pbtn.tiny { padding-top: 6px; }
+/* the corner's BACK keeps its red arrow; SETTINGS under the watch is a small tab */
+#corner .cn-back { color: #141210; }
+#corner .cn-set > span { border-image-width: 5px 8px 1px 6px; padding: 4px 8px 2px; }
+/* the scene's armed row stays red: the tab is dyed */
+.n-scene .row.armed .pbtn { border-image-source: url(/game/paper/tab-red.webp) !important; color: #fff6e6 !important; }
+
+/* ---------------------------------------------------------------- END TURN: stamped on a tab, between real inked rules */
+.f-end > span > span { background: none !important; background-image: none !important; clip-path: none !important;
+  border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch;
+  padding: 12px 20px 8px 16px; }
+.f-end > span > span > b { display: block; padding: 6px 12px 5px; font-family: var(--stamp); font-weight: normal; font-size: 26px; letter-spacing: 2px; color: #96221c;
+  border: 0 solid transparent; border-image: url(/game/paper/stamp-rules.webp) 22 40 22 40 / 6px 10px 6px 10px stretch;
+  mix-blend-mode: multiply; rotate: -1.5deg; }
+.f-end:hover > span > span, .f-end:focus-visible > span > span { filter: brightness(1.1); }
+.f-end:active > span > span > b { scale: .97; }
+
+/* ---------------------------------------------------------------- cash: a manila tag, eyelet on the left */
+.note.cash > i, .ptag, .st-cash-tag {
+  background: none !important; background-image: none !important; clip-path: none !important;
+  border: 0 solid transparent; border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 4px 4px 4px 22px stretch;
+  color: #141210;
+}
+.note.cash > i { padding: 5px 10px 4px 27px; }
+.ptag { padding: 5px 9px 3px 26px !important; margin-left: -30px; }
+.ptag > span { color: #141210 !important; }
+.st-cash-tag { padding: 8px 14px 4px 46px; border-image-width: 7px 7px 7px 38px; rotate: 3deg; }
+
+/* Hover notes: the real manila tag (eyelet is in the photo) */
+html #tip .rim { display: none; }
+html #tip .pg { background: none !important; clip-path: none !important; border: 0 solid transparent;
+  border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 6px 6px 6px 34px stretch;
+  padding: 12px 18px 12px 40px; filter: drop-shadow(0 4px 5px rgba(0,0,0,.6)); }
+html #tip .pg::before { display: none; }
+html #tip span { color: #141210; }
+
+/* THE CASE: the folder tab when shut, the ruled index card when open */
+.night .n-goal { background: none !important; box-shadow: none; border: 0 solid transparent;
+  border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.75)); }
+.night .n-goal b { padding-top: 11px; }
+.night .n-goal.open { border: 0; border-image: none; clip-path: none;
+  background: url(/game/paper/index-card.webp) center / 100% 100% !important; }
+.night .n-goal.open b { padding-top: 14px; }
+
+/* Stances: ruled index cards, header on red-dyed folder stock */
+.f-stance button { background: url(/game/paper/index-card.webp) center / 100% 100% !important; clip-path: none; }
+.f-stance button:hover { filter: drop-shadow(0 3px 4px rgba(0,0,0,.7)) brightness(1.08); }
+.f-stance button.on { box-shadow: none; filter: drop-shadow(0 6px 6px rgba(0,0,0,.75)) brightness(1.12); outline: 3px solid #7d1f1a; outline-offset: -3px; }
+.f-stance button small { color: #262420; }
+.f-stance-h { background: none !important; clip-path: none; padding: 6px 12px 3px; isolation: isolate; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+.f-stance-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
+  border-image: url(/game/paper/tab-red.webp) 26 44 6 30 fill / 6px 10px 2px 8px stretch; }
+
+/* The first-night notes: the big manila tag */
+.tutor-scrap { background: none !important; clip-path: none !important; box-shadow: none; border: 0 solid transparent;
+  border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 10px 10px 10px 52px stretch;
+  padding-left: 66px; filter: drop-shadow(0 14px 18px rgba(0,0,0,.85)); }
+.tutor-scrap span { color: #8a1a14; }
+
+/* Clippings on the desk: a real newsprint scan */
+.night .n-door { background: url(/game/cards/paper-newsprint.webp) center / cover !important; }
+
+/* Case board name strips: folder stock */
+.scr-case .pr .nm { background: none !important; border: 0 solid transparent;
+  border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 5px 8px 1px 6px stretch; padding-top: 7px; }
+
+/* DRAW ONE price chip: red-dyed folder stock under the white type */
+.f-dig .pbtn i { background: none !important; isolation: isolate; }
+.f-dig .pbtn i::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
+  border-image: url(/game/paper/tab-red.webp) 26 44 6 30 fill / 3px 5px 1px 4px stretch; }
+
+/* Grey clock and loop slips on the call, dawn and KO screens: the boards' own grey paper scan */
+div[style*="background: #a4a4a4"] { background-image: url(/blobs/d65e1671b35410d662b94876c9834d50.webp) !important; background-size: cover !important; background-position: center !important; }
