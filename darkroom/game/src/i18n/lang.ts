@@ -58,6 +58,9 @@ function build(d: Dict): void {
     const up = key.toUpperCase();
     if (!caps.has(up)) caps.set(up, ko);
   }
+  // the most specific pattern first, so a short one ("*, then *") never swallows a sentence a longer one fits
+  const lit = (re: RegExp): number => re.source.replace(/\(\.\+\?\)|\(\\d\+\(\?:\[\.,\]\\d\+\)\*\)|\\/g, '').length;
+  for (const list of pats.values()) list.sort((x, y) => lit(y.re) - lit(x.re));
 }
 
 /** Loads the language file (its own small download, only when Korean is on). */
@@ -79,7 +82,7 @@ const miss = new Set<string>();
 if (import.meta.env.DEV) (window as unknown as { __i18nMiss: Set<string> }).__i18nMiss = miss;
 
 /** One piece of text in the current language (unchanged in English, or when there is no Korean for it yet). */
-export function tr(s: string): string {
+export function tr(s: string, quiet = false): string {
   if (lang === 'en' || !dict || !s || !/[A-Za-z]/.test(s)) return s;
   const lead = /^\s*/.exec(s)![0], tail = /\s*$/.exec(s)![0];
   const { key, nums } = keyOf(s);
@@ -92,23 +95,70 @@ export function tr(s: string): string {
       if (inner !== undefined) ko = wrap[1] + inner + wrap[3];
     }
   }
+  if (ko === undefined && /[.!?]$/.test(key)) {
+    // a name or label with a full stop after it ("Waterfront.")
+    const bare = dict.get(key.slice(0, -1)) ?? caps!.get(key.slice(0, -1).toUpperCase());
+    if (bare !== undefined) ko = bare + key.slice(-1);
+  }
   if (ko !== undefined) return lead + putNums(ko, nums) + tail;
+  if (HANGUL.test(s)) return s;   // already (partly) Korean: never run the patterns over our own words again
   const flat = s.replace(/\s+/g, ' ').trim();
   for (const fw of [firstWord(flat), '*']) {
     for (const p of pats!.get(fw) ?? []) {
       const m = p.re.exec(flat.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"'));
       if (!m) continue;
       const got = m.slice(1);
-      return lead + p.ko.replace(/\{(\d)\}|\*|#/g, (t, n: string | undefined) => {
-        if (n) return tr(got[Number(n) - 1] ?? '');
+      return lead + josa(p.ko.replace(/\{(\d)\}|\*|#/g, (t, n: string | undefined) => {
+        if (n) return MARK + tr(got[Number(n) - 1] ?? '') + MARK;
         const v = got.shift() ?? '';
-        return t === '#' ? v : tr(v);
-      }) + tail;
+        return MARK + (t === '#' ? v : tr(v)) + MARK;
+      })) + tail;
     }
   }
-  if (import.meta.env.DEV && key.length < 400) miss.add(key);
+  // several sentences run together (a note that joins lines): each sentence on its own
+  const parts = flat.split(/(?<=[.!?\u201D"])\s+(?=[A-Z\u201C"[(])/);
+  if (parts.length > 1) {
+    // the longest run of sentences that is one line in the language file, then the next run
+    const out: string[] = [];
+    let hit = false;
+    for (let i = 0; i < parts.length;) {
+      let j = i === 0 ? parts.length - 1 : parts.length, t = '';   // the whole text was already tried
+      for (; j > i + 1; j--) { const run = parts.slice(i, j).join(' '); t = tr(run, true); if (t !== run) break; }
+      if (j === i + 1) t = tr(parts[i]!, quiet);
+      if (t !== parts.slice(i, j).join(' ')) hit = true;
+      out.push(t); i = j;
+    }
+    if (hit) return lead + out.join(' ') + tail;
+  }
+  // a hover note built as "Name: what it does" (moves, buttons): each half on its own
+  const c = flat.indexOf(': ');
+  if (c > 0 && c < 40 && !flat.slice(0, c).includes('.')) {
+    const a = flat.slice(0, c), z = flat.slice(c + 2);
+    const ta = tr(a, true), tz = tr(z, true);
+    if (ta !== a && tz !== z) return lead + ta + ': ' + tz + tail;
+  }
+  if (import.meta.env.DEV && !quiet && key.length < 400) miss.add(key);
   return s;
 }
+/** Korean particles change with the last sound of the word before them (가/이, 를/을 ...). Text put into a
+ *  pattern is fenced with MARK; the particle right after it is set to fit that word, then the fences go. */
+const MARK = '\u0001';
+const PAIRS: [string, string][] = [['가', '이'], ['를', '을'], ['는', '은'], ['와', '과'], ['로', '으로'], ['랑', '이랑'], ['야', '이야'], ['여', '이여']];
+const DIGIT_END = '1101001110';   // 영 일 이 삼 사 오 육 칠 팔 구: 1 = ends in a consonant
+function josa(s: string): string {
+  return s.replace(new RegExp(`${MARK}([^${MARK}]*)${MARK}(으로|이랑|이야|이여|[가이를을는은와과로])(?=[\\s.,:;!?)\\]"\u201D]|$)`, 'g'), (_m, w: string, j: string) => {
+    const c = w.replace(/[\s"'\u201D\])]+$/, '').slice(-1);
+    let coda: boolean | null = null, rieul = false;
+    const code = c.charCodeAt(0) - 0xAC00;
+    if (code >= 0 && code < 11172) { const f = code % 28; coda = f !== 0; rieul = f === 8; }
+    else if (/\d/.test(c)) { coda = DIGIT_END[Number(c)] === '1'; rieul = c === '1' || c === '7' || c === '8'; }
+    if (coda === null) return w + j;
+    const pair = PAIRS.find((p) => p.includes(j))!;
+    if (pair[0] === '로') return w + (coda && !rieul ? '으로' : '로');
+    return w + (coda ? pair[1] : pair[0]);
+  }).split(MARK).join('');
+}
+const HANGUL = /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]/;
 
 // ---- the page ----
 /** What each text node said in English before it was swapped. */
@@ -153,7 +203,7 @@ export function trTree(root: Node): void {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
     const v = n.nodeValue ?? '';
-    if (!/[A-Za-z]/.test(v) || ours.get(n) === v) continue;
+    if (!/[A-Za-z]/.test(v) || ours.get(n) === v || HANGUL.test(v)) continue;
     const p = n.parentElement;
     if (p && p.closest(SKIP)) continue;
     const t = tr(v);

@@ -31,6 +31,7 @@ import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
 import { ATTORNEY_ROOM } from '../data/pruitt-lines';
 import { textLevel } from './textfit';
+import { en, tr } from '../i18n/lang';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
@@ -356,6 +357,7 @@ export function installRoom(stage: HTMLElement): void {
   function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign; desk?: boolean; kit?: 'tab' | 'tag'; dim?: boolean } = {}): THREE.Texture {
     const grow = o.desk ? [1, 1.1, 1.2][textLevel()] ?? 1 : 1; // the desk's HUD slips follow TEXT SIZE
     const kitIm = o.kit ? PAPER_KIT[o.kit] : undefined, kitReady = !!kitIm?.complete && kitIm.naturalWidth > 0;
+    lines = lines.map((l) => tr(l));   // English constants (HEAT, CASH, ...) in the player's language; translated DOM text passes through
     const key = JSON.stringify([lines, w, h, o, grow, kitReady]);
     let t = paperCache.get(key);
     if (t) return t;
@@ -399,12 +401,13 @@ export function installRoom(stage: HTMLElement): void {
     return m;
   }
   const strip = (el: Element | null): string => (el?.textContent ?? '').replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
+  const stripEn = (el: Element | null): string => en(el).replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();   // the English, for finding things by word
 
   async function props(scr: HTMLElement, out: THREE.Object3D[], hit: { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; up: number }[]): Promise<void> {
     const side = scr.querySelector<HTMLElement>('.n-side');
     if (!side) return;
-    const notes = [...side.querySelectorAll<HTMLElement>(':scope > .sc')].map((e) => ({ e, t: strip(e) }));
-    const find = (word: string): { e: HTMLElement; t: string } | undefined => notes.find((n) => n.t.startsWith(word));
+    const notes = [...side.querySelectorAll<HTMLElement>(':scope > .sc')].map((e) => ({ e, t: strip(e), en: stripEn(e) }));
+    const find = (word: string): { e: HTMLElement; t: string; en: string } | undefined => notes.find((n) => n.en.startsWith(word));
     const L = -5.0;   // the left of the table
     // each hero lays out their own table (Dec 17): Ray squares things up and keeps the clock nearest him,
     // Nora keeps it close and straight, John's is a mess, Pruitt stacks his papers in a tidy column
@@ -451,7 +454,7 @@ export function installRoom(stage: HTMLElement): void {
       if (!t) {
         const c = document.createElement('canvas'); c.width = 840; c.height = 384; const g = c.getContext('2d')!;
         g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, 840, 384); g.globalAlpha = 0.45; g.drawImage(await image('game/map/notice.webp'), 0, 0, 840, 384); g.globalAlpha = 1;
-        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 22);
+        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText(tr('HEAT'), 34, 22);
         g.fillStyle = hot ? '#8c2a26' : '#161616'; g.font = font(130, "'Top Secret'"); g.textAlign = 'right'; g.fillText(strip(notice.querySelector('b')), 800, 10);
         g.textAlign = 'left'; g.font = font(70, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
         t = canvasTex(c); paperCache.set(key, t);
@@ -469,7 +472,7 @@ export function installRoom(stage: HTMLElement): void {
         const c = document.createElement('canvas'); c.width = 720; c.height = 551; const g = c.getContext('2d')!;
         g.drawImage(await image(T.book), 0, 0, 720, 551);
         g.fillStyle = T.ink; g.font = font(64, T.hand); g.textBaseline = 'middle';
-        g.fillText(`Loop ${(loop?.t ?? '').replace('LOOP ', '')}`, T.bx, 250); g.fillText(`Row ${(row?.t ?? '').replace('ROW ', '')}`, T.bx, 340);
+        g.fillText(tr(`Loop ${(loop?.en ?? '').replace('LOOP ', '')}`), T.bx, 250); g.fillText(tr(`Row ${(row?.en ?? '').replace('ROW ', '')}`), T.bx, 340);
         t = canvasTex(c); paperCache.set(key, t);
       }
       const m = lay(t, 2.0, 1.53, L - 0.1, 0.85, 3); out.push(m);
@@ -1999,7 +2002,7 @@ export function installRoom(stage: HTMLElement): void {
     const k = lessMotion() || spot !== 'table' ? 0 : 1;
     if (mode === 'stop' && sScr) {
       const sheetImg = sScr.classList.contains('night') ? sScr.querySelector<HTMLImageElement>('.n-stop .n-photo img') : null;
-      const nm = sheetImg ? (/print-([\w-]+)\.webp/.exec(sheetImg.getAttribute('src') ?? '')?.[1] ?? 'blank') : STOP_NAMES.find((x) => (sScr.textContent ?? '').includes(x)) ?? '';
+      const nm = sheetImg ? (/print-([\w-]+)\.webp/.exec(sheetImg.getAttribute('src') ?? '')?.[1] ?? 'blank') : STOP_NAMES.find((x) => en(sScr).includes(x)) ?? '';
       document.documentElement.classList.toggle('room-sheet', !!sheetImg);
       if (nm !== stopKind) { stopKind = nm; dressStop(nm); }
     }
@@ -2102,7 +2105,7 @@ function radial(): HTMLCanvasElement {
 }
 
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number): void {
-  const words = text.split(' '), lines: string[] = [];
+  const words = tr(text).split(' '), lines: string[] = [];
   let line = '';
   for (const w of words) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; }
   if (line) lines.push(line);
