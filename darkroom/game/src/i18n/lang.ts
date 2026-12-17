@@ -80,7 +80,7 @@ export function loadLang(): Promise<void> {
 
 const miss = new Set<string>();
 /** Text with no Korean yet (dev builds, for filling the language file). */
-if (import.meta.env.DEV) (window as unknown as { __i18nMiss: Set<string> }).__i18nMiss = miss;
+if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __i18nMiss: Set<string> }).__i18nMiss = miss;
 
 /** One piece of text in the current language (unchanged in English, or when there is no Korean for it yet). */
 export function tr(s: string, quiet = false): string {
