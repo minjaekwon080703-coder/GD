@@ -7,6 +7,7 @@
 import { typeKey } from './audio';
 import { raw } from './tpl';
 import { esc } from './util';
+import { tr } from '../i18n/lang';
 
 /** Who is talking. His own narration, the other people in the night, or the voice on the phone. */
 export type Voice = 'him' | 'them' | 'voice';
@@ -28,7 +29,7 @@ export function typeNew(root: HTMLElement, pace: number): void {
   for (const [el, l] of lines) if (!el.isConnected) { window.clearTimeout(l.timer); lines.delete(el); }
   for (const el of root.querySelectorAll<HTMLElement>('.ty')) {
     const line = lines.get(el);
-    const text = line ? line.text : el.textContent ?? '';
+    const text = line ? line.text : tr(el.textContent ?? '');
     if (line) { if (el.textContent !== text || el.childElementCount === 0) show(el, line); continue; } // a redraw put the whole line back: keep typing
     if (done.get(el) === text) continue;
     done.set(el, text);

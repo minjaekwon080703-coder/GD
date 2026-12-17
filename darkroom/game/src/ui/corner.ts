@@ -3,6 +3,7 @@
 // tag in a fixed corner of the stage, which presses the hidden one. The SETTINGS notebook beside it opens the pause
 // notebook during a night (which holds settings and quit) or the settings form anywhere else.
 // Picked Dec 11: BACK bottom left; SETTINGS top right as a pocket watch whose hands show the night's time.
+import { en } from '../i18n/lang';
 const IS_BACK = /^\s*(?:◂\s*|<\s*|←\s*)?BACK(?:\s+TO\s+[A-Z ]+)?\s*$/;
 // At a stop the same corner reads LEAVE (or WALK ON): one way out, always in the same place (playtest Dec 13).
 const IS_LEAVE = /^\s*(?:LEAVE|WALK ON)\s*$/;
@@ -44,16 +45,16 @@ export function syncCorner(stage: HTMLElement, hero = lastHero, minutes = lastMi
   box!.style.setProperty('--hr', `${((minutes / 60) % 12) * 30}deg`); box!.style.setProperty('--mn', `${(minutes % 60) * 6}deg`);
   for (const el of stage.querySelectorAll<HTMLElement>('.back-moved')) el.classList.remove('back-moved');
   const all = [...stage.querySelectorAll<HTMLElement>('button, [data-act], a')].filter((el) =>
-    !el.closest('#corner') && !el.querySelector('button') && (IS_BACK.test(el.textContent ?? '') || (IS_LEAVE.test(el.textContent ?? '') && !!el.closest(AT_STOP))) && seen(el));
+    !el.closest('#corner') && !el.querySelector('button') && (IS_BACK.test(en(el)) || (IS_LEAVE.test(en(el)) && !!el.closest(AT_STOP))) && seen(el));
   // At a stop there is only LEAVE: no BACK of any kind (round 3 playtest)
   const atStop = !!stage.querySelector(AT_STOP) && !stage.querySelector('#veil > *');
-  if (atStop) for (let i = all.length - 1; i >= 0; i--) if (!IS_LEAVE.test(all[i]!.textContent ?? '')) { all[i]!.classList.add('back-moved'); all.splice(i, 1); }
+  if (atStop) for (let i = all.length - 1; i >= 0; i--) if (!IS_LEAVE.test(en(all[i]))) { all[i]!.classList.add('back-moved'); all.splice(i, 1); }
   const inVeil = all.filter((el) => el.closest('#veil'));
   const pick = (inVeil.length ? inVeil : all).at(-1) ?? null;
   target = pick;
   for (const el of all) el.classList.add('back-moved');
   box!.classList.toggle('has-back', !!pick);
-  const word = pick && IS_LEAVE.test(pick.textContent ?? '') ? (pick.textContent ?? '').trim() : 'BACK';
+  const word = pick && IS_LEAVE.test(en(pick)) ? en(pick).trim() : 'BACK';
   const span = backBtn!.querySelector('span')!;
   if (span.textContent !== word) { span.textContent = word; backBtn!.setAttribute('aria-label', word === 'BACK' ? 'Back' : word.toLowerCase()); }
   backBtn!.classList.toggle('off', !!pick?.classList.contains('off'));

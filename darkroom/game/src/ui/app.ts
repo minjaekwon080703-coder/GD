@@ -78,6 +78,7 @@ import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml,
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
 import { setTextLevel, startTextFit } from './textfit';
+import { setLang, tr, trTree, watchLang } from '../i18n/lang';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
 
 // ------------------------------------------------------------ the page
@@ -1140,6 +1141,7 @@ function lookClasses(): string {
 }
 function render(): void {
   drawScreen();
+  trTree(stage); // the language switch (i18n/lang.ts)
   tickReset(ui.screen === 'fight' && ui.sess ? `fight${ui.sess.no}` : ui.night ? 'night' : ui.screen);
   tickScan(stage, settings.motion);  // every number that changed moves (tick.ts)
   gainsCheck();
@@ -1681,7 +1683,7 @@ function dawnBegin(callOnly: boolean): void {
   const n = ui.night;
   if (!n) return;
   const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
-  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: call.text, hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n), ...(!callOnly && loop >= 2 ? { boon: { show: false } } : {}) };
+  ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: tr(call.text), hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n), ...(!callOnly && loop >= 2 ? { boon: { show: false } } : {}) };
   ui.overlay = null;
   dawnEnter(ui.dawn.ph);
 }
@@ -1773,7 +1775,7 @@ function boonDone(b: Boon, id?: string): void {
   if (!d?.boon) return;
   d.boon.pick = b; d.boon.picking = false; if (id) d.boon.id = id;
   d.text += `
-${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
+${tr(BOON_TIP[b].line)}`; d.n = d.text.length; // the voice passes the tip on
   window.clearTimeout(dawnT);
   d.rec = 'down'; render();
   dawnT = window.setTimeout(dawnEnd, 1400);
@@ -2019,6 +2021,8 @@ function onClick(ev: MouseEvent): void {
     // NEW GAME: two case files on the desk (Ray Doyle's opens after Kessler's case is closed once).
     // A new player goes straight into Kessler's case; the other four case files only come out once one of his endings is reached (Dec 11).
     case 'start': if (othersOpen()) ui.overlay = 'select'; else { ui.dossier = 'kessler'; ui.overlay = 'dossier'; } break;
+    // English / 한국어 in Settings: kept, and the page reloads in that language (i18n/lang.ts)
+    case 'lang': setLang(el.dataset.lang === 'ko' ? 'ko' : 'en'); return;
     // the SETTINGS notebook in the corner: during a night his pause notebook (settings and quit are in it), elsewhere the settings form
     case 'end-tab':
       if (el.classList.contains('locked')) { toast('SEALED. Close Kessler’s case first.', 2400); break; }
@@ -2330,6 +2334,7 @@ export function startApp(): void {
     stage.addEventListener('contextmenu', (ev) => { if (!ui.burning) return; ev.preventDefault(); ui.burning = false; render(); });
     document.addEventListener('fullscreenchange', () => { fitStage(); render(); });
     fitStage();
+    watchLang(document.body); // Korean: every text swapped as it appears
     installTips(stage);
     void import('./room').then((m) => m.installRoom(stage));   // speed: three.js loads after the title is up
     installLens(stage);

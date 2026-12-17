@@ -13,6 +13,7 @@ import { PRUITT_ENDINGS } from '../../data/pruitt-night';
 import { endingPhoto, endingName } from './ending';
 import type { EndingId } from '../../engine/night';
 import { ENDING_HINT } from '../../data/replay';
+import { getLang } from '../../i18n/lang';
 
 /** The ENDINGS gallery has a tab per playable (Dec 11). Indexes in the saved endings list run Kessler 0-8, then Ray, Nora, John, Pruitt. */
 export type EndTab = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
@@ -65,7 +66,7 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   for (const [k, kind] of ROWS) {
     const opts = kind === 'lv' ? ['1', '2', '3', '4', '5'] : kind, at = p.set[k];
     v['s_' + k] = opts.map((t, i) => ({
-      box: (kind === 'lv' ? i <= at : i === at) ? '[X]' : '[ ]', t: kind === 'lv' ? '' : t, on: i === at,
+      box: (kind === 'lv' ? i <= at : i === at) ? '[X]' : getLang() === 'ko' ? '[\u3000]' : '[ ]', t: kind === 'lv' ? '' : t, on: i === at, // Korean boxes: the Korean font's own wide space
       aria: kind === 'lv' ? `level ${i + 1} of 5` : t.toLowerCase(), go: () => on.set(k, i),
     }));
   }
@@ -88,6 +89,12 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   let html = fill('pause', BOARD.pause!, v, false);
   // round 3 (Dec 14): CASE BOARD in the notebook is SAVE RUN now (the board itself is on the map and the office wall)
   if (p.view === 'pause') html = html.replace('>CASE BOARD<', '>SAVE RUN<');
+  // the language row (Dec 17): always in both languages, so anyone can find it
+  if (p.view === 'settings') {
+    const ko = getLang() === 'ko';
+    const opt = (id: string, word: string, on: boolean): string => `<span class="opt"><button class="box" data-act="lang" data-lang="${id}" aria-pressed="${on}">${on ? '[X]' : ko ? '[\u3000]' : '[ ]'}</button>${word}</span>`;
+    html = html.replace(/(<div style="position: absolute; left: 46px; bottom: 7px)/, `<div class="row lang-row" data-notr style="top: 538px"><span class="lab">Language · 언어</span><span style="display: flex; gap: 10px">${opt('en', 'ENGLISH', !ko)}${opt('ko', '한국어', ko)}</span></div>$1`);
+  }
   if (p.view !== 'endings') return html;
   html = html.replace(/<img src="sheet:([a-z-]+)"[^>]*>/g, (m, id: string) =>
     m.includes('width: 404px') ? `<span style="display:block;position:relative;width:404px;height:510px">${endingPhoto(id as EndingId)}</span>` : endingPhoto(id as EndingId));
