@@ -2,6 +2,7 @@
 // Pause is his pocket notebook; settings are a typed police form with stamp boxes; the endings
 // hang on a drying string, blank until they are found.
 import { BOARD } from '../boards.gen';
+import { KESSLER_ONLY } from '../../edition';
 import { fill, raw, type Vals } from '../tpl';
 import { esc } from '../util';
 import { ENDINGS as K_ENDINGS } from '../../engine/night';
@@ -92,7 +93,8 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
     m.includes('width: 404px') ? `<span style="display:block;position:relative;width:404px;height:510px">${endingPhoto(id as EndingId)}</span>` : endingPhoto(id as EndingId));
   html = html.replace('OF 9]', `OF ${list.length}]`);
   // the tabs: index-card tabs along the top; until a Kessler ending is found the other four are blank and sealed (no names)
-  const tabs = TABS.map(([id, label], k) => {
+  // the Kessler-only game shows his tab alone
+  const tabs = TABS.filter(([id]) => !KESSLER_ONLY || id === 'kessler').map(([id, label], k) => {
     const locked = !p.open && id !== 'kessler';
     return `<button class="end-tab${id === tab ? ' on' : ''}${locked ? ' locked' : ''}" data-act="end-tab" data-hero="${id}" style="--k:${k}" aria-label="${locked ? 'Sealed' : esc(label)}">` +
       `${locked ? '<i>SEALED</i>' : esc(label)}</button>`;

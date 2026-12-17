@@ -12,6 +12,7 @@
 // How a click becomes animation: the rules run at once and hand back a list of events
 // (who hit whom, for how much). animate() lays those out on a timeline, and the screen
 // shows the old numbers until each blow lands. Clicking during an animation skips it.
+import { KESSLER_ONLY } from '../edition';
 import { CARD_ART_CREDIT } from '../data/card-art-credits.gen';
 import { fightTurn } from './murmur';
 import { barkFor, caughtLine, hurtLine, murmurFor, showBark } from './barks';
@@ -932,7 +933,7 @@ function tutHtml(f: Fight): string {
 /** The test panel (FIGHT TEST, TEST MENU) only shows with ?dev in the address. */
 const DEV = /[?&]dev\b/.test(window.location.search);
 /** The other four heroes (title line, case files, endings tabs) show once Kessler's case has been closed once, by any of his endings. */
-function othersOpen(): boolean { return DEV || settings.endings.some((i) => i < ENDINGS.length); }
+function othersOpen(): boolean { return !KESSLER_ONLY && (DEV || settings.endings.some((i) => i < ENDINGS.length)); }
 const GUILT_TRY = /[?&]guilt=\d/.test(window.location.search) ? Number(new URLSearchParams(window.location.search).get('guilt')) : null;
 function titleHtml(): string {
   const how = '<button class="menu-btn" data-act="open" data-what="help" style="min-height: 44px; display: flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer">' +

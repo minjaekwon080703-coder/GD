@@ -4,7 +4,10 @@
 import type { Night, Run } from '../engine/night';
 import type { CaseUi } from './screens/case';
 
-const KEY = 'darkroom-game-save';
+import { KESSLER_ONLY } from '../edition';
+
+/** The Kessler-only game keeps its saves apart from the full game's, in case both links share a browser store. */
+const KEY = KESSLER_ONLY ? 'darkroom-kessler-save' : 'darkroom-game-save';
 /** Bump when the night's shape changes, so an old save is dropped instead of breaking the game. */
 const VERSION = 1;
 

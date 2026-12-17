@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
@@ -34,10 +34,10 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   'game/paper/tab.webp', 'game/paper/cash-tag.webp', 'game/paper/stamp-rules.webp', 'game/paper/index-card.webp', 'game/paper/tab-red.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
 const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
-function inlineSmall(): Plugin {
+function inlineSmall(list: string[]): Plugin {
   const uri = (f: string) => `data:image/${f.endsWith('.png') ? 'png' : 'webp'};base64,` + readFileSync(new URL('../art/' + f, import.meta.url)).toString('base64');
   // CSS urls come out as ../game/x.webp (dist/assets is one folder down): take the ../ or ./ with the path, or the data URL breaks
-  const swap = (code: string) => INLINE.reduce((c, f) => ['../' + f, './' + f, '/' + f, f].reduce((d, p) => d.split(p).join(uri(f)), c), code);
+  const swap = (code: string) => list.reduce((c, f) => ['../' + f, './' + f, '/' + f, f].reduce((d, p) => d.split(p).join(uri(f)), c), code);
   return {
     name: 'inline-small', apply: 'build',
     generateBundle(_o, bundle) {
@@ -49,14 +49,31 @@ function inlineSmall(): Plugin {
   };
 }
 
+// `vite build --mode kessler` is the Kessler-only game: the other four heroes' folders and music pack are left out of
+// dist-kessler. (Their small inlined pictures stay in the code: the 3D room loads every hero room at start.)
+const OTHERS = ['game/ray/', 'game/nora/', 'game/john/', 'game/pruitt/'];
+const OTHERS_FILES = ['audio/music/pack-heroes.mp3'];
+function dropOthers(): Plugin {
+  return {
+    name: 'drop-others', apply: 'build',
+    closeBundle() {
+      const out = new URL('./dist-kessler/', import.meta.url);
+      for (const d of OTHERS) rmSync(new URL(d, out), { recursive: true, force: true });
+      for (const f of OTHERS_FILES) rmSync(new URL(f, out), { force: true });
+      const page = new URL('index.html', out);
+      writeFileSync(page, readFileSync(page, 'utf8').replace('<title>Darkroom</title>', '<title>Darkroom: Kessler</title>'));
+    },
+  };
+}
+
 // The finished art lives one folder up, in darkroom/art/. Serving that folder as the
 // "public" folder means the game reads the real images and fonts in place
 // (art/blobs/x.webp is served as blobs/x.webp), with no copies to keep in sync.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './',
-  define: { __CARD_ART__: JSON.stringify(cardArt) },
+  define: { __CARD_ART__: JSON.stringify(cardArt), __KESSLER_ONLY__: JSON.stringify(mode === 'kessler') },
   publicDir: '../art',
-  plugins: [inlineSmall()],
-  build: { outDir: 'dist', emptyOutDir: true, assetsInlineLimit: (file: string) => (INLINE_FONTS.some((f) => file.endsWith(f)) ? true : undefined) },
+  plugins: mode === 'kessler' ? [inlineSmall(INLINE), dropOthers()] : [inlineSmall(INLINE)],
+  build: { outDir: mode === 'kessler' ? 'dist-kessler' : 'dist', emptyOutDir: true, assetsInlineLimit: (file: string) => (INLINE_FONTS.some((f) => file.endsWith(f)) ? true : undefined) },
   test: { include: ['tests/**/*.test.ts'], environment: 'node', setupFiles: ['tests/setup.ts'] },
-});
+}));

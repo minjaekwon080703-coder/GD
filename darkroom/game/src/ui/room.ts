@@ -9,6 +9,7 @@
 // hit boxes over the cutouts so clicks and hover notes still go to the real buttons.
 import { pzArm, pzCanvas } from './hero-pic';
 import * as THREE from 'three';
+import { KESSLER_ONLY } from '../edition';
 import { footstep, sfx } from './audio';
 import { hush as murmurHush, idleTick, readNight } from './murmur';
 import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
@@ -52,8 +53,10 @@ function image(src: string): Promise<HTMLImageElement> {
 }
 /** Set when something changed that needs drawing again (a texture arrived, the map was rebuilt). */
 let dirty = true;
+/** The Kessler-only game leaves the other heroes' pictures out of its files; their rooms are built but never shown, so they get a blank texture. */
+const NOT_HERE = /^game\/(ray|nora|john|pruitt)\//;
 function tex(src: string, repeat?: [number, number]): THREE.Texture {
-  const t = loader.load(src, () => { dirty = true; });
+  const t = KESSLER_ONLY && NOT_HERE.test(src) ? new THREE.Texture() : loader.load(src, () => { dirty = true; });
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
