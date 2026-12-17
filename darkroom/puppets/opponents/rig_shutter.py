@@ -38,7 +38,7 @@ PIECES = {
                   ink=(0.3, 0.26, 0.22)),
     "fistF": dict(src="sh_top.png",
                   poly=[(230, 870), (320, 860), (400, 890), (412, 960), (380, 1012), (300, 1022), (240, 985)],
-                  a=((265, 925), FW), b=((400, 955), (300, 668)), caps=[((265, 925), 40)], border=True, smooth=(7, 2.0),
+                  a=((265, 925), FW), b=((400, 955), (FW[0] - 4, FW[1] + 60)), caps=[((265, 925), 40)], border=True, smooth=(7, 2.0),
                   ink=(0.3, 0.26, 0.22)),
     # the near arm: a 1940s double-breasted sleeve and bare hand (a Dutch governor's street portrait)
     "upperN": dict(src="sh_arm.png",

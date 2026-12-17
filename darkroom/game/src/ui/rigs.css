@@ -4424,9 +4424,9 @@
 .rig-sharp .g-ff{transform-origin:342px 470px;rotate:6deg}
 .rig-sharp .g-fh{transform-origin:338px 606px;rotate:0deg}
 .rig-sharp .g-head{transform-origin:428px 264px;rotate:0deg}
-.rig-sharp .g-nu{transform-origin:502px 330px;rotate:2deg}
-.rig-sharp .g-nf{transform-origin:510px 470px;rotate:4deg}
-.rig-sharp .g-nh{transform-origin:508px 606px;rotate:0deg}
+.rig-sharp .g-nu{transform-origin:528px 330px;rotate:2deg}
+.rig-sharp .g-nf{transform-origin:540px 470px;rotate:4deg}
+.rig-sharp .g-nh{transform-origin:540px 606px;rotate:0deg}
 @keyframes i-root--sharp{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
 .rig-sharp .g-root{animation:i-root--sharp 3.2s ease-in-out 0s infinite}
 @keyframes i-torso--sharp{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
