@@ -3835,13 +3835,13 @@
 .rig-collector .g-legN{transform-origin:454px 520px;rotate:-3deg}
 .rig-collector .g-shinN{transform-origin:460px 712px;rotate:2deg}
 .rig-collector .g-torso{transform-origin:428px 505px;rotate:0deg}
-.rig-collector .g-fu{transform-origin:352px 330px;rotate:4deg}
-.rig-collector .g-ff{transform-origin:342px 470px;rotate:6deg}
-.rig-collector .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-collector .g-fu{transform-origin:300px 335px;rotate:4deg}
+.rig-collector .g-ff{transform-origin:282px 470px;rotate:6deg}
+.rig-collector .g-fh{transform-origin:276px 606px;rotate:0deg}
 .rig-collector .g-head{transform-origin:428px 264px;rotate:0deg}
-.rig-collector .g-nu{transform-origin:502px 330px;rotate:2deg}
-.rig-collector .g-nf{transform-origin:510px 470px;rotate:4deg}
-.rig-collector .g-nh{transform-origin:508px 606px;rotate:0deg}
+.rig-collector .g-nu{transform-origin:560px 335px;rotate:2deg}
+.rig-collector .g-nf{transform-origin:578px 470px;rotate:4deg}
+.rig-collector .g-nh{transform-origin:582px 606px;rotate:0deg}
 @keyframes i-root--collector{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
 .rig-collector .g-root{animation:i-root--collector 3.2s ease-in-out 0s infinite}
 @keyframes i-torso--collector{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
@@ -4537,9 +4537,9 @@
 .rig-shutter .g-legN{transform-origin:456px 520px;rotate:-3deg}
 .rig-shutter .g-shinN{transform-origin:462px 712px;rotate:2deg}
 .rig-shutter .g-torso{transform-origin:428px 505px;rotate:0deg}
-.rig-shutter .g-fu{transform-origin:320px 326px;rotate:4deg}
-.rig-shutter .g-ff{transform-origin:308px 470px;rotate:6deg}
-.rig-shutter .g-fh{transform-origin:304px 608px;rotate:0deg}
+.rig-shutter .g-fu{transform-origin:326px 330px;rotate:4deg}
+.rig-shutter .g-ff{transform-origin:316px 444px;rotate:6deg}
+.rig-shutter .g-fh{transform-origin:318px 552px;rotate:0deg}
 .rig-shutter .g-head{transform-origin:428px 264px;rotate:0deg}
 .rig-shutter .g-nu{transform-origin:510px 326px;rotate:2deg}
 .rig-shutter .g-nf{transform-origin:522px 470px;rotate:4deg}
