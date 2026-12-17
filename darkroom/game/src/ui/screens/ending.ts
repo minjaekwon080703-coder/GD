@@ -8,6 +8,7 @@ import { ENDING_GLIMPSE } from '../../data/crosslinks';
 import type { EndingId } from '../../engine/night';
 import { typedHtml } from '../typer';
 import { esc } from '../util';
+import { catHtml } from '../cat';
 
 const B = (id: string): string => `blobs/${id}.webp`;
 // the places (Screen-backdrops-street / -rooms) and the table's edge
@@ -362,7 +363,13 @@ const sheetPic = (id: EndingId): string => {
   return `<i role="img" aria-label="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;left:0;top:50%;width:100%;aspect-ratio:940/704;translate:0 -50%;` +
     `background:url(${B(SHEET)}) ${col * 20}% ${(row * 100) / 3}% / 600% 400% no-repeat"></i>`;
 };
-const pic = (f: Frame | 'photo', id: EndingId, k = -1): string => (f === 'photo'
+/** The black cat in the film strip of the three endings it leads to (Dec 17): by the fire, on the Deacon's desk, on
+ *  the phone booth's roof. Never named. Sized in % of the frame, so it fits the small strip and the big frame alike. */
+const CAMEO: Partial<Record<EndingId, [number, string]>> = {
+  burned: [1, 'right:6%;bottom:4%;width:20%'], 'new-fixer': [1, 'left:5%;bottom:6%;width:18%'], 'silent-dawn': [0, 'left:61%;top:-2%;width:15%'],
+};
+const cameo = (id: EndingId, k: number): string => (CAMEO[id]?.[0] === k ? `<span style="position:absolute;z-index:2;${CAMEO[id]![1]}">${catHtml('end-cat')}</span>` : '');
+const pic = (f: Frame | 'photo', id: EndingId, k = -1): string => cameo(id, k) + (f === 'photo'
   ? (PHOTO[id] ? `<img src="${B(PHOTO[id]!)}" alt="The ${NAME[id].toLowerCase()} ending photo" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">` : sheetPic(id))
   : framePic(id, k, f.look ?? DIM, id === 'silent-dawn' && k === 0 && f.at === 'precinct') ?? `<img src="${P[f.at]}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:${f.look ?? DIM}">${(f.on ?? []).map(thing).join('')}`);
 

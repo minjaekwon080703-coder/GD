@@ -46,6 +46,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'stance': return { kind: 'you', text: ev.s === 'lean' ? 'You lean in.' : ev.s === 'stand' ? 'You stand up.' : 'You sit back.' };
     case 'remember': return { kind: ev.who === 'them' ? 'them' : 'you', text: ev.who === 'them' ? `“${ev.text}”` : ev.text };
     case 'oldSelf': return { kind: 'bad', text: `His old self: “${ev.text}”` };
+    case 'cat': return { kind: ev.paid ? 'good' : 'bad', text: ev.paid ? ev.text : `The cat: “${ev.text}”` };
     case 'over': return { kind: 'head', text: OUTCOME[ev.outcome] };
     case 'draw': return ev.reshuffled ? { kind: 'you', text: 'The discard pile is shuffled into a new draw pile' } : null;
     case 'discard': return null;

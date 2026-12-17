@@ -523,6 +523,10 @@ export interface Fight {
   stance?: Stance;
   /** The turn the stance was last changed (once a turn). */
   stanceTurn?: number;
+  /** The black cat is in this fight (Kessler), has spoken, and the card its paw is on (this turn only). */
+  cat?: boolean;
+  catDone?: boolean;
+  catPaw?: number;
   /** Lean on him has spoken this fight. */
   leanSpoke?: boolean;
   kind: FightKind;
@@ -801,6 +805,8 @@ export type Event =
   | { t: 'fled'; enemy: number }
   | { t: 'keepsake'; id: string }
   | { t: 'note'; text: string }
+  /** The black cat (Kessler): a paw on a card, a free Dirty card, or the Nerve it pays when you follow it. */
+  | { t: 'cat'; text: string; uid?: number; paid?: boolean }
   /** His old self's voice: a cut-in offering a Dirty card, or Lean on him talking when drawn. */
   | { t: 'oldSelf'; text: string; id?: string }
   /** People remember failure: Kessler's changed opener, or their uneasy deja vu (Gameplay.md). */

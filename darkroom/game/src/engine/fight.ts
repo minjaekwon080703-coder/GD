@@ -1,6 +1,7 @@
 // The fight rules. Nothing here touches the screen: a fight is plain data, and every
 // action returns a new fight plus the list of events that happened.
 
+import { CAT, CAT_OFFER, CAT_PAID, CAT_PAW } from '../data/cat';
 import { CARDS, REWARD_POOL } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
@@ -43,6 +44,8 @@ export interface FightSetup {
   extraHand?: string[];
   /** The run's Guilt tier, 0 low to 3 worst (his old self's voice). */
   guiltTier?: number;
+  /** The black cat comes to this fight (Kessler's game). */
+  cat?: boolean;
   /** Edge you start with (the cargo hook, in street fights). */
   startEdge?: number;
   /** Changes to the first opponent: more Grit or Composure, and moves added to his cycle, one after every
@@ -127,6 +130,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
     ...(enc.boss ? { boss: true } : {}), ...(enc.every ? { every: enc.every } : {}),
+    ...(s.cat ? { cat: true } : {}),
   };
   if (s.startEdge) f.edge = s.startEdge;
   if (s.hero === 'ray') {
@@ -816,6 +820,10 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
   }
   if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
   playFromHand(f, card, action, events);
+  if (f.cat && f.catPaw === card.uid && !f.outcome) { // the black cat pays for following its paw
+    f.catPaw = undefined; f.nerve += CAT.pawNerve;
+    events.push({ t: 'cat', text: CAT_PAID, paid: true }, { t: 'buff', what: 'nerve', n: CAT.pawNerve });
+  }
   // Momentum: every 4th card played from the hand in a turn gives Nerve back.
   if (hasFlag(f, 'momentum') && !f.outcome) { const k = counter(f, 'cardsPlayed'); if (k > 0 && k % 4 === 0) { const n = flagTotal(f, 'momentum'); f.nerve += n; events.push({ t: 'buff', what: 'nerve', n }); } }
   settle(f, events);
@@ -2031,6 +2039,7 @@ const LEAN_LINES: Record<number, string[]> = {
 /** At the start of a turn: Lean on him talks when drawn (middle tier up), and in an interrogation his
  * old self may cut in, once a fight, offering a Dirty card at 0 Nerve that Fades. Odds rise with Guilt. */
 function oldSelfVoice(f: Fight, events: Event[]): void {
+  if (f.cat) { catVoice(f, events); return; } // Kessler: the cat says it now; Lean on him stays quiet
   const tier = f.guiltTier ?? 0;
   const lean = f.hand.find((c) => c.id === 'lean-on-him');
   if (lean && tier >= 1 && !f.leanSpoke) {
@@ -2051,7 +2060,42 @@ function oldSelfVoice(f: Fight, events: Event[]): void {
   events.push({ t: 'oldSelf', text: lines[l]!, id: c.id }, { t: 'add', id: c.id, to: 'hand' });
 }
 
+/** The black cat, once a fight (Kessler): in an interrogation it may slide him a free Dirty card (the old self's old
+ * offer, same odds); otherwise it puts a paw on the card it likes best: Lean on him, then any Dirty card, then the
+ * biggest hit he can pay for. Playing that card this turn gives Nerve back (CAT.pawNerve). */
+function catVoice(f: Fight, events: Event[]): void {
+  if (f.catDone || f.turn < (f.kind === 'interrogation' ? 2 : 1)) return;
+  const tier = Math.min(3, Math.max(0, f.guiltTier ?? 0));
+  if (f.kind === 'interrogation') {
+    const [roll, r1] = nextInt(f.rng, 1, 100);
+    f.rng = r1;
+    const pool = REWARD_POOL.filter((d) => d.dirty && worksIn(d, f.kind));
+    if (roll <= FIGHT.oldSelfOdds[tier as 0 | 1 | 2 | 3] && pool.length) {
+      const lines = CAT_OFFER[tier]!, [p, r2] = nextInt(f.rng, 0, pool.length - 1), [l, r3] = nextInt(r2, 0, lines.length - 1);
+      f.rng = r3; f.catDone = true;
+      const c: CardInst = { uid: f.nextUid++, id: pool[p]!.id, temp: true, fades: true, free: true };
+      f.hand.push(c); f.catPaw = c.uid;
+      events.push({ t: 'cat', text: lines[l]!, uid: c.uid }, { t: 'add', id: c.id, to: 'hand' });
+      return;
+    }
+  }
+  const score = (c: CardInst): number => {
+    if (c.locked || whyNot(f, c)) return -1;
+    const r = resolveInst(c);
+    if (r.def.type === 'wound' || r.def.type === 'doubt') return -1;
+    const hit = r.fx.reduce((s, e) => s + (e.k === 'dmg' && typeof e.n === 'number' ? e.n : 0), 0);
+    return (c.id === 'lean-on-him' ? 2000 : 0) + (r.def.dirty ? 1000 : 0) + hit;
+  };
+  let best: CardInst | null = null, top = 0;
+  for (const c of f.hand) { const s = score(c); if (s > top) { top = s; best = c; } }
+  if (!best) return; // nothing it likes: it waits for the next hand
+  const lines = CAT_PAW[tier]!, [l, r] = nextInt(f.rng, 0, lines.length - 1);
+  f.rng = r; f.catDone = true; f.catPaw = best.uid;
+  events.push({ t: 'cat', text: lines[l]!, uid: best.uid });
+}
+
 function endTurn(f: Fight, events: Event[]): void {
+  f.catPaw = undefined; // the paw only counts the turn it was put down
   syncFaces(f);
   if (f.hero === 'john' && f.kind === 'interrogation' && (f.stance === 'sit' || f.stance === 'stand')) addDrink(f, f.stance === 'sit' ? 1 : -1, events); // Slump / Straighten up
   fire(f, 'turnEnd', events);

@@ -17,3 +17,6 @@ REPLAY.clueShuffle = false;
 import { SIMPLE } from '../src/data/simplify';
 export const REAL_SIMPLE = { ...SIMPLE };
 for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[]) (SIMPLE as Record<string, boolean>)[k] = false;
+// The black cat (Dec 17) is tested in cat.test.ts; the older tests expect the game without it.
+import { CAT } from '../src/data/cat';
+(CAT as { on: boolean }).on = false;

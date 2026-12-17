@@ -1,6 +1,7 @@
 // One night: the clock, the map, Heat, cash, the deck, keepsakes, items, stops and Moreau.
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
+import { CAT, CAT_CHAPEL, CAT_FOLLOW, CAT_MATCH, CAT_STASH_LINE, CAT_TIP } from '../data/cat';
 import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
 import {
@@ -108,7 +109,7 @@ export interface Run {
   /** Matchbooks picked up, by stop kind, kept for good (Gameplay.md, Matchbooks). */
   matchbooks?: StopKind[];
   /** The stray cat: how many loops you've followed it (one a loop), and the loop of the last one. */
-  cat?: { steps: number; loop: number };
+  cat?: { steps: number; loop: number; stash?: boolean; matched?: boolean };
   /** Keepsakes unlocked for good (the office riddles, side cases): one can be carried from 10:00. */
   unlocked?: string[];
   /** The unlocked keepsake he carries from 10:00, picked at the office shelf. */
@@ -503,6 +504,12 @@ export interface NightStats {
 
 export interface Night {
   seed: string;
+  /** The black cat's lines waiting to be shown (Kessler): its nightly tip, what it says when you follow it, the chapel step. */
+  catSay?: string[];
+  /** The chapel step line has been said tonight. */
+  catChapel?: boolean;
+  /** Tonight's tip (the cat on the office windowsill says it again). */
+  catTip?: string;
   /** Tonight's weather, seen from the office window (Gameplay.md, Weather at the window). */
   weather: Weather;
   /** The rackets' matchbook set: its first-fight Nerve is used tonight. */
@@ -760,10 +767,16 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     const [kinds] = shuffle(seedRng(`${seed}/tail${run.loop}`), tailKinds);
     n.tail = { route: [kinds[0]!, kinds[1]!], state: 'none' };
   }
-  // The stray cat sits on one random stop's step, past the first rows, until you've found the stash.
-  if (!SIMPLE.noCat && (n.run.cat?.steps ?? 0) < CAT_STEPS) {
-    const spots = n.map.rows.slice(2, -2).flat().filter((s) => !s.reserved && !['fight', 'flashback', 'waterfront'].includes(s.kind));
-    if (spots.length) spots[nextInt(seedRng(`${seed}/cat${run.loop}`), 0, spots.length - 1)[0]]!.cat = true;
+  // The black cat (Dec 17): Kessler's guide sits on one stop's step every night and says so on the map (its tip).
+  // The other heroes see a black cat on a step too, and that is all it is for them.
+  // (Before Dec 17: a silent stray that led to a stash after three loops; simplify #43 had cut it.)
+  if (catTalks(run) || catSits(run) || (!SIMPLE.noCat && (n.run.cat?.steps ?? 0) < CAT_STEPS)) {
+    const spots = n.map.rows.slice(2, -2).flat().filter((s) => !s.reserved && !(CAT.on ? ['flashback', 'waterfront', 'precinct'] : ['fight', 'flashback', 'waterfront']).includes(s.kind));
+    if (spots.length) {
+      const spot = spots[nextInt(seedRng(`${seed}/cat${run.loop}`), 0, spots.length - 1)[0]]!;
+      spot.cat = true;
+      if (catTalks(run)) { n.catTip = (CAT_TIP[spot.kind] ?? CAT_TIP.any).replace('[stop]', STOP_NAME[spot.kind].toLowerCase()); (n.catSay ??= []).push(n.catTip); }
+    }
   }
   if (n.run.carry && n.run.unlocked?.includes(n.run.carry) && !n.keepsakes.includes(n.run.carry)) n.keepsakes.push(n.run.carry); // carried from the office shelf
   if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'bars')) n.cash += 5;
@@ -951,6 +964,34 @@ export function stampsNow(n: Night): string[] {
 // ---------- small helpers that change the night ----------
 
 function say(n: Night, kind: NightLine['kind'], text: string): void { n.log.push({ clock: n.clock, kind, text }); }
+
+// ---------- the black cat (Dec 17; data/cat.ts) ----------
+/** Kessler's talking cat. */
+export const catTalks = (run: Run): boolean => CAT.on && (run.hero ?? 'kessler') === 'kessler';
+/** The other heroes: a black cat on a step, nothing more. */
+export const catSits = (run: Run): boolean => CAT.on && (run.hero ?? 'kessler') !== 'kessler';
+/** The cat talks: into the night's notebook, and onto the screen (catSay, shown by ui/tutor.ts). */
+function catLine(n: Night, text: string): void { say(n, 'stop', `The cat: “${text}”`); (n.catSay ??= []).push(text); }
+/** Kessler walks onto a stop: the cat's own stop pays him (and costs a little Guilt), the chapel it won't enter. */
+function catArrive(n: Night, kind: StopKind, here: boolean): void {
+  const cat = (n.run.cat ??= { steps: 0, loop: 0 });
+  if (kind === 'chapel' && !n.catChapel) { n.catChapel = true; say(n, 'stop', CAT_CHAPEL); (n.catSay ??= []).push(CAT_CHAPEL); }
+  if (!here || cat.loop >= n.run.loop) return;
+  cat.loop = n.run.loop; cat.steps++;
+  if (!cat.matched) { cat.matched = true; say(n, 'stop', CAT_MATCH); (n.catSay ??= []).push(CAT_MATCH); }
+  if (!cat.stash && n.run.loop >= CAT.stashLoop) {
+    cat.stash = true;
+    n.cash += CAT.stash; n.stats.cashEarned += CAT.stash;
+    const miss = (['vivian', 'whitcomb', 'deacon'] as const).find((id) => !n.run.sightings.some((x) => x.startsWith(`${id}@`)));
+    if (miss) { const p = SUSPECTS[miss].schedule[0]!.place; n.run.sightings.push(`${miss}@${p}`); }
+    catLine(n, CAT_STASH_LINE);
+    say(n, 'good', `$${CAT.stash} in a tobacco tin behind a loose brick${miss ? `, and a torn page of somebody's diary with ${SUSPECTS[miss].name}'s hours on it` : ''}.`);
+    return;
+  }
+  n.cash += CAT.gift; n.stats.cashEarned += CAT.gift;
+  n.run.guilt += CAT.followGuilt; // never shown
+  catLine(n, CAT_FOLLOW[(cat.steps - 1) % CAT_FOLLOW.length]!);
+}
 function int(n: Night, a: number, b: number): number { const [v, r] = nextInt(n.rng, a, b); n.rng = r; return v; }
 function addHeat(n: Night, d: number, why: string): void {
   const before = n.heat;
@@ -1069,7 +1110,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     encounter, deck: n.deck, rng: seedRng(`${n.seed}/${n.clock}/${roll}`), minutesLeft: NIGHT.minutes - n.clock,
     late: isLate(n), loop: n.run.loop, maxNerve: maxNerve(n), drawPerTurn: n.settings.draw, ambush: src === 'ambush', cash: n.cash,
     keepsakes: n.keepsakes, firstTurnNerve, memoryPlus: n.keepsakes.includes('clipping') ? NIGHT.clippingBonus : 0,
-    extraHand: [], guiltTier: guiltTier(n.run.guilt),
+    extraHand: [], guiltTier: guiltTier(n.run.guilt), ...(catTalks(n.run) ? { cat: true } : {}),
     ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
   };
@@ -1236,7 +1277,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   n.stats.stops++;
   say(n, 'walk', `Row ${row}, ${LANE_NAME[lane]}: ${STOP_NAME[stop.kind]}.`);
   if (dawnCheck(n)) return [];
-  if (stop.cat && (n.run.cat?.loop ?? 0) < n.run.loop) {
+  if (catTalks(n.run)) catArrive(n, stop.kind, !!stop.cat);
+  else if (stop.cat && !catSits(n.run) && (n.run.cat?.loop ?? 0) < n.run.loop) {
     const cat = (n.run.cat ??= { steps: 0, loop: 0 });
     cat.steps++; cat.loop = n.run.loop;
     if (cat.steps < CAT_STEPS) say(n, 'stop', CAT_LINES[cat.steps - 1] ?? CAT_LINES[0]!);

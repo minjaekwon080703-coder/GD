@@ -101,6 +101,22 @@ function cutout(map: THREE.Texture, w: number, h: number, opts: { emissive?: num
   m.castShadow = true; m.receiveShadow = true;
   return m;
 }
+/** The black cat (Dec 17): its body is a cutout that casts no shadow (one of the hints), and its eyes are their own
+ *  unlit layer, tinted by Guilt from --cat-eye (yellow to orange-red). tintCats() runs every frame. */
+const catEyes = new Set<THREE.MeshBasicMaterial>();
+let catEyeWas = '';
+function catCutout(w: number, h: number): THREE.Mesh {
+  const body = cutout(tex('game/props/cat-body.webp'), w, h); body.castShadow = false;
+  const mat = new THREE.MeshBasicMaterial({ map: tex('game/props/cat-eyes.webp'), transparent: true, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(catEyeWas || '#f0d228') });
+  const eyes = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); eyes.position.z = 0.004; body.add(eyes); catEyes.add(mat);
+  return body;
+}
+function tintCats(): boolean {
+  const c = document.documentElement.style.getPropertyValue('--cat-eye').trim();
+  if (!c || c === catEyeWas) return false;
+  catEyeWas = c; for (const m of catEyes) m.color.set(c);
+  return true;
+}
 /** Lay a cutout flat on the table at map pixels (x, y), turned by deg. */
 function layFlat(o: THREE.Object3D, x: number, y: number, deg: number, lift = 0.02): void {
   o.rotation.set(-Math.PI / 2, 0, -deg * Math.PI / 180);
@@ -220,7 +236,7 @@ export function installRoom(stage: HTMLElement): void {
       const g = new THREE.Group();
       g.add(card);
       if (el.classList.contains('has-cat')) {   // the stray: a small paper cat that wanders along the bottom of that stop's print
-        const cat = cutout(tex('game/props/cat.webp'), 0.36, 0.4); (cat.material as THREE.MeshStandardMaterial).color.copy(mat.color); cat.castShadow = false;
+        const cat = catCutout(0.36, 0.4); (cat.material as THREE.MeshStandardMaterial).color.copy(mat.color);
         const y0 = el.classList.contains('next') ? 0.2 : -0.3;
         cat.position.set(0.4, y0, 0.02); g.add(cat);
         nextCats.push({ cat, y0, seed: el.offsetLeft * 0.013 + el.offsetTop * 0.007 });
@@ -791,6 +807,12 @@ export function installRoom(stage: HTMLElement): void {
   looks.push({ obj: spike, name: 'A spike of receipts', line: 'Every one of them is somebody you were paid to watch.' });
   const winLook: (typeof looks)[number] = { obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.', play: () => anim(2600, (k) => { (win.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + there(k) * 9; carLight.intensity = there(k) * 55; carLight.position.x = -8 + k * 8; }) };
   looks.push(winLook);
+  // the black cat on the windowsill (Kessler's office only, Dec 17): it says tonight's tip again
+  const sillCat = catCutout(1.0, 1.11); sillCat.rotation.y = Math.PI; sillCat.position.set(-5.3, 1.5 + 0.56, WF - 0.3); scene.add(sillCat);
+  looks.push({ obj: sillCat, name: 'The black cat on the windowsill', get line(): string {
+    const tip = document.querySelector<HTMLElement>('.screen.night')?.dataset.cattip;
+    return tip ? `“${tip}”` : 'It watches the rain, or you. Its eyes catch the lamp.';
+  }, play: () => anim(900, (k) => { sillCat.rotation.z = Math.sin(k * Math.PI * 2) * 0.05; }) });
   // the night's weather shows in the window: slivers of rain, a pale sheet of fog, or nothing
   const WIN_LINE: Record<string, string> = { clear: 'A dry night. A car has been parked under that lamp since ten.', rain: 'Rain on the glass. A car has been parked under that lamp since ten.', fog: 'Fog off the bay. The lamp is a smudge, and the car under it is a guess.' };
   const rain = new THREE.Group(); rain.position.set(-4, 3.2, WF - 0.075); rain.visible = false; scene.add(rain);
@@ -1205,7 +1227,7 @@ export function installRoom(stage: HTMLElement): void {
   { const lab = cutout(paper(['1946', 'ABRAMS'], 1.1, 0.6, { size: 0.2 }), 1.1, 0.6); lab.position.set(0, 0.3, 0.02); tbox.add(lab); }
   pruittUses.push({ obj: tbox, name: 'The 1946 transcript, in its box', act: () => { anim(500, sway(tbox, 0.02)); openWhat('priddle-transcript'); } });
   const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
-  const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print'];
+  const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print', 'The black cat'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
   // Each hero's room its own walls, floor, door, window view and chair (person, Dec 11: "never use the same image for
   // objects"). Public-domain / CC0 photos from Wikimedia Commons (art/game/<hero>/room/SOURCES.md); Kessler keeps his.
@@ -1955,6 +1977,7 @@ export function installRoom(stage: HTMLElement): void {
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   function frame(now: number): void {
     requestAnimationFrame(frame);
+    if (tintCats()) dirty = true;
     const back = fpBack();
     const sScr = stopScr();
     const tears = !!stage.querySelector('#set > .bd-tear');

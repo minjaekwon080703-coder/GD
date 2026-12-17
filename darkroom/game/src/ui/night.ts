@@ -1,5 +1,7 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { CAT_SCENE } from '../data/cat';
+import { catHtml, pawHtml } from './cat';
 import { HEAT5, SIMPLE, heat5For } from '../data/simplify';
 import { pzPic } from './hero-pic';
 import { loyaltyTier } from '../data/ray-night';
@@ -16,7 +18,7 @@ import { JOHN, JOHN_STRANGER, JOHN_RIDDLES } from '../data/john-night';
 import { RAY_RIDDLES } from '../data/ray-night';
 import { NORA_RIDDLES } from '../data/nora-night';
 import { PRUITT_RIDDLES } from '../data/pruitt-night';
-import { RIDDLES, hot, stepNight } from '../engine/night';
+import { RIDDLES, catTalks, hot, stepNight } from '../engine/night';
 import { goalOf } from '../engine/pacing';
 import { activeRules } from '../data/rules';
 import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
@@ -578,17 +580,23 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
 }
 function sceneHtml(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: NightUi): string {
   const sc0 = sceneOf(n, k, at, u);
-  const lines = sc0.lines.map(([who, text]) => (who ? `<p class="n-say"><b>${esc(who)}:</b> ${esc(text)}</p>` : `<p class="n-narr">${esc(text)}</p>`)).join('');
+  // The black cat (Kessler, Dec 17) is at every ending choice: it knows what Crane will say before he says it, and it
+  // puts its paw on Burned, The new fixer and Silent dawn.
+  const cat = catTalks(n.run) ? CAT_SCENE[k as keyof typeof CAT_SCENE] : undefined;
+  if (cat) { if (k === 'crane') sc0.lines.unshift([CAT_WHO, cat.line]); else sc0.lines.push([CAT_WHO, cat.line]); }
+  const lines = sc0.lines.map(([who, text]) => (who ? `<p class="n-say${who === CAT_WHO ? ' cat' : ''}"><b>${esc(who)}:</b> ${esc(who === CAT_WHO ? `“${text}”` : text)}</p>` : `<p class="n-narr">${esc(text)}</p>`)).join('');
   // a pick that would end the case is marked, and the first click on it only asks "are you sure?"
   const picks = sc0.picks.map(([pick, text, what]) => {
     const ends = endsCase(n, pick), armed = ends && u?.endArm === pick;
     const warn = ends ? `<span class="ends-warn">${armed ? 'THIS ENDS THE CASE. CLICK AGAIN TO GO THROUGH WITH IT, OR PICK SOMETHING ELSE.' : 'THIS ENDS THE CASE'}</span>` : '';
-    return `<div class="row${ends ? ' ends' : ''}${armed ? ' armed' : ''}">${btn('n-scene', armed ? 'YES, END IT' : text, ` data-pick="${pick}"${ends ? ' data-ends="1"' : ''}`, 'big')}<span class="what">${esc(what)}${warn}</span></div>`;
+    const paw = !!cat?.paw.includes(pick);
+    return `<div class="row${ends ? ' ends' : ''}${armed ? ' armed' : ''}${paw ? ' cat-paw' : ''}">${paw ? pawHtml() : ''}${btn('n-scene', armed ? 'YES, END IT' : text, ` data-pick="${pick}"${ends ? ' data-ends="1"' : ''}`, 'big')}<span class="what">${esc(what)}${warn}</span></div>`;
   }).join('');
-  return `<div class="n-stop n-scene">${sc('headline', 286, 22, -2, label(sc0.head))}` +
+  return `<div class="n-stop n-scene${cat ? ' has-cat' : ''}">${sc('headline', 286, 22, -2, label(sc0.head))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(sc0.print)}" alt="">${PRINT[sc0.print] ? '' : `<b class="nm">${label(STOP_NAME[sc0.print] ?? 'The judge’s house')}</b>`}<span class="pin"></span></div>` +
-    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div></div>`;
+    `<div class="sheet n-sheet" style="left:286px;top:112px;width:690px"><div class="body">${lines}${picks}</div></div>${cat ? catHtml('n-cat') : ''}</div>`;
 }
+const CAT_WHO = 'The cat';
 
 // ------------------------------------------------------------ rewards and dawn
 function rewardHtml(n: Night, cards: { id: string; up?: boolean }[], why: string): string {
@@ -652,7 +660,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}" data-cattip="${esc(n.catTip ?? '')}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (m.m === 'map' ? goalHtml(n) : '') +
     (heat5For(n.run.hero) && n.heat > 0 ? `<div class="n-search" style="--h:${n.heat / HEAT5.max}" aria-hidden="true"><i></i></div>` : '') +

@@ -48,6 +48,7 @@ import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { catHtml, pawHtml, setCatEye } from './cat';
 import { knownHtml, tutorCheck } from './tutor';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
@@ -717,7 +718,7 @@ function handHtml(f: Fight, V: View): string {
     const v = cardView(c, f), p = fpSpot(i, n, wide), q = wide && n > 5 ? pickRows(i, n, FP.bottom - 300, FP.mid - 100) : null;
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span>${f.catPaw === c.uid ? pawHtml() : ''}</button>`;
   }).join('');
 }
 /** Picking from a big hand (round 3): two rows, the first half raised above the second, so no card hides another's name. */
@@ -748,7 +749,7 @@ function fpHandHtml(f: Fight): string {
     const v = cardView(c, f), p = fpSpot(i, n, wide), q = rows ? pickRows(i, n, FP.bottom - 300, FP.mid - 100) : null;
     const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
     return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span></button>`;
+      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 2}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span>${f.catPaw === c.uid ? pawHtml() : ''}</button>`;
   }).join('');
   if (!n) return '';
   if (rows) return `<div class="fp-hands fp-look-${FP_LOOK}">${cards}</div>`; // his hands let go of the fan while he picks from two rows
@@ -766,7 +767,7 @@ function fpHandHtml(f: Fight): string {
 function renderFight(s: Session): void {
   const V = look(s);
   updateSet(s.fight, V);
-  put('top', topHtml(s));
+  put('top', topHtml(s) + (s.fight.cat && s.fight.catDone ? catHtml('f-cat') : '')); // once it has spoken, the cat sits on the table's edge
   put('opp', oppHtml(s, V));
   put('me', meHtml(s));
   put('piles', pilesHtml(s.fight));
@@ -915,7 +916,7 @@ const tutKey = (f: Fight): string => (f.hero && f.hero !== 'kessler' ? `${f.hero
 function tutorialMaybe(s: Session): void {
   const kind = s.fight.kind;
   const seen = tutKey(s.fight);
-  if (!settings.tips || settings.seen[seen]) return;
+  if ((!settings.tips && !s.fight.cat) || settings.seen[seen]) return; // Kessler's game (the cat's): the coach always shows
   settings.seen[seen] = true; saveSettings();
   const key = ui.setKey;
   setTimeout(() => {
@@ -928,7 +929,7 @@ function tutHtml(f: Fight): string {
   return `<div class="coach" style="--x:${r[0]}px;--y:${r[1]}px;--w:${r[2]}px;--h:${r[3]}px"><div class="ring" style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>` +
     `<div class="sheet tutnote" style="left:${st[1][0]}px;top:${st[1][1]}px"><h3>${st[2]}</h3><p>${esc(st[3])}</p>` +
     `<div class="foot"><span>${ui.tut!.i + 1} OF ${steps.length}</span><span>` +
-    (last ? '' : '<span class="btnwrap"><button class="pbtn tiny off" data-act="tut-skip">SKIP</button></span> ') +
+    (last || f.cat ? '' : '<span class="btnwrap"><button class="pbtn tiny off" data-act="tut-skip">SKIP</button></span> ') +
     `<span class="btnwrap"><button class="pbtn" data-act="tut-next">${last ? 'GOT IT' : 'NEXT'}</button></span></span></div></div></div>`;
 }
 
@@ -1229,7 +1230,7 @@ function drawScreen(): void {
   document.documentElement.classList.toggle('boon-wait', ui.boonWait && ui.screen === 'night');
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ` fp${ui.sess.fight.stance ? ` stance-${ui.sess.fight.stance}` : ''}` : '') + lookClasses(); // interrogations are first person
   // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
-  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); } // full red at the worst tier
+  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); setCatEye(g); } // full red at the worst tier
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
@@ -1907,6 +1908,8 @@ function record(events: Event[]): number {
     // People remember failure: his changed opener, then their deja vu, as the fight opens.
     if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
     if (ev.t === 'oldSelf') window.setTimeout(() => toast(`<div class="oldself">${esc(ev.text)}</div>`, 4200), settings.motion ? 700 : 0);
+    // The black cat (Kessler): what it says when it puts its paw down, and the purr when you follow it.
+    if (ev.t === 'cat') window.setTimeout(() => toast(`<div class="f-catsay">${catHtml()}<p>${esc(ev.paid ? ev.text : `“${ev.text}”`)}</p></div>`, ev.paid ? 2600 : 4600), settings.motion ? 700 : 0);
   }
   return mark;
 }
@@ -2132,7 +2135,7 @@ function onClick(ev: MouseEvent): void {
     case 'set-full': fullScreen(n === 1); break;
     case 'help-tab': ui.helpTab = n; break;
     case 'tut-next': if (ui.tut && s && ++ui.tut.i >= tutSteps(s.fight, ui.tut.kind).length) ui.tut = null; break;
-    case 'tut-skip': ui.tut = null; break;
+    case 'tut-skip': if (!s?.fight.cat) ui.tut = null; break;
     case 'tut-again':
       settings.tips = true; settings.seen = {}; ui.overlay = null;
       if (s && ui.screen === 'fight' && !s.fight.outcome) { settings.seen[tutKey(s.fight)] = true; ui.tut = { kind: s.fight.kind, i: 0 }; }
@@ -2331,7 +2334,7 @@ export function startApp(): void {
     window.addEventListener('keydown', (ev) => {
       if (ev.key !== 'Escape') return;
       if (ui.overlay) { ui.overlay = null; ui.choice = null; }
-      else if (ui.tut) ui.tut = null;
+      else if (ui.tut) { if (!ui.sess?.fight.cat) ui.tut = null; } // Kessler's coach can't be skipped
       else if (ui.picking || ui.burning) { ui.picking = null; ui.burning = false; }
       else if (ui.night && !ui.dawn && (ui.screen === 'night' || ui.screen === 'fight')) { ui.overlay = 'pause'; ui.pauseBack = false; } // his notebook
       else return;

@@ -10,6 +10,7 @@ import './ui/select.css';
 import './ui/readable.css';
 import './ui/round2.css';
 import './ui/pacing.css';
+import './ui/cat.css';
 import './ui/replay.css';
 import './ui/round3.css';
 import './ui/paper-kit.css';

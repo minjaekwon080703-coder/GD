@@ -1,0 +1,38 @@
+/* The black cat (Dec 17): paper cutout, no shadow on the world, eyes lit by --cat-eye (set from Guilt in app.ts). */
+:root { --cat-eye: #f0d228; }
+.dcat { position: relative; display: inline-block; width: 150px; aspect-ratio: 324 / 360; pointer-events: none; }
+.dcat > img { display: block; width: 100%; height: 100%; }
+/* the glow sits on the outer i, the eye shape is the mask on the inner b (a filter on a masked box would be masked too) */
+.dcat-eyes { position: absolute; inset: 0; filter: drop-shadow(0 0 2px var(--cat-eye)) drop-shadow(0 0 5px var(--cat-eye)); animation: dcat-blink 9s infinite; }
+.dcat-eyes b { position: absolute; inset: 0; background: var(--cat-eye); transition: background 2.5s;
+  -webkit-mask: url(/game/props/cat-eyes.webp) center / 100% 100% no-repeat; mask: url(/game/props/cat-eyes.webp) center / 100% 100% no-repeat; }
+@keyframes dcat-blink { 0%, 95%, 100% { opacity: 1; } 96.5% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dcat-eyes, .dcat-paw { animation: none !important; } }
+
+/* the cat's scrap: black paper, its own words in pale type, the cat sitting at the left edge */
+.tutor-scrap.catsay { position: relative; color: #e9e1cf; padding: 26px 34px 20px 196px; rotate: 1deg; min-height: 170px;
+  border-image-source: url(/game/paper/cash-tag-black.webp); }
+.tutor-scrap.catsay p { color: #ece4d2; }
+.tutor-scrap.catsay p.narr { font-style: normal; color: #cfc6b2; }
+.tutor-scrap.catsay span { color: var(--cat-eye); }
+.tutor-scrap.catsay .dcat { position: absolute; left: 46px; bottom: 8px; width: 140px; }
+/* the phone's scrap: the usual tan paper, with who is speaking on top */
+.tutor-scrap.phone h4 { margin: 0 0 8px; font: 18px/20px 'Top Secret', monospace; letter-spacing: 2px; color: #7a1d18; }
+
+/* fights: it sits on the right of the table once it has spoken, and its paw rests on the card it likes */
+.f-cat { position: absolute; z-index: 30; left: 1128px; top: 300px; width: 124px; }
+.f-catsay { display: flex; gap: 14px; align-items: center; max-width: 600px; }
+.f-catsay .dcat { width: 84px; flex: none; }
+.f-catsay p { margin: 0; font: italic 24px/30px 'Courier Prime', 'Courier New', monospace; color: #ece4d2; }
+.f-slot .dcat-paw { position: absolute; z-index: 5; left: 72%; top: -104px; width: 64px; translate: -14px 0; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.7)); animation: dcat-paw .5s ease-out; }
+@keyframes dcat-paw { from { translate: -14px -40px; opacity: 0; } to { translate: -14px 0; opacity: 1; } }
+
+/* the ending choices: its paw on the pick it wants */
+.n-scene .row.cat-paw { position: relative; }
+.n-scene.has-cat .row { padding-left: 76px; }
+.n-scene .row.cat-paw .dcat-paw { position: absolute; left: 23px; top: -12px; width: 30px; rotate: -90deg; z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.n-scene .n-say.cat b { color: var(--cat-eye); }
+.n-scene .n-cat { position: absolute; left: 1096px; top: 318px; width: 110px; }
+
+/* the film strip of its three endings */
+.end-cat { display: block; width: 100%; }
