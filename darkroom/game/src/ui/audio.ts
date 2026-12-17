@@ -249,6 +249,12 @@ export function silence(): void {
 }
 
 const oneShots = new Set<AudioBufferSourceNode>();
+/** Cut every short sound still ringing or waiting to start (a cut scene skipped or closed); music and loops play on. */
+export function stopSfx(): void {
+  for (const s of oneShots) { try { s.stop(); } catch { /* fine */ } }
+  oneShots.clear();
+  hush++;
+}
 /** Goes up at each silence(), so a sound still loading from before it never plays after it. */
 let hush = 0;
 export interface SfxOpts {

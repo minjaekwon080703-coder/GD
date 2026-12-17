@@ -165,19 +165,22 @@ function open(): void {
 }
 function onKey(e: KeyboardEvent): void {
   if (!el) return;
+  if (!el.isConnected) { close(); return; } // the screen was redrawn under it: never keep holding the keys (qf Dec 17: map dead after a loop)
   if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); return; } // no skipping: Enter or a click, shot by shot
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopImmediatePropagation(); next(); return; }
   e.stopImmediatePropagation();
 }
 function next(): void {
   if (!el) return;
-  if (typing()) { finishAll(); return; }
+  if (typing()) { finishAll(); audio.stopSfx(); return; }
   if (at >= shots.length - 1) { if (el.classList.contains('ending')) close(); else { el.classList.add('ending'); audio.sfx('stamp'); } return; }
   at++;
+  audio.stopSfx();
   audio.sfx('reel', { vol: 0.5, rate: 1.2 });
   draw(false);
 }
 function close(): void {
+  audio.stopSfx();
   window.removeEventListener('keydown', onKey, true);
   const e = el; el = null;
   if (e) { e.classList.add('out'); window.setTimeout(() => e.remove(), 450); }

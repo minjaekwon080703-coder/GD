@@ -1682,6 +1682,7 @@ function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(type
 function dawnBegin(callOnly: boolean): void {
   const n = ui.night;
   if (!n) return;
+  craneDue = ''; // a 3:15 that struck in the night's last fight belongs to that night, not the next one
   const loop = callOnly ? n.run.loop : n.run.loop + 1, call = callFor(n, loop);
   ui.dawn = { ph: callOnly ? 'call' : 'six', n: 0, fast: false, rec: 'ring', text: tr(call.text), hint: call.hint, loop, callOnly, noHurry: !callOnly && n.run.loop === 1, place: placeOf(n), ...(!callOnly && loop >= 2 ? { boon: { show: false } } : {}) };
   ui.overlay = null;
@@ -1887,6 +1888,12 @@ function nightDo(action: NightAction): boolean {
     // 3:15 has just passed: say so once, across the whole board
     // a cut scene that waits for Enter (Dec 13); with motion off, the old notice across the board
     if (settings.motion) craneDue = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront' ? 'right in front of you' : 'wherever you are';
+    // qf Dec 17: if 3:15 struck as a fight opened (walking onto the pier sits the killer down at once), play it now, before the fight, not after
+    if (craneDue && n.mode.m === 'fight') {
+      const src = (n.mode as { src?: string }).src, pier = src === 'nobody' || src === 'killer';
+      const w = pier ? 'right in front of you' : craneDue;
+      craneDue = ''; playCrane(w, () => render(), pier ? n.run.hero ?? 'kessler' : undefined);
+    }
     else { ui.nui.crane = true; setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200); }
   }
   return true;
