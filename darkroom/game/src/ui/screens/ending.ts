@@ -262,7 +262,7 @@ const FRAMES: Record<EndingId, Frame[]> = {
     { at: 'hills', look: 'grayscale(1) brightness(.3)', line: 'The street. The lamp. I look for the place I was standing, and' },
   ],
   'too-many-loops': [
-    { at: 'table', look: 'brightness(.45)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'Seven nights. I had the sentence the whole time, and I never got it said.' },
+    { at: 'table', look: 'brightness(.45)', on: [['clock', 'left:34%;top:6%;width:32%']], line: 'Nine nights. I had the sentence the whole time, and I never got it said.' },
     { at: 'downtown', look: DIM, on: [['phone', 'left:58%;top:12%;width:34%;rotate:3deg']], line: 'Ten o’clock. The telephone doesn’t ring for me.' },
     { at: 'docks', look: DIM, line: 'Mickey is at my door before the rain starts. He knows where I’ll walk, who I’ll see and what I’ll say to them. He’s got it written down.' },
     { at: 'pub', look: DIM, line: 'Shaw: I can fix it, Walt. I’ve got all the time in the world. Sit down.' },

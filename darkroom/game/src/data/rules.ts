@@ -38,7 +38,12 @@ export const LADDER: { loop: number; rule: RuleDef }[] = [
   { loop: 2, rule: { id: 'patrols', name: 'PATROLS OUT', text: 'Somebody called it in. Every night now starts at Heat 1.', startHeat: 1 } },
   { loop: 3, rule: { id: 'late-crews', name: 'LATE CREWS', text: 'After 1:00 am the street crews are meaner: +6 Grit.', lateGrit: 6 } },
   { loop: 4, rule: { id: 'wary', name: 'SUSPECTS GET WARY', text: 'Anyone you have broken on an earlier night sits down ready: +8 Composure.', waryComposure: 8 } },
+  // Dec 17 (longer runs, 9 loops): two more rungs so loops 6 to 9 don't all play the same.
+  { loop: 6, rule: { id: 'shakedown', name: 'SHAKEDOWN', text: 'Word is out you are good for it. Pawn shop and diner prices are $2 higher, and street crews carry a third less cash.', prices: 2, streetCash: 0.67 } },
+  { loop: 8, rule: { id: 'two-cards', name: 'EVERYTHING AT ONCE', text: 'The whole city is on edge. Two tonight cards every night from now on.' } },
 ];
+/** From this loop a second tonight card is drawn as well (the EVERYTHING AT ONCE rung). */
+export const TWO_TONIGHT_FROM = 8;
 
 /** Tonight cards: one drawn at random at each dawn from loop 5 on (never the same as last night's). */
 export const TONIGHT: RuleDef[] = [
@@ -60,22 +65,26 @@ export const RULE_ENEMIES: Record<string, string[]> = {
 
 export const TONIGHT_FROM = 5;
 
-/** The rules on for this loop: the ladder so far, plus tonight's card. */
-export function activeRules(run: { loop: number; tonight?: string }): RuleDef[] {
+/** What the rules read from the run. */
+export interface RuleRun { loop: number; tonight?: string; tonight2?: string }
+
+/** The rules on for this loop: the ladder so far, plus tonight's card (two from loop 8). */
+export function activeRules(run: RuleRun): RuleDef[] {
   const out = LADDER.filter((l) => run.loop >= l.loop).map((l) => l.rule);
   if (run.loop >= TONIGHT_FROM && run.tonight && RULE[run.tonight]) out.push(RULE[run.tonight]!);
+  if (run.loop >= TWO_TONIGHT_FROM && run.tonight2 && RULE[run.tonight2]) out.push(RULE[run.tonight2]!);
   return out;
 }
-export const ruleOn = (run: { loop: number; tonight?: string }, id: string): boolean => activeRules(run).some((r) => r.id === id);
+export const ruleOn = (run: RuleRun, id: string): boolean => activeRules(run).some((r) => r.id === id);
 /** The rule this loop adds (the ladder's new step, or tonight's card), for the dawn and the murmur. */
-export function newRule(run: { loop: number; tonight?: string }): RuleDef | null {
+export function newRule(run: RuleRun): RuleDef | null {
   const step = LADDER.find((l) => l.loop === run.loop);
   if (step) return step.rule;
   return run.loop >= TONIGHT_FROM && run.tonight ? RULE[run.tonight] ?? null : null;
 }
 /** Sum (or product) of one field over the rules that are on. */
-export const ruleSum = (run: { loop: number; tonight?: string }, k: 'startHeat' | 'cash' | 'lateGrit' | 'waryComposure' | 'cross' | 'prices'): number =>
+export const ruleSum = (run: RuleRun, k: 'startHeat' | 'cash' | 'lateGrit' | 'waryComposure' | 'cross' | 'prices'): number =>
   activeRules(run).reduce((a, r) => a + (r[k] ?? 0), 0);
-export const ruleMul = (run: { loop: number; tonight?: string }, k: 'ambush' | 'streetCash'): number =>
+export const ruleMul = (run: RuleRun, k: 'ambush' | 'streetCash'): number =>
   activeRules(run).reduce((a, r) => a * (r[k] ?? 1), 1);
-export const ruleEnemies = (run: { loop: number; tonight?: string }): string[] => activeRules(run).flatMap((r) => RULE_ENEMIES[r.id] ?? []);
+export const ruleEnemies = (run: RuleRun): string[] => activeRules(run).flatMap((r) => RULE_ENEMIES[r.id] ?? []);

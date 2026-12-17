@@ -113,7 +113,7 @@ describe('each hero gets an engine and a finisher', () => {
     f = tweak(hand(f, rayId('Book him')), (g) => { g.chain = 6; g.enemies[0]!.hp = 500; });
     const h0 = hp(f);
     f = play(f, rayId('Book him'), { face: 's' });
-    expect(h0 - hp(f)).toBe(7 * 7 + 3); // a Strike adds 1 Chain first, and Strikes deal +1 per 2 Chain
+    expect(h0 - hp(f)).toBe(10 * 7 + 3); // a Strike adds 1 Chain first, and Strikes deal +1 per 2 Chain
     expect(f.chain).toBe(0);
   });
   it('Ray: Back on the beat returns the last card other side up', () => {
@@ -130,11 +130,11 @@ describe('each hero gets an engine and a finisher', () => {
     f = tweak(f, (g) => { g.enemies[0]!.owed = 3; g.enemies[0]!.queue = ['nightstick']; g.enemies[1]!.queue = ['grab']; });
     f = end(f);
     expect(f.enemies[0]!.owed).toBe(6);
-    f = tweak(hand(f, noraId('Call in the whole debt')), (g) => { g.nerve = 9; g.enemies[1]!.owed = 2; });
+    f = tweak(hand(f, noraId('Call in the whole debt')), (g) => { g.nerve = 9; g.enemies[1]!.owed = 2; g.enemies[0]!.hp = 500; g.enemies[1]!.hp = 500; });
     const a = hp(f, 0), b = hp(f, 1);
     f = play(f, noraId('Call in the whole debt'));
-    expect(a - hp(f, 0)).toBe(42);
-    expect(b - hp(f, 1)).toBe(14);
+    expect(a - hp(f, 0)).toBe(60); // Dec 17: 10 per mark (was 7)
+    expect(b - hp(f, 1)).toBe(20);
   });
   it('John: Last orders pays per Drink and sobers him up; Bottoms up boosts the next Strike', () => {
     let f = rich(begin({ hero: 'john', drink: 4, heat: 0, cards: Array(8).fill(johnId('Duck')) }));
@@ -143,7 +143,7 @@ describe('each hero gets an engine and a finisher', () => {
     expect(f.drink).toBe(6);
     const h0 = hp(f);
     f = play(f, johnId('Last orders'));
-    expect(h0 - hp(f)).toBe(7 * 6 + 3);
+    expect(h0 - hp(f)).toBe(10 * 6 + 4); // Dec 17: Last orders 10 a Drink, Bottoms up +4
     expect(f.drink).toBe(0);
   });
   it('Pruitt: Long cross keeps the line open once a turn; Back to the witness returns a Leading card for 0', () => {
@@ -168,5 +168,23 @@ describe('combo edge cases', () => {
     f = play(f, 'quick-hands'); f = play(f, 'jab'); f = play(f, 'jab');
     f = play(f, 'contact-sheet');
     expect(f.hand.length).toBeGreaterThan(0);
+  });
+});
+
+describe('a boss steadies after a big turn (Dec 17)', () => {
+  it('once a fight: past 40 in one turn the rest lands at half, for the rest of that turn only', () => {
+    const shaw = () => tweak(rich(begin({ encounter: 'shaw', cards: Array(8).fill('jab') })), (g) => { g.enemies[0]!.hp = 500; });
+    let f = hand(shaw(), 'jab', 'jab');
+    const h0 = hp(f); f = play(f, 'jab'); const d = h0 - hp(f);
+    expect(d).toBeGreaterThan(2);
+    f = tweak(hand(shaw(), 'jab', 'jab'), (g) => { g.enemies[0]!.hurtTurn = 38; });
+    const a = hp(f); f = play(f, 'jab');
+    expect(a - hp(f)).toBe(2 + Math.floor((d - 2) / 2));
+    const t = f.turn; expect(f.enemies[0]!.steadied).toBe(t);
+    const b = hp(f); f = play(f, 'jab');
+    expect(b - hp(f)).toBe(Math.floor(d / 2));
+    f = tweak(f, (g) => { g.turn += 1; g.enemies[0]!.hurtTurn = 60; }); // a later turn: full again, and never a second time
+    f = hand(f, 'jab'); const c = hp(f); f = play(f, 'jab');
+    expect(c - hp(f)).toBe(d);
   });
 });

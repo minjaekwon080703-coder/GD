@@ -15,7 +15,7 @@ describe('Iron Mike Coyle', () => {
   it('Coyle and a dockhand; another every 2 turns, never more than 3; beating Coyle ends it', () => {
     let f = begin({ encounter: 'coyle', cards: Array(30).fill('keep-cool') });
     expect(f.enemies.map((e) => e.def)).toEqual(['coyle', 'dockhand']);
-    expect(hp(f)).toBe(75);
+    expect(hp(f)).toBe(88);
     for (let t = 0; t < 8 && !f.outcome; t++) { f.minutesLost = 0; f = end(f); }
     expect(f.enemies.filter((e) => e.def === 'dockhand' && !e.gone).length).toBe(3);
     f.enemies[0]!.hp = 1;
@@ -78,7 +78,7 @@ describe('Mickey Shaw', () => {
     // his fight is on the precinct steps, at full Grit the first time
     const steps = go(visit(at(accused(night()), 330), 'precinct'), { t: 'scene', pick: 'fight' });
     expect(steps.fight!.enemies[0]!.def).toBe('shaw');
-    expect(steps.fight!.enemies[0]!.hp).toBe(80);
+    expect(steps.fight!.enemies[0]!.hp).toBe(90);
   });
 
   it('comes back +15 Grit each time, with your most-played cards as his moves', () => {
@@ -87,7 +87,7 @@ describe('Mickey Shaw', () => {
     n.run.shawMoves = ['jab', 'keep-cool'];
     let s = go(visit(at(accused(n), 330), 'precinct'), { t: 'scene', pick: 'fight' });
     const shaw = s.fight!.enemies[0]!;
-    expect(shaw.hp).toBe(80 + 30);
+    expect(shaw.hp).toBe(90 + 30);
     expect(shaw.cycle).toEqual(['stick', 'grapple', 'charge', 'mem-0', 'stick', 'grapple', 'charge', 'mem-1']);
     expect(shaw.moves.find((m) => m.id === 'mem-0')!.fx[0]).toMatchObject({ k: 'hit' });
     expect(shaw.moves.find((m) => m.id === 'mem-1')!.fx[0]).toMatchObject({ k: 'guard' });

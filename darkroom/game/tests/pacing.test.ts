@@ -31,7 +31,8 @@ describe('the goal line', () => {
     expect(goalOf(r, 0).text).toMatch(/^MEANS is thin\. Moreau holds it: the photo studio 10:00 to 1:00/); // ties: the slow pieces first
     expect(goalOf({ ...r, memories: ['how-i-did-it', 'when-i-did-it'] }, 0).text).toMatch(/^MOTIVE is thin\. Vivian holds it: the hotel bar 10:00 to 1:00/);
     expect(goalOf({ ...r, loop: 2, memories: ['why-i-did-it'], leads: { moreau: 1 } }, 0).text).toMatch(/^OPPORTUNITY/); // his lead isn't ripe till loop 5
-    expect(goalOf({ ...r, loop: 5, memories: ['why-i-did-it', 'when-i-did-it'], leads: { moreau: 1 } }, 0).text).toMatch(/Moreau is ready to give up the rest/);
+    expect(goalOf({ ...r, loop: 5, memories: ['why-i-did-it', 'when-i-did-it'], leads: { moreau: 1 } }, 0).text).toMatch(/break him again on loop 6/);
+    expect(goalOf({ ...r, loop: 6, memories: ['why-i-did-it', 'when-i-did-it'], leads: { moreau: 1 } }, 0).text).toMatch(/Moreau is ready to give up the rest/);
     expect(goalOf({ ...r, memories: ['why-i-did-it', 'how-i-did-it', 'when-i-did-it'] }, 0).text).toMatch(/Pin him/);
     expect(goalOf({ ...r, hero: 'ray' }, 0).text).toBe('');
   });
@@ -45,7 +46,12 @@ describe('the rule ladder and tonight cards', () => {
     const n5 = at(5), n6 = newNight({ ...n5.run, loop: 6 }, 'pace', SET);
     expect(TONIGHT.map((r) => r.id)).toContain(n5.run.tonight);
     expect(n6.run.tonight).not.toBe(n5.run.tonight);
-    expect(activeRules(n5.run).length).toBe(LADDER.length + 1);
+    expect(activeRules(n5.run).length).toBe(LADDER.filter((l) => l.loop <= 5).length + 1);
+    // Dec 17: loop 6 SHAKEDOWN; loop 8 two tonight cards, never the same one twice
+    expect(newRule({ loop: 6 })?.id).toBe('shakedown');
+    const n8 = newNight({ ...n5.run, loop: 8 }, 'pace8', SET);
+    expect(n8.run.tonight2).toBeDefined(); expect(n8.run.tonight2).not.toBe(n8.run.tonight);
+    expect(activeRules(n8.run).length).toBe(LADDER.length + 2);
     expect(at(4).run.tonight).toBeUndefined();
   });
   it('patrols: loop 2 starts at Heat 1; late crews: +6 Grit after 1:00', () => {

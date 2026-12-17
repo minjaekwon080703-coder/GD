@@ -465,6 +465,8 @@ export interface Enemy {
   lifted: number;
   /** Grit or Composure damage he has taken this turn (after told lies). */
   hurtTurn?: number;
+  /** A boss steadied this fight (Dec 17): the turn it happened, half damage for the rest of it. Once a fight. */
+  steadied?: number;
   gone: 'beaten' | 'fled' | null;
   /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
   rewind?: boolean;

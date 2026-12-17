@@ -24,6 +24,8 @@ export interface EnemyDef {
   openingLie?: string;
   /** A lawyer is already on the way: he walks out after this many turns, as [turns, when]. */
   lawyerAfter?: [number, When?][];
+  /** A boss (Dec 17): once a fight, after a big turn (FIGHT.steadyAt damage in one turn) he steadies and takes half damage for the rest of that turn. */
+  steady?: boolean;
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
   puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector';
@@ -166,8 +168,8 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   // ---- Ray Doyle's face-to-face with Kessler (Script - Ray Doyle, section 5; numbers DRAFT) ----
   // Five fixed lies, each caught by one of Ray's trail cards. Turn it round raises Word; he bolts on his 8th move (sim: 0 trail ~20% win, 3 ~63%, 7 ~95%).
   'kessler-f2f': {
-    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [95, 95], puppet: 'walt-t', usualTag: 'opportunity', openingLie: 'kf-desk',
-    cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['composes'], ['kf-water'], ['bolt'], ['kf-father'], ['stall-story']],
+    id: 'kessler-f2f', name: 'Walt Kessler', pool: 'composure', hp: [105, 105], puppet: 'walt-t', steady: true, usualTag: 'opportunity', openingLie: 'kf-desk',
+    cycle: [['kf-smoke'], ['deflect'], ['kf-knew'], ['turn-it-round'], ['kf-desk'], ['composes'], ['kf-water'], ['bolt'], ['kf-father'], ['stall-story'], ['kf-badge', { loop: 6 }]],
     moves: [
       { id: 'kf-smoke', name: "I don't smoke", kind: 'lie', lie: { id: 'kf-smoke', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
       { id: 'kf-knew', name: 'I never knew her', kind: 'lie', lie: { id: 'kf-knew', tag: 'motive', block: 10 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage' },
@@ -179,12 +181,13 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'turn-it-round', name: 'Turn it round', kind: 'other', fx: [{ k: 'word', n: 1 }, { k: 'stall', n: 3 }], text: 'Word +1, and a 3-minute Stall' },
       { id: 'composes', name: 'Coffee', kind: 'other', fx: [{ k: 'heal', n: 10 }], text: 'Gets back 10 Composure' },
       { id: 'bolt', name: 'Bolt', kind: 'other', fx: [{ k: 'bolt', turns: 3 }], text: 'He has somewhere to be: gone in 3 turns unless you break him' },
+      { id: 'kf-badge', name: 'Twenty years on the job', kind: 'lie', when: { loop: 6 }, lie: { id: 'kf-badge', tag: 'means', block: 14 }, fx: [], text: 'A Means lie. Once told, it blocks the next 14 damage' },
     ],
   },
   // ---- Nora Malone: cornering Dewey (Script - Nora Malone, section 5; numbers DRAFT) ----
   // Three lies; clam-up Stalls; he bolts for his boat. Puppet borrowed from the table nobodies until his own is made.
   dewey: {
-    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [60, 60], puppet: 'dewey', usualTag: 'motive', openingLie: 'dm-dead',
+    id: 'dewey', name: 'Dewey Malone', pool: 'composure', hp: [66, 66], puppet: 'dewey', steady: true, usualTag: 'motive', openingLie: 'dm-dead',
     cycle: [['dm-picture'], ['dm-nothing'], ['dm-left'], ['dm-candle'], ['dm-dead'], ['dm-mother'], ['bolt'], ['dm-nothing'], ['dm-picture']],
     moves: [
       { id: 'dm-dead', name: "Dewey Malone's dead", kind: 'lie', lie: { id: 'dm-dead', tag: 'opportunity', block: 10 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 10 damage' },
@@ -221,9 +224,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   deacon: {
-    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [70, 70], puppet: 'deacon', openingLie: 'sermon-motive',
+    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [80, 80], puppet: 'deacon', openingLie: 'sermon-motive', steady: true,
     traits: [['absolution', { loop: 5 }]],
-    cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage']],
+    cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage'], ['collection-plate', { loop: 6 }]],
     moves: [
       { id: 'sermon-motive', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-motive', tag: 'motive', block: 10, perGuard: 5 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
       { id: 'sermon-means', name: 'Sermon', kind: 'lie', lie: { id: 'sermon-means', tag: 'means', block: 10, perGuard: 5 }, fx: [], text: 'A Means lie. Once told, it blocks the next 10 damage, and 5 more for each bodyguard standing' },
@@ -231,6 +234,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'nod', name: 'Nod to the boys', kind: 'other', fx: [{ k: 'nod' }], text: 'Every bodyguard hits you this turn' },
       { id: 'pour', name: 'Pour a drink', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
       { id: 'leverage', name: 'Leverage', kind: 'other', fx: [{ k: 'give', card: 'doubt', to: 'deck' }], text: 'Adds a Doubt to your deck' },
+      { id: 'collection-plate', name: 'Collection plate', kind: 'other', when: { loop: 6 }, fx: [{ k: 'heal', n: 10 }, { k: 'give', card: 'doubt', to: 'hand', fades: true }], text: 'Gets back 10 Composure, and slides a Doubt into your hand' },
     ],
   },
   'nobody-1': nobody(1, 'A drunk'),
@@ -247,13 +251,15 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- the ending path (Gameplay.md: Iron Mike Coyle, Mickey Shaw; Concept v1.md: the final fight) ----
   coyle: {
-    id: 'coyle', name: 'Iron Mike Coyle', pool: 'grit', hp: [75, 75], puppet: 'coyle',
-    cycle: [['hook'], ['grip'], ['rally'], ['haymaker']],
+    id: 'coyle', name: 'Iron Mike Coyle', pool: 'grit', hp: [88, 88], puppet: 'coyle', steady: true,
+    cycle: [['hook'], ['grip'], ['rally'], ['haymaker'], ['cargo-hook', { loop: 6 }]],
     moves: [
       { id: 'hook', name: 'Hook', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
       { id: 'grip', name: 'Iron grip', kind: 'grab', fx: [hit(5), { k: 'lock', n: 1 }], text: "5 minutes, and one card in your next hand can't be played" },
       { id: 'rally', name: 'Rally', kind: 'other', fx: [{ k: 'rally', n: 2 }], text: "Every dockhand's Swing costs 2 more minutes this turn" },
       { id: 'haymaker', name: 'Haymaker', kind: 'swing', fx: [hit(15, { wound: true })], text: '15 minutes and a Wound' },
+      // Dec 17 (longer runs): from loop 6 he has learned your rhythm.
+      { id: 'cargo-hook', name: 'Cargo hook', kind: 'swing', when: { loop: 6 }, fx: [hit(10, { wound: true }), { k: 'lock', n: 1 }], text: "10 minutes and a Wound, and one card in your next hand can't be played" },
     ],
   },
   dockhand: {
@@ -262,18 +268,19 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // Shaw keeps his own scaling: +15 Grit each time he comes back (night.ts), not the +10% a loop.
   shaw: {
-    id: 'shaw', name: 'Mickey Shaw', pool: 'grit', hp: [80, 80], puppet: 'shaw', noLoop: true,
-    cycle: [['stick'], ['grapple'], ['charge']],
+    id: 'shaw', name: 'Mickey Shaw', pool: 'grit', hp: [90, 90], puppet: 'shaw', noLoop: true, steady: true,
+    cycle: [['stick'], ['grapple'], ['charge'], ['by-the-book', { loop: 6 }]],
     moves: [
       { id: 'stick', name: 'Nightstick', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
       { id: 'grapple', name: 'Grapple', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
       { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(12, { wound: true })], text: '12 minutes and a Wound' },
+      { id: 'by-the-book', name: 'By the book', kind: 'other', when: { loop: 6 }, fx: [{ k: 'heal', n: 12 }, { k: 'heat', n: 1 }], text: 'Gets back 12 Grit, and +1 Heat' },
     ],
   },
   // His old self, phase 1 (Denial): his moves are the twelve lies Kessler told all game (Story.md, The lies he tells).
   // DRAFT (invented): Composure 80, every denial blocks 10, a Lean in Stall after every two.
   'old-self-denial': {
-    id: 'old-self-denial', name: 'His old self', pool: 'composure', hp: [80, 80], puppet: 'old-self-t', noLoop: true, openingLie: 'deny-1',
+    id: 'old-self-denial', name: 'His old self', pool: 'composure', hp: [90, 90], puppet: 'old-self-t', noLoop: true, openingLie: 'deny-1', // no steady: the Accusation must land whole
     cycle: [['deny-1'], ['deny-2'], ['lean-in'], ['deny-3'], ['deny-4'], ['lean-in'], ['deny-5'], ['deny-6'], ['lean-in'], ['deny-7'], ['deny-8'], ['lean-in'], ['deny-9'], ['deny-10'], ['lean-in'], ['deny-11'], ['deny-12'], ['lean-in']],
     moves: [
       ...([
@@ -288,7 +295,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   // Phase 2 (Anger): he fights the way Kessler used to. Every Dirty card played tonight joins his cycle (night.ts).
   // DRAFT (invented): Grit 100 and these three moves.
   'old-self-anger': {
-    id: 'old-self-anger', name: 'His old self', pool: 'grit', hp: [100, 100], puppet: 'old-self', noLoop: true,
+    id: 'old-self-anger', name: 'His old self', pool: 'grit', hp: [112, 112], puppet: 'old-self', noLoop: true, steady: true,
     cycle: [['jab'], ['lean-on'], ['rough']],
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },

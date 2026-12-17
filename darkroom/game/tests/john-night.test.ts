@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NIGHT } from '../src/data/night';
 import { heroItems, johnRoute, newNight, newRun, nextNight, stepNight, type Night } from '../src/engine/night';
 import { JOHN_STARTING_DECK } from '../src/data/john';
 import { JOHN, JOHN_ITEMS } from '../src/data/john-night';
@@ -138,7 +139,7 @@ describe("John Doe's night", () => {
   });
 
   it('ends at the last loop as Too many loops', () => {
-    const r = newRun('john'); r.loop = 7;
+    const r = newRun('john'); r.loop = NIGHT.loopLimit;
     const n = { ...newNight(r, 'last', SET), cash: 0 };
     const s = go(n, { t: 'wait' });
     expect(s.ending).toBe('john-too-many-loops');

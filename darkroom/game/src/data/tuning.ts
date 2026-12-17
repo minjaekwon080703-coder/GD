@@ -21,6 +21,7 @@ export const FIGHT = {
   lateJoinOdds: 20, // DRAFT (invented): weight of an after-1:00 move that "joins the mix"
   counterpunch: 4, // Washed-up boxer: minutes per Strike past your 2nd in a turn
   vigPerTurn: 2, // Collector: his hits grow this much every turn
+  steadyAt: 40, // Dec 17 combos: a boss who takes this much in one turn steadies (once a fight): half damage for the rest of that turn
   friskBack: 10, // Vice sergeant: hurt him this much in one turn to get your card back
   timedTurns: 5, // timed fights: turns before the target gets away (encounters can set their own)
   bleedMinutes: 2,

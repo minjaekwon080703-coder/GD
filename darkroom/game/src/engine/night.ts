@@ -12,7 +12,7 @@ import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, mergeStops, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
-import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM } from '../data/rules';
+import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM, TWO_TONIGHT_FROM } from '../data/rules';
 import { CAP_BOSS, CAP_TALK, goalOf, stopIs } from './pacing';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
 import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, SHAW_REMEMBERS, CRANE_DIED, type Failure } from '../data/remember';
@@ -72,6 +72,8 @@ export interface Run {
   deadCard?: string;
   /** Cards remembered from dead nights (Dec 13, 2026): one picked at each dawn joins every starting deck after, up to 3 (the oldest goes). */
   kept?: string[];
+  /** Which kept cards are sharpened (upgraded), in the same order as kept (Dec 17: combos build over the case). */
+  keptUp?: boolean[];
   /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
   office?: Riddle[];
   /** People remember failure: the last time someone beat him, by who ('enc:<id>' for street crews), and on which loop. */
@@ -86,6 +88,8 @@ export interface Run {
   leads?: Record<string, number>;
   /** Loop pacing (Dec 13): tonight's random rule card (loop 5 on), and the stray clues pinned to the case board. */
   tonight?: string;
+  /** The second tonight card, from loop 8 (Dec 17). */
+  tonight2?: string;
   loose?: string[];
   /** The murmur tutorial's lines already said, once per save (data/tutorial.ts). */
   taught?: string[];
@@ -502,6 +506,8 @@ export interface NightStats {
 }
 
 export interface Night {
+  /** A kept card was sharpened this dawn (one a morning, Dec 17). */
+  keptSharpened?: boolean;
   seed: string;
   /** Tonight's weather, seen from the office window (Gameplay.md, Weather at the window). */
   weather: Weather;
@@ -610,6 +616,7 @@ export type NightAction =
   | { t: 'item'; id: string }
   | { t: 'wait' }
   | { t: 'keepDead'; uid: number | null }
+  | { t: 'sharpenKept'; i: number }
   | { t: 'riddle'; which: Riddle; answer?: string }
   | { t: 'sideNote'; id?: string }
   | { t: 'dial'; number: string }
@@ -724,7 +731,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 || SIMPLE.noWeather ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
-    deck: [...startDeck(run), ...(run.kept ?? [])].map((id, i) => ({ uid: i + 1, id })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
+    deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] }))].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
     keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
@@ -772,7 +779,12 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (n.run.loop >= TONIGHT_FROM) {
     const pool = TONIGHT.filter((r) => r.id !== run.tonight);
     n.run.tonight = pool[nextInt(seedRng(`${seed}/tonight${run.loop}`), 0, pool.length - 1)[0]]!.id;
-  } else delete n.run.tonight;
+    // From loop 8 (EVERYTHING AT ONCE): a second card, never the first one or last night's second.
+    if (n.run.loop >= TWO_TONIGHT_FROM) {
+      const pool2 = TONIGHT.filter((r) => r.id !== n.run.tonight && r.id !== run.tonight2);
+      n.run.tonight2 = pool2[nextInt(seedRng(`${seed}/tonight2${run.loop}`), 0, pool2.length - 1)[0]]!.id;
+    } else delete n.run.tonight2;
+  } else { delete n.run.tonight; delete n.run.tonight2; }
   for (const r of activeRules(n.run)) {
     if (r.startHeat) n.heat = Math.max(n.heat, heatStep(r.startHeat, heat5For(run.hero)));
     if (r.cash) n.cash = Math.max(0, n.cash + r.cash);
@@ -3334,6 +3346,19 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   switch (n.mode.m) {
     case 'scene': return fail('Choose first');
     case 'over': {
+      if (action.t === 'sharpenKept') {
+        // Dec 17 (combos over the case): once a dawn, sharpen one kept card for good.
+        if (n.keptSharpened) return fail('One a morning');
+        const id = n.run.kept?.[action.i];
+        if (!id || !CARDS[id] || CARDS[id]!.canUpgrade === false) return fail("That one can't be sharpened");
+        const up = [...(n.run.keptUp ?? [])];
+        while (up.length < (n.run.kept?.length ?? 0)) up.push(false);
+        if (up[action.i]) return fail('Already sharp');
+        up[action.i] = true;
+        n.run.keptUp = up; n.keptSharpened = true;
+        say(n, 'good', `Sharpened for good: ${CARDS[id]!.name}.`);
+        return done();
+      }
       if (action.t !== 'keepDead') return fail('The night is over');
       // A card from a dead night: one card of tonight's deck comes round again tomorrow.
       if (action.uid === null) return done();
@@ -3341,8 +3366,11 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       if (!c || !canKeepDead(c)) return fail('That one goes back with the rest');
       // Kept (Dec 13, 2026): it joins every starting deck from tomorrow on. Up to 3; a fourth pushes out the oldest.
       const kept = [...(n.run.kept ?? []), c.id];
+      const up = [...(n.run.keptUp ?? [])]; while (up.length < kept.length - 1) up.push(false);
+      up.push(!!c.up); // a card sharpened tonight stays sharp
       const gone = kept.length > NIGHT.keptMax ? kept.shift() : undefined;
-      n.run.kept = kept;
+      if (gone) up.shift();
+      n.run.kept = kept; n.run.keptUp = up;
       say(n, 'good', `Kept: ${CARDS[c.id]!.name} starts every night with me from now on.${gone ? ` ${CARDS[gone]!.name} doesn't.` : ''}`);
       return done();
     }

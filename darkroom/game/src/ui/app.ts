@@ -1572,6 +1572,15 @@ if (import.meta.env.DEV) {
   w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
   w.__drFight = (enc: string, seed = '7'): void => { dev.encounter = enc as never; beginFight(seed); render(); dealIn(); };
 }
+// Dev builds only: the dawn KEEP screen with two kept cards, to see SHARPEN ONE FOR GOOD (Dec 17).
+if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drKeep = (): void => {
+  startNight(false);
+  const n = ui.night!;
+  n.run.kept = ['haymaker', 'cold-stare']; n.run.keptUp = [false, false];
+  for (const id of ['hook', 'body-shot', 'cold-stare', 'brace']) n.deck.push({ uid: n.nextUid++, id });
+  nightDo({ t: 'dev', do: 'dawn' } as never);
+  ui.screen = 'night'; dawnBegin(false); dawnEnter('keep'); render();
+};
 // Dev builds only: jump straight to a reward screen (for screenshots).
 if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drReward = (): void => {
   startNight(false);
@@ -2251,6 +2260,7 @@ function onClick(ev: MouseEvent): void {
     case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); else if (ui.boonWait && ui.boonLeave && el.dataset.id) boonRoom('remove', el.dataset.id); break;
     case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') ui.boonLeave = true; else boonRoom(b); break; }
     case 'dead-sel': { if (ui.dawn?.ph === 'keep') { const u = Number(el.dataset.uid); ui.dawn.keepSel = ui.dawn.keepSel === u ? undefined : u; audio.sfx('stamp'); } break; }
+    case 'kept-sharpen': { if (ui.dawn?.ph === 'keep' && nightDo({ t: 'sharpenKept', i: Number(el.dataset.i) })) audio.sfx('stamp'); break; }
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

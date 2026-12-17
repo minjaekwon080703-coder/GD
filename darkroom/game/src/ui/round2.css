@@ -107,3 +107,10 @@
 .f-dig .pbtn i { position: absolute; left: 36px; width: 76px; top: 56px; padding: 3px 0; text-align: center; background: #a3191a; color: #fff; font: 800 15px/18px 'Courier Prime', monospace; letter-spacing: 1px; }
 .f-dig .pbtn.off { filter: grayscale(1) brightness(.7) drop-shadow(3px 5px 3px rgba(0,0,0,.7)); }
 .f-dig { rotate: -4deg; }
+
+/* Dec 17: sharpen one kept card for good each morning (combos over the case) */
+.keepdead .kd-count { white-space: nowrap; }
+.keepdead .kd-sharpen { position: absolute; left: 140px; top: 260px; white-space: nowrap; display: flex; gap: 12px; align-items: center; font: 18px/22px 'Top Secret', 'Courier New', monospace; color: #e8e2d4; letter-spacing: 1px; }
+.keepdead .kd-sharpen span { white-space: nowrap; }
+.keepdead .kd-sharpen button { white-space: nowrap; padding: 6px 12px 3px; border: 0; cursor: pointer; background: #e8e2d4; color: #151515; font: inherit; rotate: -1deg; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.keepdead .kd-sharpen button:hover { background: #fff; }

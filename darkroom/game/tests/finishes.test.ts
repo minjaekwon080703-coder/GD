@@ -88,11 +88,23 @@ describe('a card from a dead night', () => {
     expect(n.run.kept).toEqual(['tire-iron']);
     const m = nextNight(n, 'dead2');
     expect(m.deck.filter((c) => c.id === 'tire-iron').length).toBe(1);
-    expect(m.deck.find((c) => c.id === 'tire-iron')!.up).toBeUndefined(); // plain side
+    expect(m.deck.find((c) => c.id === 'tire-iron')!.up).toBe(true); // sharpened tonight, it stays sharp (Dec 17)
     m.run.kept = ['jab', 'jab', 'tire-iron'];
     let o = go(m, { t: 'dev', do: 'dawn' }); o.deck.push({ uid: 81, id: 'haymaker' });
     o = go(o, { t: 'keepDead', uid: 81 });
     expect(o.run.kept).toEqual(['jab', 'tire-iron', 'haymaker']);
+    expect(o.run.keptUp).toEqual([false, false, false]);
+  });
+  it('one kept card a morning is sharpened for good (Dec 17)', async () => {
+    const { nextNight } = await import('../src/engine/night');
+    let n = night('sharp'); n.run.kept = ['jab', 'haymaker'];
+    n = go(n, { t: 'dev', do: 'dawn' });
+    n = go(n, { t: 'sharpenKept', i: 1 });
+    expect(n.run.keptUp).toEqual([false, true]);
+    expect(bad(n, { t: 'sharpenKept', i: 0 })).not.toBe(''); // one a morning
+    const m = nextNight(n, 'sharp2');
+    expect(m.deck.find((c) => c.id === 'haymaker')!.up).toBe(true);
+    expect(m.keptSharpened).toBeUndefined();
   });
 });
 
