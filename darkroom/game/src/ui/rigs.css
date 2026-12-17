@@ -3718,9 +3718,9 @@
 .rig-boxer .g-legN{transform-origin:456px 520px;rotate:-6deg}
 .rig-boxer .g-shinN{transform-origin:462px 712px;rotate:3deg}
 .rig-boxer .g-torso{transform-origin:428px 505px;rotate:0deg}
-.rig-boxer .g-fu{transform-origin:320px 326px;rotate:22deg}
-.rig-boxer .g-ff{transform-origin:308px 470px;rotate:112deg}
-.rig-boxer .g-fh{transform-origin:304px 608px;rotate:-20deg}
+.rig-boxer .g-fu{transform-origin:320px 326px;rotate:34deg}
+.rig-boxer .g-ff{transform-origin:308px 470px;rotate:96deg}
+.rig-boxer .g-fh{transform-origin:304px 608px;rotate:-18deg}
 .rig-boxer .g-head{transform-origin:428px 264px;rotate:0deg}
 .rig-boxer .g-nu{transform-origin:510px 326px;rotate:18deg}
 .rig-boxer .g-nf{transform-origin:522px 470px;rotate:124deg}
@@ -3731,7 +3731,7 @@
 .rig-boxer .g-torso{animation:i-torso--boxer 3.2s ease-in-out 0s infinite}
 @keyframes i-head--boxer{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
 .rig-boxer .g-head{animation:i-head--boxer 4.6s ease-in-out -.6s infinite}
-@keyframes i-fu--boxer{0%,100%{rotate:22deg}50%{rotate:24deg}}
+@keyframes i-fu--boxer{0%,100%{rotate:34deg}50%{rotate:36deg}}
 .rig-boxer .g-fu{animation:i-fu--boxer 3.2s ease-in-out -.4s infinite}
 @keyframes i-nu--boxer{0%,100%{rotate:18deg}50%{rotate:16deg}}
 .rig-boxer .g-nu{animation:i-nu--boxer 3.2s ease-in-out -.9s infinite}
@@ -3747,9 +3747,9 @@
 .rig-boxer .mv-swing .g-shinN{animation:swing-shinN--boxer 1.1s cubic-bezier(.3,.6,.3,1) 1}
 @keyframes swing-torso--boxer{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-swing .g-torso{animation:swing-torso--boxer 1.1s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes swing-fu--boxer{0%{rotate:22deg;--lift:0.0px}28%{rotate:14deg;--lift:0.7px}46%,62%{rotate:-24deg;--lift:4.1px}100%{rotate:22deg;--lift:0.0px}}
+@keyframes swing-fu--boxer{0%{rotate:34deg;--lift:0.0px}28%{rotate:14deg;--lift:1.8px}46%,62%{rotate:-24deg;--lift:5.2px}100%{rotate:34deg;--lift:0.0px}}
 .rig-boxer .mv-swing .g-fu{animation:swing-fu--boxer 1.1s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes swing-ff--boxer{0%{rotate:112deg;--lift:0.0px}28%{rotate:20deg;--lift:7.0px}46%,62%{rotate:-30deg;--lift:7.0px}100%{rotate:112deg;--lift:0.0px}}
+@keyframes swing-ff--boxer{0%{rotate:96deg;--lift:0.0px}28%{rotate:20deg;--lift:6.8px}46%,62%{rotate:-30deg;--lift:7.0px}100%{rotate:96deg;--lift:0.0px}}
 .rig-boxer .mv-swing .g-ff{animation:swing-ff--boxer 1.1s cubic-bezier(.3,.6,.3,1) 1}
 @keyframes swing-head--boxer{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-swing .g-head{animation:swing-head--boxer 1.1s cubic-bezier(.3,.6,.3,1) 1}
@@ -3771,9 +3771,9 @@
 .rig-boxer .mv-grab .g-shinN{animation:grab-shinN--boxer 1.4s ease-in-out 1}
 @keyframes grab-torso--boxer{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-grab .g-torso{animation:grab-torso--boxer 1.4s ease-in-out 1}
-@keyframes grab-fu--boxer{0%{rotate:22deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:2.7px}58%,80%{rotate:10deg;--lift:1.1px}100%{rotate:22deg;--lift:0.0px}}
+@keyframes grab-fu--boxer{0%{rotate:34deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:3.8px}58%,80%{rotate:10deg;--lift:2.2px}100%{rotate:34deg;--lift:0.0px}}
 .rig-boxer .mv-grab .g-fu{animation:grab-fu--boxer 1.4s ease-in-out 1}
-@keyframes grab-ff--boxer{0%{rotate:112deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:7.0px}58%,80%{rotate:18deg;--lift:7.0px}100%{rotate:112deg;--lift:0.0px}}
+@keyframes grab-ff--boxer{0%{rotate:96deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:7.0px}58%,80%{rotate:18deg;--lift:7.0px}100%{rotate:96deg;--lift:0.0px}}
 .rig-boxer .mv-grab .g-ff{animation:grab-ff--boxer 1.4s ease-in-out 1}
 @keyframes grab-head--boxer{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-grab .g-head{animation:grab-head--boxer 1.4s ease-in-out 1}
@@ -3795,9 +3795,9 @@
 .rig-boxer .mv-hit .g-shinN{animation:hit-shinN--boxer .9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes hit-torso--boxer{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-hit .g-torso{animation:hit-torso--boxer .9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-fu--boxer{0%{rotate:22deg;--lift:0.0px}18%{rotate:-30deg;--lift:4.7px}50%{rotate:22deg;--lift:0.0px}100%{rotate:22deg;--lift:0.0px}}
+@keyframes hit-fu--boxer{0%{rotate:34deg;--lift:0.0px}18%{rotate:-30deg;--lift:5.8px}50%{rotate:34deg;--lift:0.0px}100%{rotate:34deg;--lift:0.0px}}
 .rig-boxer .mv-hit .g-fu{animation:hit-fu--boxer .9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-ff--boxer{0%{rotate:112deg;--lift:0.0px}18%{rotate:-40deg;--lift:7.0px}50%{rotate:112deg;--lift:0.0px}100%{rotate:112deg;--lift:0.0px}}
+@keyframes hit-ff--boxer{0%{rotate:96deg;--lift:0.0px}18%{rotate:-40deg;--lift:7.0px}50%{rotate:96deg;--lift:0.0px}100%{rotate:96deg;--lift:0.0px}}
 .rig-boxer .mv-hit .g-ff{animation:hit-ff--boxer .9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes hit-head--boxer{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
 .rig-boxer .mv-hit .g-head{animation:hit-head--boxer .9s cubic-bezier(.2,.7,.3,1) 1}
