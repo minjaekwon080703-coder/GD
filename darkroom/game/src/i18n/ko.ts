@@ -4,3 +4,6 @@
 // Translation rules and fixed words: docs/Korean glossary (project files darkroom/korean/).
 const parts = import.meta.glob<Record<string, string>>('./ko/*.json', { eager: true, import: 'default' });
 export const KO: Record<string, string> = Object.assign({}, ...Object.keys(parts).sort().map((k) => parts[k]!));
+// The Korean fonts come in this same file, as text, so Korean adds one file to the game link, not six
+// (the link is near its file cap). Their font files are inlined too (INLINE_FONTS in vite.config.ts).
+export { default as KO_CSS } from './ko-fonts.css?inline';

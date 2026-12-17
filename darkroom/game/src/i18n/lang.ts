@@ -67,7 +67,8 @@ function build(d: Dict): void {
 export function loadLang(): Promise<void> {
   if (lang === 'en') return Promise.resolve();
   if (!loading) {
-    loading = Promise.all([import('./ko'), import('./ko-fonts.css')]).then(async ([m]) => {
+    loading = import('./ko').then(async (m) => {
+      const st = document.createElement('style'); st.textContent = m.KO_CSS; document.head.appendChild(st);
       build(m.KO);
       // the 3D room draws its paper slips once and keeps them: the Korean letters must be in before the first one
       const fams = ["'Courier Prime'", "'Reenie Beanie'", "'Top Secret'", "'Boston Traffic'", "'28 Days Later'"];

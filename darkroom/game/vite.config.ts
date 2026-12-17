@@ -33,7 +33,7 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   // the real paper for the cash tag, the button tabs and END TURN's stamp (Dec 17)
   'game/paper/tab.webp', 'game/paper/cash-tag.webp', 'game/paper/stamp-rules.webp', 'game/paper/index-card.webp', 'game/paper/tab-red.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
-const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
+const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2', 'ko-type.woff2', 'ko-hand.woff2', 'ko-stamp.woff2', 'ko-marker.woff2'];
 function inlineSmall(list: string[]): Plugin {
   const uri = (f: string) => `data:image/${f.endsWith('.png') ? 'png' : 'webp'};base64,` + readFileSync(new URL('../art/' + f, import.meta.url)).toString('base64');
   // CSS urls come out as ../game/x.webp (dist/assets is one folder down): take the ../ or ./ with the path, or the data URL breaks
