@@ -3828,3 +3828,120 @@
 @keyframes scrap--boxer{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-boxer .g,.rig-boxer .pc,.rig-boxer .scrap,.rig-boxer .fib,.rig-boxer .fib-h,.rig-boxer .glint,.rig-boxer .prop{animation:none !important}}
 @media (prefers-reduced-motion: reduce){.rig-boxer .pz,.rig-boxer .pz *{animation:none !important}}
+/* ---- Puppet-shutterbug ---- */
+.rig-shutter .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-shutter .g-legF{transform-origin:402px 520px;rotate:2deg}
+.rig-shutter .g-shinF{transform-origin:398px 712px;rotate:-1deg}
+.rig-shutter .g-legN{transform-origin:456px 520px;rotate:-3deg}
+.rig-shutter .g-shinN{transform-origin:462px 712px;rotate:2deg}
+.rig-shutter .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-shutter .g-fu{transform-origin:320px 326px;rotate:4deg}
+.rig-shutter .g-ff{transform-origin:308px 470px;rotate:6deg}
+.rig-shutter .g-fh{transform-origin:304px 608px;rotate:0deg}
+.rig-shutter .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-shutter .g-nu{transform-origin:510px 326px;rotate:2deg}
+.rig-shutter .g-nf{transform-origin:522px 470px;rotate:4deg}
+.rig-shutter .g-nh{transform-origin:520px 608px;rotate:0deg}
+@keyframes i-root--shutter{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-shutter .g-root{animation:i-root--shutter 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--shutter{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-shutter .g-torso{animation:i-torso--shutter 3.2s ease-in-out 0s infinite}
+@keyframes i-head--shutter{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-shutter .g-head{animation:i-head--shutter 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--shutter{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-shutter .g-fu{animation:i-fu--shutter 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--shutter{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-shutter .g-nu{animation:i-nu--shutter 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--shutter{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-shutter .g-nh{animation:i-nh--shutter 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--shutter{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-legF{animation:swing-legF--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--shutter{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-shinF{animation:swing-shinF--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--shutter{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-legN{animation:swing-legN--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--shutter{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-shinN{animation:swing-shinN--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--shutter{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-torso{animation:swing-torso--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--shutter{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-fu{animation:swing-fu--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--shutter{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-ff{animation:swing-ff--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--shutter{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-head{animation:swing-head--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--shutter{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-nu{animation:swing-nu--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--shutter{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-nf{animation:swing-nf--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--shutter{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-swing .g-nh{animation:swing-nh--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--shutter{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-shutter .mv-swing .g-root{animation:swing-root--shutter 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--shutter{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-legF{animation:grab-legF--shutter 1.4s ease-in-out 1}
+@keyframes grab-shinF--shutter{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-shinF{animation:grab-shinF--shutter 1.4s ease-in-out 1}
+@keyframes grab-legN--shutter{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-legN{animation:grab-legN--shutter 1.4s ease-in-out 1}
+@keyframes grab-shinN--shutter{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-shinN{animation:grab-shinN--shutter 1.4s ease-in-out 1}
+@keyframes grab-torso--shutter{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-torso{animation:grab-torso--shutter 1.4s ease-in-out 1}
+@keyframes grab-fu--shutter{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-fu{animation:grab-fu--shutter 1.4s ease-in-out 1}
+@keyframes grab-ff--shutter{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-ff{animation:grab-ff--shutter 1.4s ease-in-out 1}
+@keyframes grab-head--shutter{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-head{animation:grab-head--shutter 1.4s ease-in-out 1}
+@keyframes grab-nu--shutter{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-nu{animation:grab-nu--shutter 1.4s ease-in-out 1}
+@keyframes grab-nf--shutter{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-nf{animation:grab-nf--shutter 1.4s ease-in-out 1}
+@keyframes grab-nh--shutter{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-grab .g-nh{animation:grab-nh--shutter 1.4s ease-in-out 1}
+@keyframes grab-root--shutter{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-shutter .mv-grab .g-root{animation:grab-root--shutter 1.4s ease-in-out 1}
+@keyframes hit-legF--shutter{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-legF{animation:hit-legF--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--shutter{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-shinF{animation:hit-shinF--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--shutter{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-legN{animation:hit-legN--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--shutter{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-shinN{animation:hit-shinN--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--shutter{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-torso{animation:hit-torso--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--shutter{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-fu{animation:hit-fu--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--shutter{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-ff{animation:hit-ff--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--shutter{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-head{animation:hit-head--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--shutter{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-nu{animation:hit-nu--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--shutter{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-shutter .mv-hit .g-nf{animation:hit-nf--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--shutter{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-shutter .mv-hit .g-root{animation:hit-root--shutter .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-shutter .pf-swing,.rig-shutter .pf-open{opacity:0}
+.rig-shutter .mv-swing .pf-fist{animation:swing-fist--shutter 1.1s linear 1}
+.rig-shutter .mv-swing .pf-swing{animation:swing-sw--shutter 1.1s linear 1}
+@keyframes swing-fist--shutter{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--shutter{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-shutter .mv-grab .pf-fist{animation:grab-fist--shutter 1.4s linear 1}
+.rig-shutter .mv-grab .pf-open{animation:grab-open--shutter 1.4s linear 1}
+@keyframes grab-fist--shutter{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--shutter{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-shutter .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-shutter .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-shutter .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-shutter .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-shutter .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-shutter .scraps{position:absolute;inset:0}
+.rig-shutter .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-shutter .mv-hit .scrap,.rig-shutter .crack .scrap{animation:scrap--shutter .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--shutter{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-shutter .g,.rig-shutter .pc,.rig-shutter .scrap,.rig-shutter .fib,.rig-shutter .fib-h,.rig-shutter .glint,.rig-shutter .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-shutter .pz,.rig-shutter .pz *{animation:none !important}}

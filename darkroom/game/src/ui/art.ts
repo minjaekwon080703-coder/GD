@@ -38,6 +38,7 @@ const QUIET: Anim = { move: '', ms: 700, land: 350 };
 const BOARD_MOVE: Record<string, Record<string, string>> = {
   'hired-muscle': { shove: 'shove', 'wind-up': 'windup', swing: 'swing', 'bear-hug': 'bearhug', charge: 'shove' },
   pickpocket: { lift: 'lift', jab: 'jab', trip: 'trip', run: 'run' },
+  'shutterbug': { flashbulb: 'grab', elbow: 'swing', snap: 'grab' },
   'washed-up-boxer': { jab: 'swing', 'one-two': 'swing', clinch: 'grab', haymaker: 'swing' },
   'knife-man': { cut: 'cut', feint: 'feint', lunge: 'lunge', twist: 'twist' },
   uniform: { nightstick: 'stick', grab: 'cuffs', 'call-it-in': 'backup' },

@@ -26,7 +26,7 @@ export interface EnemyDef {
   lawyerAfter?: [number, When?][];
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter';
 }
 
 export interface EncounterDef {
@@ -318,7 +318,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['counterpunch', {}]],
   },
   shutterbug: {
-    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'placeholder',
+    id: 'shutterbug', name: 'Shutterbug', pool: 'grit', hp: [24, 32], puppet: 'shutter',
     moves: [
       { id: 'flashbulb', name: 'Flashbulb', kind: 'other', fx: [{ k: 'flash', n: 1 }], text: 'Blinded: your next hand is 1 card short' },
       { id: 'elbow', name: 'Elbow', kind: 'swing', fx: [hit(5)], text: '5 minutes' },
