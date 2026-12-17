@@ -77,6 +77,8 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const g = goalOf({ loop, memories: [...c.mems], leads, clues: { set: SETUP } }, 0);
     const ripe = g.who && (g.who === 'vivian' || leads[g.who] === undefined || leads[g.who]! + Number(process.env.GAP ?? NIGHT.leadGap) <= loop);
     want = ripe ? [g.who!] : [];
+    // LADDER=1 (simplify, Dec 17): loop 1 is Moreau's night only (the other suspects come out on loop 2).
+    if (process.env.LADDER === '1' && loop === 1) want = want.includes('moreau') || !want.length ? ['moreau'] : ['moreau'];
   }
   const plan: string[] = [];
   const STREET = streetFor(loop, seed);

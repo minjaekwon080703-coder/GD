@@ -14,6 +14,7 @@ import './ui/replay.css';
 import './ui/round3.css';
 import './ui/paper-kit.css';
 import './ui/identity.css';
+import './ui/simplify.css';
 import { startApp } from './ui/app';
 
 startApp();

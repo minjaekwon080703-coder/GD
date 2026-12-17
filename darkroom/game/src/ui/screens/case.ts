@@ -1,3 +1,4 @@
+import { SIMPLE } from '../../data/simplify';
 import { NIGHT } from '../../data/night';
 // The case board (board: Screen-case-board): the cork with the seven photographs, the three clue
 // cards as you earn them, and the WHO slot. With two clues one photograph is left to pin; with
@@ -83,7 +84,11 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   let extra = '';
   for (const [k, [id, name]] of Object.entries(LEAD)) {
     if (have.includes(k) || leads[id] === undefined) continue;
-    extra += `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again${k === 'opp' ? ' (or tail the killer home)' : ''} on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
+    const ph = SUS[id]?.src;
+    // simplify part 6: the lead is shown, not told: half his photo, torn, with the loop to come back stamped on it
+    extra += SIMPLE.shortTutor && ph
+      ? `<div class="case-lead torn" style="left:${CLX[k]! + 6}px;top:540px" title="A lead, not the clue yet. Break ${name.toLowerCase()} again on loop ${leads[id]! + NIGHT.leadGap} or later${k === 'opp' ? ', or tail the killer home' : ''}."><img src="${ph}" alt=""><em>LOOP ${leads[id]! + NIGHT.leadGap}</em></div>`
+      : `<div class="case-lead" style="left:${CLX[k]! + 6}px;top:556px"><b>A LEAD</b>Break ${name} again${k === 'opp' ? ' (or tail the killer home)' : ''} on loop ${leads[id]! + NIGHT.leadGap} or later.</div>`;
   }
   // loose ends (Dec 13): stray clues from street fights and the phone, pinned to the board
   if (loose.length) extra += `<div class="case-loose"><b>LOOSE ENDS</b>${loose.slice(-4).map((t) => `<div>${t.replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
