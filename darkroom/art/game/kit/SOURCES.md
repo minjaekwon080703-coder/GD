@@ -69,5 +69,5 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 A collage from four public-domain photos on Wikimedia Commons (redone Dec 17) (cut and printed by puppets/opponents/cut.py, rig_boxer.py):
 - head: "Man with homemade pipe, Washington, D.C.8a03075v.jpg" (FSA/OWI, Library of Congress, public domain)
 - chest and trunks: "Bobby Fuller, boxer, ca. 1945 - photograph by Phil Ward (4328871377).jpg" (no known restrictions)
-- arms and gloves: "Max Schmeling NYWTS.jpg" (as above)
-- trunks, legs and boots: "South African boxer Fred) Storbeck LCCN2014691152.jpg" (Bain News Service, public domain)
+- arms and gloves: "Max Schmeling NYWTS.jpg" (New York World-Telegram & Sun collection, Library of Congress, no known restrictions)
+- legs and boots: "South African boxer Fred) Storbeck LCCN2014691152.jpg" (Bain News Service, public domain)
