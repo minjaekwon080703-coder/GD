@@ -61,7 +61,7 @@ function dropOthers(): Plugin {
       for (const d of OTHERS) rmSync(new URL(d, out), { recursive: true, force: true });
       for (const f of OTHERS_FILES) rmSync(new URL(f, out), { force: true });
       const page = new URL('index.html', out);
-      writeFileSync(page, readFileSync(page, 'utf8').replace('<title>Darkroom</title>', '<title>Darkroom: Kessler</title>'));
+      writeFileSync(page, readFileSync(page, 'utf8').replace(/<title>Darkroom<\/title>(\s*<meta name="claude:search"[^>]*>)?/, '<title>Darkroom: Kessler</title>\n    <meta name="claude:search" content="Darkroom: Kessler is a noir deckbuilding game set in 1948. You play Inspector Walter Kessler through the nights before an innocent man is executed at dawn, walking a 3D paper-cutout office, picking stops on a night map and fighting with photograph cards. This version plays Kessler&#39;s case only." />'));
     },
   };
 }
