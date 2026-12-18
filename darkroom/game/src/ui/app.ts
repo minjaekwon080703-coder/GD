@@ -48,7 +48,7 @@ import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
 import { goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
-import { catHtml, pawHtml, setCatEye } from './cat';
+import { catHtml, pawHtml, setCatEye, type CatPose } from './cat';
 import { knownHtml, tutorCheck } from './tutor';
 import { teachFight } from './teach';
 import { SET } from './set';
@@ -765,10 +765,27 @@ function fpHandHtml(f: Fight): string {
   return `<div class="fp-hands fp-look-${FP_LOOK}">${end(0, -1)}${cards}${end(n - 1, 1)}</div>`;
 }
 
+/** The fight cat (Dec 18): it walks in, sits a turn or two (its paw on a card, if it has one), walks off and comes
+ * back (engine catWalk). Its html only changes when it arrives, changes pose or leaves, so the walk plays once. */
+let fcat: { key: string; mode: '' | 'in' | 'stay' | 'out'; poses: CatPose[] } = { key: '', mode: '', poses: [] };
+function fightCatHtml(s: Session): string {
+  const f = s.fight, key = `${s.no}`;
+  if (fcat.key !== key) fcat = { key, mode: '', poses: [] };
+  const poses: CatPose[] = f.catPaw != null ? ['beckon'] : ['side', 'back', 'front'];
+  if (f.cat && f.catHere) {
+    if (fcat.mode === '' || fcat.mode === 'out') fcat.mode = 'in';
+    else if (String(poses) !== String(fcat.poses)) fcat.mode = 'stay';
+    fcat.poses = poses;
+  } else if (fcat.mode === 'in' || fcat.mode === 'stay') fcat.mode = 'out';
+  if (!fcat.mode) return '';
+  return catHtml(`f-cat f-cat-${fcat.mode}${settings.motion ? '' : ' still'}`, fcat.poses.length > 1 ? fcat.poses : fcat.poses[0]);
+}
+
 function renderFight(s: Session): void {
   const V = look(s);
   updateSet(s.fight, V);
-  put('top', topHtml(s) + (s.fight.cat && s.fight.catDone ? catHtml('f-cat', s.fight.catPaw != null ? 'beckon' : ['side', 'back', 'front']) : '')); // once it has spoken, the cat sits on the table's edge
+  put('top', topHtml(s));
+  put('fcat', fightCatHtml(s)); // the cat walks onto the table's edge now and then, and off again
   put('opp', oppHtml(s, V));
   put('me', meHtml(s));
   put('piles', pilesHtml(s.fight));
@@ -1254,7 +1271,7 @@ function drawScreen(): void {
     setEl.style.setProperty('--torn', nm?.m === 'fight' && nm.src === 'final' && boss ? (nm.stage * 3 + (1 - Math.max(0, boss.hp) / boss.maxHp) * 3).toFixed(2) : '0');
     setEl.className = over ? 'dim' : '';
     if (over) {
-      for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
+      for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand']) put(name, '');
       if (fxEl.firstChild) { fxEl.innerHTML = ''; ui.flying = {}; } // no stamps left hanging over the result
       syncOpps(s.fight, null, false);
       put('screen', resultHtml(s));
@@ -1271,7 +1288,7 @@ function drawScreen(): void {
   } else {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
-    for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
+    for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand']) put(name, '');
     put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow, ui.endF) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }

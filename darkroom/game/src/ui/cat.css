@@ -35,7 +35,25 @@
 .tutor-scrap.phone h4 { margin: 0 0 8px; font: 18px/20px 'Top Secret', monospace; letter-spacing: 2px; color: #7a1d18; }
 
 /* fights: it sits on the right of the table once it has spoken, and its paw rests on the card it likes */
+/* Dec 18: it comes and goes. It walks in from the right edge (flipped to face left, a paper waddle), turns round,
+   and later walks off to the right the way it came. The html only changes when it arrives, changes pose or leaves. */
 .f-cat { position: absolute; z-index: 30; left: 1160px; top: 340px; width: 84px; }
+.f-cat-in { animation: fcat-in 2.2s ease-out both; }
+.f-cat-out { animation: fcat-out 2s ease-in both; }
+.f-cat.still { animation-duration: .01s; }
+@keyframes fcat-in {
+  0% { translate: 210px 0; scale: -1 1; rotate: 0deg; }
+  12% { rotate: -5deg; } 24% { rotate: 4deg; } 36% { rotate: -5deg; } 48% { rotate: 4deg; } 60% { rotate: -4deg; } 72% { rotate: 2deg; }
+  80% { translate: 0 0; scale: -1 1; rotate: 0deg; }
+  90%, 100% { translate: 0 0; scale: 1 1; rotate: 0deg; }
+}
+@keyframes fcat-out {
+  0%, 10% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  22% { rotate: 5deg; } 34% { rotate: -4deg; } 46% { rotate: 5deg; } 58% { rotate: -4deg; } 70% { rotate: 4deg; }
+  85% { opacity: 1; }
+  100% { translate: 210px 0; rotate: 0deg; opacity: 0; }
+}
+
 .f-catsay { display: flex; gap: 14px; align-items: center; max-width: 600px; }
 .f-catsay .dcat { width: 60px; flex: none; }
 .f-catsay p { margin: 0; font: italic 24px/30px 'Courier Prime', 'Courier New', monospace; color: #ece4d2; }
