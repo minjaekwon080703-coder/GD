@@ -38,6 +38,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'peek': return { kind: 'you', text: `You see ${who(ev.enemy)}'s next moves` };
     case 'cash': return { kind: ev.n < 0 ? 'bad' : 'good', text: `${ev.why}: ${ev.n < 0 ? '-' : '+'}$${Math.abs(ev.n)}` };
     case 'heat': return ev.n < 0 ? { kind: 'good', text: `${ev.why}: Heat ${ev.n}` } : { kind: 'bad', text: `${ev.why}: Heat +${ev.n}` };
+    case 'shakes': return { kind: 'bad', text: `${ev.why}: the shakes. ${ev.n} less Nerve next turn` };
     case 'guilt': return null; // hidden from players (the test panel shows the total)
     case 'joined': return { kind: 'bad', text: `${ev.name} joins the fight` };
     case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };

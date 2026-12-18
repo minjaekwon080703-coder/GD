@@ -1515,6 +1515,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'locked') at(Math.max(last, cursor), () => kstamp('HELD DOWN', 'word grey'));
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
     else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
+    else if (ev.t === 'shakes') at(impact + 120, () => kstamp(`SHAKES -${ev.n} NERVE`, 'word', 1));
     else if (ev.t === 'fled') show(impact, {}, [ev.enemy, { gone: 'fled' }]);
     else if (ev.t === 'joined') {
       const e = foe(ev.enemy);

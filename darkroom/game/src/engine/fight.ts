@@ -926,6 +926,9 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
 
   if (r.def.timeCost) lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events);
+  // Dirty prices (Dec 18): the shakes cost Nerve next turn; Heat goes on the night's meter (0-5 for Kessler, so it counts double here).
+  if (r.def.shakes) { f.nerveNext = (f.nerveNext ?? 0) - r.def.shakes; events.push({ t: 'shakes', n: r.def.shakes, why: r.def.name }); }
+  if (r.def.heatCost) { f.heat += r.def.heatCost * (!f.hero || f.hero === 'kessler' ? 2 : 1); events.push({ t: 'heat', n: r.def.heatCost, why: r.def.name }); }
   // Sell out: another real card from the hand burns to pay for it.
   if (r.kw.sellOut) {
     const sold = f.hand.find((h) => h.uid === action.picks?.[0]);
@@ -1898,7 +1901,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.dug = false;
   f.cluesThisTurn = 0;
   f.returned = {}; f.freeNow = []; f.cheaperNow = {}; f.returnBonus = {}; f.doubleNext = 0; f.strikeBoost = 0;
-  f.nerve = f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0);
+  f.nerve = Math.max(0, f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0));
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
   if (f.hero === 'john') f.soberTurn = 0;
@@ -1976,6 +1979,8 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (locked.length) events.push({ t: 'locked', uids: locked });
 
   if (f.debt) { lose(f, f.debt, 0, 'Borrowed time', events); f.debt = 0; }
+  // A Dirty habit's price, every turn it stays in play (Brass knuckles).
+  for (const h of f.habitsPlayed) { const d = resolveInst(h).def; if (d.tick) lose(f, d.tick, 0, `${d.name}'s cost`, events); }
   if (f.hero !== 'john') oldSelfVoice(f, events);
   fire(f, 'turnStart', events);
   syncFaces(f);

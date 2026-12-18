@@ -282,6 +282,12 @@ export interface CardDef {
   tag?: Tag;
   /** Minutes paid to play it (printed as a clock stamp). */
   timeCost?: number;
+  /** Dirty price (Dec 18): Nerve lost next turn when played (printed as a shaking-hand stamp). */
+  shakes?: number;
+  /** Dirty price: Heat on the 0-5 meter when played (printed as a HEAT stamp). */
+  heatCost?: number;
+  /** Dirty price for a habit: minutes lost at the start of every turn while it is in play (printed as a clock stamp with /TURN). */
+  tick?: number;
   /** Costs 1 less for every `every` of this counter. */
   costLess?: { c: Counter; every: number };
   kw?: Keywords;
@@ -802,6 +808,7 @@ export type Event =
   | { t: 'peek'; enemy: number; seen: number }
   | { t: 'cash'; n: number; why: string }
   | { t: 'heat'; n: number; why: string }
+  | { t: 'shakes'; n: number; why: string } // a Dirty card's price: Nerve lost next turn
   | { t: 'guilt'; n: number; why: string }
   | { t: 'joined'; enemy: number; name: string }
   | { t: 'fled'; enemy: number }
