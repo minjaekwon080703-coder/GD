@@ -18,7 +18,7 @@ export const CAT = {
   /** Its suggestions come less often (Dec 18): the share of fights it offers one at all, and on a turn with no Dirty
    *  card in hand the odds it points at a clean one anyway (otherwise it waits). */
   suggestOdds: 55,
-  cleanOdds: 15,
+  cleanOdds: 10,
   /** Its first gift: the tobacco tin behind the loose brick, the first time you follow it from this loop on. */
   stashLoop: 2,
   stash: 30,
