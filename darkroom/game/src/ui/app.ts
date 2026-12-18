@@ -31,7 +31,7 @@ import { holders, stampsNow, ENDINGS, boonCash, boonsFor, newNight, newRun, next
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
-import { backHtml, frontHtml, placeOf, testPlace, type Place } from './backdrops';
+import { backHtml, frontHtml, placeArt, placeOf, testPlace, type Place } from './backdrops';
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, setCardHero } from './card';
 import { SIMPLE, plainWords } from '../data/simplify';
@@ -75,7 +75,8 @@ import { stanceOf } from '../data/stances';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
-import { playCrane, playFlashback } from './cut';
+import { DEFEAT_KEYS, playCrane, playDefeat, playFlashback } from './cut';
+import { playPhase } from './phase';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
 import { beat, finishAll, typeNew, typing } from './typer';
@@ -314,6 +315,7 @@ function syncOpps(f: Fight, V: View | null, walk: boolean): void {
     const opp = el.firstElementChild as HTMLElement;
     const want = gone === 'fled' || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
     for (const c of ['down-walk', 'down-fall', 'down-slump']) opp.classList.toggle(c, c === want);
+    opp.classList.toggle('phased', !!e.phased && !gone); // Dec 18: a boss in his second gear glows red
   });
   setEl.querySelector('#rig-k')?.classList.toggle('down', (V ? V.over : f.outcome) === 'knockedOut');
 }
@@ -1651,6 +1653,12 @@ function settle(): void {
     : walked ? `[${SHE.has(src) ? 'SHE' : 'HE'} WALKED]${heat > 0 ? ` [+${heat} HEAT]` : ''} [WARNED]`
     : r.outcome === 'knockedOut' ? `[KNOCKED OUT] [+${FIGHT.knockoutSleep} MIN]`
     : cashGain < 0 ? `[HE RAN] [-$${-cashGain}]` : '[THEY SCATTERED]';
+  // Dec 18: a boss or a suspect went down: a short cut scene first (the screen after it waits underneath)
+  if (r.outcome === 'won' && !r.paidOff && settings.motion) {
+    const who = f.encounter.startsWith('nobody-') ? 'nobody' : f.encounter === 'deacon-back' ? 'deacon' : f.encounter === 'shaw-patrol' ? 'shaw' : f.encounter;
+    const art = placeArt(s.place);
+    if (DEFEAT_KEYS.includes(who) && who !== 'shaw' || f.encounter === 'shaw-patrol') playDefeat(who, art.room || art.place, [street ? '[WON]' : '[BROKE]', ...(prize ? ['[A CLUE]'] : [])], () => render());
+  }
   ui.after = {
     place: s.place, stamp, none: r.outcome !== 'won', stand: r.outcome === 'knockedOut' && street,
     cashGain, heat, clue: prize ? { tag: CLUE_TAG[prize]!, text: `${CARDS[prize]?.name ?? prize}. Yours to keep, loop after loop.` } : null,
@@ -1986,6 +1994,7 @@ function reportSince(s: Session, mark: number): void {
 function act(action: FightAction, slotOf: Slot | null): boolean {
   const s = ui.sess!;
   const before = snapshot(s);
+  const phased0 = new Set(s.fight.enemies.filter((e) => e.phased).map((e) => e.key));
   let res: { state: Fight; events: Event[]; error?: string };
   if (ui.night) {
     const step = stepNight(ui.night, { t: 'fight', a: action });
@@ -1996,6 +2005,12 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
   if (res.error) { toast(esc(res.error)); return false; }
   s.fight = res.state;
   const mark = record(res.events);
+  // Dec 18: a boss just changed gear: stop the fight for a cut-in, so nobody misses it
+  const turned = res.state.enemies.find((e) => e.phased && !phased0.has(e.key) && !e.gone);
+  if (turned) {
+    const def = ENEMIES[turned.def], p2 = def?.phase2;
+    if (p2) window.setTimeout(() => playPhase(turned.name, p2.line, [...new Set(turned.cycle ?? [])].map((id) => turned.moves.find((m) => m.id === id)?.name ?? id), !!def.she, () => render()), settings.motion ? 700 : 0);
+  }
   if (action.t === 'lighter') {
     audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn');
     // burn one, draw one: once the fire has the old card, a fresh one slides in from the envelope (held.ts, Dec 18)

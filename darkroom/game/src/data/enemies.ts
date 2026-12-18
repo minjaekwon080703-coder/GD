@@ -28,6 +28,11 @@ export interface EnemyDef {
   steady?: boolean;
   /** No +10% a loop (Shaw keeps his own scaling; the final boss doesn't scale by loop). */
   noLoop?: boolean;
+  /** Dec 18 (the person: suspects and bosses with unique moves and high difficulty): at half Grit or Composure the
+   *  boss changes gear once: the rest of the fight runs on this cycle, and the line is shown. */
+  phase2?: { cycle: [string, When?][]; line: string };
+  /** She, not he (Vivian), for the lines the fight writes about her. */
+  she?: boolean;
   puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector';
 }
 
@@ -60,9 +65,18 @@ const NOBODY_MOVES: MoveRow[] = [
   { id: 'bolt', name: 'Bolt', kind: 'other', odds: 30, when: { untilLoop: 5 }, fx: [{ k: 'bolt', turns: 2 }], text: 'He gets away in 2 turns unless you break him first' },
   { id: 'bolt-fast', name: 'Bolt', kind: 'other', odds: 30, when: { loop: 5 }, fx: [{ k: 'bolt', turns: 1 }], text: 'He knows the way out: he gets away next turn unless you break him first' },
   // 'Shout for help' (a dock thug running into an interrogation) was cut in the round 3 playtest: a killer calling backup across the table read wrong.
+  // Dec 18 (the person: the nobody is a boss too): the cold water, the wrong man, and the knife he still has on him.
+  { id: 'cold-water', name: 'Stares at the water', kind: 'stall', fx: [{ k: 'stall', n: 7 }], text: 'A Stall: 7 minutes' },
+  { id: 'wrong-man', name: 'You\u2019ve got the wrong man', kind: 'lie', lie: { id: 'wrong-man', tag: 'motive', block: 10 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 10 damage' },
+  { id: 'small-reason', name: 'It wasn\u2019t about him', kind: 'other', fx: [{ k: 'give', card: 'regret', to: 'hand', fades: true }, { k: 'heal', n: 6 }], text: 'A Deep wound in your hand for this fight, and he gets back 6 Composure' },
+  { id: 'the-knife', name: 'The knife', kind: 'swing', fx: [hit(9, { wound: true })], text: '9 minutes and a Wound' },
+  { id: 'make-a-break', name: 'Make a break for it', kind: 'other', fx: [{ k: 'bolt', turns: 4 }], text: 'He goes for the end of the pier: gone in 4 turns unless you break him first' },
 ];
 const nobody = (n: 1 | 2 | 3 | 4 | 5, name: string): EnemyDef => ({
-  id: `nobody-${n}`, name, pool: 'composure', hp: [24, 24], puppet: `nob${n}`, usualTag: 'opportunity', openingLie: 'home-all-night', moves: NOBODY_MOVES,
+  // Dec 18: a boss now (was Composure 24, picking by odds): a fixed cycle you can read, and at half he turns dangerous.
+  id: `nobody-${n}`, name, pool: 'composure', hp: [52, 52], puppet: `nob${n}`, usualTag: 'opportunity', openingLie: 'home-all-night', moves: NOBODY_MOVES, steady: true,
+  cycle: [['home-all-night'], ['cold-water'], ['wrong-man'], ['small-reason']],
+  phase2: { cycle: [['the-knife'], ['make-a-break'], ['wrong-man'], ['the-knife'], ['clam-up']], line: 'His hand goes inside his coat. It comes out with a knife.' },
 });
 export const NOBODIES = ['nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5'] as const;
 
@@ -155,9 +169,15 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   moreau: {
-    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [36, 36], puppet: 'moreau-t', usualTag: 'means', crackAt: 3, openingLie: 'small-lie',
+    // Dec 18 (boss pass): Composure 52 (was 36), a cycle you can read, and from loop 2 a second gear at half.
+    id: 'moreau', name: 'Felix Moreau', pool: 'composure', hp: [52, 52], puppet: 'moreau-t', usualTag: 'means', crackAt: 3, openingLie: 'small-lie', steady: true,
     traits: [['toldBefore', { loop: 5 }]],
+    cycle: [['small-lie'], ['fuss'], ['pop-the-flash'], ['fake-alibi'], ['burn-the-negatives', { loop: 3 }]],
+    phase2: { cycle: [['lawyer', { loop: 2 }], ['fake-alibi', { loop: 2 }], ['pop-the-flash', { loop: 2 }], ['burn-it-all', { loop: 2 }], ['fake-alibi', { loop: 2 }], ['fuss', { loop: 2 }]],
+      line: 'He stops fussing with the trays. "I\u2019d like my lawyer now, please."' },
     moves: [
+      { id: 'pop-the-flash', name: 'Pop the flash', kind: 'other', fx: [{ k: 'flash', n: 1 }], text: 'A flashbulb in your eyes: your next hand is 1 card short' },
+      { id: 'burn-it-all', name: 'Burn it all', kind: 'stall', fx: [{ k: 'stall', n: 8 }, { k: 'evidenceTax', n: 1 }], text: 'A Stall: 8 minutes, and Evidence cards cost 1 more next turn' },
       { id: 'small-lie', name: 'Small lie', kind: 'lie', odds: 45, lie: { id: 'small-lie', tag: 'means', block: 4 }, fx: [], text: 'A Means lie. Once told, it blocks the next 4 damage' },
       { id: 'fake-alibi', name: 'Fake alibi', kind: 'lie', odds: 20, lie: { id: 'fake-alibi', tag: 'means', block: 8 }, fx: [], text: 'A Means lie. Once told, it blocks the next 8 damage' },
       { id: 'fuss', name: 'Fuss with the trays', kind: 'stall', odds: 20, fx: [{ k: 'stall', n: 6 }], text: 'A Stall: 6 minutes' },
@@ -201,7 +221,8 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- the other suspects (Gameplay.md, Suspect move lists) ----
   vivian: {
-    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [50, 50], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man',
+    id: 'vivian', name: 'Vivian Lark', pool: 'composure', hp: [60, 60], puppet: 'vivian', usualTag: 'motive', openingLie: 'good-man', she: true, steady: true, // Dec 18 boss pass (was 50; 66 tested too hard: bot pinned only 80% by loop 9)
+    phase2: { cycle: [['good-man'], ['widows-veil'], ['last-story'], ['hard-look'], ['composes']], line: 'She stops crying. "Edmund trusted you. So did I."' },
     traits: [['doubleGuilt', {}]],
     cycle: [['silence'], ['hard-look'], ['last-story', { loop: 3 }], ['good-man'], ['composes']],
     moves: [
@@ -210,10 +231,13 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'last-story', name: 'His last story', kind: 'other', when: { loop: 3 }, fx: [{ k: 'give', card: 'regret', to: 'deck' }, { k: 'dirtyDiscount', n: 1 }], text: 'Adds a Regret to your deck, and Dirty cards cost 1 less Nerve next turn' },
       { id: 'good-man', name: 'He was a good man', kind: 'lie', lie: { id: 'good-man', tag: 'motive', block: 12 }, fx: [], text: 'A Motive lie. Once told, it blocks the next 12 damage' },
       { id: 'composes', name: 'Composes herself', kind: 'other', fx: [{ k: 'heal', n: 6 }], text: 'Gets back 6 Composure' },
+      { id: 'widows-veil', name: 'The widow\u2019s veil', kind: 'other', fx: [{ k: 'give', card: 'regret', to: 'hand', fades: true }, { k: 'heal', n: 6 }], text: 'A Deep wound in your hand for this fight, and she gets back 6 Composure' },
     ],
   },
   whitcomb: {
-    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [45, 45], puppet: 'whitcomb', usualTag: 'opportunity', openingLie: 'smooth-lie',
+    id: 'whitcomb', name: 'Lyle Whitcomb', pool: 'composure', hp: [60, 60], puppet: 'whitcomb', usualTag: 'opportunity', openingLie: 'smooth-lie', steady: true, // Dec 18 boss pass (was 45, by odds)
+    cycle: [['smooth-lie'], ['make-a-call'], ['the-envelope'], ['late-edition', { loop: 3 }], ['smooth-lie'], ['hurry-lawyer']],
+    phase2: { cycle: [['kill-the-story'], ['smooth-lie'], ['the-envelope'], ['make-a-call']], line: 'He folds his glasses. "Let\u2019s talk about what this costs you."' },
     lawyerAfter: [[7, { untilLoop: 5 }], [6, { loop: 5 }]],
     moves: [
       { id: 'smooth-lie', name: 'Smooth lie', kind: 'lie', odds: 40, lie: { id: 'smooth-lie', tag: 'opportunity', block: 8 }, fx: [], text: 'An Opportunity lie. Once told, it blocks the next 8 damage' },
@@ -221,10 +245,12 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'the-envelope', name: 'The envelope', kind: 'other', odds: 20, max: 2, fx: [{ k: 'give', card: 'envelope', to: 'hand', fades: true }], text: 'Slides an Envelope into your hand' },
       { id: 'hurry-lawyer', name: 'Hurry the lawyer', kind: 'other', odds: 15, fx: [{ k: 'hurry' }], text: 'His lawyer arrives a turn sooner' },
       { id: 'late-edition', name: 'Run it in the late edition', kind: 'other', odds: 15, when: { loop: 3 }, fx: [{ k: 'lateEdition', heat: 1, need: 10 }], text: '+1 Heat, unless you deal him 10 Composure damage this turn' },
+      { id: 'kill-the-story', name: 'Spike your name', kind: 'other', fx: [{ k: 'heat', n: 1 }, { k: 'discardNext', n: 1 }], text: '+1 Heat, and one random card from your next hand is discarded' },
     ],
   },
   deacon: {
-    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [80, 80], puppet: 'deacon', openingLie: 'sermon-motive', steady: true,
+    id: 'deacon', name: 'The Deacon', pool: 'composure', hp: [88, 88], puppet: 'deacon', openingLie: 'sermon-motive', steady: true, // Dec 18 boss pass (was 80)
+    phase2: { cycle: [['last-rites'], ['nod'], ['sermon-means'], ['nod'], ['leverage']], line: 'He sets his glass down. "Boys." Every hand at the table goes inside a coat.' },
     traits: [['absolution', { loop: 5 }]],
     cycle: [['sermon-motive'], ['nod'], ['pour'], ['leverage'], ['sermon-means'], ['nod'], ['pour'], ['leverage'], ['sermon-opportunity'], ['nod'], ['pour'], ['leverage'], ['collection-plate', { loop: 6 }]],
     moves: [
@@ -234,6 +260,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'nod', name: 'Nod to the boys', kind: 'other', fx: [{ k: 'nod' }], text: 'Every bodyguard hits you this turn' },
       { id: 'pour', name: 'Pour a drink', kind: 'stall', fx: [{ k: 'stall', n: 8 }], text: 'A Stall: 8 minutes' },
       { id: 'leverage', name: 'Leverage', kind: 'other', fx: [{ k: 'give', card: 'doubt', to: 'deck' }], text: 'Adds a Doubt to your deck' },
+      { id: 'last-rites', name: 'Last rites', kind: 'other', fx: [{ k: 'heal', n: 8 }, { k: 'give', card: 'doubt', to: 'hand', fades: true }], text: 'Gets back 8 Composure, and slides a Doubt into your hand' },
       { id: 'collection-plate', name: 'Collection plate', kind: 'other', when: { loop: 6 }, fx: [{ k: 'heal', n: 10 }, { k: 'give', card: 'doubt', to: 'hand', fades: true }], text: 'Gets back 10 Composure, and slides a Doubt into your hand' },
     ],
   },
@@ -251,8 +278,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   },
   // ---- the ending path (Gameplay.md: Iron Mike Coyle, Mickey Shaw; Concept v1.md: the final fight) ----
   coyle: {
-    id: 'coyle', name: 'Iron Mike Coyle', pool: 'grit', hp: [88, 88], puppet: 'coyle', steady: true,
+    id: 'coyle', name: 'Iron Mike Coyle', pool: 'grit', hp: [96, 96], puppet: 'coyle', steady: true, // Dec 18: 96 (was 88), to make up for calling backup less often
     cycle: [['hook'], ['grip'], ['rally'], ['haymaker'], ['cargo-hook', { loop: 6 }]],
+    phase2: { cycle: [['rally'], ['haymaker'], ['grip'], ['hook'], ['haymaker']], line: '"Get him!" Every man on the pier comes off the crates.' },
     moves: [
       { id: 'hook', name: 'Hook', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
       { id: 'grip', name: 'Iron grip', kind: 'grab', fx: [hit(5), { k: 'lock', n: 1 }], text: "5 minutes, and one card in your next hand can't be played" },
@@ -275,6 +303,19 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'grapple', name: 'Grapple', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
       { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(16, { wound: true })], text: '16 minutes and a Wound' },
       { id: 'by-the-book', name: 'By the book', kind: 'other', when: { loop: 6 }, fx: [{ k: 'heal', n: 12 }, { k: 'heat', n: 1 }], text: 'Gets back 12 Grit, and +1 Heat' },
+    ],
+  },
+  // Dec 18 (the person: Shaw should show up in other places): Mickey on his own beat, before the ending path. Same man,
+  // a lighter night (no +15 a time, nothing remembered), and he scales by loop like the street.
+  'shaw-beat': {
+    id: 'shaw-beat', name: 'Mickey Shaw', pool: 'grit', hp: [72, 80], puppet: 'shaw', steady: true,
+    cycle: [['stick'], ['grapple'], ['charge'], ['call-it-in']],
+    phase2: { cycle: [['charge'], ['stick'], ['grapple'], ['stick']], line: '"Have it your way, Walt." He takes his badge off and puts it in his pocket.' },
+    moves: [
+      { id: 'stick', name: 'Nightstick', kind: 'swing', fx: [hit(10)], text: '10 minutes' },
+      { id: 'grapple', name: 'Grapple', kind: 'grab', fx: [{ k: 'lock', n: 2 }], text: "Two cards in your next hand can't be played" },
+      { id: 'charge', name: 'Shoulder charge', kind: 'swing', fx: [hit(14, { wound: true })], text: '14 minutes and a Wound' },
+      { id: 'call-it-in', name: 'Call it in', kind: 'other', fx: [{ k: 'heat', n: 1 }, { k: 'guard', n: 8 }], text: '+1 Heat, and he blocks the next 8 damage this turn' },
     ],
   },
   // His old self, phase 1 (Denial): his moves are the twelve lies Kessler told all game (Story.md, The lies he tells).
@@ -304,8 +345,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
   },
   choirboy: {
-    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'choir',
+    id: 'choirboy', name: 'The Choirboy', pool: 'grit', hp: [100, 100], puppet: 'choir', steady: true,
     cycle: [['jab'], ['counter'], ['hook'], ['verse']],
+    phase2: { cycle: [['verse'], ['hook'], ['counter'], ['jab'], ['hook']], line: 'He spits out his mouthguard and starts the last hymn, the loud one.' },
     moves: [
       { id: 'jab', name: 'Jab', kind: 'swing', fx: [hit(6, { times: 2 })], text: '6 minutes, twice' },
       { id: 'counter', name: 'Counter', kind: 'other', fx: [{ k: 'counter', n: 5 }], text: 'This turn, every clean Strike you play costs you 5 minutes' },
@@ -413,8 +455,10 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'nobody-5': { id: 'nobody-5', name: 'The scene', kind: 'interrogation', table: true, enemies: ['nobody-5'] },
   choirboy: { id: 'choirboy', name: 'The Choirboy', kind: 'street', enemies: ['choirboy'] },
   // Coyle and two dockhands; another every 2 turns, never more than 4 at once. Beating Coyle ends it.
-  coyle: { id: 'coyle', name: 'Iron Mike Coyle', kind: 'street', boss: true, every: [2, 'dockhand', 3], enemies: ['coyle', 'dockhand'] },
+  // Dec 18 (the person: Mike calls backup too often): one more every 3 turns (was 2), never more than 2 at once (was 3).
+  coyle: { id: 'coyle', name: 'Iron Mike Coyle', kind: 'street', boss: true, every: [3, 'dockhand', 2], enemies: ['coyle', 'dockhand'] },
   shaw: { id: 'shaw', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw'] },
+  'shaw-patrol': { id: 'shaw-patrol', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw-beat'] },
   'old-self-denial': { id: 'old-self-denial', name: 'His old self: Denial', kind: 'interrogation', enemies: ['old-self-denial'] },
   'old-self-anger': { id: 'old-self-anger', name: 'His old self: Anger', kind: 'street', enemies: ['old-self-anger'] },
   // Dec 13: new street pool, and the ones the rule ladder / tonight cards bring (ENEMY_HOOKS)

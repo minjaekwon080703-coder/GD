@@ -6,11 +6,11 @@ import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_D
 import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
-  ITEMS, type ItemDef, type Lane, type StopKind, type SuspectId,
+  ITEMS, FLASHBACK_LOOPS, STOP_WEIGHTS, THIN_TALK, type ItemDef, type Lane, type StopKind, type SuspectId,
 } from '../data/night';
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
-import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, mergeStops, rollMap, stopAt, type NightMap, type Stop } from './map';
+import { earlyFlashback, guideFirstNight, noFlashback, lanesCrossed, lanesOf, mergeStops, rollMap, stopAt, type NightMap, type Stop } from './map';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM, TWO_TONIGHT_FROM } from '../data/rules';
@@ -566,6 +566,8 @@ export interface Night {
   boon?: { open: boolean; freeUpgrade?: boolean };
   /** The per-loop cap (Dec 13): the suspect questioned tonight (a failed one still uses the slot), and a lost boss fight. */
   slots?: { talk?: string; bossLost?: boolean };
+  /** Dec 18: map spots already rolled for thinning tonight (row/lane). */
+  thinned?: string[];
   /** Fights left with +1 Nerve on the first turn (coffee). */
   coffee: number;
   ferryUsed: boolean;
@@ -584,6 +586,10 @@ export interface Night {
   tail?: { route: [StopKind, StopKind]; state: 'none' | 'far' | 'done'; known?: boolean; told?: boolean };
   /** Shaw is down tonight; shawHeld: he beat you on the precinct steps, and holds the door till dawn. */
   shawDown?: boolean;
+  /** Dec 18 (the person: Shaw should show up in other places): he has come for you once tonight already (the precinct desk, or a patrol at high Heat). */
+  shawOut?: boolean;
+  /** Dec 18: Mickey on his beat (before the ending path) is beaten tonight. */
+  shawBeat?: boolean;
   shawHeld?: boolean;
   /** Shaw walks up as soon as the nobody's reward is taken. */
   shawNext?: boolean;
@@ -696,12 +702,34 @@ export function moreauAt(n: Night, place: 'studio' | 'pub', clock = n.clock): nu
 export const FERRY_FROM = 3, POCKETS_FROM = 3;
 export interface WalkOption { lane: Lane; stop: Stop; crossed: number; minutes: number; rolls: number; cab: boolean; free: boolean }
 /** Where you can walk from here, and what each walk costs. */
+/** Dec 18 (the person: suspect places "dominate the map and there's nothing to do"): once tonight's sit-down is used
+ *  (or a boss fought), each later stop of these kinds stays only NIGHT.thinKeep of the time; the rest turn into
+ *  ordinary stops, face-up. Kessler only (the other heroes have no one-a-night cap). Seeded, so a night replays the same. */
+export function thinPlaces(n: Night, kinds: StopKind[]): void {
+  if (!laddered(n.run.hero)) return;
+  const done = (n.thinned ??= []);
+  for (const row of n.map.rows.slice(n.row)) for (const st of row) {
+    if (!kinds.includes(st.kind) || st.lane === 'street') continue;
+    const key = `${st.row}/${st.lane}`;
+    if (done.includes(key)) continue;
+    done.push(key);
+    let rng = seedRng(`${n.seed}/thin${n.run.loop}/${key}`), keep: number;
+    [keep, rng] = nextFloat(rng);
+    if (keep < NIGHT.thinKeep) continue;
+    let [k] = pickWeighted(rng, STOP_WEIGHTS);
+    if (k === 'diner') k = 'pawn'; else if (k === 'booth') k = st.row % 2 ? 'chapel' : 'darkroom'; else if (k === 'evidence' && !unlocked(n.run, 'evidence')) k = 'pawn';
+    st.kind = k; st.up = true;
+  }
+}
+
 export function walkOptions(n: Night): WalkOption[] {
   if (n.row >= n.map.rows.length) return [];
   return lanesOf(n.map, n.row + 1).map((lane) => {
     const crossed = n.row === 0 || !n.lane ? 0 : lanesCrossed(n.map, n.row, n.lane, lane);
     const fire = activeRules(n.run).find((r) => r.laneCross && r.laneCross[0] === lane)?.laneCross?.[1] ?? 0; // tonight's fire on the docks
-    const minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0) + ruleSum(n.run, 'cross')) + fire : NIGHT.walkLane;
+    let minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0) + ruleSum(n.run, 'cross')) + fire : NIGHT.walkLane;
+    // Dec 18: the far column (Market street on a wide row) is an hour's walk from any other lane
+    if (lane === 'market' && n.map.wide && n.lane !== 'market') minutes = Math.max(minutes, NIGHT.farMinutes);
     // the ferry is a loop 3 unlock (Dec 13): before that it doesn't run
     const free = crossed > 0 && n.run.loop >= FERRY_FROM && ((!!n.nora && n.keepsakes.includes('ferry-timetable') && !n.ferryUsed) // Nora's ferry timetable
       || (owes(n.run, 'ferry') && !n.owedUsed?.includes('ferry'))); // Gus's ferry, once a night
@@ -740,7 +768,8 @@ export const copyPrice = (n: Night, c: CardInst): number => price(n, COPY_PRICE[
 export function newNight(run: Run, seed: string, settings: NightSettings): Night {
   const [map, rng] = rollMap(seedRng(`${seed}/loop${run.loop}`));
   if (run.loop <= 1 && NIGHT.guidedFirstNight) guideFirstNight(map); // fight first, then an interrogation
-  if (run.loop <= 2) earlyFlashback(map); // a Flashback within reach on the first two nights (round 3)
+  if (laddered(run.hero) && !FLASHBACK_LOOPS.includes(run.loop)) noFlashback(map); // Dec 18: Kessler's Flashbacks on loops 2, 4, 6 and 8 only
+  else if (run.loop <= 2) earlyFlashback(map); // a Flashback within reach on the first two nights (round 3)
   mergeStops(map, mergedStopsFor(run.hero), unlocked(run, 'evidence')); // simplify #22, part 5
   const n: Night = {
     seed, rng, run: structuredClone(run), settings: { ...settings },
@@ -883,15 +912,14 @@ function breakClue(n: Night, who: Holder): void {
 export function twistHere(n: Night, s: StopState): Twist | null {
   const tw = TWIST[s.kind];
   if (SIMPLE.fuseOnly && tw?.do === 'roll') return null; // simplify #24: the darkroom's loop 3 news is Fuse now
+  if (tw?.do === 'shelf') return null; // Dec 18 (the person): the evidence room's back shelf is gone
   if (!tw || n.run.loop < REPLAY.twistLoop || s.twisted || n.twists?.includes(s.kind)) return null;
   if ((tw.do === 'waitress' || tw.do === 'regular') && (n.run.hero ?? 'kessler') !== 'kessler') return null; // their nights have no clue board
-  if (tw.do === 'shelf' && !s.cards.some((o) => !o.sold)) return null;
   return tw;
 }
 function stopTwist(n: Night, s: StopState): string | Event[] {
   const tw = twistHere(n, s);
   if (!tw) return 'Nothing new here tonight';
-  if (tw.do === 'shelf' && !s.used) return 'Sign one out first';
   if (n.cash < tw.cost) return 'Not enough cash';
   n.cash -= tw.cost; n.clock += tw.minutes;
   s.twisted = true; (n.twists ??= []).push(s.kind);
@@ -1159,7 +1187,11 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const held = (moreau || isSuspect(src)) && src !== 'nobody' ? (clueOf(n.run, src) ? CLUE_MEM[clueOf(n.run, src)!] : SUSPECTS[src as SuspectId]?.prize) : undefined;
   const wary = (held && n.run.memories.includes(held)) || (n.run.leads?.[src] !== undefined && n.run.leads[src]! < n.run.loop) ? ruleSum(n.run, 'waryComposure') : 0; // broken on an earlier night
   if (lateGrit + wary) setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) + lateGrit + wary };
-  if (moreau || src === 'vivian' || src === 'whitcomb' || (src === 'deacon' && !(n.choirboyDown && SUSPECTS.deacon.schedule[stage]?.back))) (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
+  if (moreau || src === 'vivian' || src === 'whitcomb' || (src === 'deacon' && !(n.choirboyDown && SUSPECTS.deacon.schedule[stage]?.back))) {
+    (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
+    thinPlaces(n, THIN_TALK); // Dec 18: with tonight's sit-down used, most of the later suspect places drop off the map
+  }
+  if (src === 'coyle') thinPlaces(n, ['gym']); // ... and after a boss fight, most of the later boss stops
   if (src === 'shaw') setup.extra = { hp: NIGHT.shawGrit * (n.run.shawFights ?? 0), moves: (n.run.shawMoves ?? []).map(shawMove), every: 3 };
   if (n.ray && n.run.ray) {
     // Ray: no lie memories between loops; Word, the trail and Loyalty come in instead. Trail cards only face Kessler.
@@ -1397,6 +1429,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     return [];
   }
   if (stop.kind === 'precinct') {
+    // Dec 18: before the accusation, from loop 2, Mickey Shaw has the desk tonight: fight him on the steps, or walk on.
+    if (n.run.accused !== 'him' && laddered(n.run.hero) && n.run.loop >= 2) { n.mode = { m: 'stop', s: precinctStop() }; return []; }
     if (n.run.accused !== 'him') { say(n, 'stop', 'The precinct. The lantern over the door is lit. Nothing in there for me until I know what I’d be telling them.'); n.mode = { m: 'map' }; return []; }
     if (n.clock < NIGHT.crane) { say(n, 'stop', 'The precinct. Not yet. Whatever I say in there has to come after a quarter past three.'); n.mode = { m: 'map' }; return []; }
     if (n.shawHeld) { say(n, 'stop', 'Mickey is still on the steps, rubbing his knuckles. He isn’t moving tonight.'); n.mode = { m: 'map' }; return []; }
@@ -1460,7 +1494,13 @@ function afterFight(n: Night): Event[] {
   if (n.john?.blackoutDue) { n.pending = null; johnBlackout(n); if (dawnCheck(n)) return []; n.mode = { m: 'map' }; return []; }
   if (n.pending) return arrive(n, n.pending.row, n.pending.lane);
   if (n.shawNext) { n.shawNext = false; n.mode = { m: 'scene', k: 'shaw', at: 'scene' }; return []; }
-  if (n.backTo) { const s = n.backTo; delete n.backTo; if (n.choirboyDown && s.kind === 'jazz') { n.mode = { m: 'stop', s }; return []; } }
+  if (n.backTo) {
+    const s = n.backTo; delete n.backTo;
+    // Dec 18 (the person: bosses can be revisited unless time passes): lose to Coyle, the Choirboy or Mickey at the
+    // precinct and you're still standing at their stop: try again, if the clock still lets you (Coyle: before 3:15).
+    const again = laddered(n.run.hero) && ((s.kind === 'waterfront' && !n.coyleDown && n.clock < NIGHT.crane) || (s.kind === 'gym' && !n.choirboyDown) || (s.kind === 'precinct' && !n.shawBeat));
+    if ((n.choirboyDown && s.kind === 'jazz') || again) { if (again) s.note = 'Still standing. Barely. You can go again, or walk on.'; n.mode = { m: 'stop', s }; return []; }
+  }
   if (n.resume === 'precinct') { delete n.resume; n.mode = n.ray ? { m: 'scene', k: 'ray-carbon' } : { m: 'stop', s: precinctStop() }; return []; }
   n.mode = { m: 'map' };
   return [];
@@ -1497,6 +1537,7 @@ function endFight(n: Night): Event[] {
   if ((mode.src === 'nobody' || mode.src === 'shaw' || mode.src === 'final') && r.outcome !== 'won') (n.slots ??= {}).bossLost = true; // one boss shot a night
   if (mode.src !== 'final' && mode.src !== 'shaw') rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
   const name = f.enemies.length === 1 ? f.enemies[0]!.name : `${f.enemies.length} of them`;
+  if (f.encounter === 'shaw-patrol' && r.outcome === 'won') n.shawBeat = true; // Dec 18: Mickey on his beat is down for the night
   n.clock += r.minutes;
   n.run.guilt += r.guilt;
   n.cash = f.cash;
@@ -2703,7 +2744,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     if (!SUSPECTS[id]) return 'Nobody by that name';
     const stage = suspectAt(n, id, s.kind);
     if (stage < 0 || !s.who.includes(id)) return `${SUSPECTS[id].short} is not here`;
-    if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown) return 'The Choirboy is on the back room door';
+    if (SUSPECTS[id].schedule[stage]!.back && !n.choirboyDown && !laddered(n.run.hero)) return 'The Choirboy is on the back room door'; // Dec 18: Kessler's Choirboy trains at the gym; beat him there and the back room is a free talk
     const opened = id === 'deacon' && n.choirboyDown && !!SUSPECTS[id].schedule[stage]!.back; // you fought your way to his door: the back room is a free talk (round 3)
     if (id !== 'nobody' && !opened && n.slots?.talk && !n.ray && !n.nora && !n.john && !n.pruitt) return `${CAP_TALK} (${n.slots.talk === 'moreau' ? 'Moreau' : SUSPECTS[n.slots.talk as SuspectId]?.short ?? n.slots.talk})`;
     if (id === 'nobody' && n.slots?.bossLost) return CAP_BOSS;
@@ -2721,10 +2762,10 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     // Another chair at the table: from loop 3 a third bodyguard sits in, in the back room only.
     return begin(n, deaconChair(n, id, stage) ? 'deacon-back' : id, id, stage);
   }
-  if (s.kind === 'jazz' && a.do === 'choirboy') {
+  if (a.do === 'choirboy' && (laddered(n.run.hero) ? s.kind === 'gym' : s.kind === 'jazz')) {
     if (n.choirboyDown) return 'The Choirboy is already down';
-    say(n, 'stop', 'You walk up to the back room door. The Choirboy stops humming.');
-    n.backTo = s; // win, and you're still in the club: the back room is open (playtest Dec 13: you couldn't get back to the Deacon)
+    if (s.kind === 'gym') { say(n, 'stop', 'The Choirboy is working the heavy bag, humming a hymn. He stops when he sees you, and wraps his hands.'); thinPlaces(n, ['gym']); n.backTo = s; }
+    else { say(n, 'stop', 'You walk up to the back room door. The Choirboy stops humming.'); n.backTo = s; } // win, and you're still in the club: the back room is open (playtest Dec 13: you couldn't get back to the Deacon)
     return begin(n, 'choirboy', 'choirboy');
   }
   if (a.do === 'twist') return stopTwist(n, s);
@@ -2747,9 +2788,17 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       if (n.coyleDown) return 'Coyle is already down';
       if (n.clock >= NIGHT.crane) return 'Too late for that';
       say(n, 'stop', 'You walk out along Coyle’s pier. "Nobody sees the old man. Turn around, copper."');
+      if (laddered(n.run.hero)) n.backTo = s; // Dec 18: lose, and you can try him again before 3:15
       return begin(n, 'coyle', 'coyle');
     }
+    case 'precinct/shaw': {
+      if (n.shawBeat || n.shawDown) return 'Mickey has gone home for the night';
+      n.shawOut = true; n.backTo = s;
+      say(n, 'stop', 'Mickey Shaw comes down the precinct steps, pulling his gloves on. "Go home, Walt. Last time I ask nice."');
+      return begin(n, 'shaw-patrol', 'street');
+    }
     case 'precinct/turnin': {
+      if (n.run.accused !== 'him' || n.clock < NIGHT.crane) return 'Not yet';
       if (n.slots?.bossLost) return CAP_BOSS;
       say(n, 'stop', 'You go up the steps and in. A desk sergeant, a form. Before you can say it, the man you used to be is sitting across the desk.');
       return begin(n, 'old-self-denial', 'final', 0);
@@ -2854,7 +2903,10 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
     case 'darkroom/fuse': case 'darkroom/push': {
       // Darkroom finishes (Gameplay.md): they use the second-upgrade slot, 10 more minutes.
       const c = card();
-      if (s.upgrades !== 1) return s.upgrades === 0 ? 'Develop one card first' : 'Two prints a visit at most';
+      // Dec 18 (the person: Fuse "didn't work"): it hid behind develop-one-first, then SECOND ONE. Fuse is now a first
+      // print on its own (the visit's minutes) or the second one (the second's minutes).
+      if (a.do === 'push' && s.upgrades !== 1) return s.upgrades === 0 ? 'Develop one card first' : 'Two prints a visit at most';
+      if (s.upgrades >= 2) return 'Two prints a visit at most';
       if (!c || !canFinish(c)) return "That card can't take a finish";
       const name = CARDS[c.id]!.name;
       if (!unlocked(n.run, 'fuse')) return 'Not tonight'; // simplify part 5: Fuse from loop 3
@@ -2878,7 +2930,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
         s.note = c.finish === 'double' ? `${EDITH['Certified copy']} ${name}: a certified copy.` : c.finish === 'solar' ? `${EDITH['Read back']} ${name}, read back.` : c.finish === 'fog' ? `${EDITH['Stricken from the record']} ${name}, stricken.` : s.note;
         if (n.run.pruitt?.rooms.includes('transcript') && !n.pruitt.edithFree) { n.pruitt.edithFree = true; s.upgrades++; s.note += ' She doesn\u2019t charge me the time.'; break; }
       }
-      n.clock += NIGHT.secondUpgradeMinutes;
+      if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
       break;
     }
@@ -3626,6 +3678,11 @@ export function stepNight(night: Night, action: NightAction): NightStep {
           let [who, rng2] = pickWeighted(n.rng, band[2]);
           n.rng = rng2;
           if (n.ray && rayTier(n) === 0) who = isLate(n) ? 'cop-and-thug' : 'crooked-cop'; // Shaw's men
+          // Dec 18: at Heat 2 and up (0-5), from loop 2, Mickey Shaw himself may be the one waiting (once a night)
+          if (laddered(n.run.hero) && n.run.loop >= 2 && !n.shawOut && !n.shawDown && hv >= 4) {
+            const [shaw, , rng3] = rollChance(n.rng, NIGHT.shawPatrol); n.rng = rng3;
+            if (shaw) { who = 'shaw-patrol'; n.shawOut = true; }
+          }
           n.stats.ambushes++;
           n.pending = { row: opt.stop.row, lane: opt.lane };
           say(n, 'bad', `Ambush on the way: ${who}. They act first.`);

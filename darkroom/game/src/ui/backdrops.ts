@@ -101,7 +101,7 @@ export function placeOf(n: Night): Place {
   if (src === 'final') return n.fight?.kind === 'interrogation' ? { kind: 'room', id: 'final', hour, how: '' } : { kind: 'street', id: 'final', hour, how: '[THE PHOTOGRAPH]' };
   if (src === 'coyle' || (src === 'shaw' && stop !== 'precinct')) return { kind: 'street', id: 'waterfront', hour, how: src === 'coyle' ? '[COYLES PIER]' : '[THE WATERFRONT]' };
   if (src === 'shaw') return { kind: 'street', id: 'precinct', hour, how: '[THE PRECINCT STEPS]' };
-  if (src === 'choirboy') return { kind: 'street', id: 'stage', hour, how: '[THE CHOIRBOY]' };
+  if (src === 'choirboy') return stop === 'gym' ? { kind: 'street', id: 'market', hour, how: '[THE BOXING GYM]' } : { kind: 'street', id: 'stage', hour, how: '[THE CHOIRBOY]' }; // Dec 18: Kessler meets him at the gym on Market street
   if (src === 'bar') return { kind: 'street', id: 'bar', hour, how: '[THE PUB]' };
   if (n.fight?.kind === 'interrogation') {
     if (stop === 'waterfront') return { kind: 'street', id: 'waterfront', hour, how: '[THE SCENE]' };

@@ -14,16 +14,18 @@ export const NIGHT = {
   crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
   miniBossCash: 15,
   lateAt: 180, // 1:00 am: the tougher street enemies
-  walkLane: 5,
+  walkLane: 10, // Dec 18 (the person): the shortest walk is 10 minutes (was 5)
+  farMinutes: 60, // Dec 18: the fourth column (Market street) on the wide rows: 60 minutes to cross into it, whatever lane you're in
+  thinKeep: 0.3, // Dec 18: after tonight's sit-down (or a boss fight) only this share of the later rows' suspect places (or boss gyms) stays on the map
   walkCross: 20, // per lane crossed
-  stopMinutes: 10,
-  secondUpgradeMinutes: 10,
+  stopMinutes: 15, // Dec 18 (the person: more time used in stops; was 10)
+  secondUpgradeMinutes: 15,
   boonCash: [15, 10, 6, 4] as const, // DRAFT (invented): the blessing's envelope by Guilt tier, low to worst
-  flashbackMinutes: 20,
+  flashbackMinutes: 60, // Dec 18 (the person): a Flashback takes an hour (was 20)
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
   ambushPerHeat: 0.02,
-  phoneMinutes: 5, // the phone booth: a call takes 5 minutes (DRAFT)
+  phoneMinutes: 10, // the phone booth: a call takes 10 minutes (Dec 18, was 5)
   phoneFavor: [3, 2] as [number, number], // the voice's favor: Heat -3 for +2 hidden Guilt (DRAFT)
   strayClueOdds: 0.15, // a won street fight: 15% a stray clue falls out of their pockets (DRAFT)
   rainCross: 5, // rain: each lane crossed takes 5 more minutes (DRAFT)
@@ -69,6 +71,7 @@ export const NIGHT = {
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 9, // Dec 17: 9 loops (was 7): the ninth night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
+  shawPatrol: 0.35, // Dec 18: an ambush at Heat 2+ (from loop 2) is Mickey Shaw himself this often, once a night
   shawMemories: 7, // the most remembered moves he keeps (one a night)
   craneScene: 5, // DRAFT (invented): Guilt for SHUT HIM UP (Silenced)
 } as const;
@@ -80,7 +83,18 @@ export const MAP = {
   bridge: { from: 9, to: 14, length: 2 },
   chokeBands: [[3, 8], [9, 16], [17, 24]] as [number, number][],
   place: { first: [1, 3] as [number, number], gap: [3, 5] as [number, number] },
+  // Dec 18 (the person: "the map doesn't always have to be 3 columns"): with the split and the bridge off (simplify #4),
+  // the rows from 3 on come in stretches: a few rows of three lanes, then a wide stretch with a fourth column (Market
+  // street, 60 minutes to cross into) or a narrow stretch of two (Docks and Hills).
+  shape: { from: 3, normal: [2, 3] as [number, number], wide: [2, 3] as [number, number], narrow: [1, 2] as [number, number] },
 } as const;
+
+/** Dec 18: Kessler's Flashback is on the map only on these loops (the person: "spread them out, maybe 2, 4, 6"). */
+export const FLASHBACK_LOOPS = [2, 4, 6, 8];
+/** Dec 18: the far column's stops (Market street, 60 minutes to reach): richer than the rest, and the Choirboy's gym. */
+export const FAR_WEIGHTS: [StopKind, number][] = [['fight', 25], ['evidence', 20], ['darkroom', 20], ['pawn', 20], ['chapel', 15]];
+/** Dec 18: the places that thin out once tonight's one sit-down is used (the person: they "dominate the map"). */
+export const THIN_TALK: StopKind[] = ['studio', 'hotel', 'courier', 'jazz', 'pub'];
 
 /** Lanes left to right. A lane's place in this list decides how many lanes a crossing crosses. */
 export const LANE_ORDER: Lane[] = ['docks', 'downtown', 'market', 'hills'];
@@ -159,7 +173,7 @@ export const SUSPECTS: Record<SuspectId, SuspectDef> = {
   },
   whitcomb: {
     id: 'whitcomb', name: 'Lyle Whitcomb', short: 'Whitcomb',
-    schedule: [{ place: 'courier', from: 0, to: 240 }, { place: 'jazz', from: 270, to: 420 }], // 10:00 to 2:00, then 2:30 to 5:00 in the front room
+    schedule: [{ place: 'courier', from: 0, to: 240 }, { place: 'hotel', from: 270, to: 420 }], // 10:00 to 2:00, then 2:30 to 5:00 at the hotel bar (Dec 18: was the jazz club's front room, which was too crowded)
     prize: 'when-i-did-it', prizeLine: 'Whitcomb breaks. The Opportunity clue is yours to keep: When I did it.',
   },
   deacon: {

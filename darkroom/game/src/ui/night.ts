@@ -2,7 +2,7 @@
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
 import { CAT_SCENE } from '../data/cat';
 import { catHtml, pawHtml } from './cat';
-import { HEAT5, heat5For } from '../data/simplify';
+import { HEAT5, heat5For, laddered } from '../data/simplify';
 import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
@@ -84,7 +84,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
 const ROW_H = 112, HERE_Y = 592; // rows further apart (playtest Dec 13: the minutes tags crowded the prints)
 const LANE_X: Record<Lane, number> = { docks: 420, downtown: 650, market: 742, hills: 880, street: 650 };
 function laneX(lanes: Lane[], lane: Lane): number {
-  if (lanes.length === 4) return { docks: 400, downtown: 560, market: 720, hills: 880, street: 640 }[lane];
+  if (lanes.length === 4) return lanes[3] === 'market' ? { docks: 390, downtown: 560, hills: 730, market: 905, street: 640 }[lane] : { docks: 400, downtown: 560, market: 720, hills: 880, street: 640 }[lane]; // Dec 18: Market street as the far right column
   return LANE_X[lane];
 }
 const rowY = (n: Night, row: number): number => HERE_Y - (row - n.row) * ROW_H;
@@ -143,7 +143,7 @@ function mapHtml(n: Night, walking: boolean): string {
 
   for (let row = first; row <= last; row++) {
     const lanes = lanesOf(n.map, row), y = rowY(n, row);
-    const kind = row >= n.map.split[0] && row <= n.map.split[1] ? 'THE MARKET' : row >= n.map.bridge[0] && row <= n.map.bridge[1] ? 'SWING BRIDGE' : n.map.chokes.includes(row) ? 'ONE STREET' : '';
+    const kind = row >= n.map.split[0] && row <= n.map.split[1] ? 'THE MARKET' : row >= n.map.bridge[0] && row <= n.map.bridge[1] ? 'SWING BRIDGE' : n.map.chokes.includes(row) ? 'ONE STREET' : n.map.wide?.includes(row) ? 'MARKET STREET' : n.map.narrow?.includes(row) ? 'TWO STREETS' : '';
     strips += `<div class="n-rowno" style="top:${y - 10}px">ROW ${row}${kind ? `<i>${kind}</i>` : ''}</div>`;
     for (const s of n.map.rows[row - 1]!) {
       const x = laneX(lanes, s.lane);
@@ -184,7 +184,7 @@ function mapHtml(n: Night, walking: boolean): string {
   if (walking && opts.length) {
     foot = '<div class="n-next"><h5>WHERE NEXT</h5>' + opts.map((o) => `<div>${btn('n-walk', `${label(LANE_NAME[o.lane])}  <span class="d">${o.minutes}</span> MIN`, ` data-lane="${o.lane}"`, o.crossed ? 'off' : '')}` +
       `<span>${o.stop.up ? label(STOP_NAME[o.stop.kind]) : 'FACE DOWN'}</span>${o.cab ? btn('n-cab', 'CAB', ` data-lane="${o.lane}" title="Use your cab fare: no walking time, no ambush roll."`, 'tiny') : ''}</div>`).join('') +
-      `<p>Forward only. Your own lane is ${NIGHT.walkLane} minutes; crossing is ${NIGHT.walkCross} for each lane crossed${n.heat ? `, and rolls for an ambush twice (${n.heat * (heat5For(n.run.hero) ? HEAT5.perPip * 100 : 2)}% each)` : ''}.</p></div>`;
+      `<p>Forward only. Your own lane is ${NIGHT.walkLane} minutes; crossing is ${NIGHT.walkCross} for each lane crossed${opts.some((o) => o.lane === 'market') ? `; Market street is ${NIGHT.farMinutes} from anywhere` : ''}${n.heat ? `, and rolls for an ambush twice (${n.heat * (heat5For(n.run.hero) ? HEAT5.perPip * 100 : 2)}% each)` : ''}.</p></div>`;
   }
   if (walking && !opts.length) foot = `<div class="rowbtns" style="left:520px;top:340px">${btn('n-wait', 'THE STREETS RUN OUT  WAIT FOR DAWN', '', 'big')}</div>`;
   return `<div class="n-map">${strips}${strings}${pins}${tags}${heads}${foot}</div>`;
@@ -197,7 +197,7 @@ const under = (act: string, text: string, more = '', off = false): string => `<b
 const STOP_TEXT: Record<StopKind, string> = {
   fight: '', studio: "Felix Moreau's photo studio. The lamp is on in the back.", pub: 'Sailors, a barman who hears everything, and a back table.',
   chapel: 'Leave something behind. Remove one card from your deck.', doctor: 'He asks no questions. He removes every Wound card.',
-  gym: 'Work the bag. Upgrade one street card; stay 10 more minutes to upgrade a second.', darkroom: 'Develop what you have. Upgrade one interrogation card; stay 10 more minutes to upgrade a second.',
+  gym: `The Choirboy trains here, out on Market street. Work the bag: upgrade one street card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`, darkroom: `Develop what you have. Upgrade one interrogation card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`,
   evidence: 'The night clerk owes you. Sign out one card.', booth: 'A booth at the back where nobody looks.', phone: 'A phone booth on the corner. Sometimes it rings when you walk past.', pawn: 'Cards, keepsakes, odds and ends, and an informant behind the counter.',
   diner: 'Open all night. The coffee is strong.', flashback: 'The street where it happened. You could stand here a while.',
   hotel: 'The hotel bar. One woman at the far end, in black, with a glass she is not drinking.',
@@ -249,6 +249,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   const warn = (id: SuspectId): string => (n.suspects[id].warned ? ' Warned: harder to break, and one lie is already told.' : '');
   if (s.kind === 'hotel' && here('vivian') && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) h += row(btn('n-stop', 'ASK HER TO THE PIER', ' data-do="witness"', 'big'), `Walk Mrs. Lark to Coyle’s pier, so Crane says it in front of somebody who wasn’t paid to sit there. Every walk with her takes ${PRUITT.walkMinutes} minutes longer${n.keepsakes.includes('calling-card') ? ' (not with her card in your pocket)' : ''}.`);
   if (s.kind === 'hotel' && here('vivian')) h += ask('vivian', false, `Vivian Lark, the widow. An interrogation: her lies are about Motive. Dirty cards weigh double on you here.${warn('vivian')}`);
+  if (s.kind === 'hotel' && here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, drinking at the end of the bar. His lawyer is already on the way.${warn('whitcomb')}`);
   if (s.kind === 'courier' && here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, the editor. His lawyer is already on the way, and he may slide you an envelope.${warn('whitcomb')}`);
   if (s.kind === 'waterfront') {
     if (here('nobody')) {
@@ -256,7 +257,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       const tough = n.run.guard && !n.guardDown ? ` ${ENCOUNTERS[n.run.guard]?.name ?? 'A tough'} is standing over him: a street fight first.` : '';
       h += ask('nobody', false, `${who}, still on the pier. Tonight’s killer, and a light interrogation: one lie, about Opportunity. Give him a chance and he bolts.${tough}`);
     } else if (n.clock < NIGHT.crane) {
-      if (!n.coyleDown) h += row(btn('n-stop', 'FIGHT IRON MIKE COYLE', ' data-do="coyle"', 'big'), 'Iron Mike Coyle and a dockhand, between you and the old man. A boss: every other turn another dockhand walks up, up to three. Put Coyle down and the rest run. Beat him and you reach Crane before 3:15.');
+      if (!n.coyleDown) h += row(btn('n-stop', 'FIGHT IRON MIKE COYLE', ' data-do="coyle"', 'big'), 'Iron Mike Coyle and a dockhand, between you and the old man. A boss: every third turn another dockhand walks up, never more than two. At half he gets mean. Put Coyle down and the rest run. Beat him and you reach Crane before 3:15; lose, and you can go again while there’s time.');
       h += row(btn('n-stop', `WAIT FOR 3:15  ${span(NIGHT.crane - n.clock)}`, ' data-do="wait"', 'big'), 'Stand in the fog and wait. The clock runs to 3:15, and you see who comes.');
     }
   }
@@ -265,15 +266,22 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
     if (here('deacon')) h += ask('deacon', false, `The Deacon at his dawn prayers, with two bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}`);
   }
   if (s.kind === 'jazz') {
-    if (here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, drinking in the front room.${warn('whitcomb')}`);
-    else h += `<div class="n-gone sm">${n.clock >= 420 ? '[WHITCOMB LEFT]' : '[WHITCOMB NOT IN]'}</div><p class="n-note big">${n.clock >= 420 ? 'Whitcomb drank here until 5:00 am. He has gone home.' : 'Whitcomb is not in the front room. He drinks here 2:30 am to 5:00 am.'}</p>`;
-    if (!n.choirboyDown) h += row(btn('n-stop', 'FIGHT THE CHOIRBOY', ' data-do="choirboy"', 'big'), 'He guards the back room. A mini boss: he counters clean Strikes, and every verse he sings makes his punches harder. Dirty cards slip past his Counter.');
+    // Dec 18 (the person: the jazz club had too much): Whitcomb drinks at the hotel bar after the Courier now.
+    const gymBoy = laddered(n.run.hero); // Dec 18: Kessler's Choirboy trains at the gym on Market street, not on this door
+    if (gymBoy) h += n.choirboyDown ? '<p>The Choirboy is down, and word got here first. The back room door is open: a free sit-down tonight.</p>' : '<p>Nobody on the back room door tonight. Word is the Choirboy is at the boxing gym on Market street: beat him there and a sit-down here is free.</p>';
+    else if (!n.choirboyDown) h += row(btn('n-stop', 'FIGHT THE CHOIRBOY', ' data-do="choirboy"', 'big'), 'He guards the back room. A mini boss: he counters clean Strikes, and every verse he sings makes his punches harder. Dirty cards slip past his Counter.');
     else h += '<p>The Choirboy is down. The back room door is open.</p>';
-    if (here('deacon')) h += ask('deacon', !n.choirboyDown, n.choirboyDown ? `The Deacon and ${n.run.loop >= NIGHT.thirdChairLoop ? 'three' : 'two'} bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}` : 'The Deacon is in the back room, behind the Choirboy.');
+    if (here('deacon')) h += ask('deacon', !n.choirboyDown && !gymBoy, n.choirboyDown || gymBoy ? `The Deacon and ${n.run.loop >= NIGHT.thirdChairLoop ? 'three' : 'two'} bodyguards. Street cards hit the guards; interrogation cards hit him.${warn('deacon')}` : 'The Deacon is in the back room, behind the Choirboy.');
     else if (n.choirboyDown || n.clock >= 360) h += `<div class="n-gone sm">[THE DEACON LEFT]</div><p class="n-note big">The back room is empty.${n.clock >= 360 && !n.suspects.deacon.broken ? ' He kneels in the chapel from 4:30 am.' : ''}</p>`;
   }
   switch (s.kind) {
     case 'precinct':
+      if (n.run.accused !== 'him' || n.clock < NIGHT.crane) { // Dec 18: Mickey Shaw has the desk before the ending path
+        h += n.shawBeat || n.shawDown ? '<p>Mickey has gone home. The desk sergeant doesn’t look up.</p>'
+          : row(btn('n-stop', 'FIGHT MICKEY SHAW', ' data-do="shaw"', 'big'), 'He has the desk tonight, and he knows why you came. A boss: a nightstick, a grapple that locks two cards, and a shoulder charge. Lose, and you can go again while the night lasts.');
+        h += `<p>${n.run.accused === 'him' ? 'Whatever I say in there has to come after a quarter past three.' : 'Nothing to tell them yet. Not until the case board says who.'}</p>`;
+        break;
+      }
       h += row(btn('n-stop', 'TURN YOURSELF IN', ' data-do="turnin"', 'big'), 'Go in and say the sentence. The man you used to be is waiting at the desk: first his Denials, then his fists. Your three clues answer his lies. Lose, and you are gone.');
       break;
     case 'studio':

@@ -12,12 +12,12 @@ const beatCoyle = (n: Night): Night => win(go(visit(at(n, 200), 'waterfront'), {
 const accused = (n: Night): Night => { const c = structuredClone(n); c.run.memories.push(...clues); c.run.accused = 'him'; return c; };
 
 describe('Iron Mike Coyle', () => {
-  it('Coyle and a dockhand; another every 2 turns, never more than 3; beating Coyle ends it', () => {
+  it('Coyle and a dockhand; another every 3 turns, never more than 2 (Dec 18); beating Coyle ends it', () => {
     let f = begin({ encounter: 'coyle', cards: Array(30).fill('keep-cool') });
     expect(f.enemies.map((e) => e.def)).toEqual(['coyle', 'dockhand']);
-    expect(hp(f)).toBe(88);
+    expect(hp(f)).toBe(96);
     for (let t = 0; t < 8 && !f.outcome; t++) { f.minutesLost = 0; f = end(f); }
-    expect(f.enemies.filter((e) => e.def === 'dockhand' && !e.gone).length).toBe(3);
+    expect(f.enemies.filter((e) => e.def === 'dockhand' && !e.gone).length).toBe(2);
     f.enemies[0]!.hp = 1;
     f = play(hand(f, 'jab'), 'jab', { target: 0 });
     expect(f.outcome).toBe('won');

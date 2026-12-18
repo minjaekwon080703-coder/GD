@@ -473,6 +473,8 @@ export interface Enemy {
   hurtTurn?: number;
   /** A boss steadied this fight (Dec 17): the turn it happened, half damage for the rest of it. Once a fight. */
   steadied?: number;
+  /** Dec 18: a boss past half Grit or Composure has switched to his second cycle (EnemyDef.phase2). */
+  phased?: boolean;
   gone: 'beaten' | 'fled' | null;
   /** The pocket watch: his shown move doesn't land this turn and comes again next turn. */
   rewind?: boolean;

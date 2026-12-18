@@ -12,10 +12,10 @@ const nobody = (o: { loop?: number } = {}) => begin({ encounter: 'nobody-1', car
 const moves = (loop: number) => buildEnemy('nobody-1', 0, { late: false, loop }).moves.map((m) => m.id);
 
 describe('the random nobody', () => {
-  it('five faces, one man: Composure 24, an Opportunity man who says he was home all night', () => {
+  it('five faces, one man: Composure 52 (Dec 18 boss pass), an Opportunity man who says he was home all night', () => {
     for (const id of NOBODIES) {
       const d = ENEMIES[id]!;
-      expect(d.hp).toEqual([24, 24]);
+      expect(d.hp).toEqual([52, 52]);
       expect(d.usualTag).toBe('opportunity');
       expect(d.openingLie).toBe('home-all-night');
     }
@@ -23,9 +23,9 @@ describe('the random nobody', () => {
   });
 
   it('no backup across the table (round 3); the quick bolt from loop 5', () => {
-    expect(moves(1)).toEqual(['home-all-night', 'clam-up', 'bolt']);
-    expect(moves(3)).toEqual(['home-all-night', 'clam-up', 'bolt']);
-    expect(moves(5)).toEqual(['home-all-night', 'clam-up', 'bolt-fast']);
+    for (const l of [1, 3, 5]) expect(moves(l).some((m) => /backup|help/.test(m))).toBe(false);
+    expect(moves(5)).toContain('bolt-fast');
+    expect(buildEnemy('nobody-1', 0, { late: false, loop: 1 }).cycle).toEqual(['home-all-night', 'cold-water', 'wrong-man', 'small-reason']);
   });
 
   it('Bolt: he gets away in 2 turns unless broken, and that is a missed catch', () => {

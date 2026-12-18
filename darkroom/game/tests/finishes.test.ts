@@ -15,9 +15,10 @@ const withFinish = (f: ReturnType<typeof begin>, id: string, finish: CardInst['f
   tweak(f, (g) => { g.discard.push(...g.hand); g.hand = [{ uid: g.nextUid++, id, finish, ...(up ? { up: true } : {}) }]; g.baseUid = g.nextUid; g.nerve = 3; });
 
 describe('darkroom finishes: the stop', () => {
-  it('need the first upgrade done; then Fuse or Push it takes the second slot for 10 minutes', () => {
+  it('Fuse works straight away (Dec 18), or as the second slot for 10 minutes after a first upgrade', () => {
     const d = dark([{ uid: 80, id: 'cold-stare' }, { uid: 81, id: 'cold-stare' }, { uid: 82, id: 'body-shot' }]);
-    expect(bad(d, { t: 'stop', do: 'fuse', uid: 80 })).toMatch(/Develop one card first/);
+    const first = go(d, { t: 'stop', do: 'fuse', uid: 80 });
+    expect(first.deck.filter((c) => c.id === 'cold-stare').length).toBe(1);
     const u = go(d, { t: 'stop', do: 'upgrade', uid: 80 });
     const f = go(u, { t: 'stop', do: 'fuse', uid: 80 });
     expect(f.clock).toBe(u.clock + 10);

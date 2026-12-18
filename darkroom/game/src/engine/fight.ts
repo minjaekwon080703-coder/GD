@@ -1766,7 +1766,7 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
     const over = (e.hurtTurn ?? 0) + n - FIGHT.steadyAt, h = Math.floor(over / 2);
     if (e.hp - (n - over + h) > 0) { // a hit that finishes him anyway doesn't need the note
       e.steadied = f.turn; blocked += over - h; n = n - over + h;
-      events.push({ t: 'note', text: `${e.name} steadies himself: half damage for the rest of this turn.` });
+      events.push({ t: 'note', text: `${e.name} steadies ${ENEMIES[e.def]?.she ? 'herself' : 'himself'}: half damage for the rest of this turn.` });
     }
   }
   e.hp -= n;
@@ -1778,6 +1778,20 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
   }
   events.push({ t: 'dmg', enemy: e.key, n, blocked, hp: Math.max(0, e.hp) });
   if (e.hp <= 0) beat(f, e, events);
+  else secondPhase(f, e, events);
+}
+
+/** Dec 18: a boss at half or less changes gear, once: his cycle becomes phase2's (the move he shows now still
+ *  happens; what comes after is the new cycle). */
+function secondPhase(f: Fight, e: Enemy, events: Event[]): void {
+  const p2 = ENEMIES[e.def]?.phase2;
+  if (!FIGHT.phases || !p2 || e.phased || e.hp * 2 > e.maxHp) return;
+  const h = { late: f.late, loop: f.loop };
+  const cycle = p2.cycle.filter(([, w]) => whenApplies(w, h)).map(([id]) => id).filter((id) => e.moves.some((m) => m.id === id));
+  if (!cycle.length) return;
+  e.phased = true; e.cycle = cycle; e.cyclePos = 0;
+  e.queue = e.queue.slice(0, 1);
+  events.push({ t: 'note', text: `${e.name}: ${p2.line}` });
 }
 
 function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {

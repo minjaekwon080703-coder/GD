@@ -130,6 +130,61 @@ export function playCrane(where: string, done: () => void, caughtBy?: string): v
   open();
 }
 
+// ---------- Dec 18: a boss or a suspect goes down (the person: "when defeating suspects or bosses, give cutscenes") ----------
+// Three shots on the fight's own place (bg), with cut-outs from the kit. No faces: the silhouette stands in for them.
+const DOWN: Record<string, { title: string; shots: [string, Bit[], string][] }> = {
+  moreau: { title: 'FELIX MOREAU', shots: [
+    ['THE TRAYS', [[TRAY, 'left:30%;top:60%;width:28%'], [SAFE, 'left:10%;top:8%;width:14%', 'glow']], 'He puts the tongs down very carefully, like they might go off. His hands won’t stop.'],
+    ['THE BACK SHELF', [[ENLARGER, 'left:60%;top:2%;width:18%'], [HAND, 'left:34%;top:40%;width:22%;rotate:-14deg', 'slide']], 'He reaches behind the enlarger without looking. He always knew exactly where it was.'],
+    ['WHAT HE GIVES UP', [[ENVELOPE, 'left:42%;top:44%;width:14%;rotate:6deg', 'slide'], [HAND, 'left:24%;top:48%;width:20%;rotate:8deg']], '"I only did the printing," he says. They all only did the printing.'],
+  ] },
+  vivian: { title: 'VIVIAN LARK', shots: [
+    ['HER GLASS', [[CUP, 'left:40%;top:58%;width:12%'], [CANDLE, 'left:68%;top:30%;width:7%', 'glow']], 'She sets the glass down and doesn’t pick it up again. The widow is gone. Someone tired is sitting there instead.'],
+    ['HER HANDS', [[HAND, 'left:36%;top:42%;width:22%;rotate:-6deg'], [NOTEBOOK, 'left:58%;top:56%;width:12%;rotate:8deg']], '"Edmund was writing about you," she says. "Every night. I read it after."'],
+    ['WHAT SHE GIVES UP', [[ENVELOPE, 'left:44%;top:46%;width:13%;rotate:-5deg', 'slide']], 'She doesn’t cry. That’s the worst of it. She just tells me, and then she looks at me like she always knew.'],
+  ] },
+  whitcomb: { title: 'LYLE WHITCOMB', shots: [
+    ['THE PHONE', [[PHONE, 'left:58%;top:40%;width:16%;rotate:-6deg'], [CUP, 'left:28%;top:60%;width:11%']], 'He reaches for the phone, and stops halfway. There’s nobody left to call at this hour.'],
+    ['THE GLASSES', [[HAND, 'left:40%;top:38%;width:20%;rotate:10deg'], [CLOCK, 'left:72%;top:6%;width:12%']], 'He folds his glasses, one arm, then the other. "Off the record," he says, which means it isn’t.'],
+    ['WHAT HE GIVES UP', [[ENVELOPE, 'left:42%;top:50%;width:13%;rotate:4deg', 'slide']], 'A time, a place, a name. The paper knew all along. The paper just didn’t print it.'],
+  ] },
+  deacon: { title: 'THE DEACON', shots: [
+    ['THE TABLE', [[BOTTLE, 'left:60%;top:30%;width:5%;rotate:-20deg'], [CUP, 'left:30%;top:60%;width:11%']], 'His boys look at him for the word. It doesn’t come. They’ve never seen him without one.'],
+    ['THE DRAWER', [[HAND, 'left:34%;top:46%;width:22%;rotate:-10deg', 'slide'], [ASHTRAY, 'left:62%;top:58%;width:12%']], 'He opens the drawer and leaves it open. "Take what you came for. God knows I can’t stop you."'],
+    ['THE BLESSING', [[CANDLE, 'left:48%;top:28%;width:7%', 'glow'], [MAN, 'left:20%;top:30%;width:8%;filter:brightness(.4)']], '"Go with God, Walter." He means it as a curse. I take it anyway.'],
+  ] },
+  nobody: { title: 'THE NOBODY', shots: [
+    ['THE KNIFE', [[HAND, 'left:40%;top:40%;width:22%;rotate:-18deg', 'slide'], [MAN, 'left:62%;top:30%;width:9%;filter:brightness(.5)', 'flinch']], 'The knife goes off the end of the pier. He watches it go like it was the last thing he owned.'],
+    ['THE CRATE', [[CHAIR, 'left:42%;top:56%;width:12%'], [MAN, 'left:44%;top:32%;width:9%;filter:brightness(.6)']], 'He sits back down on the crate. He looks smaller than any man who could have done it.'],
+    ['THE REASON', [[CLOCK, 'left:8%;top:52%;width:11%'], [MAN, 'left:13%;top:16%;width:7%;filter:brightness(.25)']], 'He tells me why. It’s a small reason. It’s always a small reason.'],
+  ] },
+  coyle: { title: 'IRON MIKE COYLE', shots: [
+    ['THE BOARDS', [[MAN, 'left:40%;top:40%;width:10%', 'fall']], 'Coyle goes down on the wet boards like a crate off a hook. The pier shakes with him.'],
+    ['THE DOCKHANDS', [[MAN, 'left:70%;top:30%;width:6%;opacity:.8', 'walk'], [MAN, 'left:80%;top:34%;width:5%;opacity:.7', 'walk']], 'His men look at him, then at me, and remember somewhere else they ought to be.'],
+    ['THE HOOK', [[HAND, 'left:38%;top:44%;width:20%;rotate:-8deg']], '"All right," he says from the boards. "He’s back of the crates. Go on, then, copper."'],
+  ] },
+  choirboy: { title: 'THE CHOIRBOY', shots: [
+    ['THE LAST VERSE', [[MAN, 'left:44%;top:34%;width:9%', 'fall']], 'The hymn stops in the middle of a line. He goes down singing, and then he doesn’t.'],
+    ['THE GLOVES', [[HAND, 'left:34%;top:46%;width:22%;rotate:12deg'], [NOTEBOOK, 'left:58%;top:58%;width:12%;rotate:-8deg']], '"Sorry, mister," he says from the floor, and means it. He always means it.'],
+    ['THE BACK ROOM', [[ENVELOPE, 'left:44%;top:48%;width:12%', 'slide']], 'Word will beat me to the jazz club. The Deacon’s door is open tonight.'],
+  ] },
+  shaw: { title: 'MICKEY SHAW', shots: [
+    ['THE STEPS', [[MAN, 'left:44%;top:34%;width:9%', 'fall']], 'Mickey sits down hard on the steps. He doesn’t try to get up.'],
+    ['THE BADGE', [[HAND, 'left:38%;top:44%;width:20%;rotate:-10deg'], [NOTEBOOK, 'left:58%;top:56%;width:12%']], '"Twenty years," he says. "Twenty years I covered for you, Walt."'],
+    ['THE DOOR', [[LAMP, 'left:44%;top:-6%;width:11%']], 'He waves me past. The lantern over the door is still lit. It always is.'],
+  ] },
+};
+export const DEFEAT_KEYS = Object.keys(DOWN);
+/** A boss or suspect is down: three shots on the fight's own place. who: a DOWN key; bg: the place's picture. */
+export function playDefeat(who: string, bg: string, give: string[], done: () => void): void {
+  const d = DOWN[who];
+  if (!d) { done(); return; }
+  shots = d.shots.map(([place, bits, line], i) => ({ place, bg, pan: (['in', 'r', 'out'] as const)[i % 3], pos: ['50% 50%', '40% 60%', '60% 50%'][i % 3], bits, line, flash: i === 0 }));
+  beats = []; seen = 0; header = '[DOWN]'; title = d.title; strip = false;
+  at = 0; gave = give; after = done;
+  open();
+}
+
 let el: HTMLElement | null = null;
 let shots: Shot[] = [], at = 0, after: (() => void) | null = null, beats: number[] = [], seen = 0, gave: string[] = [], header = '', title = 'FLASHBACK', strip = true;
 

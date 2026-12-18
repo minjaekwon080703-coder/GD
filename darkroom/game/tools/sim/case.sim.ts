@@ -22,7 +22,7 @@ const CAP = process.env.CAP === '1';
 const KOS = { n: 0 };
 
 const CASES = Number(process.env.CASES ?? 60);
-const WALK = 22; // minutes walking between stops, on average
+const WALK = Number(process.env.WALK ?? 30); // minutes walking between stops, on average (Dec 18: 10-minute lanes, 15-minute stops)
 const SUS: Record<string, { clue: string; lies: string[] }> = {
   moreau: { clue: 'how-i-did-it', lies: ['small-lie', 'fake-alibi'] },
   vivian: { clue: 'why-i-did-it', lies: ['good-man'] },

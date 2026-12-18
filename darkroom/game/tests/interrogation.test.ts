@@ -11,7 +11,7 @@ describe('lies', () => {
     expect(f.enemies[0]!.told.map((l) => l.block)).toEqual([4]);
     f = shows(hand(f, 'lean-in'), 'fuss');
     f = play(f, 'lean-in');
-    expect(hp(f)).toBe(36 - 2);
+    expect(hp(f)).toBe(52 - 2);
     expect(f.enemies[0]!.told.length).toBe(0);
   });
 
@@ -19,13 +19,13 @@ describe('lies', () => {
     let f = tell(tell(moreau(), 'fake-alibi'), 'small-lie');
     f = play(hand(f, 'lean-in'), 'lean-in');
     expect(f.enemies[0]!.told.map((l) => [l.id, l.block])).toEqual([['fake-alibi', 2], ['small-lie', 4]]);
-    expect(hp(f)).toBe(36);
+    expect(hp(f)).toBe(52);
   });
 
   it('matching Evidence cancels the shown lie for the full bonus', () => {
     let f = shows(hand(moreau(), 'matchbook'), 'small-lie');
     f = play(f, 'matchbook');
-    expect(hp(f)).toBe(36 - 12); // 4, +8
+    expect(hp(f)).toBe(52 - 12); // 4, +8
     f = end(f);
     expect(f.enemies[0]!.told.length).toBe(0);
     expect(f.caught).toEqual([{ lie: 'small-lie', honest: true, how: 'cancel' }]);
@@ -36,7 +36,7 @@ describe('lies', () => {
     f = shows(hand(f, 'old-photo'), 'fuss');
     expect(evidenceOptions(f, f.enemies[0]!, 'means')).toEqual({ cancel: false, tear: 0 });
     f = play(f, 'old-photo');
-    expect(hp(f)).toBe(36 - (6 + 5)); // +10 halved, and the lie no longer blocks
+    expect(hp(f)).toBe(52 - (6 + 5)); // +10 halved, and the lie no longer blocks
     expect(f.caught[0]!.how).toBe('tear');
   });
 
@@ -45,18 +45,18 @@ describe('lies', () => {
     const torn = play(f, 'matchbook', { mode: 'tear' });
     expect(torn.enemies[0]!.told.length).toBe(0);
     expect(torn.enemies[0]!.cancelled).toBe(false);
-    expect(hp(torn)).toBe(36 - 8);
+    expect(hp(torn)).toBe(52 - 8);
     const cancelled = play(f, 'matchbook');
     expect(cancelled.enemies[0]!.cancelled).toBe(true);
     expect(cancelled.enemies[0]!.told.map((l) => l.block)).toEqual([0 + 8 - 8].filter((b) => b > 0)); // 12 damage used the alibi up
     f = cancelled;
-    expect(hp(f)).toBe(36 - 4);
+    expect(hp(f)).toBe(52 - 4);
   });
 
   it('the wrong tag does nothing extra', () => {
     let f = shows(hand(moreau(), 'love-letter'), 'small-lie');
     f = play(f, 'love-letter');
-    expect(hp(f)).toBe(30);
+    expect(hp(f)).toBe(46);
     expect(f.caught.length).toBe(0);
   });
 
@@ -85,7 +85,7 @@ describe('lies', () => {
   it('Let him talk turns a move into a lie that Evidence can cancel, but it makes no memory', () => {
     let f = shows(hand(moreau(), 'let-him-talk', 'matchbook'), 'fuss');
     f = play(play(f, 'let-him-talk'), 'matchbook');
-    expect(hp(f)).toBe(36 - 12);
+    expect(hp(f)).toBe(52 - 12);
     expect(f.caught).toEqual([{ lie: null, honest: true, how: 'cancel' }]);
     f = end(f);
     expect(f.minutesLost).toBe(0); // the Stall never happened
@@ -108,10 +108,10 @@ describe('lies', () => {
     f = tweak(hand(f, 'the-whole-story', 'frame-him', 'lean-in'), (g) => { g.nerve = 7; });
     f = play(f, 'the-whole-story');
     expect(f.enemies[0]!.told.length).toBe(0);
-    expect(hp(f)).toBe(11);
+    expect(hp(f)).toBe(27);
     expect(f.caught.length).toBe(0);
     f = play(f, 'frame-him', { picks: [f.hand.find((c) => c.id === 'lean-in')!.uid] }); // Sell out: Lean in burns
-    expect(hp(f)).toBe(6);
+    expect(hp(f)).toBe(14);
     expect(f.burned.some((c) => c.id === 'lean-in')).toBe(true);
     expect(f.guilt).toBe(2);
   });
@@ -146,13 +146,13 @@ describe('Moreau', () => {
 
   it('warned: +25% Composure and a lie already told', () => {
     const f = moreau({ warned: true });
-    expect(hp(f)).toBe(45);
+    expect(hp(f)).toBe(65);
     expect(f.enemies[0]!.told.map((l) => l.id)).toEqual(['small-lie']);
   });
 
   it('loop 5: he opens with his first lie already told', () => {
     expect(moreau({ loop: 5 }).enemies[0]!.told.map((l) => l.id)).toEqual(['small-lie']);
-    expect(hp(moreau({ loop: 5 }))).toBe(50); // 36 x 1.4 = 50.4
+    expect(hp(moreau({ loop: 5 }))).toBe(73); // 52 x 1.4 = 72.8
   });
 
   it('loop 3: Burn the negatives makes Evidence cost 1 more next turn', () => {
@@ -192,7 +192,7 @@ describe('memory cards', () => {
     let f = tell(moreau({ memories: ['alibi-in-pieces'], memoryPlus: 4 }), 'fake-alibi');
     f = shows(f, 'fuss');
     f = play(f, 'alibi-in-pieces');
-    expect(hp(f)).toBe(36 - (6 + 4));
+    expect(hp(f)).toBe(52 - (6 + 4));
     expect(f.enemies[0]!.told.length).toBe(0);
   });
 });

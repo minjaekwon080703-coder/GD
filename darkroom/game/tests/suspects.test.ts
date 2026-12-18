@@ -27,7 +27,7 @@ describe('where the suspects are', () => {
     expect(at('vivian', 'hotel', 0)).toBe(true); expect(at('vivian', 'hotel', 179)).toBe(true); expect(at('vivian', 'hotel', 180)).toBe(false);
     expect(at('vivian', 'chapel', 209)).toBe(false); expect(at('vivian', 'chapel', 210)).toBe(true); expect(at('vivian', 'chapel', 330)).toBe(false);
     expect(at('whitcomb', 'courier', 239)).toBe(true); expect(at('whitcomb', 'courier', 240)).toBe(false);
-    expect(at('whitcomb', 'jazz', 270)).toBe(true); expect(at('whitcomb', 'jazz', 420)).toBe(false);
+    expect(at('whitcomb', 'hotel', 270)).toBe(true); expect(at('whitcomb', 'hotel', 420)).toBe(false); // Dec 18: the hotel bar, not the crowded jazz club
     expect(at('deacon', 'jazz', 359)).toBe(true); expect(at('deacon', 'jazz', 360)).toBe(false);
     expect(at('deacon', 'chapel', 390)).toBe(true); expect(at('deacon', 'chapel', 479)).toBe(true);
     expect(whoIsAt(n, 'chapel', 300)).toEqual(['vivian']);
@@ -47,10 +47,10 @@ describe('where the suspects are', () => {
 describe('Vivian Lark', () => {
   const start = (): Night => question(visit(night(), 'hotel', 'downtown'), 'vivian');
 
-  it('Composure 50, and her cycle: Silence, Hard look, He was a good man, Composes herself', () => {
+  it('Composure 60 (Dec 18), and her cycle: Silence, Hard look, He was a good man, Composes herself', () => {
     let n = start();
     const v = (): Fight['enemies'][number] => n.fight!.enemies[0]!;
-    expect(v().hp).toBe(50); expect(n.fight!.kind).toBe('interrogation');
+    expect(v().hp).toBe(60); expect(n.fight!.kind).toBe('interrogation');
     const seen: string[] = [];
     for (let i = 0; i < 4; i++) { seen.push(shown(n.fight!)); n.fight!.minutesLost = 0; n = endTurn(n); }
     expect(seen).toEqual(['silence', 'hard-look', 'good-man', 'composes']);
@@ -128,13 +128,13 @@ describe('Lyle Whitcomb', () => {
     for (let i = 0; i < 8 && !n.fight!.outcome; i++) { n.fight!.minutesLost = 0; n.fight!.enemies[0]!.queue = ['make-a-call', 'make-a-call']; n = endTurn(n); }
     n = go(n, { t: 'endFight' });
     expect(n.heat).toBe(NIGHT.heatFailedInterrogation); expect(n.suspects.whitcomb.warned).toBe(true);
-    expect(suspectAt(n, 'whitcomb', 'courier', 100)).toBe(-1); expect(suspectAt(n, 'whitcomb', 'jazz', 300)).toBe(1);
+    expect(suspectAt(n, 'whitcomb', 'courier', 100)).toBe(-1); expect(suspectAt(n, 'whitcomb', 'hotel', 300)).toBe(1);
     // Vivian has heard: +10% Composure
     const v = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 60; c.heat = 0; c.slots = {}; }), 'vivian'); // Heat 0: no ambush on the way
-    expect(v.fight!.enemies[0]!.hp).toBe(55);
+    expect(v.fight!.enemies[0]!.hp).toBe(66); // 60 x 1.1
     // and he himself is +25% with a lie already told
-    const w = question(visit(n, 'jazz', 'downtown', (c) => { c.clock = 300; c.heat = 0; c.slots = {}; }), 'whitcomb');
-    expect(w.fight!.enemies[0]!.hp).toBe(56); expect(w.fight!.enemies[0]!.told.length).toBe(1);
+    const w = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 300; c.heat = 0; c.slots = {}; }), 'whitcomb');
+    expect(w.fight!.enemies[0]!.hp).toBe(75); // 60 x 1.25 expect(w.fight!.enemies[0]!.told.length).toBe(1);
   });
 });
 
@@ -143,16 +143,16 @@ describe('the Deacon', () => {
 
   it('sits with two bodyguards: street cards hit the guards, interrogation cards hit him', () => {
     const n = atChapel(), f = n.fight!;
-    expect(f.enemies.map((e) => [e.def, e.hp])).toEqual([['deacon', 80], ['bodyguard', 30], ['bodyguard', 30]]);
+    expect(f.enemies.map((e) => [e.def, e.hp])).toEqual([['deacon', 88], ['bodyguard', 30], ['bodyguard', 30]]);
     expect(f.table).toBe(true);
     const jab = hold(n, 'jab'), lean = hold(n, 'lean-in');
     expect(whyNot(f, jab)).toBeNull();
     expect(tableTarget(f, jab, f.enemies[0])!.def).toBe('bodyguard');
     expect(tableTarget(f, lean, f.enemies[1])!.def).toBe('deacon');
     const after = go(n, { t: 'fight', a: { t: 'play', uid: jab.uid, target: f.enemies[0]!.key } }).fight!;
-    expect(after.enemies[0]!.hp).toBe(80); expect(after.enemies[1]!.hp).toBe(24);
+    expect(after.enemies[0]!.hp).toBe(88); expect(after.enemies[1]!.hp).toBe(24);
     const after2 = go(n, { t: 'fight', a: { t: 'play', uid: lean.uid } }).fight!;
-    expect(after2.enemies[0]!.hp).toBeLessThan(80); expect(after2.enemies[1]!.hp).toBe(30);
+    expect(after2.enemies[0]!.hp).toBeLessThan(88); expect(after2.enemies[1]!.hp).toBe(30);
   });
 
   it('a Sermon blocks 10, plus 5 for each bodyguard standing; its clue goes Motive, Means, Opportunity', () => {

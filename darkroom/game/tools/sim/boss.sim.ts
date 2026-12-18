@@ -7,7 +7,7 @@ import { seedRng } from '../../src/engine/rng';
 import { builtDeck, playFight } from './bot';
 
 const N = Number(process.env.N ?? 40);
-const BOSSES: [string, number[]][] = [['coyle', [3, 6, 9]], ['deacon', [3, 6, 9]], ['shaw', [6]], ['old-self-denial', [6]], ['old-self-anger', [6]]];
+const BOSSES: [string, number[]][] = [['coyle', [3, 6, 9]], ['deacon', [3, 6, 9]], ['shaw', [6]], ['old-self-denial', [6]], ['old-self-anger', [6]], ['shaw-patrol', [3, 6]], ['moreau', [2, 5]], ['vivian', [3, 6]], ['whitcomb', [3, 6]], ['nobody-1', [6]]];
 test('bosses', () => {
   const out: string[] = [];
   for (const [enc, loops] of BOSSES) for (const loop of loops) for (const [label, adds, ups] of [['3 wins', 3, 1], ['6 wins', 6, 2], ['9 wins', 9, 3]] as const) {

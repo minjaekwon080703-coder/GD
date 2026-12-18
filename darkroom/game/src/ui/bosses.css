@@ -1,0 +1,22 @@
+/* Dec 18: boss second phases and boss defeat cut-ins (ui/phase.ts). */
+#phase-cut { position: absolute; inset: 0; z-index: 90; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(90, 10, 8, .55), rgba(0, 0, 0, .9) 70%); animation: pc-in .35s ease-out both; }
+#phase-cut.out { animation: pc-out .35s ease-in both; }
+#phase-cut .pc-bar { position: absolute; left: 0; right: 0; height: 90px; background: #000; }
+#phase-cut .pc-bar.top { top: 0; } #phase-cut .pc-bar.bot { bottom: 0; }
+#phase-cut .pc-flash { position: absolute; inset: 0; background: #c22; mix-blend-mode: screen; animation: pc-flash .9s ease-out both; pointer-events: none; }
+#phase-cut .pc-stamp { font-family: 'Top Secret', 'Courier New', monospace; font-size: 74px; color: #d23a30; border: 6px solid #d23a30; padding: 6px 22px 0; rotate: -4deg;
+  text-shadow: 0 0 18px rgba(210, 40, 30, .6); animation: pc-stamp .45s cubic-bezier(.2, 1.6, .4, 1) .15s both; }
+#phase-cut .pc-name { font-family: 'Top Secret', 'Courier New', monospace; font-size: 40px; color: #f1e9d6; letter-spacing: 3px; }
+#phase-cut .pc-line { max-width: 860px; margin: 0; font-family: 'Courier Prime', 'Courier New', monospace; font-size: 30px; line-height: 40px; color: #f6eedb; text-align: center; }
+#phase-cut .pc-moves { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; max-width: 980px; }
+#phase-cut .pc-moves b { width: 100%; text-align: center; font-family: 'Top Secret', 'Courier New', monospace; font-size: 20px; color: #d9a29b; letter-spacing: 2px; }
+#phase-cut .pc-moves span { background: #e9e1cc; color: #141414; padding: 6px 12px 4px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 22px; rotate: -1deg; }
+#phase-cut .pc-more { position: absolute; bottom: 104px; font-family: 'Top Secret', 'Courier New', monospace; font-size: 18px; color: #b9b1a0; }
+.opp.phased { filter: sepia(.5) saturate(2.2) hue-rotate(-28deg) brightness(.95) drop-shadow(0 0 14px rgba(200, 30, 20, .75)); animation: pc-throb 1.6s ease-in-out infinite; }
+@keyframes pc-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pc-out { to { opacity: 0 } }
+@keyframes pc-flash { 0% { opacity: .85 } 100% { opacity: 0 } }
+@keyframes pc-stamp { from { transform: scale(2.4); opacity: 0 } to { transform: scale(1); opacity: 1 } }
+@keyframes pc-throb { 50% { filter: sepia(.5) saturate(2.6) hue-rotate(-28deg) brightness(1.05) drop-shadow(0 0 22px rgba(220, 40, 25, .95)); } }
+html.less-motion .opp.phased { animation: none; }

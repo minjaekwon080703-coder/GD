@@ -8,7 +8,7 @@ const moves = (id: string, late: boolean, loop: number) => buildEnemy(id, 0, { l
 
 describe('street enemies as data', () => {
   it('has the six regular types, the cop with a thug, the Deacon\'s men and Moreau', () => {
-    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['card-sharp', 'catch', 'choirboy', 'cleaner', 'collector', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'shutterbug', 'the-tail', 'torch', 'vice-sergeant', 'vivian', 'washed-up-boxer', 'whitcomb']);
+    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['card-sharp', 'catch', 'choirboy', 'cleaner', 'collector', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'shaw-patrol', 'shutterbug', 'the-tail', 'torch', 'vice-sergeant', 'vivian', 'washed-up-boxer', 'whitcomb']);
     expect(ENCOUNTERS['corner-boys']!.enemies.length).toBe(3);
     expect(ENCOUNTERS['deacons-men']!.enemies.length).toBe(2);
   });
@@ -22,7 +22,7 @@ describe('street enemies as data', () => {
     expect(grit('crooked-cop')).toEqual([45, 65]);
     expect(grit('corner-boy')).toEqual([14, 20]);
     expect(grit('deacons-man')).toEqual([35, 50]);
-    expect(grit('moreau')).toEqual([36, 36]);
+    expect(grit('moreau')).toEqual([52, 52]); // Dec 18 boss pass (was 36)
   });
 
   it('after 1:00 they have more Grit and an extra move', () => {
@@ -42,7 +42,7 @@ describe('street enemies as data', () => {
     expect(buildEnemy('dock-thug', 0, { late: false, loop: 2 }).hp).toBe(44);
     expect(buildEnemy('dock-thug', 0, { late: false, loop: 7 }).hp).toBe(64);
     expect(buildEnemy('dock-thug', 0, { late: true, loop: 3 }).hp).toBe(66);
-    expect(buildEnemy('moreau', 0, { late: false, loop: 2 }).hp).toBe(40); // 39.6 rounds to 40
+    expect(buildEnemy('moreau', 0, { late: false, loop: 2 }).hp).toBe(57); // 57.2
   });
 
   it('new moves join at loops 3 and 5', () => {

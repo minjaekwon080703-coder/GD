@@ -13,7 +13,7 @@ import { fill, raw, type Vals } from '../tpl';
 import { typed } from '../typer';
 import { esc, stampTime } from '../util';
 import { TAIL_TEXT } from '../../data/replay';
-import { SIMPLE, unlocked } from '../../data/simplify';
+import { SIMPLE, laddered, unlocked } from '../../data/simplify';
 import { boardCard, KEEP_ART, keepName } from './reward';
 
 type Board = 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'dark' | 'evid' | 'booth' | 'pub';
@@ -166,6 +166,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     if (stop === 'pawn') return !s.dirtyDone && canUpgradeAt(c, 'pawn');
     // The darkroom's second slot also takes a finish: Fuse (two copies) or Push it (a developed card).
     if (stop === 'dark' && s.upgrades === 1 && u.second && canFinishHere(c)) return true;
+    if (stop === 'dark' && s.upgrades === 0 && unlocked(n.run, 'fuse') && canFinish(c) && !!fuseTwin(n.deck, c)) return true; // Dec 18: Fuse straight away
     if (stop === 'gym' || stop === 'dark') return s.upgrades < 2 && (s.upgrades === 0 || u.second) && canUpgradeAt(c, where);
     return false;
   };
@@ -296,16 +297,17 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the doctor' });
     v.wounds = Array.from({ length: Math.min(u.woundsIn, 5) }, (_, i) => ({ x: 300 + i * 110, dx: 750 - (300 + i * 110), cls: u.healed ? 'drop' : '' }));
   }
+  if (stop === 'gym' && laddered(n.run.hero) && !n.choirboyDown) add('FIGHT THE CHOIRBOY', () => { if (doStop('choirboy')) su = null; }, { cls: 'lit', aria: 'fight the Choirboy, a boss: he counters clean Strikes and his hymns make his punches harder. Beat him and the Deacon\'s back room is a free sit-down tonight' }); // Dec 18: his own stop, out on Market street
   if (stop === 'gym' || stop === 'dark') {
     const word = stop === 'gym' || (picked && CARDS[picked.id]?.side === 'street') ? 'TRAIN' : 'DEVELOP'; // the gym folded into the darkroom (Dec 13): street cards train, the rest develop
     if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', stamp: true, aria: `${word.toLowerCase()} this card` });
-    if (stop === 'dark' && picked && s.upgrades === 1 && u.second && canFinish(picked) && unlocked(n.run, 'fuse')) {
+    if (stop === 'dark' && picked && (s.upgrades === 0 || (s.upgrades === 1 && u.second)) && canFinish(picked) && unlocked(n.run, 'fuse')) {
       if (n.pruitt) {
         if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', stamp: true, aria: 'two copies of this card made into one certified copy' });
         if (picked.up && !SIMPLE.fuseOnly) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', stamp: true, aria: 'have her read it back: read back, stricken or torn up, one in three each' });
       } else {
-      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', stamp: true, aria: 'fuse two copies of this card into one double-exposed print' });
-      if (picked.up && !SIMPLE.fuseOnly) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
+      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', stamp: true, aria: 'fuse two copies of this card into one double-exposed print: the first time you play it in each fight, it plays twice' });
+      if (s.upgrades === 1 && picked.up && !SIMPLE.fuseOnly) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
       }
     }
     if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { stamp: 'second', hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });

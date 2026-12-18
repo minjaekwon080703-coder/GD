@@ -3,7 +3,7 @@
 // Pure: the same random state always gives the same map.
 
 import { SIMPLE } from '../data/simplify';
-import { LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
+import { FAR_WEIGHTS, LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
 import { nextInt, pickWeighted, type Rng } from './rng';
 
 export interface Stop {
@@ -31,13 +31,18 @@ export interface NightMap {
   /** The rows of the suspects' places tonight, after each lane's shift. */
   places: Record<PlaceKind, number[]>;
   shift: { docks: number; downtown: number; hills: number };
+  /** Dec 18: rows with a fourth column (Market street) and rows of two (Docks, Hills). Only with the split and bridge off. */
+  wide?: number[];
+  narrow?: number[];
 }
 
 const between = (r: number, [a, b]: [number, number]): boolean => r >= a && r <= b;
 
 /** The lanes that exist on a row, left to right. */
-export function lanesOf(m: Pick<NightMap, 'split' | 'bridge' | 'chokes'>, row: number): Lane[] {
+export function lanesOf(m: Pick<NightMap, 'split' | 'bridge' | 'chokes' | 'wide' | 'narrow'>, row: number): Lane[] {
   if (m.chokes.includes(row)) return ['street'];
+  if (m.narrow?.includes(row)) return ['docks', 'hills'];
+  if (m.wide?.includes(row)) return ['docks', 'downtown', 'hills', 'market'];
   if (between(row, m.bridge)) return ['docks', 'hills'];
   if (between(row, m.split)) return ['docks', 'downtown', 'market', 'hills'];
   return ['docks', 'downtown', 'hills'];
@@ -61,7 +66,18 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
     // A band with no free row can't happen with these numbers; if the numbers change, take the row after the band.
     chokes.push(free.length ? free[int(0, free.length - 1)]! : b + 1);
   }
-  const shape = { split, bridge, chokes };
+  // Dec 18: the stretches of four and of two (the rows past the guided start; chokepoints stay one street).
+  const wide: number[] = [], narrow: number[] = [];
+  if (SIMPLE.noSplitBridge) {
+    let r = MAP.shape.from;
+    while (r <= MAP.rows) {
+      r += int(MAP.shape.normal[0], MAP.shape.normal[1]);
+      const isWide = int(0, 2) > 0; // two wide stretches for every narrow one
+      const len = isWide ? int(MAP.shape.wide[0], MAP.shape.wide[1]) : int(MAP.shape.narrow[0], MAP.shape.narrow[1]);
+      for (let k = 0; k < len && r <= MAP.rows; k++, r++) if (!chokes.includes(r)) (isWide ? wide : narrow).push(r);
+    }
+  }
+  const shape = { split, bridge, chokes, wide, narrow };
 
   // The suspects' places: one shift for each lane, added to every row of that lane's places.
   const shift = { docks: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), downtown: int(PLACE_SHIFT[0], PLACE_SHIFT[1]), hills: int(PLACE_SHIFT[0], PLACE_SHIFT[1]) };
@@ -99,6 +115,12 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
     for (const lane of lanesOf(shape, row)) {
       const random = (): StopKind => { const [k, r] = pickWeighted(rng, STOP_WEIGHTS); rng = r; return k; };
       if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : row === phone ? { row, lane, kind: 'phone', up: true } : { row, lane, kind: random(), up: true }); continue; }
+      if (lane === 'market' && wide.includes(row)) {
+        // the far column: the Choirboy's gym on the first row of each wide stretch, richer stops on the rest
+        if (!wide.includes(row - 1)) { stops.push({ row, lane, kind: 'gym', up: true }); continue; }
+        const [k, r] = pickWeighted(rng, FAR_WEIGHTS); rng = r;
+        stops.push({ row, lane, kind: k, up: true }); continue;
+      }
       if (lane === 'hills' && studio.includes(row)) { stops.push({ row, lane, kind: 'studio', up: true }); continue; }
       if (lane === 'docks' && pub.includes(row)) { stops.push({ row, lane, kind: 'pub', up: true }); continue; }
       const here = PLACES.find((x) => x.lane === lane && places[x.kind].includes(row));
@@ -108,7 +130,7 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
     }
     rows.push(stops);
   }
-  return [{ rows, split, bridge, chokes, flashback, studio, pub, places, shift }, rng];
+  return [{ rows, split, bridge, chokes, flashback, studio, pub, places, shift, ...(SIMPLE.noSplitBridge ? { wide, narrow } : {}) }, rng];
 }
 
 export const stopAt = (m: NightMap, row: number, lane: Lane): Stop | undefined => m.rows[row - 1]?.find((s) => s.lane === lane);
@@ -125,8 +147,9 @@ export function lanesCrossed(m: NightMap, row: number, from: Lane, to: Lane): nu
   // The lanes on the next row that count as "your own".
   const own: Lane[] = [];
   if (next.includes(from)) own.push(from);
-  if (from === 'downtown' && next.includes('market') && !here.includes('market')) own.push('market'); // the split opens
-  if (from === 'market' && !next.includes('market')) own.push(next.includes('downtown') ? 'downtown' : 'hills'); // the Market rejoins
+  const far = !!m.wide; // Dec 18: Market street is the far right column, not a split of Downtown
+  if (!far && from === 'downtown' && next.includes('market') && !here.includes('market')) own.push('market'); // the split opens
+  if (from === 'market' && !next.includes('market')) own.push(far ? 'hills' : next.includes('downtown') ? 'downtown' : 'hills'); // the Market rejoins
   if (from === 'downtown' && !next.includes('downtown')) own.push('docks'); // the bridge: Downtown merges into the Docks
   if (from === 'docks' && next.includes('downtown') && !here.includes('downtown')) own.push('downtown'); // Downtown opens again
   if (!own.length) own.push(next[0]!);
@@ -171,5 +194,13 @@ export function mergeStops(m: NightMap, merged: boolean, evidenceOpen: boolean):
     else if (merged && s.kind === 'booth') s.kind = s.row % 2 ? 'chapel' : 'darkroom';
     else if (!evidenceOpen && s.kind === 'evidence') s.kind = s.row % 2 ? 'chapel' : 'pawn';
   }
+  return m;
+}
+
+/** Dec 18: a night with no Flashback (Kessler's odd loops): its chokepoint becomes a street fight, face-up. */
+export function noFlashback(m: NightMap): NightMap {
+  const s = stopAt(m, m.flashback, 'street');
+  if (s && s.kind === 'flashback') { s.kind = 'fight'; s.up = true; }
+  m.flashback = -1;
   return m;
 }

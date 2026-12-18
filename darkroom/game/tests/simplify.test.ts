@@ -15,13 +15,13 @@ afterAll(() => { for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[])
 const at = (loop: number, hero: 'kessler' | 'ray' = 'kessler', seed = 's'): Night => newNight({ ...newRun(hero), loop }, seed, SET);
 
 describe('simplify: cuts and merges', () => {
-  it('three lanes all night: no Market, no swing bridge', () => {
+  it('Kessler (Dec 18): rows of two, three or four streets; Market street only on four-street rows', () => {
     for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
       const n = at(2, 'kessler', seed);
       for (let r = 1; r <= 40; r++) {
         const l = lanesOf(n.map, r);
-        expect(l.includes('market')).toBe(false);
-        expect(l.length === 3 || (l.length === 1 && l[0] === 'street')).toBe(true);
+        expect(l.includes('market')).toBe(l.length === 4);
+        expect(l.length >= 2 || (l.length === 1 && l[0] === 'street')).toBe(true);
       }
     }
   });
