@@ -1604,6 +1604,8 @@ const REWARD_DO = {
 // Dev builds only: set a night up by hand, or send it an action (for screenshots of the ending path).
 if (import.meta.env.DEV) {
   const w = window as unknown as Record<string, unknown>;
+  w.__drUi = (): unknown => ui;
+  w.__drAct = (name: string, data: Record<string, string> = {}): void => { const b = document.createElement('button'); b.dataset.act = name; Object.assign(b.dataset, data); stage.appendChild(b); b.click(); b.remove(); };
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; keepNight(); render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drAudio = (): unknown => audio.state();

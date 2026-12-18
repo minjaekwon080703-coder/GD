@@ -1132,12 +1132,13 @@ export function installRoom(stage: HTMLElement): void {
   };
   for (let i = 0; i < 3; i++) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.29), new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.4, roughness: 0.95, side: THREE.DoubleSide }));
-    m.rotation.set(-Math.PI / 2, 0, [0.05, -0.03, 0.06][i]!); m.position.set(BX + (i - 1) * 2.45, 0.03, 4.5); m.receiveShadow = true; m.visible = false; scene.add(m);
+    m.rotation.set(-Math.PI / 2, 0, [0.05, -0.03, 0.06][i]!); m.position.set(BX + (i - 1) * 2.45, 0.08, 4.1); m.receiveShadow = true; m.visible = false; scene.add(m);
+    // ^ nearer the middle of the view than before (z 4.5): with the old strong lean the cursor chased them off the screen edge, so they could not be clicked (playtest Dec 18). Keep them within ARM reach.
     const slip = { m, key: '', strip: '', line: '' };
     slips.push(slip);
     riddles.push({ obj: m, get name() { return slip.strip ? `Take this one: ${slip.strip}` : ''; }, act: () => {
       const b = slipBtns()[i]; if (!b) return;
-      anim(380, (k) => { m.position.y = 0.03 + there(k) * 0.4; });
+      anim(380, (k) => { m.position.y = 0.07 + there(k) * 0.4; });
       sfx('draw', { rate: 0.85 }); b.click();
     } });
   }
@@ -1513,8 +1514,8 @@ export function installRoom(stage: HTMLElement): void {
     const ex = Math.abs(cur.x) > EDGE ? Math.sign(cur.x) * (Math.abs(cur.x) - EDGE) / (1 - EDGE) : 0;
     if (ex) { me.yaw -= ex * 1.6 * dt; dirty = true; }
   }
-  const lookYaw = (): number => me.yaw - (lessMotion() ? 0 : cur.x * 0.5);
-  const lookPitch = (): number => Math.max(-1.45, Math.min(1.2, me.pitch - cur.y * 0.7));
+  const lookYaw = (): number => me.yaw - (lessMotion() ? 0 : cur.x * 0.25);
+  const lookPitch = (): number => Math.max(-1.45, Math.min(1.2, me.pitch - cur.y * 0.3));
 
   // ---- hands, the aim dot and the note that names what you look at
   const ui3 = document.createElement('div');
@@ -1542,7 +1543,7 @@ export function installRoom(stage: HTMLElement): void {
   const aimNote = ui3.querySelector<HTMLElement>('.aim-note span')!;
   // you have to walk up to a thing to use it: nothing lights up or answers a click from across the room (asked Dec 11)
   const ARM = 7.5;
-  const ray = new THREE.Raycaster(); ray.far = ARM;
+  const ray = new THREE.Raycaster(); ray.far = ARM + 3;   // the night's tip slips reach a little further than the arm (the rest is cut to ARM in aimAt)
   const center = new THREE.Vector2(0, 0);
   const aimNoteEl = ui3.querySelector<HTMLElement>('.aim-note')!;
   function aimNoteAt(x: number, y: number, k: number): void { aimNoteEl.style.left = `${x / k}px`; aimNoteEl.style.top = `${y / k + 26}px`; }
@@ -1577,6 +1578,7 @@ export function installRoom(stage: HTMLElement): void {
       const objs = list.map((u) => u.obj);
       const hit = ray.intersectObjects(objs, true)[0];
       if (hit) { let o: THREE.Object3D | null = hit.object; while (o && !objs.includes(o)) o = o.parent; found = list.find((u) => u.obj === o) ?? null; }
+      if (found && hit && hit.distance > ARM && !slips.some((s2) => s2.m === found!.obj)) found = null;
     }
     if (found?.obj !== aimed?.obj || found?.name !== aimed?.name) {
       aimed = found;
