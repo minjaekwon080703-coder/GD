@@ -24,7 +24,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 - **Kessler also starts every night with the lighter** (see Keepsakes).
 
 ### Keepsakes
-Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler starts every night with the lighter.** The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
+Keepsakes are like Spire's relics. **Kessler keeps his keepsakes from loop to loop (December 18, 2026): what he carries at 6:00 is back in his coat at 10:00** (the other heroes' still reset at dawn). **Kessler starts his first night with the lighter** (trade it away and it stays gone). The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|

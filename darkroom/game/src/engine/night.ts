@@ -118,6 +118,8 @@ export interface Run {
   unlocked?: string[];
   /** The unlocked keepsake he carries from 10:00, picked at the office shelf. */
   carry?: string;
+  /** Kessler's keepsakes at 6:00: all back in his coat at 10:00 the next night (Dec 18, NIGHT.keepKeepsakes). */
+  coat?: string[];
   /** Story bits that play once a game: the lighter-and-matchbook question, Lean on him left at the chapel. */
   once?: { askedLighter?: boolean; leanLeft?: boolean; leanAnswered?: boolean; tailed?: boolean; remembered?: boolean };
   /** The evidence shuffle (Dec 13): which set-up holds the clues (CLUE_SETUPS) and which version of each clue's words. */
@@ -313,6 +315,8 @@ function owedOnce(n: Night, id: string): boolean {
   (n.owedUsed ??= []).push(id); return true;
 }
 const OWED_SLOTS = 1, OWED_CASH = 20, OWED_ROWS = 4, OWED_GRIT = 10, OWED_COMPOSURE = 12;
+/** Does this hero keep his keepsakes across loops? Kessler only (Dec 18); the others still reset at dawn. */
+export const keepsKeepsakes = (run: Run): boolean => NIGHT.keepKeepsakes && (run.hero ?? 'kessler') === 'kessler';
 /** How many keepsakes you can carry: 4, or 5 once Dot owes you. */
 export const keepsakeSlots = (n: Night): number => NIGHT.keepsakeSlots + (owes(n.run, 'sister') ? OWED_SLOTS : 0);
 /** Knocked out: the minutes it costs (none the first time tonight once Mrs. Feld's nephew keeps an eye out). */
@@ -741,7 +745,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     weather: run.loop <= 1 || SIMPLE.noWeather ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] }))].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
-    keepsakes: [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
+    keepsakes: keepsKeepsakes(run) && run.coat ? [...run.coat] : [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
@@ -787,7 +791,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
       if (catTalks(run)) { n.catTip = (CAT_TIP[spot.kind] ?? CAT_TIP.any).replace('[stop]', STOP_NAME[spot.kind].toLowerCase()); (n.catSay ??= []).push(n.catTip); }
     }
   }
-  if (n.run.carry && n.run.unlocked?.includes(n.run.carry) && !n.keepsakes.includes(n.run.carry)) n.keepsakes.push(n.run.carry); // carried from the office shelf
+  if (n.run.carry && n.run.unlocked?.includes(n.run.carry) && !n.keepsakes.includes(n.run.carry) && n.keepsakes.length < keepsakeSlots(n)) n.keepsakes.push(n.run.carry); // carried from the office shelf
   if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'bars')) n.cash += 5;
   if (!SIMPLE.matchToShelf && matchSetDone(n.run, 'allnight')) n.items.push('bandage'); // the all-nighters (coffee was cut Dec 13)
   // The rule ladder and tonight's card (Dec 13): a card is drawn from loop 5, never last night's.
@@ -827,6 +831,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
 export function nextNight(n: Night, seed: string): Night {
   if (n.ending) throw new Error('The case is over');
   const run = { ...n.run, loop: n.run.loop + 1 };
+  if (keepsKeepsakes(run)) run.coat = [...n.keepsakes]; // what he has at 6:00 is in his coat at 10:00 (a traded-away lighter stays gone)
   // Shaw remembers: tonight's most-played card becomes one of his moves (one a night, stacking).
   const best = mostPlayed(n);
   if (best) run.shawMoves = [...(n.run.shawMoves ?? []), best].slice(-NIGHT.shawMemories);

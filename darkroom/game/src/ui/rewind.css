@@ -1,0 +1,23 @@
+/* The dawn rewind (Dec 18): a bigger film strip that starts crawling backwards, then picks up speed until it whips past.
+   Overrides the board's .reel/.fr sizes (boards.gen.css is generated, so the changes live here). FRAME in screens/dawn.ts = 270 + 20. */
+.scr-dawn .ph .reel { top: 206px; height: 308px; padding: 46px 0; background-size: 100% 16px, 100% 16px; background-position: 0 14px, 0 278px;
+  background-image: repeating-linear-gradient(90deg, #2b2b2b 0 20px, transparent 20px 48px), repeating-linear-gradient(90deg, #2b2b2b 0 20px, transparent 20px 48px); }
+.scr-dawn .ph .reel.go { animation: rewind--dawn 5.2s linear forwards; }
+.scr-dawn .ph .reel.go.fast { animation-duration: .8s; }
+.scr-dawn .ph .fr { width: 270px; height: 216px; margin-right: 20px; padding: 10px; }
+.scr-dawn .ph .fr img { width: 250px; height: 168px; }
+.scr-dawn .ph .fr span { left: 12px; bottom: 6px; font-size: 18px; color: #a0a0a0; }
+/* slow, then faster and faster: about 3% of the way in the first second and a half, the rest in a rush */
+@keyframes rewind--dawn {
+  0%   { transform: translateX(var(--from)); filter: blur(0); }
+  15%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .006)); filter: blur(0); }
+  30%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .03)); filter: blur(0); }
+  45%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .09)); filter: blur(0); }
+  58%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .19)); filter: blur(.3px); }
+  70%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .34)); filter: blur(.8px); }
+  80%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .52)); filter: blur(1.4px); }
+  88%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .70)); filter: blur(2px); }
+  95%  { transform: translateX(calc(var(--from) + (var(--to) - var(--from)) * .88)); filter: blur(2.4px); }
+  100% { transform: translateX(var(--to)); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) { .scr-dawn .ph .reel.go { animation-duration: .01s; } }
