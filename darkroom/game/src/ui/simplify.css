@@ -14,6 +14,8 @@
   clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%); mix-blend-mode: screen; animation: dr-sweep calc(9s - 4s * var(--h)) ease-in-out infinite alternate; }
 @keyframes dr-sweep { from { transform: rotate(118deg); } to { transform: rotate(168deg); } }
 @media (prefers-reduced-motion: reduce) { .night .n-search i { animation: none; transform: rotate(140deg); } }
+/* the person disliked the beam in the 3D office (Dec 18): Heat still shows on the lamp pips */
+html.room-live .night .n-search { display: none !important; }
 
 
 /* the lead: half his photo, torn down the middle, the loop to come back stamped on it */
