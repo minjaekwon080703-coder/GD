@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NIGHT } from '../src/data/night';
 import { heroItems, newNight, newRun, nextNight, noraTier, stepNight, type Night } from '../src/engine/night';
 import { NORA_STARTING_DECK } from '../src/data/nora';
 import { NORA_ITEMS, UNDERTOW } from '../src/data/nora-night';
@@ -121,9 +122,9 @@ describe("Nora Malone's night", () => {
   });
 
   it('runs out of loops: Stranger\'s grave if she never cornered him, Too many loops if she did', () => {
-    const n = nora(); n.run.loop = 7;
+    const n = nora(); n.run.loop = NIGHT.loopLimit;
     expect(stepNight(n, { t: 'wait' }).state.ending).toBe('strangers-grave');
-    const m = nora(); m.run.loop = 7; m.run.nora!.cornered = true;
+    const m = nora(); m.run.loop = NIGHT.loopLimit; m.run.nora!.cornered = true;
     expect(stepNight(m, { t: 'wait' }).state.ending).toBe('nora-too-many-loops');
   });
 

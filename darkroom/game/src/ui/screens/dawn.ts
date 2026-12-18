@@ -294,7 +294,11 @@ function keepHtml(n: Night, sel?: number): string {
   const kept = n.run.kept ?? [], full = kept.length >= NIGHT.keptMax;
   let h = `<div class="keepdead" style="position:absolute;inset:0;z-index:4">` +
     `<div class="voice" style="position:absolute;left:140px;top:150px;width:1000px;font-family:'Courier Prime',monospace;font-size:19px;line-height:27px;color:#e6dfcf">${esc(KEEP_LINE)}</div>` +
-    `<div class="kd-count">KEPT ${kept.length} OF ${NIGHT.keptMax}${kept.length ? ': ' + kept.map((id) => esc(CARDS[id]?.name ?? id)).join(', ') : ''}${full ? `. A NEW ONE PUSHES OUT ${esc((CARDS[kept[0]!]?.name ?? '').toUpperCase())}` : ''}</div>`;
+    `<div class="kd-count">KEPT ${kept.length} OF ${NIGHT.keptMax}${kept.length ? ': ' + kept.map((id) => esc(CARDS[id]?.name ?? id) + (n.run.keptUp?.[kept.indexOf(id)] ? ' (SHARP)' : '')).join(', ') : ''}${full ? `. A NEW ONE PUSHES OUT ${esc((CARDS[kept[0]!]?.name ?? '').toUpperCase())}` : ''}</div>` +
+    // Dec 17 (combos over the case): one kept card sharpened for good each morning.
+    (kept.length && !n.keptSharpened && kept.some((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false)
+      ? `<div class="kd-sharpen"><span>SHARPEN ONE FOR GOOD:</span>${kept.map((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false ? `<button data-act="kept-sharpen" data-i="${i}" aria-label="sharpen ${esc(id.replace(/-/g, ' '))}">${esc((CARDS[id]?.name ?? id).toUpperCase())}</button>` : '').join('')}</div>`
+      : n.keptSharpened ? `<div class="kd-sharpen"><span>SHARPENED THIS MORNING.</span></div>` : '');
   let stamp = '';
   uniq.forEach((c, i) => {
     const row = Math.floor(i / per), col = i % per, inRow = Math.min(per, uniq.length - row * per);

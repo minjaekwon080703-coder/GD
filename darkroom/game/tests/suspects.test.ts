@@ -142,16 +142,16 @@ describe('the Deacon', () => {
 
   it('sits with two bodyguards: street cards hit the guards, interrogation cards hit him', () => {
     const n = atChapel(), f = n.fight!;
-    expect(f.enemies.map((e) => [e.def, e.hp])).toEqual([['deacon', 70], ['bodyguard', 30], ['bodyguard', 30]]);
+    expect(f.enemies.map((e) => [e.def, e.hp])).toEqual([['deacon', 80], ['bodyguard', 30], ['bodyguard', 30]]);
     expect(f.table).toBe(true);
     const jab = hold(n, 'jab'), lean = hold(n, 'lean-in');
     expect(whyNot(f, jab)).toBeNull();
     expect(tableTarget(f, jab, f.enemies[0])!.def).toBe('bodyguard');
     expect(tableTarget(f, lean, f.enemies[1])!.def).toBe('deacon');
     const after = go(n, { t: 'fight', a: { t: 'play', uid: jab.uid, target: f.enemies[0]!.key } }).fight!;
-    expect(after.enemies[0]!.hp).toBe(70); expect(after.enemies[1]!.hp).toBe(24);
+    expect(after.enemies[0]!.hp).toBe(80); expect(after.enemies[1]!.hp).toBe(24);
     const after2 = go(n, { t: 'fight', a: { t: 'play', uid: lean.uid } }).fight!;
-    expect(after2.enemies[0]!.hp).toBeLessThan(70); expect(after2.enemies[1]!.hp).toBe(30);
+    expect(after2.enemies[0]!.hp).toBeLessThan(80); expect(after2.enemies[1]!.hp).toBe(30);
   });
 
   it('a Sermon blocks 10, plus 5 for each bodyguard standing; its clue goes Motive, Means, Opportunity', () => {

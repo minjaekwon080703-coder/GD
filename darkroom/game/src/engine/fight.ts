@@ -1746,6 +1746,16 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
     lie.block -= take; n -= take; blocked += take;
     if (lie.block <= 0) e.told.shift();
   }
+  // A boss steadies after a big turn (Dec 17, combos): once a fight, everything past FIGHT.steadyAt in one turn
+  // (the rest of the hit that crosses it, and every hit after it that turn) lands at half.
+  if (e.steadied === f.turn) { const h = Math.floor(n / 2); blocked += n - h; n = h; }
+  else if (e.steadied === undefined && n > 0 && (e.hurtTurn ?? 0) + n > FIGHT.steadyAt && ENEMIES[e.def]?.steady) {
+    const over = (e.hurtTurn ?? 0) + n - FIGHT.steadyAt, h = Math.floor(over / 2);
+    if (e.hp - (n - over + h) > 0) { // a hit that finishes him anyway doesn't need the note
+      e.steadied = f.turn; blocked += over - h; n = n - over + h;
+      events.push({ t: 'note', text: `${e.name} steadies himself: half damage for the rest of this turn.` });
+    }
+  }
   e.hp -= n;
   e.hurtTurn = (e.hurtTurn ?? 0) + n;
   if (e.frisked?.length && (e.hurtTurn >= FIGHT.friskBack || e.hp <= 0)) {

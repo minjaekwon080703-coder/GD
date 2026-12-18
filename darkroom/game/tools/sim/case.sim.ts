@@ -33,6 +33,8 @@ const SUS: Record<string, { clue: string; lies: string[] }> = {
 const SETUP = Number(process.env.SETUP ?? 0), FIRST = 'vivian';
 if (SETUP) { SUS.whitcomb!.clue = 'how-i-did-it'; SUS.moreau!.clue = 'when-i-did-it'; }
 const WR: Record<string, [number, number]> = {};
+// Dec 17: win rate by loop (street fights and suspects), printed under the main line.
+const LW: Record<string, Record<number, [number, number]>> = {};
 const OLD_STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
 // NEWFOES=1 (Dec 13): the 3 new street enemies join the mix; from loop 4 the Tail (wary rule), from loop 5 one tonight card's enemy.
 const NEWFOES = process.env.NEWFOES === '1';
@@ -89,6 +91,7 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     if (clock > 5 * 60 + 15 && (accusedAtStart || ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m)))) break;
     const r = fight(enc);
     if (!r) return;
+    { const k = SUS[enc] ? 'suspects' : 'street'; LW[k] ??= {}; const b = (LW[k]![loop] ??= [0, 0]); b[1]++; if (r.outcome === 'won') b[0]++; }
     if (SUS[enc]) { WR[enc] ??= [0, 0]; WR[enc]![1]++; if (r.outcome === 'won') WR[enc]![0]++; }
     if (SUS[enc] && r.outcome === 'won') {
       const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
@@ -106,6 +109,7 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
   clock = Math.max(clock, 5 * 60 + 15);
   for (const enc of ['shaw', 'old-self-denial', 'old-self-anger']) {
     const r = fight(enc);
+    if (r) { WR[enc] ??= [0, 0]; WR[enc]![1]++; if (r.outcome === 'won') WR[enc]![0]++; }
     if (!r || r.outcome !== 'won') { remember(c, keep); return; }
   }
   c.won = true; c.ends++;
@@ -139,5 +143,5 @@ test('case report', () => {
   const r = run(rule, keep);
   const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
   Object.assign(FIGHT as Record<string, unknown>, orig);
-  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | KO ${process.env.KO ?? 'new'}, knockouts ${(KOS.n / CASES).toFixed(2)} a case | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n`, { flag: 'a' });
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | KO ${process.env.KO ?? 'new'}, knockouts ${(KOS.n / CASES).toFixed(2)} a case | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n` + Object.entries(LW).map(([k, by]) => `  ${k} win % by loop: ${Object.entries(by).map(([l, [w, t]]) => `L${l} ${Math.round((100 * w) / t)}% (${t})`).join(' ')}\n`).join(''), { flag: 'a' });
 });

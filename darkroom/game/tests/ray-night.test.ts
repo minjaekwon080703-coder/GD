@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NIGHT } from '../src/data/night';
 import { newNight, newRun, nextNight, stepNight, rayTier, kesslerNext, type Night } from '../src/engine/night';
 import { CARDS } from '../src/data/cards';
 import { RAY_STARTING_DECK, TRAIL_CARD_IDS } from '../src/data/ray';
@@ -118,7 +119,7 @@ describe("Ray Doyle's night", () => {
 
   it('ends on the last loop with Too many loops (Ray\'s)', () => {
     const n = ray();
-    n.run.loop = 7;
+    n.run.loop = NIGHT.loopLimit;
     const s = stepNight(n, { t: 'wait' });
     expect(s.state.ending).toBe('ray-too-many-loops');
   });
