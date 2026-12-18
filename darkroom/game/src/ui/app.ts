@@ -386,7 +386,7 @@ function topHtml(s: Session): string {
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
   return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
-    (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends)."><img src="game/kit/lighter.webp" alt=""></button>` +
+    (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends) and draw a fresh one."><img src="game/kit/lighter.webp" alt=""></button>` +
     '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
     sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag)) +
     '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole fight, every odds roll included.">' +
@@ -780,6 +780,17 @@ function dealIn(wait = 0): void {
   for (let i = 0; i < Math.min(3, slots.length); i++) audio.sfx('draw', { at: (wait + i * 90) / 1000, rate: 0.9 + Math.random() * 0.2, vol: 1 - i * 0.2 });
 }
 
+/** Just these cards slide in from the envelope (a card drawn mid-turn), with a paper slip that says so. */
+function dealNew(uids: number[], wait: number): void {
+  const hand = parts.hand?.el; if (!hand) return;
+  uids.forEach((uid, i) => {
+    const el = hand.querySelector<HTMLElement>(`.f-slot[data-uid="${uid}"]`); if (!el) return;
+    if (settings.motion) { el.classList.remove('deal'); void el.offsetWidth; el.style.setProperty('--d', `${wait + i * 60}ms`); el.classList.add('deal', 'drawn-new'); }
+    audio.sfx('draw', { at: (wait + i * 90) / 1000 });
+  });
+  if (settings.motion) window.setTimeout(() => tickGain('BURNED ONE, DREW ONE'), wait + 150);
+}
+
 // ------------------------------------------------------------ settings, help, tutorial
 function optionButtons(act: string, options: (number | string)[], current: number | string, names?: string[]): string {
   return options.map((n, i) => `<span class="btnwrap"><button class="pbtn tiny ${n === current ? 'on' : 'off'}" data-act="${act}" data-n="${n}">${names ? names[i] : n}</button></span>`).join('');
@@ -828,7 +839,7 @@ const HELP: [string, [string, string][]][] = [
     ['Habit', 'cards stay in play for the rest of the fight.'],
     ['A round clock stamp', 'by the cost means the card also costs that many minutes. A dashed ring means you pay them next turn.'],
     ['Dirty', 'cards (red stain) are cheap and strong. They have a price you can not see yet.'],
-    ['The lighter', '(top left): once per fight, click it, then a card in your hand, to burn that card until the fight ends.'],
+    ['The lighter', '(top left): once per fight, click it, then a card in your hand: that card burns until the fight ends and you draw a fresh one.'],
     ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
     ['Skip.', 'Click anywhere to skip an animation.'],
   ]],
@@ -900,7 +911,7 @@ function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] 
     [[290, 404, 700, 316], [400, 150], 'YOUR HAND', 'Click a card to play it. Point at a card to read it. A dark card belongs to the other kind of fight and can not be played here.'],
     [foe, [380, 250], 'HOW TO WIN', 'Bring his Grit to 0. Strike cards do that. Calm cards stop the minutes of his next move.'],
     [[996, 584, 150, 66], [640, 400], 'END TURN', `Press this when you are done. Cards you did not play go to the spike, the clock moves ${FIGHT.turnMinutes} minutes, then he makes his move.`],
-    [[8, 0, 396, 142], [300, 170], 'LIGHTER AND NOTEBOOK', 'The lighter burns one card per fight: click it, then the card. The notebook keeps everything that happened. HELP has all of this again.'],
+    [[8, 0, 396, 142], [300, 170], 'LIGHTER AND NOTEBOOK', 'The lighter burns one card per fight and draws you a fresh one: click it, then the card. The notebook keeps everything that happened. HELP has all of this again.'],
   ];
   return [
     [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in 3 lies.'],
@@ -1929,7 +1940,13 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
   if (res.error) { toast(esc(res.error)); return false; }
   s.fight = res.state;
   const mark = record(res.events);
-  if (action.t === 'lighter') { audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn'); return true; }
+  if (action.t === 'lighter') {
+    audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn');
+    // burn one, draw one: once the fire has the old card, a fresh one slides in from the envelope (held.ts, Dec 18)
+    const drawn = res.events.flatMap((e) => (e.t === 'draw' ? e.cards : []));
+    if (drawn.length) window.setTimeout(() => dealNew(drawn, settings.motion ? 900 : 0), 0);
+    return true;
+  }
   if (action.t === 'play') audio.sfx('slide', { rate: 0.95 + Math.random() * 0.1 });
   if (action.t === 'play') {
     const gone = res.state.habitsPlayed.some((c) => c.uid === action.uid) || res.state.burned.some((c) => c.uid === action.uid);

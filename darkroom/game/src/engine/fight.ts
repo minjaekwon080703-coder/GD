@@ -802,6 +802,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     f.hand.splice(i, 1);
     f.burned.push(card);
     events.push({ t: 'keepsake', id: 'lighter' }, { t: 'burn', uid: card.uid, id: card.id, why: 'lighter' });
+    drawCards(f, 1, events); // burn one, draw one (the person, Dec 18: "simple and useful")
     return { state: f, events };
   }
 
