@@ -1,24 +1,6 @@
 /* Each hero's own identity (playtest round 3): their own red mark on risky cards instead of the red outline,
    and darker card papers for the noir look. Imported last. */
 
-/* ---- risky cards (the ones that feed the hero's danger): each hero marks them their own way ---- */
-.cd.rc.cd-risk::after, .cd.hc.cd-risk::after, .cd.jn.cd-risk::after, .cd.pt.cd-risk::after { box-shadow: none; inset: auto; }
-/* Ray: typed in the red half of the ribbon: the name in red and a red row of x's struck under it */
-.cd.rc.cd-risk .rc-nm { color: #b0161c !important; }
-.cd.rc.cd-risk::after { content: 'xxxxxxxxxxxxxxxx'; left: 16px; right: 16px; top: 58px; height: 16px; font: 700 15px/16px 'Courier Prime', monospace; letter-spacing: 1px;
-  color: #b0161c; opacity: .9; overflow: hidden; white-space: nowrap; }
-/* Nora: red ink. A blot from her pen in the corner and her red underline under the name */
-.cd.hc.cd-risk::after { right: 6px; top: 6px; width: 64px; height: 58px;
-  background: radial-gradient(circle at 42% 46%, #9e1218 0 30%, transparent 31%), radial-gradient(circle at 70% 28%, #9e1218 0 9%, transparent 10%),
-    radial-gradient(circle at 22% 74%, #9e1218 0 7%, transparent 8%), radial-gradient(circle at 78% 70%, #9e1218 0 5%, transparent 6%), radial-gradient(circle at 56% 84%, #9e1218 0 4%, transparent 5%);
-  opacity: .9; rotate: 12deg; }
-.cd.hc.cd-risk .hc-nm { text-decoration: underline 3px #9e1218; text-underline-offset: 4px; }
-/* John: a red ring off the bottom of a glass of red, half on the napkin */
-.cd.jn.cd-risk::after { right: -14px; bottom: 26px; width: 92px; height: 92px; border-radius: 50%;
-  box-shadow: inset 0 0 0 5px rgba(150,18,26,.75), inset 0 0 0 8px rgba(150,18,26,.22), 0 0 0 1px rgba(150,18,26,.3); rotate: -20deg; clip-path: polygon(0 0, 100% 0, 100% 64%, 54% 100%, 0 100%); }
-/* Pruitt: the court reporter's red pencil, a bracket down the margin and OBJ. beside it */
-.cd.pt.cd-risk::after { content: 'OBJ.'; left: 6px; top: 60px; bottom: 70px; width: 26px; border: 3px solid #a3141b; border-right: 0; border-radius: 6px 0 0 6px;
-  font: 700 17px/1 'Reenie Beanie', cursive; color: #a3141b; writing-mode: vertical-rl; rotate: 180deg; text-align: center; padding-top: 4px; box-sizing: border-box; }
 
 /* Darker papers for the four other heroes: dark grey paper, black ink (picked Dec 17, option A). */
 :is(.rc-pp, .hc-pp, .jn-pp, .pt-pp) { filter: grayscale(.6) brightness(.66) contrast(1.06); }
