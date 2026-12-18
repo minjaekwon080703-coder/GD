@@ -3,7 +3,7 @@
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
 import { cardCost, faceInst, faceOf, whyNot } from '../engine/fight';
-import type { CardInst, CardType, Fight } from '../engine/types';
+import type { CardDef, CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
 declare const __CARD_ART__: string[];
@@ -34,7 +34,7 @@ export interface CardV {
   id: string; uid: number; name: string; cost: string; less: boolean; type: string;
   paper: 'news' | 'file' | 'photo' | 'silver' | 'bone'; mode: 'torn' | 'cut' | 'half';
   tag: string | null; keywords: string[]; textHtml: string; long: boolean;
-  dirty: boolean; time: number; borrowed: number; up: boolean; locked: boolean; junk: boolean;
+  dirty: boolean; time: number; borrowed: number; /** A Dirty card's price lines (Dec 18), stamped in red on its picture. */ price: string[]; up: boolean; locked: boolean; junk: boolean;
   /** A card that feeds the hero's danger (Nora's Blackmail, Pruitt's Billable, John's Drink, Ray's Word, Kessler's borrowed time): red outline. */
   risk?: boolean;
   usable: boolean; playable: boolean; why: string | null; art: string | null;
@@ -77,7 +77,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     type: plainWords(TYPE_NAME[f ? typeIn(def, f.kind) : def.type]), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
     tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text).length > 78,
-    dirty: !!def.dirty, time: def.timeCost ?? 0, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
+    dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price: dirtyPrice(def), borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: def.sit ? `cards/card-${SIT_ART[def.sit]}.webp` : HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
@@ -238,6 +238,7 @@ function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
   // Double-exposed: a second positive, offset, over the first (never a negative).
   if (v.finish === 'double' && v.art) pic += `<img class="ph ph2" src="${v.art}" alt="">`;
   if (v.finish === 'fog') pic += '<span class="cd-fog"></span>';
+  if (v.price.length) pic += `<span class="cd-price" title="The price of playing it dirty">${v.price.map((x) => `<b>${esc(x)}</b>`).join('')}</span>`;
   if (v.tag) pic += `<span class="cd-clue">[${esc(v.tag.toUpperCase())}]</span>`;
   h += `<div class="cd-win"${framed ? ` style="transform:rotate(${(r() * 3 - 1.5).toFixed(1)}deg)"` : ''}>` +
     (framed ? '<div class="cd-print"></div>' : '') + `<div class="cd-pic">${pic}</div>` + (framed ? '<div class="cd-tape"></div>' : '') + '</div>';
@@ -254,6 +255,17 @@ function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
     }
   }
   return h + '</div>' + (v.locked ? '<div class="cd-lock">[HELD DOWN]</div>' : '') + '</div>';
+}
+
+/** What a Dirty card costs you besides Guilt (Dec 18): minutes, Nerve next turn, Heat. Printed on the card. */
+export function dirtyPrice(def: CardDef): string[] {
+  if (!def.dirty) return [];
+  const out: string[] = [];
+  if (def.timeCost) out.push(`-${def.timeCost} MIN`);
+  if (def.tick) out.push(`-${def.tick} MIN A TURN`);
+  if (def.shakes) out.push(`-${def.shakes} NERVE NEXT TURN`);
+  if (def.heatCost) out.push(`HEAT +${def.heatCost}`);
+  return out;
 }
 
 /** A card that isn't in a hand (pile lists, the deck builder). */

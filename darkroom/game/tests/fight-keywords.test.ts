@@ -302,9 +302,21 @@ describe('costs', () => {
     f = play(f, 'broken-bottle');
     expect(f.nerve).toBe(2);
     expect(f.guilt).toBe(2);
+    expect(f.minutesLost).toBe(8); // Broken bottle's Dirty price: 8 minutes
     f = play(f, 'pay-in-blood');
-    expect(f.minutesLost).toBe(6);
-    expect(f.elapsed).toBe(6);
+    expect(f.minutesLost).toBe(14);
+    expect(f.elapsed).toBe(14);
+  });
+
+  it('Dirty prices: the shakes cost Nerve next turn, Heat goes on the meter, Brass knuckles costs minutes each turn', () => {
+    let f = hand(begin({ maxNerve: 6 }), 'look-the-other-way', 'brass-knuckles');
+    f = play(f, 'look-the-other-way');
+    expect(f.heat).toBe(0);
+    f = play(f, 'brass-knuckles');
+    const lost = f.minutesLost;
+    f = end(f);
+    expect(f.nerve).toBe(6 - 2);
+    expect(f.minutesLost - lost).toBeGreaterThanOrEqual(3);
   });
 
   it('Rhythm doubles the third Strike; Killer instinct and Play possum add to Strikes', () => {

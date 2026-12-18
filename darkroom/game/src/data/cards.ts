@@ -21,7 +21,7 @@ const shown = (...kinds: MoveKind[]) => ({ shown: kinds });
 
 interface Row {
   name: string; type: CardType; cost: N | 'X'; fx: Effect[]; text: string;
-  dirty?: number; tag?: Tag; timeCost?: number; kw?: Keywords; up?: CardDef['up'];
+  dirty?: number; tag?: Tag; timeCost?: number; shakes?: number; heatCost?: number; tick?: number; kw?: Keywords; up?: CardDef['up'];
   costLess?: CardDef['costLess']; pick?: CardDef['pick']; family?: Family;
 }
 const idOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -35,7 +35,7 @@ const STARTERS: CardDef[] = [
   make('both', 'starter', 'plain', { name: 'Keep cool', type: 'calm', cost: 1, fx: [calm(6)], text: 'Prevent 6 minutes' }),
   make('interrogation', 'starter', 'contradictions', { name: 'Matchbook', type: 'evidence', tag: 'means', cost: 1, fx: [ev('means', 8), dmg(4)], text: '4 damage. If the shown move is a Means lie, cancel it and deal +8' }),
   make('both', 'starter', 'echoes', { name: 'Deja vu', type: 'echo', cost: 1, fx: [{ k: 'echoLast' }], text: 'At the start of next turn, replay the last card you played this turn' }),
-  make('both', 'starter', 'dirty', { name: 'Lean on him', type: 'strike/pressure', dirty: 1, cost: 0, fx: [dmg(10)], text: '10 damage' }),
+  make('both', 'starter', 'dirty', { name: 'Lean on him', type: 'strike/pressure', dirty: 1, timeCost: 5, cost: 0, fx: [dmg(10)], text: '10 damage' }),
 ].map((c) => ({ ...c, canUpgrade: false }));
 
 // ---- street cards (33) ----
@@ -58,8 +58,8 @@ const STREET: CardDef[] = [
     { name: 'Follow through', type: 'strike', cost: 1, family: 'echoes', fx: [dmg([5, 7]), { k: 'echoSelf' }], text: '{5|7} damage. It echoes next turn' },
     { name: 'Last call', type: 'strike', cost: 1, family: 'clock', fx: [dmg([4, 6], per('minutesLost', 1, 5))], text: '{4|6} damage, +1 for every 5 minutes lost this fight' },
     { name: 'Pay in blood', type: 'strike', cost: 0, timeCost: 6, family: 'clock', fx: [when({ atLeast: ['minutesLost', 30] }, [dmg([16, 22])], [dmg([12, 16])])], text: "{12|16} damage ({16|22} once you've lost 30 minutes this fight)" },
-    { name: 'Cheap shot', type: 'strike', dirty: 1, cost: 0, family: 'dirty', fx: [dmg([6, 9]), draw(1)], text: '{6|9} damage. Draw 1' },
-    { name: 'Broken bottle', type: 'strike', dirty: 1, cost: 1, family: 'dirty', kw: { burn: true }, fx: [dmg([12, 16]), st('dazed', [2, 3])], text: '{12|16} damage. Dazed {2|3}' },
+    { name: 'Cheap shot', type: 'strike', dirty: 1, shakes: 1, cost: 0, family: 'dirty', fx: [dmg([6, 9]), draw(1)], text: '{6|9} damage. Draw 1' },
+    { name: 'Broken bottle', type: 'strike', dirty: 1, timeCost: 8, cost: 1, family: 'dirty', kw: { burn: true }, fx: [dmg([12, 16]), st('dazed', [2, 3])], text: '{12|16} damage. Dazed {2|3}' },
   ]),
   ...group('street', 'casefile', 'onetwo', [
     { name: 'Guard up', type: 'habit', cost: 1, fx: [{ k: 'habit', on: 'strike', fx: [calm([2, 3])] }], text: 'Whenever you play a Strike, prevent {2|3} minutes this turn' },
@@ -69,8 +69,8 @@ const STREET: CardDef[] = [
     { name: 'Grudge', type: 'strike', cost: 4, family: 'clock', kw: { hold: true }, costLess: { c: 'minutesLost', every: 15 }, fx: [dmg([22, 28])], text: '{22|28} damage. Costs 1 less for every 15 minutes lost this fight' },
     { name: 'Play possum', type: 'calm', cost: 2, family: 'clock', fx: [calm([12, 15]), { k: 'nextStrike', n: [10, 14] }], text: 'Prevent {12|15} minutes. Next turn, your first Strike deals +{10|14}' },
     { name: 'Corner man', type: 'habit', cost: 1, family: 'plain', fx: [{ k: 'habit', on: 'turnStart', fx: [calm([3, 4])] }], text: 'At the start of each turn, prevent {3|4} minutes that turn' },
-    { name: 'Brass knuckles', type: 'habit', dirty: 1, cost: [1, 0], family: 'dirty', fx: [{ k: 'flag', flag: 'strikePlus', n: 3 }], text: 'Your Strikes deal +3 damage' },
-    { name: 'Boot to the ribs', type: 'strike', dirty: 1, cost: 0, family: 'dirty', fx: [when({ targetHas: 'dazed' }, [dmg([16, 22])], [dmg([8, 11])])], text: '{8|11} damage, doubled if the opponent is Dazed' },
+    { name: 'Brass knuckles', type: 'habit', dirty: 1, tick: 3, cost: [1, 0], family: 'dirty', fx: [{ k: 'flag', flag: 'strikePlus', n: 3 }], text: 'Your Strikes deal +3 damage' },
+    { name: 'Boot to the ribs', type: 'strike', dirty: 1, timeCost: 6, cost: 0, family: 'dirty', fx: [when({ targetHas: 'dazed' }, [dmg([16, 22])], [dmg([8, 11])])], text: '{8|11} damage, doubled if the opponent is Dazed' },
     { name: 'Lights out', type: 'strike', cost: 4, family: 'plain', costLess: { c: 'cardsPlayed', every: 2 }, fx: [dmg([28, 36])], text: "{28|36} damage. Costs 1 less for every 2 cards you've played this turn" },
   ]),
   ...group('street', 'photo', 'onetwo', [
@@ -78,7 +78,7 @@ const STREET: CardDef[] = [
     { name: 'Killer instinct', type: 'habit', cost: [2, 1], fx: [{ k: 'flag', flag: 'killerInstinct', n: 2 }], text: 'Each Strike you play gives the next Strike this turn +2 damage (stacks)' },
     { name: 'Haymaker', type: 'strike', cost: 5, costLess: { c: 'otherStrikes', every: 1 }, fx: [dmg([45, 56])], text: "{45|56} damage. Costs 1 less for each Strike you've played this turn" },
     { name: 'Scar tissue', type: 'habit', cost: 1, family: 'clock', fx: [{ k: 'flag', flag: 'scarTissue', n: [8, 12] }], text: 'Wounds can be played for 0: they deal {8|12} damage, then Burn' },
-    { name: 'Tire iron', type: 'strike', dirty: 1, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([24, 32]), st('dazed', 2)], text: '{24|32} damage. Dazed 2' },
+    { name: 'Tire iron', type: 'strike', dirty: 1, timeCost: 12, heatCost: 1, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([24, 32]), st('dazed', 2)], text: '{24|32} damage. Dazed 2' },
     { name: 'Last round', type: 'strike', cost: 5, family: 'plain', fx: [dmg([20, 26], { all: true }), st('dazed', 2, true)], text: '{20|26} damage to every enemy. Dazed 2 to all' },
   ]),
 ];
@@ -98,14 +98,14 @@ const TABLE: CardDef[] = [
     { name: 'Loose thread', type: 'evidence', tag: 'none', cost: 0, family: 'contradictions', fx: [dmg([3, 5]), when({ shownLie: true }, [{ k: 'drawEvidence', n: 1, shownTag: true }])], text: '{3|5} damage. If the shown move is a lie, draw an Evidence card with its tag from your draw pile' },
     { name: 'Let it sink in', type: 'pressure', cost: 1, family: 'echoes', fx: [dmg([4, 6]), { k: 'echoSelf' }], text: '{4|6} damage. It echoes next turn' },
     { name: 'Off the record', type: 'calm', cost: 1, fx: [calm([7, 10]), when({ targetHas: 'flustered' }, [dmg(0, per('calmNow', 1, 2))]), st('flustered', [1, 2])], text: "Prevent {7|10} minutes. If he's already Flustered, he loses Composure equal to half your Calm. Flustered {1|2}" },
-    { name: 'Threaten', type: 'pressure', dirty: 1, cost: 0, family: 'dirty', fx: [dmg([9, 12]), st('sweating', [1, 2])], text: '{9|12} damage. Sweating {1|2}' },
+    { name: 'Threaten', type: 'pressure', dirty: 1, shakes: 1, cost: 0, family: 'dirty', fx: [dmg([9, 12]), st('sweating', [1, 2])], text: '{9|12} damage. Sweating {1|2}' },
   ]),
   ...group('interrogation', 'casefile', 'contradictions', [
     { name: 'Let him talk', type: 'pressure', cost: 1, fx: [{ k: 'makeLie' }, draw([0, 1])], text: "The shown move becomes a lie with the suspect's usual clue tag{|. Draw 1}" },
-    { name: 'Plant evidence', type: 'evidence', tag: 'any', dirty: 1, cost: [1, 0], family: 'dirty', kw: { burn: true }, fx: [ev('any', 0), dmg(8)], text: 'Cancel the shown lie, whatever its tag. 8 damage' },
+    { name: 'Plant evidence', type: 'evidence', tag: 'any', dirty: 1, heatCost: 1, cost: [1, 0], family: 'dirty', kw: { burn: true }, fx: [ev('any', 0), dmg(8)], text: 'Cancel the shown lie, whatever its tag. 8 damage' },
     { name: 'Caught you', type: 'pressure', cost: 2, fx: [dmg(8, per('liesCaught', [4, 6]))], text: "8 damage, +{4|6} for each lie you've cancelled this fight" },
     { name: 'Cross examine', type: 'pressure', cost: 1, family: 'plain', fx: [dmg([3, 4], { times: 3, timesPer: 'liesCaught' })], text: "{3|4} damage, 3 times, and once more for each lie you've cancelled this fight" },
-    { name: 'Bribe', type: 'calm', dirty: 1, cost: [1, 0], family: 'dirty', kw: { fades: true, burn: true }, fx: [{ k: 'cancelMove' }], text: "The shown move doesn't happen" },
+    { name: 'Bribe', type: 'calm', dirty: 1, timeCost: 10, cost: [1, 0], family: 'dirty', kw: { fades: true, burn: true }, fx: [{ k: 'cancelMove' }], text: "The shown move doesn't happen" },
     { name: 'Proof sheet', type: 'evidence', tag: 'any', cost: 2, kw: { burn: true }, fx: [ev('any', 0), dmg([8, 12])], text: 'Cancel the shown lie, whatever its tag. {8|12} damage' },
     { name: 'Dossier', type: 'habit', cost: 2, fx: [{ k: 'habit', on: 'turnStart', fx: [{ k: 'drawEvidence', n: 1 }] }], up: { kw: { opener: true } }, text: 'At the start of each turn, draw an Evidence card from your draw pile (if there is one)' },
     { name: 'Say that again', type: 'echo', cost: [1, 0], family: 'echoes', fx: [{ k: 'echoNext', type: 'evidence' }], text: 'The next Evidence card you play this turn echoes next turn' },
@@ -119,7 +119,7 @@ const TABLE: CardDef[] = [
   ...group('interrogation', 'silver', 'contradictions', [
     { name: 'Airtight case', type: 'habit', cost: [4, 3], fx: [{ k: 'flag', flag: 'anyTag' }, { k: 'drawEvidence', n: 2 }], text: 'Your Evidence cards cancel any lie, whatever its tag. Draw 2 Evidence cards from your draw pile' },
     { name: 'Polygraph', type: 'habit', cost: [2, 1], fx: [{ k: 'flag', flag: 'polygraph' }], text: 'Every move the suspect shows is also a lie with their usual clue tag, so matching Evidence cancels it' },
-    { name: 'Frame him', type: 'pressure', dirty: 2, cost: 0, family: 'dirty', kw: { burn: true, sellOut: true }, pick: 'sell', up: { kw: { burn: false } }, fx: [{ k: 'loseHalf' }], text: 'The suspect loses half their remaining Composure' },
+    { name: 'Frame him', type: 'pressure', dirty: 2, heatCost: 2, cost: 0, family: 'dirty', kw: { burn: true, sellOut: true }, pick: 'sell', up: { kw: { burn: false } }, fx: [{ k: 'loseHalf' }], text: 'The suspect loses half their remaining Composure' },
   ]),
 ];
 
@@ -132,7 +132,7 @@ const BOTH: CardDef[] = [
     { name: 'Wrong crowd', type: 'calm', cost: 1, pick: 'dead', fx: [calm([6, 9]), { k: 'burnDead' }, draw(2)], text: "Prevent {6|9} minutes. Burn a card in your hand that can't be played in this fight (a Wound or Doubt counts), then draw 2" },
     { name: 'Old news', type: 'echo', cost: 1, family: 'echoes', fx: [calm([5, 8]), { k: 'echoMostExpensive' }], text: 'Prevent {5|8} minutes. At the start of next turn, replay the most expensive card you played this turn' },
     { name: 'Borrowed time', type: 'calm', cost: 0, family: 'clock', fx: [calm([12, 15]), { k: 'debt', n: 4 }], text: 'Prevent {12|15} minutes now. Lose 4 minutes next turn' },
-    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([18, 24])], text: '{18|24} damage' },
+    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, timeCost: 10, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([18, 24])], text: '{18|24} damage' },
   ]),
   ...group('both', 'casefile', 'echoes', [
     { name: 'Twice told', type: 'echo', cost: 0, kw: { burn: true }, fx: [{ k: 'replayLast' }, draw([0, 1])], text: 'Replay the last card you played this turn{|. Draw 1}' },
@@ -140,14 +140,14 @@ const BOTH: CardDef[] = [
     { name: 'Nothing to lose', type: 'habit', cost: [1, 0], family: 'clock', fx: [{ k: 'habit', on: 'bigHit', fx: [{ k: 'edge', n: 1 }] }], text: 'Whenever a move costs you 10 or more minutes, gain 1 Edge' },
     { name: 'No sleep tonight', type: 'habit', cost: 1, family: 'clock', kw: { opener: true }, fx: [{ k: 'flag', flag: 'nerveUp', n: 1 }, { k: 'habit', on: 'turnEnd', fx: [{ k: 'pay', n: [5, 3] }] }], text: '+1 Nerve every turn. At the end of each turn, lose {5|3} minutes' },
     { name: 'Bad company', type: 'habit', cost: [1, 0], family: 'dirty', fx: [{ k: 'habit', on: 'dirty', fx: [{ k: 'edge', n: 1 }] }], text: 'Whenever you play a Dirty card, gain 1 Edge' },
-    { name: 'Look the other way', type: 'calm', dirty: 1, cost: 0, family: 'dirty', kw: { fades: true }, fx: [{ k: 'nerve', n: 2 }, draw([2, 3])], text: 'Gain 2 Nerve and draw {2|3}' },
+    { name: 'Look the other way', type: 'calm', dirty: 1, shakes: 2, cost: 0, family: 'dirty', kw: { fades: true }, fx: [{ k: 'nerve', n: 2 }, draw([2, 3])], text: 'Gain 2 Nerve and draw {2|3}' },
     { name: 'Steel nerves', type: 'habit', cost: 1, family: 'plain', fx: [{ k: 'cool', n: [2, 3] }, { k: 'habit', on: 'calm', fx: [{ k: 'edge', n: 1 }] }], text: 'Gain {2|3} Cool. Whenever you play a Calm card, gain 1 Edge' },
     { name: 'Get mean', type: 'habit', cost: 1, family: 'plain', fx: [{ k: 'edge', n: [2, 3] }, { k: 'discountNext', n: 1 }], text: 'Gain {2|3} Edge. Your next card this turn costs 1 less' },
     { name: 'Second wind', type: 'calm', cost: 4, family: 'plain', fx: [calm([15, 20]), { k: 'cool', n: 2 }, { k: 'edge', n: 0, per: { c: 'calmNow', n: 1, every: 5 } }], text: 'Prevent {15|20} minutes. Gain 2 Cool, then 1 Edge for every 5 Calm you have' },
   ]),
   ...group('both', 'photo', 'echoes', [
     { name: 'Haunted', type: 'habit', cost: [1, 0], fx: [{ k: 'habit', on: 'echo', fx: [draw(1)] }], text: 'Whenever a card echoes, draw 1' },
-    { name: 'No witnesses', type: 'habit', dirty: 1, cost: 1, family: 'dirty', fx: [{ k: 'flag', flag: 'dirtyFree' }], up: { kw: { opener: true } }, text: 'Dirty cards cost 0 this fight' },
+    { name: 'No witnesses', type: 'habit', dirty: 1, heatCost: 1, cost: 1, family: 'dirty', fx: [{ k: 'flag', flag: 'dirtyFree' }], up: { kw: { opener: true } }, text: 'Dirty cards cost 0 this fight' },
     { name: 'Same old song', type: 'echo', cost: 1, fx: [{ k: 'echoCosts', costs: [1] }], up: { fx: [{ k: 'echoCosts', costs: [0, 1] }] }, text: 'Next turn, replay every {1-Nerve|0-Nerve and 1-Nerve} card you played this turn' },
     { name: 'Second take', type: 'habit', cost: [2, 1], fx: [{ k: 'flag', flag: 'secondTake' }], text: 'The first card you play each turn echoes next turn' },
   ]),

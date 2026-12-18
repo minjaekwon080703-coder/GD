@@ -187,6 +187,8 @@ button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 .fin-ruined .cd-pic img { opacity: .12; }
 .cd-pic img.cut { position: absolute; left: 50%; top: 52%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.8)); }
 .cd-clue { position: absolute; right: 5px; bottom: 5px; font-family: var(--stamp); font-size: 15px; line-height: 1; color: var(--clue); transform: rotate(-7deg); opacity: .95; white-space: nowrap; }
+.cd-price { position: absolute; left: 4px; bottom: 5px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; transform: rotate(-4deg); pointer-events: none; }
+.cd-price b { font-family: var(--stamp); font-weight: normal; font-size: 14px; line-height: 1; padding: 2px 4px 1px; color: #e8dcc8; background: rgba(120, 12, 10, .92); border: 1.5px solid #e8dcc8; white-space: nowrap; letter-spacing: .02em; }
 .cd-type { display: flex; justify-content: space-between; align-items: center; font-family: var(--label); font-size: 12px; letter-spacing: 2px; color: #262626; text-transform: uppercase; }
 .cd-keys { display: flex; flex-wrap: wrap; column-gap: 6px; row-gap: 3px; margin-top: 1px; }
 .cd-keys span { font-family: var(--stamp); font-size: 13px; line-height: 1; color: #151515; opacity: .92; white-space: nowrap; }

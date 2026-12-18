@@ -937,3 +937,26 @@ All switches live in `game/src/data/simplify.ts` (SIMPLE flags; tests turn them 
 - **Kessler only** (other heroes' cards and trails depend on the old versions): Heat runs 0 to 5 lamps and only raises ambush odds (4% a lamp), no Heat on loop 1, the phone booth can be used to lay low (10 min, Heat -2); the diner is folded into the pawn shop and the quiet booth into the phone booth.
 - **Unlock ladder (Kessler):** loop 1 is Moreau's night (hotel bar, Courier and jazz club closed); loop 2 opens Vivian, Whitcomb, the evidence room, the card game, the keepsake shop and Heat; loop 3 opens side cases, the killer's tail and the Fuse.
 - **Show, don't tell:** Heat is lamp pips plus a searchlight sweeping the map, a lead is a torn half of the suspect's photo stamped with the loop it opens, rule cards turn over on hover.
+
+## Dirty prices (Dec 18)
+
+Dirty cards still add hidden Guilt. Each one now also has a price you can see, stamped in red on its picture and paid as soon as you play it. There are only three kinds: minutes, Nerve next turn, and Heat.
+
+| Card | Price |
+| --- | --- |
+| Lean on him | 5 minutes |
+| Cheap shot | 1 less Nerve next turn |
+| Broken bottle | 8 minutes |
+| Brass knuckles | 3 minutes at the start of every turn while it is in play |
+| Boot to the ribs | 6 minutes |
+| Tire iron | 12 minutes and Heat +1 |
+| Threaten | 1 less Nerve next turn |
+| Plant evidence | Heat +1 |
+| Bribe | 10 minutes |
+| Frame him | Heat +2 |
+| Rough him up | 10 minutes |
+| Look the other way | 2 less Nerve next turn |
+| No witnesses | Heat +1 |
+| Envelope | none (it already costs the clue) |
+
+Heat is on the 0 to 5 meter, and as before nothing raises it on loop 1. Free Dirty cards (from the cat or the old self, or with No witnesses) cost no Nerve, but they still have their price. Code: CardDef timeCost / shakes / heatCost / tick; the stamp is dirtyPrice() in ui/card.ts.
