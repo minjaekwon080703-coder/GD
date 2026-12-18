@@ -27,7 +27,7 @@ export interface FormSet { music: number; sound: number; text: number; motion: n
 export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1, lens: 0, tsize: 0, tick: 0 };
 const ROWS: [keyof FormSet, 'lv' | string[]][] = [
   ['music', 'lv'], ['sound', 'lv'], ['text', ['SLOW', 'NORMAL', 'FAST', 'AT ONCE']], ['motion', ['FULL', 'LESS', 'NONE']],
-  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']], ['lens', ['ON', 'OFF']],
+  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']],
 ];
 /** Rows added after the board was drawn (Dec 18): typed on the same form, under its last row. */
 const EXTRA_ROWS: [keyof FormSet, string, string[]][] = [['tick', 'Clock tick', ['ON', 'OFF']]];
@@ -56,6 +56,8 @@ export interface PauseDo {
   set: (key: keyof FormSet, value: number) => void; lift: (i: number | null) => void;
 }
 
+/** The settings form without its old Magnifier row (Dec 18: the glass is always there, hold Z; taught on the first night). */
+const NO_LENS = (b: string): string => b.replace(/<div class="row" style="top: 488px"><span class="lab">Magnifier \(hold Z\)<\/span>[\s\S]*?<\/sc-for><\/span><\/div>/, '');
 export function pauseHtml(p: PauseShow, on: PauseDo): string {
   const n = p.night;
   const v: Vals = {
@@ -87,10 +89,10 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   });
   const L = p.lift != null && p.lift < list.length && got(p.lift) ? p.lift : null;
   Object.assign(v, { lifted: L != null, liftSrc: L != null ? src(L) : '', liftName: L != null ? nameOf(L) : '', liftAlt: L != null ? `The ${nameOf(L).toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
-  let html = fill('pause', BOARD.pause!, v, false);
+  let html = fill('pause', NO_LENS(BOARD.pause!), v, false); // Dec 18: magnifier always on, its row is gone
   if (p.view === 'settings') {
-    // the extra rows go on the form under its last row (the magnifier's), typed the same way
-    const extra = EXTRA_ROWS.map(([k, label, opts], i) => `<div class="row extra-row" style="top:${538 + i * 50}px"><span class="lab">${esc(label)}</span><span style="display:flex;gap:10px">` +
+    // the extra rows go on the form under its last row (the magnifier's row was here), typed the same way
+    const extra = EXTRA_ROWS.map(([k, label, opts], i) => `<div class="row extra-row" style="top:${488 + i * 50}px"><span class="lab">${esc(label)}</span><span style="display:flex;gap:10px">` +
       opts.map((t, j) => `<span class="opt"><button class="box" data-act="form-set" data-k="${k}" data-v="${j}" aria-label="${esc(label)}: ${t.toLowerCase()}" aria-pressed="${p.set[k] === j}">${p.set[k] === j ? '[X]' : '[ ]'}</button>${t}</span>`).join('') + '</span></div>').join('');
     html = html.replace(/(<div[^>]*>FILE NO)/, (m) => extra + m);
   }

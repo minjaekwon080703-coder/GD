@@ -47,25 +47,38 @@ export const tutorWho = (key: string): 'phone' | 'cat' => TUTOR_WHO[key] ?? (key
 /** Kessler's tutorial, re-voiced for the split. The phone talks like the voice at ten; the cat talks to Walter. */
 export const TUTOR_SAID: Record<string, string> = {
   clock: 'Ten o’clock, Walter. Eight hours to six. Every stop eats minutes and every fight eats more. At six it all goes back.',
-  goal: 'The line on your map is the case. Motive, means, opportunity. Whichever is thinnest is tonight’s work.',
+  goal: 'Your case board on the wall says what the case needs. Motive, means, opportunity. Whichever is thinnest is tonight’s work.',
+  lens: 'Small print, Walter? Hold Z. Your glass comes up under your hand, big, for as long as you hold it.',
   crane: 'Three fifteen. Silas Crane dies at three fifteen, every night, wherever you are.',
   lead: 'A lead, not the goods. He needs a few nights to sweat. Your case board knows which night.',
   keep: 'Six o’clock. Everything goes back. You keep one card, if you pick it now.',
-  talk: 'Only one of them a night, Walter. Even if they walk out on you, that was your one. So choose the chair with care. I’ll help you choose.',
-  heat: 'Easy now. Every fight you pick, somebody notices. Let it build and they come looking for you. You don’t need that. You need rest. Keep it quiet, and lean on me.',
-  memory: 'There. You caught him in a lie. Keep it close, Walter. Next time it sits down at the table beside you, like an old friend. I like old friends.',
-  loose: 'A scrap of paper from some tough’s pocket. Pin it up with the other loose ends. The city leaves things lying around for men like you. I make sure of it.',
-  boss: 'You missed. It’s all right. One try at the big ones a night, that’s all anybody gets. There’s always tomorrow, Walter. I can promise you that much.',
-  tonight: 'From here on, every night has its own small trouble. The card on your map will tell you what it is. Read it slowly. Nobody reads the small print but me.',
+  talk: 'One sit-down a night, Walter. If they walk out, that was still your one. Choose with care.',
+  heat: 'Heat, Walter. Every fight you pick, somebody notices. Too much and they come looking. Keep it quiet.',
+  memory: 'You caught a lie. You keep it now. Next loop it comes back to his table with you.',
+  loose: 'A scrap from some tough’s pocket. It goes on your case board, with the loose ends.',
+  boss: 'You missed. One try at the big ones a night, Walter. There’s always tomorrow. I promise.',
+  tonight: 'From now on every night has its own trouble. The red card on your case board says what it is.',
 };
 /** The rule ladder, said by the cat (by rule id). */
 export const RULE_SAID: Record<string, string> = {
-  patrols: 'The patrols are out now. You’ll start every night a little warm, Walter. It isn’t fair. None of it has been fair to you. I notice that, even if nobody else does.',
-  'late-crews': 'After one o’clock the crews get meaner. Do your fighting early. Or do it the way you used to, before they made you gentle. It was quicker.',
-  wary: 'They remember your face now. Anyone you broke before sits down harder. People hold grudges, Walter. I never do. I only keep accounts.',
+  patrols: 'The patrols are out now. Every night starts at Heat 1, Walter. It isn’t fair. I notice.',
+  'late-crews': 'After one o’clock the street crews get tougher. Do your fighting early, Walter.',
+  wary: 'They remember your face now. Anyone you broke before sits down harder. I only keep accounts.',
 };
 
 /** One tip a night, said when the map first comes up. It names the stop it is sitting on. */
+/** The cat on the office windowsill (Dec 18 playtest: it said the same line every time). Asked again, it goes round
+ *  these; the first and every fourth time it says tonight's tip itself. */
+export const CAT_SILL: string[] = [
+  'Don’t look at me like that, Walter. I told you where to go tonight. I don’t say a thing twice for nothing.',
+  'The rain won’t stop on my account. Go on. You know where I’ll be.',
+  'I put a little something aside for you. Every night. Who else does that for you, Walter?',
+];
+export const CAT_SILL_NO_TIP: string[] = [
+  'It watches the rain, or you. Its eyes catch the lamp.',
+  'It licks a paw and looks at the door, as if someone is late.',
+  'It turns its head to the window. A car has been under that lamp since ten.',
+];
 export const CAT_TIP: Partial<Record<StopKind, string>> & { any: string } = {
   any: 'There’s a stop on the [stop] tonight, Walter. I’ll be waiting on the step. Come see me. I’ve put something aside for you.',
   fight: 'There’s a fight on your way tonight, Walter. Go on and win it. You’ve been losing for so long. You’ve earned one.',

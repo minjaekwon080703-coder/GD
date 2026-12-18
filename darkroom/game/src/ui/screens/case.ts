@@ -37,7 +37,7 @@ function lieOf(mem: string): { who: string; name: string } | null {
 }
 
 /** accused: the accusation already stands (it stays made across loops). accuse: tell the night's rules. */
-export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}, hold: Record<'motive' | 'means' | 'opp', string> = { motive: 'vivian', means: 'moreau', opp: 'whitcomb' }, loose: string[] = []): string {
+export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () => void, accused = false, accuse: (who: string) => void = () => {}, leads: Record<string, number> = {}, hold: Record<'motive' | 'means' | 'opp', string> = { motive: 'vivian', means: 'moreau', opp: 'whitcomb' }, loose: string[] = [], notes?: (step: string) => string): string {
   // the evidence shuffle (Dec 13): who holds which clue this game
   const CLUES = CLUES0.map(([k, m, nm]) => [k, m, nm, hold[k as 'motive']] as [string, string, string, string]);
   if (accused) { c.who = 'him'; c.tied = { motive: true, means: true, opp: true }; c.done = true; }
@@ -92,5 +92,9 @@ export function caseHtml(memories: string[], loop: number, c: CaseUi, back: () =
   }
   // loose ends (Dec 13): stray clues from street fights and the phone, pinned to the board
   if (loose.length) extra += `<div class="case-loose"><b>LOOSE ENDS</b>${loose.slice(-4).map((t) => `<div>${t.replace(/[<>&]/g, '')}</div>`).join('')}</div>`;
-  return fill('case', BOARD.case!, v, false) + extra;
+  // Dec 18 (playtest: too much overlap): the step line goes on THE CASE note (bottom left) instead of running across the
+  // opportunity card, and the negative's slot moves into the corner, clear of the loose ends
+  const step = String(v.step ?? '');
+  if (notes) { v.step = ''; extra += notes(step); }
+  return fill('case', BOARD.case!, v, false).replace('left: 1010px; top: 580px; width: 96px', 'left: 1160px; top: 586px; width: 96px').replace('left: 1016px; top: 630px', 'left: 1160px; top: 636px') + extra;
 }

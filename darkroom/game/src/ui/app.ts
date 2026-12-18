@@ -48,7 +48,7 @@ import { PRUITT_ENDINGS } from '../data/pruitt-night';
 import type { NoraRiddle } from '../data/nora-night';
 import type { RayRiddle } from '../data/ray-night';
 import { describe, type Line } from './log';
-import { goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
+import { caseNotesHtml, goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { catHtml, pawHtml, setCatEye, type CatPose } from './cat';
 import { knownHtml, tutorCheck } from './tutor';
 import { teachFight } from './teach';
@@ -67,7 +67,7 @@ import { endingHtml, endingLength } from './screens/ending';
 import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
-import { rewardHtml, type After } from './screens/reward';
+import { KEEP_ART, rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave, allSaves, saveInfo, saveToSlot, type SaveInfo, type SaveSlot } from './save';
 import { installTips } from './tip';
@@ -388,15 +388,13 @@ function topHtml(s: Session): string {
   const f = s.fight;
   const lighter = !f.usedKeepsakes.includes('lighter');
   const ray = f.hero === 'ray' || f.hero === 'nora' || f.hero === 'john' || f.hero === 'pruitt'; // Ray, Nora and John carry no lighter (Ray's badge works by itself; Nora has the funeral card)
-  const last = s.log.filter((l) => l.kind !== 'roll' && l.kind !== 'seed').slice(-3);
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
   return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
     (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand. It is out for this fight only (back in your deck afterwards), and you draw a fresh one."><img src="game/kit/lighter.webp" alt=""></button>` +
     '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
     sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag)) +
-    '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole fight, every odds roll included.">' +
-    `<img src="game/kit/notebook.webp" alt=""><span class="nb-s">${last.map((l) => `<span class="l-${l.kind}">${esc(l.text)}</span>`).join('')}</span><span class="pin"></span></button>` +
+    // Dec 18 (playtest): the notebook left the fight screen; the whole fight's log is under NOTEBOOK when it ends
     '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
     '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
     (ui.night ? pocketHtml(f, ui.night) : DEV ? '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>' : '') +
@@ -462,11 +460,14 @@ function pocketHtml(f: Fight, n: Night): string {
   // Round 3 (Dec 14): pocket items show as their own cut-out photos (coffee is a cup, the bandage a roll), with the name under them.
   if (!b.length) return '';
   return '<div class="f-pocket">' + b.map((x, i) => {
-    const id = /data-id="([a-z-]+)/.exec(x[0])?.[1] ?? '', pic = ITEM_PIC[id];
+    // keepsakes show their own picture too (Dec 18: "each keepsake should have an image")
+    const id = /data-id="([a-z-]+)/.exec(x[0])?.[1] ?? '', kid = /data-k="([a-z-]+)/.exec(x[0])?.[1] ?? POCKET_KEEP[x[0]] ?? '', pic = ITEM_PIC[id] ?? KEEP_ART[kid];
     return `<button class="fp-item${pic ? ' pic' : ''}${x[3] ? '' : ' off'}" data-act="${x[0]}" title="${esc(x[2])}" style="rotate:${[-2, 1.5, -1, 2][i % 4]}deg">` +
       (pic ? `<img src="${pic}" alt="">` : '') + `<span>${x[1]}</span></button>`;
   }).join('') + '</div>';
 }
+/** Kessler's in-fight keepsake buttons, by their action, to the keepsake they are. */
+const POCKET_KEEP: Record<string, string> = { 'f-watch': 'pocket-watch', 'f-hymn': 'hymnal', 'f-dirt': 'notebook' };
 /** The pictures of pocket items in a fight: real cut-out photos already in the game (full paths, so inlined ones resolve). */
 const ITEM_PIC: Record<string, string> = {
   coffee: 'game/props/cup.webp', 'black-coffee': 'game/props/mug.webp', bandage: 'blobs/a6e51dee0159fac93eaa8d6f340e8654.webp', 'snub-nose': 'blobs/d65e1671b35410d662b94876c9834d50.webp',
@@ -515,7 +516,7 @@ function oppHtml(s: Session, V: View): string {
     let l1 = `<span>${label(m.name)}</span>`;
     if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
     else if (row?.minutes) l1 += `<b>[${row.minutes}]</b>`;
-    const l2 = cancelled ? (f.kind === 'interrogation' ? 'CAUGHT  HE STAYS QUIET' : 'STOPPED') : plainWords(slipLine(base, b, row));
+    const l2 = cancelled ? (f.kind === 'interrogation' ? HE(f, 'CAUGHT  HE STAYS QUIET') : 'STOPPED') : plainWords(slipLine(base, b, row));
     return { m, l1, l2, lie: !!lie, cancelled };
   };
 
@@ -913,8 +914,8 @@ function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): 
     out.splice(4, 0, [out[3]![0], [400, 150], HAND_STEP[h][0], HAND_STEP[h][1]]);
     const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft: Out of my depth cards do not. Calm cards stop the minutes of his next move.' : out[5]![3];
     out[5] = [out[5]![0], out[5]![1], out[5]![2], win];
-    // no lighter: the last step points at the notebook (and the buttons for what you carry)
-    out[out.length - 1] = [[8, 0, 560, 142], [300, 170], 'NOTEBOOK AND POCKETS', 'The notebook keeps everything that happened. What you carry shows as buttons up here: each works once a fight. HELP has more.'];
+    // no lighter: the last step points at the buttons for what you carry
+    out[out.length - 1] = [[8, 0, 560, 142], [300, 170], 'POCKETS', 'What you carry shows up here: each works once a fight. HELP has more.'];
   } else out.splice(3, 0, [[290, 404, 700, 316], [400, 150], TABLE_STEP[h][0], TABLE_STEP[h][1]]);
   return out;
 }
@@ -929,7 +930,7 @@ function kesslerTutSteps(f: Fight, kind: 'street' | 'interrogation'): TutStep[] 
     [[290, 404, 700, 316], [400, 150], 'YOUR HAND', 'Click a card to play it. Point at a card to read it. A dark card belongs to the other kind of fight and can not be played here.'],
     [foe, [380, 250], 'HOW TO WIN', 'Bring his Grit to 0. Strike cards do that. Calm cards stop the minutes of his next move.'],
     [[996, 584, 150, 66], [640, 400], 'END TURN', `Press this when you are done. Cards you did not play go to the spike, the clock moves ${FIGHT.turnMinutes} minutes, then he makes his move.`],
-    [[8, 0, 396, 142], [300, 170], 'LIGHTER AND NOTEBOOK', 'The lighter burns one card per fight and draws you a fresh one: click it, then the card. The notebook keeps everything that happened. HELP has all of this again.'],
+    [[8, 0, 396, 142], [300, 170], 'THE LIGHTER', 'The lighter burns one card per fight and draws you a fresh one: click it, then the card. The keepsakes beside it work once a fight too. HELP has all of this again.'],
   ];
   return [
     [foe, [600, 330], 'AN INTERROGATION', 'Fists do not work here: your street cards have gone dark. Bring his Composure to 0, or catch him in 3 lies.'],
@@ -996,11 +997,15 @@ function titleDrift(ev: MouseEvent | null): void {
   el.style.setProperty('--my', y.toFixed(3));
 }
 
+/** Who is across the table: Vivian Lark is the one woman (Dec 18 playtest: her lines said HE). */
+const SHE = new Set<string>(['vivian']);
+const sheIn = (f: Fight): boolean => SHE.has(f.enemies[0]?.def ?? '');
+const HE = (f: Fight, w: string): string => (sheIn(f) ? w.replace(/\bHE\b/g, 'SHE').replace(/\bHIS\b/g, 'HER').replace(/\bHe\b/g, 'She').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bhis\b/g, 'her').replace(/\bhim\b/g, 'her') : w);
 const HEADLINE: Record<Outcome, [string, boolean]> = {
   won: ['YOU WON', false], knockedOut: ['[KNOCKED OUT]', true], escaped: ['[HE GOT AWAY]', true], walked: ['[HE WALKS]', true], dawn: ['[SIX O CLOCK]', true],
 };
 function resultHtml(s: Session): string {
-  const f = s.fight, r = fightResult(f), [head, bad] = HEADLINE[r.outcome];
+  const f = s.fight, r = fightResult(f), [head0, bad] = HEADLINE[r.outcome], head = HE(f, head0);
   const cracked = f.kind === 'interrogation' && f.enemies[0]?.crackAt != null && f.caught.length >= (f.enemies[0].crackAt ?? 99) && r.outcome === 'won';
   const added = r.newCards.map((c) => CARDS[c.id]?.name ?? c.id);
   const facts: [string, string][] = [
@@ -1015,11 +1020,11 @@ function resultHtml(s: Session): string {
     ['Seed', esc(s.seed)],
     ['Nerve / cards drawn', `${f.maxNerve} / ${f.drawPerTurn}`],
   ];
-  if (f.kind === 'interrogation') facts.splice(4, 0, ['Lies caught', `${f.caught.length}${cracked ? ' (he cracked)' : ''}`], ['Memory cards earned', r.honestLies.length ? esc(r.honestLies.join(', ')) : 'None']);
+  if (f.kind === 'interrogation') facts.splice(4, 0, ['Lies caught', `${f.caught.length}${cracked ? HE(f, ' (he cracked)') : ''}`], ['Memory cards earned', r.honestLies.length ? esc(r.honestLies.join(', ')) : 'None']);
   if (settings.showGuilt) facts.push(['Guilt (test panel)', `<span class="red">+${r.guilt}</span>`]);
-  const why = r.outcome === 'knockedOut' ? (f.kind === 'street' ? `In a night you would come to ${FIGHT.knockoutSleep} minutes later, with no reward.` : 'He walks out while you are down.')
+  const why = HE(f, r.outcome === 'knockedOut' ? (f.kind === 'street' ? `In a night you would come to ${FIGHT.knockoutSleep} minutes later, with no reward.` : 'He walks out while you are down.')
     : r.outcome === 'escaped' ? (f.usedKeepsakes.includes('snub-nose') || (ui.night && r.heat >= 2 && !r.cashDelta) ? 'You showed the gun and they scattered. No card, no cash.' : (f.bolting ? 'He got out the door. A missed catch.' : 'He ran off with what he took. No reward.')) : r.outcome === 'walked' ? 'His lawyer got there first.' : r.outcome === 'dawn' ? 'The night ran out during the fight.'
-    : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : ui.night ? 'Their pockets and a card are yours.' : 'In a night, a reward is offered here.';
+    : cracked ? 'He cracked: caught in 3 lies.' : f.kind === 'interrogation' ? 'His Composure is gone. He talks.' : ui.night ? 'Their pockets and a card are yours.' : 'In a night, a reward is offered here.');
   const buttons = ui.night
     ? '<span class="btnwrap"><button class="pbtn big" data-act="n-endfight">CONTINUE</button></span><span class="btnwrap"><button class="pbtn" data-act="open" data-what="log">NOTEBOOK</button></span>'
     : '<span class="btnwrap"><button class="pbtn big" data-act="replay">REPLAY THIS FIGHT</button></span>' +
@@ -1115,13 +1120,13 @@ function overlayHtml(): string {
   if (o === 'save-run') return savesHtml(true);
   if (o === 'stamps') return stampsHtml();
   if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
-  if (o === 'case' && ui.night?.run.hero === 'pruitt') return pruittCaseHtml(ui.night);
+  if (o === 'case' && ui.night?.run.hero === 'pruitt') return pruittCaseHtml(ui.night) + caseNotesHtml(ui.night, '');
   if (o === 'case') {
     // for testing: ?clues=2 in the address puts that many clue cards on the board
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night) + reelsHtml(ui.night?.run.reels ?? [], ui.reelsOpen, (id) => reelName(id, cardName));
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? [], (step) => caseNotesHtml(ui.night, step)) + sideCardHtml(ui.night) + owedCardHtml(ui.night) + reelsHtml(ui.night?.run.reels ?? [], ui.reelsOpen, (id) => reelName(id, cardName));
   }
   if (o === 'select') return selectHtml(othersOpen());
   if (o === 'dossier') return dossierHtml(ui.dossier, othersOpen());
@@ -1167,7 +1172,7 @@ let veilHtml = '';
 function lookClasses(): string {
   const f = settings.form;
   stage.style.setProperty('--glow', String([0, 0.5, 1, 1, 1][f.glow] ?? 1));
-  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '') + (f.shapes === 0 ? ' shapes-on' : '') + (f.lens === 1 ? ' lens-off' : '');
+  return (f.motion === 1 ? ' less-motion' : '') + (f.shake === 1 ? ' no-shake' : '') + (f.glow >= 3 ? ` glow-up${f.glow}` : '') + (f.shapes === 0 ? ' shapes-on' : '');
 }
 function render(): void {
   drawScreen();
@@ -1514,7 +1519,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       show(t, {}, [ev.enemy, { hp: ev.hp, told: toldNow(ev.enemy) }]);
     } else if (ev.t === 'beaten') {
       const t = Math.max(landAt, cursor) + Math.max(0, hits - 1) * 230 + 260, [x, y] = stampAt(f, ev.enemy);
-      if (f.kind === 'interrogation') at(t, () => stamp(x, y - 50, ev.cracked ? 'HE CRACKS' : 'HE TALKS', 'word clue'));
+      if (f.kind === 'interrogation') at(t, () => stamp(x, y - 50, HE(f, ev.cracked ? 'HE CRACKS' : 'HE TALKS'), 'word clue'));
       show(t, {}, [ev.enemy, { gone: 'beaten', hp: 0 }]);
     } else if (ev.t === 'lie') {
       const [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
@@ -1572,7 +1577,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       cursor = t + 250; actAt = cursor; landAt = cursor;
     } else if (ev.t === 'over') {
       const t = Math.max(last, landAt) + 380;
-      const word = ev.outcome === 'knockedOut' ? 'KNOCKED OUT' : ev.outcome === 'walked' ? 'HE WALKS' : ev.outcome === 'escaped' ? 'HE GOT AWAY' : ev.outcome === 'dawn' ? 'SIX O CLOCK' : '';
+      const word = ev.outcome === 'knockedOut' ? 'KNOCKED OUT' : ev.outcome === 'walked' ? HE(f, 'HE WALKS') : ev.outcome === 'escaped' ? HE(f, 'HE GOT AWAY') : ev.outcome === 'dawn' ? 'SIX O CLOCK' : '';
       if (word) at(t, () => (ev.outcome === 'knockedOut' ? kstamp(word, 'word') : stamp(spot(f).stamp[0], spot(f).stamp[1], word, 'word')));
       show(t, { over: ev.outcome, hold: true });
       endAt = t + 1300;
@@ -1617,6 +1622,8 @@ const REWARD_DO = {
 // Dev builds only: set a night up by hand, or send it an action (for screenshots of the ending path).
 if (import.meta.env.DEV) {
   const w = window as unknown as Record<string, unknown>;
+  w.__drUi = (): unknown => ui;
+  w.__drAct = (name: string, data: Record<string, string> = {}): void => { const b = document.createElement('button'); b.dataset.act = name; Object.assign(b.dataset, data); stage.appendChild(b); b.click(); b.remove(); };
   w.__drNight = (f: (n: Night) => void): void => { if (!ui.night) startNight(false); dawnStop(); ui.overlay = null; ui.tut = null; f(ui.night!); ui.screen = ui.night!.mode.m === 'fight' && ui.sess ? 'fight' : 'night'; if (ui.screen === 'night') ui.sess = null; keepNight(); render(); };
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drAudio = (): unknown => audio.state();
@@ -1646,7 +1653,6 @@ if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drRewa
   render();
 };
 const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
-const SHE = new Set<string>(['vivian']);
 /** A fight in a night is over: hand it to the night's rules, and set up the screen that shows what it gave. */
 /** The card the lighter burned this fight: it is only out until the fight ends (the person, Dec 18). */
 let litCard: string | null = null;

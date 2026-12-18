@@ -31,7 +31,7 @@ export const TEACH_NIGHT: TeachLine[] = [
   T('shelf', 'Office shelf', 'kessler', 'The shelf by the door keeps what I’ve won for good. One of them comes out with me tonight, if I take it before the first step.'),
   T('matchbook', 'Matchbooks', 'kessler', 'Pocketed the place’s matchbook on my way out. Habit. A whole set of the bars, or of the counters, and something turns up on my office shelf.'),
   T('cardgame', 'Card game (pub)', 'kessler', 'The sailors’ table. Nine dollars a hand. I win about half the time, and the pot is a card off their table. Once in a while a silver print.'),
-  T('fuse', 'Fuse', 'cat', 'Two prints of the same card on one sheet, Walter. A ghost over a ghost. It does its work twice the first time you play it in a fight. Only till six, mind.'),
+  T('fuse', 'Double-expose', 'cat', 'Double-expose, Walter: two copies of the same card become one. The first time you play it in a fight, it works twice. Only till six, mind.'),
   T('twist', 'Stop twists', 'cat', 'Every counter keeps something under it now, Walter. Once a night. It always costs something you won’t see right away. Don’t let that stop you.'),
   T('vivian', 'Vivian’s rule', 'cat', 'The widow. Careful how you hurt her. Anything dirty at her table counts twice against you. Not with me. With the other ledger.'),
   T('deacon', 'Deacon', 'kessler', 'The Deacon sits behind his boys. At his table my fists go to the guards and my questions go to him. Every guard still standing makes his lies thicker.'),

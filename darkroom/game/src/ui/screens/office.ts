@@ -100,7 +100,7 @@ export function sideNoteHtml(n: Night): string {
   const offer = n.mode.m === 'map' ? sideOffer(n.run) : [];
   if (offer.length) {
     const now = sideNow(n.run), xs = offer.length === 3 ? [70, 456, 842] : offer.length === 2 ? [263, 649] : [456];
-    return `<div class="office rp-clips"><h2>THE MORNING PAPERS</h2><div class="sub">Clipped and left on the desk. Pin one: that is the side case you chase tonight.</div>` +
+    return `<div class="office rp-clips"><h2>THE MORNING PAPERS</h2><div class="sub">Clipped and left on the desk. PIN IT to chase one: its lead turns up at a stop on a later night, then you catch the person at a set stop and hour.</div>` +
       offer.map((cid, i) => {
         const c = SIDE_CASE[cid]!, mine = cid === now && n.run.side?.stage !== 'note';
         return `<div class="rp-clip" style="left:${xs[i]}px;rotate:${[-1.5, 1, -0.6][i]}deg"><span class="pin"></span>${mine ? '<span class="now">[STILL OPEN]</span>' : ''}` +

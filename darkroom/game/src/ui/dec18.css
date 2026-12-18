@@ -1,0 +1,38 @@
+/* Dec 18 playtest pass (thread "Fix case board, table and tutorial screens"). */
+
+/* ---- the case board: the room behind it blacked out (it showed the wall's own collage and strings through the
+   board, and everything overlapped). The cork comes back, dimmed. */
+.room-live #veil > .scr-case { background: #050505 !important; }
+.room-live #veil > .scr-case > img:first-child { display: block !important; filter: brightness(.55) contrast(1.05); }
+.scr-case svg line.sw { opacity: .5; }
+/* THE CASE: what the case needs tonight, always open, bottom left (it was a fold-out tab over the map) */
+.case-goal { position: absolute; z-index: 5; left: 742px; top: 304px; width: 312px; box-sizing: border-box; padding: 10px 14px 12px 34px;
+  background: #ece3cb; color: #14110c; rotate: -1deg; box-shadow: 0 6px 14px rgba(0,0,0,.85); }
+.case-goal::before { content: ''; position: absolute; left: 11px; top: 13px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3121a 60%, #5d0a0e); box-shadow: 2px 3px 3px rgba(0,0,0,.6); }
+.case-goal b { display: block; font: 900 22px/24px Georgia, 'Times New Roman', serif; letter-spacing: 2px; border-bottom: 3px double #14110c; padding-bottom: 3px; }
+.case-goal p { margin: 6px 0 0; font: bold 14px/17px 'Courier Prime', 'Courier New', monospace; }
+.case-goal i { display: block; margin-top: 5px; font: normal 14px/17px 'Courier Prime', 'Courier New', monospace; color: #6e1a14; }
+/* the house rules (PATROLS OUT, LATE CREWS...): pinned right of the WHO slot; point at one to read it */
+.case-rules { position: absolute; z-index: 5; left: 744px; top: 196px; width: 270px; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.case-rules h6 { margin: 0 0 1px; font: 14px/16px 'Top Secret', monospace; letter-spacing: 2px; color: #cfc6b2; }
+.case-rule { position: relative; padding: 6px 12px 5px 30px; background: #e9e2cf; color: #111; rotate: 1deg; box-shadow: 0 4px 10px rgba(0,0,0,.8); cursor: default; outline: none; }
+.case-rule:nth-child(2n+1) { rotate: -1.2deg; }
+.case-rule::before { content: ''; position: absolute; left: 9px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3121a 60%, #5d0a0e); }
+.case-rule b { font: 18px/21px 'Top Secret', monospace; letter-spacing: 1px; white-space: nowrap; }
+.case-rule.tonight { background: #b0302a; color: #fff; }
+.case-rule span { display: none; position: absolute; z-index: 9; left: 0; top: 100%; width: 300px; margin-top: 4px; padding: 8px 12px; background: inherit; color: inherit;
+  box-shadow: 0 6px 12px rgba(0,0,0,.85); font: bold 16px/20px 'Courier Prime', monospace; }
+.case-rule:hover span, .case-rule:focus span { display: block; }
+/* loose ends: narrower, so the negative's slot fits beside it in the corner */
+.scr-case ~ .case-loose, .case-loose { left: 934px !important; top: 500px !important; width: 222px !important; font-size: 15px !important; line-height: 18px !important; }
+
+/* ---- the tutorial scraps type themselves out; "click to go on" shows once the line is all there */
+.tutor-scrap > span.wait { visibility: hidden; }
+
+/* ---- fights: the notebook is gone from the top left; what you carry (keepsakes and pocket items, each with its
+   picture) takes its place */
+.f-pocket { left: 158px !important; top: 6px !important; width: 246px !important; }
+
+/* the morning clippings: the PIN IT line is two lines now (says what pinning does) */
+.rp-clips .sub { left: 150px; right: 150px; top: 62px; line-height: 24px; }
