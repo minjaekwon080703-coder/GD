@@ -1224,15 +1224,19 @@ function soundScene(): audio.Scene {
 }
 function drawScreen(): void {
   setCardHero(ui.night?.run.hero ?? ui.sess?.fight.hero); // the how-you-sit cards read as this hero's (simplify #14)
+  // Dec 18: 3:15 interrupts like 6:00 does. The fight's minutes only reach the night's clock when it ends,
+  // so a fight (or an interrogation) that runs past 3:15 plays Crane's death the moment its own clock gets there.
+  craneMidFight();
   // A night's fight that has played out is settled at once: the screen after it shows what it gave.
   if (ui.night && ui.screen === 'fight' && ui.sess?.fight.outcome && !ui.lag) settle();
   // Six o'clock with nothing left to show: the night winds back.
   if (ui.night && ui.screen === 'night' && ui.night.mode.m === 'over' && !ui.night.ending && !ui.after && !ui.dawn) dawnBegin(false);
   // Crane's 3:15 cut scene, once the fight and its reward are over if it struck during one
   // round 3: it plays at once, before you sit the killer down; if you waited for him on the pier, it ends with you catching him
-  if (craneDue && ui.night && ui.screen === 'night' && ui.night.mode.m !== 'fight' && ui.night.mode.m !== 'reward' && !ui.after && !ui.dawn) {
+  // Dec 18: it no longer waits for a reward screen or anything else to close; only dawn and an ending come before it.
+  if (craneDue && ui.night && !ui.dawn && !ui.night.ending) {
     const w = craneDue, nm = ui.night.mode, caught = nm.m === 'stop' && nm.s.kind === 'waterfront' && nm.s.who.includes('nobody');
-    craneDue = ''; playCrane(w, () => render(), caught ? ui.night.run.hero ?? 'kessler' : undefined);
+    craneDue = ''; ui.night.craneSeen = true; playCrane(w, () => render(), caught ? ui.night.run.hero ?? 'kessler' : undefined);
   }
   const s = ui.sess;
   const cover = coverHtml();
@@ -1861,6 +1865,16 @@ function endingNext(): void {
 /** Send one action to the night's rules, then show the right screen for where that leaves you. */
 /** 3:15 struck and its cut scene hasn't played yet (where: words for where you are). */
 let craneDue = '';
+/** A fight's own clock has reached 3:15 (Crane not saved, scene not yet seen): play Crane's death now, over the fight. */
+function craneMidFight(): void {
+  const n = ui.night, s = ui.sess;
+  if (!n || !s || ui.screen !== 'fight' || n.crane || n.craneSaved || n.craneSeen || ui.dawn || !settings.motion) return;
+  if (n.clock + s.fight.elapsed < NIGHT.crane) return;
+  n.craneSeen = true; craneDue = '';
+  const src = (n.mode as { src?: string }).src, pier = src === 'nobody' || src === 'killer';
+  audio.sfx('bell', { vol: 1.3 }); // the same one bell as on the map
+  playCrane(pier ? 'right in front of you' : 'wherever you are', () => render());
+}
 /** A data-hero attribute as one of the five heroes (Kessler for anything else). */
 const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => (h === 'ray' || h === 'nora' || h === 'john' || h === 'pruitt' ? h : 'kessler');
 
@@ -1908,18 +1922,18 @@ function nightDo(action: NightAction): boolean {
   // a distant tower clock strikes the hour; 6:00 has its own silence
   const h0 = Math.floor(before.clock / 60), h1 = Math.floor(n.clock / 60);
   if (h1 > h0 && n.mode.m !== 'over') audio.strike((22 + h1) % 12 || 12);
-  if (!before.crane && n.crane) audio.sfx('bell', { at: h1 > h0 ? 1 : 0, vol: 1.3 }); // 3:15: one bell, like a missed appointment
+  if (!before.crane && n.crane && !before.craneSeen) audio.sfx('bell', { at: h1 > h0 ? 1 : 0, vol: 1.3 }); // 3:15: one bell, like a missed appointment
   if (!before.crane && n.crane) {
     // 3:15 has just passed: say so once, across the whole board
     // a cut scene that waits for Enter (Dec 13); with motion off, the old notice across the board
-    if (settings.motion) craneDue = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront' ? 'right in front of you' : 'wherever you are';
+    if (settings.motion && !n.craneSaved && !n.craneSeen) craneDue = n.mode.m === 'stop' && n.mode.s.kind === 'waterfront' ? 'right in front of you' : 'wherever you are';
     // qf Dec 17: if 3:15 struck as a fight opened (walking onto the pier sits the killer down at once), play it now, before the fight, not after
     if (craneDue && n.mode.m === 'fight') {
       const src = (n.mode as { src?: string }).src, pier = src === 'nobody' || src === 'killer';
       const w = pier ? 'right in front of you' : craneDue;
-      craneDue = ''; playCrane(w, () => render(), pier ? n.run.hero ?? 'kessler' : undefined);
+      craneDue = ''; n.craneSeen = true; playCrane(w, () => render(), pier ? n.run.hero ?? 'kessler' : undefined);
     }
-    else { ui.nui.crane = true; setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200); }
+    else if (!before.craneSeen) { ui.nui.crane = true; setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200); }
   }
   return true;
 }

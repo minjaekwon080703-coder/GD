@@ -553,6 +553,8 @@ export interface Night {
   drop: string | null;
   /** 3:15 has passed: Crane is dead. */
   crane: boolean;
+  /** Crane's 3:15 cut scene has already played tonight (the screen plays it the moment the clock reaches 3:15, even mid-fight). */
+  craneSeen?: boolean;
   flashbackTaken: boolean;
   /** The blessing at dusk (loop 2 on): open until you walk; freeUpgrade waits for the next gym or darkroom. */
   boon?: { open: boolean; freeUpgrade?: boolean };
