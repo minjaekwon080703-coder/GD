@@ -51,7 +51,7 @@ export const NIGHT = {
   oldBadgeUntil: 4,
   cardGameBet: 9,
   cardGameWin: 0.5,
-  cardGameSilver: 0.1,
+  cardGameSilver: 0.03, // Dec 18: was 0.1 (silver rarer)
   pawnCards: 3, // DRAFT (invented)
   pawnKeepsakes: 2,
   dirtyUpgradeGuilt: 1,
@@ -180,10 +180,11 @@ export const HYMNAL = 'hymnal';
 export const CARGO_HOOK = 'cargo-hook';
 
 // ---------- rewards and prices ----------
-/** Paper odds: newsprint / case-file / photo / silver. */
+/** Paper odds: newsprint / case-file / photo / silver. Dec 18: silver halved or less (was 1 street, 3 table): a silver card
+ *  on about 1.5% of street reward screens and 2.8% of interrogation ones (tools/sim/silver.sim.ts). */
 export const PAPER_ODDS = {
-  street: [['newsprint', 50], ['casefile', 40], ['photo', 9], ['silver', 1]],
-  interrogation: [['newsprint', 30], ['casefile', 50], ['photo', 17], ['silver', 3]],
+  street: [['newsprint', 51], ['casefile', 40.5], ['photo', 8], ['silver', 0.5]],
+  interrogation: [['newsprint', 31], ['casefile', 51], ['photo', 17], ['silver', 1]],
   pawn: [['newsprint', 50], ['casefile', 40], ['photo', 10]], // DRAFT (invented): the street odds without silver
 } as const;
 export const CARD_PRICE: Record<string, number> = { newsprint: 6, casefile: 9, photo: 18 };

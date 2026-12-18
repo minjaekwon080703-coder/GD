@@ -71,6 +71,8 @@ export interface Run {
   nobody?: number;
   /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. Not set since Dec 13, 2026 (see kept). */
   deadCard?: string;
+  /** Mini bosses (coyle, choirboy) that already paid out their silver print this run: later kills pay a photo card (Dec 18). */
+  silverPaid?: string[];
   /** Cards remembered from dead nights (Dec 13, 2026): one picked at each dawn joins every starting deck after, up to 3 (the oldest goes). */
   kept?: string[];
   /** Which kept cards are sharpened (upgraded), in the same order as kept (Dec 17: combos build over the case). */
@@ -1061,6 +1063,16 @@ const sideOk = (d: CardDef, side: FightKind | null, deep = 0): boolean => !side 
 const poolOf = (n: Night): readonly CardDef[] => [...poolOf0(n), ...(SIMPLE.noStances ? STANCE_CARDS : [])]; // simplify #14: the how-you-sit cards
 const poolOf0 = (n: Night): readonly CardDef[] => (isRay(n) ? [...RAY_REWARDS, ...COMBO_CARDS] : isNora(n) ? [...NORA_REWARDS, ...COMBO_CARDS] : isJohn(n) ? [...JOHN_REWARDS, ...COMBO_CARDS] : isPruitt(n) ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL);
 const silverOf = (n: Night): readonly CardDef[] => poolOf(n).filter((d) => d.paper === 'silver');
+/** A mini boss's print: silver the first time he goes down this run, a photo card after that (Dec 18: silver rarer). */
+function bossPrint(n: Night, who: 'coyle' | 'choirboy'): Offer {
+  const paid = (n.run.silverPaid ??= []);
+  const first = !paid.includes(who);
+  if (first) paid.push(who);
+  const pool = first ? silverOf(n) : poolOf(n).filter((d) => d.paper === 'photo');
+  return { id: pool[int(n, 0, pool.length - 1)]!.id };
+}
+/** What the mini boss had on him, by the card's paper. */
+const printWhy = (who: string, cards: readonly Offer[] | undefined): string => `${who} had a ${CARDS[cards?.[0]?.id ?? '']?.paper === 'silver' ? 'silver' : 'photo'} card on him.`;
 /** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
 export const heroItems = (n: { run: Run }): readonly ItemDef[] => (n.run.hero === 'ray' ? RAY_ITEMS : n.run.hero === 'nora' ? NORA_ITEMS : n.run.hero === 'john' ? JOHN_ITEMS : n.run.hero === 'pruitt' ? PRUITT_ITEMS : ITEMS);
 
@@ -1537,14 +1549,13 @@ function endFight(n: Night): Event[] {
       }
       if (dawnCheck(n)) return [];
       n.fight = null;
-      const silver = silverOf(n);
-      n.later = [{ id: silver[int(n, 0, silver.length - 1)]!.id }];
+      n.later = [bossPrint(n, 'coyle')];
       if (n.nora) {
         // Coyle, falling: the body they pulled out was a stranger. Crane lives, and talks about Dewey from loop 3.
         n.craneSaved = true;
         say(n, 'stop', `Coyle: ${NORA_CAST.coyle!['He falls']![0]!}`);
         say(n, 'stop', `Crane: ${NORA_CAST.crane![n.run.loop >= 3 ? 'About Dewey (loop 3 on)' : 'About Dewey (loops 1-2)']![0]!}`);
-        n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
+        n.mode = { m: 'reward', cards: n.later, why: printWhy('Coyle', n.later) };
         delete n.later;
         return [];
       }
@@ -1553,7 +1564,7 @@ function endFight(n: Night): Event[] {
         say(n, 'stop', `Coyle: ${unparen(PRUITT_CAST.coyle?.['He falls']?.[0] ?? 'All right. He\u2019s back of the crates.')}`);
         if (n.pruitt.witness && !n.pruitt.walked) craneHeard(n);
         else say(n, 'stop', `Crane: ${unparen(PRUITT_CAST.crane?.[n.run.loop >= 4 ? 'Loop 4 on' : 'Loop 2 on, at 10:00']?.[0] ?? 'You my lawyer?')}`);
-        n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
+        n.mode = { m: 'reward', cards: n.later, why: printWhy('Coyle', n.later) };
         delete n.later;
         return [];
       }
@@ -1566,7 +1577,7 @@ function endFight(n: Night): Event[] {
         // Crane won't confess to Ray ("Get me someone who wasn't there"), but he lives, and goes to the precinct himself.
         n.craneSaved = true;
         say(n, 'stop', RAY_CAST.crane!['Crane at 3:15, if Ray saved him']![0]!.replace(/\s*\(the build.*$/, ''));
-        n.mode = { m: 'reward', cards: n.later, why: 'Coyle had a silver card on him.' };
+        n.mode = { m: 'reward', cards: n.later, why: printWhy('Coyle', n.later) };
         delete n.later;
         return [];
       }
@@ -1737,8 +1748,8 @@ function endFight(n: Night): Event[] {
       }
       if (dawnCheck(n)) return [];
       n.fight = null;
-      const silver = silverOf(n);
-      n.mode = { m: 'reward', cards: [{ id: silver[int(n, 0, silver.length - 1)]!.id }], why: 'The Choirboy had a silver print on him.' };
+      const print = [bossPrint(n, 'choirboy')];
+      n.mode = { m: 'reward', cards: print, why: printWhy('The Choirboy', print) };
       return [];
     }
     if (r.outcome !== 'dawn') n.stats.fightsLost++;
@@ -3195,7 +3206,7 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       case 'crane/carry':
         n.craneSaved = true;
         say(n, 'good', 'Crane signs. You put him in a cab with the notebook page in his coat. "Go on. I\'ll keep."');
-        n.mode = { m: 'reward', cards: n.later ?? [], why: 'Coyle had a silver print on him.' };
+        n.mode = { m: 'reward', cards: n.later ?? [], why: printWhy('Coyle', n.later) };
         delete n.later;
         if (!n.mode.cards.length) n.mode = { m: 'map' };
         return done();
@@ -3286,8 +3297,8 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       }
       case 'john-crane/go': {
         say(n, 'stop', 'I put the old man in a cab. "Go on. I\u2019ll keep." First time I ever said it and meant it.');
-        const silver = silverOf(n);
-        n.mode = { m: 'reward', cards: n.later ?? [{ id: silver[int(n, 0, silver.length - 1)]!.id }], why: 'Coyle had a silver card on him.' };
+        const print = n.later ?? [bossPrint(n, 'coyle')];
+        n.mode = { m: 'reward', cards: print, why: printWhy('Coyle', print) };
         delete n.later;
         return done();
       }
