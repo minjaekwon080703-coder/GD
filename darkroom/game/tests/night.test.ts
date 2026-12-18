@@ -230,9 +230,9 @@ describe("Moreau's night", () => {
     expect(at(210)).toEqual([false, true]); expect(at(299)).toEqual([false, true]);
     expect(at(300)).toEqual([false, false]); expect(at(345)).toEqual([true, false]); expect(at(479)).toEqual([true, false]);
   });
-  it('outside his hours the studio is an empty pin you walk through', () => {
+  it('outside his hours the studio is an empty page with LEAVE (playtest Dec 18)', () => {
     const n = visit(night(), 'studio', 'hills', (x) => { x.clock = 190; });
-    expect(n.mode.m).toBe('map'); expect(n.clock).toBe(195); expect(n.run.seen.studio).toBe(false);
+    expect(n.mode.m).toBe('stop'); expect(n.mode.m === 'stop' && n.mode.s.gone).toBe('[NOBODY IN]'); expect(n.clock).toBe(195); expect(n.run.seen.studio).toBe(false);
   });
   it('breaking him: a card at interrogation odds, the Means clue, memories for honest catches; he is done for the night', () => {
     const s = visit(night(), 'studio', 'hills');

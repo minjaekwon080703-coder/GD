@@ -18,7 +18,7 @@ import { RAY_RIDDLES } from '../data/ray-night';
 import { NORA_RIDDLES } from '../data/nora-night';
 import { PRUITT_RIDDLES } from '../data/pruitt-night';
 import { RIDDLES, catTalks, hot, stepNight } from '../engine/night';
-import { goalOf } from '../engine/pacing';
+import { goalOf, talkSpent } from '../engine/pacing';
 import { activeRules } from '../data/rules';
 import { FACT_COUNT, PRUITT } from '../data/pruitt-night';
 import { SAY_IT } from '../data/pruitt-lines';
@@ -119,6 +119,7 @@ function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here'
     tip += n.run.seen[s.kind] ? `. Moreau is here ${hoursOf(s.kind)}.` : '. You have not seen Moreau here yet.';
     if (state === 'next') tip += moreauAt(n, s.kind) >= 0 ? ' He should be in now.' : n.run.seen[s.kind] ? ' He is not in now.' : '';
   }
+  if (s.up && state === 'next' && talkSpent(n) && (s.kind === 'studio' || s.kind === 'pub' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'chapel')) tip += ` Tonight's sit-down is used (${talkSpent(n)}): no more interrogations until tomorrow.`;
   if (s.up && s.cat) tip += '. A black cat sits on the step.';
   const named = s.up && !PRINT[s.kind];
   const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
@@ -240,7 +241,10 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   const cost = (base: number): string => tag(price(n, base));
   let h = '';
   // The suspects who are here right now.
-  const ask = (id: SuspectId, off: boolean, text: string): string => row(btn('n-stop', `QUESTION ${label(SUSPECTS[id].short.replace('The ', ''))}`, ` data-do="question" data-id="${id}"`, `big${off ? ' off' : ''}`), text);
+  const ask = (id: SuspectId, off: boolean, text: string): string => {
+    const spent = id !== 'nobody' && !(id === 'deacon' && n.choirboyDown && s.kind === 'jazz') && talkSpent(n);
+    return row(btn('n-stop', `QUESTION ${label(SUSPECTS[id].short.replace('The ', ''))}`, ` data-do="question" data-id="${id}"`, `big${off || spent ? ' off' : ''}`), spent ? `${text} [SIT-DOWN USED] You had tonight's one with ${spent}.` : text);
+  };
   const here = (id: SuspectId): boolean => s.who.includes(id) && suspectAt(n, id, s.kind) >= 0;
   const warn = (id: SuspectId): string => (n.suspects[id].warned ? ' Warned: harder to break, and one lie is already told.' : '');
   if (s.kind === 'hotel' && here('vivian') && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) h += row(btn('n-stop', 'ASK HER TO THE PIER', ' data-do="witness"', 'big'), `Walk Mrs. Lark to Coyle’s pier, so Crane says it in front of somebody who wasn’t paid to sit there. Every walk with her takes ${PRUITT.walkMinutes} minutes longer${n.keepsakes.includes('calling-card') ? ' (not with her card in your pocket)' : ''}.`);
@@ -273,12 +277,13 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       h += row(btn('n-stop', 'TURN YOURSELF IN', ' data-do="turnin"', 'big'), 'Go in and say the sentence. The man you used to be is waiting at the desk: first his Denials, then his fists. Your three clues answer his lies. Lose, and you are gone.');
       break;
     case 'studio':
-      h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big'), n.moreau.warned ? 'He has been warned: he is harder to break now.' : 'Break him and he gives up a clue. Fail and he is warned, and the street hears about it: Heat +3.');
+      if (talkSpent(n)) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big off'), `[SIT-DOWN USED] One interrogation a night, and you had yours with ${talkSpent(n)}. Come back tomorrow night.`);
+      else h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big'), n.moreau.warned ? 'He has been warned: he is harder to break now.' : 'Break him and he gives up a clue. Fail and he is warned, and the street hears about it: Heat +3.');
       break;
     case 'pub': {
       const off = s.used ? ' off' : '';
       if (n.john) h += row(btn('n-stop', `A DRINK  ${cost(JOHN.barPrice)}`, ' data-do="drink"', n.cash < JOHN.barPrice ? 'off' : ''), `+${JOHN.barDrink} Drink, and the flask filled. Drink 10 is a blackout.`);
-      if (s.moreau) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', `big${off}`), 'He is at the back table.');
+      if (s.moreau) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', `big${off || (talkSpent(n) ? ' off' : '')}`), talkSpent(n) ? `He is at the back table. [SIT-DOWN USED] You had tonight's one with ${talkSpent(n)}.` : 'He is at the back table.');
       else h += `<p>${n.run.seen.pub ? `Moreau is not in. He drinks here ${hoursOf('pub')}.` : 'No sign of Moreau.'}</p>`;
       h += '<h4>ONE THING A VISIT</h4>' +
         row(btn('n-stop', 'BUY THE BARMAN A DRINK', ' data-do="gossip"', off), 'Gossip: next time you face Moreau, you see his first two moves.') +

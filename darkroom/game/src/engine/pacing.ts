@@ -55,4 +55,12 @@ export function goalOf(run: { loop: number; memories: string[]; leads?: Record<s
 }
 
 export const CAP_TALK = 'One interrogation a night. You’ve had yours';
+/** Kessler's one sit-down a night is already used: who it was with ('' when it is still free). Other heroes have no cap. */
+export function talkSpent(n: { slots?: { talk?: string }; ray?: unknown; nora?: unknown; john?: unknown; pruitt?: unknown }): string {
+  const t = n.slots?.talk;
+  if (!t || n.ray || n.nora || n.john || n.pruitt) return '';
+  return t === 'moreau' ? 'Moreau' : t === 'vivian' ? 'Vivian Lark' : t === 'whitcomb' ? 'Whitcomb' : t === 'deacon' ? 'the Deacon' : t;
+}
+/** What Kessler says when he walks in on a suspect after tonight's sit-down is spent. */
+export const spentLine = (who: string, here: string): string => `${here} is right there, but I've had my one sit-down tonight, with ${who}. Push a second one and the whole street hears about it. Tomorrow night.`;
 export const CAP_BOSS = 'Not again tonight. You’ve had your shot';
