@@ -9,6 +9,7 @@ import type { CardInst } from '../../engine/types';
 import { talkSpent } from '../../engine/pacing';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
+import { cardGameShow } from '../show';
 import { fill, raw, type Vals } from '../tpl';
 import { typed } from '../typer';
 import { esc, stampTime } from '../util';
@@ -341,6 +342,9 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       // a win goes to the table with three cards on it; a loss stays here with the turned card
       const after = step({ t: 'stop', do: 'cardgame' });
       if (after && after.mode.m === 'stop') { u.pub = 'lost'; u.result = `[LOST $${bet}]`; } else if (after) su = null;
+      // the hand is dealt and turned on the cloth before you see how it went (the person, Dec 18: more animation)
+      const stageEl = document.getElementById('stage');
+      if (after && stageEl) cardGameShow(stageEl, after.mode.m !== 'stop', bet, () => undefined);
     });
     stand('barfight', 846, 6, 'BAR FIGHT', '', state(false), 'a bar fight', 'A bottle, held by the neck. Somebody at the bar has been asking for it all night.',
       () => { if (!lock && doStop('barfight')) su = null; });

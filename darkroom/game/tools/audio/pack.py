@@ -3,7 +3,7 @@
 Why: the game link holds at most 512 files, so 18 tracks travel as 4 files. audio.ts seeks to a
 track's start in its pack and loops inside it. Usage:
 
-    python3 pack.py SRC_DIR OUT_DIR   # SRC_DIR holds the incompetech MP3s under their own names
+    python3 pack.py SRC_DIR OUT_DIR [PACK ...]   # SRC_DIR holds the incompetech MP3s under their own names; name packs to make only those
 
 Prints the offsets as TypeScript for PACKED in src/ui/audio.ts (also written to OUT_DIR/packs.txt).
 Each track: first MAX seconds, levelled to -18 LUFS, mono 44.1 kHz, 0.4 s fade in, 4 s fade out,
@@ -21,17 +21,22 @@ PACKS = {
     'bosses': [('choirboy', 'Night Vigil.mp3'), ('coyle', 'Mystery Sax.mp3'), ('shaw', 'Smoking Gun.mp3'), ('final', 'Lightless Dawn.mp3')],
     'places': [('chapel', 'Amazing Grace 2011.mp3'), ('hotel', 'Cool Vibes.mp3'), ('pawnradio', 'Long Stroll.mp3'),
                ('endrain', 'Rains Will Fall.mp3'), ('sun', 'Peaceful Desolation.mp3')],
+    # Dec 18: a theme per street lane, the random nobody's sit-down, and the killer's tail
+    'lanes': [('lanedocks', 'Dark Fog.mp3'), ('lanedowntown', 'Hidden Agenda.mp3'), ('lanehills', 'Interloper.mp3'),
+              ('lanemarket', 'Investigations.mp3'), ('nobody', 'Unanswered Questions.mp3'), ('killer', 'Volatile Reaction.mp3')],
 }
 
 def dur(p):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
                                 capture_output=True, text=True, check=True).stdout)
 
-def main(src, out):
+def main(src, out, only=()):
     os.makedirs(out, exist_ok=True)
     lines = []
     tmp = tempfile.mkdtemp()
     for pack, items in PACKS.items():
+        if only and pack not in only:
+            continue
         parts, t = [], 0.0
         for name, fn in items:
             p = os.path.join(src, fn)
@@ -54,4 +59,4 @@ def main(src, out):
     print(txt)
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], tuple(sys.argv[3:]))

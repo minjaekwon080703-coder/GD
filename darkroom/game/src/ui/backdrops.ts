@@ -8,7 +8,9 @@ const B = (id: string): string => `blobs/${id}.webp`;
 const SKY = [B('017abdba91f4550a156bdf0ceae75401'), B('025d53969ac0479fea9bfab5577ceb05'), B('93f0538eafa981ebc5da518569bc9985')]; // 1, 3, 5 A.M.
 /** [the place strip, the ground strip, the name on the scrap] */
 const STREET = {
-  docks: ['8d25bc356a914feac48febc812764e71', '4ef4fc018546b305748ff42da276a73c', 'THE DOCKS AT NIGHT'],
+  // Dec 18 (the person: the lanes all looked the same): the docks lane is the pier at night on wet planks now; the old
+  // city-block strip (8d25bc35...) read as downtown
+  docks: ['de6029cceecd700008014ae5f8f24af2', '55255766a07f98ccbf7778f2bb1e739c', 'THE DOCKS AT NIGHT'],
   downtown: ['6708da260ea8bbbd6d12a1d73c3757fa', '5c18e52041cbcd927ec22f8a5d9c15d9', 'AN ALLEY'],
   hills: ['65f9ea65b5de1617a65f44706f9ae3b2', 'd8b13788663939c71e9855c82e213459', 'THE HILL STREET'],
   market: ['2cda709447a941338a1d6c7841730a59', 'b2eab9582d0ed04e962ec593df6b998b', 'MARKET STREET'],
@@ -79,9 +81,35 @@ export function backHtml(p: Place): string {
     return `<img class="bd-strip bd-sway" src="${B(r[0])}" alt="" style="left:-20px;top:-14px;width:1320px;height:470px">${red}${shadow(158)}`;
   }
   const s = STREET[p.id as StreetPlace];
-  return SKY.map((src, i) => `<img class="bd-strip bd-drift" src="${src}" alt="" style="left:-34px;top:-10px;width:1340px;height:250px;opacity:${i === p.hour ? 1 : 0}">`).join('') +
+  return laneHtml(p.id, 'back') + SKY.map((src, i) => `<img class="bd-strip bd-drift" src="${src}" alt="" style="left:-34px;top:-10px;width:1340px;height:250px;opacity:${i === p.hour ? 1 : 0}">`).join('') +
     `<img class="bd-strip bd-sway" src="${B(s[0])}" alt="" style="left:-20px;top:92px;width:1320px;height:370px;filter:drop-shadow(0 -6px 10px rgba(0,0,0,.7))">` +
-    `<img class="bd-strip" src="${B(s[1])}" alt="" style="left:-25px;top:438px;width:1330px;height:120px;object-fit:cover;filter:drop-shadow(0 -6px 8px rgba(0,0,0,.8))">${shadow(158)}`;
+    `<img class="bd-strip" src="${B(s[1])}" alt="" style="left:-25px;top:438px;width:1330px;height:120px;object-fit:cover;filter:drop-shadow(0 -6px 8px rgba(0,0,0,.8))">${shadow(158)}` + laneHtml(p.id, 'over');
+}
+// Each street lane its own look (the person, Dec 18: "they all seem the same"): a colour cast, its own weather and
+// light, and a cut-out or two (all real photos already in the game). 'back' goes under the strips, 'over' on top of them.
+const LANE_PROPS: Record<string, string> = {
+  docks: '<img class="lf-prop" src="game/props/box.webp" alt="" style="position:absolute;left:1040px;top:356px;width:150px"><img class="lf-prop" src="game/props/box.webp" alt="" style="position:absolute;left:1120px;top:312px;width:120px;rotate:4deg">',
+  downtown: '<img class="lf-prop" src="game/back/streetlamp.webp" alt="" style="position:absolute;left:1000px;top:40px;height:440px">',
+  hills: '<img class="lf-prop" src="game/back/streetlamp.webp" alt="" style="position:absolute;left:60px;top:70px;height:400px;opacity:.85">',
+  market: '<img class="lf-prop" src="game/props/box.webp" alt="" style="position:absolute;left:60px;top:370px;width:130px"><img class="lf-prop" src="game/props/bag.webp" alt="" style="position:absolute;left:160px;top:392px;width:90px">',
+};
+const LANE_FX: Record<string, string> = {
+  docks: '<i class="lf-light"></i><i class="lf-water"></i><i class="lf-fog"></i>',
+  downtown: '<i class="lf-neon"></i><i class="lf-wet"></i><i class="lf-rain"></i>',
+  hills: '<i class="lf-moon"></i><i class="lf-mist"></i><i class="lf-wind"></i>',
+  market: '<i class="lf-lamp"></i><i class="lf-steam"></i>',
+};
+function laneHtml(id: string, layer: 'back' | 'over'): string {
+  if (!LANE_FX[id]) return '';
+  if (layer === 'back') return '';
+  return `<div class="lane-fx lane-${id}" aria-hidden="true">${LANE_PROPS[id] ?? ''}<i class="lf-grade"></i><i class="lf-cast"></i>${LANE_FX[id]}</div>`;
+}
+/** The lane's name, big, as a street fight opens (it slides in and away). */
+export function laneNameHtml(p: Place): string {
+  if (p.kind !== 'street' || !LANE_FX[p.id]) return '';
+  const words: Record<string, [string, string]> = { docks: ['THE DOCKS', 'COLD WATER, NO WITNESSES'], downtown: ['DOWNTOWN', 'NEON AND WET PAVEMENT'], hills: ['THE HILLS', 'BIG HOUSES, LONG SHADOWS'], market: ['MARKET STREET', 'CRATES, STALLS AND STEAM'] };
+  const [big, small] = words[p.id]!;
+  return `<div class="lane-name">${big}<small>${small}</small></div>`;
 }
 /** What lies in front of them: in a room, the edge of the table the suspect sits behind. */
 export function frontHtml(p: Place): string {

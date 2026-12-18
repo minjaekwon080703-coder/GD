@@ -23,12 +23,14 @@ const tabBase = (t: EndTab): number => { let b = 0; for (const [id, , list] of T
 
 export type PauseView = 'pause' | 'settings' | 'endings';
 /** The form's rows. A level is 0 to 4 (five boxes); a choice is the index of its word. */
-export interface FormSet { music: number; sound: number; text: number; motion: number; shake: number; glow: number; shapes: number; full: number; lens: number; tsize: number }
-export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1, lens: 0, tsize: 0 };
+export interface FormSet { music: number; sound: number; text: number; motion: number; shake: number; glow: number; shapes: number; full: number; lens: number; tsize: number; tick: number }
+export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1, lens: 0, tsize: 0, tick: 0 };
 const ROWS: [keyof FormSet, 'lv' | string[]][] = [
   ['music', 'lv'], ['sound', 'lv'], ['text', ['SLOW', 'NORMAL', 'FAST', 'AT ONCE']], ['motion', ['FULL', 'LESS', 'NONE']],
   ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']], ['lens', ['ON', 'OFF']],
 ];
+/** Rows added after the board was drawn (Dec 18): typed on the same form, under its last row. */
+const EXTRA_ROWS: [keyof FormSet, string, string[]][] = [['tick', 'Clock tick', ['ON', 'OFF']]];
 const ENDINGS: [string, string][] = [
   ['CONFESSION', 'eda24950da0517cdd2bfe0bcabee86b9'], ['TOO LATE', '84783f097830b403218272ba5017caf2'], ['BURNED', '67c7a3e66d39f719e073000199926b28'],
   ['THE NEW FIXER', '52fcf965fbe1fdd7a9ef45f7df06a33a'], ['SILENT DAWN', '83f11ec595a05693989e890e4a089f24'], ['SILENCED', '99498d1433db5ce61e2a02f86b2896db'],
@@ -86,6 +88,12 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   const L = p.lift != null && p.lift < list.length && got(p.lift) ? p.lift : null;
   Object.assign(v, { lifted: L != null, liftSrc: L != null ? src(L) : '', liftName: L != null ? nameOf(L) : '', liftAlt: L != null ? `The ${nameOf(L).toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
   let html = fill('pause', BOARD.pause!, v, false);
+  if (p.view === 'settings') {
+    // the extra rows go on the form under its last row (the magnifier's), typed the same way
+    const extra = EXTRA_ROWS.map(([k, label, opts], i) => `<div class="row extra-row" style="top:${538 + i * 50}px"><span class="lab">${esc(label)}</span><span style="display:flex;gap:10px">` +
+      opts.map((t, j) => `<span class="opt"><button class="box" data-act="form-set" data-k="${k}" data-v="${j}" aria-label="${esc(label)}: ${t.toLowerCase()}" aria-pressed="${p.set[k] === j}">${p.set[k] === j ? '[X]' : '[ ]'}</button>${t}</span>`).join('') + '</span></div>').join('');
+    html = html.replace(/(<div[^>]*>FILE NO)/, (m) => extra + m);
+  }
   // round 3 (Dec 14): CASE BOARD in the notebook is SAVE RUN now (the board itself is on the map and the office wall)
   if (p.view === 'pause') html = html.replace('>CASE BOARD<', '>SAVE RUN<');
   if (p.view !== 'endings') return html;

@@ -198,7 +198,7 @@ export interface KeepsakeDef { id: string; name: string; effect: string; text: s
  *  Cut from 12 to 8 on December 10, 2026: the hip flask, cigarette case, ferry timetable and rosary moved to the
  *  other playable characters (John Doe, Harold Pruitt, Nora Malone x2; Gameplay.md). */
 export const KEEPSAKES: KeepsakeDef[] = [
-  { id: 'lighter', name: 'The lighter', effect: 'Burn it', text: 'Once per fight, burn a card from your hand (gone until the fight ends) and draw a fresh one.', inFight: true },
+  { id: 'lighter', name: 'The lighter', effect: 'Burn it', text: 'Once per fight, burn a card from your hand: it is out for this fight only (back in your deck afterwards), and you draw a fresh one.', inFight: true },
   { id: 'pocket-watch', name: 'The pocket watch', effect: 'Rewind', text: 'Once per fight, the shown hit or Stall misses: you lose nothing.', inFight: true },
   { id: 'notebook', name: "The dead informant's notebook", effect: 'Dirt on everyone', text: 'Once per interrogation, cancel or tear down any lie, whatever its clue. It makes no memory.', inFight: true },
   { id: 'old-badge', name: 'Old badge', effect: '', text: 'Street fights you choose add no Heat until Heat reaches 4.' },
