@@ -89,12 +89,6 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   let html = fill('pause', BOARD.pause!, v, false);
   // round 3 (Dec 14): CASE BOARD in the notebook is SAVE RUN now (the board itself is on the map and the office wall)
   if (p.view === 'pause') html = html.replace('>CASE BOARD<', '>SAVE RUN<');
-  // the language row (Dec 17): always in both languages, so anyone can find it
-  if (p.view === 'settings') {
-    const ko = getLang() === 'ko';
-    const opt = (id: string, word: string, on: boolean): string => `<span class="opt"><button class="box" data-act="lang" data-lang="${id}" aria-pressed="${on}">${on ? '[X]' : ko ? '[\u3000]' : '[ ]'}</button>${word}</span>`;
-    html = html.replace(/(<div style="position: absolute; left: 46px; bottom: 7px)/, `<div class="row lang-row" data-notr style="top: 538px"><span class="lab">Language · 언어</span><span style="display: flex; gap: 10px">${opt('en', 'ENGLISH', !ko)}${opt('ko', '한국어', ko)}</span></div>$1`);
-  }
   if (p.view !== 'endings') return html;
   html = html.replace(/<img src="sheet:([a-z-]+)"[^>]*>/g, (m, id: string) =>
     m.includes('width: 404px') ? `<span style="display:block;position:relative;width:404px;height:510px">${endingPhoto(id as EndingId)}</span>` : endingPhoto(id as EndingId));
