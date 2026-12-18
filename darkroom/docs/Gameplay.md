@@ -28,7 +28,7 @@ Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler 
 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
-| **The lighter** (Kessler's own; the starting keepsake) | **Burn it** | Once per fight, burn a card from your hand: it's gone until the fight ends. Clears a Wound or Doubt, or a Dirty card you don't want to be tempted by. Echoes the Burned ending |
+| **The lighter** (Kessler's own; the starting keepsake) | **Burn it** | Once per fight, burn a card from your hand (it's gone until the fight ends) and draw a fresh one (Dec 18: burn one, draw one). Clears a Wound or Doubt, or a Dirty card you don't want to be tempted by. Echoes the Burned ending |
 | **The pocket watch** (stopped at 3:15, the night of the forgery) | **Rewind** | Once per fight, when a hit would cost you minutes, rewind it: you lose nothing. But the opponent **repeats the same move next turn**, because time just looped back. The whole game's loop in miniature |
 | **The dead informant's notebook** | **Dirt on everyone** | Once per interrogation, cancel or tear down any lie, whatever its clue tag, but take **+1 hidden Guilt** for using a dead man's dirt. Helps the starting deck, which is thin in interrogations |
 

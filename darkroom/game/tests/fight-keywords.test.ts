@@ -248,10 +248,12 @@ describe('the deck and the hand', () => {
     expect(f.calm).toBe(0);
   });
 
-  it('the lighter burns one card from your hand, once per fight', () => {
+  it('the lighter burns one card from your hand and draws one, once per fight', () => {
     let f = hand(begin({ keepsakes: ['lighter'] }), 'wound', 'wound');
+    const size = f.hand.length;
     f = act(f, { t: 'lighter', uid: f.hand[0]!.uid });
     expect(inPile(f.burned, 'wound')).toBe(1);
+    expect(f.hand.length).toBe(size); // burn one, draw one
     expect(() => act(f, { t: 'lighter', uid: f.hand[0]!.uid })).toThrow(/used/);
   });
 
