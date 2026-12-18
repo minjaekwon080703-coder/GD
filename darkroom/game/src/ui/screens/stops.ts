@@ -38,7 +38,7 @@ const LINES: Record<Board, string> = {
 const HOW: Record<Board, string> = {
   pawn: 'Cards on the shelf, keepsakes on the wall, all for cash. His slips sharpen a Dirty card, or get me a copy of one I carry. The hotter I am, the more he charges.',
   diner: 'Whatever stands on the counter, the tag says what it costs. I pick it up, it goes in a pocket, and it works in a fight later.',
-  chapel: 'I can lay one card from my deck on the rail by the candles. It stays there, out of my deck for good. Fewer cards, and the good ones come round sooner.',
+  chapel: 'I can lay one card from my deck on the rail by the candles. It stays there, out of my deck for good. Fewer cards, and the good ones come round sooner. And five dollars in the poor box buys a PATCH UP: every Wound in my deck comes out at once.',
   doctor: 'He takes every Wound out of my deck. No cash, just the time it takes.',
   gym: 'I pick a card off the counter and work it until it hits harder. One for the visit; a second one costs more time.',
   dark: 'I pick a print from the spread and develop it: it comes out stronger. One for the visit; a second one costs more time.',
@@ -283,7 +283,9 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
     // the doctor was folded into the chapel (Dec 13): the deacon at the rail patches you up for the poor box
     const hurt = n.deck.filter((c) => c.id === 'wound').length, pp = cost(PRICE.patch);
-    if (hurt && !s.sold.includes('heal')) add('PATCH UP', () => { if (doStop('heal')) u.result = `[${hurt} WOUND${hurt === 1 ? '' : 'S'} GONE]`; }, { cls: n.cash < pp ? 'off' : 'lit', hasP: true, p: `[$${pp}]`, aria: `remove every Wound for ${pp} dollars` });
+    // MJ asked (Dec 18) for PATCH UP to be plainer: the button says how many Wounds come out, and with none it still shows, dark
+    if (hurt && !s.sold.includes('heal')) add(hurt === 1 ? 'PATCH UP: THE WOUND OUT' : `PATCH UP: ALL ${hurt} WOUNDS OUT`, () => { if (doStop('heal')) u.result = `[${hurt} WOUND${hurt === 1 ? '' : 'S'} GONE]`; }, { cls: n.cash < pp ? 'off' : 'lit', hasP: true, p: `[$${pp}]`, aria: `pay ${pp} dollars at the poor box: every Wound comes out of your deck` });
+    else if (!s.sold.includes('heal') && !n.pruitt && !n.nora && !n.ray && !n.john) add('PATCH UP: NO WOUNDS', () => { u.result = '[NO WOUNDS TO TAKE OUT]'; }, { cls: 'off', aria: 'patch up: you have no Wounds right now' });
     ask('vivian'); ask('deacon');
     if (n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
     add('LEAVE', leave, { aria: 'leave the chapel' });
