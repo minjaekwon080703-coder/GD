@@ -6,7 +6,8 @@ import { LADDER } from './rules';
 export interface TutorLine { key: string; line: string; plain: string }
 export const TUTOR: TutorLine[] = [
   { key: 'clock', line: 'Ten o’clock. Eight hours to six. Every stop eats minutes, every fight eats more, and at six it all goes back to the start.', plain: 'Ten to six: eight hours. Stops and fights cost minutes. At six the night starts over.' },
-  { key: 'goal', line: 'That line on the map is the case. Motive, means, opportunity: whichever one’s thinnest, that’s tonight’s work.', plain: 'The line on the map names the weakest of motive, means and opportunity, and where to get it.' },
+  { key: 'goal', line: 'The case board on the wall says what the case needs. Motive, means, opportunity: whichever one’s thinnest, that’s tonight’s work.', plain: 'THE CASE note on the case board (on the wall) names the weakest of motive, means and opportunity, and where to get it.' },
+  { key: 'lens', line: 'Print’s too small for these eyes? Hold Z. The glass comes up under my hand, big, for as long as I hold it.', plain: 'Hold Z to bring up the magnifying glass. Let go and it is gone.' },
   { key: 'talk', line: 'One sit-down a night. If they walk on me, that was still my one. Pick the chair before you sit in it.', plain: 'One interrogation a night. A failed one still uses it.' },
   { key: 'heat', line: 'Heat. Every fight I pick, somebody notices. Too much and the cops come looking, and everything costs more.', plain: 'Heat rises with fights you pick. High Heat brings ambushes and higher prices.' },
   { key: 'memory', line: 'Caught a lie. I’ll remember that one. Next loop it comes back to the table with me.', plain: 'A caught lie becomes a memory card. It comes back to that suspect’s table on later loops.' },
@@ -16,6 +17,6 @@ export const TUTOR: TutorLine[] = [
   { key: 'boss', line: 'Missed my shot. One go at the big ones a night. Tomorrow, then.', plain: 'One try at a boss fight a night.' },
   { key: 'keep', line: 'Six o’clock. Everything goes. I get to keep one card, if I pick it now.', plain: 'At dawn you keep one card, up to three in all.' },
   ...LADDER.map((l): TutorLine => ({ key: `rule-${l.rule.id}`, line: `${l.rule.name}. ${l.rule.text} That’s how it goes from here on.`, plain: `${l.rule.name}: ${l.rule.text}` })),
-  { key: 'tonight', line: 'Every night’s got its own trouble now. The card on the map says what it is tonight.', plain: 'From loop 5 a new card each night changes the rules. It is on the map.' },
+  { key: 'tonight', line: 'Every night’s got its own trouble now. The red card on the case board says what it is tonight.', plain: 'From loop 5 a new card each night changes the rules. It is pinned on the case board.' },
 ];
 export const TUTOR_LINE: Record<string, TutorLine> = Object.fromEntries(TUTOR.map((t) => [t.key, t]));

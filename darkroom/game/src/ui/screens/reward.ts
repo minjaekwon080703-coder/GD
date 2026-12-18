@@ -49,6 +49,8 @@ export const KEEP_ART: Record<string, string> = {
   'red-pen': 'game/keeps/red-pen.webp', 'rosary': 'game/keeps/rosary.webp', 'spectacles': 'game/keeps/spectacles.webp', 'st-michael': 'game/keeps/st-michael.webp',
   'steno-pencil': 'game/keeps/steno-pencil.webp', 'stopped-watch': 'game/keeps/stopped-watch.webp', 'taped-knuckles': 'game/keeps/taped-knuckles.webp', 'tide-chart': 'game/keeps/tide-chart.webp',
   'visitors-pass': 'game/keeps/visitors-pass.webp', 'wanted-poster': 'game/keeps/wanted-poster.webp', 'whistle': 'game/keeps/whistle.webp',
+  // Dec 18: made from photos already in the game (coin-toss card photo, notebook, can)
+  hymnal: 'game/keeps/hymnal.webp', 'silver-dollar': 'game/keeps/silver-dollar.webp', 'cargo-hook': 'game/keeps/cargo-hook.webp',
 };
 const NO_ART = B('c2a5b54976c2480c82ec153b64124c65');
 export const keepName = (id: string): string => (KEEPSAKE[id]?.name ?? id).replace(/^The /, '').toUpperCase();

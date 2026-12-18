@@ -15,6 +15,8 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   'game/kessler/pointF.webp', 'game/kessler/foreB.webp', 'game/cards/paper-casefile.webp', 'game/kessler/jabF.webp', 'game/kessler/fistB.webp', 'game/moreau/upperF.webp', 'game/kessler/fistF.webp', 'game/kessler/upperB.webp',
   // Dec 17: one more, to keep the game link under its 512-file cap
   'game/kit/envelope.webp',
+  // Dec 18: three keepsake pictures
+  'game/keeps/hymnal.webp', 'game/keeps/silver-dollar.webp', 'game/keeps/cargo-hook.webp',
   // Dec 17: the black cat (body, eyes, paw)
   'game/props/cat-body.webp', 'game/props/cat-eyes.webp', 'game/props/cat-paw.webp', 'game/paper/cash-tag-black.webp',
   'game/props/cat-beckon.webp', 'game/props/cat-beckon-eyes.webp', 'game/props/cat-front.webp', 'game/props/cat-front-eyes.webp', 'game/props/cat-side.webp', 'game/props/cat-side-eyes.webp', 'game/props/cat-back.webp', 'game/props/cat-yawn.webp', 'game/props/cat-profile.webp', 'game/props/cat-phone.webp', 'game/props/cat-phone-eyes.webp',

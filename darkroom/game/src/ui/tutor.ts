@@ -24,6 +24,7 @@ function due(n: Night, key: string): boolean {
   switch (key) {
     case 'clock': return map && n.row === 0;
     case 'goal': return map && !!goalOf(r, n.clock, n.slots?.talk).text;
+    case 'lens': return map;
     case 'talk': return n.mode.m === 'stop' && (n.mode.s.who.some((w) => w !== 'nobody') || n.mode.s.moreau);
     case 'heat': return map && n.heat > 0;
     case 'memory': return map && r.memories.some((x) => lies.has(x));
@@ -86,6 +87,41 @@ function nextTeach(n: Night, where: 'night' | 'dawn', taught: string[]): TeachLi
   return TEACH_NIGHT.find((t) => !taught.includes(t.key) && teachDue(n, t.key, where)) ?? null;
 }
 
+// Dec 18 (playtest): the tutorial lines type themselves out, letter by letter. On a first play a click or a key does
+// nothing until the line is all there (so it gets read); once a game has reached an ending, the first press shows the
+// line whole. Either way the next press goes on.
+const PLAYED = 'darkroom.tutorPlayed';
+const canSkip = (): boolean => { try { return localStorage.getItem(PLAYED) === '1'; } catch { return false; } };
+export const markPlayed = (): void => { try { localStorage.setItem(PLAYED, '1'); } catch { /* private mode */ } };
+let typeT = 0;
+/** Types the scrap's line in; returns whether it is all there yet, and a way to show it whole. */
+function typeIn(el: HTMLElement): { done: () => boolean; finish: () => void } {
+  window.clearTimeout(typeT);
+  const p = el.querySelector<HTMLElement>('.tutor-scrap p'), go = el.querySelector<HTMLElement>('.tutor-scrap > span');
+  const full = p?.textContent ?? '';
+  let n = 0, over = !p || !full;
+  const finish = (): void => { window.clearTimeout(typeT); if (p) p.textContent = full; over = true; go?.classList.remove('wait'); };
+  if (over) return { done: () => true, finish };
+  if (p) { p.style.minHeight = `${p.offsetHeight}px`; p.textContent = ''; }
+  go?.classList.add('wait');
+  const tick = (): void => {
+    if (!el.isConnected) return;
+    n = Math.min(full.length, n + 1);
+    p!.textContent = full.slice(0, n);
+    if (n >= full.length) { finish(); return; }
+    const ch = full[n - 1]!;
+    typeT = window.setTimeout(tick, /[.!?]/.test(ch) ? 260 : /[,;:]/.test(ch) ? 120 : 28);
+  };
+  typeT = window.setTimeout(tick, 250);
+  return { done: () => over, finish };
+}
+/** A press on a scrap that is still typing: shows it whole if allowed. True when the press was used up by the typing. */
+function typingEats(t: { done: () => boolean; finish: () => void }): boolean {
+  if (t.done()) return false;
+  if (canSkip()) t.finish();
+  return true;
+}
+
 let shown = '';
 /** The open scrap's key catcher: dropped whenever the scrap goes, so it never keeps eating keys (qf Dec 17: map dead after a loop). */
 let catcher: ((e: KeyboardEvent) => void) | null = null;
@@ -94,6 +130,7 @@ const dropCatcher = (): void => { if (catcher) window.removeEventListener('keydo
 export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redraw: () => void): void {
   const onNight = !!where;
   const host = document.getElementById('tutor');
+  if (n?.ending) markPlayed();
   if (!n || !onNight || n.ending) { host?.remove(); shown = ''; dropCatcher(); return; }
   const taught = (n.run.taught ??= []);
   if (shown && !taught.includes(shown) && host && (!shown.startsWith('cat:') || n.catSay?.[0] === shown.slice(4))) return; // still waiting for the click
@@ -128,8 +165,10 @@ export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redr
   }
   if (!host) (document.getElementById('stage') ?? document.body).appendChild(el); // inside the stage so it scales with the game
   mumble((next ? next.line : said!).length, next && !(cat && tutorWho(next.key) === 'cat') ? 'mid' : 'deep');
+  const typer = typeIn(el);
   const go = (e: Event): void => {
     e.stopPropagation(); e.preventDefault();
+    if (typingEats(typer)) return;
     el.removeEventListener('pointerdown', go, true); dropCatcher();
     if (next) { if (!taught.includes(next.key)) taught.push(next.key); }
     else if (n.catSay?.[0] === said) n.catSay.shift();
@@ -158,8 +197,10 @@ export function wordHtml(w: TeachLine): string {
 export function scrapWait(el: HTMLElement, html: string, len: number, voice: 'mid' | 'deep', done: () => void): void {
   el.innerHTML = html;
   mumble(len, voice);
+  const typer = typeIn(el);
   const go = (e: Event): void => {
     e.stopPropagation(); e.preventDefault();
+    if (typingEats(typer)) return;
     el.removeEventListener('pointerdown', go, true); dropCatcher();
     el.remove(); done();
   };

@@ -49,7 +49,7 @@ export interface CardV {
   pruitt?: { brief: string; line: string | null; billable: string | null; objection: string | null };
 }
 
-const FINISH_NAME: Record<string, string> = { double: 'Double-exposed', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
+const FINISH_NAME: Record<string, string> = { double: 'Double-exposed: plays twice', solar: 'Solarized', fog: 'Fogged', ruined: 'Ruined' };
 
 const TYPE_NAME: Record<CardType, string> = {
   strike: 'Strike', pressure: 'Pressure', 'strike/pressure': 'Strike or Pressure', evidence: 'Evidence',

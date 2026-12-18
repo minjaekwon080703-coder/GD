@@ -16,6 +16,8 @@ import { FINAL_ART, TEAR_COUNT, tearPts } from './backdrops';
 import { PHOTO_LINE, type PhotoState } from '../data/office-signs';
 import { NIGHT } from '../data/night';
 import { HERE_SIGN } from './night';
+import { KEEP_ART } from './screens/reward';
+import { CAT_SILL, CAT_SILL_NO_TIP } from '../data/cat';
 
 /** Each hero's own map table (Dec 17): how the left-hand things move (scale/shift), how tilted and messy they lie,
  *  and their own notebook, Nerve object and deck. */
@@ -503,21 +505,37 @@ export function installRoom(stage: HTMLElement): void {
     if (crane) { const m = lay(paper([crane.t], 2.1, 0.46, { size: 0.33, desk: true, bg: crane.e.classList.contains('lie') ? '#8c2a26' : undefined, ink: crane.e.classList.contains('lie') ? '#e8e2d6' : undefined }), 2.1, 0.46, L + 1.6, -3.05, 3); out.push(m); hit.push({ el: crane.e, obj: m, w: 2.1, h: 0.46, up: -1 }); }
     if (dawn) { const m = lay(paper([dawn.t], 2.1, 0.46, { size: 0.33, desk: true }), 2.1, 0.46, L + 1.55, -2.5, -2); out.push(m); hit.push({ el: dawn.e, obj: m, w: 2.1, h: 0.46, up: -1 }); }
 
-    // the Heat notice, as it is now: the torn wanted-notice with the number
+    // Heat (Dec 18, playtest: "show heat on the table another way than a note"): a row of five police signal lamps on a
+    // black tin plate. Each point of Heat lights one red; the word for how hot it is sits on a typed strip under them.
     const notice = side.querySelector<HTMLElement>('.n-notice');
     if (notice) {
-      const hot = notice.classList.contains('hot');
-      const key = `notice|${strip(notice.querySelector('b'))}|${strip(notice.querySelector('i'))}|${hot}`;
+      const pips = notice.querySelectorAll('.pips em').length;
+      const lit = pips ? notice.querySelectorAll('.pips em.on').length : Math.ceil(Number(strip(notice.querySelector('b')) || 0) / 2);
+      const word = strip(notice.querySelector('i'));
+      const key = `lamps|${lit}|${word}`;
       let t = paperCache.get(key);
       if (!t) {
-        const c = document.createElement('canvas'); c.width = 840; c.height = 384; const g = c.getContext('2d')!;
-        g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, 840, 384); g.globalAlpha = 0.45; g.drawImage(await image('game/map/notice.webp'), 0, 0, 840, 384); g.globalAlpha = 1;
-        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 22);
-        g.fillStyle = hot ? '#8c2a26' : '#161616'; g.font = font(130, "'Top Secret'"); g.textAlign = 'right'; g.fillText(strip(notice.querySelector('b')), 800, 10);
-        g.textAlign = 'left'; g.font = font(70, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
+        const c = document.createElement('canvas'); c.width = 900; c.height = 400; const g = c.getContext('2d')!;
+        // the plate
+        const pl = g.createLinearGradient(0, 0, 0, 300); pl.addColorStop(0, '#2b2724'); pl.addColorStop(1, '#141210');
+        g.fillStyle = pl; g.beginPath(); g.roundRect(8, 8, 884, 270, 26); g.fill();
+        g.strokeStyle = '#5b544c'; g.lineWidth = 6; g.stroke();
+        for (const [x, y] of [[34, 34], [866, 34], [34, 252], [866, 252]]) { g.fillStyle = '#7c746a'; g.beginPath(); g.arc(x!, y!, 9, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = '#cfc6b2'; g.font = font(44, "'Top Secret'"); g.textBaseline = 'top'; g.fillText('HEAT', 40, 22);
+        for (let k = 0; k < 5; k++) {
+          const x = 120 + k * 165, y = 170, on = k < lit;
+          if (on) { const halo = g.createRadialGradient(x, y, 20, x, y, 95); halo.addColorStop(0, 'rgba(255,60,30,.75)'); halo.addColorStop(1, 'rgba(255,40,20,0)'); g.fillStyle = halo; g.fillRect(x - 95, y - 95, 190, 190); }
+          g.fillStyle = '#0a0908'; g.beginPath(); g.arc(x, y, 62, 0, Math.PI * 2); g.fill();
+          const gl = g.createRadialGradient(x - 18, y - 22, 6, x, y, 56);
+          if (on) { gl.addColorStop(0, '#fff1dc'); gl.addColorStop(0.25, '#ff5a3a'); gl.addColorStop(1, '#8e0f0a'); } else { gl.addColorStop(0, '#6a5550'); gl.addColorStop(0.3, '#3a2523'); gl.addColorStop(1, '#1c1110'); }
+          g.fillStyle = gl; g.beginPath(); g.arc(x, y, 54, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = on ? 'rgba(255,220,200,.35)' : 'rgba(255,255,255,.08)'; g.lineWidth = 3; for (let r = 18; r < 54; r += 12) { g.beginPath(); g.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
+        }
+        // the typed strip under the plate
+        g.fillStyle = '#e9e2cf'; g.fillRect(60, 300, 780, 84); g.fillStyle = '#111'; g.font = `bold ${font(46, "'Courier Prime'")}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(word, 450, 344, 740);
         t = canvasTex(c); paperCache.set(key, t);
       }
-      const m = lay(t, 2.3, 1.05, L + 0.1, -0.85, -2); out.push(m); hit.push({ el: notice, obj: m, w: 2.3, h: 1.05, up: -1 });
+      const m = lay(t, 2.4, 1.07, L + 0.1, -0.85, -2); out.push(m); hit.push({ el: notice, obj: m, w: 2.4, h: 1.07, up: -1 });
     }
 
     // the notebook: loop and row written in it; clicking it opens the night's notebook
@@ -561,15 +579,16 @@ export function installRoom(stage: HTMLElement): void {
       hit.push({ el: n.e, obj: m, w: 1.25, h: 0.32, up: -1 }); z += 0.38;
     }
 
-    // keepsakes: the real thing where we have it (the lighter), a labelled tag otherwise
+    // keepsakes: each one's own picture (Dec 18: every keepsake has one now), a labelled tag only if one is missing
     const right = 5.1;
     const keeps = [...side.querySelectorAll<HTMLElement>('.n-keep')];
     keeps.forEach((k, i) => {
-      const name = strip(k);
+      const name = strip(k), pic = /LIGHTER/.test(name) ? 'game/kit/lighter.webp' : KEEP_ART[k.dataset.k ?? ''];
       const x = right + (i % 2) * 0.9, zz = 2.2 + Math.floor(i / 2) * 1.0;
-      const m = /LIGHTER/.test(name) ? lay(img('game/kit/lighter.webp'), 0.45, 0.8, x, zz, 18, 0.03)
+      const w = /LIGHTER/.test(name) ? 0.45 : 0.75, h = /LIGHTER/.test(name) ? 0.8 : 0.75;
+      const m = pic ? lay(img(pic), w, h, x, zz, i % 2 ? 14 : -10, 0.03)
         : lay(paper([name], 1.2, 0.3, { size: 0.2, desk: true }), 1.2, 0.3, x, zz, i % 2 ? 4 : -4);
-      out.push(m); hit.push({ el: k, obj: m, w: /LIGHTER/.test(name) ? 0.45 : 1.2, h: /LIGHTER/.test(name) ? 0.8 : 0.3, up: -1 });
+      out.push(m); hit.push({ el: k, obj: m, w: pic ? w : 1.2, h: pic ? h : 0.3, up: -1 });
     });
     // pockets: what you carry, as tags you click to use
     [...side.querySelectorAll<HTMLElement>('[data-act="n-item"]')].forEach((b, i) => {
@@ -580,7 +599,9 @@ export function installRoom(stage: HTMLElement): void {
     const deck = side.querySelector<HTMLElement>('[data-what="n-deck"]');
     if (deck) { const m = layAt(img(T.deck[0]), T.deck[1], T.deck[2], right + 0.55, -1.3, 8 * T.tilt, 0.03); out.push(m); hit.push({ el: deck, obj: m, w: T.deck[1], h: T.deck[2], up: -1 });
       out.push(lay(paper(['DECK'], 0.7, 0.26, { size: 0.19, desk: true, kit: 'tab' }), 0.7, 0.26, right + 0.55, -0.4, -3, 0.05)); }
-    const tools: [string, string][] = [['[data-what="case"]', 'CASE BOARD'], ['[data-what="pause"]', 'PAUSE'], ['[data-what="help"]', 'HELP'], ['[data-act="title"]', 'QUIT']];
+    // Dec 18 (playtest: "the 3D room doesn't have much purpose"): the case board, the notebook's PAUSE and QUIT left the
+    // table. You walk to the wall for the board and to the door for pause, settings and quit. HELP stays to hand.
+    const tools: [string, string][] = [['[data-what="help"]', 'HELP']];
     tools.forEach(([sel, name], i) => {
       const b = side.querySelector<HTMLElement>(sel); if (!b) return;
       const w = 0.4 + name.length * 0.14;
@@ -850,10 +871,12 @@ export function installRoom(stage: HTMLElement): void {
   const winLook: (typeof looks)[number] = { obj: win, name: 'The window', line: 'Rain on the glass. A car has been parked under that lamp since ten.', play: () => anim(2600, (k) => { (win.material as THREE.MeshStandardMaterial).emissiveIntensity = 1 + there(k) * 9; carLight.intensity = there(k) * 55; carLight.position.x = -8 + k * 8; }) };
   looks.push(winLook);
   // the black cat on the windowsill (Kessler's office only, Dec 17): it says tonight's tip again
+  let sillSaid = 0; // it goes round its lines (Dec 18)
   const sillCat = catCutout(1.0, 1.11); sillCat.rotation.y = Math.PI; sillCat.position.set(-5.3, 1.5 + 0.56, WF - 0.3); scene.add(sillCat);
   looks.push({ obj: sillCat, name: 'The black cat on the windowsill', get line(): string {
-    const tip = document.querySelector<HTMLElement>('.screen.night')?.dataset.cattip;
-    return tip ? `“${tip}”` : 'It watches the rain, or you. Its eyes catch the lamp.';
+    const tip = document.querySelector<HTMLElement>('.screen.night')?.dataset.cattip, i = sillSaid++;
+    if (!tip) return CAT_SILL_NO_TIP[i % CAT_SILL_NO_TIP.length]!;
+    return i % (CAT_SILL.length + 1) === 0 ? `“${tip}”` : `“${CAT_SILL[(i % (CAT_SILL.length + 1)) - 1]}”`;
   }, play: () => anim(900, (k) => { sillCat.rotation.z = Math.sin(k * Math.PI * 2) * 0.05; }) });
   // Dec 18: now and then it drops off the sill and walks about the map table (Kessler's office only): in at the window
   // end, sits on two or three of tonight's prints a few seconds each, then back out and onto the sill. Like the paper
@@ -1389,7 +1412,7 @@ export function installRoom(stage: HTMLElement): void {
     { const m = chairCut.material as THREE.MeshStandardMaterial; m.map = L ? tex(L.chair) : chairMap0; m.needsUpdate = true;
       const [cw, ch] = L?.chairWH ?? [1.86, 3.9]; chairCut.scale.set(cw / 1.86, ch / 3.9, 1); chairCut.position.y = FLOOR + ch / 2; }
   };
-  let dressed = '';
+  let dressed = '', lastNight = '';
   let safeMap0: THREE.Texture | null = null;
   const dressStep = (): void => {
     const nt = stage.querySelector<HTMLElement>('.night');
@@ -1399,6 +1422,9 @@ export function installRoom(stage: HTMLElement): void {
     attLine.line = ATTORNEY_ROOM[Math.min(ATTORNEY_ROOM.length - 1, lp - 1)]!;
     countLine.line = COUNTING_ROOM[Math.min(COUNTING_ROOM.length - 1, lp - 1)]!;
     tankLine.line = TANK_ROOM[Math.min(TANK_ROOM.length - 1, lp - 1)]!;
+    // a new loop (or a new game) starts standing in the room, not leaning over the map (playtest Dec 18)
+    const night = `${hero}|${lp}`;
+    if (night !== lastNight) { if (lastNight) { if (top) setTop(false); me.x = BX; me.z = 9.2; me.yaw = 0; me.pitch = -0.45; dirty = true; } lastNight = night; }
     if (hero === dressed) return;
     dressed = hero; const own = hero !== 'kessler';
     heroHands(hero); dressLook(hero); dressBoard(hero);

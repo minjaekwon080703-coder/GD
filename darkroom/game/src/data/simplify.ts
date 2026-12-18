@@ -94,4 +94,4 @@ export const SET_KEEPSAKE: Record<string, string> = { bars: 'old-badge', counter
 export const FAVORS_KEPT = ['camera', 'watch', 'ferry', 'badge', 'letters', 'stock', 'switchboard', 'room512'] as const; // six from the pool, plus the two hidden cases
 
 /** #47: the four tutorial lines kept. */
-export const TUTOR_KEPT = ['clock', 'goal', 'memory', 'keep'] as const;
+export const TUTOR_KEPT = ['clock', 'goal', 'lens', 'memory', 'keep'] as const;

@@ -51,7 +51,8 @@ const HOW: Record<Board, string> = {
 const EDITH_LINE = 'An all-night court reporter’s office. She types for the morning courts. I’ve known her twenty years.';
 const EDITH_SECOND = 'Edith can make a page two ways twice as strong: a certified copy, if I bring her two of the same. Or she reads it back to me. Sometimes she strikes it instead.';
 // The darkroom's second slot: the story, not a prompt, tells you about Fuse and Push it.
-const DARK_SECOND = 'Moreau told me once: lay two negatives on one sheet and you get a ghost. Leave a print in the tray too long and it comes out something else. Or it comes out black.';
+// Dec 18 playtest ("what is double exposed?"): say plainly what it does
+const DARK_SECOND = 'A second print. Got two copies of the same card? I lay both negatives on one sheet: they become ONE card, double-exposed. The first time I play it in each fight, it works twice.';
 const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
 const B = (id: string): string => `blobs/${id}.webp`;
 const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
@@ -159,7 +160,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   // ----- the deck, spread along the counter -----
   const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && (u.sharpen || u.copy));
   const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
-  const canFinishHere = (c: CardInst): boolean => canFinish(c) && (!!c.up || !!fuseTwin(n.deck, c));
+  // with Push it gone (SIMPLE.fuseOnly) only a card with a twin can take a finish; a lone developed card used to light up and then offer nothing (Dec 18)
+  const canFinishHere = (c: CardInst): boolean => canFinish(c) && ((!SIMPLE.fuseOnly && !!c.up) || !!fuseTwin(n.deck, c));
   const canPick = (c: CardInst): boolean => {
     if (stop === 'chapel') return !s.used;
     if (stop === 'pawn' && u.copy) return !s.copied && canCopy(c);
@@ -304,7 +306,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
         if (fuseTwin(deck, picked)) add('CERTIFIED COPY', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[CERTIFIED COPY]'; } }, { cls: 'lit', stamp: true, aria: 'two copies of this card made into one certified copy' });
         if (picked.up && !SIMPLE.fuseOnly) add('READ IT BACK', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[TORN UP]' : c?.finish === 'fog' ? '[STRICKEN]' : '[READ BACK]'; } }, { cls: 'lit', stamp: true, aria: 'have her read it back: read back, stricken or torn up, one in three each' });
       } else {
-      if (fuseTwin(deck, picked)) add('FUSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[DOUBLE-EXPOSED]'; } }, { cls: 'lit', stamp: true, aria: 'fuse two copies of this card into one double-exposed print' });
+      if (fuseTwin(deck, picked)) add('DOUBLE-EXPOSE', () => { if (doStop('fuse', { uid: picked.uid })) { u.second = false; u.anim = 'dip'; u.result = '[2 INTO 1: PLAYS TWICE]'; } }, { cls: 'lit', stamp: true, hasP: true, p: '[2 COPIES BECOME 1. IT PLAYS TWICE]', aria: 'make two copies of this card into one double-exposed card: the first time you play it each fight, it works twice' });
       if (picked.up && !SIMPLE.fuseOnly) add('PUSH IT', () => { const after = step({ t: 'stop', do: 'push', uid: picked.uid }); if (after) { const c = after.deck.find((x) => x.uid === picked.uid); u.second = false; u.anim = 'dip'; u.result = c?.finish === 'ruined' ? '[RUINED]' : c?.finish === 'fog' ? '[FOGGED]' : '[SOLARIZED]'; } }, { cls: 'lit', stamp: true, aria: 'push this print: solarized, fogged or ruined, one in three each' });
       }
     }

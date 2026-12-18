@@ -27,7 +27,7 @@ export interface FormSet { music: number; sound: number; text: number; motion: n
 export const FORM_DEFAULT: FormSet = { music: 4, sound: 4, text: 1, motion: 0, shake: 0, glow: 2, shapes: 1, full: 1, lens: 0, tsize: 0 };
 const ROWS: [keyof FormSet, 'lv' | string[]][] = [
   ['music', 'lv'], ['sound', 'lv'], ['text', ['SLOW', 'NORMAL', 'FAST', 'AT ONCE']], ['motion', ['FULL', 'LESS', 'NONE']],
-  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']], ['lens', ['ON', 'OFF']],
+  ['shake', ['ON', 'OFF']], ['glow', 'lv'], ['shapes', ['ON', 'OFF']], ['full', ['ON', 'OFF']],
 ];
 const ENDINGS: [string, string][] = [
   ['CONFESSION', 'eda24950da0517cdd2bfe0bcabee86b9'], ['TOO LATE', '84783f097830b403218272ba5017caf2'], ['BURNED', '67c7a3e66d39f719e073000199926b28'],
@@ -54,6 +54,8 @@ export interface PauseDo {
   set: (key: keyof FormSet, value: number) => void; lift: (i: number | null) => void;
 }
 
+/** The settings form without its old Magnifier row (Dec 18: the glass is always there, hold Z; taught on the first night). */
+const NO_LENS = (b: string): string => b.replace(/<div class="row" style="top: 488px"><span class="lab">Magnifier \(hold Z\)<\/span>[\s\S]*?<\/sc-for><\/span><\/div>/, '');
 export function pauseHtml(p: PauseShow, on: PauseDo): string {
   const n = p.night;
   const v: Vals = {
@@ -85,7 +87,8 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   });
   const L = p.lift != null && p.lift < list.length && got(p.lift) ? p.lift : null;
   Object.assign(v, { lifted: L != null, liftSrc: L != null ? src(L) : '', liftName: L != null ? nameOf(L) : '', liftAlt: L != null ? `The ${nameOf(L).toLowerCase()} ending photo` : '', drop: () => on.lift(null) });
-  let html = fill('pause', BOARD.pause!, v, false);
+  // Dec 18: the magnifier is always on (taught on the first night), so its settings row is gone
+  let html = fill('pause', NO_LENS(BOARD.pause!), v, false);
   // round 3 (Dec 14): CASE BOARD in the notebook is SAVE RUN now (the board itself is on the map and the office wall)
   if (p.view === 'pause') html = html.replace('>CASE BOARD<', '>SAVE RUN<');
   if (p.view !== 'endings') return html;
