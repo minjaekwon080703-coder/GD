@@ -7,7 +7,7 @@ export const FIGHT = {
   handLimit: 10,
   turnMinutes: 2, // the clock moves this much every fight turn (was 3; slowed Dec 10, 2026 so nights feel less rushed)
   knockoutAt: 60, // minutes lost in one fight
-  knockoutSleep: 45, // street knockout: you wake up this much later (30 until round 3, Dec 17: the person asked for a harsher knockout)
+  knockoutSleep: 60, // street knockout: you wake up this much later (60 since Dec 18, 45 from Dec 17, 30 until round 3, Dec 17: the person asked for a harsher knockout)
   knockoutWound: true, // ... and you carry a Wound card out of it (round 3)
   dazedMult: 1.5, // Dazed / Sweating: takes 50% more damage
   windedMult: 0.75, // Winded / Flustered: 25% fewer minutes, lies block 25% less
