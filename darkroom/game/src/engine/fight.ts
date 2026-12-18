@@ -2085,11 +2085,12 @@ function oldSelfVoice(f: Fight, events: Event[]): void {
   events.push({ t: 'oldSelf', text: lines[l]!, id: c.id }, { t: 'add', id: c.id, to: 'hand' });
 }
 
-/** The black cat, once a fight (Kessler): in an interrogation it may slide him a free Dirty card (the old self's old
- * offer, same odds); otherwise it puts a paw on the card it likes best: Lean on him, then any Dirty card, then the
- * biggest hit he can pay for. Playing that card this turn gives Nerve back (CAT.pawNerve). */
+/** The black cat, at most once a fight and only while it's on the table (Kessler): in an interrogation it may slide
+ * him a free Dirty card (the old self's old offer, same odds); otherwise it puts a paw on the card it likes best:
+ * Lean on him, then any Dirty card, and only now and then (CAT.cleanOdds) the biggest clean hit he can pay for. Playing that card this turn gives Nerve back (CAT.pawNerve). */
 function catVoice(f: Fight, events: Event[]): void {
-  if (f.catDone || f.turn < (f.kind === 'interrogation' ? 2 : 1)) return;
+  catWalk(f);
+  if (!f.catHere || f.catDone || f.turn < (f.kind === 'interrogation' ? 2 : 1)) return;
   const tier = Math.min(3, Math.max(0, f.guiltTier ?? 0));
   if (f.kind === 'interrogation') {
     const [roll, r1] = nextInt(f.rng, 1, 100);
@@ -2114,9 +2115,30 @@ function catVoice(f: Fight, events: Event[]): void {
   let best: CardInst | null = null, top = 0;
   for (const c of f.hand) { const s = score(c); if (s > top) { top = s; best = c; } }
   if (!best) return; // nothing it likes: it waits for the next hand
+  if (top < 1000) { // no Dirty card: it mostly keeps quiet and waits
+    const [roll, r0] = nextInt(f.rng, 1, 100);
+    f.rng = r0;
+    if (roll > CAT.cleanOdds) return;
+  }
   const lines = CAT_PAW[tier]!, [l, r] = nextInt(f.rng, 0, lines.length - 1);
   f.rng = r; f.catDone = true; f.catPaw = best.uid;
   events.push({ t: 'cat', text: lines[l]!, uid: best.uid });
+}
+
+/** At each turn start the cat may walk in or out. It turns up for its paw on its first turn (the second in an
+ * interrogation), stays a turn or two, wanders off for a few, and comes back. It only suggests a card while it's
+ * there, in some fights (CAT.suggestOdds), at most once. */
+function catWalk(f: Fight): void {
+  if (f.catWait === undefined) {
+    f.catHere = false; f.catWait = f.kind === 'interrogation' ? 1 : 0;
+    const [roll, r] = nextInt(f.rng, 1, 100);
+    f.rng = r;
+    if (roll > CAT.suggestOdds) f.catDone = true; // this fight it only watches
+  }
+  if (f.catWait > 0) { f.catWait--; return; }
+  const [lo, hi] = f.catHere ? CAT.away : CAT.stay, [n, r] = nextInt(f.rng, lo, hi);
+  f.rng = r; f.catHere = !f.catHere; f.catWait = n;
+  if (!f.catHere) f.catPaw = undefined;
 }
 
 function endTurn(f: Fight, events: Event[]): void {

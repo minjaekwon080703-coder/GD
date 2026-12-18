@@ -535,6 +535,9 @@ export interface Fight {
   cat?: boolean;
   catDone?: boolean;
   catPaw?: number;
+  /** The cat comes and goes (Dec 18): on the table edge now, and turns left before it walks in or out. */
+  catHere?: boolean;
+  catWait?: number;
   /** Lean on him has spoken this fight. */
   leanSpoke?: boolean;
   kind: FightKind;

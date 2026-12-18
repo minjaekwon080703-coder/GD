@@ -263,7 +263,7 @@ export function installRoom(stage: HTMLElement): void {
     if (!map) { pinsGroup.clear(); setHits([]); return; }
     await drawUnder(map);
     if (ticket !== building) return;
-    const nextCats: typeof cats = [];
+    const nextCats: typeof cats = [], nextSpots: typeof catSpots = [];
     const next: THREE.Object3D[] = [], nextHits: { el: HTMLElement; obj: THREE.Object3D; w: number; h: number; up: number }[] = [];
     for (const el of map.querySelectorAll<HTMLElement>('.n-pin')) {
       const t = await pinTexture(el);
@@ -292,6 +292,7 @@ export function installRoom(stage: HTMLElement): void {
         nextHits.push({ el, obj: g, w: 1.04, h: PIN_H, up: -1 });
       }
       next.push(g);
+      if (!el.classList.contains('past')) nextSpots.push({ x: g.position.x, z: g.position.z });
     }
     let nextHat: typeof hatLink = null;
     for (const el of map.querySelectorAll<HTMLElement>('.n-hat')) {
@@ -315,12 +316,14 @@ export function installRoom(stage: HTMLElement): void {
     if (ticket !== building) return;
     pinsGroup.clear(); dirty = true;
     for (const o of next) pinsGroup.add(o);
-    hatLink = nextHat; cats = nextCats;
+    hatLink = nextHat; cats = nextCats; catSpots = nextSpots;
     setHits(nextHits);
   }
 
   /** The stray cat: walks a few steps along the print, sits a while, hops now and then. Paper, so it slides, bobs and flips. */
   let cats: { cat: THREE.Mesh; y0: number; seed: number }[] = [];
+  /** Where tonight's prints lie on the table (not the ones behind you): the stops the black cat wanders between. */
+  let catSpots: { x: number; z: number }[] = [];
   function catStep(now: number): boolean {
     if (!cats.length) return false;
     for (const c of cats) {
@@ -852,6 +855,48 @@ export function installRoom(stage: HTMLElement): void {
     const tip = document.querySelector<HTMLElement>('.screen.night')?.dataset.cattip;
     return tip ? `“${tip}”` : 'It watches the rain, or you. Its eyes catch the lamp.';
   }, play: () => anim(900, (k) => { sillCat.rotation.z = Math.sin(k * Math.PI * 2) * 0.05; }) });
+  // Dec 18: now and then it drops off the sill and walks about the map table (Kessler's office only): in at the window
+  // end, sits on two or three of tonight's prints a few seconds each, then back out and onto the sill. Like the paper
+  // stray it slides, bobs and flips. It isn't something you can aim at, so it never blocks picking a stop.
+  const tableCat = new THREE.Group(), tcBody = catCutout(0.5, 0.56);
+  tcBody.position.y = 0.28; tableCat.add(tcBody); tableCat.visible = false; scene.add(tableCat);
+  const tc = { out: false, until: 0, path: [] as { x: number; z: number }[], i: 0, walking: false, t0: 0, dur: 0 };
+  function tableCatStep(now: number): boolean {
+    const on = mode === 'map' && (dressed || 'kessler') === 'kessler' && catSpots.length > 1 && !lessMotion();
+    if (!on || !tc.out) {
+      const shown = tableCat.visible || !sillCat.visible;
+      if (!on) { tc.out = false; tc.until = 0; }
+      tableCat.visible = false; sillCat.visible = true;
+      if (!on) return shown;
+      if (!tc.until) tc.until = now + 9000 + Math.random() * 9000;   // a while on the sill first
+      if (now < tc.until) return shown;
+      // off it goes: the window end of the table, two or three prints, and back
+      const xs = catSpots.map((p) => p.x), zs = catSpots.map((p) => p.z);
+      const edge = { x: Math.min(...xs) - 1.4, z: zs.reduce((a, b) => a + b, 0) / zs.length };
+      const pick = [...catSpots].sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.5 ? 1 : 0));
+      Object.assign(tc, { out: true, path: [edge, ...pick, edge], i: 0, walking: true, t0: now, dur: 0 });
+      tableCat.position.set(edge.x, 0.05, edge.z); tableCat.rotation.set(-Math.PI / 2 + 0.95, 0, 0, 'YXZ');
+      sillCat.visible = false; tableCat.visible = true;
+    }
+    const a = tc.path[tc.i]!, b = tc.path[tc.i + 1];
+    if (!b) { tc.out = false; tc.until = now + 14000 + Math.random() * 12000; tableCat.visible = false; sillCat.visible = true; return true; }
+    if (!tc.dur) tc.dur = tc.walking ? Math.max(900, Math.hypot(b.x - a.x, b.z - a.z) / 1.3 * 1000) : 3500 + Math.random() * 3500;
+    const k = Math.min(1, (now - tc.t0) / tc.dur);
+    if (tc.walking) {
+      const e = k * k * (3 - 2 * k), t = now / 1000;
+      tableCat.position.set(a.x + (b.x - a.x) * e, 0.05 + Math.abs(Math.sin(t * 9)) * 0.04, a.z + (b.z - a.z) * e);
+      tcBody.rotation.z = Math.sin(t * 9) * 0.07;
+      tcBody.scale.x = b.x < a.x ? 1 : -1;                                 // the photo faces left; flip it to walk right
+    } else tcBody.rotation.z = 0;
+    if (k >= 1) {
+      if (tc.walking) { tc.walking = tc.i + 2 >= tc.path.length; if (tc.walking) tc.i++; } // sits on each print, not on the way out
+      else { tc.walking = true; tc.i++; }
+      tc.t0 = now; tc.dur = 0;
+      if (!tc.walking) tableCat.position.y = 0.05;
+      return true;
+    }
+    return tc.walking;
+  }
   // the night's weather shows in the window: slivers of rain, a pale sheet of fog, or nothing
   const WIN_LINE: Record<string, string> = { clear: 'A dry night. A car has been parked under that lamp since ten.', rain: 'Rain on the glass. A car has been parked under that lamp since ten.', fog: 'Fog off the bay. The lamp is a smudge, and the car under it is a guess.' };
   const rain = new THREE.Group(); rain.position.set(-4, 3.2, WF - 0.075); rain.visible = false; scene.add(rain);
@@ -2149,7 +2194,8 @@ export function installRoom(stage: HTMLElement): void {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });
       if (!ringSaid) { ringSaid = true; say('The telephone. Behind me, on the shelf. He is not finished.'); }
     } else if (!document.documentElement.classList.contains('boon-wait')) ringSaid = false;
-    const soft = (mode === 'map' && catStep(now)) || light;   // the cat needs a redraw but not new shadows
+    const walked = tableCatStep(now);
+    const soft = (mode === 'map' && catStep(now)) || walked || light;   // the cat needs a redraw but not new shadows
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
     const ajar = spot === 'door' ? 1 : 0;

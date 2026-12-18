@@ -12,6 +12,13 @@ export const CAT = {
   on: true,
   /** Nerve for playing the card it put its paw on (that turn). */
   pawNerve: 1,
+  /** In fights it comes and goes (Dec 18): turns it stays once it has put its paw down, then turns it's away. */
+  stay: [1, 2] as [number, number],
+  away: [1, 3] as [number, number],
+  /** Its suggestions come less often (Dec 18): the share of fights it offers one at all, and on a turn with no Dirty
+   *  card in hand the odds it points at a clean one anyway (otherwise it waits). */
+  suggestOdds: 55,
+  cleanOdds: 10,
   /** Its first gift: the tobacco tin behind the loose brick, the first time you follow it from this loop on. */
   stashLoop: 2,
   stash: 30,
