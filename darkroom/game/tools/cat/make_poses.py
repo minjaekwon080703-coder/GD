@@ -62,7 +62,7 @@ def cut(name, file, box, grey):
     out = np.zeros((*a.shape[:2], 4), np.float32)
     out[..., :3] = body * alpha[..., None] + PAPER * (1 - alpha[..., None])
     out[..., 3] = np.clip(rim, 0, 1) * 255
-    Image.fromarray(out.clip(0, 255).astype(np.uint8)).resize(size, Image.LANCZOS).save(f'art/game/props/cat-{name}.webp', quality=88)
+    Image.fromarray(out.clip(0, 255).astype(np.uint8)).resize(size, Image.LANCZOS).convert('LA').convert('RGBA').save(f'art/game/props/cat-{name}.webp', quality=88)
     ey = np.zeros((*a.shape[:2], 4), np.float32)
     ey[..., :3] = 255
     lit = np.clip((lum - 60) / 120, 0, 1)

@@ -15,7 +15,7 @@ lum = im[..., :3].mean(-1)
 lit = np.clip((lum - 70) / 90, 0, 1) * inside
 body = im.copy()
 body[..., :3] *= (1 - 0.85 * lit)[..., None]
-Image.fromarray(body.clip(0, 255).astype(np.uint8)).save('art/game/props/cat-body.webp', quality=90)
+Image.fromarray(body.clip(0, 255).astype(np.uint8)).convert('LA').convert('RGBA').save('art/game/props/cat-body.webp', quality=90)
 eyes = np.zeros((h, w, 4), np.float32)
 eyes[..., :3] = 255
 eyes[..., 3] = (lit ** 0.8) * 255
@@ -28,7 +28,7 @@ a = np.array(leg).astype(np.float32)
 fade = np.clip(np.arange(a.shape[0]) / 26.0, 0, 1)[:, None]  # the cut end fades out
 a[..., 3] *= fade * np.clip((a.shape[1] - 1 - np.arange(a.shape[1])) / 9.0, 0, 1)[None, :]
 paw = Image.fromarray(a.astype(np.uint8))
-paw.save('art/game/props/cat-paw.webp', quality=90)
+paw.convert('LA').convert('RGBA').save('art/game/props/cat-paw.webp', quality=90)
 print('paw', paw.size)
 
 # The cat's scrap: the same photographed manila tag as the tutorial notes, darkened to black paper.
