@@ -50,6 +50,7 @@ import { describe, type Line } from './log';
 import { goalFold, mustWatch, newNightUi, nightHtml, nightLogHtml, nightOverHtml } from './night';
 import { catHtml, pawHtml, setCatEye } from './cat';
 import { knownHtml, tutorCheck } from './tutor';
+import { teachFight } from './teach';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
 declare const __CARD_ART__: string[];
@@ -1274,8 +1275,11 @@ function drawScreen(): void {
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
   put('over', ui.screen === 'night' && ui.night && cover && !ui.dawn ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : '');
-  tutorCheck(ui.night, ui.screen !== 'night' || ui.overlay ? null : ui.dawn ? (ui.night?.mode.m === 'over' ? 'dawn' : null) : cover ? null : 'night', () => render());
+  // a counter's page and the reward screen can have a line too (the dictionary's words, Dec 18); other covers can't
+  tutorCheck(ui.night, ui.screen !== 'night' || ui.overlay ? null : ui.dawn ? (ui.night?.mode.m === 'over' ? 'dawn' : null) : cover && cover[0] !== 'stops' && cover[0] !== 'reward' ? null : 'night', () => render());
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
+  // the dictionary's fight words (Dec 18): Kessler or the cat says one, once per save, when nothing else is on top
+  teachFight(fight ? s.fight : null, ui.night?.run.taught ?? (ui.night ? (ui.night.run.taught = []) : null), !ui.tut && !ui.overlay && !ui.burning && !ui.picking && !ui.choice && !ui.line && !ui.lag, () => render());
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
     const scroll = veilEl.querySelector('.body')?.scrollTop ?? 0, same = veilEl.querySelector('.pop h3')?.textContent;
