@@ -29,10 +29,10 @@ Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
 | **The lighter** (Kessler's own; the starting keepsake) | **Burn it** | Once per fight, burn a card from your hand (it's gone until the fight ends) and draw a fresh one (Dec 18: burn one, draw one). Clears a Wound or Doubt, or a Dirty card you don't want to be tempted by. Echoes the Burned ending |
-| **The pocket watch** (stopped at 3:15, the night of the forgery) | **Rewind** | Once per fight, when a hit would cost you minutes, rewind it: you lose nothing. But the opponent **repeats the same move next turn**, because time just looped back. The whole game's loop in miniature |
-| **The dead informant's notebook** | **Dirt on everyone** | Once per interrogation, cancel or tear down any lie, whatever its clue tag, but take **+1 hidden Guilt** for using a dead man's dirt. Helps the starting deck, which is thin in interrogations |
+| **The pocket watch** (stopped at 3:15, the night of the forgery) | **Rewind** | Once per fight, when a hit would cost you minutes, rewind it: it just misses and you lose nothing (Dec 18: he no longer repeats it) |
+| **The dead informant's notebook** | **Dirt on everyone** | Once per interrogation, cancel or tear down any lie, whatever its clue tag (no Guilt since Dec 18). Helps the starting deck, which is thin in interrogations |
 
-- **Rewind (decided):** it undoes the whole hit, including any Wound it would add, and it also works on a suspect's Stall. A rewound Heavy swing comes again next turn, so Rewind buys a turn to prepare rather than skipping the move.
+- **Rewind (decided):** it undoes the whole hit, including any Wound it would add, and it also works on a suspect's Stall. Since Dec 18 a rewound move simply misses; it does not come again.
 
 | Keepsake | Where from | Effect |
 |---|---|---|
@@ -44,7 +44,7 @@ Keepsakes last for the night, like Spire's relics, and reset at dawn. **Kessler 
 | **Rosary** | Pawn shop | Whenever you remove a card at the chapel, also remove a Wound |
 | **The clipping** (the Courier's front page from Abrams's trial) | Pawn shop | Memory cards deal +4 damage |
 | **Cargo hook** | Iron Mike Coyle drops it | +1 Edge in every street fight |
-| **Hymnal** | The Choirboy drops it | Whenever a card echoes, prevent 2 minutes that turn |
+| **Hymnal** | The Choirboy drops it | Once per fight, the last card you played this turn plays again, free (Dec 18; was: echoes prevent 2 minutes) |
 
 - The pocket watch and the notebook are sold at the pawn shop too.
 

@@ -739,7 +739,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     if (e.cancelled || !m.fx.some((x) => x.k === 'hit' || x.k === 'stall')) return fail('That move costs you no minutes');
     f.usedKeepsakes.push('pocket-watch');
     e.rewind = true;
-    events.push({ t: 'keepsake', id: 'pocket-watch' }, { t: 'note', text: `Rewind: ${e.name}'s ${m.name} will not land, but it comes again next turn.` });
+    events.push({ t: 'keepsake', id: 'pocket-watch' }, { t: 'note', text: `Rewind: ${e.name}'s ${m.name} misses.` });
     return { state: f, events };
   }
   if (action.t === 'notebook') {
@@ -750,10 +750,20 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     const e = picked && picked.pool === 'composure' ? picked : alive(f).find((x) => x.pool === 'composure');
     const opts = e ? evidenceOptions(f, e, 'any') : { cancel: false, tear: -1 };
     if (!e || (!opts.cancel && opts.tear < 0)) return fail('There is no lie to catch');
-    f.usedKeepsakes.push('notebook');
-    f.guilt += 1;
-    events.push({ t: 'keepsake', id: 'notebook' }, { t: 'guilt', n: 1, why: 'The notebook' });
+    f.usedKeepsakes.push('notebook'); // no Guilt any more (Dec 18)
+    events.push({ t: 'keepsake', id: 'notebook' });
     catchLie(f, e, 'any', 0, { card: { id: 'notebook', up: false, uid: -1 }, type: 'evidence', dirty: true, ghost: false, x: 0, target: e, strikesBefore: 0, bonus: 0, mode: action.mode, picks: [], depth: 0 }, events);
+    settle(f, events);
+    return { state: f, events };
+  }
+  if (action.t === 'hymnal') { // Dec 18: once a fight, the last card you played this turn plays again, free
+    if (!f.keepsakes.includes('hymnal')) return fail("You don't have the hymnal");
+    if (f.usedKeepsakes.includes('hymnal')) return fail('The hymnal has been used this fight');
+    const p = [...f.played].reverse().find((x) => x.fromHand && x.type !== 'wound' && x.type !== 'objection');
+    if (!p) return fail('Play a card first: the hymnal plays it again');
+    f.usedKeepsakes.push('hymnal');
+    events.push({ t: 'keepsake', id: 'hymnal' });
+    replay(f, { id: p.id, up: p.up, x: p.x, target: p.target }, events);
     settle(f, events);
     return { state: f, events };
   }
@@ -1207,7 +1217,6 @@ function replay(f: Fight, g: Ghost, events: Event[], depth = 0): void {
   events.push({ t: 'echo', id: g.id, when: 'replayed' }, { t: 'play', uid: -1, id: g.id, up: g.up, cost: 0, ghost: true });
   f.played.push({ uid: -1, id: g.id, up: g.up, cost: 0, x: g.x, target: target?.key ?? -1, fromHand: false, type });
   fire(f, 'echo', events);
-  if (f.keepsakes.includes('hymnal')) { f.calm += 2; events.push({ t: 'calm', n: 2, total: f.calm }); }
   runCard(f, { card: { id: g.id, up: g.up, uid: -1 }, type, dirty: !!r.def.dirty, ghost: true, x: g.x, target, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth }, events);
 }
 
@@ -2183,8 +2192,8 @@ function enemyPhase(f: Fight, events: Event[]): void {
   f.mouthOff = f.mouthOffNext; f.mouthOffNext = false;
   for (const e of alive(f)) {
     for (const s of Object.keys(e.statuses) as (keyof Enemy['statuses'])[]) if (e.statuses[s] > 0) e.statuses[s]--;
-    if (e.rewind) e.rewind = false; // time looped back: the same move is shown again
-    else e.queue.shift();
+    e.rewind = false; // the watch's hit just misses (Dec 18: no repeat any more)
+    e.queue.shift();
     e.seen = Math.max(1, e.seen - 1);
     e.cancelled = false;
     e.madeLie = null;

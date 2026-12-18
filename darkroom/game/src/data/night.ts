@@ -13,7 +13,6 @@ export const NIGHT = {
   minutes: 480, // 10:00 pm to 6:00 am
   crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
   miniBossCash: 15,
-  hymnalCalm: 2,
   lateAt: 180, // 1:00 am: the tougher street enemies
   walkLane: 5,
   walkCross: 20, // per lane crossed
@@ -199,7 +198,7 @@ export interface KeepsakeDef { id: string; name: string; effect: string; text: s
  *  other playable characters (John Doe, Harold Pruitt, Nora Malone x2; Gameplay.md). */
 export const KEEPSAKES: KeepsakeDef[] = [
   { id: 'lighter', name: 'The lighter', effect: 'Burn it', text: 'Once per fight, burn a card from your hand (gone until the fight ends) and draw a fresh one.', inFight: true },
-  { id: 'pocket-watch', name: 'The pocket watch', effect: 'Rewind', text: 'Once per fight, undo a shown hit or Stall: you lose nothing, but he does the same move again next turn.', inFight: true },
+  { id: 'pocket-watch', name: 'The pocket watch', effect: 'Rewind', text: 'Once per fight, the shown hit or Stall misses: you lose nothing.', inFight: true },
   { id: 'notebook', name: "The dead informant's notebook", effect: 'Dirt on everyone', text: 'Once per interrogation, cancel or tear down any lie, whatever its clue. It makes no memory.', inFight: true },
   { id: 'old-badge', name: 'Old badge', effect: '', text: 'Street fights you choose add no Heat until Heat reaches 4.' },
   { id: 'silver-dollar', name: 'Lucky silver dollar', effect: '', text: 'Card rewards offer 4 cards instead of 3.' },
@@ -207,7 +206,7 @@ export const KEEPSAKES: KeepsakeDef[] = [
 ];
 export const KEEPSAKE: Record<string, KeepsakeDef> = {
   ...Object.fromEntries(KEEPSAKES.map((k) => [k.id, k])),
-  hymnal: { id: 'hymnal', name: 'Hymnal', effect: '', text: 'Whenever a card echoes, prevent 2 minutes that turn. The Choirboy drops it.' },
+  hymnal: { id: 'hymnal', name: 'Hymnal', effect: '', text: 'Once per fight, the last card you played this turn plays again, free. The Choirboy drops it.', inFight: true },
   'cargo-hook': { id: 'cargo-hook', name: 'Cargo hook', effect: '', text: '+1 Edge in every street fight. Iron Mike Coyle drops it.' },
   ...Object.fromEntries(RAY_KEEPSAKES.map((k) => [k.id, k])), // Ray Doyle's 8 (data/ray-night.ts)
   ...Object.fromEntries(NORA_KEEPSAKES.map((k) => [k.id, k])), // Nora Malone's 8 (data/nora-night.ts)

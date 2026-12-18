@@ -420,7 +420,8 @@ function keepHang(f: Fight): string {
 /** In a night: the keepsakes and pocket items you can use in this fight. */
 function pocketHtml(f: Fight, n: Night): string {
   const b: [string, string, string, boolean][] = [];
-  if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: undo the shown hit or Stall. You lose nothing, but he does the same move again next turn.', !f.usedKeepsakes.includes('pocket-watch')]);
+  if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: the shown hit or Stall misses. You lose nothing.', !f.usedKeepsakes.includes('pocket-watch')]);
+  if (f.keepsakes.includes('hymnal')) b.push(['f-hymn', 'SING IT AGAIN', 'The hymnal. Once per fight: the last card you played this turn plays again, free.', !f.usedKeepsakes.includes('hymnal')]);
   if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
   // Ray's keepsakes and items (Gameplay.md, Ray Doyle).
   const fresh = (k: string): boolean => !f.usedKeepsakes.includes(k);
@@ -1959,6 +1960,11 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
     if (drawn.length) window.setTimeout(() => dealNew(drawn, settings.motion ? 900 : 0), 0);
     return true;
   }
+  // the three reworked keepsakes (Dec 18) each show what they did
+  if (action.t === 'watch' || action.t === 'hymnal' || action.t === 'notebook') {
+    tickGain(action.t === 'watch' ? 'THE HIT MISSES' : action.t === 'hymnal' ? 'SUNG AGAIN, FREE' : 'DIRT ON HIM');
+    if (action.t === 'watch' && settings.motion) { const e = res.state.enemies.find((x) => x.rewind); if (e) { const [x, y] = stampAt(res.state, e.key); stamp(x - 30, y - 66, 'MISSES', 'word grey'); } }
+  }
   if (action.t === 'play') audio.sfx('slide', { rate: 0.95 + Math.random() * 0.1 });
   if (action.t === 'play') {
     const gone = res.state.habitsPlayed.some((c) => c.uid === action.uid) || res.state.burned.some((c) => c.uid === action.uid);
@@ -2128,6 +2134,7 @@ function onClick(ev: MouseEvent): void {
       break;
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
+    case 'f-hymn': if (s) act({ t: 'hymnal' }, null); break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'goal-fold': goalFold.open = !goalFold.open; break;
     case 'rule-fold': { const id = el.dataset.id ?? ''; goalFold.rules[id] = !goalFold.rules[id]; break; }

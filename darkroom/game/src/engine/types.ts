@@ -851,6 +851,7 @@ export type FightAction =
   | { t: 'lighter'; uid: number }
   | { t: 'watch'; target?: number } // the pocket watch: undo a shown hit or Stall
   | { t: 'notebook'; target?: number; mode?: 'cancel' | 'tear' } // the dead informant's notebook
+  | { t: 'hymnal' } // the hymnal: the last card you played this turn plays again, free
   | { t: 'item'; id: 'bandage' | 'snub-nose' | 'coffee' }
   | { t: 'dig' }; // pay Nerve to draw one more card, once a turn
 

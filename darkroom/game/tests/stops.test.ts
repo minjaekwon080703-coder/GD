@@ -189,28 +189,37 @@ describe('items', () => {
 
 describe('keepsakes in a fight', () => {
   const deck = Array.from({ length: 12 }, (_x, i) => ({ uid: i + 1, id: i < 6 ? 'jab' : 'keep-cool' }));
-  it('the pocket watch undoes a hit once, and the same move comes again', () => {
+  it('the pocket watch makes a hit miss once, and it does not come again', () => {
     let f = startFight({ encounter: 'dock-thug', deck, rng: seedRng('w'), minutesLeft: 400, keepsakes: ['pocket-watch'] }).state;
     f.enemies[0]!.queue = ['heavy-swing', 'grab'];
     f = stepFight(f, { t: 'watch' }).state;
     expect(stepFight(f, { t: 'watch' }).error).toMatch(/used/);
     f = stepFight(f, { t: 'end' }).state;
     expect(f.minutesLost).toBe(0); expect([...f.hand, ...f.draw, ...f.discard].some((c) => c.id === 'wound')).toBe(false);
-    expect(f.enemies[0]!.queue[0]).toBe('heavy-swing');
-    f = stepFight(f, { t: 'end' }).state;
-    expect(f.minutesLost).toBe(11);
+    expect(f.enemies[0]!.queue[0]).not.toBe('heavy-swing');
     const g = startFight({ encounter: 'dock-thug', deck, rng: seedRng('w'), minutesLeft: 400, keepsakes: ['pocket-watch'] }).state;
     g.enemies[0]!.queue = ['grab'];
     expect(stepFight(g, { t: 'watch' }).error).toMatch(/no minutes/);
   });
-  it('the notebook catches any lie once, dirty: +1 Guilt and no memory', () => {
+  it('the notebook catches any lie once: no Guilt and no memory', () => {
     let f = startFight({ encounter: 'moreau', deck, rng: seedRng('n'), minutesLeft: 400, keepsakes: ['notebook'] }).state;
     f.enemies[0]!.queue = ['small-lie'];
     f = stepFight(f, { t: 'notebook' }).state;
-    expect(f.enemies[0]!.cancelled).toBe(true); expect(f.guilt).toBe(1);
+    expect(f.enemies[0]!.cancelled).toBe(true); expect(f.guilt).toBe(0);
     expect(f.caught).toEqual([{ lie: 'small-lie', honest: false, how: 'cancel' }]);
     expect(stepFight(f, { t: 'notebook' }).error).toMatch(/used/);
     const s = startFight({ encounter: 'dock-thug', deck, rng: seedRng('n'), minutesLeft: 400, keepsakes: ['notebook'] }).state;
     expect(stepFight(s, { t: 'notebook' }).error).toMatch(/interrogation/);
+  });
+  it('the hymnal plays the last card again, free, once a fight', () => {
+    let f = startFight({ encounter: 'dock-thug', deck, rng: seedRng('h'), minutesLeft: 400, keepsakes: ['hymnal'] }).state;
+    expect(stepFight(f, { t: 'hymnal' }).error).toMatch(/first/);
+    const jab = f.hand.find((c) => c.id === 'jab')!;
+    f = stepFight(f, { t: 'play', uid: jab.uid, target: f.enemies[0]!.key }).state;
+    const hp = f.enemies[0]!.hp, nerve = f.nerve;
+    const r = stepFight(f, { t: 'hymnal' });
+    expect(r.error).toBeUndefined();
+    expect(r.state.enemies[0]!.hp).toBeLessThan(hp); expect(r.state.nerve).toBe(nerve);
+    expect(stepFight(r.state, { t: 'hymnal' }).error).toMatch(/used/);
   });
 });
