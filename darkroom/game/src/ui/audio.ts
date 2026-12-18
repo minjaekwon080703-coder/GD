@@ -14,7 +14,9 @@ export type Packed =
   | 'ray' | 'nora' | 'john' | 'pruitt'                         // each playable's night map (Kessler keeps 'docks')
   | 'moreau' | 'dewey' | 'vivian' | 'whitcomb' | 'deacon'      // each suspect's interrogation (the nobodies keep 'grill')
   | 'choirboy' | 'coyle' | 'shaw' | 'final'                    // the mini bosses and the final fight
-  | 'chapel' | 'hotel' | 'pawnradio' | 'endrain' | 'sun';      // places that were silent, and the endings
+  | 'chapel' | 'hotel' | 'pawnradio' | 'endrain' | 'sun'       // places that were silent, and the endings
+  | 'lanedocks' | 'lanedowntown' | 'lanehills' | 'lanemarket'   // Dec 18: each street lane's own fight theme
+  | 'nobody' | 'killer';                                        // the random nobody's sit-down, the killer's tail
 export type Rain = 'out' | 'in' | 'off' | 'pour';
 export interface Scene {
   /** The score or the place's own music, or none. */
@@ -58,6 +60,12 @@ const PACKED: Record<Packed, { pack: string; start: number; end: number }> = {
   pawnradio: { pack: 'places', start: 302.00, end: 452.00 },
   endrain: { pack: 'places', start: 453.00, end: 603.00 },
   sun: { pack: 'places', start: 604.00, end: 695.17 },
+  lanedocks: { pack: 'lanes', start: 0.00, end: 150.00 },
+  lanedowntown: { pack: 'lanes', start: 151.00, end: 286.05 },
+  lanehills: { pack: 'lanes', start: 287.00, end: 437.00 },
+  lanemarket: { pack: 'lanes', start: 438.00, end: 531.54 },
+  nobody: { pack: 'lanes', start: 532.48, end: 682.48 },
+  killer: { pack: 'lanes', start: 683.48, end: 833.48 },
 };
 /** Each track's level in the mix, before the MUSIC knob. The places' own music sits a little under the score. */
 const TRACK_GAIN: Record<Track, number> = {
@@ -66,6 +74,7 @@ const TRACK_GAIN: Record<Track, number> = {
   moreau: 0.85, dewey: 0.85, vivian: 0.85, whitcomb: 0.85, deacon: 0.85,
   choirboy: 0.8, coyle: 0.75, shaw: 0.75, final: 0.85,
   chapel: 0.6, hotel: 0.6, pawnradio: 0.75, endrain: 0.8, sun: 0.8,
+  lanedocks: 0.85, lanedowntown: 0.75, lanehills: 0.85, lanemarket: 0.8, nobody: 0.85, killer: 0.75,
 };
 /** Played through a small radio's speaker. */
 const RADIO: ReadonlySet<Track> = new Set<Track>(['radio', 'pawnradio']);
@@ -79,7 +88,7 @@ const LOOPS = ['rain', 'downpour', 'tick', 'hiss'] as const;
 type Loop = (typeof LOOPS)[number];
 /** The rain and the downpour ride with the music (MUSIC row): the rain's level is the mix the player chose by ear,
  *  music at full and the rain well under it. The tick and the hiss are effects (SOUND row). */
-const LOOP_GAIN: Record<Loop, number> = { rain: 0.066, downpour: 0.12, tick: 0.45, hiss: 0.35 };
+const LOOP_GAIN: Record<Loop, number> = { rain: 0.066, downpour: 0.12, tick: 0.16, hiss: 0.35 }; // the tick was 0.45: too loud (the person, Dec 18)
 /** A level box (0 to 4) as a volume. Squared, so each box sounds like an even step. */
 const LEVEL = [0, 0.12, 0.3, 0.58, 1];
 const FADE = 1.2;
@@ -94,6 +103,9 @@ const loops = new Map<Loop, { src: AudioBufferSourceNode | null; gain: GainNode 
 const tracks = new Map<Track, { el: HTMLAudioElement; gain: GainNode }>();
 let playing: Track | null = null;
 
+let tickOn = true;
+/** The settings form's CLOCK TICK row (the person, Dec 18): the wall clock's tick can be switched off on its own. */
+export function setTick(on: boolean): void { tickOn = on; apply(); }
 /** Set the two knobs (the settings form's rows, 0 to 4). */
 export function setLevels(music: number, sound: number): void {
   levels = { music, sound };
@@ -161,7 +173,7 @@ function apply(): void {
   rainFilter.frequency.setTargetAtTime(s.rain === 'in' ? 650 : 20000, t, 0.3);
   loop('rain', s.rain === 'out' || s.rain === 'in' ? (s.rain === 'in' ? 1.3 : 1) * ease : 0, rainFilter);
   loop('downpour', s.rain === 'pour' ? 1 : 0, musicBus);
-  loop('tick', s.tick ? 1 : 0, sfxBus);
+  loop('tick', s.tick && tickOn ? 1 : 0, sfxBus);
   loop('hiss', s.hiss ? 1 : 0, sfxBus);
 }
 

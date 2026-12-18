@@ -1,0 +1,178 @@
+/* Dec 18 playtest: ambush banner, the red safelight everywhere, his hand across the table, the pub's card game,
+   each street lane its own look, and the reel of cut scenes (show.ts, backdrops.ts, reels.ts). */
+
+/* ---- screen jolts ---- */
+@keyframes sh-hard { 0% { translate: 0 0; } 15% { translate: -14px 6px; } 30% { translate: 12px -8px; } 45% { translate: -8px 4px; } 60% { translate: 6px -2px; } 80% { translate: -2px 1px; } 100% { translate: 0 0; } }
+@keyframes sh-table { 0% { translate: 0 0; } 20% { translate: 0 9px; } 40% { translate: 0 -5px; } 60% { translate: 0 3px; } 100% { translate: 0 0; } }
+#set.sh-hard, #hud.sh-hard { animation: sh-hard .5s ease-out; }
+#set.sh-table, #hud.sh-table { animation: sh-table .38s ease-out; }
+
+/* ---- AMBUSH ---- */
+.amb-banner { position: absolute; inset: 0; z-index: 48; pointer-events: none; display: grid; place-items: center; }
+.amb-banner .amb-red { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(120,0,0,0) 35%, rgba(150,10,6,.75) 100%); animation: amb-red 2.6s ease-out both; }
+@keyframes amb-red { 0% { opacity: 0; } 6% { opacity: 1; } 14% { opacity: .45; } 22% { opacity: 1; } 100% { opacity: .35; } }
+.amb-banner .amb-card { position: relative; padding: 22px 54px 20px; background: #e9e1cf url(/game/paper/index-card.webp) center/cover; rotate: -4deg; text-align: center;
+  box-shadow: 0 18px 40px rgba(0,0,0,.85); clip-path: polygon(0 4%, 3% 0, 97% 3%, 100% 0, 99% 96%, 96% 100%, 4% 97%, 0 100%); animation: amb-in .42s cubic-bezier(.2,1.6,.4,1) both; }
+.amb-banner b { display: block; font-family: 'Boston Traffic', 'Courier New', monospace; font-size: 112px; line-height: 1; letter-spacing: 6px; color: #a3170f;
+  border: 7px solid #a3170f; padding: 6px 22px 0; rotate: 2deg; opacity: .92; mix-blend-mode: multiply; }
+.amb-banner span { display: block; margin-top: 14px; font-family: 'Special Elite', 'Courier Prime', monospace; font-size: 30px; color: #151515; }
+.amb-banner em { display: block; margin-top: 8px; font-style: normal; font-family: 'Boston Traffic', monospace; font-size: 22px; letter-spacing: 2px; color: #6b0d08; }
+@keyframes amb-in { 0% { scale: 2.6; opacity: 0; rotate: -14deg; } 100% { scale: 1; opacity: 1; rotate: -4deg; } }
+.amb-banner.out { transition: opacity .55s; opacity: 0; }
+.amb-banner.still .amb-card, .amb-banner.still .amb-red { animation: none; }
+.amb-tag { position: absolute; left: 560px; top: 236px; z-index: 6; padding: 8px 16px 5px; background: #a3170f; color: #f3e8d6; font-family: 'Boston Traffic', monospace; font-size: 26px; letter-spacing: 3px;
+  rotate: -2deg; box-shadow: 0 6px 12px rgba(0,0,0,.7); animation: amb-pulse 1.1s ease-in-out infinite alternate; pointer-events: none; }
+.amb-tag small { display: block; font-size: 13px; letter-spacing: 1.5px; color: #f3d9c8; }
+@keyframes amb-pulse { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+
+/* ---- the red safelight in fights and stops ---- */
+#guilt-light { position: absolute; inset: 0; z-index: 29; pointer-events: none; opacity: 0; --peak: .5; --len: 400ms; }
+#guilt-light.live { opacity: 1; }
+#guilt-light i { position: absolute; inset: 0; display: block; }
+/* a faint red tint that stays (deeper with Guilt), and the bulb's flash on top of it */
+#guilt-light .gl-tint { background: rgb(170, 22, 14); mix-blend-mode: multiply; opacity: calc(var(--guilt, 0) * .22 * var(--glow, 1)); }
+#guilt-light .gl-glow { background: radial-gradient(ellipse at 88% 4%, rgba(255,40,24,.95), rgba(200,20,10,.35) 38%, rgba(120,0,0,0) 72%); mix-blend-mode: screen; opacity: 0; }
+#guilt-light .gl-edge { box-shadow: inset 0 0 160px 40px rgba(170,10,4,.9); opacity: 0; }
+#guilt-light.flash .gl-glow { animation: gl-on var(--len) ease-out both; }
+#guilt-light.flash .gl-edge { animation: gl-edge var(--len) ease-out both; }
+#guilt-light.flash.stutter .gl-glow { animation: gl-stutter var(--len) steps(1) both; }
+@keyframes gl-on { 0% { opacity: 0; } 10% { opacity: calc(var(--peak) * var(--glow, 1)); } 80% { opacity: calc(var(--peak) * .8 * var(--glow, 1)); } 100% { opacity: 0; } }
+@keyframes gl-edge { 0% { opacity: 0; } 15% { opacity: calc(var(--peak) * .7 * var(--glow, 1)); } 100% { opacity: 0; } }
+@keyframes gl-stutter { 0% { opacity: calc(var(--peak) * var(--glow, 1)); } 8% { opacity: .05; } 14% { opacity: calc(var(--peak) * var(--glow, 1)); } 22% { opacity: .1; } 30% { opacity: calc(var(--peak) * var(--glow, 1)); } 92% { opacity: calc(var(--peak) * .85 * var(--glow, 1)); } 100% { opacity: 0; } }
+.at-title #guilt-light { display: none; }
+
+/* ---- his hand across the interrogation table ---- */
+.fpg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 45; }
+.fpg img { position: absolute; filter: drop-shadow(0 14px 18px rgba(0,0,0,.85)); }
+.fpg-cap { position: absolute; left: calc(var(--tx) + 150px); top: calc(var(--ty) + 96px); width: 360px; text-align: left; padding: 6px 12px 4px; background: rgba(12,10,8,.72); font-family: 'Boston Traffic', monospace; font-size: 24px; letter-spacing: 2px;
+  color: #f1e7d3; text-shadow: 0 3px 8px #000, 0 0 2px #000; animation: fpg-cap 1.6s ease-out both; }
+@keyframes fpg-cap { 0%, 18% { opacity: 0; translate: 0 10px; } 30% { opacity: 1; translate: 0 0; } 82% { opacity: 1; } 100% { opacity: 0; } }
+/* point: his arm rises from the screen's foot, the finger toward the suspect's face, and jabs twice */
+.fpg-point .fpg-hand { left: calc(var(--tx) - 90px); top: calc(var(--ty) + 10px); height: 620px; transform-origin: 50% 100%; rotate: var(--ang); animation: fpg-point 1.6s ease-out both; }
+@keyframes fpg-point { 0% { translate: 40px 560px; } 28% { translate: 0 0; } 38% { translate: 0 -26px; } 46% { translate: 0 0; } 56% { translate: 0 -26px; } 64% { translate: 0 0; } 84% { translate: 0 0; opacity: 1; } 100% { translate: 30px 560px; opacity: 1; } }
+/* slam: a fist comes up and hits the table at the screen's foot */
+.fpg-slam .fpg-fist, .fpg-grab .fpg-fist { left: 560px; top: 360px; width: 260px; transform-origin: 50% 100%; }
+.fpg-slam .fpg-fist { animation: fpg-slam 1.5s ease-in both; }
+@keyframes fpg-slam { 0% { translate: 60px 420px; rotate: 10deg; } 22% { translate: 0 -40px; rotate: -6deg; } 30% { translate: 0 120px; rotate: 0deg; scale: 1.05; } 34% { translate: 0 108px; } 80% { translate: 0 112px; opacity: 1; } 100% { translate: 40px 480px; opacity: 1; } }
+.fpg-dust { position: absolute; left: 520px; top: 560px; width: 340px; height: 90px; background: radial-gradient(closest-side, rgba(220,210,190,.55), rgba(220,210,190,0)); opacity: 0; animation: fpg-dust 1.2s ease-out .42s both; }
+@keyframes fpg-dust { 0% { opacity: .9; scale: .4; } 100% { opacity: 0; scale: 1.6; } }
+/* grab: a fist lunges at his collar, the light goes red for a beat */
+.fpg-grab .fpg-fist { left: calc(var(--tx) - 120px); top: calc(var(--ty) + 40px); animation: fpg-grab 1.5s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes fpg-grab { 0% { translate: 80px 520px; scale: 1.3; } 26% { translate: 0 0; scale: 1; } 40% { translate: -8px 10px; rotate: -8deg; } 52% { translate: 6px -4px; rotate: 6deg; } 80% { translate: 0 0; rotate: 0deg; opacity: 1; } 100% { translate: 60px 520px; opacity: 1; } }
+.fpg-red { position: absolute; inset: 0; background: rgba(150,8,4,.4); mix-blend-mode: multiply; animation: fpg-red 1.2s ease-out .3s both; }
+@keyframes fpg-red { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+/* hold: an open hand comes up, palm out, and stays a moment: easy now */
+.fpg-hold .fpg-open { left: 520px; top: 250px; height: 470px; animation: fpg-hold 1.6s ease-in-out both; }
+@keyframes fpg-hold { 0% { translate: 0 480px; } 35% { translate: 0 0; } 75% { translate: 0 0; opacity: 1; } 100% { translate: 0 480px; opacity: 1; } }
+/* slide / show: a print slid across the table to the suspect, his hand pushing it */
+.fpg-print { position: absolute; left: calc(var(--tx) - 95px); top: calc(var(--ty) + 150px); width: 190px; height: 140px; padding: 9px 9px 22px; background: #e8e2d4; box-shadow: 0 10px 22px rgba(0,0,0,.8);
+  animation: fpg-slide 2.3s cubic-bezier(.2,.8,.3,1) both; }
+.fpg-print img { position: static; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); }
+.fpg-push { left: calc(var(--tx) - 40px); top: calc(var(--ty) + 220px); height: 380px; rotate: 6deg; animation: fpg-push 2.3s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes fpg-slide { 0% { translate: 120px 460px; rotate: 24deg; scale: 1.5; } 45% { translate: 0 0; rotate: -4deg; scale: 1; } 85% { opacity: 1; } 100% { translate: 0 0; rotate: -4deg; opacity: 0; } }
+@keyframes fpg-push { 0% { translate: 120px 560px; } 45% { translate: 0 40px; } 60% { translate: 0 40px; } 100% { translate: 80px 600px; } }
+.fpg-show .fpg-print { rotate: 3deg; }
+.fpg.still * { animation-duration: .01s !important; }
+.fpg.still .fpg-cap { animation: none; opacity: 1; }
+
+/* ---- the pub's card game ---- */
+.cg-show { position: absolute; inset: 0; z-index: 49; cursor: pointer; animation: cg-in .35s ease-out both; }
+@keyframes cg-in { from { opacity: 0; } to { opacity: 1; } }
+.cg-show.out { transition: opacity .4s; opacity: 0; }
+.cg-cloth { position: absolute; inset: 0; background: #20301f url(/game/back/surfaces.webp) center/cover; background-blend-mode: multiply; filter: brightness(.55) sepia(.3); }
+.cg-lamp { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(255,220,160,.28), rgba(0,0,0,0) 45%, rgba(0,0,0,.8) 100%); }
+.cg-row { position: absolute; left: 0; width: 1280px; height: 200px; }
+.cg-row.them { top: 92px; } .cg-row.you { top: 410px; }
+.pc { position: absolute; left: calc(380px + var(--i) * 108px); top: 0; width: 100px; height: 146px; perspective: 600px; rotate: var(--r); animation: pc-deal .45s cubic-bezier(.2,.9,.3,1) both; }
+.pc.them { animation-delay: calc(var(--i) * .22s + .1s); } .pc.you { animation-delay: calc(var(--i) * .22s + .21s); }
+@keyframes pc-deal { from { translate: calc(260px - var(--i) * 108px) 120px; rotate: 160deg; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.pc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s ease-in-out; }
+.pc-back, .pc-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 6px; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
+.pc-back { background: #6d1a14 url(/game/cards/paper-newsprint.webp) center/cover; background-blend-mode: multiply; border: 6px solid #e8e0cc; }
+.pc-face { background: #efe8d6 url(/game/paper/index-card.webp) center/cover; transform: rotateY(180deg); color: #161616; font-family: 'Special Elite', 'Courier Prime', monospace; }
+.pc-face.red { color: #a3170f; }
+.pc-face i { position: absolute; left: 8px; top: 6px; font-style: normal; font-size: 24px; line-height: 1; }
+.pc-face i.dn { left: auto; top: auto; right: 8px; bottom: 6px; rotate: 180deg; }
+.pc-face b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: normal; }
+.cg-show.turn-them .pc.them .pc-in, .cg-show.turn-you .pc.you .pc-in { transform: rotateY(180deg); }
+.pc.them .pc-in { transition-delay: calc(var(--i) * .12s); } .pc.you .pc-in { transition-delay: calc(var(--i) * .12s); }
+.cg-label { position: absolute; left: 380px; font-family: 'Boston Traffic', monospace; font-size: 22px; letter-spacing: 2px; color: #e8dcc4; text-shadow: 0 2px 6px #000; }
+.cg-label.them { top: 52px; } .cg-label.you { top: 572px; }
+.cg-label b { margin-left: 14px; color: #f6e7a8; opacity: 0; transition: opacity .4s; }
+.cg-show.turn-them .cg-label.them b, .cg-show.turn-you .cg-label.you b { opacity: 1; }
+.cg-pot { position: absolute; left: 560px; top: 268px; width: 160px; height: 120px; transition: translate .8s cubic-bezier(.5,0,.3,1), opacity .8s; }
+.cg-pot img { width: 160px; filter: drop-shadow(0 8px 10px rgba(0,0,0,.8)); }
+.cg-pot span { position: absolute; left: 40px; top: 44px; padding: 3px 10px; background: #e8dfc8; font-family: 'Boston Traffic', monospace; font-size: 22px; color: #161616; rotate: -6deg; }
+.cg-show.pot-you .cg-pot { translate: 0 240px; } .cg-show.pot-them .cg-pot { translate: 0 -230px; opacity: .2; }
+.cg-verdict { position: absolute; left: 0; right: 0; top: 296px; text-align: center; font-family: 'Boston Traffic', monospace; font-size: 54px; letter-spacing: 4px; opacity: 0; scale: 2; transition: opacity .25s, scale .3s cubic-bezier(.2,1.6,.4,1); text-shadow: 0 4px 10px #000; }
+.cg-verdict.won { color: #f6e7a8; } .cg-verdict.lost { color: #d7453a; }
+.cg-show.verdict .cg-verdict { opacity: 1; scale: 1; }
+
+/* ---- each street lane its own look (backdrops.ts laneHtml) ---- */
+.lane-fx { position: absolute; left: 0; top: 0; width: 1280px; height: 560px; pointer-events: none; overflow: hidden; }
+.lane-fx i { position: absolute; display: block; }
+.lane-fx .lf-grade { inset: 0; mix-blend-mode: color; }
+.lane-fx .lf-cast { inset: 0; mix-blend-mode: soft-light; }
+.lane-docks .lf-grade { background: rgb(40, 92, 118); opacity: .62; }
+.lane-docks .lf-cast { background: linear-gradient(180deg, rgba(60,110,140,.0) 30%, rgba(30,70,95,.75) 100%); }
+.lane-docks .lf-fog { left: -200px; top: 230px; width: 1800px; height: 330px; background: url(/game/back/pier-fog.webp) center/cover; opacity: .38; mix-blend-mode: screen; animation: lf-fog 38s linear infinite alternate; }
+.lane-docks .lf-water { left: -20px; top: 410px; width: 1320px; height: 40px; background: repeating-linear-gradient(90deg, rgba(190,220,235,0) 0 26px, rgba(190,220,235,.35) 26px 34px, rgba(190,220,235,0) 34px 70px); mix-blend-mode: screen; animation: lf-water 3.2s ease-in-out infinite alternate; filter: blur(1px); }
+.lane-docks .lf-light { left: 880px; top: 40px; width: 320px; height: 320px; background: radial-gradient(closest-side, rgba(150,210,235,.5), rgba(150,210,235,0)); mix-blend-mode: screen; animation: lf-beam 6s ease-in-out infinite; }
+@keyframes lf-fog { from { translate: 0 0; } to { translate: -260px -14px; } }
+@keyframes lf-water { from { translate: 0 0; opacity: .5; } to { translate: -30px 2px; opacity: 1; } }
+@keyframes lf-beam { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+.lane-downtown .lf-grade { background: rgb(176, 98, 32); opacity: .55; }
+.lane-downtown .lf-cast { background: radial-gradient(ellipse at 22% 30%, rgba(255,150,60,.6), rgba(0,0,0,0) 55%), linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(60,20,10,.6)); }
+.lane-downtown .lf-neon { left: 900px; top: 110px; width: 300px; height: 200px; background: radial-gradient(closest-side, rgba(255,60,120,.75), rgba(255,60,120,0)); mix-blend-mode: screen; animation: lf-neon 4.4s steps(1) infinite; }
+.lane-downtown .lf-rain { inset: 0; background: repeating-linear-gradient(103deg, rgba(220,220,230,0) 0 13px, rgba(220,220,230,.18) 13px 14px, rgba(220,220,230,0) 14px 40px); background-size: 160px 160px; mix-blend-mode: screen; animation: lf-rain .35s linear infinite; }
+.lane-downtown .lf-wet { left: -20px; top: 440px; width: 1320px; height: 110px; background: linear-gradient(180deg, rgba(255,140,60,.35), rgba(255,60,120,.15) 50%, rgba(0,0,0,0)); mix-blend-mode: screen; }
+@keyframes lf-neon { 0% { opacity: 1; } 47% { opacity: 1; } 48% { opacity: .1; } 50% { opacity: .9; } 52% { opacity: .15; } 54% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes lf-rain { from { background-position: 0 0; } to { background-position: -36px 160px; } }
+.lane-hills .lf-grade { background: rgb(120, 140, 170); opacity: .42; }
+.lane-hills .lf-cast { background: linear-gradient(180deg, rgba(200,215,240,.35), rgba(0,0,0,0) 45%, rgba(20,24,40,.65)); }
+.lane-hills .lf-moon { left: 1010px; top: -40px; width: 300px; height: 300px; background: radial-gradient(closest-side, rgba(240,245,255,.95), rgba(220,230,250,.35) 30%, rgba(200,210,240,0)); mix-blend-mode: screen; }
+.lane-hills .lf-mist { left: -40px; top: 360px; width: 1400px; height: 140px; background: linear-gradient(180deg, rgba(210,220,240,0), rgba(210,220,240,.35) 50%, rgba(210,220,240,0)); mix-blend-mode: screen; animation: lf-fog 26s ease-in-out infinite alternate; }
+.lane-hills .lf-wind { inset: 0; background: repeating-linear-gradient(178deg, rgba(255,255,255,0) 0 60px, rgba(255,255,255,.06) 60px 62px); animation: lf-wind 2.6s linear infinite; mix-blend-mode: screen; }
+@keyframes lf-wind { from { background-position: 0 0; } to { background-position: -400px 30px; } }
+.lane-market .lf-grade { background: rgb(150, 112, 50); opacity: .5; }
+.lane-market .lf-cast { background: radial-gradient(ellipse at 70% 35%, rgba(255,200,110,.55), rgba(0,0,0,0) 55%); }
+.lane-market .lf-lamp { left: 200px; top: 90px; width: 220px; height: 220px; background: radial-gradient(closest-side, rgba(255,190,90,.75), rgba(255,190,90,0)); mix-blend-mode: screen; animation: lf-lamp 2.2s ease-in-out infinite alternate; }
+.lane-market .lf-steam { left: 600px; top: 180px; width: 260px; height: 300px; background: radial-gradient(ellipse at 50% 80%, rgba(240,235,225,.35), rgba(240,235,225,0) 70%); mix-blend-mode: screen; animation: lf-steam 5s ease-in-out infinite; }
+@keyframes lf-lamp { from { opacity: .7; } to { opacity: 1; } }
+@keyframes lf-steam { 0% { translate: 0 30px; opacity: 0; } 40% { opacity: 1; } 100% { translate: 20px -80px; opacity: 0; } }
+.lane-fx .lf-prop { filter: grayscale(1) brightness(.5) drop-shadow(0 -4px 8px rgba(0,0,0,.8)); }
+.less-motion .lane-fx i { animation: none !important; }
+/* the place's name, big, as the fight opens */
+.lane-name { position: absolute; left: 640px; top: 236px; translate: -50% 0; z-index: 5; text-align: center; white-space: nowrap; padding: 10px 22px 6px; background: #e8dfc8 url(/game/paper/index-card.webp) center/cover; color: #141414; rotate: -3deg;
+  font-family: 'Boston Traffic', monospace; font-size: 52px; letter-spacing: 6px; box-shadow: 0 10px 18px rgba(0,0,0,.8); animation: lane-name 3.4s ease-in-out both; pointer-events: none; }
+.lane-name small { display: block; font-size: 15px; letter-spacing: 2px; color: #444; }
+@keyframes lane-name { 0% { scale: 1.8; opacity: 0; } 10% { scale: 1; opacity: 1; } 82% { scale: 1; opacity: 1; } 100% { scale: .96; opacity: 0; } }
+.less-motion .lane-name { animation: none; opacity: 0; }
+
+/* the deck screen from a fight: no card kinds (the person, Dec 18) */
+.scr-deck .st-b.gone { display: none; }
+/* the settings form's added rows */
+
+/* ---- the reels: a film can on the case board, and the slip after a memory ---- */
+.ws-reel { display: inline-block; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #222 0 4px, #8b857a 5px 6px, #2a2a2a 7px 9px, #8b857a 10px 11px, #222 12px 15px, #6a655c 16px 17px); box-shadow: 0 3px 6px rgba(0,0,0,.8); vertical-align: middle; }
+.watch-slip { position: absolute; right: 28px; bottom: 110px; z-index: 47; display: grid; grid-template-columns: 44px auto; column-gap: 10px; align-items: center; padding: 12px 18px 10px 12px; border: 0; cursor: pointer;
+  background: #e8dfc8 url(/game/paper/index-card.webp) center/cover; color: #141414; rotate: 2deg; box-shadow: 0 12px 20px rgba(0,0,0,.8); text-align: left; animation: ws-in .5s cubic-bezier(.2,1.4,.4,1) both; }
+.watch-slip .ws-reel { grid-row: span 3; width: 44px; height: 44px; animation: ws-spin 3s linear infinite; }
+.watch-slip b { font-family: 'Boston Traffic', monospace; font-size: 26px; letter-spacing: 2px; color: #a3170f; }
+.watch-slip i { font-style: normal; font-family: 'Special Elite', monospace; font-size: 18px; }
+.watch-slip small { font-family: 'Courier Prime', monospace; font-size: 13px; color: #555; }
+.watch-slip:hover { filter: brightness(1.08); translate: 0 -3px; }
+.watch-slip.out { transition: opacity .5s, translate .5s; opacity: 0; translate: 40px 0; }
+@keyframes ws-in { from { translate: 300px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes ws-spin { to { rotate: 360deg; } }
+.reels-can { position: absolute; left: 24px; top: 560px; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 8px 14px 6px 8px; border: 0; cursor: pointer;
+  background: #d9d0bb url(/game/paper/index-card.webp) center/cover; color: #141414; rotate: -2deg; box-shadow: 0 8px 14px rgba(0,0,0,.8); font-family: 'Boston Traffic', monospace; }
+.reels-can b { font-size: 20px; letter-spacing: 2px; } .reels-can i { font-style: normal; font-size: 16px; color: #6b0d08; }
+.reels-can:hover, .reels-can.on { translate: 0 -3px; filter: brightness(1.08); }
+.reels-shade { position: absolute; inset: 0; z-index: 7; background: rgba(0,0,0,.72); }
+.reels-list { position: absolute; left: 340px; top: 110px; z-index: 8; width: 600px; max-height: 500px; overflow-y: auto; padding: 22px 26px; background: #1a1917; border: 2px solid #3a3833; box-shadow: 0 20px 40px rgba(0,0,0,.9); }
+.reels-list h4 { margin: 0 0 14px; font-family: 'Boston Traffic', monospace; font-size: 26px; letter-spacing: 3px; color: #e8dcc4; font-weight: normal; }
+.reel-row { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 8px; padding: 10px 14px 8px; border: 0; cursor: pointer; background: #2a2825; color: #efe6d2; font-family: 'Special Elite', monospace; font-size: 20px; text-align: left; }
+.reel-row:hover, .reel-row:focus-visible { background: #3b3833; }
+.rr-play { width: 0; height: 0; border-left: 16px solid #c2281d; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+.reel-none { font-family: 'Courier Prime', monospace; font-size: 18px; color: #c9c1b0; }

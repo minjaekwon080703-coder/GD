@@ -18,6 +18,7 @@ import './ui/identity.css';
 import './ui/simplify.css';
 import './ui/rewind.css';
 import './ui/bosses.css';
+import './ui/show.css';
 import { startApp } from './ui/app';
 startApp();
 

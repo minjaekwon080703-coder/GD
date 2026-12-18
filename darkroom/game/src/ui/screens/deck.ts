@@ -37,7 +37,7 @@ export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () 
   const cols = Math.max(8, Math.ceil(list.length / 3)), step = cols === 8 ? 134 : (1100 - 120) / (cols - 1);
   const v: Vals = { count: list.length, title: d.title, sub: d.sub, back: on.back, backCls: '' };
   v.cards = list.map((c, n) => {
-    const def = CARDS[c.id]!, side = SIDE[def.side] ?? 'bo', shown = d.tab === 'all' || side === d.tab;
+    const def = CARDS[c.id]!, side = SIDE[def.side] ?? 'bo', shown = !!d.fight || d.tab === 'all' || side === d.tab;
     const col = n % cols, row = Math.floor(n / cols), x = Math.round(172 + col * step), y = 64 + row * 180;
     return {
       v: raw(`<div class="bcard" style="--s:.6">${looseCardHtml(c.id, 60 + n, !!c.up, d.fight, c.finish)}</div>`),
@@ -45,7 +45,8 @@ export function deckHtml(d: DeckShow, on: { tab: (t: DeckTab) => void; back: () 
       cls: (d.deal ? 'fan ' : '') + (shown ? '' : 'out'), aria: def.name + (c.up ? ', upgraded' : ''),
     };
   });
-  for (const t of ['all', 'st', 'in', 'bo'] as DeckTab[]) { v['tc_' + t] = d.tab === t ? 'lit' : ''; v['tab_' + t] = () => on.tab(t); }
+  // Dec 18 (the person): a fight's draw pile and spike show no card kinds (the tabs are for the whole deck on the map)
+  for (const t of ['all', 'st', 'in', 'bo'] as DeckTab[]) { v['tc_' + t] = d.fight ? 'gone' : d.tab === t ? 'lit' : ''; v['tab_' + t] = () => on.tab(t); }
   let shelf = 0;
   const many = d.mems.filter((id) => id !== 'the-negative').length, gap = Math.min(122, (1010 - 190) / Math.max(1, many - 1));
   v.mems = d.mems.map((id) => {

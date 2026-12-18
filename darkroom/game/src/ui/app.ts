@@ -31,7 +31,8 @@ import { holders, stampsNow, ENDINGS, boonCash, boonsFor, newNight, newRun, next
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
-import { backHtml, frontHtml, placeArt, placeOf, testPlace, type Place } from './backdrops';
+import { backHtml, frontHtml, laneNameHtml, placeArt, placeOf, testPlace, type Place } from './backdrops';
+import { ambushBanner, fpGesture, gestureOf, guiltLight, reelsHtml, watchSlip } from './show';
 import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
 import { cardHtml, cardView, setCardHero } from './card';
 import { SIMPLE, plainWords } from '../data/simplify';
@@ -75,7 +76,7 @@ import { stanceOf } from '../data/stances';
 import * as audio from './audio';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
-import { DEFEAT_KEYS, playCrane, playDefeat, playFlashback } from './cut';
+import { DEFEAT_KEYS, playCrane, playDefeat, playFlashback, playReel, reelName } from './cut';
 import { playPhase } from './phase';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
@@ -151,6 +152,8 @@ const ui = {
   sess: null as Session | null,
   sessNo: 0,
   overlay: null as string | null,
+  /** The case board's list of reels is out (Dec 18). */
+  reelsOpen: false,
   /** The hero whose case-file page is open on the select screen. */
   dossier: 'kessler' as 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt',
   /** In the 3D office the blessing is not picked on the call screen: the desk telephone rings and he takes the tip there. */
@@ -282,7 +285,7 @@ function buildSet(key0: string, f: Fight | null): void {
   ui.flying = {};
   if (!f) { setEl.innerHTML = ''; return; } // the title screen is a scene of its own
   const s = backOf(f.kind), at = spot(f), place = ui.sess?.place ?? testPlace(f.kind === 'interrogation');
-  setEl.innerHTML = backHtml(place) + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : johnHero() ? ' is-john' : pruittHero() ? ' is-pruitt' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : johnHero() ? JOHN_SET : pruittHero() ? PRUITT_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
+  setEl.innerHTML = backHtml(place) + (settings.motion && ui.night ? laneNameHtml(place) : '') + `<div class="rig-kessler${rayHero() ? ' is-ray' : noraHero() ? ' is-nora' : johnHero() ? ' is-john' : pruittHero() ? ' is-pruitt' : ''}" id="rig-k">${rayHero() ? RAY_SET : noraHero() ? NORA_SET : johnHero() ? JOHN_SET : pruittHero() ? PRUITT_SET : SET.kessler}</div>` + frontHtml(place) + '<div id="opps"></div>' + (place.id === 'studio' ? s.glow : '') +   // street: they stand on the boards; interrogation: he sits behind the table
     '<div class="onlyfight">' +
     '<div id="clock"><img class="face" src="game/kit/clock-face.webp" alt="">' +
     '<div id="ck-calm"><div id="ck-wedge"></div><div id="ck-calmn"></div></div>' +
@@ -389,7 +392,7 @@ function topHtml(s: Session): string {
   const tag = lighter ? (ui.burning ? 'PICK A CARD' : 'BURN IT') : 'SPENT';
   const place = plain(ENCOUNTERS[f.encounter]?.name ?? f.encounter);
   return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
-    (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand (gone until the fight ends) and draw a fresh one."><img src="game/kit/lighter.webp" alt=""></button>` +
+    (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand. It is out for this fight only (back in your deck afterwards), and you draw a fresh one."><img src="game/kit/lighter.webp" alt=""></button>` +
     '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
     sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag)) +
     '<button class="f-nb" data-act="open" data-what="log" aria-label="Notebook: the turn log" title="Your notebook. Click to read the whole fight, every odds roll included.">' +
@@ -695,7 +698,7 @@ function pilesHtml(f: Fight): string {
   let h = `<button class="pile envelope" data-act="open" data-what="draw" aria-label="Draw pile" title="Your draw pile."><img src="game/kit/envelope.webp" alt=""><span class="n">[${f.draw.length}]</span></button>` +
     `<div class="btnwrap f-dig" data-hero="${heroOf(f.hero)}"><button class="pbtn tiny${f.dug || f.nerve < FIGHT.digNerve || f.outcome ? ' off' : ''}" data-act="f-dig" title="Once a turn: pay ${FIGHT.digNerve} Nerve to draw one more card."><b>DRAW ONE</b><i>${FIGHT.digNerve} NERVE</i></button></div>` +
     matchesHtml(f) + sc('nerve e3', 112, 462, -4, `<small>NERVE</small>[${f.nerve}]`, ` title="Nerve: what you spend to play cards. ${f.maxNerve} each turn."`);
-  if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)"><i>BURNED <b>[${f.burned.length}]</b></i></button>`;
+  if (f.burned.length) h += `<button class="pile sc note bt neg" data-act="open" data-what="burned" style="left:150px;top:692px;transform:rotate(-3deg)" title="Out for this fight only. Back in your deck when it ends."><i>OUT THIS FIGHT <b>[${f.burned.length}]</b></i></button>`;
   h += '<button class="pile spike" data-act="open" data-what="discard" aria-label="Discard pile" title="The spike: your discard pile.">';
   landed.slice(-2).forEach((c, i) => {
     h += `<div class="mini" style="left:${6 + i * 10}px;top:${58 + i * 18}px;transform:rotate(${((c.uid * 37) % 27) - 13}deg) scale(.42)">${cardHtml(cardView(c, f), c.uid, false)}</div>`;
@@ -714,15 +717,8 @@ function pilesHtml(f: Fight): string {
 
 function handHtml(f: Fight, V: View): string {
   if (V.hold || V.over) return '';
-  if (f.kind === 'interrogation') return fpHandHtml(f);
-  // picking cards (Shake it off and the like): the fan opens wide so every name can be read (round 3 playtest)
-  const wide = !!(ui.picking || ui.burning), n = f.hand.length;
-  return f.hand.map((c, i) => {
-    const v = cardView(c, f), p = fpSpot(i, n, wide), q = wide && n > 5 ? pickRows(i, n, FP.bottom - 300, FP.mid - 100) : null;
-    const picked = ui.picking?.picks.includes(c.uid) || ui.picking?.uid === c.uid;
-    return `<button class="f-slot${picked ? ' picked' : ''}" data-act="card" data-uid="${c.uid}" aria-label="${esc(v.name)}"${v.why ? ` title="${esc(v.why)}"` : ''}` +
-      ` style="left:${Math.round(q ? q.x : p.x - 100)}px;top:${q ? q.top : FP.bottom - 300}px;--r:${(q ? 0 : p.r).toFixed(1)}deg;--y:${q ? 0 : p.y}px;z-index:${i + 1}"><div>${cardHtml(v, c.uid, true)}</div><span class="f-char"></span>${f.catPaw === c.uid ? pawHtml() : ''}</button>`;
-  }).join('');
+  // Dec 18 (the person): his hands hold the cards in street fights too, just like in the interrogations
+  return fpHandHtml(f);
 }
 /** Picking from a big hand (round 3): two rows, the first half raised above the second, so no card hides another's name. */
 function pickRows(i: number, n: number, bottom = 412, mid = 532): { x: number; top: number; r: number } {
@@ -792,6 +788,7 @@ function renderFight(s: Session): void {
   put('me', meHtml(s));
   put('piles', pilesHtml(s.fight));
   put('hand', handHtml(s.fight, V)).className = ui.burning || ui.picking ? 'burning' : '';
+  put('amb', s.fight.ambush && s.fight.turn <= 1 && !V.over ? '<div class="amb-tag">AMBUSHED<small>THEY MOVE FIRST</small></div>' : '');
   tickReset(`fight${s.no}`); tickScan(stage, settings.motion); // the numbers move as the turn plays out, not only at its end
 }
 // The hand slides in from the envelope.
@@ -809,7 +806,7 @@ function dealNew(uids: number[], wait: number): void {
     if (settings.motion) { el.classList.remove('deal'); void el.offsetWidth; el.style.setProperty('--d', `${wait + i * 60}ms`); el.classList.add('deal', 'drawn-new'); }
     audio.sfx('draw', { at: (wait + i * 90) / 1000 });
   });
-  if (settings.motion) window.setTimeout(() => tickGain('BURNED ONE, DREW ONE'), wait + 150);
+  if (settings.motion) window.setTimeout(() => tickGain('OUT FOR THIS FIGHT ONLY, DREW ONE'), wait + 150);
 }
 
 // ------------------------------------------------------------ settings, help, tutorial
@@ -860,13 +857,13 @@ const HELP: [string, [string, string][]][] = [
     ['Habit', 'cards stay in play for the rest of the fight.'],
     ['A round clock stamp', 'by the cost means the card also costs that many minutes. A dashed ring means you pay them next turn.'],
     ['Dirty', 'cards (red stain) are cheap and strong. They have a price you can not see yet.'],
-    ['The lighter', '(top left): once per fight, click it, then a card in your hand: that card burns until the fight ends and you draw a fresh one.'],
+    ['The lighter', '(top left): once per fight, click it, then a card in your hand: that card is out for this fight only (it is back in your deck afterwards) and you draw a fresh one.'],
     ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
     ['Skip.', 'Click anywhere to skip an animation.'],
   ]],
   ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
-    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall" and "Peaceful Desolation" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
+    ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall", "Peaceful Desolation", "Dark Fog", "Hidden Agenda", "Interloper", "Investigations", "Unanswered Questions" and "Volatile Reaction" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
     ['Sound effects:', 'recordings shared on Freesound.org under CC0 (public domain) by roofusj, Walter_Odington, I.fekry, Splashdust, eyesonlegs, keweldog, Nicolas4677, romeoplank, SomeoneCool15, 15GKovacovaJulie, abyeditsound, daytripper, Stefan021, robotjay, pakasit21, cognito perceptu, ftpalad and JarredGibb. Trimmed and levelled for the game.'],
     ['Photos:', 'The darkroom enlarger: "Enlarger, photographic (AM 650293-1)", Auckland War Memorial Museum, CC BY 4.0, via Wikimedia Commons; cut out and toned for the game. The developing tray: Eastman Kodak Company, public domain. The case folder: "Manila folder" by allispossible.org.uk, CC BY 2.0. Ceilings: pressed tin at Antrim House by Pseudopanax, public domain; water-stained ceiling by Tomwsulcer, CC0. Handcuffs: "Handcuffs with black background" by JobsForFelonsHub, CC BY 2.0, via Flickr. The Deacon\u2019s safe: "Old Safe" by scotted400, CC BY 2.0, via Flickr. Cursors: "Pen, dip (AM 1982.39-1)" and "Revolver, cartridge (AM 1982.80-2)", Auckland War Memorial Museum, CC BY 4.0; "Wooden pencils sharpened with knife" by PoetVeches, CC BY-SA 4.0. All via Wikimedia Commons, cut out and toned for the game.'],
     ['Flashback photos:', '"Sinop Prison visitors boxes" by Dosseman, CC BY-SA 4.0; "Morgue" by P.J.L Laurens, CC BY-SA 3.0; "Park bench and street light on a fresh snowy night" by Nenad Stojkovic, CC BY 2.0; the rest public domain or no known restrictions. All via Wikimedia Commons, cropped and toned for the game.'],
@@ -1045,7 +1042,7 @@ function deckOverlay(): string {
   if (o === 'n-deck' && n) d = { title: 'THE DECK', sub: '[TONIGHT]', cards: n.deck, fight: null };
   else if (o === 'draw' && f) d = { title: 'DRAW PILE', sub: '[NOT IN ORDER]', cards: f.draw, fight: f };
   else if (o === 'discard' && f) d = { title: 'THE SPIKE', sub: '[PLAYED]', cards: f.discard, fight: f };
-  else if (o === 'burned' && f) d = { title: 'BURNED', sub: '[GONE THIS FIGHT]', cards: f.burned, fight: f };
+  else if (o === 'burned' && f) d = { title: 'OUT THIS FIGHT', sub: '[BACK IN YOUR DECK WHEN IT ENDS]', cards: f.burned, fight: f };
   if (!d) { deckSeen = ''; return ''; }
   const deal = deckSeen !== o && settings.motion;
   deckSeen = o!;
@@ -1072,6 +1069,7 @@ function pauseOverlay(view: PauseView): string {
       if (key === 'motion') settings.motion = value < 2;
       if (key === 'full') fullScreen(value === 0);
       if (key === 'tsize') setTextLevel(value);
+      if (key === 'tick') audio.setTick(value === 0);
       if (key === 'music' || key === 'sound') audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
       saveSettings();
     },
@@ -1123,7 +1121,7 @@ function overlayHtml(): string {
     const k = Number(new URLSearchParams(window.location.search).get('clues') ?? 0);
     const mems = [...(ui.night ? ui.night.run.memories : []), ...['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'not-so-small'].slice(0, k)];
     const close = (): void => { ui.overlay = null; if (ui.caseUi.done && ui.caseUi.who !== 'him') ui.caseUi = newCaseUi(); }; // a wrong board comes down for another try
-    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night);
+    return caseHtml(mems, ui.night ? ui.night.run.loop : 1, ui.caseUi, close, ui.night?.run.accused === 'him', (who) => { nightDo({ t: 'accuse', who: who === 'him' ? 'him' : who }); }, ui.night?.run.leads ?? {}, ui.night ? holders(ui.night.run) : undefined, ui.night?.run.loose ?? []) + sideCardHtml(ui.night) + owedCardHtml(ui.night) + reelsHtml(ui.night?.run.reels ?? [], ui.reelsOpen, (id) => reelName(id, cardName));
   }
   if (o === 'select') return selectHtml(othersOpen());
   if (o === 'dossier') return dossierHtml(ui.dossier, othersOpen());
@@ -1218,6 +1216,8 @@ const FIGHT_MUSIC: Record<string, audio.Track> = {
 };
 /** The places' own music. */
 const STOP_MUSIC: Record<string, audio.Track> = { jazz: 'club', pub: 'pub', diner: 'radio', chapel: 'chapel', hotel: 'hotel', pawn: 'pawnradio' };
+/** Street fights by where they happen (Dec 18): each lane its own theme. The bar, the pier and the stage keep theirs. */
+const LANE_MUSIC: Record<string, audio.Track> = { docks: 'lanedocks', downtown: 'lanedowntown', hills: 'lanehills', market: 'lanemarket' };
 const HERO_MUSIC: Record<string, audio.Track> = { kessler: 'docks', ray: 'ray', nora: 'nora', john: 'john', pruitt: 'pruitt' };
 const POUR_ENDINGS: ReadonlySet<string> = new Set(['new-fixer', 'erased', 'silenced', 'burned']);
 /** What should be heard now (Sound.md): the score on the map and in fights, the place's own music indoors, the rain all night. */
@@ -1228,7 +1228,9 @@ function soundScene(): audio.Scene {
   const clock = n ? n.clock : 0;
   if (ui.screen === 'fight' && ui.sess) {
     const over = !!ui.sess.fight.outcome && !ui.lag;
-    const own = FIGHT_MUSIC[ui.sess.fight.encounter];
+    const enc = ui.sess.fight.encounter, src = n && n.mode.m === 'fight' ? n.mode.src : '';
+    // Dec 18 (the person): every suspect and boss its own theme (the random nobody too), and every street lane its own
+    const own = FIGHT_MUSIC[enc] ?? (src === 'killer' ? 'killer' : enc.startsWith('nobody-') ? 'nobody' : ui.sess.fight.kind === 'street' ? LANE_MUSIC[ui.sess.place.id] : undefined);
     return { music: over ? null : own ?? (ui.sess.fight.kind === 'interrogation' ? 'grill' : 'street'), rain: ui.sess.place.kind === 'room' ? 'in' : 'out', clock, tick: !over, hiss: false };
   }
   if (n && n.mode.m === 'stop') {
@@ -1255,7 +1257,7 @@ function drawScreen(): void {
   // Dec 18: it no longer waits for a reward screen or anything else to close; only dawn and an ending come before it.
   if (craneDue && ui.night && !ui.dawn && !ui.night.ending) {
     const w = craneDue, nm = ui.night.mode, caught = nm.m === 'stop' && nm.s.kind === 'waterfront' && nm.s.who.includes('nobody');
-    craneDue = ''; ui.night.craneSeen = true; playCrane(w, () => render(), caught ? ui.night.run.hero ?? 'kessler' : undefined);
+    craneDue = ''; ui.night.craneSeen = true; craneScene(w, () => render(), caught ? ui.night.run.hero ?? 'kessler' : undefined);
   }
   const s = ui.sess;
   const cover = coverHtml();
@@ -1275,7 +1277,7 @@ function drawScreen(): void {
     setEl.style.setProperty('--torn', nm?.m === 'fight' && nm.src === 'final' && boss ? (nm.stage * 3 + (1 - Math.max(0, boss.hp) / boss.maxHp) * 3).toFixed(2) : '0');
     setEl.className = over ? 'dim' : '';
     if (over) {
-      for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand']) put(name, '');
+      for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand', 'amb']) put(name, '');
       if (fxEl.firstChild) { fxEl.innerHTML = ''; ui.flying = {}; } // no stamps left hanging over the result
       syncOpps(s.fight, null, false);
       put('screen', resultHtml(s));
@@ -1292,11 +1294,12 @@ function drawScreen(): void {
   } else {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
-    for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand']) put(name, '');
+    for (const name of ['top', 'fcat', 'opp', 'me', 'piles', 'hand', 'amb']) put(name, '');
     put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow, ui.endF) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) + boonSlipsHtml(ui.night) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
+  guiltLight(stage, !!fight || cover?.[0] === 'stops'); // the red safelight flickers in fights, interrogations and stops too (Dec 18)
   put('over', ui.screen === 'night' && ui.night && cover && !ui.dawn ? nightOverHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : '');
   // a counter's page and the reward screen can have a line too (the dictionary's words, Dec 18); other covers can't
   tutorCheck(ui.night, ui.screen !== 'night' || ui.overlay ? null : ui.dawn ? (ui.night?.mode.m === 'over' ? 'dawn' : null) : cover && cover[0] !== 'stops' && cover[0] !== 'reward' ? null : 'night', () => render());
@@ -1492,6 +1495,14 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       landAt = actAt + kMove.land;
       const k = kMove, neg = !!ev.ghost || def.type === 'echo';
       at(actAt, () => kplay(k, neg));
+      // first person across a table: his own hand shows what the card did (the person, Dec 18)
+      if (f.kind === 'interrogation' && !ev.ghost) {
+        const g = gestureOf(typeIn(def, f.kind), !!def.dirty), foeKey = (targetOf(f) ?? f.enemies.find((e) => !e.gone))?.key;
+        if (g && foeKey != null) {
+          const [gx, gy] = stampAt(f, foeKey), art = cardView({ uid: 0, id: ev.id }, f).art ?? null, sheId = foe(foeKey)?.def ?? '';
+          at(actAt + 420, () => fpGesture(fxEl, stage, g, gx, gy, art, SHE.has(sheId))); // once the played card has lifted away
+        }
+      }
     } else if (ev.t === 'dmg') {
       const t = Math.max(landAt, cursor) + hits * 230, n = hits++, [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
       at(t, () => {
@@ -1637,14 +1648,19 @@ if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__drRewa
 const CLUE_TAG: Record<string, string> = { 'how-i-did-it': 'Means', 'why-i-did-it': 'Motive', 'when-i-did-it': 'Opportunity', 'the-negative': 'The Negative' };
 const SHE = new Set<string>(['vivian']);
 /** A fight in a night is over: hand it to the night's rules, and set up the screen that shows what it gave. */
+/** The card the lighter burned this fight: it is only out until the fight ends (the person, Dec 18). */
+let litCard: string | null = null;
 function settle(): void {
   const s = ui.sess!, n0 = ui.night!, f = s.fight, r = fightResult(f);
+  if (litCard) { const back = litCard; litCard = null; window.setTimeout(() => tickGain(`BACK IN YOUR DECK: ${back.toUpperCase()}`), 400); }
   const src = n0.mode.m === 'fight' ? n0.mode.src : 'street';
   const street = f.kind === 'street';
   if (!nightDo({ t: 'endFight' })) return;
   const n = ui.night!;
   if (n.mode.m === 'over') return; // six o'clock came first
   const mems = n.run.memories.filter((m) => !n0.run.memories.includes(m));
+  for (const m of mems) addReel(`mem:${m}`);
+  if (mems.length) { const m = mems[0]!; window.setTimeout(() => watchSlip(stage, `A MEMORY: ${cardName(m).toUpperCase()}`, () => watchReel(`mem:${m}`)), 900); }
   const prize = mems.find((m) => CLUE_TAG[m]) ?? null;
   const walked = r.outcome === 'walked' || (r.outcome === 'knockedOut' && !street);
   const heat = n.heat - n0.heat, cashGain = n.cash - n0.cash;
@@ -1657,7 +1673,11 @@ function settle(): void {
   if (r.outcome === 'won' && !r.paidOff && settings.motion) {
     const who = f.encounter.startsWith('nobody-') ? 'nobody' : f.encounter === 'deacon-back' ? 'deacon' : f.encounter === 'shaw-patrol' ? 'shaw' : f.encounter;
     const art = placeArt(s.place);
-    if (DEFEAT_KEYS.includes(who) && who !== 'shaw' || f.encounter === 'shaw-patrol') playDefeat(who, art.room || art.place, [street ? '[WON]' : '[BROKE]', ...(prize ? ['[A CLUE]'] : [])], () => render());
+    if (DEFEAT_KEYS.includes(who) && who !== 'shaw' || f.encounter === 'shaw-patrol') {
+      const bg = art.room || art.place;
+      if (!(ui.night?.run.reels ?? []).some((x) => x.startsWith(`down:${who}:`))) addReel(`down:${who}:${bg}`);
+      playDefeat(who, bg, [street ? '[WON]' : '[BROKE]', ...(prize ? ['[A CLUE]'] : [])], () => render());
+    }
   }
   ui.after = {
     place: s.place, stamp, none: r.outcome !== 'won', stand: r.outcome === 'knockedOut' && street,
@@ -1907,8 +1927,18 @@ function craneMidFight(): void {
   n.craneSeen = true; craneDue = '';
   const src = (n.mode as { src?: string }).src, pier = src === 'nobody' || src === 'killer';
   audio.sfx('bell', { vol: 1.3 }); // the same one bell as on the map
-  playCrane(pier ? 'right in front of you' : 'wherever you are', () => render());
+  craneScene(pier ? 'right in front of you' : 'wherever you are', () => render());
 }
+// ---- the reels (Dec 18): every cut scene seen this case can be watched again from the case board
+function addReel(id: string): void {
+  const n = ui.night; if (!n) return;
+  const list = (n.run.reels ??= []);
+  if (!list.includes(id)) list.push(id);
+}
+const cardName = (id: string): string => CARDS[id]?.name ?? id;
+function craneScene(where: string, done: () => void, caughtBy?: string): void { addReel(caughtBy ? `crane:${caughtBy}` : 'crane'); playCrane(where, done, caughtBy); }
+function flashScene(hero: string, k: number, give: string[], done: () => void): void { addReel(`fb:${hero}:${Math.max(1, Math.min(3, k))}`); playFlashback(hero, k, give, done); }
+function watchReel(id: string): void { playReel(id, cardName, () => render()); }
 /** A data-hero attribute as one of the five heroes (Kessler for anything else). */
 const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => (h === 'ray' || h === 'nora' || h === 'john' || h === 'pruitt' ? h : 'kessler');
 
@@ -1930,6 +1960,8 @@ function nightDo(action: NightAction): boolean {
       ui.screen = 'fight';
       ui.overlay = null; ui.choice = null; ui.burning = false; ui.picking = null; ui.target = null; ui.nerveShown = null; ui.tut = null;
       ui.dealNext = true;
+      // an ambush says so, loud (the person, Dec 18: "make it clear that it's an ambush")
+      if (n.fight.ambush) { const who = ENCOUNTERS[n.fight.encounter]?.name ?? n.fight.enemies[0]?.name ?? 'Somebody'; window.setTimeout(() => ambushBanner(stage, who), 250); }
     } else if (ui.sess) { ui.sess.fight = n.fight; record(step.events); }
   } else {
     ui.sess = null; ui.screen = 'night';
@@ -1965,7 +1997,7 @@ function nightDo(action: NightAction): boolean {
     if (craneDue && n.mode.m === 'fight') {
       const src = (n.mode as { src?: string }).src, pier = src === 'nobody' || src === 'killer';
       const w = pier ? 'right in front of you' : craneDue;
-      craneDue = ''; n.craneSeen = true; playCrane(w, () => render(), pier ? n.run.hero ?? 'kessler' : undefined);
+      craneDue = ''; n.craneSeen = true; craneScene(w, () => render(), pier ? n.run.hero ?? 'kessler' : undefined);
     }
     else if (!before.craneSeen) { ui.nui.crane = true; setTimeout(() => { ui.nui.crane = false; if (ui.screen === 'night') render(); }, 4200); }
   }
@@ -2012,6 +2044,7 @@ function act(action: FightAction, slotOf: Slot | null): boolean {
     if (p2) window.setTimeout(() => playPhase(turned.name, p2.line, [...new Set(turned.cycle ?? [])].map((id) => turned.moves.find((m) => m.id === id)?.name ?? id), !!def.she, () => render()), settings.motion ? 700 : 0);
   }
   if (action.t === 'lighter') {
+    litCard = CARDS[res.events.find((e) => e.t === 'burn')?.id ?? '']?.name ?? null; // it comes back after the fight (Dec 18)
     audio.sfx('lighter'); audio.sfx('burn', { at: 0.35 }); flyCard(slotOf, 'burn');
     // burn one, draw one: once the fire has the old card, a fresh one slides in from the envelope (held.ts, Dec 18)
     const drawn = res.events.flatMap((e) => (e.t === 'draw' ? e.cards : []));
@@ -2186,7 +2219,7 @@ function onClick(ev: MouseEvent): void {
       // the Flashback plays as a cut scene (cut.ts); the night goes on underneath once it's over
       // the waterfront at 3:15: the fight comes first, the cut scene of Crane after it (playtest Dec 13, round 2)
       if (ok && d.do === 'wait' && ui.night?.mode.m === 'stop' && ui.night.mode.s.who.includes('nobody')) nightDo({ t: 'stop', do: 'question', id: 'nobody' });
-      if (ok && d.do === 'relive' && ui.night) { const n = ui.night; playFlashback(n.run.hero ?? 'kessler', n.run.nerveBonus, [`[+1 NERVE]`, `[${NIGHT.flashbackMinutes} MIN]`], () => render()); }
+      if (ok && d.do === 'relive' && ui.night) { const n = ui.night; flashScene(n.run.hero ?? 'kessler', n.run.nerveBonus, [`[+1 NERVE]`, `[${NIGHT.flashbackMinutes} MIN]`], () => render()); }
       break;
     }
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
@@ -2365,6 +2398,13 @@ function onClick(ev: MouseEvent): void {
       else { ui.burning = !ui.burning; if (ui.burning) audio.sfx('lighter'); } // the lid flicks open and it lights
       break;
     case 'stance': if (s && el.dataset.s) act({ t: 'stance', s: el.dataset.s as Stance }, null); break;
+    case 'reels': ui.reelsOpen = !ui.reelsOpen; break;   // the case board's film can (Dec 18)
+    case 'reel': if (el.dataset.id) { ui.reelsOpen = false; watchReel(el.dataset.id); } break;
+    case 'form-set': { // the settings rows added after the board (Dec 18): CLOCK TICK
+      const k = el.dataset.k as keyof FormSet, v = Number(el.dataset.v);
+      if (k in settings.form && Number.isInteger(v)) { settings.form[k] = v; if (k === 'tick') audio.setTick(v === 0); saveSettings(); }
+      break;
+    }
     case 'end': ui.burning = false; ui.picking = null; if (s) act({ t: 'end' }, null); break;
   }
   render();
@@ -2378,6 +2418,7 @@ export function startApp(): void {
     loadSettings();
     settings.form.tsize = 0; setTextLevel(0); startTextFit(); // TEXT SIZE: no text under the floor (textfit.ts)
     audio.setLevels(settings.music ? settings.form.music : 0, settings.sfx ? settings.form.sound : 0);
+    audio.setTick(settings.form.tick !== 1); // CLOCK TICK (Dec 18)
     // browsers keep sound off until the first click or key press
     for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => audio.unlock(), { capture: true });
     // a click while a line is typing shows it whole

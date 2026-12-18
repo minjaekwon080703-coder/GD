@@ -45,6 +45,17 @@ Added December 11, 2026 (same artist, same license, same credit line). These tra
 | `music/pack-places.mp3` | Rains Will Fall | the endings (the downpour ones pour) | https://incompetech.com/music/royalty-free/ (search "Rains Will Fall") |
 | `music/pack-places.mp3` | Peaceful Desolation | the Confession ending | https://incompetech.com/music/royalty-free/ (search "Peaceful Desolation") |
 
+Added December 18, 2026 (same artist, same license, same credit line), packed into `music/pack-lanes.mp3` the same way (`pack.py SRC OUT lanes`).
+
+| Pack | Track | Used for | Source |
+|---|---|---|---|
+| `music/pack-lanes.mp3` | Dark Fog | street fights in the docks lane | https://incompetech.com/music/royalty-free/ (search "Dark Fog") |
+| `music/pack-lanes.mp3` | Hidden Agenda | street fights downtown | https://incompetech.com/music/royalty-free/ (search "Hidden Agenda") |
+| `music/pack-lanes.mp3` | Interloper | street fights in the hills | https://incompetech.com/music/royalty-free/ (search "Interloper") |
+| `music/pack-lanes.mp3` | Investigations | street fights on market street | https://incompetech.com/music/royalty-free/ (search "Investigations") |
+| `music/pack-lanes.mp3` | Unanswered Questions | the random nobody's interrogation | https://incompetech.com/music/royalty-free/ (search "Unanswered Questions") |
+| `music/pack-lanes.mp3` | Volatile Reaction | the killer's tail (after the pier) | https://incompetech.com/music/royalty-free/ (search "Volatile Reaction") |
+
 ## Sound effects: Freesound.org, all CC0 (public domain)
 
 | File | Original | By | Used for | Source |

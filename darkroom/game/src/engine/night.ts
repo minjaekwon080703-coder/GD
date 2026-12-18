@@ -55,6 +55,8 @@ import { LOYALTY_MOVES, RAY_ARRIVE, RAY_CAST, RAY_F2F_LOST, KESSLER_F2F_OPENER, 
 /** What carries over from loop to loop. */
 export interface Run {
   loop: number;
+  /** Cut scenes seen this case, to watch again from the case board (Dec 18): 'fb:<hero>:<k>', 'crane', 'crane:<hero>', 'mem:<card id>'. */
+  reels?: string[];
   /** One world: whose cards have turned up in a tough's pockets this run. */
   pockets?: Hero[];
   /** Max Nerve gained at Flashbacks (0 to 3). */

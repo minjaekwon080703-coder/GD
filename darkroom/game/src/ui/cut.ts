@@ -203,6 +203,72 @@ export function playFlashback(hero: string, k: number, give: string[], done: () 
   open();
 }
 
+// ---------- Dec 18 (the person): memories as cut scenes, and every scene watched again from the case board ----------
+// A memory is shown where it came back to him: the prints of the Flashback and the stops' prints, his own words typed under.
+const MEMORY_SCENES: Record<string, Shot[]> = {
+  'why-i-did-it': [
+    { place: 'THE COURIER, LARK’S DESK', bg: STREET, pan: 'in', pos: '40% 45%', bits: [[NOTEBOOK, 'left:34%;top:52%;width:16%;rotate:-6deg', 'slide'], [ENVELOPE, 'left:54%;top:56%;width:10%;rotate:8deg']],
+      line: 'Edmund’s desk at the Courier. Three typed pages, and my name on every one of them.' },
+    { place: 'THE COURIER, LARK’S DESK', bg: STREET, pan: 'out', pos: '60% 50%', bits: [[HAND, 'left:30%;top:44%;width:22%;rotate:-10deg', 'pocket']],
+      line: 'Lark was writing about me. That’s why. That was always why.' },
+  ],
+  'how-i-did-it': [
+    { place: 'MOREAU’S STUDIO', bg: STUDIO_FB, pan: 'in', pos: '50% 50%', bits: [[SAFE, 'left:12%;top:8%;width:14%', 'glow'], [ENLARGER, 'left:62%;top:0;width:18%'], [TRAY, 'left:30%;top:62%;width:26%']],
+      line: 'The safelight on. Moreau with the paste and the blade, two prints on the bench.' },
+    { place: 'MOREAU’S STUDIO', bg: STUDIO_FB, pan: 'in', pos: '30% 60%', bits: [[HAND, 'left:44%;top:36%;width:22%;rotate:-16deg', 'set'], [SAFE, 'left:12%;top:8%;width:14%', 'glow']],
+      line: 'I held the lamp while he pasted. My hand. Steady as you like.' },
+  ],
+  'when-i-did-it': [
+    { place: 'ACROSS FROM THE COURIER', bg: STREET, pan: 'r', pos: '30% 40%', bits: [[PHONE, 'left:14%;top:44%;width:18%;rotate:-10deg'], [MAN, 'left:58%;top:8%;width:4%;opacity:.8;filter:brightness(1.8)', 'sway']],
+      line: 'The booth across the street from the Courier. Rain on the glass.' },
+    { place: 'ACROSS FROM THE COURIER', bg: STREET, pan: 'l', pos: '60% 50%', bits: [[MAN, 'left:44%;top:30%;width:8%', 'walk'], [CLOCK, 'left:70%;top:8%;width:12%']],
+      line: 'I wasn’t waiting for a cab. I was waiting for him to come out.' },
+  ],
+  'the-negative': [
+    { place: 'THE HILL STREET, THE REAL PRINT', bg: HILL, pan: 'in', pos: '50% 40%', hole: true, filled: true, bits: [[LAMP, 'left:44%;top:-6%;width:11%'], [MAN, 'left:38%;top:30%;width:9%'], [HAT, 'left:47.6%;top:15%;width:9.5%', 'fill']],
+      line: 'The negative. The man under the lamp with Edmund. The coat, the hat. Mine.' },
+  ],
+};
+/** A caught lie's memory: where the suspect sits, and what the lie was. */
+const LIE_PLACE: Record<string, [string, string, string]> = {
+  'not-so-small': ['game/map/print-studio.webp', 'MOREAU’S STUDIO', 'Moreau’s small lie, caught. It wasn’t small.'],
+  'alibi-in-pieces': ['game/map/print-courier.webp', 'THE COURIER BUILDING', 'Whitcomb’s alibi, in pieces on the table between us.'],
+  'not-a-good-man': ['game/map/print-hotel-bar.webp', 'THE HOTEL BAR', 'Vivian said he was a good man. She knew better. So did I.'],
+  'too-smooth': ['game/map/print-courier.webp', 'THE COURIER BUILDING', 'Too smooth. Nobody remembers a night that well unless he rehearsed it.'],
+  'sermon-on-motive': ['game/map/print-chapel.webp', 'THE CHAPEL', 'The Deacon’s sermon on why. He was preaching at me.'],
+  'sermon-on-means': ['game/map/print-chapel.webp', 'THE CHAPEL', 'The Deacon’s sermon on how. He knew whose hands.'],
+  'sermon-on-opportunity': ['game/map/print-chapel.webp', 'THE CHAPEL', 'The Deacon’s sermon on when. He had the hour right.'],
+  'nobody-home': ['game/map/print-waterfront.webp', 'THE WATERFRONT', 'Home all night, he said. Nobody was home.'],
+};
+const memoryShots = (id: string, name: string): Shot[] => {
+  if (MEMORY_SCENES[id]) return MEMORY_SCENES[id]!;
+  const [bg, place, line] = LIE_PLACE[id] ?? ['game/map/print-flashback.webp', 'A MEMORY', `${name}. It comes back now, clear as a print.`];
+  return [{ place, bg, pan: 'in', pos: '50% 50%', bits: [[HAND, 'left:30%;top:46%;width:22%;rotate:-8deg', 'slide']], line }];
+};
+/** What a reel is called on the case board's shelf. */
+export function reelName(id: string, cardName: (id: string) => string): string {
+  const [k, a, b] = id.split(':');
+  if (k === 'fb') return `FLASHBACK ${b}`;
+  if (k === 'crane') return a ? 'CRANE, AND THE CATCH' : 'CRANE AT 3:15';
+  if (k === 'mem') return cardName(a!).toUpperCase();
+  if (k === 'down') return `${DOWN[a!]?.title ?? a!.toUpperCase()} GOES DOWN`;
+  return id.toUpperCase();
+}
+/** Watch a scene again (from the case board, or right after a memory came back). */
+export function playReel(id: string, cardName: (id: string) => string, done: () => void): void {
+  const [k, a, b] = id.split(':');
+  if (k === 'fb') { playFlashback(a!, Number(b) || 1, ['[WATCHED AGAIN]'], done); return; }
+  if (k === 'crane') { playCrane('on the waterfront', done, a || undefined); return; }
+  if (k === 'down') { playDefeat(a!, id.split(':').slice(2).join(':'), ['[WATCHED AGAIN]'], done); return; }
+  if (k === 'mem') {
+    shots = memoryShots(a!, cardName(a!)); beats = []; seen = 0; header = '[A MEMORY]'; title = 'MEMORY'; strip = false;
+    at = 0; gave = [`[${cardName(a!).toUpperCase()}]`]; after = done;
+    open();
+    return;
+  }
+  done();
+}
+
 function open(): void {
   const stage = document.getElementById('stage');
   if (!stage) { after?.(); return; }
