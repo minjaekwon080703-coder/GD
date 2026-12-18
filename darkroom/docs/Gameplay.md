@@ -940,7 +940,7 @@ All switches live in `game/src/data/simplify.ts` (SIMPLE flags; tests turn them 
 
 ## Dirty prices (Dec 18)
 
-Dirty cards still add hidden Guilt. Each one now also has a price you can see, stamped in red on its picture and paid as soon as you play it. There are only three kinds: minutes, Nerve next turn, and Heat.
+Dirty cards still add hidden Guilt. Each one now also has a price you can see, written at the end of its rules text and paid as soon as you play it. There are only three kinds: minutes, Nerve next turn, and Heat.
 
 | Card | Price |
 | --- | --- |
@@ -959,4 +959,4 @@ Dirty cards still add hidden Guilt. Each one now also has a price you can see, s
 | No witnesses | Heat +1 |
 | Envelope | none (it already costs the clue) |
 
-Heat is on the 0 to 5 meter, and as before nothing raises it on loop 1. Free Dirty cards (from the cat or the old self, or with No witnesses) cost no Nerve, but they still have their price. Code: CardDef timeCost / shakes / heatCost / tick; the stamp is dirtyPrice() in ui/card.ts.
+Heat is on the 0 to 5 meter, and as before nothing raises it on loop 1. Free Dirty cards (from the cat or the old self, or with No witnesses) cost no Nerve, but they still have their price. Code: CardDef timeCost / shakes / heatCost / tick; the price line is dirtyPrice() in ui/card.ts, added to the text by cardView.

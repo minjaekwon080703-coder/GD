@@ -34,7 +34,7 @@ export interface CardV {
   id: string; uid: number; name: string; cost: string; less: boolean; type: string;
   paper: 'news' | 'file' | 'photo' | 'silver' | 'bone'; mode: 'torn' | 'cut' | 'half';
   tag: string | null; keywords: string[]; textHtml: string; long: boolean;
-  dirty: boolean; time: number; borrowed: number; /** A Dirty card's price lines (Dec 18), stamped in red on its picture. */ price: string[]; up: boolean; locked: boolean; junk: boolean;
+  dirty: boolean; time: number; borrowed: number; /** A Dirty card's price lines (Dec 18), written at the end of its rules text. */ price: string[]; up: boolean; locked: boolean; junk: boolean;
   /** A card that feeds the hero's danger (Nora's Blackmail, Pruitt's Billable, John's Drink, Ray's Word, Kessler's borrowed time): red outline. */
   risk?: boolean;
   usable: boolean; playable: boolean; why: string | null; art: string | null;
@@ -69,15 +69,16 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
-  const textHtml = esc(text0).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
+  const price = dirtyPrice(def), text1 = price.length ? `${text0}. ${price.join('. ')}` : text0;
+  const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
     id: def.id, uid: c.uid, name: sit ? sit.name.charAt(0) + sit.name.slice(1).toLowerCase() : plainWords(def.name), cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
     type: plainWords(TYPE_NAME[f ? typeIn(def, f.kind) : def.type]), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
-    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text).length > 78,
-    dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price: dirtyPrice(def), borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
+    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
+    dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: def.sit ? `cards/card-${SIT_ART[def.sit]}.webp` : HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
@@ -238,7 +239,6 @@ function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
   // Double-exposed: a second positive, offset, over the first (never a negative).
   if (v.finish === 'double' && v.art) pic += `<img class="ph ph2" src="${v.art}" alt="">`;
   if (v.finish === 'fog') pic += '<span class="cd-fog"></span>';
-  if (v.price.length) pic += `<span class="cd-price" title="The price of playing it dirty">${v.price.map((x) => `<b>${esc(x)}</b>`).join('')}</span>`;
   if (v.tag) pic += `<span class="cd-clue">[${esc(v.tag.toUpperCase())}]</span>`;
   h += `<div class="cd-win"${framed ? ` style="transform:rotate(${(r() * 3 - 1.5).toFixed(1)}deg)"` : ''}>` +
     (framed ? '<div class="cd-print"></div>' : '') + `<div class="cd-pic">${pic}</div>` + (framed ? '<div class="cd-tape"></div>' : '') + '</div>';
@@ -261,10 +261,10 @@ function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
 export function dirtyPrice(def: CardDef): string[] {
   if (!def.dirty) return [];
   const out: string[] = [];
-  if (def.timeCost) out.push(`-${def.timeCost} MIN`);
-  if (def.tick) out.push(`-${def.tick} MIN A TURN`);
-  if (def.shakes) out.push(`-${def.shakes} NERVE NEXT TURN`);
-  if (def.heatCost) out.push(`HEAT +${def.heatCost}`);
+  if (def.timeCost) out.push(`Costs ${def.timeCost} minutes`);
+  if (def.tick) out.push(`Costs ${def.tick} minutes every turn`);
+  if (def.shakes) out.push(`${def.shakes} less Nerve next turn`);
+  if (def.heatCost) out.push(`Heat +${def.heatCost}`);
   return out;
 }
 
