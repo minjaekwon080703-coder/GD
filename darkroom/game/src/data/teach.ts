@@ -40,7 +40,7 @@ export const TEACH_NIGHT: TeachLine[] = [
   T('precinct', 'Precinct', 'phone', 'You’ve made your accusation. After a quarter past three the precinct is open to you. Walk in and tell it. How it ends depends on what you carry in.'),
   T('loop', 'Loop and loop limit', 'phone', 'Same night, Walter. Same city, a little meaner. You get nine of these. If the ninth one ends with nothing settled, it ends without you.'),
   T('reward', 'Rewards (after a fight)', 'kessler', 'Something off him worth keeping. One of three, and I have to take one. The paper says how rare: newsprint, case file, photo, silver.'),
-  T('dawn', 'Dawn and the reset', 'phone', 'Six. The deck goes back to the twelve you started with. Cash, Heat, keepsakes and pockets go. What stays: what you remember, the board, the nerve the flashback gave you, the card you keep, and what you’ve done.'),
+  T('dawn', 'Dawn and the reset', 'phone', 'Six. The deck goes back to the twelve you started with. Cash, Heat and pockets go. What stays: what you remember, the board, the nerve the flashback gave you, the card you keep, the keepsakes in your coat, and what you’ve done.'),
   T('sides', 'Side cases', 'phone', 'Clippings on your desk this morning. Pin one and it’s a side case. Small trouble, but whoever you help owes you a favor, every night after.'),
 ];
 

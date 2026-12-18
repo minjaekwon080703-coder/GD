@@ -4,7 +4,7 @@
 import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { boonCash, boonsFor, canKeepDead, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
+import { boonCash, boonsFor, canKeepDead, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
 import { PRUITT_OPENING } from '../../data/pruitt-lines';
 import { CARDS, STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
@@ -12,6 +12,7 @@ import { loyaltyTier } from '../../data/ray-night';
 import { COUNTING_ROOM, DEACON_DAWN, LEDGER_LINES, PRAYER } from '../../data/nora-lines';
 import { UNDERTOW, undertowTier } from '../../data/nora-night';
 import { looseCardHtml } from '../card';
+import { KEEP_ART, keepName } from './reward';
 import { placeArt, type Place } from '../backdrops';
 import { BOARD } from '../boards.gen';
 import { printOf } from '../night';
@@ -212,7 +213,7 @@ function heroCallFor(n: Night, loop: number): { text: string; hint: string } {
 }
 
 const HILL = ['blobs/65f9ea65b5de1617a65f44706f9ae3b2.webp', 'blobs/d8b13788663939c71e9855c82e213459.webp'] as const;
-const FRAME = 197.6;
+const FRAME = 290; // a frame and its gap (rewind.css, Dec 18: bigger strip)
 
 /** The night as film frames: each stop walked to, with its time on the film edge. */
 function frames(n: Night): { html: string; count: number } {
@@ -244,7 +245,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
     phSix: d.ph === 'six' || d.ph === 'keep', phReel: d.ph === 'reel', phTitle: d.ph === 'title', phCall: d.ph === 'call', phMap: false,
     placeSrc: street ? art.place : HILL[0], groundSrc: street ? art.ground : HILL[1], showClip: d.ph !== 'keep', koStamp: false, lidCls: '',
     hd: 180, md: 0, clockStamp: '[6:00 A.M.]', reelFast: d.fast ? 'fast' : '',
-    frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 784), reelTo: 510,
+    frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 900), reelTo: 440,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
     typed: d.boon?.picking ? '' : typed, curOn: !d.boon?.picking && !(d.boon?.show && !d.boon.pick), recCls: d.rec, recSrc: CALL_HAND[n.run.hero ?? 'kessler'] ?? CALL_HAND.kessler, showPlace: false, callTime: '[10:00 P.M.]',
     choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor(n.run.guilt).map((b, i, all) => ({
@@ -257,7 +258,11 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
   // once the last word is typed the cursor turns into the continue mark: Enter or a click hangs up
   const waiting = d.ph === 'call' && d.n >= d.text.length && d.rec !== 'down';
   const more = d.ready && d.ph !== 'call' && d.ph !== 'keep' ? '<i class="dawn-more" aria-hidden="true"></i>' : '';
-  return fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"') + more + (d.ph === 'keep' ? keepHtml(n, d.keepSel) : d.ph === 'title' ? keptCardHtml(n) : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+  let html = fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"');
+  // Dec 18: Kessler's keepsakes stay with him, so the lighter no longer burns under LOST; they show under KEPT instead.
+  const coat = d.ph === 'title' && keepsKeepsakes(n.run);
+  if (coat) html = html.replace('[DECK] [CASH] [KEEPSAKES] [HEAT]', '[DECK] [CASH] [HEAT]').replace(`<div class="ash burn" style="left: 580px;`, `<div class="ash burn" style="display: none; left: 580px;`);
+  return html + more + (d.ph === 'keep' ? keepHtml(n, d.keepSel) : d.ph === 'title' ? keptCardHtml(n) + (coat ? coatHtml(n) : '') : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
@@ -279,6 +284,20 @@ function keptCardHtml(n: Night): string {
   if (!id) return '';
   return `<div style="position:absolute;inset:0;pointer-events:none;z-index:3"><div style="position:absolute;left:1000px;top:196px;rotate:4deg;animation:fadein--dawn .5s .6s both"><div style="transform:scale(.36);transform-origin:0 0;width:200px;height:300px">${looseCardHtml(id, 77)}</div></div>` +
     `<div style="position:absolute;left:990px;top:316px;animation:fadein--dawn .5s .6s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#e0e0e0;display:inline-block;transform:rotate(-2deg);white-space:nowrap">[KEPT]</span></div></div>`;
+}
+
+/** Kessler's keepsakes under KEPT (Dec 18): they go into his coat, not the ashes. Fanned at the right end of the row. */
+function coatHtml(n: Night): string {
+  const ks = n.keepsakes.slice(0, 5);
+  if (!ks.length) return '';
+  let h = '<div style="position:absolute;inset:0;pointer-events:none;z-index:3">';
+  ks.forEach((k, i) => {
+    const x = 1096 + i * 34, r = [-8, 5, -3, 7, -5][i % 5], art = KEEP_ART[k];
+    h += `<div style="position:absolute;left:${x}px;top:${200 + (i % 2) * 14}px;rotate:${r}deg;animation:fadein--dawn .5s ${(0.75 + i * 0.12).toFixed(2)}s both;filter:drop-shadow(0 4px 5px rgba(0,0,0,.8))">` +
+      (art ? `<img src="${art}" alt="${esc(keepName(k))}" style="display:block;width:58px;height:96px;object-fit:contain">`
+        : `<div style="width:58px;padding:4px 3px;background:#a4a4a4;font-family:'Top Secret',monospace;font-size:10px;line-height:11px;color:#151515;text-align:center">${esc(keepName(k))}</div>`) + '</div>';
+  });
+  return h + `<div style="position:absolute;left:1092px;top:316px;animation:fadein--dawn .5s .9s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#e0e0e0;display:inline-block;transform:rotate(-2deg);white-space:nowrap">[${ks.length} KEEPSAKE${ks.length === 1 ? '' : 'S'}]</span></div></div>`;
 }
 
 /** Can anything come back from tonight? (The dead night's card: Gameplay.md.) */

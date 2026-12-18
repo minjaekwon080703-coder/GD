@@ -7,7 +7,18 @@ import { maxNerve, newNight, newRun, nextNight, stepNight, walkOptions, type Nig
 import { bad, go, night, SET, visit, win } from './night-helpers';
 
 describe('dawn and the next loop', () => {
-  it('takes cash, cards, keepsakes, items, Wounds, Heat and coffee; leaves memories, Nerve, sightings and Guilt', () => {
+  it('Kessler keeps his keepsakes night to night (a traded-away lighter stays gone); the other heroes still start fresh', () => {
+    const n = night('coat');
+    n.keepsakes = ['old-badge', 'clipping', 'silver-dollar'];
+    const next = nextNight(go(n, { t: 'dev', do: 'dawn' }), n.seed);
+    expect(next.keepsakes).toEqual(['old-badge', 'clipping', 'silver-dollar']);
+    expect(nextNight(go(next, { t: 'dev', do: 'dawn' }), n.seed).keepsakes).toEqual(['old-badge', 'clipping', 'silver-dollar']);
+    const ray = newNight(newRun('ray'), 'coat-ray', SET);
+    ray.keepsakes.push('whistle');
+    expect(nextNight(go(ray, { t: 'dev', do: 'dawn' }), 'coat-ray').keepsakes).toEqual(['badge']);
+  });
+
+  it('takes cash, cards, items, Wounds, Heat and coffee; leaves memories, Nerve, sightings, Guilt and Kessler\'s keepsakes', () => {
     const n = night('loop');
     n.cash = 44; n.heat = 8; n.coffee = 2; n.items = ['bandage', 'coffee']; n.keepsakes = ['lighter', 'old-badge', 'pocket-watch'];
     n.deck.push({ uid: 90, id: 'wound' }, { uid: 91, id: 'hook', up: true });
@@ -15,10 +26,10 @@ describe('dawn and the next loop', () => {
     const over = go(n, { t: 'dev', do: 'dawn' });
     expect(over.mode.m).toBe('over');
     const next = nextNight(over, over.seed);
-    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5, nobody: over.run.nobody, side: over.run.side, craneDied: true, clues: over.run.clues });
+    expect(next.run).toEqual({ loop: 2, nerveBonus: 2, memories: ['not-so-small'], seen: { studio: true, pub: false }, sightings: ['vivian@hotel'], guilt: 5, nobody: over.run.nobody, side: over.run.side, craneDied: true, clues: over.run.clues, coat: ['lighter', 'old-badge', 'pocket-watch'] });
     expect(over.run.nobody).toBeGreaterThanOrEqual(1); // tonight's killer stays the same from loop to loop
     expect(next.cash).toBe(NIGHT.startCash); expect(next.heat).toBe(1); /* loop 2: PATROLS OUT */ expect(next.coffee).toBe(0); expect(next.clock).toBe(0);
-    expect(next.items).toEqual([]); expect(next.keepsakes).toEqual(['lighter']);
+    expect(next.items).toEqual([]); expect(next.keepsakes).toEqual(['lighter', 'old-badge', 'pocket-watch']); // Dec 18: his keepsakes stay with him
     expect(next.deck.map((c) => c.id)).not.toContain('wound'); expect(next.deck.some((c) => c.up)).toBe(false); expect(next.deck.length).toBe(12);
     expect(next.row).toBe(0); expect(next.flashbackTaken).toBe(false);
     expect(maxNerve(next)).toBe(SET.nerve + 2);

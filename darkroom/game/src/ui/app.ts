@@ -1722,7 +1722,7 @@ function warmFights(): void {
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call
 let dawnT = 0, typeT = 0, lastKey = 0;
-const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, keep: 0, reel: 3400, title: 4300 };
+const DAWN_MS: Record<Exclude<DawnPhase, 'call'>, number> = { six: 2900, keep: 0, reel: 5600, title: 4300 };
 function dawnStop(): void { window.clearTimeout(dawnT); window.clearTimeout(typeT); ui.dawn = null; }
 /** Start the sequence: the whole of it at six o'clock, or only the call on the first night of a case. */
 function dawnBegin(callOnly: boolean): void {
@@ -1740,7 +1740,7 @@ function dawnEnter(ph: DawnPhase): void {
   window.clearTimeout(dawnT); window.clearTimeout(typeT);
   d.ph = ph; d.fast = false;
   if (ph === 'six') audio.silence(); // every sound cuts out, the rain too
-  if (ph === 'reel') audio.sfx('reel', { rate: 0.9, rateTo: 2.4 }); // the film running backwards, faster and faster
+  if (ph === 'reel') audio.sfx('reel', { rate: 0.55, rateTo: 2.6 }); // the film running backwards, slow, then faster and faster
   if (ph === 'keep') return; // waits for the pick
   if (ph === 'call') { d.n = 0; d.rec = 'ring'; if (ui.night?.run.hero !== 'ray' && ui.night?.run.hero !== 'nora' && ui.night?.run.hero !== 'john' && ui.night?.run.hero !== 'pruitt') audio.sfx('phone'); // Ray's dawn is Shaw's kitchen, not a telephone
     dawnT = window.setTimeout(dawnType, settings.motion ? 1300 : 0); }
