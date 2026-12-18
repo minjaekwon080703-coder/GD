@@ -10,7 +10,7 @@ import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { FIGHT } from '../../src/data/tuning';
 import { NIGHT } from '../../src/data/night';
-import { CARDS, LIE_MEMORIES, STARTING_DECK } from '../../src/data/cards';
+import { CARDS, LIE_MEMORIES } from '../../src/data/cards';
 import { seedRng } from '../../src/engine/rng';
 import type { CardInst } from '../../src/engine/types';
 import { builtDeck, playFight } from './bot';
@@ -19,7 +19,6 @@ import { ruleSum } from '../../src/data/rules';
 // CAP=1 (Dec 13 loop pacing): one suspect interrogation a night, the one the goal line names (a failed one still uses it);
 // the rule ladder's fight changes on (late crews +Grit after 1:00 from loop 3, wary suspects +Composure from loop 4).
 const CAP = process.env.CAP === '1';
-const OUTS: Record<string, number> = {};
 const KOS = { n: 0 };
 
 const CASES = Number(process.env.CASES ?? 60);

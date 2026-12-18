@@ -31,11 +31,10 @@ import { TANK_ROOM } from '../data/john-lines';
 import { COUNTING_ROOM } from '../data/nora-lines';
 import { ATTORNEY_ROOM } from '../data/pruitt-lines';
 import { textLevel } from './textfit';
-import { en, tr } from '../i18n/lang';
+import { textOf as en } from './util';
 
 // The 3D room is the game now; ?flat shows the old flat screens (for comparison and slow machines).
 const ON = !/[?&]flat\b/.test(window.location.search);
-export const roomOn = (): boolean => ON;
 
 // map pixels to table units: 100 px of the old flat map = 1 unit; the board covers x 300..1000, y -10..690
 const PX = 100, CX = 650, CY = 340, BOARD = 7, BX = 0.9;   // BX: the board sits right of centre, leaving the left of the table for your things
@@ -56,12 +55,33 @@ function image(src: string): Promise<HTMLImageElement> {
 let dirty = true;
 /** The Kessler-only game leaves the other heroes' pictures out of its files; their rooms are built but never shown, so they get a blank texture. */
 const NOT_HERE = /^game\/(ray|nora|john|pruitt)\//;
-function tex(src: string, repeat?: [number, number]): THREE.Texture {
+/** Every picture is loaded and sent to the graphics card once, then shared (the freeze fix, Dec 18): before this each
+ *  stop and interrogation loaded its pictures again and never let go of them, so the game hitched more and more as
+ *  the night went on. Pass own = true for a copy you will change (repeat/offset) by hand. */
+const texCache = new Map<string, THREE.Texture>();
+function tex(src: string, repeat?: [number, number], own = false): THREE.Texture {
+  const key = `${src}|${repeat ? repeat.join('x') : ''}`;
+  const hit = own ? undefined : texCache.get(key);
+  if (hit) return hit;
   const t = KESSLER_ONLY && NOT_HERE.test(src) ? new THREE.Texture() : loader.load(src, () => { dirty = true; });
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); }
+  if (!own) texCache.set(key, t);
   return t;
+}
+/** Turns a light up to its own strength or down to dark. Lights are never hidden or removed: that would change the
+ *  number of lights every shader is built for, and the whole room would recompile (a freeze of up to a second). */
+function lightOn(l: THREE.Light, on: boolean): void { l.intensity = on ? (l.userData.on as number) : 0; }
+/** Frees the meshes in a group that is being emptied (their shapes and materials; the shared pictures stay). */
+function freeGroup(g: THREE.Object3D): void {
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.dispose();
+  });
+  g.clear();
 }
 const canvasTex = (c: HTMLCanvasElement): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 /** The stop counters' and interrogation tables' surfaces (person, Dec 11: every stop its own table and shade). Real
@@ -183,7 +203,6 @@ export function installRoom(stage: HTMLElement): void {
   scene.fog = new THREE.Fog(0x030303, 16, 40);
   const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
   if (import.meta.env.DEV) (window as unknown as { __roomCam: THREE.Camera }).__roomCam = camera;   // for the test scripts
-  const look = new THREE.Vector3(0.2, 0, 0.5);
 
   // ---- the table: dark planks, a front edge you can see, the room falling off into black
   const table = new THREE.Mesh(new THREE.PlaneGeometry(17, 11), new THREE.MeshStandardMaterial({ map: tex('game/back/planks.webp', [1.4, 8]), color: 0x8a7a6a, roughness: 0.95 }));
@@ -394,7 +413,6 @@ export function installRoom(stage: HTMLElement): void {
   function paper(lines: string[], w: number, h: number, o: { size?: number; fam?: string; bg?: string; ink?: string; align?: CanvasTextAlign; desk?: boolean; kit?: 'tab' | 'tag'; dim?: boolean } = {}): THREE.Texture {
     const grow = o.desk ? [1, 1.1, 1.2][textLevel()] ?? 1 : 1; // the desk's HUD slips follow TEXT SIZE
     const kitIm = o.kit ? PAPER_KIT[o.kit] : undefined, kitReady = !!kitIm?.complete && kitIm.naturalWidth > 0;
-    lines = lines.map((l) => tr(l));   // English constants (HEAT, CASH, ...) in the player's language; translated DOM text passes through
     const key = JSON.stringify([lines, w, h, o, grow, kitReady]);
     let t = paperCache.get(key);
     if (t) return t;
@@ -491,7 +509,7 @@ export function installRoom(stage: HTMLElement): void {
       if (!t) {
         const c = document.createElement('canvas'); c.width = 840; c.height = 384; const g = c.getContext('2d')!;
         g.fillStyle = '#d9d2c1'; g.fillRect(0, 0, 840, 384); g.globalAlpha = 0.45; g.drawImage(await image('game/map/notice.webp'), 0, 0, 840, 384); g.globalAlpha = 1;
-        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText(tr('HEAT'), 34, 22);
+        g.fillStyle = '#161616'; g.font = font(72, "'Boston Traffic'"); g.textBaseline = 'top'; g.fillText('HEAT', 34, 22);
         g.fillStyle = hot ? '#8c2a26' : '#161616'; g.font = font(130, "'Top Secret'"); g.textAlign = 'right'; g.fillText(strip(notice.querySelector('b')), 800, 10);
         g.textAlign = 'left'; g.font = font(70, "'28 Days Later'"); g.textBaseline = 'bottom'; g.fillText(strip(notice.querySelector('i')), 34, 356, 780);
         t = canvasTex(c); paperCache.set(key, t);
@@ -509,7 +527,7 @@ export function installRoom(stage: HTMLElement): void {
         const c = document.createElement('canvas'); c.width = 720; c.height = 551; const g = c.getContext('2d')!;
         g.drawImage(await image(T.book), 0, 0, 720, 551);
         g.fillStyle = T.ink; g.font = font(64, T.hand); g.textBaseline = 'middle';
-        g.fillText(tr(`Loop ${(loop?.en ?? '').replace('LOOP ', '')}`), T.bx, 250); g.fillText(tr(`Row ${(row?.en ?? '').replace('ROW ', '')}`), T.bx, 340);
+        g.fillText(`Loop ${(loop?.en ?? '').replace('LOOP ', '')}`, T.bx, 250); g.fillText(`Row ${(row?.en ?? '').replace('ROW ', '')}`, T.bx, 340);
         t = canvasTex(c); paperCache.set(key, t);
       }
       const m = lay(t, 2.0, 1.53, L - 0.1, 0.85, 3); out.push(m);
@@ -1006,7 +1024,7 @@ export function installRoom(stage: HTMLElement): void {
       if (row == null) { mat.map = faceMaps0[i]!; }
       else {
         const k = row * 4 + i;
-        boardCells[k] ??= (() => { const t = tex('game/props/boards.webp'); t.repeat.set(0.25, 0.25); t.offset.set(i * 0.25, 1 - (row + 1) * 0.25); return t; })();
+        boardCells[k] ??= (() => { const t = tex('game/props/boards.webp', undefined, true); t.repeat.set(0.25, 0.25); t.offset.set(i * 0.25, 1 - (row + 1) * 0.25); return t; })();
         mat.map = boardCells[k]!;
       }
       mat.needsUpdate = true;
@@ -1725,16 +1743,22 @@ export function installRoom(stage: HTMLElement): void {
   const AO = new THREE.Vector3(400, 0, 0);
   const ARENA = { pos: new THREE.Vector3(AO.x, 1.6, 9), look: new THREE.Vector3(AO.x, 1.6, -7) };
   let arena: { g: THREE.Group; wall: ReturnType<typeof tornWall>; lights: THREE.Light[] } | null = null;
+  // the arena's lights are in the scene from the start, dark until his Anger: adding or hiding a light makes every
+  // material rebuild its shader, which froze the game for a moment at each change (Dec 18)
+  const arenaLights: THREE.Light[] = (() => {
+    const key = new THREE.SpotLight(0xf2ead8, 420, 0, 1.0, 0.8, 1.4); key.position.set(AO.x + 3, 9, 8); key.target.position.set(AO.x, 2, -6);
+    const fill = new THREE.PointLight(0xdcd6c8, 60, 40, 1.3); fill.position.set(AO.x - 5, 4, 3);
+    scene.add(key, key.target, fill);
+    for (const l of [key, fill]) { l.userData.on = l.intensity; l.intensity = 0; }
+    return [key, fill];
+  })();
   const arenaMake = (): NonNullable<typeof arena> => {
     const g = new THREE.Group(); g.position.copy(AO); scene.add(g);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(46, 30), new THREE.MeshStandardMaterial({ map: tex(FINAL_ART()[1], [3, 5]), color: 0x6c6a66, roughness: 1 }));
     fl.rotation.x = -Math.PI / 2; fl.position.set(0, -0.15, 4); fl.receiveShadow = true; g.add(fl);
     const wall = tornWall(22.7, 6.4); wall.g.position.set(0, 3.03, -7); g.add(wall.g);
     const foot = new THREE.Mesh(new THREE.PlaneGeometry(22.7, 0.07), new THREE.MeshStandardMaterial({ color: 0xcfc4a8, roughness: 1 })); foot.position.set(0, -0.11, -6.99); g.add(foot);
-    const key = new THREE.SpotLight(0xf2ead8, 420, 0, 1.0, 0.8, 1.4); key.position.set(AO.x + 3, 9, 8); key.target.position.set(AO.x, 2, -6);
-    const fill = new THREE.PointLight(0xdcd6c8, 60, 40, 1.3); fill.position.set(AO.x - 5, 4, 3);
-    scene.add(key, key.target, fill);
-    return { g, wall, lights: [key, fill] };
+    return { g, wall, lights: arenaLights };
   };
 
   // ---- the stops as rooms. Each counter stop (pub, diner, pawn shop...) gets a small 3D room of its own, far from the
@@ -1788,7 +1812,9 @@ export function installRoom(stage: HTMLElement): void {
   }
   const stopLamp = new THREE.SpotLight(0xffd9a0, 300, 0, 1.0, 0.7, 1.4); stopLamp.position.set(SO.x + 2, 6.5, 5.5); stopLamp.target.position.set(SO.x, 1, -4); stopLamp.castShadow = true; stopLamp.shadow.mapSize.set(512, 512); scene.add(stopLamp, stopLamp.target);
   const stopFill = new THREE.PointLight(0xe9dcb8, 70, 40, 1.3); stopFill.position.set(SO.x - 4, 4.5, 2); scene.add(stopFill);
-  stopLamp.visible = stopFill.visible = false;
+  // dark, not hidden, while away from a stop (see lightOn)
+  for (const l of [stopLamp, stopFill]) { l.userData.on = l.intensity; l.intensity = 0; }
+  stopLamp.shadow.autoUpdate = false;
   const STOP_CAM = { pos: new THREE.Vector3(SO.x, 1.0, 7.1), yaw: 0.085, pitch: 0.05 };
   const STOP_SIGN = 1;
   const FOCAL = 360 / Math.tan((42 / 2) * Math.PI / 180);
@@ -1801,13 +1827,13 @@ export function installRoom(stage: HTMLElement): void {
   // lying on it, or pinned to the wall behind. No solid shapes.
   type Where = 'stand' | 'flat' | 'wall' | 'back';
   type PropDef = [src: string, w: number, h: number, x: number, y: number, where: Where, name: string, line: string, move?: 'hop' | 'swing' | 'spin' | 'tip'];
-  const K = 'game/kit/', M = 'game/map/', C = 'game/cards/', P = 'game/props/';
+  const K = 'game/kit/', M = 'game/map/', P = 'game/props/';
   /** Cut-out photos made for the stops, with width over height so a prop only names its height. */
   const CUT: Record<string, number> = { bottle: 0.398, mug: 0.84, cup: 1.477, candle: 0.2875, gloves: 0.452, medicine: 0.42, phone: 1.497, box: 1.392, ashtray: 1.646, bag: 1.3525, cross: 0.598, pot: 0.825, can: 0.985, guitar: 0.4645 };
   const cut = (id: string, h: number, x: number, y: number, where: Where, name: string, line: string, move?: PropDef[8]): PropDef => [P + id + '.webp', h * CUT[id], h, x, y, where, name, line, move];
   // Where things can go without hiding behind the counter screen's own paper: S = standing on the counter,
   // B = on the back bar against the wall (low, between the big print and the counter), F = lying on the counter, TOP = the one free patch of wall up high.
-  const S = [-2.5, -1.6, 1.7, 2.6, 3.4], B = [-6.9, -5.7, -4.5, -3.3, 3.3, 4.5, 5.7, 6.9, 8.1], F = [-2.2, 2.3], TOP: [number, number] = [2.1, 6.15];
+  const S = [-2.5, -1.6, 1.7, 2.6, 3.4], B = [-6.9, -5.7, -4.5, -3.3, 3.3, 4.5, 5.7, 6.9, 8.1], TOP: [number, number] = [2.1, 6.15];
   const STOP_PROPS: Record<string, PropDef[]> = {
     PUB: [
       cut('bottle', 1.45, B[0], 0, 'back', 'A bottle on the back bar', 'The label says twelve years. The bottle says last Tuesday.', 'tip'),
@@ -1948,7 +1974,7 @@ export function installRoom(stage: HTMLElement): void {
   SHEET_PROPS.flashback = SHEET_PROPS.studio!; SHEET_PROPS.phone = SHEET_PROPS.blank!;
   const BAR = -0.15;
   function dressStop(kind: string): void {
-    dress.clear(); things = []; lookStop(kind);
+    freeGroup(dress); things = []; lookStop(kind);
     for (const [src, w, h, x, y, where, name, line, move] of STOP_PROPS[kind] ?? SHEET_PROPS[kind] ?? []) {
       const o = cutout(tex(src), w, h);
       (o.material as THREE.MeshStandardMaterial).color.set(where === 'stand' || where === 'flat' ? 0x7c7c7c : 0xb4b4b4);   // the lamp is close: keep the paper from burning out
@@ -2011,9 +2037,11 @@ export function installRoom(stage: HTMLElement): void {
       document.documentElement.classList.toggle('room-stop', m === 'stop');
       document.documentElement.classList.toggle('room-arena', m === 'arena');
       if (m === 'arena' && !arena) arena = arenaMake();
-      if (arena) { arena.g.visible = m === 'arena'; for (const l of arena.lights) l.visible = m === 'arena'; }
+      if (arena) arena.g.visible = m === 'arena';
+      for (const l of arenaLights) lightOn(l, m === 'arena');
       if (m === 'arena') { camPos.copy(ARENA.pos); camLook.copy(ARENA.look); }
-      stopG.visible = stopLamp.visible = stopFill.visible = m === 'stop';
+      stopG.visible = m === 'stop'; lightOn(stopLamp, m === 'stop'); lightOn(stopFill, m === 'stop');
+      stopLamp.shadow.autoUpdate = m === 'stop';
       if (m === 'stop') { camPos.copy(STOP_CAM.pos); camLook.set(SO.x, STOP_CAM.pos.y, 0); stopCur.x = stopCur.y = 0; stopAim = null; aimNote.textContent = ''; }
       if (m !== 'stop') { stopKind = ''; document.documentElement.classList.remove('room-sheet'); }
       board.visible = rim.visible = pinsGroup.visible = m !== 'fp';
@@ -2075,10 +2103,12 @@ export function installRoom(stage: HTMLElement): void {
     } else { camPos.lerp(wantPos, a); camLook.lerp(wantLook, a); }
     // the hat walks with its HTML twin
     let moved = false;
-    if (hatLink && hatLink.el.getAnimations().length) {
-      moved = true;
+    // (only its hop along the string counts: the endless CSS idle bob used to keep the whole room redrawing, shadows
+    // and all, every frame while you sat at the map; Dec 18)
+    if (hatLink && hatLink.el.getAnimations().some((x) => x.playState === 'running' && !(x instanceof CSSAnimation))) {
       const m = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(getComputedStyle(hatLink.el).translate || '');
-      hatLink.mesh.position.x = hatLink.x + (m ? +m[1]! / PX : 0); hatLink.mesh.position.z = hatLink.z + (m ? +m[2]! / PX : 0);
+      const hx = hatLink.x + (m ? +m[1]! / PX : 0), hz = hatLink.z + (m ? +m[2]! / PX : 0);
+      if (hx !== hatLink.mesh.position.x || hz !== hatLink.mesh.position.z) { hatLink.mesh.position.x = hx; hatLink.mesh.position.z = hz; moved = true; }
     }
     if (import.meta.env.DEV) { const pin = (window as unknown as { __roomPin?: { pos: number[]; look: number[] } }).__roomPin; if (pin) { camPos.fromArray(pin.pos); camLook.fromArray(pin.look); } } // test shots
     if (camPos.distanceToSquared(camera.position) > 1e-7 || camLook.distanceToSquared(lastLook) > 1e-7) moved = true;
@@ -2110,15 +2140,16 @@ export function installRoom(stage: HTMLElement): void {
       if (sd !== sideWas) { sideWas = sd; sideNote.visible = sd === 'open' || sd === 'clue'; sideClue.visible = sideStr.visible = sd === 'clue'; dirty = true; } }
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (grabStep(now)) moved = true;
-    if (weatherStep(now)) moved = true;
-    if (blindsStep(now)) moved = true;
+    // rain on the window and a shadow passing the blinds need a redraw, but not new shadows (they cost the most)
+    let light = weatherStep(now);
+    if (blindsStep(now)) light = true;
     if (mode === 'map') { photoStep(); radioStep(); dressStep(); }
     // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
     if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });
       if (!ringSaid) { ringSaid = true; say('The telephone. Behind me, on the shelf. He is not finished.'); }
     } else if (!document.documentElement.classList.contains('boon-wait')) ringSaid = false;
-    const soft = mode === 'map' && catStep(now);   // the cat needs a redraw but not new shadows
+    const soft = (mode === 'map' && catStep(now)) || light;   // the cat needs a redraw but not new shadows
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }
     // the door stands ajar while the pause notebook is open
     const ajar = spot === 'door' ? 1 : 0;
@@ -2150,7 +2181,7 @@ function radial(): HTMLCanvasElement {
 }
 
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number): void {
-  const words = tr(text).split(' '), lines: string[] = [];
+  const words = text.split(' '), lines: string[] = [];
   let line = '';
   for (const w of words) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > max && line) { lines.push(line); line = w; } else line = t; }
   if (line) lines.push(line);

@@ -13,7 +13,6 @@ import { PRUITT_ENDINGS } from '../../data/pruitt-night';
 import { endingPhoto, endingName } from './ending';
 import type { EndingId } from '../../engine/night';
 import { ENDING_HINT } from '../../data/replay';
-import { getLang } from '../../i18n/lang';
 
 /** The ENDINGS gallery has a tab per playable (Dec 11). Indexes in the saved endings list run Kessler 0-8, then Ray, Nora, John, Pruitt. */
 export type EndTab = 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt';
@@ -66,7 +65,7 @@ export function pauseHtml(p: PauseShow, on: PauseDo): string {
   for (const [k, kind] of ROWS) {
     const opts = kind === 'lv' ? ['1', '2', '3', '4', '5'] : kind, at = p.set[k];
     v['s_' + k] = opts.map((t, i) => ({
-      box: (kind === 'lv' ? i <= at : i === at) ? '[X]' : getLang() === 'ko' ? '[\u3000]' : '[ ]', t: kind === 'lv' ? '' : t, on: i === at, // Korean boxes: the Korean font's own wide space
+      box: (kind === 'lv' ? i <= at : i === at) ? '[X]' : '[ ]', t: kind === 'lv' ? '' : t, on: i === at,
       aria: kind === 'lv' ? `level ${i + 1} of 5` : t.toLowerCase(), go: () => on.set(k, i),
     }));
   }

@@ -4,7 +4,7 @@ import { CARDS } from '../src/data/cards';
 import { RAY_REWARDS, RAY_STARTING_DECK, rayId } from '../src/data/ray';
 import { resolve } from '../src/engine/cards';
 import { fightResult, whyNot } from '../src/engine/fight';
-import { act, begin, end, hand, hp, play, shows, tweak } from './helpers';
+import { act, begin, end, hand, hp, shows, tweak } from './helpers';
 
 const R = rayId;
 const ray = (o: Parameters<typeof begin>[0] = {}) => begin({ hero: 'ray', cards: [...RAY_STARTING_DECK], ...o });

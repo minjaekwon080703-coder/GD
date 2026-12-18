@@ -139,7 +139,6 @@ export const MOREAU_SCHEDULE: { place: 'studio' | 'pub'; from: number; to: numbe
   { place: 'pub', from: 210, to: 300 }, // 1:30 to 3:00 am
   { place: 'studio', from: 345, to: 480 }, // 3:45 to 6:00 am
 ];
-export const MOREAU_MEANS_CLUE = 'how-i-did-it';
 
 // ---------- the other suspects (Gameplay.md, Suspect schedules) ----------
 export type SuspectId = 'vivian' | 'whitcomb' | 'deacon' | 'nobody';

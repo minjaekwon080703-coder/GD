@@ -2,7 +2,7 @@
 // (art/cards/card-<card id>.webp). A card without art shows an empty window.
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
-import { cardCost, faceInst, faceOf, whyNot } from '../engine/fight';
+import { cardCost, faceInst, whyNot } from '../engine/fight';
 import type { CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 

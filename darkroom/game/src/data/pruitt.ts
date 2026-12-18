@@ -177,7 +177,6 @@ const DEPTH = fam('depth', [
   { name: 'Hit him with the law', p: 'E', cost: 3, type: 'strike', kw: { burn: true }, fx: [dmg(0, { per: per('facts', U(4)) })], text: '{4|6} damage per fact on the record. Burn' },
 ]);
 
-export const PRUITT_STARTERS: readonly CardDef[] = START;
 /** Pruitt's 80 reward cards. */
 // ---------- Combo cards (Dec 11, 2026): keep the line going, then one closing argument ----------
 const PRUITT_COMBO = fam('lines', [

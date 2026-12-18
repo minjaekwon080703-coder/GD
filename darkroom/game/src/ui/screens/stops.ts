@@ -3,7 +3,7 @@
 // file only lays the board out from them and remembers what is picked up off the counter.
 import { CARDS } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
-import { ITEM, ITEMS, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
+import { ITEM, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
 import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { BOARD } from '../boards.gen';
@@ -390,5 +390,3 @@ export function tailOff(): void { if (su) su.tailOff = true; }
 /** The cash in his pocket, big enough to read across the counter: the bills photo and a torn price tag (tick.ts makes it move). */
 const cashHtml = (cash: number): string =>
   `<div class="st-cash" data-tick="cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><span class="st-cash-tag"><small>CASH</small>$${cash}</span></div>`;
-/** The night has moved on (a fight started, the map is back): forget the counter. */
-export const forgetStop = (): void => { su = null; };

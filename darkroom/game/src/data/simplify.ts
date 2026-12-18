@@ -81,8 +81,6 @@ export function plainWords(text: string): string {
   }
   return t;
 }
-/** The two status names (#12), by the engine's four. */
-export const STATUS_WORD = { dazed: 'RATTLED', sweating: 'RATTLED', winded: 'OFF BALANCE', flustered: 'OFF BALANCE' } as const;
 
 /** #14: the three stance cards every hero can find (names and rules come from data/stances.ts for the hero). */
 export const STANCE_CARD = { lean: 'sit-lean', sit: 'sit-back', stand: 'sit-stand' } as const;

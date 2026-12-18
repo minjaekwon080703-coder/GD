@@ -7,7 +7,7 @@
 // The printing (rarity) rides on Kessler's paper tiers so the reward odds and prices stay the same:
 // plain sepia = newsprint, hand-tinted = casefile, gilt-edged = photo, die-cut lace = silver.
 
-import type { CardDef, CardType, Counter, Effect, Family, FightKind, Keywords, MoveKind, N, Paper, Side, Status, Tag } from '../engine/types';
+import type { CardDef, CardType, Counter, Effect, Family, FightKind, Keywords, N, Paper, Side, Status, Tag } from '../engine/types';
 
 const up = (n: number): number => Math.ceil((n * 4) / 3);
 /** A number that upgrades by a third. */
@@ -180,7 +180,6 @@ const PLAIN = fam('plain', [
   { name: 'Night bus', print: 'T', cost: 1, type: 'calm', side: 'street', fx: [calm(8)], text: `Prevent ${T(8)} minutes (street only)` },
 ]);
 
-export const NORA_STARTERS: readonly CardDef[] = START;
 /** Nora's 80 reward cards. */
 // ---------- Combo cards (Dec 11, 2026): let the debt grow, then call all of it in ----------
 const NORA_COMBO = [
@@ -200,4 +199,3 @@ export const NORA_STARTING_DECK: readonly string[] = [
   ...Array(4).fill(noraId('Prayer card')), ...Array(3).fill(noraId('Make a note')),
   ...Array(3).fill(noraId('Keep your peace')), noraId("Dewey's dirt"), noraId('Funeral notice'),
 ];
-export const MOVE_ATTACK: MoveKind[] = ['swing', 'grab'];

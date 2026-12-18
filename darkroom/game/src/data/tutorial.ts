@@ -1,7 +1,7 @@
 // The murmur tutorial (Dec 13, 2026, picked b): the first time each essential comes up, the hero murmurs it big
 // and waits for a click. Once per save (kept in run.taught); the NOTEBOOK keeps every line said (WHAT I KNOW).
 // DRAFT lines in Kessler's voice; the other heroes hear the same rules in plainer words (no names).
-import { LADDER, TONIGHT } from './rules';
+import { LADDER } from './rules';
 
 export interface TutorLine { key: string; line: string; plain: string }
 export const TUTOR: TutorLine[] = [
@@ -19,5 +19,3 @@ export const TUTOR: TutorLine[] = [
   { key: 'tonight', line: 'Every night’s got its own trouble now. The card on the map says what it is tonight.', plain: 'From loop 5 a new card each night changes the rules. It is on the map.' },
 ];
 export const TUTOR_LINE: Record<string, TutorLine> = Object.fromEntries(TUTOR.map((t) => [t.key, t]));
-/** The tonight cards are taught by the one 'tonight' line, then shown on the map. */
-export const TONIGHT_IDS = TONIGHT.map((r) => r.id);

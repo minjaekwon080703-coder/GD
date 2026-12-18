@@ -13,7 +13,7 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   'game/cards/paper-photo.webp', 'game/ray/round.webp', 'game/kit/spike.webp', 'game/title/clipping-photo.webp',
   // Dec 17: eight tiny Kessler/Moreau pieces, to make room on the game link for the eight street-enemy puppet atlases
   'game/kessler/pointF.webp', 'game/kessler/foreB.webp', 'game/cards/paper-casefile.webp', 'game/kessler/jabF.webp', 'game/kessler/fistB.webp', 'game/moreau/upperF.webp', 'game/kessler/fistF.webp', 'game/kessler/upperB.webp',
-  // Dec 17: one more, to make room for the Korean language file
+  // Dec 17: one more, to keep the game link under its 512-file cap
   'game/kit/envelope.webp',
   // Dec 17: the black cat (body, eyes, paw)
   'game/props/cat-body.webp', 'game/props/cat-eyes.webp', 'game/props/cat-paw.webp', 'game/paper/cash-tag-black.webp',
@@ -38,7 +38,7 @@ const INLINE = ['game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props
   // the real paper for the cash tag, the button tabs and END TURN's stamp (Dec 17)
   'game/paper/tab.webp', 'game/paper/cash-tag.webp', 'game/paper/stamp-rules.webp', 'game/paper/index-card.webp', 'game/paper/tab-red.webp'];
 // Fonts imported from src/ui/fonts that go into the CSS as data URLs instead of files (Pruitt's two).
-const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2', 'ko-type.woff2', 'ko-hand.woff2', 'ko-stamp.woff2', 'ko-marker.woff2'];
+const INLINE_FONTS = ['special-elite.woff2', 'covered-by-your-grace.woff2'];
 function inlineSmall(list: string[]): Plugin {
   const uri = (f: string) => `data:image/${f.endsWith('.png') ? 'png' : 'webp'};base64,` + readFileSync(new URL('../art/' + f, import.meta.url)).toString('base64');
   // CSS urls come out as ../game/x.webp (dist/assets is one folder down): take the ../ or ./ with the path, or the data URL breaks

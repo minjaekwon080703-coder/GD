@@ -2,7 +2,7 @@
 
 A time-loop noir deckbuilder (hobby project): Slay the Spire–style turn fights, a detective reliving the night of a murder in 1940s San Francisco, and a look made entirely of printed paper collage.
 
-This folder holds a snapshot of the design docs and the paper-puppet pipeline, as of December 7, 2026. The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
+This folder holds the design docs and the paper-puppet pipeline (started December 7, 2026; `docs/Gameplay.md` is kept current with the game). The working copies of the docs live in the claude.ai project "GD" (folder `time-loop-noir/`), and the mockups live on the Design canvas "Darkroom" (https://claude.ai/artifact/GKh7s5t2bW89tGqSUWkji8). If a doc here and the project disagree, the project is newer.
 
 ## Layout
 ```
@@ -49,5 +49,5 @@ The photos in `puppets/*/src` and `puppets/kessler/sources` are Adobe Stock asse
 
 ## Branches
 - **`darkroom`**: the design docs (`docs/`, synced with the claude.ai project "GD"), the exported art (`art/`), the puppet and ending scripts, and small tools (`tools/card-list/`, the card reference page; `tools/card-art/`, the card art kit).
-- **`darkroom-game`**: the real game (`darkroom/game/`, TypeScript + Vite), built by Claude Code from `docs/Build prompt - Claude Code.md`, milestone by milestone.
+- **`darkroom-game`**: the real game (`darkroom/game/`, TypeScript + Vite); see `game/README.md`.
 - **`claude/jolly-tesla-dpgskz`**: the first, two-fight Prototype 1 (plain JS), kept for reference.

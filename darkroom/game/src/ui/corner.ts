@@ -3,7 +3,7 @@
 // tag in a fixed corner of the stage, which presses the hidden one. The SETTINGS notebook beside it opens the pause
 // notebook during a night (which holds settings and quit) or the settings form anywhere else.
 // Picked Dec 11: BACK bottom left; SETTINGS top right as a pocket watch whose hands show the night's time.
-import { en } from '../i18n/lang';
+import { textOf as en } from './util';
 const IS_BACK = /^\s*(?:◂\s*|<\s*|←\s*)?BACK(?:\s+TO\s+[A-Z ]+)?\s*$/;
 // At a stop the same corner reads LEAVE (or WALK ON): one way out, always in the same place (playtest Dec 13).
 const IS_LEAVE = /^\s*(?:LEAVE|WALK ON)\s*$/;

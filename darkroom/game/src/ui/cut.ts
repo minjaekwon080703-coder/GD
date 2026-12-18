@@ -28,7 +28,7 @@ const VISIT = 'game/flashback/visit.webp';
 const MORGUE = 'game/flashback/morgue.webp';
 const BENCH = 'game/flashback/bench.webp';
 // cut-outs (real photos, cut out)
-const LAMP = 'game/back/streetlamp.webp', MAN = 'game/kit/silhouette.webp', HAT = 'game/kessler/hat.webp', HAND = 'game/kessler/handOpen.webp', POINT = 'game/kessler/handPoint.webp';
+const LAMP = 'game/back/streetlamp.webp', MAN = 'game/kit/silhouette.webp', HAT = 'game/kessler/hat.webp', HAND = 'game/kessler/handOpen.webp';
 const PHONE = 'game/props/phone.webp', BOTTLE = 'game/props/bottle.webp', CUP = 'game/props/cup.webp', ENVELOPE = 'game/kit/envelope.webp', MATCHES = 'game/kit/matches.webp';
 const ENLARGER = 'game/props/enlarger.webp', TRAY = 'game/props/tray.webp', CLOCK = 'game/kit/clock-face.webp', SAFE = 'game/kit/safelight.webp', NOTEBOOK = 'game/kit/notebook.webp';
 const WATCH = B('cdd0ccc8a4830a15941ea2795dab60a7'), ASHTRAY = 'game/props/ashtray.webp', CANDLE = 'game/props/candle.webp', CHAIR = 'game/props/chair.webp';

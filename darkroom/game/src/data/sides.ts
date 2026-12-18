@@ -102,5 +102,3 @@ export const OWED: Record<string, Owed> = {
   room512: { name: 'The man from 512', text: '+1 maximum Nerve, every night.', line: 'He says he owes me his life. Knowing somebody does steadies the hand.' },
 };
 export const SIDE_CASE = Object.fromEntries(SIDE_CASES.map((c) => [c.id, c])) as Record<string, SideCase>;
-/** Each game holds between 1 and 5 side cases, from a pool of 10 (the person's answer, December 10, 2026). */
-export const SIDE_COUNT: [number, number] = [1, 5];

@@ -29,3 +29,6 @@ export function stampTime(clock: number): string {
   return `[${h === 0 ? 12 : h}:${m < 10 ? '0' : ''}${m}${h24 < 12 ? ' A.M.]' : ' P.M.]'}`;
 }
 export const clockText = (clock: number): string => stampTime(clock).replace(/[[\]]/g, '').replace('A.M.', 'am').replace('P.M.', 'pm');
+
+/** The text an element shows (empty for none). */
+export const textOf = (el: Element | null | undefined): string => el?.textContent ?? '';

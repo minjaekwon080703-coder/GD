@@ -75,7 +75,6 @@ export function activeRules(run: RuleRun): RuleDef[] {
   if (run.loop >= TWO_TONIGHT_FROM && run.tonight2 && RULE[run.tonight2]) out.push(RULE[run.tonight2]!);
   return out;
 }
-export const ruleOn = (run: RuleRun, id: string): boolean => activeRules(run).some((r) => r.id === id);
 /** The rule this loop adds (the ladder's new step, or tonight's card), for the dawn and the murmur. */
 export function newRule(run: RuleRun): RuleDef | null {
   const step = LADDER.find((l) => l.loop === run.loop);

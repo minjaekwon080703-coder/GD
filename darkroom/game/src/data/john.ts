@@ -185,7 +185,6 @@ const PLAIN = fam('plain', [
   { name: 'Gut feeling', stock: 'B', cost: 1, b: { type: 'calm', fx: [peek(2), draw(1)], text: "See the opponent's next 2 moves. Draw 1" }, s: { type: 'strike', fx: [dmg(5), draw(1)], text: `${T(5)} damage. Draw 1` } },
 ]);
 
-export const JOHN_STARTERS: readonly CardDef[] = START;
 // ---------- Combo cards (Dec 11, 2026): drink up, then pour it all into one swing ----------
 const JOHN_COMBO = fam('lastround', [
   { name: 'Bottoms up', stock: 'L', cost: 1, b: { type: 'habit', fx: [flag('bottomsUp', [4, 5])], text: 'Habit: whenever Drink goes up, your next Strike this turn deals +{4|5}' }, s: { type: 'habit', fx: [flag('bottomsUp', [4, 5]), drink(1)], text: 'Habit: whenever Drink goes up, your next Strike this turn deals +{4|5}. +1 Drink' } },

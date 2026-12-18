@@ -213,7 +213,6 @@ const RAY_COMBO = [
   ]),
 ];
 
-export const RAY_STARTERS: readonly CardDef[] = START;
 const SIDES: readonly CardDef[] = [...CHAINS, ...BOOK, ...OFFBOOK, ...TURN, ...TRAIL, ...PLAIN, ...RAY_COMBO];
 /** Ray's 80 reward cards (badge ids: the deck holds the badge side). */
 export const RAY_REWARDS: readonly CardDef[] = SIDES.filter((d) => d.face === 'b');

@@ -112,5 +112,3 @@ export const CAT_SCENE: Partial<Record<'crane' | 'negative' | 'call' | 'confess'
   confess: { line: 'Put the pen down. Walk out into the morning. It’s a lovely morning, Walter. I saw to it myself.', paw: ['walk'] },
 }
 
-/** Its cameo in the film strip of the three endings it leads to (screens/ending.ts). */
-export const CAT_ENDINGS = ['burned', 'new-fixer', 'silent-dawn'] as const;

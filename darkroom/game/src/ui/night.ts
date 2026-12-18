@@ -2,11 +2,10 @@
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
 import { CAT_SCENE } from '../data/cat';
 import { catHtml, pawHtml } from './cat';
-import { HEAT5, SIMPLE, heat5For } from '../data/simplify';
-import { pzPic } from './hero-pic';
+import { HEAT5, heat5For } from '../data/simplify';
 import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
-import { ITEM, ITEMS, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
+import { ITEM, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
 import { sideOffer, johnDrunkNow, keepsakeSlots, noraTier, pruittTier, canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
