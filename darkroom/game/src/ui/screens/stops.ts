@@ -6,6 +6,7 @@ import { JOHN } from '../../data/john-night';
 import { ITEM, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
 import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
+import { talkSpent } from '../../engine/pacing';
 import { BOARD } from '../boards.gen';
 import { cardView } from '../card';
 import { fill, raw, type Vals } from '../tpl';
@@ -148,7 +149,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
   // Dec 13: the keeper who remembers you speaks first; tonight's new offer is told after the place's own lines.
-  const tw0 = twistHere(n, s), mem = s.remember ? `${s.remember} ` : '', twl = tw0 ? ` New tonight, ${tw0.label}: ${tw0.text}` : '';
+  const tw0 = twistHere(n, s), mem = s.remember ? `${s.remember} ` : '', twl = (tw0 ? ` New tonight, ${tw0.label}: ${tw0.text}` : '') + (s.note ? ` ${s.note}` : '');
   v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${mem}${EDITH_LINE} ${HOW.dark}${twl}`) : stop === 'dark' && u.second ? DARK_SECOND : `${mem}${LINES[stop]} ${HOW[stop]}${twl}`);
 
   const choices: Vals[] = [];
@@ -343,8 +344,10 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     });
     stand('barfight', 846, 6, 'BAR FIGHT', '', state(false), 'a bar fight', 'A bottle, held by the neck. Somebody at the bar has been asking for it all night.',
       () => { if (!lock && doStop('barfight')) su = null; });
-    if (s.moreau) stand('moreau', 930, -4, 'MOREAU', '', state(false), 'interrogate Moreau', 'His cigar, still going in the ashtray. He is at the end of the bar.',
-      () => { if (!lock && doStop('interrogate')) su = null; });
+    const spent = talkSpent(n); // tonight's one sit-down is gone: say so on the stand, don't just refuse (playtest Dec 18)
+    if (s.moreau) stand('moreau', 930, -4, 'MOREAU', spent ? '[SIT-DOWN USED]' : '', spent ? 'poor' : state(false), spent ? `Moreau, but tonight's one interrogation is used (${spent})` : 'interrogate Moreau',
+      spent ? `His cigar, still going in the ashtray. I've had my one sit-down tonight, with ${spent}. Moreau keeps till tomorrow.` : 'His cigar, still going in the ashtray. He is at the end of the bar.',
+      () => { if (!lock && !spent && doStop('interrogate')) su = null; });
     if (n.john) {
       const jp = JOHN.barPrice;
       stand('drink', s.moreau ? 1070 : 960, 3, 'A DRINK', `[$${jp}]`, n.cash < jp ? 'poor' : '', `a drink at the bar, ${jp} dollars`, 'A glass, and the flask filled from the bottle.',

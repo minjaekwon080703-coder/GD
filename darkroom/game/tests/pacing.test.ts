@@ -14,6 +14,13 @@ describe('one interrogation a night', () => {
     expect(f.slots?.talk).toBe('moreau');
     const h = visit(f, 'hotel', 'downtown', (c) => { c.clock = 60; c.heat = 0; });
     expect(bad(h, { t: 'stop', do: 'question', id: 'vivian' })).toMatch(/One interrogation a night/);
+    expect(h.mode.m === 'stop' && h.mode.s.note).toMatch(/one sit-down tonight, with Moreau/); // the page says so (playtest Dec 18)
+  });
+  it('walking into the studio after a sit-down elsewhere shows the page with the reason', () => {
+    const w = win(go(visit(night(), 'hotel', 'downtown', (c) => { c.clock = 60; }), { t: 'stop', do: 'question', id: 'vivian' }));
+    const back = w.mode.m === 'reward' ? go(w, { t: 'take', i: 0 }) : w;
+    const st = visit(back, 'studio', 'hills', (c) => { c.clock = 30; });
+    expect(st.mode.m).toBe('stop'); expect(st.mode.m === 'stop' && st.mode.s.note).toMatch(/with Vivian Lark/);
   });
   it('a won one uses it too; street fights and mini bosses are free', () => {
     const w = win(go(visit(night(), 'hotel', 'downtown', (c) => { c.clock = 60; }), { t: 'stop', do: 'question', id: 'vivian' }));

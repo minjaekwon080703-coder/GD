@@ -14,7 +14,7 @@ import { earlyFlashback, guideFirstNight, lanesCrossed, lanesOf, mergeStops, rol
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM, TWO_TONIGHT_FROM } from '../data/rules';
-import { CAP_BOSS, CAP_TALK, goalOf, stopIs } from './pacing';
+import { CAP_BOSS, CAP_TALK, goalOf, spentLine, stopIs, talkSpent } from './pacing';
 import type { CardDef, CardInst, Event, Fight, FightAction, FightKind } from './types';
 import { DEJA_VU, DEJA_VU_LOOP, KESSLER_OPENER, SHAW_REMEMBERS, CRANE_DIED, type Failure } from '../data/remember';
 import { OWED, SIDE_CASE, SIDE_CASES } from '../data/sides';
@@ -1359,7 +1359,8 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   }
   if (stop.kind === 'studio') {
     const stage = moreauAt(n, 'studio');
-    if (stage < 0) { say(n, 'stop', n.moreau.broken ? 'The studio is empty. Moreau has said all he will say tonight.' : 'The studio is dark. Nobody answers.'); n.mode = { m: 'map' }; return []; }
+    // its own page, never a straight drop back to the map (playtest Dec 18)
+    if (stage < 0) { const t = n.moreau.broken ? 'The studio is empty. Moreau has said all he will say tonight.' : 'The studio is dark. Nobody answers.'; say(n, 'stop', t); n.mode = { m: 'stop', s: emptyStop('studio', t, n.moreau.broken ? '[MOREAU IS DONE]' : '[NOBODY IN]') }; return []; }
     n.run.seen.studio = true;
   }
   const who = whoIsAt(n, stop.kind);
@@ -1404,6 +1405,10 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   }
   const s: StopState = { kind: stop.kind, paid: false, used: false, upgrades: 0, cards: [], keepsakes: [], sold: [], moreau: false, who, dirtyDone: false, note: '' };
   if (stop.kind === 'studio') s.moreau = true;
+  // tonight's one sit-down already used: say so on the page instead of only refusing the button (playtest Dec 18)
+  const spent = talkSpent(n);
+  if (spent && (stop.kind === 'studio' || (stop.kind === 'pub' && s.moreau))) s.note = spentLine(spent, 'Moreau');
+  else if (spent && who.some((id) => id !== 'nobody' && !(id === 'deacon' && n.choirboyDown))) s.note = spentLine(spent, who.filter((id) => id !== 'nobody').map((id) => SUSPECTS[id].short).join(' and '));
   if (stop.kind === 'pub' && moreauAt(n, 'pub') >= 0) { s.moreau = true; n.run.seen.pub = true; }
   if (stop.kind === 'evidence') {
     // At least 2 interrogation cards and at least 1 Evidence.
