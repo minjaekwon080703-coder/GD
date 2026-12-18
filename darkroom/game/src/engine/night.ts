@@ -562,8 +562,9 @@ export interface Night {
   /** Crane's 3:15 cut scene has already played tonight (the screen plays it the moment the clock reaches 3:15, even mid-fight). */
   craneSeen?: boolean;
   flashbackTaken: boolean;
-  /** The blessing at dusk (loop 2 on): open until you walk; freeUpgrade waits for the next gym or darkroom. */
-  boon?: { open: boolean; freeUpgrade?: boolean };
+  /** The blessing at dusk (loop 2 on): open until you walk. What a picked tip leaves running tonight:
+   *  freeStops (stops that cost no time), soft (fights whose first opponent starts weaker), nerve (+max Nerve). */
+  boon?: { open: boolean; freeStops?: number; soft?: number; nerve?: number };
   /** The per-loop cap (Dec 13): the suspect questioned tonight (a failed one still uses the slot), and a lost boss fight. */
   slots?: { talk?: string; bossLost?: boolean };
   /** Fights left with +1 Nerve on the first turn (coffee). */
@@ -613,9 +614,14 @@ export interface Night {
   log: NightLine[];
 }
 
-export type Boon = 'upgrade' | 'remove' | 'cash';
-/** The blessing at dusk: which boons the call offers, by Guilt tier (better when clean). */
-export const boonsFor = (guilt: number): Boon[] => (guiltTier(guilt) >= 2 ? ['remove', 'cash'] : ['upgrade', 'remove', 'cash']);
+/** The blessing at dusk (Dec 18 rework, person: "they should matter more ... a larger pool, 3 at random"):
+ *  seven tips; each night three come up at random (two once Guilt is middle or worse), seeded by the night. */
+export type Boon = 'cash' | 'photo' | 'remove' | 'coffee' | 'headstart' | 'tipoff' | 'steady';
+export const BOONS: Boon[] = ['cash', 'photo', 'remove', 'coffee', 'headstart', 'tipoff', 'steady'];
+export function boonsFor(n: Pick<Night, 'seed' | 'run'>): Boon[] {
+  const [all] = shuffle(seedRng(`${n.seed}/boon${n.run.loop}`), BOONS);
+  return all.slice(0, guiltTier(n.run.guilt) >= 2 ? 2 : 3);
+}
 export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guilt)];
 
 export type NightAction =
@@ -667,7 +673,7 @@ export const clockLabel = (clock: number): string => {
 export const isLate = (n: Night): boolean => n.clock >= NIGHT.lateAt;
 /** Which Guilt tier the run is in: 0 low, 1 middle, 2 high, 3 the worst. */
 export const guiltTier = (guilt: number): 0 | 1 | 2 | 3 => (guilt >= NIGHT.worstGuilt ? 3 : guilt >= NIGHT.highGuilt ? 2 : guilt >= NIGHT.middleGuilt ? 1 : 0);
-export const maxNerve = (n: Night): number => Math.min(FIGHT.maxNerveCap, n.settings.nerve + n.run.nerveBonus + (n.run.owed?.includes('room512') ? 1 : 0));
+export const maxNerve = (n: Night): number => Math.min(FIGHT.maxNerveCap, n.settings.nerve + n.run.nerveBonus + (n.run.owed?.includes('room512') ? 1 : 0) + (n.boon?.nerve ?? 0));
 export const wounds = (n: Night): CardInst[] => n.deck.filter((c) => c.id === 'wound');
 export const hot = (n: Night): boolean => !heat5For(n.run.hero) && n.heat >= NIGHT.hotPricesAt; // simplify #19: Heat no longer raises prices
 /** The top of the Heat meter: 5 pips for Kessler (simplify #19), 10 before. */
@@ -1159,6 +1165,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const held = (moreau || isSuspect(src)) && src !== 'nobody' ? (clueOf(n.run, src) ? CLUE_MEM[clueOf(n.run, src)!] : SUSPECTS[src as SuspectId]?.prize) : undefined;
   const wary = (held && n.run.memories.includes(held)) || (n.run.leads?.[src] !== undefined && n.run.leads[src]! < n.run.loop) ? ruleSum(n.run, 'waryComposure') : 0; // broken on an earlier night
   if (lateGrit + wary) setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) + lateGrit + wary };
+  if (n.boon?.soft) { n.boon.soft--; setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) - NIGHT.boonSoft }; } // the Tipped off tip
   if (moreau || src === 'vivian' || src === 'whitcomb' || (src === 'deacon' && !(n.choirboyDown && SUSPECTS.deacon.schedule[stage]?.back))) (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
   if (src === 'shaw') setup.extra = { hp: NIGHT.shawGrit * (n.run.shawFights ?? 0), moves: (n.run.shawMoves ?? []).map(shawMove), every: 3 };
   if (n.ray && n.run.ray) {
@@ -2694,7 +2701,7 @@ function pruittFought(n: Night, mode: Extract<Mode, { m: 'fight' }>, r: ReturnTy
 // ---------- stops ----------
 
 function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' }>): string | Event[] {
-  const pay = (): void => { if (!s.paid && SERVICE.includes(s.kind)) { s.paid = true; n.clock += NIGHT.stopMinutes; } };
+  const pay = (): void => { if (!s.paid && SERVICE.includes(s.kind)) { s.paid = true; if (n.boon?.freeStops) n.boon.freeStops--; else n.clock += NIGHT.stopMinutes; } }; // Head start: no time
   const spend = (cost: number): boolean => { if (n.cash < cost) return false; n.cash -= cost; return true; };
   const card = (): CardInst | undefined => n.deck.find((c) => c.uid === a.uid);
 
@@ -2844,8 +2851,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       if (s.upgrades >= 2) return 'Two upgrades a visit at most';
       if (!c || !canUpgradeAt(c, s.kind as 'gym' | 'darkroom')) return "That card can't be upgraded here";
       let lit = '';
-      if (s.upgrades === 0 && n.boon?.freeUpgrade) { s.paid = true; n.boon.freeUpgrade = false; lit = 'They kept the light on: no time lost. '; }
-      else if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
+      if (s.upgrades === 0) pay(); else n.clock += NIGHT.secondUpgradeMinutes;
       s.upgrades++;
       c.up = true;
       s.note = `${lit}${CARDS[c.id]!.name} is upgraded.${s.upgrades === 1 ? ` Stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second card.` : ''}`;
@@ -3394,9 +3400,17 @@ export function stepNight(night: Night, action: NightAction): NightStep {
   if (action.t === 'boon') {
     // The blessing at dusk: one tip passed on by the voice, before the first step of the night.
     if (!n.boon?.open || n.row !== 0 || n.mode.m !== 'map') return fail('The call is over');
-    if (!boonsFor(n.run.guilt).includes(action.pick)) return fail('Not tonight');
-    if (action.pick === 'cash') { const c = boonCash(n.run.guilt); n.cash += c; say(n, 'good', `An envelope under the door: $${c}.`); }
-    else if (action.pick === 'upgrade') { n.boon.freeUpgrade = true; say(n, 'good', 'The gym and the darkroom keep a light on for you: your next upgrade there costs no time.'); }
+    if (!boonsFor(n).includes(action.pick)) return fail('Not tonight');
+    const pk = action.pick;
+    if (pk === 'cash') { const c = boonCash(n.run.guilt); n.cash += c; say(n, 'good', `Cash: +$${c}.`); }
+    else if (pk === 'photo') { // a random photo card (the good paper, never Dirty) joins the deck tonight
+      const pool = poolOf(n).filter((d) => d.paper === 'photo' && !d.dirty), id = pool[int(n, 0, pool.length - 1)]!.id;
+      addCard(n, id); say(n, 'good', `A photo card: ${CARDS[id]!.name} joins your deck tonight.`);
+    }
+    else if (pk === 'coffee') { n.coffee += NIGHT.boonCoffee; say(n, 'good', `Coffee: +1 Nerve on turn 1 of your next ${NIGHT.boonCoffee} fights.`); }
+    else if (pk === 'headstart') { n.boon.freeStops = NIGHT.boonFreeStops; say(n, 'good', `Head start: your next ${NIGHT.boonFreeStops} stops cost no time.`); }
+    else if (pk === 'tipoff') { n.boon.soft = NIGHT.boonSoftFights; say(n, 'good', `Tipped off: your next ${NIGHT.boonSoftFights} opponents start ${NIGHT.boonSoft} weaker.`); }
+    else if (pk === 'steady') { n.boon.nerve = 1; say(n, 'good', 'Steady hands: +1 max Nerve tonight.'); }
     else {
       const c = n.deck.find((x) => x.id === action.id && canKeepDead(x));
       if (!c) return fail('Pick a card to set down');

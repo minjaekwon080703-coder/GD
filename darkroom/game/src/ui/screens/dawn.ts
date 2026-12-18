@@ -45,12 +45,19 @@ export interface Dawn {
   ready?: boolean;
 }
 
-/** The voice's tips, one per boon (Gameplay.md, The blessing at dusk). In-world: the voice points, the city gives. */
+/** The voice's tips (Gameplay.md, The blessing at dusk). Dec 18: short and direct, a name and what it does. */
 export const BOON_TIP: Record<Boon, { strip: string; line: string }> = {
-  upgrade: { strip: 'THE GYM ON THIRD', line: 'The gym on Third left its light on. Somebody forgot to lock the darkroom, too.' },
-  remove: { strip: 'LEAVE SOMETHING', line: 'The chapel opens early tonight. You could leave something on the rail.' },
-  cash: { strip: 'THE ENVELOPE', line: 'There’s an envelope on your desk. Nobody came in. Count it anyway.' },
+  cash: { strip: 'CASH', line: '+$N now.' },
+  photo: { strip: 'PHOTO CARD', line: 'Add 1 random photo card to your deck tonight.' },
+  remove: { strip: 'CUT ONE', line: 'Remove 1 card from your deck tonight.' },
+  coffee: { strip: 'COFFEE', line: `+1 Nerve on turn 1 of your next ${NIGHT.boonCoffee} fights.` },
+  headstart: { strip: 'HEAD START', line: `Your next ${NIGHT.boonFreeStops} stops cost no time.` },
+  tipoff: { strip: 'TIPPED OFF', line: `Your next ${NIGHT.boonSoftFights} opponents start with ${NIGHT.boonSoft} less Grit or Composure.` },
+  steady: { strip: 'STEADY HANDS', line: '+1 max Nerve all night.' },
 };
+/** A tip's name and line, with tonight's cash filled in. */
+export const boonText = (b: Boon, guilt: number): { strip: string; line: string } =>
+  b === 'cash' ? { strip: BOON_TIP.cash.strip, line: `+$${boonCash(guilt)} now.` } : BOON_TIP[b];
 
 const FLAVOR: Record<number, string> = {
   1: 'Ten o’clock, Walter. You have until six.',
@@ -248,8 +255,8 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
     frames: raw(fr.html), reelW: w, reelFrom: -Math.max(0, w - 900), reelTo: 440,
     loop: d.loop, memOne: mems === 1, memFour: mems > 1, memCount: `${mems} ${mems === 1 ? 'MEMORY' : 'MEMORIES'}`, nerve: maxNerve(n), seen: `${n.run.nerveBonus} OF 7`,
     typed: d.boon?.picking ? '' : typed, curOn: !d.boon?.picking && !(d.boon?.show && !d.boon.pick), recCls: d.rec, recSrc: CALL_HAND[n.run.hero ?? 'kessler'] ?? CALL_HAND.kessler, showPlace: false, callTime: '[10:00 P.M.]',
-    choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor(n.run.guilt).map((b, i, all) => ({
-      t: b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip, go: () => boonGo(b),
+    choices: d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking ? boonsFor({ seed: n.seed, run: { ...n.run, loop: d.loop } }).map((b, i, all) => ({
+      t: `${boonText(b, n.run.guilt).strip}: ${boonText(b, n.run.guilt).line}`, go: () => boonGo(b),
       x: Math.round(640 - all.length * 140 + i * 280 + 20), r: [-2, 1, -1][i % 3],
     })) : [],
     afterNote: !!(d.ph === 'call' && d.boon?.show && !d.boon.pick && !d.boon.picking), afterText: 'One night. Take one.',

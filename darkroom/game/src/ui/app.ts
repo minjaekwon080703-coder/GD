@@ -27,7 +27,7 @@ import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, sh
 import { RAY_ENDINGS } from '../data/ray-night';
 import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
-import { holders, stampsNow, ENDINGS, boonCash, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { holders, stampsNow, ENDINGS, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -63,7 +63,7 @@ import { PRUITT_SET } from './pruitt-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
-import { BOON_TIP, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { boonText, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { rewardHtml, type After } from './screens/reward';
@@ -1801,10 +1801,10 @@ function boonRoomHtml(n: Night): string {
   if (ui.boonLeave) return leaveHtml();
   let h = `<div class="office" style="position:absolute;inset:0;background:rgba(10,10,10,.94);z-index:30">` +
     `<div style="position:absolute;left:300px;top:130px;width:700px;font-family:'Courier Prime',monospace;font-size:19px;line-height:28px;color:#c9c1b0">The telephone again. Same voice. “One more thing, Walter. One night. Take one.”</div>`;
-  boonsFor(n.run.guilt).forEach((b, i) => {
-    const word = b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip;
+  boonsFor(n).forEach((b, i) => {
+    const { strip: word, line } = boonText(b, n.run.guilt);
     h += `<button data-act="boon-room" data-b="${b}" style="position:absolute;left:300px;top:${250 + i * 110}px;width:680px;min-height:84px;padding:12px 18px;border:0;text-align:left;cursor:pointer;background:#b8a98e;color:#17140f;box-shadow:0 6px 12px rgba(0,0,0,.6);rotate:${[-1, 0.8, -0.5][i]}deg;font-family:'Courier Prime',monospace;font-size:16px;line-height:22px">` +
-      `<b style="font-family:'Top Secret','Courier New',monospace;font-size:17px">${esc(word)}</b><br>${esc(BOON_TIP[b].line)}</button>`;
+      `<b style="font-family:'Top Secret','Courier New',monospace;font-size:17px">${esc(word)}</b><br>${esc(line)}</button>`;
   });
   return h + `<div style="position:absolute;left:300px;top:600px">${closeButton('NOT YET')}</div></div>`;
 }
@@ -1812,8 +1812,8 @@ function boonRoomHtml(n: Night): string {
  *  buttons), so the pick sits in front of him instead of only behind him on the ringing telephone. */
 function boonSlipsHtml(n: Night): string {
   if (!ui.boonWait || n.mode.m !== 'map') return '';
-  return '<div class="boon-slips" hidden>' + boonsFor(n.run.guilt).map((b) =>
-    `<button data-act="boon-room" data-b="${b}" data-strip="${esc(b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip)}" data-line="${esc(BOON_TIP[b].line)}"></button>`).join('') + '</div>';
+  return '<div class="boon-slips" hidden>' + boonsFor(n).map((b) =>
+    `<button data-act="boon-room" data-b="${b}" data-strip="${esc(boonText(b, n.run.guilt).strip)}" data-line="${esc(boonText(b, n.run.guilt).line)}"></button>`).join('') + '</div>';
 }
 function boonRoom(b: Boon, id?: string): void {
   if (!ui.boonWait) return;
@@ -1831,7 +1831,7 @@ function boonDone(b: Boon, id?: string): void {
   if (!d?.boon) return;
   d.boon.pick = b; d.boon.picking = false; if (id) d.boon.id = id;
   d.text += `
-${BOON_TIP[b].line}`; d.n = d.text.length; // the voice passes the tip on
+${boonText(b, ui.night?.run.guilt ?? 0).line}`; d.n = d.text.length; // the voice passes the tip on
   window.clearTimeout(dawnT);
   d.rec = 'down'; render();
   dawnT = window.setTimeout(dawnEnd, 1400);

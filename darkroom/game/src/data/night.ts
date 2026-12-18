@@ -18,7 +18,10 @@ export const NIGHT = {
   walkCross: 20, // per lane crossed
   stopMinutes: 10,
   secondUpgradeMinutes: 10,
-  boonCash: [15, 10, 6, 4] as const, // DRAFT (invented): the blessing's envelope by Guilt tier, low to worst
+  boonCash: [40, 30, 20, 15] as const, // the blessing's Cash tip by Guilt tier, low to worst (raised Dec 18: tips should matter)
+  boonCoffee: 3,     // Coffee: fights with +1 Nerve on turn 1
+  boonFreeStops: 2,  // Head start: stops that cost no time
+  boonSoftFights: 2, boonSoft: 10, // Tipped off: the next fights' first opponent starts this much weaker
   flashbackMinutes: 20,
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
