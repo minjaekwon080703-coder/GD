@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIGHT } from '../src/data/tuning';
 import { NIGHT } from '../src/data/night';
+import { CARDS } from '../src/data/cards';
 import { tableTarget, whyNot } from '../src/engine/fight';
 import { suspectAt, whoIsAt, type Night } from '../src/engine/night';
 import type { CardInst, Fight } from '../src/engine/types';
@@ -182,6 +183,16 @@ describe('the Deacon', () => {
     after = go(after, { t: 'endFight' });
     if (after.mode.m === 'scene') after = go(after, { t: 'scene', pick: 'keep' }); // after 3:15 with Crane dead: keep it or burn it
     expect(after.run.memories).toContain('the-negative'); expect(after.stats.suspects.deacon).toBe('broken'); expect(after.mode.m).toBe('reward');
+  });
+
+  it('the Choirboy pays a silver print the first time each run, a photo card after (Dec 18)', () => {
+    const paper = (n: Night): string | undefined => (n.mode.m === 'reward' ? CARDS[n.mode.cards[0]!.id]!.paper : undefined);
+    const first = win(go(visit(night(), 'jazz', 'downtown'), { t: 'stop', do: 'choirboy' }));
+    expect(paper(first)).toBe('silver'); expect(first.run.silverPaid).toEqual(['choirboy']);
+    const club = visit(night(), 'jazz', 'downtown');
+    club.run.silverPaid = ['choirboy'];
+    const again = win(go(club, { t: 'stop', do: 'choirboy' }));
+    expect(paper(again)).toBe('photo'); expect(again.mode.m === 'reward' && again.mode.why).toMatch(/photo card/);
   });
 
   it('at the jazz club he is behind the Choirboy', () => {

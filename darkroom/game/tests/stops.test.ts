@@ -92,7 +92,7 @@ describe('the pub', () => {
     expect(b.fight!.encounter).toBe('dock-thug'); expect(b.heat).toBe(1); expect(b.clock).toBe(15);
     expect(win(b).cash).toBe(5);
   });
-  it('the card game: $9, about half the time 3 photo cards, a silver print about 1 time in 10', () => {
+  it('the card game: $9, about half the time 3 photo cards, a silver print about 1 time in 33', () => {
     const p = visit(night(), 'pub', 'docks', (n) => { n.cash = 9; });
     let wins = 0, silver = 0;
     for (let i = 0; i < 400; i++) {
@@ -107,7 +107,7 @@ describe('the pub', () => {
       if (papers.includes('silver')) { silver++; expect(papers.filter((x) => x === 'silver').length).toBe(1); }
     }
     expect(wins / 400).toBeGreaterThan(0.42); expect(wins / 400).toBeLessThan(0.58);
-    expect(silver / wins).toBeGreaterThan(0.04); expect(silver / wins).toBeLessThan(0.18);
+    expect(silver / wins).toBeGreaterThan(0.005); expect(silver / wins).toBeLessThan(0.07);
   });
   it('Moreau can be interrogated there while he is in', () => {
     const p = visit(night(), 'pub', 'docks', (n) => { n.clock = 220; });

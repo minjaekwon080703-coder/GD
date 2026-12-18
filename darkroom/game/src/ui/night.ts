@@ -505,7 +505,7 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
         [N, ok ? 'The tall one reads my napkins. He’d come, if I asked him right.' : 'Who’d come for a drunk’s say-so? Nobody yet. The tall one doesn’t believe my napkins.'],
       ], picks: [
         ...(ok ? [['write', 'SEND FOR THE TALL ONE', 'Kessler comes and writes down Crane’s word. You walk out free. The case ends here.'] as [string, string, string]] : []),
-        ['go', 'PUT HIM IN A CAB', 'Crane lives tonight. Coyle’s silver card is yours. Walk on.'],
+        ['go', 'PUT HIM IN A CAB', 'Crane lives tonight. Coyle’s card is yours. Walk on.'],
       ] };
     }
     case 'john-precinct': {
