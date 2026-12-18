@@ -1056,6 +1056,60 @@ export function installRoom(stage: HTMLElement): void {
   // the telephone: the dial sheet (matchbook numbers), and later the blessing call
   const phone = cutout(tex('game/props/phone.webp'), 1.5, 1.0); phone.rotation.y = Math.PI; phone.position.set(3.95, 1.68 + 0.5, WF - 0.55); scene.add(phone);
   riddles.push({ obj: phone, name: 'The telephone', act: () => { anim(420, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 6) * 0.05 * (1 - k); }); openWhat(document.documentElement.classList.contains('boon-wait') ? 'boon' : 'phone'); } });
+  // the blessing (Dec 18): the voice's three tips also lie on the table in front of him as paper slips, one click takes one.
+  // They mirror the hidden .boon-slips buttons app.ts draws while the telephone waits (ui.boonWait), so the pick
+  // is in plain sight instead of only behind him on the ringing telephone.
+  const slipBtns = (): HTMLButtonElement[] => [...stage.querySelectorAll<HTMLButtonElement>('.boon-slips button')];
+  const slips: { m: THREE.Mesh; key: string; strip: string; line: string }[] = [];
+  const slipTex = (strip: string, line: string): THREE.CanvasTexture => {
+    const c = document.createElement('canvas'); c.width = 640; c.height = 352;
+    const t = canvasTex(c);
+    const draw = (paper?: HTMLImageElement): void => {
+      const g = c.getContext('2d')!;
+      g.clearRect(0, 0, 640, 352);
+      g.save(); g.beginPath(); g.moveTo(10, 14); g.lineTo(630, 6); g.lineTo(634, 340); g.lineTo(6, 346); g.closePath(); g.clip();
+      if (paper) g.drawImage(paper, 0, 0, 640, 352); else { g.fillStyle = '#e4dcc6'; g.fillRect(0, 0, 640, 352); }
+      g.fillStyle = 'rgba(228,220,198,.55)'; g.fillRect(0, 0, 640, 352); g.restore();
+      g.fillStyle = '#b04a44'; g.beginPath(); g.arc(320, 30, 12, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#111'; g.textAlign = 'center'; g.font = "bold 46px 'Top Secret', 'Courier New', monospace"; g.fillText(strip, 320, 112, 590);
+      g.fillRect(60, 132, 520, 4);
+      g.font = "bold 31px 'Courier Prime', 'Courier New', monospace";
+      const words = line.split(' '); let row = '', y = 182;
+      for (const w of words) { const tryRow = row ? `${row} ${w}` : w; if (g.measureText(tryRow).width > 560 && row) { g.fillText(row, 320, y); row = w; y += 38; } else row = tryRow; }
+      if (row) g.fillText(row, 320, y);
+      g.fillStyle = '#b04a44'; g.font = "bold 28px 'Top Secret', 'Courier New', monospace"; g.fillText('[TAKE THIS ONE]', 320, 326);
+      t.needsUpdate = true;
+    };
+    draw();
+    const im = new Image(); im.onload = () => { draw(im); dirty = true; }; im.src = 'game/cards/paper-newsprint.webp';
+    void document.fonts?.ready.then(() => { draw(im.complete && im.naturalWidth ? im : undefined); dirty = true; });
+    return t;
+  };
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.35, 1.29), new THREE.MeshStandardMaterial({ transparent: true, alphaTest: 0.4, roughness: 0.95, side: THREE.DoubleSide }));
+    m.rotation.set(-Math.PI / 2, 0, [0.05, -0.03, 0.06][i]!); m.position.set(BX + (i - 1) * 2.45, 0.03, 4.5); m.receiveShadow = true; m.visible = false; scene.add(m);
+    const slip = { m, key: '', strip: '', line: '' };
+    slips.push(slip);
+    riddles.push({ obj: m, get name() { return slip.strip ? `Take this one: ${slip.strip}` : ''; }, act: () => {
+      const b = slipBtns()[i]; if (!b) return;
+      anim(380, (k) => { m.position.y = 0.03 + there(k) * 0.4; });
+      sfx('draw', { rate: 0.85 }); b.click();
+    } });
+  }
+  /** Show and fill the slips from the hidden buttons; true when anything changed. */
+  const slipStep = (): boolean => {
+    const bs = mode === 'map' ? slipBtns() : [];
+    let changed = false;
+    slips.forEach((s2, i) => {
+      const b = bs[i], on = !!b, key = b ? `${b.dataset.b}|${b.dataset.strip}` : '';
+      if (on !== s2.m.visible) { s2.m.visible = on; changed = true; }
+      if (b && key !== s2.key) {
+        s2.key = key; s2.strip = b.dataset.strip ?? ''; s2.line = b.dataset.line ?? '';
+        const mat = s2.m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.map = slipTex(s2.strip, s2.line); mat.needsUpdate = true; changed = true;
+      }
+    });
+    return changed;
+  };
   // the keepsake shelf by the door: he takes one down before the night's first step
   const keepShelf = new THREE.Group(); keepShelf.position.set(WR - 0.12, 3.5, DZ + 6.6); keepShelf.rotation.y = -Math.PI / 2; scene.add(keepShelf);
   { const plank = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.16), plankMat(1, 0.05, 0x5a4c40)); plank.position.y = -0.08; keepShelf.add(plank);
@@ -2139,6 +2193,7 @@ export function installRoom(stage: HTMLElement): void {
     { const sd = mode === 'map' ? stage.querySelector<HTMLElement>('.night')?.dataset.side ?? '' : sideWas;
       if (sd !== sideWas) { sideWas = sd; sideNote.visible = sd === 'open' || sd === 'clue'; sideClue.visible = sideStr.visible = sd === 'clue'; dirty = true; } }
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
+    if (slipStep()) dirty = true;
     if (grabStep(now)) moved = true;
     // rain on the window and a shadow passing the blinds need a redraw, but not new shadows (they cost the most)
     let light = weatherStep(now);
@@ -2147,7 +2202,7 @@ export function installRoom(stage: HTMLElement): void {
     // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
     if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });
-      if (!ringSaid) { ringSaid = true; say('The telephone. Behind me, on the shelf. He is not finished.'); }
+      if (!ringSaid) { ringSaid = true; say('He left three tips on the table. I can take one. Or pick up the telephone behind me.'); }
     } else if (!document.documentElement.classList.contains('boon-wait')) ringSaid = false;
     const soft = (mode === 'map' && catStep(now)) || light;   // the cat needs a redraw but not new shadows
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]!, k = Math.min(1, (now - tw.t0) / tw.dur); tw.fn(k); moved = true; if (k >= 1) tweens.splice(i, 1); }

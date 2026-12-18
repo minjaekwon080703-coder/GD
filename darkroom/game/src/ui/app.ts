@@ -1241,7 +1241,9 @@ function drawScreen(): void {
   const s = ui.sess;
   const cover = coverHtml();
   const fight = ui.screen === 'fight' && s && !cover;
-  if (ui.boonWait && (!ui.night || ui.night.row > 0)) { ui.boonWait = false; ui.boonLeave = false; }   // he walked out on it
+  // he walked out on it. Not while the call is still on: then ui.night is the night just ended (row past 0), and this used
+  // to clear the wait before the new night began, so the telephone never rang (Dec 18 fix).
+  if (ui.boonWait && !ui.dawn && (!ui.night || ui.night.row > 0)) { ui.boonWait = false; ui.boonLeave = false; }
   document.documentElement.classList.toggle('boon-wait', ui.boonWait && ui.screen === 'night');
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ` fp${ui.sess.fight.stance ? ` stance-${ui.sess.fight.stance}` : ''}` : '') + lookClasses(); // interrogations are first person
   // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
@@ -1272,7 +1274,7 @@ function drawScreen(): void {
     buildSet(cover ? 'cover' : ui.screen, null);
     setEl.className = 'dim';
     for (const name of ['top', 'opp', 'me', 'piles', 'hand']) put(name, '');
-    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow, ui.endF) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) : devMenuHtml(dev, ui.seedText, settings));
+    put('screen', cover ? '' : ui.screen === 'title' ? titleHtml() : ui.screen === 'night' && ui.night?.ending ? endingHtml(ui.night.ending, ui.night.endHow, ui.endF) : ui.screen === 'night' && ui.night ? nightHtml(ui.night, ui.nui, { showGuilt: settings.showGuilt, nerve: ui.night.settings.nerve, draw: ui.night.settings.draw, seedText: ui.seedText, hint: ui.hint }) + boonSlipsHtml(ui.night) : devMenuHtml(dev, ui.seedText, settings));
     hideToast();
   }
   putBoard(cover ? cover[0] : '', cover ? cover[1] : '');
@@ -1789,6 +1791,13 @@ function boonRoomHtml(n: Night): string {
   });
   return h + `<div style="position:absolute;left:300px;top:600px">${closeButton('NOT YET')}</div></div>`;
 }
+/** Dec 18: the three tips also lie on the table as paper slips in the 3D office (room.ts draws them from these hidden
+ *  buttons), so the pick sits in front of him instead of only behind him on the ringing telephone. */
+function boonSlipsHtml(n: Night): string {
+  if (!ui.boonWait || n.mode.m !== 'map') return '';
+  return '<div class="boon-slips" hidden>' + boonsFor(n.run.guilt).map((b) =>
+    `<button data-act="boon-room" data-b="${b}" data-strip="${esc(b === 'cash' ? `${BOON_TIP[b].strip} [$${boonCash(n.run.guilt)}]` : BOON_TIP[b].strip)}" data-line="${esc(BOON_TIP[b].line)}"></button>`).join('') + '</div>';
+}
 function boonRoom(b: Boon, id?: string): void {
   if (!ui.boonWait) return;
   ui.boonWait = false; ui.boonLeave = false; ui.overlay = null;
@@ -2300,7 +2309,7 @@ function onClick(ev: MouseEvent): void {
       break;
     }
     case 'boon-card': if (ui.dawn?.boon?.picking && el.dataset.id) boonDone('remove', el.dataset.id); else if (ui.boonWait && ui.boonLeave && el.dataset.id) boonRoom('remove', el.dataset.id); break;
-    case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') ui.boonLeave = true; else boonRoom(b); break; }
+    case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') { ui.boonLeave = true; ui.overlay = 'boon' as never; } else boonRoom(b); break; }
     case 'dead-sel': { if (ui.dawn?.ph === 'keep') { const u = Number(el.dataset.uid); ui.dawn.keepSel = ui.dawn.keepSel === u ? undefined : u; audio.sfx('stamp'); } break; }
     case 'kept-sharpen': { if (ui.dawn?.ph === 'keep' && nightDo({ t: 'sharpenKept', i: Number(el.dataset.i) })) audio.sfx('stamp'); break; }
     case 'dead-keep': {
