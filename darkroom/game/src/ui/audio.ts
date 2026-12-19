@@ -8,9 +8,10 @@
 //  - Short sounds (a stamp, a card, the lighter) are played by name with sfx().
 //  - The settings form's MUSIC row (music and rain) and SOUND row (effects), 0 to 4, set two volume knobs. The lowest box is off.
 
-export type Track = 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio' | Packed;
-/** Tracks that travel inside the four pack files (art/audio/music/pack-*.mp3), to keep the game's file count low. */
+export type Track = Packed;
+/** Every track travels inside a pack file (art/audio/music/pack-*.mp3), to keep the game's file count low. */
 export type Packed =
+  | 'docks' | 'street' | 'grill' | 'club' | 'pub' | 'radio'      // the score: whole tracks, not trimmed (tools/audio/pack_score.py)
   | 'ray' | 'nora' | 'john' | 'pruitt'                         // each playable's night map (Kessler keeps 'docks')
   | 'moreau' | 'dewey' | 'vivian' | 'whitcomb' | 'deacon'      // each suspect's interrogation (the nobodies keep 'grill')
   | 'choirboy' | 'coyle' | 'shaw' | 'final'                    // the mini bosses and the final fight
@@ -31,17 +32,15 @@ export interface Scene {
 }
 export type Sfx = 'stamp' | 'tear' | 'draw' | 'slide' | 'pin' | 'string' | 'lighter' | 'burn' | 'bell' | 'reel' | 'phone' | 'type' | 'steps' | 'door';
 
-const TRACKS: Record<Exclude<Track, Packed>, string> = {
-  docks: 'audio/music/night-on-the-docks-trumpet.mp3', // the sparse score: title and night map
-  street: 'audio/music/deadly-roulette.mp3',          // street fights
-  grill: 'audio/music/bass-walker.mp3',               // interrogations: a lone walking bass under the clock
-  club: 'audio/music/spy-glass.mp3',                  // the jazz club's band
-  pub: 'audio/music/fig-leaf-rag-distressed.mp3',     // the pub piano
-  radio: 'audio/music/night-in-venice.mp3',           // the diner's radio (played through a small speaker)
-};
-/** Where each packed track sits in its pack, in seconds (made by game/tools/audio/pack.py, which prints this table).
- *  It plays from start to end and then jumps back to start; each ends on a 4 s fade, so the jump is soft. */
+/** Where each packed track sits in its pack, in seconds (made by game/tools/audio/pack.py and pack_score.py, which print this table).
+ *  It plays from start to end and then jumps back to start; pack.py's tracks end on a 4 s fade, so the jump is soft. */
 const PACKED: Record<Packed, { pack: string; start: number; end: number }> = {
+  docks: { pack: 'score', start: 0.00, end: 174.05 },  // the sparse score: title and night map
+  street: { pack: 'score', start: 175.05, end: 334.35 }, // street fights
+  grill: { pack: 'score', start: 335.35, end: 496.89 },  // interrogations: a lone walking bass under the clock
+  club: { pack: 'score', start: 497.89, end: 724.87 },   // the jazz club's band
+  pub: { pack: 'score', start: 725.87, end: 934.86 },    // the pub piano
+  radio: { pack: 'score', start: 935.86, end: 1154.01 }, // the diner's radio (played through a small speaker)
   ray: { pack: 'heroes', start: 0.00, end: 150.00 },
   nora: { pack: 'heroes', start: 151.00, end: 301.00 },
   john: { pack: 'heroes', start: 302.00, end: 452.00 },
@@ -78,14 +77,38 @@ const TRACK_GAIN: Record<Track, number> = {
 };
 /** Played through a small radio's speaker. */
 const RADIO: ReadonlySet<Track> = new Set<Track>(['radio', 'pawnradio']);
-const isPacked = (t: Track): t is Packed => t in PACKED;
-const srcOf = (t: Track): string => (isPacked(t) ? `audio/music/pack-${PACKED[t].pack}.mp3` : TRACKS[t as keyof typeof TRACKS]);
+const srcOf = (t: Track): string => `audio/music/pack-${PACKED[t].pack}.mp3`;
 const SFX_GAIN: Record<Sfx, number> = {
   stamp: 0.7, tear: 0.35, draw: 0.35, slide: 0.4, pin: 0.45, string: 0.3, lighter: 0.6, burn: 0.55,
   bell: 0.45, reel: 0.7, phone: 0.55, type: 0.22, steps: 0.32, door: 0.45,
 };
 const LOOPS = ['rain', 'downpour', 'tick', 'hiss'] as const;
 type Loop = (typeof LOOPS)[number];
+/** Every sound and loop travels in one file, art/audio/sfx/pack-sfx.mp3 (made by game/tools/audio/pack_sfx.py, which prints
+ *  this table): [start, length] in samples at 44.1 kHz. Each is cut back out as its own buffer, so it plays as before. */
+const SFX_AT: Record<Sfx | Loop, [number, number]> = {
+  bell: [13231, 347763],
+  burn: [372019, 158760],
+  door: [541804, 42326],
+  downpour: [595155, 1764000],
+  draw: [2370180, 31311],
+  hiss: [2412516, 441000],
+  lighter: [2864541, 21728],
+  phone: [2897294, 138915],
+  pin: [3047234, 22050],
+  rain: [3080309, 2116800],
+  reel: [5208134, 441000],
+  slide: [5660159, 59535],
+  stamp: [5730719, 22932],
+  steps: [5764676, 88201],
+  string: [5863902, 17199],
+  tear: [5892126, 29999],
+  tick: [5933150, 174826],
+  type: [6119001, 44100],
+};
+/** The pack's sync click sits here; a decoder may add a few ms of silence before it, which is measured and skipped. */
+const SFX_MARK = 2205;
+const SFX_PACK = 'audio/sfx/pack-sfx.mp3';
 /** The rain and the downpour ride with the music (MUSIC row): the rain's level is the mix the player chose by ear,
  *  music at full and the rain well under it. The tick and the hiss are effects (SOUND row). */
 const LOOP_GAIN: Record<Loop, number> = { rain: 0.066, downpour: 0.12, tick: 0.16, hiss: 0.35 }; // the tick was 0.45: too loud (the person, Dec 18)
@@ -132,7 +155,7 @@ export function unlock(): void {
   // Indoors the rain is heard through the walls: only its low rumble gets in.
   rainFilter = ctx.createBiquadFilter(); rainFilter.type = 'lowpass'; rainFilter.frequency.value = 20000; rainFilter.connect(musicBus);
   setLevels(levels.music, levels.sound);
-  for (const name of ['stamp', 'draw', 'slide', 'tear', 'pin', 'string'] as const) void load(`audio/sfx/${name}.mp3`);
+  void load(SFX_PACK);
   apply();
 }
 
@@ -148,6 +171,31 @@ function load(url: string): Promise<AudioBuffer | null> {
     loading.set(url, p);
   }
   return p;
+}
+
+/** Samples of silence the decoder put before the pack's start (-1 until measured). */
+let sfxShift = -1;
+/** One sound cut out of the pack (made once, then kept). */
+function sound(name: Sfx | Loop): Promise<AudioBuffer | null> {
+  const have = buffers.get(name);
+  if (have) return Promise.resolve(have);
+  return load(SFX_PACK).then((pack) => {
+    if (!pack) return null;
+    let b = buffers.get(name);
+    if (b) return b;
+    const k = pack.sampleRate / 44100, data = pack.getChannelData(0);
+    if (sfxShift < 0) {
+      // find the sync click near where it was written
+      let at = 0, peak = 0;
+      for (let i = 0, n = Math.min(data.length, Math.round(SFX_MARK * k * 3)); i < n; i++) { const a = Math.abs(data[i]!); if (a > peak) { peak = a; at = i; } }
+      sfxShift = Math.max(0, at - Math.round(SFX_MARK * k));
+    }
+    const [from, len] = SFX_AT[name], a = sfxShift + Math.round(from * k), n = Math.round(len * k);
+    b = ctx!.createBuffer(pack.numberOfChannels, n, pack.sampleRate);
+    for (let ch = 0; ch < pack.numberOfChannels; ch++) b.getChannelData(ch).set(pack.getChannelData(ch).subarray(a, a + n));
+    buffers.set(name, b);
+    return b;
+  });
 }
 
 /** Where we are now. Cheap to call after every draw: nothing changes unless the scene does. */
@@ -182,7 +230,7 @@ function fadeIn(name: Track): void {
   if (!tr) {
     const el = new Audio(srcOf(name));
     el.preload = 'auto';
-    if (isPacked(name)) {
+    {
       // loop inside its stretch of the pack
       const { start, end } = PACKED[name];
       const wrap = (): void => { if (el.currentTime >= end || el.currentTime < start - 0.5) el.currentTime = start; };
@@ -190,7 +238,7 @@ function fadeIn(name: Track): void {
       el.addEventListener('timeupdate', wrap);
       el.addEventListener('ended', () => { el.currentTime = start; void el.play().catch(() => undefined); });
       window.setInterval(() => { if (!el.paused) wrap(); }, 100);
-    } else el.loop = true;
+    }
     const gain = ctx!.createGain(); gain.gain.value = 0;
     let node: AudioNode = ctx!.createMediaElementSource(el);
     if (RADIO.has(name)) {
@@ -235,7 +283,7 @@ function loop(name: Loop, vol: number, out: AudioNode): void {
     const ll = l;
     const src = ctx!.createBufferSource();
     ll.src = src;
-    void load(`audio/sfx/${name}.mp3`).then((b) => {
+    void sound(name).then((b) => {
       if (!b || ll.src !== src) return;
       src.buffer = b; src.loop = true; src.connect(ll.gain);
       src.start(0, name === 'rain' || name === 'downpour' ? Math.random() * b.duration : 0);
@@ -290,7 +338,7 @@ export function sfx(name: Sfx, o: SfxOpts = {}): void {
   if (!ctx || !(LEVEL[levels.sound] ?? 0)) return;
   const boost = 1.8; // effects sit well forward of the music
   const c = ctx, when = c.currentTime + (o.at ?? 0), quiet = hush;
-  void load(`audio/sfx/${name}.mp3`).then((b) => {
+  void sound(name).then((b) => {
     if (!b || quiet !== hush) return;
     const src = c.createBufferSource();
     src.buffer = o.reverse ? reversed(b) : b;
