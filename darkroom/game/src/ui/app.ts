@@ -399,7 +399,7 @@ function topHtml(s: Session): string {
   return '<div class="thread" style="left:57px;top:-4px;width:1.5px;height:32px"></div>' +
     (ray ? keepHang(f) : `<button class="lighter${lighter ? '' : ' spent'}${ui.burning ? ' armed' : ''}" data-act="lighter" aria-label="The lighter" title="The lighter: once per fight, burn a card from your hand. It is out for this fight only (back in your deck afterwards), and you draw a fresh one."><img src="game/kit/lighter.webp" alt=""></button>` +
     '<div class="thread" style="left:64px;top:84px;width:30px;height:1.5px;transform:rotate(40deg);transform-origin:0 0"></div>' +
-    sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag)) +
+    sc(`lt-tag${ui.burning ? ' wide' : ''}`, 70, 106, 8, tag) + keepsHung(f)) +
     // Dec 18 (playtest): the notebook left the fight screen; the whole fight's log is under NOTEBOOK when it ends
     '<div class="btnwrap" style="position:absolute;left:412px;top:10px;rotate:1.5deg"><button class="pbtn tiny" data-act="open" data-what="panel">SETTINGS</button></div>' +
     '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
@@ -426,12 +426,26 @@ function keepHang(f: Fight): string {
     sc('lt-tag wide', 70, 106, 8, tag);
 }
 
+/** Kessler's other keepsakes hang beside the lighter on threads of their own (Dec 19, the person: "hang them like the
+ *  lighter, no need for their names"): every one he carries shows, pictures only. The ones you use in a fight are
+ *  clicked where they hang; the rest just hang there (their hover note says what they do). */
+const HUNG_ACT: Record<string, string> = { 'pocket-watch': 'f-watch', hymnal: 'f-hymn', notebook: 'f-dirt' };
+function keepsHung(f: Fight): string {
+  const ks = f.keepsakes.filter((k) => k !== 'lighter' && KEEP_ART[k]);
+  return ks.map((k, i) => {
+    const x = 148 + i * 64, len = [30, 48, 22, 40, 34][i % 5]!, act = HUNG_ACT[k];
+    const live = !!act && (k !== 'notebook' || f.kind === 'interrogation');
+    const used = f.usedKeepsakes.includes(k);
+    const tip = (KEEPSAKE[k]?.text ?? '') + (k === 'notebook' && f.kind !== 'interrogation' ? ' (Interrogations only.)' : used ? ' (Used this fight.)' : '');
+    return `<div class="thread" style="left:${x + 33}px;top:-4px;width:1.5px;height:${len + 6}px"></div>` +
+      `<button class="hung-keep hk-${esc(k)}${live ? ' live' : ''}${(act && !live) || used ? ' spent' : ''}" style="left:${x}px;top:${len}px;rotate:${[-5, 4, -3, 6, -2][i % 5]}deg"` +
+      `${live && !used ? ` data-act="${act}"` : ''} title="${esc(tip)}" aria-label="${esc(KEEPSAKE[k]?.name ?? k)}"><img src="${KEEP_ART[k]}" alt=""></button>`;
+  }).join('');
+}
+
 /** In a night: the keepsakes and pocket items you can use in this fight. */
 function pocketHtml(f: Fight, n: Night): string {
   const b: [string, string, string, boolean][] = [];
-  if (f.keepsakes.includes('pocket-watch')) b.push(['f-watch', 'POCKET WATCH', 'Once per fight: the shown hit or Stall misses. You lose nothing.', !f.usedKeepsakes.includes('pocket-watch')]);
-  if (f.keepsakes.includes('hymnal')) b.push(['f-hymn', 'SING IT AGAIN', 'The hymnal. Once per fight: the last card you played this turn plays again, free.', !f.usedKeepsakes.includes('hymnal')]);
-  if (f.keepsakes.includes('notebook') && f.kind === 'interrogation') b.push(['f-dirt', 'DIRT ON HIM', "The dead informant's notebook. Once per interrogation: cancel the shown lie, whatever its clue. It makes no memory.", !f.usedKeepsakes.includes('notebook')]);
   // Ray's keepsakes and items (Gameplay.md, Ray Doyle).
   const fresh = (k: string): boolean => !f.usedKeepsakes.includes(k);
   if (f.keepsakes.includes('whistle')) b.push(['f-ray" data-k="whistle', 'BLOW THE WHISTLE', 'Once a fight: somebody comes and takes the next hit for you. Depends who’s listening.', fresh('whistle')]);
@@ -473,7 +487,7 @@ function pocketHtml(f: Fight, n: Night): string {
   }).join('') + '</div>';
 }
 /** Kessler's in-fight keepsake buttons, by their action, to the keepsake they are. */
-const POCKET_KEEP: Record<string, string> = { 'f-watch': 'pocket-watch', 'f-hymn': 'hymnal', 'f-dirt': 'notebook' };
+const POCKET_KEEP: Record<string, string> = {}; // Dec 19: Kessler's keepsakes hang on threads now (keepsHung)
 /** The pictures of pocket items in a fight: real cut-out photos already in the game (full paths, so inlined ones resolve). */
 const ITEM_PIC: Record<string, string> = {
   coffee: 'game/props/cup.webp', 'black-coffee': 'game/props/mug.webp', bandage: 'blobs/a6e51dee0159fac93eaa8d6f340e8654.webp', 'snub-nose': 'blobs/d65e1671b35410d662b94876c9834d50.webp',

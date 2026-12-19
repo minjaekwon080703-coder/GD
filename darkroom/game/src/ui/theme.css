@@ -1,0 +1,36 @@
+/* Dec 19 (the person): keepsakes hang like the lighter, and the notes that looked off-theme get real paper. */
+
+/* Kessler's keepsakes on their own threads beside the lighter: pictures only, no name tags */
+.hung-keep { position: absolute; width: 66px; height: 66px; padding: 0; border: 0; background: none; transform-origin: 50% 0;
+  filter: drop-shadow(0 6px 6px rgba(0,0,0,.8)); transition: translate .16s ease-out, filter .2s; cursor: default; z-index: 11; }
+.hung-keep img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; display: block; }
+.hung-keep.live { cursor: pointer; }
+.hung-keep.live:not(.spent):hover, .hung-keep.live:not(.spent):focus-visible { translate: 0 3px; scale: 1.06; }
+.hung-keep.spent { filter: drop-shadow(0 6px 6px rgba(0,0,0,.8)) brightness(.45); }
+/* the same grey halftone print as the lighter, whatever the photo was */
+.hung-keep img { filter: grayscale(1) contrast(1.15) brightness(1.1); }
+.hung-keep.hk-notebook { width: 66px; height: 52px; }
+@media (prefers-reduced-motion: reduce) { .hung-keep { transition: none; } }
+
+/* The voice on the line: its words taken down on a phone-message slip torn off the pad (the index card scan, toned) */
+.tutor-scrap.phone { border-image: none !important; border: 0 !important; padding: 34px 40px 22px 40px;
+  background: url(/game/paper/phone-slip.webp) center / 100% 100% no-repeat !important; rotate: -1.2deg; }
+.tutor-scrap.phone h4 { display: inline-block; margin: 0 0 10px; padding: 2px 8px 1px; border: 2px solid #8a1a14; font: 17px/20px 'Top Secret', monospace; letter-spacing: 3px; color: #8a1a14; }
+.tutor-scrap.phone p { color: #1a150d; }
+
+/* The black cat: its words on a scrap with burned edges (the case-file paper scan, scorched), not a painted-black tag */
+.tutor-scrap.catsay { border-image: none !important; border: 0 !important; padding: 34px 48px 26px 200px;
+  background: url(/game/paper/scorch.webp) center / 100% 100% no-repeat !important; color: #1a150d; }
+.tutor-scrap.catsay p { color: #1a150d; }
+.tutor-scrap.catsay p.narr { color: #3a3226; }
+.tutor-scrap.catsay span { color: #7a1d18; }
+.tutor-scrap.catsay .dcat { left: 52px; bottom: 16px; }
+/* the same scorched scrap when it speaks in a fight */
+#toast:has(.f-catsay) { background: url(/game/paper/scorch.webp) center / 100% 100% no-repeat !important; clip-path: none !important; box-shadow: none !important;
+  padding: 22px 34px 18px 26px; max-width: 640px; filter: drop-shadow(0 10px 14px rgba(0,0,0,.85)); }
+#toast:has(.f-catsay)::before, #toast:has(.f-catsay)::after { display: none !important; }
+#toast .f-catsay p { color: #1a150d; }
+
+/* What the people across from you say: the same torn scrap, but the real newsprint scan under it, not a flat fill */
+.bark { background: linear-gradient(rgba(16,14,12,.78), rgba(16,14,12,.78)), url(/game/cards/paper-newsprint.webp) center / 400px auto !important; }
+.bark.dir { background: linear-gradient(rgba(34,32,28,.72), rgba(34,32,28,.72)), url(/game/cards/paper-newsprint.webp) center / 400px auto !important; }

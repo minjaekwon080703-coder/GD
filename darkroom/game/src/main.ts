@@ -28,3 +28,4 @@ startApp();
 // the bone light on the flat screens is on by default; ?light=off hides it for comparisons
 if (new URLSearchParams(window.location.search).get('light') === 'off') document.documentElement.classList.add('light-off');
 
+import './ui/theme.css';
