@@ -42,3 +42,9 @@ Adobe Stock (free tier, licensed with the person's OK on Dec 17). Cut out, toned
 - ferry-timetable, tide-chart, wanted-poster: paper 2075108852 + typed text
 - visitors-pass, press-card: ticket 77455500 + typed text
 - calling-card: paper 588987688 + typed text
+
+## Dec 19 off-theme replacements (Adobe Stock free tier, licensed with the person's OK on Dec 19)
+- keeps/hymnal 1878233644 (open hymn book), keeps/silver-dollar 401224102 (Morgan dollar)
+- quiet booth backdrop blobs/d47fb867... 283940526 (pub booth), boxing gym backdrop blobs/ef0853b0... 77594810 (ring under lights)
+- Unused: 557142232 (diner interior, licensed but as modern as the old one)
+- Built by game/tools/art/theme/make_theme.py
