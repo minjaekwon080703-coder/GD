@@ -31,9 +31,9 @@ export interface NightOpts { showGuilt: boolean; nerve: number; draw: number; se
 
 // Every stop's photograph (a face-down stop shows the blank print).
 const PRINT: Partial<Record<StopKind, string>> = { fight: 'fight', diner: 'diner', pub: 'pub', studio: 'studio', chapel: 'chapel', evidence: 'precinct', flashback: 'flashback', hotel: 'hotel-bar', courier: 'courier', jazz: 'jazz-club', waterfront: 'waterfront', precinct: 'precinct', phone: 'phone',
-  pawn: 'pawn', doctor: 'doctor', gym: 'gym', darkroom: 'darkroom', booth: 'booth' };
+  pawn: 'pawn', doctor: 'doctor', gym: 'gym', darkroom: 'darkroom', booth: 'booth', beat: 'beat' };
 /** The five newest prints are inlined in the build (vite.config.ts INLINE), so they are named in full here. */
-const INLINED: Record<string, string> = { pawn: 'game/map/print-pawn.webp', doctor: 'game/map/print-doctor.webp', gym: 'game/map/print-gym.webp',
+const INLINED: Record<string, string> = { pawn: 'game/map/print-pawn.webp', doctor: 'game/map/print-doctor.webp', gym: 'game/map/print-gym.webp', beat: 'game/map/print-beat.webp',
   darkroom: 'game/map/print-darkroom.webp', booth: 'game/map/print-booth.webp' };
 export const printOf = (kind: StopKind): string => INLINED[PRINT[kind] ?? ''] ?? `game/map/print-${PRINT[kind] ?? 'blank'}.webp`;
 
@@ -121,6 +121,8 @@ function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here'
     if (state === 'next') tip += moreauAt(n, s.kind) >= 0 ? ' He should be in now.' : n.run.seen[s.kind] ? ' He is not in now.' : '';
   }
   if (s.up && state === 'next' && talkSpent(n) && (s.kind === 'studio' || s.kind === 'pub' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'chapel')) tip += ` Tonight's sit-down is used (${talkSpent(n)}): no more interrogations until tomorrow.`;
+  if (s.up && s.kind === 'beat') tip += n.shawBeat || n.shawDown ? '. Mickey has gone home for the night.' : '. Mickey Shaw walks it. A boss fight, nothing else.';
+  if (s.up && s.kind === 'gym' && laddered(n.run.hero)) tip += n.choirboyDown ? '. The Choirboy is down tonight.' : '. The Choirboy has the ring. A boss fight, nothing else.';
   if (s.up && s.cat) tip += '. A black cat sits on the step.';
   const named = s.up && !PRINT[s.kind];
   const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
@@ -198,7 +200,7 @@ const under = (act: string, text: string, more = '', off = false): string => `<b
 const STOP_TEXT: Record<StopKind, string> = {
   fight: '', studio: "Felix Moreau's photo studio. The lamp is on in the back.", pub: 'Sailors, a barman who hears everything, and a back table.',
   chapel: 'Leave something behind. Remove one card from your deck.', doctor: 'He asks no questions. He removes every Wound card.',
-  gym: `The Choirboy trains here, out on Market street. Work the bag: upgrade one street card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`, darkroom: `Develop what you have. Upgrade one interrogation card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`,
+  gym: `Work the bag: upgrade one street card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`, darkroom: `Develop what you have. Upgrade one interrogation card; stay ${NIGHT.secondUpgradeMinutes} more minutes to upgrade a second.`,
   evidence: 'The night clerk owes you. Sign out one card.', booth: 'A booth at the back where nobody looks.', phone: 'A phone booth on the corner. Sometimes it rings when you walk past.', pawn: 'Cards, keepsakes, odds and ends, and an informant behind the counter.',
   diner: 'Open all night. The coffee is strong.', flashback: 'The street where it happened. You could stand here a while.',
   hotel: 'The hotel bar. One woman at the far end, in black, with a glass she is not drinking.',
@@ -206,6 +208,7 @@ const STOP_TEXT: Record<StopKind, string> = {
   jazz: 'The jazz club. A front room full of smoke, and a back room with a door that stays shut.',
   waterfront: 'The waterfront. Coyle’s pier, wet boards and a fog off the water. A man dies here at a quarter past three.',
   precinct: 'The police precinct. A lantern over the door, a desk sergeant, a form.',
+  beat: 'Mickey Shaw’s beat. One lamp, one call box, and Mickey, who walks it every night. Nothing else happens on this corner.',
 };
 
 // Kessler's line as he arrives, by Guilt tier (low, middle, high; the worst reads as high) and loop (1-2, 3 on). Writing.md section 2.
@@ -277,13 +280,11 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   }
   switch (s.kind) {
     case 'precinct':
-      if (n.run.accused !== 'him' || n.clock < NIGHT.crane) { // Dec 18: Mickey Shaw has the desk before the ending path
-        h += n.shawBeat || n.shawDown ? '<p>Mickey has gone home. The desk sergeant doesn’t look up.</p>'
-          : row(btn('n-stop', 'FIGHT MICKEY SHAW', ' data-do="shaw"', 'big'), 'He has the desk tonight, and he knows why you came. A boss: a nightstick, a grapple that locks two cards, and a shoulder charge. Lose, and you can go again while the night lasts.');
-        h += `<p>${n.run.accused === 'him' ? 'Whatever I say in there has to come after a quarter past three.' : 'Nothing to tell them yet. Not until the case board says who.'}</p>`;
-        break;
-      }
       h += row(btn('n-stop', 'TURN YOURSELF IN', ' data-do="turnin"', 'big'), 'Go in and say the sentence. The man you used to be is waiting at the desk: first his Denials, then his fists. Your three clues answer his lies. Lose, and you are gone.');
+      break;
+    case 'beat': // Dec 19 (the person: a boss's place is only his): Mickey Shaw's corner on Market street
+      h += n.shawBeat || n.shawDown ? '<p>Mickey has gone home for the night.</p>'
+        : row(btn('n-stop', 'FIGHT MICKEY SHAW', ' data-do="shaw"', 'big'), 'He walks this corner every night, and he knows why you came. A boss: a nightstick, a grapple that locks two cards, and a shoulder charge. Lose, and you can go again while the night lasts.');
       break;
     case 'studio':
       if (talkSpent(n)) h += row(btn('n-stop', 'INTERROGATE MOREAU', ' data-do="interrogate"', 'big off'), `[SIT-DOWN USED] One interrogation a night, and you had yours with ${talkSpent(n)}. Come back tomorrow night.`);
@@ -365,7 +366,7 @@ export const mustWatch = (n: Night, s: StopState): boolean => s.kind === 'flashb
 function stopHtml(n: Night, s: StopState, u: NightUi): string {
   const name = STOP_NAME[s.kind];
   const hotNote = hot(n) && (s.kind === 'pawn' || s.kind === 'diner') ? `<p class="red">You are hot: everything costs ${money(NIGHT.hotPriceExtra)} more.</p>` : '';
-  const free = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' || s.kind === 'precinct';
+  const free = s.kind === 'flashback' || s.kind === 'studio' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'waterfront' || s.kind === 'precinct' || s.kind === 'beat';
   const time = free || s.gone ? '' : s.paid ? 'The 10 minutes here are spent.' : 'Doing anything here takes 10 minutes. Looking is free.';
   return `<div class="n-stop">${sc('headline', 286, 22, -2, label(name))}` +
     `<div class="n-photo" style="left:1030px;top:118px"><img src="${printOf(s.kind)}" alt="">${PRINT[s.kind] ? '' : `<b class="nm">${label(name)}</b>`}<span class="pin"></span></div>` +
@@ -651,7 +652,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
   if (!u.test) return `<div class="n-dev shut">${btn('n-test', 'TEST PANEL', ' title="Buttons for testing: seed, clock, cash, Heat, Nerve."', 'tiny off')}</div>`;
   const t = (act: string, text: string, more: string, on = false): string => btn(act, text, more, `tiny ${on ? 'on' : 'off'}`);
   const num = (v: number | string): string => `<span class="d">${v}</span>`;
-  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback', 'hotel', 'courier', 'jazz', 'waterfront', 'precinct'];
+  const KINDS: StopKind[] = ['fight', 'pub', 'studio', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner', 'flashback', 'hotel', 'courier', 'jazz', 'waterfront', 'precinct', 'beat'];
   const map = n.mode.m === 'map';
   return '<div class="n-dev"><div class="n-devsheet">' +
     `<div><span>TEST PANEL</span>${t('n-test', 'CLOSE', '')}</div>` +

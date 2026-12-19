@@ -35,6 +35,9 @@ const LINES: Record<Board, string> = {
   booth: 'A booth at the back and nobody asking. I let the street forget me.',
   pub: 'Sailors, smoke, and a piano nobody asked for. I’ve had worse offices.',
 };
+// Dec 19: Kessler's gym belongs to the Choirboy alone.
+const CHOIR_HOW = 'The Choirboy has the ring tonight, humming a hymn between rounds. Nobody trains while he’s in it. Put him down and the Deacon’s back room at the jazz club is a free sit-down tonight. Lose, and I can go again.';
+const CHOIR_DOWN = 'The ring is empty. The Choirboy is down for the night, and word is already on its way to the Deacon.';
 // How each counter works, in the hero's own words, typed after the place's first line (the person
 // asked, Dec 11, for real instructions at every stop; no key-hint bars: the story teaches).
 const HOW: Record<Board, string> = {
@@ -140,26 +143,28 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const doStop = (what: string, more: Partial<Extract<NightAction, { t: 'stop' }>> = {}): boolean => act({ t: 'stop', do: what, ...more });
   const cost = (base: number): number => price(n, base);
   const v: Vals = {};
+  // Dec 19 (the person: a boss's place is only his): Kessler's gym is the Choirboy's ring and nothing else, no training.
+  const bossGym = stop === 'gym' && laddered(n.run.hero);
   for (const k of Object.keys(FLAG) as Board[]) v[FLAG[k]] = k === stop;
   const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
   Object.assign(v, {
-    placeName: n.pruitt && stop === 'dark' ? 'COURT REPORTER' : FULL[stop], costStamp: s.paid ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
+    placeName: n.pruitt && stop === 'dark' ? 'COURT REPORTER' : FULL[stop], costStamp: s.paid || bossGym ? '' : `[${NIGHT.stopMinutes} MIN]`, time: stampTime(22 * 60 + n.clock), hd: (h % 12) * 30 + m * 0.5, md: m * 6,
     cash: n.cash, heat: n.heat, showCash: false, // the cash is drawn big below (cashHtml) showHeat: stop === 'pawn',
-    showDeck: stop === 'chapel' || stop === 'gym' || stop === 'dark' || stop === 'pawn' || stop === 'doctor' || stop === 'evid', deckCount: n.deck.length,
+    showDeck: stop === 'chapel' || (stop === 'gym' && !bossGym) || stop === 'dark' || stop === 'pawn' || stop === 'doctor' || stop === 'evid', deckCount: n.deck.length,
     thread: raw(threadHtml(n)), resultOn: !!u.result, result: u.result, rx: 900, ry: 404,
     pocket: stop === 'pawn' || stop === 'diner' ? n.items.map((id, i) => ({ t: (ITEM[id]?.name ?? id).toUpperCase(), x: 18 + i * 56, r: [-8, 5, -3][i % 3] })) : [],
   });
   const flame = stop === 'chapel' && u.rail?.id === 'lean-on-him';
   // Dec 13: the keeper who remembers you speaks first; tonight's new offer is told after the place's own lines.
   const tw0 = twistHere(n, s), mem = s.remember ? `${s.remember} ` : '', twl = (tw0 ? ` New tonight, ${tw0.label}: ${tw0.text}` : '') + (s.note ? ` ${s.note}` : '');
-  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${mem}${EDITH_LINE} ${HOW.dark}${twl}`) : stop === 'dark' && u.second ? DARK_SECOND : `${mem}${LINES[stop]} ${HOW[stop]}${twl}`);
+  v.flame = flame; v.line = typed(flame ? LEAN_ON : n.pruitt && stop === 'dark' ? (u.second ? EDITH_SECOND : `${mem}${EDITH_LINE} ${HOW.dark}${twl}`) : stop === 'dark' && u.second ? DARK_SECOND : bossGym ? `${LINES.gym} ${n.choirboyDown ? CHOIR_DOWN : CHOIR_HOW}${s.note ? ` ${s.note}` : ''}` : `${mem}${LINES[stop]} ${HOW[stop]}${twl}`);
 
   const choices: Vals[] = [];
   const add = (text: string, go: () => void, opt: Vals = {}): void => { choices.push({ t: text, go, cls: '', aria: text.toLowerCase(), hasP: false, p: '', ...opt }); };
   const leave = (): void => { if (act({ t: 'leave' })) su = null; };
 
   // ----- the deck, spread along the counter -----
-  const spreadOn = stop === 'chapel' || stop === 'gym' || stop === 'dark' || (stop === 'pawn' && (u.sharpen || u.copy));
+  const spreadOn = stop === 'chapel' || (stop === 'gym' && !bossGym) || stop === 'dark' || (stop === 'pawn' && (u.sharpen || u.copy));
   const where = stop === 'gym' ? 'gym' : stop === 'dark' ? 'darkroom' : 'pawn';
   // with Push it gone (SIMPLE.fuseOnly) only a card with a twin can take a finish; a lone developed card used to light up and then offer nothing (Dec 18)
   const canFinishHere = (c: CardInst): boolean => canFinish(c) && ((!SIMPLE.fuseOnly && !!c.up) || !!fuseTwin(n.deck, c));
@@ -300,8 +305,11 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add('LEAVE', leave, { aria: 'leave the doctor' });
     v.wounds = Array.from({ length: Math.min(u.woundsIn, 5) }, (_, i) => ({ x: 300 + i * 110, dx: 750 - (300 + i * 110), cls: u.healed ? 'drop' : '' }));
   }
-  if (stop === 'gym' && laddered(n.run.hero) && !n.choirboyDown) add('FIGHT THE CHOIRBOY', () => { if (doStop('choirboy')) su = null; }, { cls: 'lit', aria: 'fight the Choirboy, a boss: he counters clean Strikes and his hymns make his punches harder. Beat him and the Deacon\'s back room is a free sit-down tonight' }); // Dec 18: his own stop, out on Market street
-  if (stop === 'gym' || stop === 'dark') {
+  if (bossGym) {
+    if (!n.choirboyDown) add('FIGHT THE CHOIRBOY', () => { if (doStop('choirboy')) su = null; }, { cls: 'lit', aria: 'fight the Choirboy, a boss: he counters clean Strikes and his hymns make his punches harder. Beat him and the Deacon\'s back room is a free sit-down tonight' }); // Dec 18: his own stop, out on Market street
+    add('LEAVE', leave, { aria: 'leave the gym' });
+  }
+  if ((stop === 'gym' && !bossGym) || stop === 'dark') {
     const word = stop === 'gym' || (picked && CARDS[picked.id]?.side === 'street') ? 'TRAIN' : 'DEVELOP'; // the gym folded into the darkroom (Dec 13): street cards train, the rest develop
     if (picked && canPick(picked) && canUpgradeAt(picked, where)) add(word, () => { if (doStop('upgrade', { uid: picked.uid })) { u.second = false; u.anim = stop === 'gym' ? 'jolt' : 'dip'; u.result = '[UPGRADED]'; } }, { cls: 'lit', stamp: true, aria: `${word.toLowerCase()} this card` });
     if (stop === 'dark' && picked && (s.upgrades === 0 || (s.upgrades === 1 && u.second)) && canFinish(picked) && unlocked(n.run, 'fuse')) {

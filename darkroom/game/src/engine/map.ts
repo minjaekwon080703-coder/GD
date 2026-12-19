@@ -110,14 +110,16 @@ export function rollMap(rng0: Rng): [NightMap, Rng] {
   const phone = chokes.find((r) => r !== flashback);
 
   const rows: Stop[][] = [];
+  let bossTurn = 0;
   for (let row = 1; row <= MAP.rows; row++) {
     const stops: Stop[] = [];
     for (const lane of lanesOf(shape, row)) {
       const random = (): StopKind => { const [k, r] = pickWeighted(rng, STOP_WEIGHTS); rng = r; return k; };
       if (lane === 'street') { stops.push(row === flashback ? { row, lane, kind: 'flashback', up: true } : row === phone ? { row, lane, kind: 'phone', up: true } : { row, lane, kind: random(), up: true }); continue; }
       if (lane === 'market' && wide.includes(row)) {
-        // the far column: the Choirboy's gym on the first row of each wide stretch, richer stops on the rest
-        if (!wide.includes(row - 1)) { stops.push({ row, lane, kind: 'gym', up: true }); continue; }
+        // the far column: a boss's own place on the first row of each wide stretch (Dec 19: the Choirboy's gym and
+        // Mickey Shaw's beat in turn, each used for nothing else), richer stops on the rest
+        if (!wide.includes(row - 1)) { stops.push({ row, lane, kind: bossTurn++ % 2 ? 'beat' : 'gym', up: true }); continue; }
         const [k, r] = pickWeighted(rng, FAR_WEIGHTS); rng = r;
         stops.push({ row, lane, kind: k, up: true }); continue;
       }
@@ -194,6 +196,12 @@ export function mergeStops(m: NightMap, merged: boolean, evidenceOpen: boolean):
     else if (merged && s.kind === 'booth') s.kind = s.row % 2 ? 'chapel' : 'darkroom';
     else if (!evidenceOpen && s.kind === 'evidence') s.kind = s.row % 2 ? 'chapel' : 'pawn';
   }
+  return m;
+}
+
+/** Dec 19: no Mickey Shaw on his beat (loop 1, or a hero without the ladder): his places are the Choirboy's gym. */
+export function noBeat(m: NightMap): NightMap {
+  for (const row of m.rows) for (const s of row) if (s.kind === 'beat') s.kind = 'gym';
   return m;
 }
 

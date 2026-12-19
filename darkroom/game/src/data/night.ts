@@ -6,7 +6,7 @@ import { JOHN_ITEMS, JOHN_KEEPSAKES } from './john-night';
 import { PRUITT_ITEMS, PRUITT_KEEPSAKES } from './pruitt-night';
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct' | 'beat';
 
 export const NIGHT = {
   newStreetShare: 20, // % of street rolls that meet one of the 3 new street enemies (Dec 13)
@@ -77,7 +77,6 @@ export const NIGHT = {
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   loopLimit: 9, // Dec 17: 9 loops (was 7): the ninth night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
-  shawPatrol: 0.35, // Dec 18: an ambush at Heat 2+ (from loop 2) is Mickey Shaw himself this often, once a night
   shawMemories: 7, // the most remembered moves he keeps (one a night)
   craneScene: 5, // DRAFT (invented): Guilt for SHUT HIM UP (Silenced)
 } as const;
@@ -97,7 +96,8 @@ export const MAP = {
 
 /** Dec 18: Kessler's Flashback is on the map only on these loops (the person: "spread them out, maybe 2, 4, 6"). */
 export const FLASHBACK_LOOPS = [2, 4, 6, 8];
-/** Dec 18: the far column's stops (Market street, 60 minutes to reach): richer than the rest, and the Choirboy's gym. */
+/** Dec 18: the far column's stops (Market street, 60 minutes to reach): richer than the rest. Dec 19: the first row of each
+ *  stretch is a boss's own place (the Choirboy's gym, Mickey Shaw's beat), used for nothing else. */
 export const FAR_WEIGHTS: [StopKind, number][] = [['fight', 25], ['evidence', 20], ['darkroom', 20], ['pawn', 20], ['chapel', 15]];
 /** Dec 18: the places that thin out once tonight's one sit-down is used (the person: they "dominate the map"). */
 export const THIN_TALK: StopKind[] = ['studio', 'hotel', 'courier', 'jazz', 'pub'];
@@ -133,6 +133,7 @@ export const STOP_NAME: Record<StopKind, string> = {
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
   hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront', precinct: 'Police precinct',
+  beat: "Shaw's beat", // Dec 19: Mickey Shaw's own place, on Market street; nothing else happens there
 };
 /** Stops that take 10 minutes once you do something there. */
 export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
@@ -179,7 +180,7 @@ export const SUSPECTS: Record<SuspectId, SuspectDef> = {
   },
   whitcomb: {
     id: 'whitcomb', name: 'Lyle Whitcomb', short: 'Whitcomb',
-    schedule: [{ place: 'courier', from: 0, to: 240 }, { place: 'hotel', from: 270, to: 420 }], // 10:00 to 2:00, then 2:30 to 5:00 at the hotel bar (Dec 18: was the jazz club's front room, which was too crowded)
+    schedule: [{ place: 'courier', from: 0, to: 420 }], // 10:00 to 5:00 (Dec 19, the person: one place per boss; the hotel bar is Vivian's, the jazz club the Deacon's)
     prize: 'when-i-did-it', prizeLine: 'Whitcomb breaks. The Opportunity clue is yours to keep: When I did it.',
   },
   deacon: {

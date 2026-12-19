@@ -26,8 +26,8 @@ describe('where the suspects are', () => {
     const at = (id: 'vivian' | 'whitcomb' | 'deacon', place: 'hotel' | 'courier' | 'jazz' | 'chapel', clock: number): boolean => suspectAt(n, id, place, clock) >= 0;
     expect(at('vivian', 'hotel', 0)).toBe(true); expect(at('vivian', 'hotel', 179)).toBe(true); expect(at('vivian', 'hotel', 180)).toBe(false);
     expect(at('vivian', 'chapel', 209)).toBe(false); expect(at('vivian', 'chapel', 210)).toBe(true); expect(at('vivian', 'chapel', 330)).toBe(false);
-    expect(at('whitcomb', 'courier', 239)).toBe(true); expect(at('whitcomb', 'courier', 240)).toBe(false);
-    expect(at('whitcomb', 'hotel', 270)).toBe(true); expect(at('whitcomb', 'hotel', 420)).toBe(false); // Dec 18: the hotel bar, not the crowded jazz club
+    expect(at('whitcomb', 'courier', 300)).toBe(true); expect(at('whitcomb', 'courier', 420)).toBe(false);
+    expect(at('whitcomb', 'hotel', 300)).toBe(false); // Dec 19: one place per boss: the Courier all night, the hotel bar is Vivian's
     expect(at('deacon', 'jazz', 359)).toBe(true); expect(at('deacon', 'jazz', 360)).toBe(false);
     expect(at('deacon', 'chapel', 390)).toBe(true); expect(at('deacon', 'chapel', 479)).toBe(true);
     expect(whoIsAt(n, 'chapel', 300)).toEqual(['vivian']);
@@ -40,7 +40,7 @@ describe('where the suspects are', () => {
     expect(late.mode.m === 'stop' && late.mode.s.note).toMatch(/chapel from 1:30/i);
     const early = visit(night(), 'hotel', 'downtown');
     expect(early.mode.m).toBe('stop'); expect(early.run.sightings).toEqual(['vivian@hotel']);
-    expect(visit(night(), 'courier', 'downtown', (c) => { c.clock = 250; }).mode).toMatchObject({ m: 'stop', s: { gone: '[WHITCOMB LEFT]' } });
+    expect(visit(night(), 'courier', 'downtown', (c) => { c.clock = 430; }).mode).toMatchObject({ m: 'stop', s: { gone: '[WHITCOMB LEFT]' } });
   });
 });
 
@@ -128,13 +128,12 @@ describe('Lyle Whitcomb', () => {
     for (let i = 0; i < 8 && !n.fight!.outcome; i++) { n.fight!.minutesLost = 0; n.fight!.enemies[0]!.queue = ['make-a-call', 'make-a-call']; n = endTurn(n); }
     n = go(n, { t: 'endFight' });
     expect(n.heat).toBe(NIGHT.heatFailedInterrogation); expect(n.suspects.whitcomb.warned).toBe(true);
-    expect(suspectAt(n, 'whitcomb', 'courier', 100)).toBe(-1); expect(suspectAt(n, 'whitcomb', 'hotel', 300)).toBe(1);
+    expect(suspectAt(n, 'whitcomb', 'courier', 100)).toBe(-1); expect(suspectAt(n, 'whitcomb', 'courier', 300)).toBe(-1); // one place all night (Dec 19): warned, he's gone till tomorrow
     // Vivian has heard: +10% Composure
     const v = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 60; c.heat = 0; c.slots = {}; }), 'vivian'); // Heat 0: no ambush on the way
     expect(v.fight!.enemies[0]!.hp).toBe(66); // 60 x 1.1
-    // and he himself is +25% with a lie already told
-    const w = question(visit(n, 'hotel', 'downtown', (c) => { c.clock = 300; c.heat = 0; c.slots = {}; }), 'whitcomb');
-    expect(w.fight!.enemies[0]!.hp).toBe(75); // 60 x 1.25 expect(w.fight!.enemies[0]!.told.length).toBe(1);
+    // and he is gone from the Courier for the rest of the night
+    expect(visit(n, 'courier', 'downtown', (c) => { c.clock = 300; c.heat = 0; c.slots = {}; }).mode).toMatchObject({ m: 'stop', s: { gone: '[WHITCOMB LEFT]' } });
   });
 });
 
