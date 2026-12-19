@@ -21,6 +21,7 @@ export const NIGHT = {
   boonCash: [40, 30, 20, 15] as const, // the blessing's Cash tip by Guilt tier, low to worst (raised Dec 18: tips should matter)
   boonCoffee: 3,     // Coffee: fights with +1 Nerve on turn 1
   boonFreeStops: 2,  // Head start: stops that cost no time
+  boonQuiet: 3,      // Low profile: Heat rises that don't count
   boonSoftFights: 2, boonSoft: 10, // Tipped off: the next fights' first opponent starts this much weaker
   flashbackMinutes: 20,
   flashbackGuilt: 1,

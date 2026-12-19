@@ -136,7 +136,7 @@ describe("his old self's voice", () => {
 
 describe('the blessing at dusk', () => {
   it('only from loop 2, before the first walk; three of seven tips at random, one a night', async () => {
-    const { nextNight, newNight, newRun, boonsFor, BOONS, maxNerve } = await import('../src/engine/night');
+    const { nextNight, newNight, newRun, boonsFor, BOONS } = await import('../src/engine/night');
     const one = newNight(newRun(), 'b', { nerve: 3, draw: 5 });
     expect(bad(one, { t: 'boon', pick: 'cash' })).toMatch(/over/);
     const two = { ...nextNight(one, 'b2'), cash: 0 };
@@ -160,8 +160,7 @@ describe('the blessing at dusk', () => {
     expect(r.deck.filter((c) => c.id === 'jab').length).toBe(rm.deck.filter((c) => c.id === 'jab').length - 1);
     expect(bad(r, { t: 'boon', pick: 'remove', id: 'jab' })).toMatch(/over/); // one boon a night
     expect(go(withTip('coffee'), { t: 'boon', pick: 'coffee' }).coffee).toBe(3);
-    const st = withTip('steady');
-    expect(maxNerve(go(st, { t: 'boon', pick: 'steady' }))).toBe(maxNerve(st) + 1);
+    expect(go(withTip('quiet'), { t: 'boon', pick: 'quiet' }).boon?.quiet).toBe(3);
     const hs = go(withTip('headstart'), { t: 'boon', pick: 'headstart' });
     const g = visit(hs, 'gym', 'docks', (n) => { n.deck.push({ uid: 80, id: 'hook' }); });
     const up = go(g, { t: 'stop', do: 'upgrade', uid: 80 });

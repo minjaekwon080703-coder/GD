@@ -53,7 +53,7 @@ export const BOON_TIP: Record<Boon, { strip: string; line: string }> = {
   coffee: { strip: 'COFFEE', line: `+1 Nerve on turn 1 of your next ${NIGHT.boonCoffee} fights.` },
   headstart: { strip: 'HEAD START', line: `Your next ${NIGHT.boonFreeStops} stops cost no time.` },
   tipoff: { strip: 'TIPPED OFF', line: `Your next ${NIGHT.boonSoftFights} opponents start with ${NIGHT.boonSoft} less Grit or Composure.` },
-  steady: { strip: 'STEADY HANDS', line: '+1 max Nerve all night.' },
+  quiet: { strip: 'LOW PROFILE', line: `Your next ${NIGHT.boonQuiet} Heat rises don't count.` },
 };
 /** A tip's name and line, with tonight's cash filled in. */
 export const boonText = (b: Boon, guilt: number): { strip: string; line: string } =>
