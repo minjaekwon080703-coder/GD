@@ -6,7 +6,8 @@ import { defineConfig } from 'vitest/config';
 const cardArt = readdirSync(new URL('../art/cards', import.meta.url)).filter((f) => /^card-.+\.webp$/.test(f)).map((f) => f.slice(5, -5));
 
 // Small pictures written into the built code as data: URLs, so the published game
-// needs fewer files (the game link holds at most 512). Code must name each path in full.
+// needs fewer files (the game link holds at most 512). Code must name each path in full: a path built
+// from a template (`print-${name}`) is not swapped, so such pictures stay files (Dec 19 merge fix).
 const INLINE = ['game/kessler/mirror.webp', 'game/props/matchbox.webp', 'game/props/cuffs.webp', 'game/props/boards.webp', 'game/nora/room/safe.webp', 'game/kit/old-badge.webp', 'game/kit/funeral-card.webp', 'game/kit/smokes.webp', 'game/props/bottle.webp', 'game/ray/call-hand.webp', 'game/nora/call-hand.webp', 'game/john/call-hand.webp', 'game/pruitt/call-hand.webp', 'game/map/print-pawn.webp', 'game/map/print-gym.webp', 'game/map/print-doctor.webp', 'game/map/print-darkroom.webp', 'game/map/print-booth.webp', 'game/props/box/metal-side.webp', 'game/props/box/metal-top.webp', 'game/props/box/wood-side.webp', 'game/props/box/wood-top.webp', 'game/kit/clock-hour.png', 'game/kit/clock-minute.png', 'game/nora/candle-lit.webp', 'game/nora/candle-out.webp', 'game/john/shot-empty.webp', 'game/john/shot-full.webp',
   // Harold Pruitt's card papers, aspirin tin and tablet, and the small puppet pieces; and four small older pictures, to make room
   'game/pruitt/carbon.webp', 'game/pruitt/original.webp', 'game/pruitt/certified.webp', 'game/pruitt/exhibit.webp', 'game/pruitt/tablet.webp', 'game/pruitt/tin.webp',
@@ -60,9 +61,8 @@ const INLINE = ['game/kessler/mirror.webp', 'game/props/matchbox.webp', 'game/pr
   'blobs/cf2b8799761a205b67744988c02ab8fc.webp', 'blobs/d20e45f2b0edfaab088611a5e4b7d2ca.webp', 'blobs/d3e46b8228171b5ff2f0871f9a85d2ee.webp', 'blobs/d45d9f4b1fa5b052e2b7a275ba136e67.webp', 'blobs/d719ae357f21b9fe9bcd7439f56c7ac4.webp', 'blobs/d92c940b80278bce280facef73beba1a.webp',
   'blobs/da60584e274f1b8d68b3351bcd2ef684.webp', 'blobs/e01c83ab55cff423853e492e9383c729.webp', 'blobs/e095818589e2fd5f68011a16172509d3.webp', 'blobs/e3df5bd2bd8eefbcaaf2b83210b0b000.webp', 'blobs/e680da791d93a03316cc86568dd1678d.webp', 'blobs/e70930bd9229b67c1667af0bbbd61304.webp',
   'blobs/eb44ba6676207469cd184857bd848b6f.webp', 'blobs/eca59a6ef72dbb8164455eb09591d8f5.webp', 'blobs/ed31a59f0115bf28c2b7a805c39a4392.webp', 'blobs/eed683e732f8d0eb618598ade3c18ace.webp', 'blobs/f058086eb89dcdc33b7e981ec6999a33.webp', 'blobs/f3f3838241798013e6ecf3ffd7e1321e.webp',
-  'blobs/fa9d6b9cb5d168da6c3badd9e90071ba.webp', 'blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png', 'blobs/fcd883436423af70a5f8f0f3545cf056.webp', 'game/cards/photo-bulb.webp', 'game/cards/photo-rain-wall.webp', 'game/fx/flame-3.webp',
-  'game/map/cab-stub.webp', 'game/map/print-courier.webp', 'game/map/print-flashback.webp', 'game/map/print-hotel-bar.webp', 'game/map/print-phone.webp', 'game/map/print-pub.webp',
-  'game/map/print-studio.webp', 'game/map/print-waterfront.webp', 'game/moreau/cigarF.webp', 'game/moreau/pinchN.webp', 'game/title/bay-bridge.webp', 'game/title/tongs-and-tray.webp'];
+  'blobs/fa9d6b9cb5d168da6c3badd9e90071ba.webp', 'blobs/fc0ff0c1a3070ca7bd5c292810f134c8.png', 'blobs/fcd883436423af70a5f8f0f3545cf056.webp', 'game/cards/photo-bulb.webp', 'game/cards/photo-rain-wall.webp',
+  'game/map/cab-stub.webp', 'game/moreau/cigarF.webp', 'game/moreau/pinchN.webp', 'game/title/bay-bridge.webp', 'game/title/tongs-and-tray.webp'];
 // Fonts imported from src/ui/fonts go into the CSS as data URLs instead of files (all of them since Dec 19: 7 fewer files).
 function inlineSmall(list: string[]): Plugin {
   const uri = (f: string) => `data:image/${f.endsWith('.png') ? 'png' : 'webp'};base64,` + readFileSync(new URL('../art/' + f, import.meta.url)).toString('base64');
