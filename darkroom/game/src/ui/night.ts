@@ -1,5 +1,6 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { lifeData } from './screens/life';
 import { CAT_SCENE } from '../data/cat';
 import { catHtml, pawHtml } from './cat';
 import { HEAT5, heat5For, laddered } from '../data/simplify';
@@ -672,7 +673,7 @@ function testHtml(n: Night, u: NightUi, o: NightOpts): string {
 export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
   if (n.mode.m === 'over') return dawnHtml(n, opts.showGuilt);
   const m = n.mode;
-  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}" data-cattip="${esc(n.catTip ?? '')}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
+  return `<div class="screen night${n.crane ? ' after' : ''}" data-hero="${n.run.hero ?? 'kessler'}" data-loop="${n.run.loop}" data-loyal="${n.run.ray ? loyaltyTier(n.run.ray.loyalty) : ''}" data-tier="${murmurTier(n)}" data-clock="${n.clock}" data-riddle="${nextRiddle(n)}" data-named="${n.run.john?.rooms.includes('drain') ? (n.run.loop >= 6 ? 2 : 1) : 0}" data-side="${n.run.side?.stage ?? ''}" data-weather="${n.weather}" data-hunt="${hunter(n.run)}" data-photo="${photoState(n.run)}" data-radio="${esc(radioNews(n.run))}" data-cattip="${esc(n.catTip ?? '')}" data-life="${esc(lifeData(n))}"><div class="n-board"></div>${mapHtml(n, m.m === 'map')}` +
     (m.m === 'map' ? '' : '<div class="n-dim"></div>') + sideHtml(n, opts.showGuilt) +
     (heat5For(n.run.hero) && n.heat > 0 ? `<div class="n-search" style="--h:${n.heat / HEAT5.max}" aria-hidden="true"><i></i></div>` : '') +
     (opts.hint && m.m === 'map' ? `<div class="n-hint" title="What the voice said at ten o'clock.">${esc(opts.hint)}</div>` : '') +
@@ -690,7 +691,10 @@ export function nightHtml(n: Night, u: NightUi, opts: NightOpts): string {
  *  each rule shows its name, and its text on a slip under it. Large, high-contrast text. */
 export const goalFold = { open: false, rules: {} as Record<string, boolean> };
 export function caseNotesHtml(n: Night | null, step: string): string {
-  const g = n ? goalOf(n.run, n.clock, n.slots?.talk) : { text: '' }, rules = n ? activeRules(n.run) : [];
+  const g = n ? goalOf(n.run, n.clock, n.slots?.talk) : { text: '' }, rules0 = n ? activeRules(n.run) : [];
+  // Pressure's notes (Dec 19) hang on the office wall; here they are one line
+  const pr = n?.run.pressure ?? 0;
+  const rules = [...rules0.filter((r) => !r.id.startsWith('pressure-')), ...(pr ? [{ id: 'pressure', name: `PRESSURE ${pr}`, text: `${pr} note${pr === 1 ? '' : 's'} on the nails by the office door, every night.` }] : [])];
   const note = g.text || step ? `<div class="case-goal"><b>THE CASE</b>${g.text ? `<p>${esc(g.text)}</p>` : ''}${step ? `<i>${esc(step.replace(/^\[(\d) OF 3\]\s*/, '$1 of 3 found. ').replace('Motive, means and opportunity. ', ''))}</i>` : ''}</div>` : '';
   const list = rules.length ? `<div class="case-rules"><h6>HOUSE RULES</h6>${rules.map((r) => { const tn = r.id === n!.run.tonight || r.id === n!.run.tonight2;
     return `<div class="case-rule${tn ? ' tonight' : ''}" tabindex="0"><b>${tn ? 'TONIGHT: ' : ''}${esc(r.name)}</b><span>${esc(r.text)}</span></div>`; }).join('')}</div>` : '';

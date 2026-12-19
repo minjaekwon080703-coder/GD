@@ -1,6 +1,7 @@
 // One night: the clock, the map, Heat, cash, the deck, keepsakes, items, stops and Moreau.
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
+import { CAT_DEALS, LIFE, SCRAP_LINE, type Mark } from '../data/life';
 import { CAT, CAT_CHAPEL, CAT_FOLLOW, CAT_MATCH, CAT_STASH_LINE, CAT_TIP } from '../data/cat';
 import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_DECK } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
@@ -81,6 +82,12 @@ export interface Run {
   keptUp?: boolean[];
   /** Kessler's office riddles solved, in chain order (Gameplay.md, Kessler's office). */
   office?: Riddle[];
+  /** The office comes alive (Dec 19, data/life.ts): drawer scraps found (0 to 3), the drawer's silver prints and the
+   *  one taken (it starts every night), the marks each loop left in the room, the Pressure level. */
+  scraps?: number;
+  drawer?: { offer: string[]; card?: string };
+  marks?: Mark[];
+  pressure?: number;
   /** People remember failure: the last time someone beat him, by who ('enc:<id>' for street crews), and on which loop. */
   failed?: Record<string, { how: Failure; loop: number }>;
   /** Side cases (Gameplay.md): this game's cases in order, the one open now, and how far along it is. */
@@ -431,6 +438,44 @@ export const CABINET_FRAMES: { id: string; clock: number; label: string }[] = [
 /** Keepsakes kept out of the pawn shop until their riddle is solved. */
 export const OFFICE_KEEPSAKES: Partial<Record<Riddle, string>> = { safe: 'silver-dollar', floor: 'clipping' };
 export const solved = (run: Run, r: Riddle): boolean => !!run.office?.includes(r);
+
+// ---------- Kessler's office comes alive (Dec 19, data/life.ts) ----------
+/** Is this part of the office on yet? Kessler's only, from its loop. */
+export const lifeOn = (run: Run, what: 'remembers' | 'bench' | 'drawer' | 'catDoor'): boolean => LIFE.on && (run.hero ?? 'kessler') === 'kessler' && run.loop >= LIFE[what];
+/** The desk drawer's three numbers, the same all game (from the game's seed, not the loop's). */
+export const drawerCode = (seed: string): string => { let r = seedRng(`${seed}/drawer`), out = ''; for (let i = 0; i < 3; i++) { const [d, r2] = nextInt(r, 0, 9); r = r2; out += d; } return out; };
+/** The drawer's numbers as the scraps found so far show them ('4 7 _'). */
+export const drawerShown = (n: Pick<Night, 'seed' | 'run'>): string => drawerCode(n.seed).split('').map((d, i) => (i < (n.run.scraps ?? 0) ? d : '_')).join(' ');
+/** The bench can print tonight: on, before the first step, a kept card still dull, not used yet tonight. */
+export const benchReady = (n: Night): boolean => lifeOn(n.run, 'bench') && n.mode.m === 'map' && n.row === 0 && !n.keptSharpened && !n.benchTried &&
+  (n.run.kept ?? []).some((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false);
+/** After each fight: who put him down first tonight, the first card burned, and now and then a drawer scrap. */
+function officeAfterFight(n: Night, src: FightSource, name: string, outcome: string, burned: string[]): void {
+  if (!LIFE.on || (n.run.hero ?? 'kessler') !== 'kessler') return;
+  if (outcome !== 'won' && outcome !== 'dawn' && outcome !== 'escaped' && !n.lostTo) n.lostTo = name;
+  const ash = burned.find((id) => CARDS[id] && id !== 'wound');
+  if (ash && !n.ashCard) n.ashCard = ash;
+  if (outcome !== 'won' || (src !== 'street' && src !== 'ambush') || !lifeOn(n.run, 'drawer') || n.scrapTonight || (n.run.scraps ?? 0) >= 3 || n.run.drawer) return;
+  const k = n.run.scraps ?? 0;
+  if (k > 0 && nextFloat(seedRng(`${n.seed}/scrap${n.run.loop}/${n.stats.fightsWon}`))[0] >= LIFE.scrapOdds) return;
+  n.run.scraps = k + 1; n.scrapTonight = true;
+  const code = drawerCode(n.seed).split(''), shown = code.map((d, i) => (i === k ? d : '_')).join(' ');
+  say(n, 'good', SCRAP_LINE(shown, k + 1));
+}
+/** A kept card sharpened for good (the dawn screen before loop 3, the bench after). */
+function sharpenKept(n: Night, i: number): string | null {
+  if (n.keptSharpened) return 'One a morning';
+  const id = n.run.kept?.[i];
+  if (!id || !CARDS[id] || CARDS[id]!.canUpgrade === false) return "That one can't be sharpened";
+  const up = [...(n.run.keptUp ?? [])];
+  while (up.length < (n.run.kept?.length ?? 0)) up.push(false);
+  if (up[i]) return 'Already sharp';
+  up[i] = true;
+  n.run.keptUp = up; n.keptSharpened = true;
+  // tonight's copy in the deck comes up sharp too
+  const c = n.deck.find((x) => x.id === id && !x.up); if (c && n.mode.m === 'map') c.up = true;
+  return null;
+}
 /** Item pockets: three, and a fourth once the office cabinet is open. */
 export const pocketsOf = (n: Night): number => NIGHT.pockets + (solved(n.run, 'cabinet') || n.run.ray?.rooms.includes('typewriter') || n.run.pruitt?.rooms.includes('glass') ? 1 : 0);
 /** The starting deck of whoever is playing. */
@@ -517,6 +562,14 @@ export interface NightStats {
 export interface Night {
   /** A kept card was sharpened this dawn (one a morning, Dec 17). */
   keptSharpened?: boolean;
+  /** The office (Dec 19): the bench was tried and missed tonight; who first put him down tonight; the first card
+   *  burned tonight; a drawer scrap dropped tonight; the cat's door and its two deals. */
+  benchTried?: boolean;
+  lostTo?: string;
+  ashCard?: string;
+  scrapTonight?: boolean;
+  catDoor?: 'open' | 'done';
+  catDeals?: string[];
   seed: string;
   /** The black cat's lines waiting to be shown (Kessler): its nightly tip, what it says when you follow it, the chapel step. */
   catSay?: string[];
@@ -648,6 +701,11 @@ export type NightAction =
   | { t: 'keepDead'; uid: number | null }
   | { t: 'sharpenKept'; i: number }
   | { t: 'riddle'; which: Riddle; answer?: string }
+  /** The office (Dec 19): the desk drawer's lock and its prints, the bench's print, the cat's deal (null walks away). */
+  | { t: 'drawer'; answer: string }
+  | { t: 'drawerTake'; i: number }
+  | { t: 'bench'; i: number; ok: boolean }
+  | { t: 'catDeal'; id: string | null }
   | { t: 'sideNote'; id?: string }
   | { t: 'dial'; number: string }
   | { t: 'callAnswer'; yes: boolean }
@@ -784,7 +842,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 || SIMPLE.noWeather ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
-    deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] }))].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + 1,
+    deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] })), ...(run.drawer?.card ? [{ id: run.drawer.card, up: false }] : [])].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + (run.drawer?.card ? 1 : 0) + 1,
     keepsakes: keepsKeepsakes(run) && run.coat ? [...run.coat] : [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
@@ -861,6 +919,10 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (n.nora) deweysNight(n);
   if (n.john) johnsNight(n);
   if (n.pruitt) pruittsNight(n);
+  // The cat's door (Dec 19): from loop 5, about one night in five, two of its deals wait behind a crack by the door.
+  if (lifeOn(run, 'catDoor') && CAT.on && nextFloat(seedRng(`${seed}/catdoor${run.loop}`))[0] < LIFE.catDoorOdds) {
+    n.catDoor = 'open'; n.catDeals = shuffle(seedRng(`${seed}/catdeals${run.loop}`), CAT_DEALS.map((d) => d.id))[0].slice(0, 2);
+  }
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: ${map.split[0] < 0 ? 'three lanes all night; ' : `the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; `}` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -871,6 +933,11 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
 export function nextNight(n: Night, seed: string): Night {
   if (n.ending) throw new Error('The case is over');
   const run = { ...n.run, loop: n.run.loop + 1 };
+  // The room remembers (Dec 19): the night just over leaves one mark in the office.
+  if (lifeOn(run, 'remembers')) {
+    const mark: Mark = n.lostTo ? { loop: n.run.loop, k: 'pin', what: n.lostTo } : n.ashCard ? { loop: n.run.loop, k: 'ash', what: n.ashCard } : { loop: n.run.loop, k: 'bottle' };
+    run.marks = [...(n.run.marks ?? []), mark].slice(-LIFE.marksMax);
+  }
   if (keepsKeepsakes(run)) run.coat = [...n.keepsakes]; // what he has at 6:00 is in his coat at 10:00 (a traded-away lighter stays gone)
   // Shaw remembers: tonight's most-played card becomes one of his moves (one a night, stacking).
   const best = mostPlayed(n);
@@ -1548,6 +1615,7 @@ function endFight(n: Night): Event[] {
   if ((mode.src === 'nobody' || mode.src === 'shaw' || mode.src === 'final') && r.outcome !== 'won') (n.slots ??= {}).bossLost = true; // one boss shot a night
   if (mode.src !== 'final' && mode.src !== 'shaw') rememberFight(n, mode.src, f.encounter, r.outcome, !!r.paidOff);
   const name = f.enemies.length === 1 ? f.enemies[0]!.name : `${f.enemies.length} of them`;
+  officeAfterFight(n, mode.src, name, r.outcome, f.burned.map((c) => c.id));
   if (f.encounter === 'shaw-patrol' && r.outcome === 'won') n.shawBeat = true; // Dec 18: Mickey on his beat is down for the night
   n.clock += r.minutes;
   n.run.guilt += r.guilt;
@@ -3239,6 +3307,46 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     }
     return done();
   }
+  // ---- the office (Dec 19): drawer, bench, the cat's door. Worked from the room on the map, for no time.
+  if (action.t === 'drawer' || action.t === 'drawerTake') {
+    if (n.mode.m !== 'map' || !lifeOn(n.run, 'drawer')) return fail('Not now');
+    if (action.t === 'drawer') {
+      if (n.run.drawer) return fail('Already open');
+      if (action.answer !== drawerCode(n.seed)) return fail('Not that');
+      const owned = new Set(n.deck.map((c) => c.id));
+      const pool = silverOf(n).filter((d) => !owned.has(d.id) && !d.dirty).map((d) => d.id);
+      n.run.drawer = { offer: shuffle(seedRng(`${n.seed}/drawer-prints`), pool)[0].slice(0, 3) };
+      say(n, 'good', 'The drawer opens: three silver prints in a sleeve.');
+      return done();
+    }
+    const d = n.run.drawer, id = d?.offer[action.i];
+    if (!d || d.card || !id) return fail('Nothing to take');
+    n.run.drawer = { ...d, card: id };
+    addCard(n, id);
+    say(n, 'good', `${CARDS[id]!.name} from the drawer: it starts every night with you now.`);
+    return done();
+  }
+  if (action.t === 'bench') {
+    if (!benchReady(n)) return fail(n.keptSharpened || n.benchTried ? 'The trays are done for tonight' : 'Not now');
+    if (!action.ok) { n.benchTried = true; say(n, 'bad', 'The print is spoiled. Tomorrow.'); return done(); }
+    const why = sharpenKept(n, action.i);
+    if (why) return fail(why);
+    say(n, 'good', `Printed sharp, for good: ${CARDS[n.run.kept![action.i]!]!.name}.`);
+    return done();
+  }
+  if (action.t === 'catDeal') {
+    if (n.mode.m !== 'map' || n.row !== 0 || n.catDoor !== 'open') return fail('Not now');
+    if (action.id === null) { n.catDoor = 'done'; return done(); }
+    const deal = CAT_DEALS.find((x) => x.id === action.id);
+    if (!deal || !n.catDeals?.includes(deal.id)) return fail('Not on offer');
+    n.catDoor = 'done';
+    n.run.guilt += deal.guilt; // never shown
+    if (deal.id === 'silver') { const pool = silverOf(n).filter((d) => !d.dirty), id = pool[int(n, 0, pool.length - 1)]!.id; addCard(n, id); say(n, 'good', `The cat's deal: ${CARDS[id]!.name} joins your deck tonight.`); }
+    else if (deal.id === 'cash') { n.cash += 40; say(n, 'good', 'The cat\'s deal: $40.'); }
+    else if (deal.id === 'nerve') { n.coffee += 3; say(n, 'good', 'The cat\'s deal: +1 Nerve on turn 1 of your next 3 fights.'); }
+    else { addHeat(n, -4, 'The cat\'s deal'); }
+    return done();
+  }
   if (action.t === 'accuse') {
     // The case board: his photo in the WHO slot, all three clues tied to it. Anyone else's photo is the warning.
     if (n.mode.m === 'fight' || n.mode.m === 'over') return fail('Not now');
@@ -3483,16 +3591,11 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     case 'scene': return fail('Choose first');
     case 'over': {
       if (action.t === 'sharpenKept') {
-        // Dec 17 (combos over the case): once a dawn, sharpen one kept card for good.
-        if (n.keptSharpened) return fail('One a morning');
-        const id = n.run.kept?.[action.i];
-        if (!id || !CARDS[id] || CARDS[id]!.canUpgrade === false) return fail("That one can't be sharpened");
-        const up = [...(n.run.keptUp ?? [])];
-        while (up.length < (n.run.kept?.length ?? 0)) up.push(false);
-        if (up[action.i]) return fail('Already sharp');
-        up[action.i] = true;
-        n.run.keptUp = up; n.keptSharpened = true;
-        say(n, 'good', `Sharpened for good: ${CARDS[id]!.name}.`);
+        // Dec 17 (combos over the case): once a dawn, sharpen one kept card for good. (From loop 3 Kessler does
+        // it at the office bench instead, Dec 19: the dawn screen hides the row then.)
+        const why = sharpenKept(n, action.i);
+        if (why) return fail(why);
+        say(n, 'good', `Sharpened for good: ${CARDS[n.run.kept![action.i]!]!.name}.`);
         return done();
       }
       if (action.t !== 'keepDead') return fail('The night is over');

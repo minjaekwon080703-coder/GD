@@ -1,6 +1,7 @@
 // Dawn, the loop reset and the voice's 10:00 call (board: Screen-dawn-and-call).
 // One sequence on black card: 6:00, the rewind reel, the loop title card, the call. Then the night map.
 // The voice's words are from Writing.md (Start-of-loop call).
+import { lifeOn } from '../../engine/night';
 import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
@@ -323,7 +324,8 @@ function keepHtml(n: Night, sel?: number): string {
     `<div class="voice" style="position:absolute;left:140px;top:150px;width:1000px;font-family:'Courier Prime',monospace;font-size:19px;line-height:27px;color:#e6dfcf">${esc(KEEP_LINE)}</div>` +
     `<div class="kd-count">KEPT ${kept.length} OF ${NIGHT.keptMax}${kept.length ? ': ' + kept.map((id) => esc(CARDS[id]?.name ?? id) + (n.run.keptUp?.[kept.indexOf(id)] ? ' (SHARP)' : '')).join(', ') : ''}${full ? `. A NEW ONE PUSHES OUT ${esc((CARDS[kept[0]!]?.name ?? '').toUpperCase())}` : ''}</div>` +
     // Dec 17 (combos over the case): one kept card sharpened for good each morning.
-    (kept.length && !n.keptSharpened && kept.some((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false)
+    // From loop 3 the sharpening is done at the office bench instead (Dec 19, data/life.ts).
+    (kept.length && !n.keptSharpened && !lifeOn({ ...n.run, loop: n.run.loop + 1 }, 'bench') && kept.some((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false)
       ? `<div class="kd-sharpen"><span>SHARPEN ONE FOR GOOD:</span>${kept.map((id, i) => !n.run.keptUp?.[i] && CARDS[id]?.canUpgrade !== false ? `<button data-act="kept-sharpen" data-i="${i}" aria-label="sharpen ${esc(id.replace(/-/g, ' '))}">${esc((CARDS[id]?.name ?? id).toUpperCase())}</button>` : '').join('')}</div>`
       : n.keptSharpened ? `<div class="kd-sharpen"><span>SHARPENED THIS MORNING.</span></div>` : '');
   let stamp = '';

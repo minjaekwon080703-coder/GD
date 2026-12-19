@@ -1,5 +1,6 @@
 // The murmur tutorial (Dec 13, 2026): the first time each essential comes up, the hero murmurs it big and waits
 // for a click. Once per save (run.taught). Lines in data/tutorial.ts; the NOTEBOOK's WHAT I KNOW page lists them.
+import { benchReady, lifeOn } from '../engine/night';
 import { TUTOR, TUTOR_LINE } from '../data/tutorial';
 import { SIMPLE, TUTOR_KEPT } from '../data/simplify';
 import { LADDER, TONIGHT_FROM } from '../data/rules';
@@ -34,6 +35,10 @@ function due(n: Night, key: string): boolean {
     case 'boss': return map && !!n.slots?.bossLost;
     case 'keep': return m === 'over' && !n.ending;
     case 'tonight': return map && r.loop >= TONIGHT_FROM && !!r.tonight;
+    case 'room-marks': return map && n.row === 0 && lifeOn(r, 'remembers') && !!r.marks?.length;
+    case 'room-bench': return map && benchReady(n);
+    case 'room-scrap': return map && (r.scraps ?? 0) > 0 && !r.drawer;
+    case 'room-door': return map && n.row === 0 && n.catDoor === 'open';
     default: {
       const step = LADDER.find((l) => `rule-${l.rule.id}` === key);
       return !!step && map && r.loop >= step.loop;
