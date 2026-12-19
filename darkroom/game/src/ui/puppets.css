@@ -41,19 +41,19 @@
 .rig-kessler .g-tL2{animation:i-tL2 3.1s ease-in-out -.9s infinite}
 @keyframes i-tR2{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
 .rig-kessler .g-tR2{animation:i-tR2 2.9s ease-in-out -1.3s infinite}
-@keyframes jab-root{0%{rotate:0deg;translate:0 0}22%,55%{rotate:0deg;translate:20px 0}100%{rotate:0deg;translate:0 0}}
+@keyframes jab-root{0%{rotate:0.0deg;translate:0 0}22%,55%{rotate:0.0deg;translate:20px 0}100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .jab .g-root{animation:jab-root 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-torso{0%{rotate:0deg}22%,55%{rotate:11deg}100%{rotate:0deg}}
+@keyframes jab-torso{0%{rotate:0.0deg}22%,55%{rotate:3.3deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-torso{animation:jab-torso 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-torsoBack{0%{rotate:0deg}22%,55%{rotate:11deg}100%{rotate:0deg}}
+@keyframes jab-torsoBack{0%{rotate:0.0deg}22%,55%{rotate:1.3deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-torsoBack{animation:jab-torsoBack 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-legB{0%{rotate:3deg}22%,55%{rotate:24deg}100%{rotate:3deg}}
+@keyframes jab-legB{0%{rotate:3.0deg}22%,55%{rotate:5.5deg}100%{rotate:3.0deg}}
 .rig-kessler .jab .g-legB{animation:jab-legB 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-shinB{0%{rotate:-1deg}22%,55%{rotate:-4deg}100%{rotate:-1deg}}
+@keyframes jab-shinB{0%{rotate:-1.0deg}22%,55%{rotate:-1.4deg}100%{rotate:-1.0deg}}
 .rig-kessler .jab .g-shinB{animation:jab-shinB 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-legF{0%{rotate:-3deg}22%,55%{rotate:-30deg}100%{rotate:-3deg}}
+@keyframes jab-legF{0%{rotate:-3.0deg}22%,55%{rotate:-6.2deg}100%{rotate:-3.0deg}}
 .rig-kessler .jab .g-legF{animation:jab-legF 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-shinF{0%{rotate:1deg}22%,55%{rotate:26deg}100%{rotate:1deg}}
+@keyframes jab-shinF{0%{rotate:1.0deg}22%,55%{rotate:4.0deg}100%{rotate:1.0deg}}
 .rig-kessler .jab .g-shinF{animation:jab-shinF 0.75s cubic-bezier(.2,.8,.2,1) 1}
 @keyframes jab-fu{0%{rotate:0deg}22%,50%{rotate:-86deg}100%{rotate:0deg}}
 .rig-kessler .jab .g-fu{animation:jab-fu 0.75s cubic-bezier(.2,.8,.2,1) 1}
@@ -61,25 +61,25 @@
 .rig-kessler .jab .g-ff{animation:jab-ff 0.75s cubic-bezier(.2,.8,.2,1) 1}
 @keyframes jab-fh{0%{rotate:0deg}22%,50%{rotate:0deg}100%{rotate:0deg}}
 .rig-kessler .jab .g-fh{animation:jab-fh 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-bu{0%{rotate:0deg}25%,55%{rotate:-24deg}100%{rotate:0deg}}
+@keyframes jab-bu{0%{rotate:0.0deg}25%,55%{rotate:-13.2deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-bu{animation:jab-bu 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-bf{0%{rotate:-2deg}25%,55%{rotate:-128deg}100%{rotate:-2deg}}
+@keyframes jab-bf{0%{rotate:-2.0deg}25%,55%{rotate:-71.3deg}100%{rotate:-2.0deg}}
 .rig-kessler .jab .g-bf{animation:jab-bf 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-head{0%{rotate:5deg}25%,25%{rotate:4deg}100%{rotate:5deg}}
+@keyframes jab-head{0%{rotate:5.0deg}25%,25%{rotate:4.9deg}100%{rotate:5.0deg}}
 .rig-kessler .jab .g-head{animation:jab-head 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-hat{0%{rotate:0deg;translate:0 0}20%{rotate:-10deg;translate:0 -6px}45%{rotate:6deg;translate:0 0}70%{rotate:-2deg;translate:0 0}100%{rotate:0deg;translate:0 0}}
+@keyframes jab-hat{0%{rotate:0.0deg;translate:0 0}20%{rotate:-1.2deg;translate:0 -6px}45%{rotate:0.7deg;translate:0 0}70%{rotate:-0.2deg;translate:0 0}100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .jab .g-hat{animation:jab-hat 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tK1{0%{rotate:0deg}15%{rotate:18.400000000000002deg}40%{rotate:51.52deg}80%{rotate:11.5deg}100%{rotate:0deg}}
+@keyframes jab-tK1{0%{rotate:0.0deg}15%{rotate:2.2deg}40%{rotate:6.2deg}80%{rotate:1.4deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tK1{animation:jab-tK1 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tK2{0%{rotate:0deg}20%{rotate:12.0deg}46%{rotate:33.6deg}84%{rotate:7.5deg}100%{rotate:0deg}}
+@keyframes jab-tK2{0%{rotate:0.0deg}20%{rotate:1.4deg}46%{rotate:4.0deg}84%{rotate:0.9deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tK2{animation:jab-tK2 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tL1{0%{rotate:0deg}18%{rotate:8.0deg}42%{rotate:22.400000000000002deg}82%{rotate:5.0deg}100%{rotate:0deg}}
+@keyframes jab-tL1{0%{rotate:0.0deg}18%{rotate:1.0deg}42%{rotate:2.7deg}82%{rotate:0.6deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tL1{animation:jab-tL1 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tL2{0%{rotate:0deg}22%{rotate:8.8deg}48%{rotate:24.64deg}86%{rotate:5.5deg}100%{rotate:0deg}}
+@keyframes jab-tL2{0%{rotate:0.0deg}22%{rotate:1.1deg}48%{rotate:3.0deg}86%{rotate:0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tL2{animation:jab-tL2 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tR1{0%{rotate:0deg}18%{rotate:10.4deg}44%{rotate:29.120000000000005deg}84%{rotate:6.5deg}100%{rotate:0deg}}
+@keyframes jab-tR1{0%{rotate:0.0deg}18%{rotate:1.2deg}44%{rotate:3.5deg}84%{rotate:0.8deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tR1{animation:jab-tR1 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes jab-tR2{0%{rotate:0deg}22%{rotate:9.600000000000001deg}50%{rotate:26.880000000000003deg}88%{rotate:6.0deg}100%{rotate:0deg}}
+@keyframes jab-tR2{0%{rotate:0.0deg}22%{rotate:1.2deg}50%{rotate:3.2deg}88%{rotate:0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .jab .g-tR2{animation:jab-tR2 0.75s cubic-bezier(.2,.8,.2,1) 1}
 @keyframes lift-jab-tailK2{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}20%{filter:drop-shadow(-0.5px 4.6px 4.3px rgba(0,0,0,0.65))}46%{filter:drop-shadow(-1.5px 7.5px 6.7px rgba(0,0,0,0.55))}84%{filter:drop-shadow(-0.3px 4.0px 3.8px rgba(0,0,0,0.67))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .jab .p-tailK2{animation:lift-jab-tailK2 0.75s cubic-bezier(.2,.8,.2,1) 1}
@@ -115,45 +115,45 @@
 .rig-kessler .jab .p-upperB{animation:lift-jab-upperB 0.75s cubic-bezier(.2,.8,.2,1) 1}
 @keyframes lift-jab-foreB{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}25%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}55%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .jab .p-foreB{animation:lift-jab-foreB 0.75s cubic-bezier(.2,.8,.2,1) 1}
-@keyframes lean-root{0%{rotate:0deg;translate:0 0}25%,75%{rotate:0deg;translate:10px 0}100%{rotate:0deg;translate:0 0}}
+@keyframes lean-root{0%{rotate:0.0deg;translate:0 0}25%,75%{rotate:0.0deg;translate:10px 0}100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .lean .g-root{animation:lean-root 2s ease-in-out 1}
-@keyframes lean-torso{0%{rotate:0deg}25%,75%{rotate:15deg}100%{rotate:0deg}}
+@keyframes lean-torso{0%{rotate:0.0deg}25%,75%{rotate:4.5deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-torso{animation:lean-torso 2s ease-in-out 1}
-@keyframes lean-torsoBack{0%{rotate:0deg}25%,75%{rotate:15deg}100%{rotate:0deg}}
+@keyframes lean-torsoBack{0%{rotate:0.0deg}25%,75%{rotate:1.8deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-torsoBack{animation:lean-torsoBack 2s ease-in-out 1}
-@keyframes lean-legB{0%{rotate:3deg}25%,75%{rotate:14deg}100%{rotate:3deg}}
+@keyframes lean-legB{0%{rotate:3.0deg}25%,75%{rotate:4.3deg}100%{rotate:3.0deg}}
 .rig-kessler .lean .g-legB{animation:lean-legB 2s ease-in-out 1}
-@keyframes lean-shinB{0%{rotate:-1deg}25%,75%{rotate:-2deg}100%{rotate:-1deg}}
+@keyframes lean-shinB{0%{rotate:-1.0deg}25%,75%{rotate:-1.1deg}100%{rotate:-1.0deg}}
 .rig-kessler .lean .g-shinB{animation:lean-shinB 2s ease-in-out 1}
-@keyframes lean-legF{0%{rotate:-3deg}25%,75%{rotate:-16deg}100%{rotate:-3deg}}
+@keyframes lean-legF{0%{rotate:-3.0deg}25%,75%{rotate:-4.6deg}100%{rotate:-3.0deg}}
 .rig-kessler .lean .g-legF{animation:lean-legF 2s ease-in-out 1}
-@keyframes lean-shinF{0%{rotate:1deg}25%,75%{rotate:14deg}100%{rotate:1deg}}
+@keyframes lean-shinF{0%{rotate:1.0deg}25%,75%{rotate:2.6deg}100%{rotate:1.0deg}}
 .rig-kessler .lean .g-shinF{animation:lean-shinF 2s ease-in-out 1}
-@keyframes lean-fu{0%{rotate:0deg}25%,75%{rotate:-55deg}100%{rotate:0deg}}
+@keyframes lean-fu{0%{rotate:0.0deg}25%,75%{rotate:-30.3deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-fu{animation:lean-fu 2s ease-in-out 1}
-@keyframes lean-ff{0%{rotate:3deg}25%,75%{rotate:-38deg}100%{rotate:3deg}}
+@keyframes lean-ff{0%{rotate:3.0deg}25%,75%{rotate:-19.6deg}100%{rotate:3.0deg}}
 .rig-kessler .lean .g-ff{animation:lean-ff 2s ease-in-out 1}
-@keyframes lean-fh{0%{rotate:0deg}25%,75%{rotate:-14deg}100%{rotate:0deg}}
+@keyframes lean-fh{0%{rotate:0.0deg}25%,75%{rotate:-7.7deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-fh{animation:lean-fh 2s ease-in-out 1}
-@keyframes lean-bu{0%{rotate:0deg}25%,75%{rotate:-8deg}100%{rotate:0deg}}
+@keyframes lean-bu{0%{rotate:0.0deg}25%,75%{rotate:-4.4deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-bu{animation:lean-bu 2s ease-in-out 1}
-@keyframes lean-bf{0%{rotate:-2deg}25%,75%{rotate:-12deg}100%{rotate:-2deg}}
+@keyframes lean-bf{0%{rotate:-2.0deg}25%,75%{rotate:-7.5deg}100%{rotate:-2.0deg}}
 .rig-kessler .lean .g-bf{animation:lean-bf 2s ease-in-out 1}
-@keyframes lean-head{0%{rotate:5deg}25%,75%{rotate:10deg}100%{rotate:5deg}}
+@keyframes lean-head{0%{rotate:5.0deg}25%,75%{rotate:5.6deg}100%{rotate:5.0deg}}
 .rig-kessler .lean .g-head{animation:lean-head 2s ease-in-out 1}
-@keyframes lean-hat{0%{rotate:0deg}25%,75%{rotate:6deg}100%{rotate:0deg}}
+@keyframes lean-hat{0%{rotate:0.0deg}25%,75%{rotate:0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-hat{animation:lean-hat 2s ease-in-out 1}
-@keyframes lean-tK1{0%{rotate:0deg}25%,75%{rotate:16deg}100%{rotate:0deg}}
+@keyframes lean-tK1{0%{rotate:0.0deg}25%,75%{rotate:1.9deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tK1{animation:lean-tK1 2s ease-in-out 1}
-@keyframes lean-tK2{0%{rotate:0deg}25%,75%{rotate:10deg}100%{rotate:0deg}}
+@keyframes lean-tK2{0%{rotate:0.0deg}25%,75%{rotate:1.2deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tK2{animation:lean-tK2 2s ease-in-out 1}
-@keyframes lean-tL1{0%{rotate:0deg}25%,75%{rotate:7deg}100%{rotate:0deg}}
+@keyframes lean-tL1{0%{rotate:0.0deg}25%,75%{rotate:0.8deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tL1{animation:lean-tL1 2s ease-in-out 1}
-@keyframes lean-tL2{0%{rotate:0deg}25%,75%{rotate:6deg}100%{rotate:0deg}}
+@keyframes lean-tL2{0%{rotate:0.0deg}25%,75%{rotate:0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tL2{animation:lean-tL2 2s ease-in-out 1}
-@keyframes lean-tR1{0%{rotate:0deg}25%,75%{rotate:10deg}100%{rotate:0deg}}
+@keyframes lean-tR1{0%{rotate:0.0deg}25%,75%{rotate:1.2deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tR1{animation:lean-tR1 2s ease-in-out 1}
-@keyframes lean-tR2{0%{rotate:0deg}25%,75%{rotate:8deg}100%{rotate:0deg}}
+@keyframes lean-tR2{0%{rotate:0.0deg}25%,75%{rotate:1.0deg}100%{rotate:0.0deg}}
 .rig-kessler .lean .g-tR2{animation:lean-tR2 2s ease-in-out 1}
 @keyframes lift-lean-tailK2{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}25%{filter:drop-shadow(-0.4px 4.3px 4.1px rgba(0,0,0,0.66))}75%{filter:drop-shadow(-0.4px 4.3px 4.1px rgba(0,0,0,0.66))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .lean .p-tailK2{animation:lift-lean-tailK2 2s ease-in-out 1}
@@ -191,43 +191,43 @@
 .rig-kessler .lean .p-upperB{animation:lift-lean-upperB 2s ease-in-out 1}
 @keyframes lift-lean-foreB{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}25%{filter:drop-shadow(-0.4px 4.3px 4.1px rgba(0,0,0,0.66))}75%{filter:drop-shadow(-0.4px 4.3px 4.1px rgba(0,0,0,0.66))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .lean .p-foreB{animation:lift-lean-foreB 2s ease-in-out 1}
-@keyframes hit-root{0%{rotate:0deg;translate:0 0}18%{rotate:0deg;translate:-30px 0}50%{rotate:0deg;translate:-8px 0}100%{rotate:0deg;translate:0 0}}
+@keyframes hit-root{0%{rotate:0.0deg;translate:0 0}18%{rotate:0.0deg;translate:-30px 0}50%{rotate:0.0deg;translate:-8px 0}100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .hit .g-root{animation:hit-root 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-torso{0%{rotate:0deg}18%{rotate:-16deg}50%{rotate:5deg}100%{rotate:0deg}}
+@keyframes hit-torso{0%{rotate:0.0deg}18%{rotate:-4.8deg}50%{rotate:1.5deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-torso{animation:hit-torso 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-torsoBack{0%{rotate:0deg}18%{rotate:-16deg}50%{rotate:5deg}100%{rotate:0deg}}
+@keyframes hit-torsoBack{0%{rotate:0.0deg}18%{rotate:-1.9deg}50%{rotate:0.6deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-torsoBack{animation:hit-torsoBack 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-head{0%{rotate:5deg}15%{rotate:-20deg}45%{rotate:8deg}100%{rotate:5deg}}
+@keyframes hit-head{0%{rotate:5.0deg}15%{rotate:2.0deg}45%{rotate:5.4deg}100%{rotate:5.0deg}}
 .rig-kessler .hit .g-head{animation:hit-head 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-hat{0%{rotate:0deg;translate:0 0}30%{rotate:-7deg;translate:-3px -3px}65%{rotate:3deg;translate:0 0}85%,100%{rotate:0deg;translate:0 0}}
+@keyframes hit-hat{0%{rotate:0.0deg;translate:0 0}30%{rotate:-0.8deg;translate:-3px -3px}65%{rotate:0.4deg;translate:0 0}85%,100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .hit .g-hat{animation:hit-hat 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-fu{0%{rotate:0deg}18%{rotate:-30deg}100%{rotate:0deg}}
+@keyframes hit-fu{0%{rotate:0.0deg}18%{rotate:-16.5deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-fu{animation:hit-fu 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-ff{0%{rotate:3deg}18%{rotate:-55deg}100%{rotate:3deg}}
+@keyframes hit-ff{0%{rotate:3.0deg}18%{rotate:-28.9deg}100%{rotate:3.0deg}}
 .rig-kessler .hit .g-ff{animation:hit-ff 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-bu{0%{rotate:0deg}18%{rotate:30deg}100%{rotate:0deg}}
+@keyframes hit-bu{0%{rotate:0.0deg}18%{rotate:16.5deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-bu{animation:hit-bu 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-bf{0%{rotate:-2deg}18%{rotate:-60deg}100%{rotate:-2deg}}
+@keyframes hit-bf{0%{rotate:-2.0deg}18%{rotate:-33.9deg}100%{rotate:-2.0deg}}
 .rig-kessler .hit .g-bf{animation:hit-bf 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-legB{0%{rotate:3deg}18%{rotate:-4deg}100%{rotate:3deg}}
+@keyframes hit-legB{0%{rotate:3.0deg}18%{rotate:2.2deg}100%{rotate:3.0deg}}
 .rig-kessler .hit .g-legB{animation:hit-legB 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-shinB{0%{rotate:-1deg}18%{rotate:4deg}100%{rotate:-1deg}}
+@keyframes hit-shinB{0%{rotate:-1.0deg}18%{rotate:-0.4deg}100%{rotate:-1.0deg}}
 .rig-kessler .hit .g-shinB{animation:hit-shinB 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-legF{0%{rotate:-3deg}18%{rotate:6deg}100%{rotate:-3deg}}
+@keyframes hit-legF{0%{rotate:-3.0deg}18%{rotate:-1.9deg}100%{rotate:-3.0deg}}
 .rig-kessler .hit .g-legF{animation:hit-legF 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-shinF{0%{rotate:1deg}18%{rotate:10deg}100%{rotate:1deg}}
+@keyframes hit-shinF{0%{rotate:1.0deg}18%{rotate:2.1deg}100%{rotate:1.0deg}}
 .rig-kessler .hit .g-shinF{animation:hit-shinF 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tK1{0%{rotate:0deg}16%{rotate:-8.8deg}32%{rotate:-24.64deg}66%{rotate:-5.5deg}100%{rotate:0deg}}
+@keyframes hit-tK1{0%{rotate:0.0deg}16%{rotate:-1.1deg}32%{rotate:-3.0deg}66%{rotate:-0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tK1{animation:hit-tK1 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tK2{0%{rotate:0deg}20%{rotate:-6.4deg}38%{rotate:-17.92deg}72%{rotate:-4.0deg}100%{rotate:0deg}}
+@keyframes hit-tK2{0%{rotate:0.0deg}20%{rotate:-0.8deg}38%{rotate:-2.2deg}72%{rotate:-0.5deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tK2{animation:hit-tK2 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tL1{0%{rotate:0deg}18%{rotate:-5.6000000000000005deg}34%{rotate:-15.680000000000001deg}68%{rotate:-3.5deg}100%{rotate:0deg}}
+@keyframes hit-tL1{0%{rotate:0.0deg}18%{rotate:-0.7deg}34%{rotate:-1.9deg}68%{rotate:-0.4deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tL1{animation:hit-tL1 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tL2{0%{rotate:0deg}22%{rotate:-4.800000000000001deg}40%{rotate:-13.440000000000001deg}74%{rotate:-3.0deg}100%{rotate:0deg}}
+@keyframes hit-tL2{0%{rotate:0.0deg}22%{rotate:-0.6deg}40%{rotate:-1.6deg}74%{rotate:-0.4deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tL2{animation:hit-tL2 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tR1{0%{rotate:0deg}18%{rotate:-8.0deg}36%{rotate:-22.400000000000002deg}70%{rotate:-5.0deg}100%{rotate:0deg}}
+@keyframes hit-tR1{0%{rotate:0.0deg}18%{rotate:-1.0deg}36%{rotate:-2.7deg}70%{rotate:-0.6deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tR1{animation:hit-tR1 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes hit-tR2{0%{rotate:0deg}22%{rotate:-6.4deg}42%{rotate:-17.92deg}76%{rotate:-4.0deg}100%{rotate:0deg}}
+@keyframes hit-tR2{0%{rotate:0.0deg}22%{rotate:-0.8deg}42%{rotate:-2.2deg}76%{rotate:-0.5deg}100%{rotate:0.0deg}}
 .rig-kessler .hit .g-tR2{animation:hit-tR2 0.9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes lift-hit-tailK2{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}20%{filter:drop-shadow(-0.3px 3.9px 3.7px rgba(0,0,0,0.67))}38%{filter:drop-shadow(-0.8px 5.4px 5.0px rgba(0,0,0,0.62))}72%{filter:drop-shadow(-0.2px 3.5px 3.4px rgba(0,0,0,0.68))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .hit .p-tailK2{animation:lift-hit-tailK2 0.9s cubic-bezier(.2,.7,.3,1) 1}
@@ -263,17 +263,17 @@
 .rig-kessler .hit .p-upperB{animation:lift-hit-upperB 0.9s cubic-bezier(.2,.7,.3,1) 1}
 @keyframes lift-hit-foreB{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}18%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .hit .p-foreB{animation:lift-hit-foreB 0.9s cubic-bezier(.2,.7,.3,1) 1}
-@keyframes keep-torso{0%{rotate:0deg}22%,70%{rotate:2deg}100%{rotate:0deg}}
+@keyframes keep-torso{0%{rotate:0.0deg}22%,70%{rotate:0.6deg}100%{rotate:0.0deg}}
 .rig-kessler .keep .g-torso{animation:keep-torso 2.4s ease-in-out 1}
-@keyframes keep-torsoBack{0%{rotate:0deg}22%,70%{rotate:2deg}100%{rotate:0deg}}
+@keyframes keep-torsoBack{0%{rotate:0.0deg}22%,70%{rotate:0.2deg}100%{rotate:0.0deg}}
 .rig-kessler .keep .g-torsoBack{animation:keep-torsoBack 2.4s ease-in-out 1}
-@keyframes keep-bu{0%{rotate:0deg}22%,70%{rotate:-22deg}100%{rotate:0deg}}
+@keyframes keep-bu{0%{rotate:0.0deg}22%,70%{rotate:-12.1deg}100%{rotate:0.0deg}}
 .rig-kessler .keep .g-bu{animation:keep-bu 2.4s ease-in-out 1}
-@keyframes keep-bf{0%{rotate:-2deg}22%,70%{rotate:-92deg}100%{rotate:-2deg}}
+@keyframes keep-bf{0%{rotate:-2.0deg}22%,70%{rotate:-51.5deg}100%{rotate:-2.0deg}}
 .rig-kessler .keep .g-bf{animation:keep-bf 2.4s ease-in-out 1}
-@keyframes keep-bh{0%{rotate:0deg}22%,70%{rotate:-68deg}100%{rotate:0deg}}
+@keyframes keep-bh{0%{rotate:0.0deg}22%,70%{rotate:-37.4deg}100%{rotate:0.0deg}}
 .rig-kessler .keep .g-bh{animation:keep-bh 2.4s ease-in-out 1}
-@keyframes keep-head{0%{rotate:5deg}24%,64%{rotate:9deg}100%{rotate:5deg}}
+@keyframes keep-head{0%{rotate:5.0deg}24%,64%{rotate:5.5deg}100%{rotate:5.0deg}}
 .rig-kessler .keep .g-head{animation:keep-head 2.4s ease-in-out 1}
 @keyframes lift-keep-upperB{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}22%{filter:drop-shadow(-1.0px 5.9px 5.4px rgba(0,0,0,0.60))}70%{filter:drop-shadow(-1.0px 5.9px 5.4px rgba(0,0,0,0.60))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .keep .p-upperB{animation:lift-keep-upperB 2.4s ease-in-out 1}
@@ -281,17 +281,17 @@
 .rig-kessler .keep .p-foreB{animation:lift-keep-foreB 2.4s ease-in-out 1}
 @keyframes lift-keep-fistB{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}22%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}70%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .keep .p-fistB{animation:lift-keep-fistB 2.4s ease-in-out 1}
-@keyframes match-torso{0%{rotate:0deg}24%,78%{rotate:3deg}100%{rotate:0deg}}
+@keyframes match-torso{0%{rotate:0.0deg}24%,78%{rotate:0.9deg}100%{rotate:0.0deg}}
 .rig-kessler .match .g-torso{animation:match-torso 1.9s ease-in-out 1}
-@keyframes match-torsoBack{0%{rotate:0deg}24%,78%{rotate:3deg}100%{rotate:0deg}}
+@keyframes match-torsoBack{0%{rotate:0.0deg}24%,78%{rotate:0.4deg}100%{rotate:0.0deg}}
 .rig-kessler .match .g-torsoBack{animation:match-torsoBack 1.9s ease-in-out 1}
-@keyframes match-fu{0%{rotate:0deg}24%,78%{rotate:-8deg}100%{rotate:0deg}}
+@keyframes match-fu{0%{rotate:0.0deg}24%,78%{rotate:-4.4deg}100%{rotate:0.0deg}}
 .rig-kessler .match .g-fu{animation:match-fu 1.9s ease-in-out 1}
-@keyframes match-ff{0%{rotate:3deg}24%,78%{rotate:-134deg}100%{rotate:3deg}}
+@keyframes match-ff{0%{rotate:3.0deg}24%,78%{rotate:-72.4deg}100%{rotate:3.0deg}}
 .rig-kessler .match .g-ff{animation:match-ff 1.9s ease-in-out 1}
-@keyframes match-fh{0%{rotate:0deg}24%,78%{rotate:-56deg}100%{rotate:0deg}}
+@keyframes match-fh{0%{rotate:0.0deg}24%,78%{rotate:-30.8deg}100%{rotate:0.0deg}}
 .rig-kessler .match .g-fh{animation:match-fh 1.9s ease-in-out 1}
-@keyframes match-head{0%{rotate:5deg}26%,76%{rotate:8deg}100%{rotate:5deg}}
+@keyframes match-head{0%{rotate:5.0deg}26%,76%{rotate:5.4deg}100%{rotate:5.0deg}}
 .rig-kessler .match .g-head{animation:match-head 1.9s ease-in-out 1}
 @keyframes lift-match-upperF{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}24%{filter:drop-shadow(-0.4px 4.1px 3.9px rgba(0,0,0,0.66))}78%{filter:drop-shadow(-0.4px 4.1px 3.9px rgba(0,0,0,0.66))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .match .p-upperF{animation:lift-match-upperF 1.9s ease-in-out 1}
@@ -305,33 +305,33 @@
 .rig-kessler .match .p-pointF{animation:lift-match-pointF 1.9s ease-in-out 1, sw-match-pointF 1.9s linear 1}
 @keyframes lift-match-jabF{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}24%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}78%{filter:drop-shadow(-2.0px 9.0px 8.0px rgba(0,0,0,0.50))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70))}}
 .rig-kessler .match .p-jabF{animation:lift-match-jabF 1.9s ease-in-out 1}
-@keyframes leanon-torso{0%{rotate:0deg}28%,40%{rotate:12deg}58%,78%{rotate:4deg}100%{rotate:0deg}}
+@keyframes leanon-torso{0%{rotate:0.0deg}28%,40%{rotate:3.6deg}58%,78%{rotate:1.2deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-torso{animation:leanon-torso 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-torsoBack{0%{rotate:0deg}28%,40%{rotate:12deg}58%,78%{rotate:4deg}100%{rotate:0deg}}
+@keyframes leanon-torsoBack{0%{rotate:0.0deg}28%,40%{rotate:1.4deg}58%,78%{rotate:0.5deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-torsoBack{animation:leanon-torsoBack 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-head{0%{rotate:5deg}28%,40%{rotate:10deg}58%,78%{rotate:6deg}100%{rotate:5deg}}
+@keyframes leanon-head{0%{rotate:5.0deg}28%,40%{rotate:5.6deg}58%,78%{rotate:5.1deg}100%{rotate:5.0deg}}
 .rig-kessler .leanon .g-head{animation:leanon-head 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-legB{0%{rotate:3deg}28%,40%{rotate:12deg}58%,78%{rotate:12deg}100%{rotate:3deg}}
+@keyframes leanon-legB{0%{rotate:3.0deg}28%,40%{rotate:4.1deg}58%,78%{rotate:4.1deg}100%{rotate:3.0deg}}
 .rig-kessler .leanon .g-legB{animation:leanon-legB 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-legF{0%{rotate:-3deg}28%,40%{rotate:-14deg}58%,78%{rotate:-14deg}100%{rotate:-3deg}}
+@keyframes leanon-legF{0%{rotate:-3.0deg}28%,40%{rotate:-4.3deg}58%,78%{rotate:-4.3deg}100%{rotate:-3.0deg}}
 .rig-kessler .leanon .g-legF{animation:leanon-legF 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-shinF{0%{rotate:1deg}28%,40%{rotate:12deg}58%,78%{rotate:12deg}100%{rotate:1deg}}
+@keyframes leanon-shinF{0%{rotate:1.0deg}28%,40%{rotate:2.3deg}58%,78%{rotate:2.3deg}100%{rotate:1.0deg}}
 .rig-kessler .leanon .g-shinF{animation:leanon-shinF 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-bu{0%{rotate:0deg}28%,40%{rotate:-39deg}58%,78%{rotate:-18deg}100%{rotate:0deg}}
+@keyframes leanon-bu{0%{rotate:0.0deg}28%,40%{rotate:-21.5deg}58%,78%{rotate:-9.9deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-bu{animation:leanon-bu 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-bf{0%{rotate:-2deg}28%,40%{rotate:-78deg}58%,78%{rotate:-104deg}100%{rotate:-2deg}}
+@keyframes leanon-bf{0%{rotate:-2.0deg}28%,40%{rotate:-43.8deg}58%,78%{rotate:-58.1deg}100%{rotate:-2.0deg}}
 .rig-kessler .leanon .g-bf{animation:leanon-bf 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-bh{0%{rotate:0deg}28%,40%{rotate:15deg}58%,78%{rotate:36deg}100%{rotate:0deg}}
+@keyframes leanon-bh{0%{rotate:0.0deg}28%,40%{rotate:8.2deg}58%,78%{rotate:19.8deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-bh{animation:leanon-bh 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-tK1{0%{rotate:0deg}28%,40%{rotate:8deg}58%,78%{rotate:8deg}100%{rotate:0deg}}
+@keyframes leanon-tK1{0%{rotate:0.0deg}28%,40%{rotate:1.0deg}58%,78%{rotate:1.0deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-tK1{animation:leanon-tK1 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-tK2{0%{rotate:0deg}28%,40%{rotate:6deg}58%,78%{rotate:6deg}100%{rotate:0deg}}
+@keyframes leanon-tK2{0%{rotate:0.0deg}28%,40%{rotate:0.7deg}58%,78%{rotate:0.7deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-tK2{animation:leanon-tK2 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-tL1{0%{rotate:0deg}28%,40%{rotate:4deg}58%,78%{rotate:4deg}100%{rotate:0deg}}
+@keyframes leanon-tL1{0%{rotate:0.0deg}28%,40%{rotate:0.5deg}58%,78%{rotate:0.5deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-tL1{animation:leanon-tL1 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-tR1{0%{rotate:0deg}28%,40%{rotate:5deg}58%,78%{rotate:5deg}100%{rotate:0deg}}
+@keyframes leanon-tR1{0%{rotate:0.0deg}28%,40%{rotate:0.6deg}58%,78%{rotate:0.6deg}100%{rotate:0.0deg}}
 .rig-kessler .leanon .g-tR1{animation:leanon-tR1 1.5s cubic-bezier(.3,.6,.3,1) 1}
-@keyframes leanon-root{0%{rotate:0deg;translate:0 0}28%,40%{rotate:0deg;translate:10px 0}58%,78%{rotate:0deg;translate:4px 0}100%{rotate:0deg;translate:0 0}}
+@keyframes leanon-root{0%{rotate:0.0deg;translate:0 0}28%,40%{rotate:0.0deg;translate:10px 0}58%,78%{rotate:0.0deg;translate:4px 0}100%{rotate:0.0deg;translate:0 0}}
 .rig-kessler .leanon .g-root{animation:leanon-root 1.5s cubic-bezier(.3,.6,.3,1) 1}
 @keyframes lift-leanon-tailK2{0%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.00)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.00)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.00))}22%{filter:drop-shadow(-0.2px 3.6px 3.5px rgba(0,0,0,0.68)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}28%{filter:drop-shadow(-0.3px 3.8px 3.7px rgba(0,0,0,0.67)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}40%{filter:drop-shadow(-0.3px 3.8px 3.7px rgba(0,0,0,0.67)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}58%{filter:drop-shadow(-0.3px 3.8px 3.7px rgba(0,0,0,0.67)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}78%{filter:drop-shadow(-0.3px 3.8px 3.7px rgba(0,0,0,0.67)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}82%{filter:drop-shadow(-0.2px 3.7px 3.5px rgba(0,0,0,0.68)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.65)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.65))}100%{filter:drop-shadow(-0.0px 3.0px 3.0px rgba(0,0,0,0.70)) drop-shadow(1.6px 0 0 rgba(109,43,40,0.00)) drop-shadow(-1.6px 0 0 rgba(109,43,40,0.00)) drop-shadow(0 -1.6px 0 rgba(109,43,40,0.00))}}
 .rig-kessler .leanon .p-tailK2{animation:lift-leanon-tailK2 1.5s cubic-bezier(.3,.6,.3,1) 1}

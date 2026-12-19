@@ -60,11 +60,11 @@ const PACKED: Record<Packed, { pack: string; start: number; end: number }> = {
   endrain: { pack: 'places', start: 453.00, end: 603.00 },
   sun: { pack: 'places', start: 604.00, end: 695.17 },
   lanedocks: { pack: 'lanes', start: 0.00, end: 150.00 },
-  lanedowntown: { pack: 'lanes', start: 151.00, end: 286.05 },
-  lanehills: { pack: 'lanes', start: 287.00, end: 437.00 },
-  lanemarket: { pack: 'lanes', start: 438.00, end: 531.54 },
-  nobody: { pack: 'lanes', start: 532.48, end: 682.48 },
-  killer: { pack: 'lanes', start: 683.48, end: 833.48 },
+  lanedowntown: { pack: 'lanes', start: 151.00, end: 297.83 },
+  lanehills: { pack: 'lanes', start: 298.77, end: 448.77 },
+  lanemarket: { pack: 'lanes', start: 449.77, end: 543.31 },
+  nobody: { pack: 'lanes', start: 544.26, end: 694.26 },
+  killer: { pack: 'lanes', start: 695.26, end: 845.26 },
 };
 /** Each track's level in the mix, before the MUSIC knob. The places' own music sits a little under the score. */
 const TRACK_GAIN: Record<Track, number> = {

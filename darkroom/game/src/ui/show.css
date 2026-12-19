@@ -87,10 +87,12 @@
 .pc.them { animation-delay: calc(var(--i) * .22s + .1s); } .pc.you { animation-delay: calc(var(--i) * .22s + .21s); }
 @keyframes pc-deal { from { translate: calc(260px - var(--i) * 108px) 120px; rotate: 160deg; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .pc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s ease-in-out; }
-.pc-back, .pc-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 6px; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
-.pc-back { background: #6d1a14 url(/game/cards/paper-newsprint.webp) center/cover; background-blend-mode: multiply; border: 6px solid #e8e0cc; }
-.pc-face { background: #efe8d6 url(/game/paper/index-card.webp) center/cover; transform: rotateY(180deg); color: #161616; font-family: 'Special Elite', 'Courier Prime', monospace; }
-.pc-face.red { color: #a3170f; }
+.pc-back, .pc-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
+.pc-back { background: repeating-linear-gradient(45deg, rgba(20,18,16,.55) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(20,18,16,.55) 0 2px, transparent 2px 7px), #5a2a24 url(/game/cards/paper-newsprint.webp) center/cover; background-blend-mode: normal, normal, multiply; border: 7px solid #bdb194; outline: 1px solid rgba(40,30,20,.5); outline-offset: -11px; filter: saturate(.45) contrast(1.05); }
+.pc-face { background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(70,52,30,.28) 100%), #ddd2b8 url(/game/cards/paper-casefile.webp) center/cover; background-blend-mode: normal, multiply; transform: rotateY(180deg); color: #1d1b19; font-family: 'Boston Traffic', 'Special Elite', monospace; outline: 1px solid rgba(40,30,20,.45); outline-offset: -8px; filter: sepia(.25) saturate(.7); }
+.pc-face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(rgba(0,0,0,.16) 1px, transparent 1.3px) 0 0/4px 4px; mix-blend-mode: multiply; pointer-events: none; }
+.pc-face.red { color: #7e2a22; }
+.pc-face b { text-shadow: 0 0 1px rgba(0,0,0,.35); opacity: .9; }
 .pc-face i { position: absolute; left: 8px; top: 6px; font-style: normal; font-size: 24px; line-height: 1; }
 .pc-face i.dn { left: auto; top: auto; right: 8px; bottom: 6px; rotate: 180deg; }
 .pc-face b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: normal; }

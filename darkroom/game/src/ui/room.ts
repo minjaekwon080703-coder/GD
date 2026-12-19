@@ -507,7 +507,7 @@ export function installRoom(stage: HTMLElement): void {
     if (dawn) { const m = lay(paper([dawn.t], 2.1, 0.46, { size: 0.33, desk: true }), 2.1, 0.46, L + 1.55, -2.5, -2); out.push(m); hit.push({ el: dawn.e, obj: m, w: 2.1, h: 0.46, up: -1 }); }
 
     // Heat (Dec 18, playtest: "show heat on the table another way than a note"): a row of five police signal lamps on a
-    // black tin plate. Each point of Heat lights one red; the word for how hot it is sits on a typed strip under them.
+    // black tin plate. Each point of Heat lights one (Dec 19: a dull, washed-out red, not neon); the word for how hot it is sits on a typed strip under them.
     const notice = side.querySelector<HTMLElement>('.n-notice');
     if (notice) {
       const pips = notice.querySelectorAll('.pips em').length;
@@ -525,12 +525,12 @@ export function installRoom(stage: HTMLElement): void {
         g.fillStyle = '#cfc6b2'; g.font = font(44, "'Top Secret'"); g.textBaseline = 'top'; g.fillText('HEAT', 40, 22);
         for (let k = 0; k < 5; k++) {
           const x = 120 + k * 165, y = 170, on = k < lit;
-          if (on) { const halo = g.createRadialGradient(x, y, 20, x, y, 95); halo.addColorStop(0, 'rgba(255,60,30,.75)'); halo.addColorStop(1, 'rgba(255,40,20,0)'); g.fillStyle = halo; g.fillRect(x - 95, y - 95, 190, 190); }
+          if (on) { const halo = g.createRadialGradient(x, y, 20, x, y, 95); halo.addColorStop(0, 'rgba(140,100,90,.22)'); halo.addColorStop(1, 'rgba(120,50,40,0)'); g.fillStyle = halo; g.fillRect(x - 95, y - 95, 190, 190); }
           g.fillStyle = '#0a0908'; g.beginPath(); g.arc(x, y, 62, 0, Math.PI * 2); g.fill();
           const gl = g.createRadialGradient(x - 18, y - 22, 6, x, y, 56);
-          if (on) { gl.addColorStop(0, '#fff1dc'); gl.addColorStop(0.25, '#ff5a3a'); gl.addColorStop(1, '#8e0f0a'); } else { gl.addColorStop(0, '#6a5550'); gl.addColorStop(0.3, '#3a2523'); gl.addColorStop(1, '#1c1110'); }
+          if (on) { gl.addColorStop(0, '#ddd4c8'); gl.addColorStop(0.3, '#7f5a52'); gl.addColorStop(1, '#35221e'); } else { gl.addColorStop(0, '#5a524e'); gl.addColorStop(0.3, '#312a28'); gl.addColorStop(1, '#171312'); }
           g.fillStyle = gl; g.beginPath(); g.arc(x, y, 54, 0, Math.PI * 2); g.fill();
-          g.strokeStyle = on ? 'rgba(255,220,200,.35)' : 'rgba(255,255,255,.08)'; g.lineWidth = 3; for (let r = 18; r < 54; r += 12) { g.beginPath(); g.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
+          g.strokeStyle = on ? 'rgba(230,210,195,.22)' : 'rgba(255,255,255,.08)'; g.lineWidth = 3; for (let r = 18; r < 54; r += 12) { g.beginPath(); g.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.6); g.stroke(); }
         }
         // the typed strip under the plate
         g.fillStyle = '#e9e2cf'; g.fillRect(60, 300, 780, 84); g.fillStyle = '#111'; g.font = `bold ${font(46, "'Courier Prime'")}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(word, 450, 344, 740);
