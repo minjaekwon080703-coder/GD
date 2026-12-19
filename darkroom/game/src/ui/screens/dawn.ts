@@ -4,7 +4,7 @@
 import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
 import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { boonCash, boonsFor, canKeepDead, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
+import { boonsFor, canKeepDead, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
 import { PRUITT_OPENING } from '../../data/pruitt-lines';
 import { CARDS, STARTING_DECK } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
@@ -45,19 +45,20 @@ export interface Dawn {
   ready?: boolean;
 }
 
-/** The voice's tips (Gameplay.md, The blessing at dusk). Dec 18: short and direct, a name and what it does. */
+/** The voice's deals (Gameplay.md, The blessing at dusk). Dec 19: each a gain and a catch, short and direct. */
+const B = NIGHT.boon;
 export const BOON_TIP: Record<Boon, { strip: string; line: string }> = {
-  cash: { strip: 'CASH', line: '+$N now.' },
-  photo: { strip: 'PHOTO CARD', line: 'Add 1 random photo card to your deck tonight.' },
-  remove: { strip: 'CUT ONE', line: 'Remove 1 card from your deck tonight.' },
-  coffee: { strip: 'COFFEE', line: `+1 Nerve on turn 1 of your next ${NIGHT.boonCoffee} fights.` },
-  headstart: { strip: 'HEAD START', line: `Your next ${NIGHT.boonFreeStops} stops cost no time.` },
-  tipoff: { strip: 'TIPPED OFF', line: `Your next ${NIGHT.boonSoftFights} opponents start with ${NIGHT.boonSoft} less Grit or Composure.` },
-  quiet: { strip: 'LOW PROFILE', line: `Your next ${NIGHT.boonQuiet} Heat rises don't count.` },
+  blood: { strip: 'BLOOD MONEY', line: `+$${B.bloodCash}. Your Guilt rises.` },
+  silver: { strip: 'SILVER PRINT', line: 'A silver card joins your deck tonight. Heat rises.' },
+  remove: { strip: 'CLEAN SLATE', line: 'Remove 1 card tonight. You start with $0.' },
+  coffee: { strip: 'HOT COFFEE', line: '+1 Nerve on turn 1 of every fight tonight. A Wound joins your deck.' },
+  crowd: { strip: 'WRONG CROWD', line: `Your next ${B.softFights} opponents start ${B.soft} weaker. Your Guilt rises.` },
+  feet: { strip: 'FAST FEET', line: `Your next ${B.freeStops} stops cost no time. A Wound joins your deck.` },
+  lielow: { strip: 'LIE LOW', line: `No Heat rises tonight. Your next ${B.hardFights} opponents start ${B.soft} stronger.` },
+  photos: { strip: 'TWO PHOTOS', line: '2 random photo cards join your deck, plus 1 Dirty card.' },
 };
-/** A tip's name and line, with tonight's cash filled in. */
-export const boonText = (b: Boon, guilt: number): { strip: string; line: string } =>
-  b === 'cash' ? { strip: BOON_TIP.cash.strip, line: `+$${boonCash(guilt)} now.` } : BOON_TIP[b];
+/** A deal's name and line. */
+export const boonText = (b: Boon, _guilt = 0): { strip: string; line: string } => BOON_TIP[b];
 
 const FLAVOR: Record<number, string> = {
   1: 'Ten o’clock, Walter. You have until six.',

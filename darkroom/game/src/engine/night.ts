@@ -564,7 +564,7 @@ export interface Night {
   flashbackTaken: boolean;
   /** The blessing at dusk (loop 2 on): open until you walk. What a picked tip leaves running tonight:
    *  freeStops (stops that cost no time), soft (fights whose first opponent starts weaker), quiet (Heat rises ignored). */
-  boon?: { open: boolean; freeStops?: number; soft?: number; quiet?: number };
+  boon?: { open: boolean; freeStops?: number; soft?: number; softBy?: number; quiet?: number };
   /** The per-loop cap (Dec 13): the suspect questioned tonight (a failed one still uses the slot), and a lost boss fight. */
   slots?: { talk?: string; bossLost?: boolean };
   /** Fights left with +1 Nerve on the first turn (coffee). */
@@ -614,15 +614,16 @@ export interface Night {
   log: NightLine[];
 }
 
-/** The blessing at dusk (Dec 18 rework, person: "they should matter more ... a larger pool, 3 at random"):
- *  seven tips; each night three come up at random (two once Guilt is middle or worse), seeded by the night. */
-export type Boon = 'cash' | 'photo' | 'remove' | 'coffee' | 'headstart' | 'tipoff' | 'quiet';
-export const BOONS: Boon[] = ['cash', 'photo', 'remove', 'coffee', 'headstart', 'tipoff', 'quiet'];
+/** The blessing at dusk (Dec 19 rework, person picked "deals with a catch"): eight deals, each a gain and a cost;
+ *  each night three come up at random (two once Guilt is middle or worse), seeded by the night. 'remove' = Clean slate. */
+export type Boon = 'blood' | 'silver' | 'remove' | 'coffee' | 'crowd' | 'feet' | 'lielow' | 'photos';
+export const BOONS: Boon[] = ['blood', 'silver', 'remove', 'coffee', 'crowd', 'feet', 'lielow', 'photos'];
+/** The paper the Two photos deal's Dirty card is drawn from: any paper that has Dirty cards in this hero's pool. */
+const CARDS_DIRTY_PAPER = (n: Night): string => poolOf(n).find((d) => d.dirty)?.paper ?? 'photo';
 export function boonsFor(n: Pick<Night, 'seed' | 'run'>): Boon[] {
   const [all] = shuffle(seedRng(`${n.seed}/boon${n.run.loop}`), BOONS);
   return all.slice(0, guiltTier(n.run.guilt) >= 2 ? 2 : 3);
 }
-export const boonCash = (guilt: number): number => NIGHT.boonCash[guiltTier(guilt)];
 
 export type NightAction =
   | { t: 'walk'; lane: Lane; cab?: boolean }
@@ -1027,7 +1028,7 @@ function addHeat(n: Night, d: number, why: string): void {
   const h5 = heat5For(n.run.hero);
   d = heatStep(d, h5); // simplify #19: the 0-5 meter moves half as far
   if (d > 0 && h5 && laddered(n.run.hero) && n.run.loop <= 1) return; // and nothing raises it on loop 1
-  if (d > 0 && n.boon?.quiet) { n.boon.quiet--; say(n, 'good', `${why}: Heat would rise, but you kept a low profile.`); return; } // the Low profile tip
+  if (d > 0 && n.boon?.quiet) { n.boon.quiet--; say(n, 'good', `${why}: Heat would rise, but you are lying low.`); return; } // the Lie low deal
   n.heat = Math.max(0, Math.min(heatMax(n), n.heat + d));
   if (n.heat !== before) say(n, d > 0 ? 'bad' : 'good', `${why}: Heat ${d > 0 ? '+' : ''}${n.heat - before} (now ${n.heat}).`);
 }
@@ -1166,7 +1167,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
   const held = (moreau || isSuspect(src)) && src !== 'nobody' ? (clueOf(n.run, src) ? CLUE_MEM[clueOf(n.run, src)!] : SUSPECTS[src as SuspectId]?.prize) : undefined;
   const wary = (held && n.run.memories.includes(held)) || (n.run.leads?.[src] !== undefined && n.run.leads[src]! < n.run.loop) ? ruleSum(n.run, 'waryComposure') : 0; // broken on an earlier night
   if (lateGrit + wary) setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) + lateGrit + wary };
-  if (n.boon?.soft) { n.boon.soft--; setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) - NIGHT.boonSoft }; } // the Tipped off tip
+  if (n.boon?.soft) { n.boon.soft--; setup.extra = { ...(setup.extra ?? {}), hp: (setup.extra?.hp ?? 0) - (n.boon.softBy ?? 0) }; } // Wrong crowd (weaker) / Lie low (stronger)
   if (moreau || src === 'vivian' || src === 'whitcomb' || (src === 'deacon' && !(n.choirboyDown && SUSPECTS.deacon.schedule[stage]?.back))) (n.slots ??= {}).talk = src; // the per-loop cap: a failed one still uses it
   if (src === 'shaw') setup.extra = { hp: NIGHT.shawGrit * (n.run.shawFights ?? 0), moves: (n.run.shawMoves ?? []).map(shawMove), every: 3 };
   if (n.ray && n.run.ray) {
@@ -2702,7 +2703,7 @@ function pruittFought(n: Night, mode: Extract<Mode, { m: 'fight' }>, r: ReturnTy
 // ---------- stops ----------
 
 function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' }>): string | Event[] {
-  const pay = (): void => { if (!s.paid && SERVICE.includes(s.kind)) { s.paid = true; if (n.boon?.freeStops) n.boon.freeStops--; else n.clock += NIGHT.stopMinutes; } }; // Head start: no time
+  const pay = (): void => { if (!s.paid && SERVICE.includes(s.kind)) { s.paid = true; if (n.boon?.freeStops) n.boon.freeStops--; else n.clock += NIGHT.stopMinutes; } }; // Fast feet: no time
   const spend = (cost: number): boolean => { if (n.cash < cost) return false; n.cash -= cost; return true; };
   const card = (): CardInst | undefined => n.deck.find((c) => c.uid === a.uid);
 
@@ -3399,25 +3400,26 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     }
   }
   if (action.t === 'boon') {
-    // The blessing at dusk: one tip passed on by the voice, before the first step of the night.
+    // The blessing at dusk: one deal passed on by the voice, before the first step of the night. Each has a catch.
     if (!n.boon?.open || n.row !== 0 || n.mode.m !== 'map') return fail('The call is over');
     if (!boonsFor(n).includes(action.pick)) return fail('Not tonight');
-    const pk = action.pick;
-    if (pk === 'cash') { const c = boonCash(n.run.guilt); n.cash += c; say(n, 'good', `Cash: +$${c}.`); }
-    else if (pk === 'photo') { // a random photo card (the good paper, never Dirty) joins the deck tonight
-      const pool = poolOf(n).filter((d) => d.paper === 'photo' && !d.dirty), id = pool[int(n, 0, pool.length - 1)]!.id;
-      addCard(n, id); say(n, 'good', `A photo card: ${CARDS[id]!.name} joins your deck tonight.`);
-    }
-    else if (pk === 'coffee') { n.coffee += NIGHT.boonCoffee; say(n, 'good', `Coffee: +1 Nerve on turn 1 of your next ${NIGHT.boonCoffee} fights.`); }
-    else if (pk === 'headstart') { n.boon.freeStops = NIGHT.boonFreeStops; say(n, 'good', `Head start: your next ${NIGHT.boonFreeStops} stops cost no time.`); }
-    else if (pk === 'tipoff') { n.boon.soft = NIGHT.boonSoftFights; say(n, 'good', `Tipped off: your next ${NIGHT.boonSoftFights} opponents start ${NIGHT.boonSoft} weaker.`); }
-    else if (pk === 'quiet') { n.boon.quiet = NIGHT.boonQuiet; say(n, 'good', `Low profile: your next ${NIGHT.boonQuiet} Heat rises don't count.`); }
-    else {
+    const pk = action.pick, B = NIGHT.boon;
+    const card = (paper: string, dirty: boolean): string => { const pool = poolOf(n).filter((d) => d.paper === paper && !!d.dirty === dirty); return pool[int(n, 0, pool.length - 1)]!.id; };
+    const wound = (): void => addCard(n, 'wound');
+    if (pk === 'remove') {
       const c = n.deck.find((x) => x.id === action.id && canKeepDead(x));
       if (!c) return fail('Pick a card to set down');
       n.deck = n.deck.filter((x) => x !== c); // never takes Guilt off, even a Dirty card (Gameplay.md)
-      say(n, 'good', `You leave ${CARDS[c.id]!.name} behind before the night starts.`);
+      n.cash = 0;
+      say(n, 'good', `Clean slate: ${CARDS[c.id]!.name} is gone tonight. Your pockets are empty.`);
     }
+    else if (pk === 'blood') { n.cash += B.bloodCash; n.run.guilt += B.guilt; say(n, 'good', `Blood money: +$${B.bloodCash}.`); }
+    else if (pk === 'silver') { const id = card('silver', false); addCard(n, id); say(n, 'good', `Silver print: ${CARDS[id]!.name} joins your deck tonight.`); addHeat(n, B.heat, 'Hot property'); }
+    else if (pk === 'coffee') { n.coffee += 99; wound(); say(n, 'good', 'Hot coffee: +1 Nerve on turn 1 of every fight tonight. A Wound joins your deck.'); }
+    else if (pk === 'crowd') { n.boon.soft = B.softFights; n.boon.softBy = B.soft; n.run.guilt += B.guilt; say(n, 'good', `Wrong crowd: your next ${B.softFights} opponents start ${B.soft} weaker.`); }
+    else if (pk === 'feet') { n.boon.freeStops = B.freeStops; wound(); say(n, 'good', `Fast feet: your next ${B.freeStops} stops cost no time. A Wound joins your deck.`); }
+    else if (pk === 'lielow') { n.boon.quiet = 99; n.boon.soft = B.hardFights; n.boon.softBy = -B.soft; say(n, 'good', `Lie low: no Heat rises tonight. Your next ${B.hardFights} opponents start ${B.soft} stronger.`); }
+    else { const a = card('photo', false), b = card('photo', false), d = card(CARDS_DIRTY_PAPER(n), true); addCard(n, a); addCard(n, b); addCard(n, d); say(n, 'good', `Two photos: ${CARDS[a]!.name} and ${CARDS[b]!.name} join your deck, and ${CARDS[d]!.name} (Dirty).`); }
     n.boon.open = false;
     return done();
   }

@@ -62,7 +62,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     (wounds(n).length ? sc('note bt lie', 142, 288, 1, `WOUNDS <b>[${wounds(n).length}]</b>`) : '') +
     (n.john ? sc(`note bt${n.john.drink >= 8 ? ' lie' : ''}`, 142, 318, -1, n.john.drink >= 8 ? 'SEEING DOUBLE' : n.john.drink >= 5 ? 'LIT' : n.john.drink >= 3 ? 'WARM' : 'DRY', ' title="How drunk John is. Lit (Drink 5 or more): the whole hand reads drunk. Seeing double: close to blacking out."') +
       (n.john.flaskFull ? sc('note bt e2', 32, 290, -3, 'FLASK FULL') : '') : '') +
-    (n.coffee ? sc('note bt', 142, 318, -1, `COFFEE <b>[${n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
+    (n.coffee ? sc('note bt', 142, 318, -1, `COFFEE <b>[${n.coffee > 50 ? 'ALL NIGHT' : n.coffee}]</b>`, ' title="Fights left with +1 Nerve on the first turn."') : '') +
     (showGuilt ? sc('note lie', 142, 346, -2, `GUILT [${n.run.guilt}]`, ' title="Hidden from players. Shown because the test panel says so."') : '');
   h += '<div class="n-box" style="top:366px"><h5>POCKETS</h5>';
   for (let i = 0; i < pocketsOf(n); i++) {

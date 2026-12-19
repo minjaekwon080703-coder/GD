@@ -135,10 +135,11 @@ describe("his old self's voice", () => {
 });
 
 describe('the blessing at dusk', () => {
-  it('only from loop 2, before the first walk; three of seven tips at random, one a night', async () => {
+  it('only from loop 2, before the first walk; three of eight deals at random, each with a catch, one a night', async () => {
     const { nextNight, newNight, newRun, boonsFor, BOONS } = await import('../src/engine/night');
+    const { CARDS } = await import('../src/data/cards');
     const one = newNight(newRun(), 'b', { nerve: 3, draw: 5 });
-    expect(bad(one, { t: 'boon', pick: 'cash' })).toMatch(/over/);
+    expect(bad(one, { t: 'boon', pick: 'blood' })).toMatch(/over/);
     const two = { ...nextNight(one, 'b2'), cash: 0 };
     const offer = boonsFor(two);
     expect(offer.length).toBe(3);
@@ -146,28 +147,34 @@ describe('the blessing at dusk', () => {
     expect(boonsFor(two)).toEqual(offer); // the same three for the same night
     const off = BOONS.find((b) => !offer.includes(b))!;
     expect(bad(two, { t: 'boon', pick: off })).toMatch(/Not tonight/);
-    // every tip does what it says (offer forced by trying seeds until it comes up)
     const withTip = (b: (typeof BOONS)[number]) => {
-      for (let i = 0; i < 200; i++) { const n = { ...nextNight(one, `s${i}`), cash: 0 }; if (boonsFor(n).includes(b)) return n; }
+      for (let i = 0; i < 300; i++) { const n = { ...nextNight(one, `s${i}`), cash: 0 }; if (boonsFor(n).includes(b)) return n; }
       throw new Error(`no seed offers ${b}`);
     };
-    expect(go(withTip('cash'), { t: 'boon', pick: 'cash' }).cash).toBe(40);
-    const ph = withTip('photo');
-    const pc = go(ph, { t: 'boon', pick: 'photo' });
-    expect(pc.deck.length).toBe(ph.deck.length + 1);
-    const rm = withTip('remove');
+    const wounds = (n: { deck: { id: string }[] }) => n.deck.filter((c) => c.id === 'wound').length;
+    const bm = withTip('blood'), bmA = go(bm, { t: 'boon', pick: 'blood' });
+    expect(bmA.cash).toBe(80); expect(bmA.run.guilt).toBeGreaterThan(bm.run.guilt);
+    const sv = withTip('silver'), svA = go(sv, { t: 'boon', pick: 'silver' });
+    expect(CARDS[svA.deck.at(-1)!.id]!.paper).toBe('silver'); expect(svA.heat).toBeGreaterThanOrEqual(sv.heat);
+    const rm = { ...withTip('remove'), cash: 20 };
     const r = go(rm, { t: 'boon', pick: 'remove', id: 'jab' });
-    expect(r.deck.filter((c) => c.id === 'jab').length).toBe(rm.deck.filter((c) => c.id === 'jab').length - 1);
-    expect(bad(r, { t: 'boon', pick: 'remove', id: 'jab' })).toMatch(/over/); // one boon a night
-    expect(go(withTip('coffee'), { t: 'boon', pick: 'coffee' }).coffee).toBe(3);
-    expect(go(withTip('quiet'), { t: 'boon', pick: 'quiet' }).boon?.quiet).toBe(3);
-    const hs = go(withTip('headstart'), { t: 'boon', pick: 'headstart' });
-    const g = visit(hs, 'gym', 'docks', (n) => { n.deck.push({ uid: 80, id: 'hook' }); });
-    const up = go(g, { t: 'stop', do: 'upgrade', uid: 80 });
-    expect(up.clock).toBe(g.clock); // a head start: the stop cost no time
-    expect(go(withTip('tipoff'), { t: 'boon', pick: 'tipoff' }).boon?.soft).toBe(2);
+    expect(r.deck.length).toBe(rm.deck.length - 1); expect(r.cash).toBe(0);
+    expect(bad(r, { t: 'boon', pick: 'remove', id: 'jab' })).toMatch(/over/); // one deal a night
+    const cf = go(withTip('coffee'), { t: 'boon', pick: 'coffee' });
+    expect(cf.coffee).toBeGreaterThan(50); expect(wounds(cf)).toBe(1);
+    const cr = withTip('crowd'), crA = go(cr, { t: 'boon', pick: 'crowd' });
+    expect(crA.boon?.soft).toBe(3); expect(crA.boon?.softBy).toBe(15); expect(crA.run.guilt).toBeGreaterThan(cr.run.guilt);
+    const ff = go(withTip('feet'), { t: 'boon', pick: 'feet' });
+    expect(wounds(ff)).toBe(1);
+    const g = visit(ff, 'gym', 'docks', (n) => { n.deck.push({ uid: 80, id: 'hook' }); });
+    expect(go(g, { t: 'stop', do: 'upgrade', uid: 80 }).clock).toBe(g.clock); // fast feet: the stop cost no time
+    const ll = go(withTip('lielow'), { t: 'boon', pick: 'lielow' });
+    expect(ll.boon?.quiet).toBeGreaterThan(50); expect(ll.boon?.softBy).toBe(-15);
+    const tp = withTip('photos'), tpA = go(tp, { t: 'boon', pick: 'photos' });
+    expect(tpA.deck.length).toBe(tp.deck.length + 3);
+    expect(tpA.deck.slice(-3).filter((c) => CARDS[c.id]!.dirty).length).toBe(1);
     const hi = { ...two, run: { ...two.run, guilt: 50 } };
-    expect(boonsFor(hi).length).toBe(2); // fewer tips once Guilt is middle or worse
+    expect(boonsFor(hi).length).toBe(2); // fewer deals once Guilt is middle or worse
   });
 });
 

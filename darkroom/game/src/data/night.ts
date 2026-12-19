@@ -18,11 +18,9 @@ export const NIGHT = {
   walkCross: 20, // per lane crossed
   stopMinutes: 10,
   secondUpgradeMinutes: 10,
-  boonCash: [40, 30, 20, 15] as const, // the blessing's Cash tip by Guilt tier, low to worst (raised Dec 18: tips should matter)
-  boonCoffee: 3,     // Coffee: fights with +1 Nerve on turn 1
-  boonFreeStops: 2,  // Head start: stops that cost no time
-  boonQuiet: 3,      // Low profile: Heat rises that don't count
-  boonSoftFights: 2, boonSoft: 10, // Tipped off: the next fights' first opponent starts this much weaker
+  // The blessing's deals (Dec 19, "deals with a catch"): Blood money cash, Guilt added by Blood money / Wrong crowd,
+  // Heat from a Silver print, stops Fast feet makes free, and how much weaker (Wrong crowd) or stronger (Lie low) opponents start.
+  boon: { bloodCash: 80, guilt: 10, heat: 2, freeStops: 3, softFights: 3, hardFights: 2, soft: 15 },
   flashbackMinutes: 20,
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
