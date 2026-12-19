@@ -4,6 +4,7 @@
 // HOOK for the fights thread: RULE_ENEMIES[ruleId] lists street encounter ids mixed into street fights while
 // that rule is on (an even share with the lane's usual crews). Filled from ENEMY_HOOKS in data/enemies.ts.
 import type { Lane } from './night';
+import { PRESSURE } from './life';
 
 export interface RuleDef {
   id: string;
@@ -66,11 +67,14 @@ export const RULE_ENEMIES: Record<string, string[]> = {
 export const TONIGHT_FROM = 5;
 
 /** What the rules read from the run. */
-export interface RuleRun { loop: number; tonight?: string; tonight2?: string }
+export interface RuleRun { loop: number; tonight?: string; tonight2?: string; /** Pressure level (Dec 19): this many notes on the office wall, all on every night. */ pressure?: number }
+/** Pressure's notes as rules, level 1 first. */
+export const PRESSURE_RULES: RuleDef[] = PRESSURE.map((p, i) => ({ id: `pressure-${i + 1}`, ...p }));
 
 /** The rules on for this loop: the ladder so far, plus tonight's card (two from loop 8). */
 export function activeRules(run: RuleRun): RuleDef[] {
   const out = LADDER.filter((l) => run.loop >= l.loop).map((l) => l.rule);
+  if (run.pressure) out.push(...PRESSURE_RULES.slice(0, run.pressure));
   if (run.loop >= TONIGHT_FROM && run.tonight && RULE[run.tonight]) out.push(RULE[run.tonight]!);
   if (run.loop >= TWO_TONIGHT_FROM && run.tonight2 && RULE[run.tonight2]) out.push(RULE[run.tonight2]!);
   return out;

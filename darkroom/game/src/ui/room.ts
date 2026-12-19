@@ -18,6 +18,7 @@ import { NIGHT } from '../data/night';
 import { HERE_SIGN } from './night';
 import { KEEP_ART } from './screens/reward';
 import { CAT_SILL, CAT_SILL_NO_TIP } from '../data/cat';
+import { PRESSURE } from '../data/life';
 
 /** Each hero's own map table (Dec 17): how the left-hand things move (scale/shift), how tilted and messy they lie,
  *  and their own notebook, Nerve object and deck. */
@@ -1235,6 +1236,80 @@ export function installRoom(stage: HTMLElement): void {
   { const pa = new THREE.Vector3(WR - 0.1, 3.0, DZ - 3.1), pb = new THREE.Vector3(WR - 0.1, 4.05, DZ - 3.3); sideStr.scale.y = pa.distanceTo(pb); sideStr.position.copy(pa).add(pb).multiplyScalar(0.5); sideStr.lookAt(pb); sideStr.rotateX(Math.PI / 2); }
   riddles.push({ obj: sideNote, name: 'The note from under the door', act: () => { flick(sideNote); openSide(); } });
   riddles.push({ obj: sideClue, name: 'What the note led to', act: () => { flick(sideClue); openSide(); } });
+
+  // ---- Kessler's office comes alive (Dec 19, data/life.ts; the night screen's data-life says what is there tonight).
+  // One new thing a loop: the marks (loop 2), the bench at the enlarger (3), the filing cabinet's locked middle drawer
+  // (4), the cat's crack in the wall by the door (5). Pressure's notes hang on the front wall. All paper, no new files.
+  type LifeView = { loop: number; tally: number; tallyLine: string; marks: { k: string; line: string; card?: string }[]; drawer: string; bench: number; door: number; pressure: number };
+  let life: LifeView | null = null, lifeWas = '', pmaxWas = '';
+  // the loop scratch, scratched into the wall beside the door jamb
+  const tallyC = document.createElement('canvas'); tallyC.width = 256; tallyC.height = 512;
+  const tallyT = canvasTex(tallyC);
+  const scratch = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.5), new THREE.MeshStandardMaterial({ map: tallyT, transparent: true, alphaTest: 0.08, roughness: 1 }));
+  scratch.position.set(WR - 0.06, FLOOR + 6.6, DZ - 2.4); scratch.rotation.y = -Math.PI / 2; scratch.visible = false; scene.add(scratch);
+  const drawTally = (k: number): void => {
+    const g = tallyC.getContext('2d')!; g.clearRect(0, 0, 256, 512);
+    g.strokeStyle = 'rgba(226,214,186,.8)'; g.lineWidth = 7; g.lineCap = 'round';
+    for (let i = 0; i < k; i++) {
+      const grp = Math.floor(i / 5), j = i % 5, x0 = 34 + (grp % 2) * 118, y0 = 30 + Math.floor(grp / 2) * 150;
+      g.beginPath();
+      if (j < 4) { g.moveTo(x0 + j * 22, y0 + (j % 2) * 4); g.lineTo(x0 + j * 22 + 3, y0 + 110); }
+      else { g.moveTo(x0 - 10, y0 + 90); g.lineTo(x0 + 82, y0 + 18); }
+      g.stroke();
+    }
+    tallyT.needsUpdate = true;
+  };
+  riddles.push({ obj: scratch, get name() { return scratch.visible ? 'Scratches on the door frame' : ''; }, act: () => { flick(scratch); if (life) say(life.tallyLine); } });
+  // the marks: prints of whoever put him down pinned by the door, burned cards in an ashtray on the shelf, bottles under it
+  const PIN_AT = [[-6.2, 5.3, 0.04], [-7.3, 4.5, -0.05], [-6.8, 3.0, 0.03]] as const;
+  const pins = PIN_AT.map(([z, y, t]) => { const m = pinned('game/map/print-fight.webp', 1.5, 1.1, WR - 0.06, y, z, -Math.PI / 2, t); (m.material as THREE.MeshStandardMaterial).color.set(0x9a9086); m.visible = false; return m; });
+  const ashtray = cutout(tex('game/props/ashtray.webp'), 0.9, 0.55); ashtray.rotation.y = Math.PI; ashtray.position.set(7.3, 1.68 + 0.275, WF - 0.55); ashtray.visible = false; scene.add(ashtray);
+  const ash = [0, 1].map((i) => { const m = cutout(paper(['BURNED'], 0.5, 0.7, { size: 0.09, dim: true }), 0.5, 0.7); (m.material as THREE.MeshStandardMaterial).color.set(0x5e5044); m.rotation.set(0, Math.PI, [0.5, -0.35][i]!); m.position.set(7.0 + i * 0.55, 1.68 + 0.42, WF - 0.62 + i * 0.02); m.visible = false; scene.add(m); return m; });
+  const bottles = [0, 1, 2, 3].map((i) => { const m = cutout(tex('game/props/bottle.webp'), 0.34, 0.95); m.rotation.y = -Math.PI / 2 + [0.1, -0.15, 0.2, -0.05][i]!; m.position.set(WR - 0.6 - (i % 2) * 0.25, FLOOR + 0.475, 6.2 + i * 0.42); (m.material as THREE.MeshStandardMaterial).color.set(0xa8a49a); m.visible = false; scene.add(m); return m; });
+  const markLine = (k: string, i: number): string => { const ms = (life?.marks ?? []).filter((m) => m.k === k); return ms[ms.length - 1 - i]?.line ?? ''; };
+  pins.forEach((m, i) => riddles.push({ obj: m, get name() { return m.visible ? 'A print, pinned where you can see it' : ''; }, act: () => { flick(m); say(markLine('pin', i)); } }));
+  riddles.push({ obj: ashtray, get name() { return ashtray.visible ? 'The ashtray' : ''; }, act: () => { const l = markLine('ash', 0); say(l || 'Ash. Just ash.'); } });
+  ash.forEach((m, i) => riddles.push({ obj: m, get name() { return m.visible ? 'A burned card' : ''; }, act: () => say(markLine('ash', i)) }));
+  bottles.forEach((m, i) => riddles.push({ obj: m, get name() { return m.visible ? 'An empty bottle' : ''; }, act: () => { anim(500, (k) => { m.rotation.z = Math.sin(k * Math.PI * 3) * 0.08 * (1 - k); }); say(markLine('bottle', i)); } }));
+  // the cat's door: a crack of dark in the right wall past the coat, under the keepsake shelf, red light behind it, the cat sitting in it
+  const crack = new THREE.Group(); crack.visible = false; scene.add(crack);
+  { const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 5.6), new THREE.MeshBasicMaterial({ color: 0x3a0906, transparent: true, opacity: 0.85 })); glow.position.set(WR - 0.03, FLOOR + 2.8, DZ + 5.6); glow.rotation.y = -Math.PI / 2; crack.add(glow);
+    const gap = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 5.2), new THREE.MeshBasicMaterial({ color: 0x020101 })); gap.position.set(WR - 0.05, FLOOR + 2.6, DZ + 5.6); gap.rotation.y = -Math.PI / 2; crack.add(gap); }
+  const doorCat = catCutout(1.0, 1.11); doorCat.position.set(WR - 0.95, FLOOR + 0.56, DZ + 5.6); doorCat.rotation.y = -Math.PI / 2; crack.add(doorCat);
+  riddles.push({ obj: crack, name: 'A crack in the wall, and the cat in it', act: () => { anim(600, (k) => { doorCat.position.y = FLOOR + 0.56 + there(k) * 0.2; }); openWhat('catdoor'); } });
+  // Pressure: notes nailed on a plank on the front wall, right of the shelf
+  const pBoard = new THREE.Group(); pBoard.position.set(10.0, 2.5, WF - 0.07); pBoard.rotation.y = Math.PI; pBoard.visible = false; scene.add(pBoard);
+  { const plank = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), plankMat(1, 0.5, 0x6a5a48)); pBoard.add(plank);
+    const head = cutout(paper(['PRESSURE'], 1.3, 0.32, { size: 0.18 }), 1.3, 0.32); head.position.set(0, 0.74, 0.02); pBoard.add(head); }
+  const pNotes = PRESSURE.map((p, i) => { const m = cutout(paper([p.name], 0.6, 0.48, { size: 0.075 }), 0.6, 0.48); m.position.set(-1.32 + (i % 5) * 0.66, 0.22 - Math.floor(i / 5) * 0.56, 0.03); m.rotation.z = [0.05, -0.04, 0.03, -0.06, 0.02][i % 5]!; m.visible = false; pBoard.add(m); return m; });
+  riddles.push({ obj: pBoard, name: 'Pressure: notes on the nails', act: () => { flick(pBoard); openWhat('pressure'); } });
+  /** Show what tonight's office holds; true when anything changed. */
+  const lifeStep = (): boolean => {
+    const raw = mode === 'map' && dressed === 'kessler' ? stage.querySelector<HTMLElement>('.night')?.dataset.life ?? '' : '';
+    const pmax = document.documentElement.dataset.pmax ?? '';
+    if (raw === lifeWas && pmax === pmaxWas) return false;
+    lifeWas = raw; pmaxWas = pmax;
+    try { life = raw ? JSON.parse(raw) as LifeView : null; } catch { life = null; }
+    const L = life;
+    scratch.visible = !!L && L.tally > 0; if (L && L.tally > 0) drawTally(L.tally);
+    const count = (k: string): number => (L?.marks ?? []).filter((m) => m.k === k).length;
+    pins.forEach((m, i) => { m.visible = i < count('pin'); });
+    ashtray.visible = !!L && L.tally > 0; ash.forEach((m, i) => { m.visible = i < count('ash'); });
+    bottles.forEach((m, i) => { m.visible = i < count('bottle'); });
+    crack.visible = !!L?.door;
+    pBoard.visible = !!L && (L.pressure > 0 || (L.loop === 1 && Number(pmax) > 0));
+    pNotes.forEach((m, i) => { m.visible = !!L && i < L.pressure; });
+    return true;
+  };
+  // the filing cabinet's middle drawer (loop 4) and the enlarger's bench (loop 3) open their sheets once they are on;
+  // before that they only talk, as they always did
+  for (const [obj, sheet, onName] of [[cab, 'drawer', 'The middle drawer: a three-number lock'], [enl, 'bench', 'The enlarger: print a kept card']] as const) {
+    const look = looks.find((l) => l.obj === obj)!;
+    riddles.push({ obj, get name() { return (sheet === 'drawer' ? life?.drawer : life?.bench) ? (sheet === 'drawer' && life?.drawer === 'done' ? 'The middle drawer' : onName) : look.name; }, act: () => {
+      if (sheet === 'drawer' ? life?.drawer : life?.bench) { if (sheet === 'drawer') anim(600, sway(cabCut, 0.03)); openWhat(sheet); }
+      else { say(look.line); look.play?.(); }
+    } });
+  }
   // ---- Ray Doyle's old bedroom in Shaw's house (person picked a new photo-cutout room, Dec 11). The same walls and map
   // table, dressed his way: Kessler's darkroom things are hidden and his own stand in their spots. Every piece is a flat
   // cutout of a licensed Adobe Stock photo (art/game/ray/room, ids in art/game/kit/SOURCES.md).
@@ -2267,6 +2342,7 @@ export function installRoom(stage: HTMLElement): void {
       if (sd !== sideWas) { sideWas = sd; sideNote.visible = sd === 'open' || sd === 'clue'; sideClue.visible = sideStr.visible = sd === 'clue'; dirty = true; } }
     { const on = mode === 'map' && !!doorNoteBtn(); if (on !== doorNote.visible) { doorNote.visible = on; dirty = true; } }
     if (slipStep()) dirty = true;
+    if (lifeStep()) dirty = true;
     if (grabStep(now)) moved = true;
     // rain on the window and a shadow passing the blinds need a redraw, but not new shadows (they cost the most)
     let light = weatherStep(now);

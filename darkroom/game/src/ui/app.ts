@@ -80,6 +80,8 @@ import { DEFEAT_KEYS, playCrane, playDefeat, playFlashback, playReel, reelName }
 import { playPhase } from './phase';
 import { callHtml, matchbookHtml, newRiddleUi, phoneHtml, shelfHtml, riddleHtml, riddleKey, sideCardHtml, sideNoteHtml, owedCardHtml } from './screens/office';
 import type { Riddle } from '../engine/night';
+import { benchHtml, benchVerdict, catDoorHtml, drawerHtml, newLifeUi, pressureHtml } from './screens/life';
+import { BENCH_TEXT, CAT_DOOR_TEXT, DRAWER_TEXT, PRESSURE_MAX } from '../data/life';
 import { beat, finishAll, typeNew, typing } from './typer';
 import { setTextLevel, startTextFit } from './textfit';
 import { clockText, esc, label, pin, plain, rnd, sc, stampTime } from './util';
@@ -100,7 +102,9 @@ const settings = { nerve: FIGHT.nerve as number, draw: FIGHT.draw as number, sho
   /** The settings form's rows (board: Screen-pause-settings-endings), and the endings found so far. */
   form: { ...FORM_DEFAULT } as FormSet, endings: [] as number[],
   /** Achievement stamps earned in any game (Dec 13; for show only). */
-  stamps: [] as string[] };
+  stamps: [] as string[],
+  /** The highest Pressure level opened (Dec 19): finishing a case under level L opens L + 1. */
+  pressure: 0 };
 const NERVE_OPTIONS = [3, 4], DRAW_OPTIONS = [5, 6];
 function loadSettings(): void {
   try {
@@ -118,6 +122,7 @@ function loadSettings(): void {
       else if (saved.motion === false) settings.form.motion = 2;
       settings.motion = settings.form.motion < 2;
       if (Array.isArray(saved.endings)) settings.endings = saved.endings.filter((x: unknown) => Number.isInteger(x));
+      if (Number.isInteger(saved.pressure)) settings.pressure = Math.max(0, Math.min(PRESSURE_MAX, saved.pressure));
       if (Array.isArray(saved.stamps)) settings.stamps = saved.stamps.filter((x: unknown) => typeof x === 'string');
     }
   } catch { /* no storage: the settings still work for this visit */ }
@@ -186,6 +191,8 @@ const ui = {
   hint: '',
   /** What is typed or set on an office riddle sheet. */
   riddle: newRiddleUi(),
+  /** The office's new sheets (Dec 19): the drawer's wheels, the bench's print. */
+  life: newLifeUi(),
 };
 
 function fitStage(): void {
@@ -1136,6 +1143,10 @@ function overlayHtml(): string {
   if (o === 'phone' && ui.night) return phoneHtml(ui.riddle);
   if (o === 'call' && ui.night) return callHtml(ui.night);
   if (o === 'shelf' && ui.night) return shelfHtml(ui.night);
+  if (o === 'drawer' && ui.night) return drawerHtml(ui.night, ui.life);
+  if (o === 'bench' && ui.night) return benchHtml(ui.night, ui.life, performance.now());
+  if (o === 'catdoor' && ui.night) return catDoorHtml(ui.night);
+  if (o === 'pressure' && ui.night) return pressureHtml(ui.night, settings.pressure);
   if (o === 'bedroom' && ui.night?.ray) return bedroomHtml(ui.night);
   if (o === 'counting' && ui.night?.nora) return countingHtml(ui.night);
   if (o === 'tank' && ui.night?.john) return tankHtml(ui.night);
@@ -1249,6 +1260,7 @@ function soundScene(): audio.Scene {
   return { music: HERO_MUSIC[n?.run.hero ?? 'kessler'] ?? 'docks', rain: /[?&]flat\b/.test(window.location.search) ? 'out' : 'in', clock, tick: false, hiss: false };
 }
 function drawScreen(): void {
+  document.documentElement.dataset.pmax = String(settings.pressure); // the office's Pressure board (Dec 19)
   setCardHero(ui.night?.run.hero ?? ui.sess?.fight.hero); // the how-you-sit cards read as this hero's (simplify #14)
   // Dec 18: 3:15 interrupts like 6:00 does. The fight's minutes only reach the night's clock when it ends,
   // so a fight (or an interrogation) that runs past 3:15 plays Crane's death the moment its own clock gets there.
@@ -1983,7 +1995,9 @@ function nightDo(action: NightAction): boolean {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
     // Ray's five go after Kessler's nine in the endings string.
     const i = ([...ENDINGS, ...RAY_ENDINGS, ...NORA_ENDINGS, ...JOHN_ENDINGS, ...PRUITT_ENDINGS] as readonly string[]).indexOf(n.ending);
-    if (!settings.endings.includes(i)) { settings.endings.push(i); saveSettings(); }
+    if (!settings.endings.includes(i)) settings.endings.push(i);
+    if ((n.run.hero ?? 'kessler') === 'kessler') settings.pressure = Math.min(PRESSURE_MAX, Math.max(settings.pressure, (n.run.pressure ?? 0) + 1)); // Pressure (Dec 19)
+    saveSettings();
     clearSave();
     ui.sess = null; ui.screen = 'night'; ui.overlay = null;
     ui.endF = 0; endingRoll();
@@ -2361,7 +2375,28 @@ function onClick(ev: MouseEvent): void {
       nightDo({ t: 'riddle', which, answer: answer || undefined });
       break;
     }
-    case 'open': ui.riddle = newRiddleUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
+    case 'drawer-wheel': { const i = Number(el.dataset.i); ui.life.wheels[i] = ((ui.life.wheels[i] ?? 0) + Number(el.dataset.d) + 10) % 10; ui.life.said = ''; audio.sfx('pin', { rate: 1.6 }); break; }
+    case 'drawer-try': { const ok = nightDo({ t: 'drawer', answer: ui.life.wheels.join('') }); ui.life.said = ok ? '' : DRAWER_TEXT.stuck; if (ok) audio.sfx('stamp'); break; }
+    case 'drawer-take': { if (nightDo({ t: 'drawerTake', i: Number(el.dataset.i) })) audio.sfx('draw'); break; }
+    case 'bench-pick': ui.life.pick = Number(el.dataset.i); ui.life.t0 = performance.now(); break;
+    case 'bench-pull': {
+      if (ui.life.pick === null || !ui.night) break;
+      const v = benchVerdict(ui.life, performance.now()), i = ui.life.pick, name = cardName(ui.night.run.kept?.[i] ?? '');
+      if (nightDo({ t: 'bench', i, ok: v === 0 })) { ui.life.said = v === 0 ? BENCH_TEXT.good(name) : v < 0 ? BENCH_TEXT.early : BENCH_TEXT.late; audio.sfx(v === 0 ? 'stamp' : 'string'); }
+      ui.life.pick = null;
+      break;
+    }
+    case 'cat-deal': { const id = el.dataset.id || null; if (nightDo({ t: 'catDeal', id })) { ui.overlay = null; toast(esc(id ? CAT_DOOR_TEXT.took : CAT_DOOR_TEXT.left), 2600); } break; }
+    case 'pressure-pick': {
+      // Pressure (Dec 19): picked before the first step of a new case, so the night is simply dealt again under it.
+      const n = ui.night, l = Number(el.dataset.l);
+      if (!n || n.run.loop !== 1 || n.row !== 0 || n.clock !== 0 || l > settings.pressure) break;
+      ui.night = newNight({ ...newRun(n.run.hero), ...(l ? { pressure: l } : {}), ...(n.run.taught ? { taught: [...n.run.taught] } : {}) }, n.seed, n.settings);
+      nightStart = { run: structuredClone(ui.night.run), seed: ui.night.seed };
+      audio.sfx('pin'); keepNight();
+      break;
+    }
+    case 'open': ui.riddle = newRiddleUi(); ui.life = newLifeUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; ui.boonLeave = false; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;

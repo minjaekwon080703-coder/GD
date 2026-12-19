@@ -17,6 +17,11 @@ export const TUTOR: TutorLine[] = [
   { key: 'boss', line: 'Missed my shot. One go at the big ones a night. Tomorrow, then.', plain: 'One try at a boss fight a night.' },
   { key: 'keep', line: 'Six o’clock. Everything goes. I get to keep one card, if I pick it now.', plain: 'At dawn you keep one card, up to three in all.' },
   ...LADDER.map((l): TutorLine => ({ key: `rule-${l.rule.id}`, line: `${l.rule.name}. ${l.rule.text} That’s how it goes from here on.`, plain: `${l.rule.name}: ${l.rule.text}` })),
+  // Kessler's office comes alive (Dec 19, data/life.ts): one of these a loop, the first time it is there.
+  { key: 'room-marks', line: 'Somebody scratched a mark in the door frame. My knife. The room keeps what the night forgets.', plain: 'The office keeps a mark of each night: a scratch on the door frame, and something left behind.' },
+  { key: 'room-bench', line: 'The enlarger’s warm. One kept card under it before I go, and I pull the print when it looks right. Too soon, too late, it’s spoiled till tomorrow.', plain: 'At the enlarger, print one kept card before the first step. Pull it out of the tray when it looks right to sharpen it for good.' },
+  { key: 'room-scrap', line: 'A number in pencil, torn off something. The middle drawer of my filing cabinet has a lock like that. Three numbers. The streets have the rest.', plain: 'Scraps from street fights each show one number of the lock on the filing cabinet’s middle drawer.' },
+  { key: 'room-door', line: 'There’s a crack in the wall by the door that wasn’t there last night. The cat’s sitting in it, watching me.', plain: 'Some nights a crack opens by the office door. The cat inside offers a deal.' },
   { key: 'tonight', line: 'Every night’s got its own trouble now. The red card on the case board says what it is tonight.', plain: 'From loop 5 a new card each night changes the rules. It is pinned on the case board.' },
 ];
 export const TUTOR_LINE: Record<string, TutorLine> = Object.fromEntries(TUTOR.map((t) => [t.key, t]));

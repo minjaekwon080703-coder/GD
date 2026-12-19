@@ -1,0 +1,8 @@
+/* Kessler's office comes alive (Dec 19): the bench's print coming up in the developer, then going black if left. */
+@keyframes life-develop {
+  0% { filter: grayscale(1) brightness(2.6) contrast(.12); opacity: .25; }
+  40% { filter: grayscale(.6) brightness(1.5) contrast(.5); opacity: .8; }
+  58% { filter: none; opacity: 1; }
+  74% { filter: brightness(.82) contrast(1.1); opacity: 1; }
+  100% { filter: brightness(.05) contrast(1.6); opacity: 1; }
+}

@@ -20,6 +20,8 @@ for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[]) (SIMPLE as Recor
 // The black cat (Dec 17) is tested in cat.test.ts; the older tests expect the game without it.
 import { CAT } from '../src/data/cat';
 (CAT as { on: boolean }).on = false;
+import { LIFE } from '../src/data/life';
+(LIFE as { on: boolean }).on = false; // the office's new things (Dec 19) are tested in tests/life.test.ts
 // The Dec 18 boss/map rework (second phases, longer walks and stops, thinner talk stops, Shaw patrols) is tested in bosses.test.ts.
 export const REAL_NIGHT = { walkLane: NIGHT.walkLane, stopMinutes: NIGHT.stopMinutes, flashbackMinutes: NIGHT.flashbackMinutes, phoneMinutes: NIGHT.phoneMinutes, secondUpgradeMinutes: NIGHT.secondUpgradeMinutes, thinKeep: NIGHT.thinKeep, shawPatrol: NIGHT.shawPatrol };
 Object.assign(NIGHT as Record<string, unknown>, { walkLane: 5, stopMinutes: 10, flashbackMinutes: 20, phoneMinutes: 5, secondUpgradeMinutes: 10, thinKeep: 1, shawPatrol: 0 });
