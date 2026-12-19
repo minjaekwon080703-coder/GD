@@ -42,6 +42,7 @@ One sheet, art/blobs/7d0a98de22738ffb74aebbc3ba0f2316.webp (6 x 4 cells, 940 x 7
 
 ### Night map stop prints and furniture boxes (loose-ends thread, Dec 11)
 - art/game/map/print-*.webp: pawn 354514010, gym 308985297, doctor 661254376, darkroom 560960487, booth 120955140.
+- art/game/map/print-beat.webp (Dec 19): Shaw's beat, cropped from the streetlamp photo Adobe Stock 485109177 already licensed for Kessler's backdrop (puppets/kessler/sources/raw), grey with a print dot.
 - art/game/props/box: metal-side 702106560, metal-top 446068088 (papered on the sides/top of furniture boxes in room.ts photoBox).
 
 ### Enlarger and sink trays (strings-and-pacing thread, Dec 11; person picked Wikimedia photo cutouts)
