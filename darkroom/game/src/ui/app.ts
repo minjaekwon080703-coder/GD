@@ -54,7 +54,6 @@ import { knownHtml, tutorCheck } from './tutor';
 import { teachFight } from './teach';
 import { SET } from './set';
 import { RAY_SET } from './ray-set';
-declare const __CARD_ART__: string[];
 import { warm } from './warm';
 import { BACKDROP_FILES } from './backdrops';
 import { ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
@@ -1747,13 +1746,13 @@ function startNight(next: boolean): void {
   warmFights();
 }
 /** Fetch what a street fight paints while the player is still at dawn and on the map (warm.ts): this hero's puppet,
- *  the street backdrops, the street enemies' puppets and the fight's little props, then all card art, then the rest. */
+ *  the street backdrops, the street enemies' puppets and the fight's little props, then the rest (card art is in the code: data/card-pics.ts). */
 function warmFights(): void {
   const h = ui.night?.run.hero;
   const hero = h === 'ray' ? RAY_SET : h === 'nora' ? NORA_SET : h === 'john' ? JOHN_SET : h === 'pruitt' ? PRUITT_SET : SET.kessler;
   const street = STREET_ENCOUNTERS.flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
   warm(hero, SET.dock_thug, BACKDROP_FILES, street, 'game/kit/notebook.webp game/kit/matches.webp game/kit/lighter.webp game/kit/envelope.webp');
-  warm(__CARD_ART__.map((id) => `cards/card-${id}.webp`), SET.felix_moreau);
+  warm(SET.felix_moreau);
 }
 
 // ------------------------------------------------------------ dawn, the rewind and the 10:00 call

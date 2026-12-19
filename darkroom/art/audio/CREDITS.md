@@ -4,6 +4,11 @@ Every file here was downloaded from a free library on December 10, 2026, then tr
 helps, levelled and saved as MP3 (the steps are in `game/tools/audio/README.md`). The game plays them
 from `game/src/ui/audio.ts`, following `docs/Sound.md`.
 
+To keep the game link under its 512-file cap (Dec 19), the sound effects below travel as one file,
+`sfx/pack-sfx.mp3` (`game/tools/audio/pack_sfx.py`), and the six whole score tracks as `music/pack-score.mp3`
+(`game/tools/audio/pack_score.py`). The single files the tables name are kept in `game/tools/audio/sfx-src/` and
+`score-src/` to rebuild the packs.
+
 **Before a release:** the music is **CC BY 4.0**, so the credit line below has to be shown to players
 (it is on the HELP screen's CREDITS tab). The sound effects are **CC0**: no credit needed, given anyway.
 
@@ -13,12 +18,12 @@ Credit line: *"[title]" Kevin MacLeod (incompetech.com). Licensed under Creative
 
 | File | Track | Used for | Source |
 |---|---|---|---|
-| `music/night-on-the-docks-trumpet.mp3` | Night on the Docks - Trumpet | the sparse score: title screen and night map | https://incompetech.filmmusic.io/song/4130-night-on-the-docks-trumpet/ |
-| `music/deadly-roulette.mp3` | Deadly Roulette | street fights | https://incompetech.filmmusic.io/song/3625-deadly-roulette/ |
-| `music/bass-walker.mp3` | Bass Walker | interrogations (a lone upright bass under the ticking clock) | https://incompetech.filmmusic.io/song/3423-bass-walker/ |
-| `music/spy-glass.mp3` | Spy Glass | the jazz club's band | https://incompetech.filmmusic.io/song/4410-spy-glass/ |
-| `music/fig-leaf-rag-distressed.mp3` | Fig Leaf Rag - distressed | the pub piano | https://incompetech.com/music/royalty-free/ (search "Fig Leaf Rag") |
-| `music/night-in-venice.mp3` | Night in Venice | the diner's radio (the game filters it to sound like a small speaker) | https://incompetech.filmmusic.io/song/5763-night-in-venice/ |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/night-on-the-docks-trumpet.mp3) | Night on the Docks - Trumpet | the sparse score: title screen and night map | https://incompetech.filmmusic.io/song/4130-night-on-the-docks-trumpet/ |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/deadly-roulette.mp3) | Deadly Roulette | street fights | https://incompetech.filmmusic.io/song/3625-deadly-roulette/ |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/bass-walker.mp3) | Bass Walker | interrogations (a lone upright bass under the ticking clock) | https://incompetech.filmmusic.io/song/3423-bass-walker/ |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/spy-glass.mp3) | Spy Glass | the jazz club's band | https://incompetech.filmmusic.io/song/4410-spy-glass/ |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/fig-leaf-rag-distressed.mp3) | Fig Leaf Rag - distressed | the pub piano | https://incompetech.com/music/royalty-free/ (search "Fig Leaf Rag") |
+| `music/pack-score.mp3` (from game/tools/audio/score-src/night-in-venice.mp3) | Night in Venice | the diner's radio (the game filters it to sound like a small speaker) | https://incompetech.filmmusic.io/song/5763-night-in-venice/ |
 
 Changes: loudness evened out (to about -18 LUFS) and re-encoded at 96 kbps. Nothing cut.
 

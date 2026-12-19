@@ -24,6 +24,10 @@ function heroArt(hero: string, id: string, kind: string): string {
   return `width:${Math.round(t[2] * k)}px;height:${Math.round(t[3] * k)}px;background:url(game/cardart/${a.file}.webp) ${Math.round(-t[0] * k)}px ${Math.round(-t[1] * k)}px/${Math.round(a.w * k)}px ${Math.round(a.h * k)}px no-repeat`;
 }
 const HAS_ART = new Set(__CARD_ART__);
+/** The card pictures as data: URLs (data/card-pics.ts): their own file, fetched at start, long before the first card is dealt. */
+let PIC: Record<string, string> = {};
+void import('../data/card-pics').then((m) => { PIC = m.CARD_PIC; });
+const pic = (id: string): string | null => PIC[id] ?? null;
 /** The how-you-sit cards borrow the starting deck's pictures (simplify #14). */
 const SIT_ART = { lean: 'lean-in', sit: 'keep-cool', stand: 'matchbook' } as const;
 /** Whose stance names the how-you-sit cards show (set by the app when a night is on screen). */
@@ -79,7 +83,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
     tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
     dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
-    art: def.sit ? `cards/card-${SIT_ART[def.sit]}.webp` : HAS_ART.has(def.id) ? `cards/card-${def.id}.webp` : COMBO_ART[def.id] ?? null,
+    art: def.sit ? pic(SIT_ART[def.sit]) : HAS_ART.has(def.id) ? pic(def.id) : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),
     ...(def.hero === 'john' ? { john: johnBits(c0, def.face === 's') } : {}),
