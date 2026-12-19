@@ -55,7 +55,7 @@ Added December 18, 2026 (same artist, same license, same credit line), packed in
 | Pack | Track | Used for | Source |
 |---|---|---|---|
 | `music/pack-lanes.mp3` | Dark Fog | street fights in the docks lane | https://incompetech.com/music/royalty-free/ (search "Dark Fog") |
-| `music/pack-lanes.mp3` | Hidden Agenda | street fights downtown | https://incompetech.com/music/royalty-free/ (search "Hidden Agenda") |
+| `music/pack-lanes.mp3` | Dances and Dames | street fights downtown (replaced Hidden Agenda, Dec 19) | https://incompetech.com/music/royalty-free/ (search "Dances and Dames") |
 | `music/pack-lanes.mp3` | Interloper | street fights in the hills | https://incompetech.com/music/royalty-free/ (search "Interloper") |
 | `music/pack-lanes.mp3` | Investigations | street fights on market street | https://incompetech.com/music/royalty-free/ (search "Investigations") |
 | `music/pack-lanes.mp3` | Unanswered Questions | the random nobody's interrogation | https://incompetech.com/music/royalty-free/ (search "Unanswered Questions") |

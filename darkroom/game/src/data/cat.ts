@@ -46,7 +46,7 @@ export const tutorWho = (key: string): 'phone' | 'cat' => TUTOR_WHO[key] ?? (key
 
 /** Kessler's tutorial, re-voiced for the split. The phone talks like the voice at ten; the cat talks to Walter. */
 export const TUTOR_SAID: Record<string, string> = {
-  clock: 'Ten o’clock, Walter. Eight hours to six. Every stop eats minutes and every fight eats more. At six it all goes back.',
+  clock: 'Eight hours. Every stop eats minutes and every fight eats more. At six it all goes back.',
   goal: 'Your case board on the wall says what the case needs. Motive, means, opportunity. Whichever is thinnest is tonight’s work.',
   lens: 'Small print, Walter? Hold Z. Your glass comes up under your hand, big, for as long as you hold it.',
   crane: 'Three fifteen. Silas Crane dies at three fifteen, every night, wherever you are.',

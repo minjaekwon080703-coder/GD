@@ -102,18 +102,24 @@ let typeT = 0;
 /** Types the scrap's line in; returns whether it is all there yet, and a way to show it whole. */
 function typeIn(el: HTMLElement): { done: () => boolean; finish: () => void } {
   window.clearTimeout(typeT);
-  const p = el.querySelector<HTMLElement>('.tutor-scrap p'), go = el.querySelector<HTMLElement>('.tutor-scrap > span');
-  const full = p?.textContent ?? '';
-  let n = 0, over = !p || !full;
-  const finish = (): void => { window.clearTimeout(typeT); if (p) p.textContent = full; over = true; go?.classList.remove('wait'); };
+  // Dec 19: a scrap can hold several lines (the voice and the cat in one go); they type in one after another
+  const ps = [...el.querySelectorAll<HTMLElement>('.tutor-scrap p')].filter((p) => !!p.textContent);
+  const go = [...el.querySelectorAll<HTMLElement>('.tutor-scrap > span')].pop() ?? null;
+  const fulls = ps.map((p) => p.textContent ?? '');
+  let at = 0, n = 0, over = !ps.length;
+  const finish = (): void => { window.clearTimeout(typeT); ps.forEach((p, i) => { p.textContent = fulls[i]!; }); over = true; go?.classList.remove('wait'); };
   if (over) return { done: () => true, finish };
-  if (p) { p.style.minHeight = `${p.offsetHeight}px`; p.textContent = ''; }
+  for (const p of ps) { p.style.minHeight = `${p.offsetHeight}px`; p.textContent = ''; }
   go?.classList.add('wait');
   const tick = (): void => {
     if (!el.isConnected) return;
+    const full = fulls[at]!;
     n = Math.min(full.length, n + 1);
-    p!.textContent = full.slice(0, n);
-    if (n >= full.length) { finish(); return; }
+    ps[at]!.textContent = full.slice(0, n);
+    if (n >= full.length) {
+      if (at + 1 >= ps.length) { finish(); return; }
+      at++; n = 0; typeT = window.setTimeout(tick, 420); return;
+    }
     const ch = full[n - 1]!;
     typeT = window.setTimeout(tick, /[.!?]/.test(ch) ? 260 : /[,;:]/.test(ch) ? 120 : 28);
   };
@@ -148,6 +154,9 @@ export function tutorCheck(n: Night | null, where: 'night' | 'dawn' | null, redr
   const said = !next && cat && where === 'night' && n.catSay?.length ? n.catSay[0]! : null;
   // then the dictionary's words, as they come up (Kessler's game: the cat, the voice or Kessler says each once)
   const word = !next && !said && cat && (where === 'dawn' || n.mode.m !== 'map' || !n.catSay?.length) ? nextTeach(n, where, taught) : null;
+  // Dec 19: after one exchange on the map, the rest waits until he walks on (so a loop doesn't open on a pile of scraps)
+  if (cat && where === 'night' && n.mode.m === 'map' && quietAt === spotKey(n)) { host?.remove(); shown = ''; dropCatcher(); return; }
+  if (cat && where === 'night' && (next || said || word)) { showBatch(n, el0(host), taught, redraw); return; }
   if (word) { showWord(n, word, el0(host), taught, redraw); return; }
   if (!next && !said) { host?.remove(); shown = ''; dropCatcher(); return; }
   shown = next ? next.key : `cat:${said}`;
@@ -191,6 +200,57 @@ function el0(host: HTMLElement | null): HTMLElement {
   if (!host) (document.getElementById('stage') ?? document.body).appendChild(el);
   return el;
 }
+/** Dec 19 (playtest: "too much at the start of a loop, from the voice and the cat"): on Kessler's night everything that is
+ *  due at the same moment (tutorial lines, the cat's own lines, a dictionary word) goes up as ONE exchange: the voice's
+ *  lines on one phone slip, the cat's on one black scrap, one click for the lot. At most BATCH_MAX lines at a time. */
+const BATCH_MAX = 4;
+let quietAt = '';
+const spotKey = (n: Night): string => `${n.seed}|${n.run.loop}|${n.row}|${n.clock}`;
+interface Said { key: string; who: 'phone' | 'cat' | 'self'; text: string; narr?: boolean; pose?: CatPose | CatPose[]; mark: () => void }
+function showBatch(n: Night, el: HTMLElement, taught: string[], redraw: () => void): void {
+  const items: Said[] = [];
+  const onMap = n.mode.m === 'map';
+  for (const t of TUTOR) {
+    if (items.length >= BATCH_MAX) break;
+    if (taught.includes(t.key) || t.key === 'keep' || !due(n, t.key)) continue;
+    const text = TUTOR_SAID[t.key] ?? RULE_SAID[t.key.replace(/^rule-/, '')] ?? t.line;
+    items.push({ key: t.key, who: tutorWho(t.key) === 'cat' ? 'cat' : 'phone', text, mark: () => { if (!taught.includes(t.key)) taught.push(t.key); } });
+  }
+  const says = [...(n.catSay ?? [])];
+  for (const said of says) {
+    if (items.length >= BATCH_MAX) break;
+    const narr = said === CAT_CHAPEL || said === CAT_MATCH;
+    const pose: CatPose | CatPose[] = said === CAT_CHAPEL ? 'back' : said === CAT_MATCH ? ['side', 'profile'] : said === n.catTip ? 'beckon' : ['front', 'sit'];
+    items.push({ key: `cat:${said}`, who: 'cat', text: said, narr, pose, mark: () => { const i = n.catSay?.indexOf(said) ?? -1; if (i >= 0) n.catSay!.splice(i, 1); } });
+  }
+  if (items.length < BATCH_MAX) {
+    const w = nextTeach(n, 'night', taught);
+    if (w) {
+      if (onMap) teachCount++;
+      items.push({ key: w.key, who: w.who === 'cat' ? 'cat' : w.who === 'phone' ? 'phone' : 'self', text: w.line, mark: () => { if (!taught.includes(w.key)) taught.push(w.key); } });
+    }
+  }
+  if (!items.length) { el.remove(); shown = ''; return; }
+  shown = items[0]!.key;
+  const go0 = '<span>CLICK TO GO ON</span>';
+  const order: Said['who'][] = [];
+  for (const it of items) if (!order.includes(it.who)) order.push(it.who);
+  const ps = (who: Said['who']): string => items.filter((i) => i.who === who)
+    .map((i) => `<p${i.narr ? ' class="narr"' : ''}>${esc(i.narr || who === 'self' ? i.text : `“${i.text}”`)}</p>`).join('');
+  const scraps = order.map((who, k) => {
+    const end = k === order.length - 1 ? go0 : '';
+    if (who === 'cat') { const pose = items.find((i) => i.who === 'cat' && i.pose)?.pose ?? ['sit', 'front']; return `<div class="tutor-scrap catsay">${catHtml('', pose)}${ps(who)}${end}</div>`; }
+    if (who === 'phone') return `<div class="tutor-scrap phone"><h4>THE VOICE ON THE LINE</h4>${ps(who)}${end}</div>`;
+    return `<div class="tutor-scrap">${ps(who)}${end}</div>`;
+  }).join('');
+  const len = items.reduce((a, i) => a + i.text.length, 0);
+  scrapWait(el, order.length > 1 ? `<div class="tutor-batch">${scraps}</div>` : scraps, len, items[0]!.who === 'phone' ? 'mid' : 'deep', () => {
+    for (const it of items) it.mark();
+    if (onMap) quietAt = spotKey(n);
+    shown = ''; redraw();
+  });
+}
+
 /** One dictionary line on the scrap of whoever says it: the cat's black scrap, the voice's phone slip, or Kessler's own paper. */
 export function wordHtml(w: TeachLine): string {
   const go0 = '<span>CLICK TO GO ON</span>';

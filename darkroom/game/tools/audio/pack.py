@@ -22,7 +22,7 @@ PACKS = {
     'places': [('chapel', 'Amazing Grace 2011.mp3'), ('hotel', 'Cool Vibes.mp3'), ('pawnradio', 'Long Stroll.mp3'),
                ('endrain', 'Rains Will Fall.mp3'), ('sun', 'Peaceful Desolation.mp3')],
     # Dec 18: a theme per street lane, the random nobody's sit-down, and the killer's tail
-    'lanes': [('lanedocks', 'Dark Fog.mp3'), ('lanedowntown', 'Hidden Agenda.mp3'), ('lanehills', 'Interloper.mp3'),
+    'lanes': [('lanedocks', 'Dark Fog.mp3'), ('lanedowntown', 'Dances and Dames.mp3'), ('lanehills', 'Interloper.mp3'),
               ('lanemarket', 'Investigations.mp3'), ('nobody', 'Unanswered Questions.mp3'), ('killer', 'Volatile Reaction.mp3')],
 }
 
