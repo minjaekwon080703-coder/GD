@@ -1,0 +1,16 @@
+/* Dec 19: the old self in the office mirror, when he swaps a card in tonight's deck (Kessler, high Guilt). A small shard
+   of the shaving mirror with the red bust in it, his words beside it, and what he swapped, in plain words. */
+.f-mirror { display: flex; gap: 16px; align-items: center; max-width: 640px; }
+.f-mirror .shard { width: 84px; height: 104px; flex: none; border: 5px solid #3a3129; outline: 3px solid #d6cbb0; border-radius: 6px;
+  background: url(/game/kessler/mirror.webp) 100% 100% / 200% auto no-repeat, linear-gradient(#2f3634, #141817); clip-path: polygon(0 0, 100% 6%, 92% 100%, 4% 94%); }
+.f-mirror p { margin: 0; font: italic 24px/30px 'Courier Prime', 'Courier New', monospace; color: #ece4d2; text-shadow: 0 0 6px rgba(140, 20, 20, .55); }
+.f-mirror p.swap { margin-top: 8px; font: bold 22px/28px 'Courier Prime', 'Courier New', monospace; font-style: normal; color: #ff8a7a; }
+/* a cold flash over the scene as the glass catches him */
+html.mirror-flash #stage::after { content: ''; position: absolute; inset: 0; z-index: 60; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, rgba(220, 235, 230, .35), rgba(120, 20, 20, .25) 60%, transparent 80%); animation: mirror-flash .7s ease-out 1 forwards; }
+@keyframes mirror-flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* Dec 19: the once-a-run fight in negative. The scene (backdrop, Kessler, the men he fights) turns into a photo
+   negative; the cards, numbers and words stay as they are so they can be read. A tag in the corner says what changed. */
+html.neg-fight #set { filter: invert(1) contrast(.92); transition: filter .9s ease-out; }
+html.neg-fight #stage::before { content: 'IN NEGATIVE \2014  hits give Calm, Calm hits'; position: absolute; left: 50%; top: 226px; translate: -50% 0; z-index: 40; pointer-events: none;
+  padding: 6px 16px 5px; background: #0b0b0b; color: #f2ece0; border: 2px solid #f2ece0; font: bold 22px/26px 'Courier Prime', 'Courier New', monospace; letter-spacing: .04em; rotate: -1deg; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }

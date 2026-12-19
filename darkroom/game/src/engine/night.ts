@@ -73,6 +73,8 @@ export interface Run {
   nobody?: number;
   /** A card from a dead night (Gameplay.md): picked at dawn, offered in the next night's first reward, plain side. Not set since Dec 13, 2026 (see kept). */
   deadCard?: string;
+  /** Dec 19: the once-a-run fight in negative has come (Kessler, loop NIGHT.negativeFrom on). */
+  negDone?: boolean;
   /** Mini bosses (coyle, choirboy) that already paid out their silver print this run: later kills pay a photo card (Dec 18). */
   silverPaid?: string[];
   /** Cards remembered from dead nights (Dec 13, 2026): one picked at each dawn joins every starting deck after, up to 3 (the oldest goes). */
@@ -515,6 +517,8 @@ export interface NightStats {
 }
 
 export interface Night {
+  /** Dec 19: the old self in the office mirror swapped a card in tonight's deck (once a night, high Guilt, Kessler). */
+  mirror?: { from: string; to: string };
   /** A kept card was sharpened this dawn (one a morning, Dec 17). */
   keptSharpened?: boolean;
   seed: string;
@@ -660,6 +664,8 @@ export type NightAction =
   | { t: 'rayRiddle'; which: RayRiddle; answer?: string }
   /** Ray's call-box key: once a night, the desk tells him Kessler's next stop. */
   | { t: 'callbox' }
+  /** Kessler's office mirror at high Guilt: his old self swaps one clean card in tonight's deck for a Dirty one (Dec 19). */
+  | { t: 'mirror' }
   /** Nora's counting-room riddles, the envelope on the blotter, the stranger's trade. */
   | { t: 'noraRiddle'; which: NoraRiddle; answer?: string }
   | { t: 'blotter' }
@@ -1112,6 +1118,12 @@ function bossPrint(n: Night, who: 'coyle' | 'choirboy'): Offer {
   const pool = first ? silverOf(n) : poolOf(n).filter((d) => d.paper === 'photo');
   return { id: pool[int(n, 0, pool.length - 1)]!.id };
 }
+/** Dec 19: what the fight in negative pays: three different silver cards to pick from. */
+function negativePrints(n: Night): Offer[] {
+  const pool = [...silverOf(n)], out: Offer[] = [];
+  while (out.length < 3 && pool.length) out.push({ id: pool.splice(int(n, 0, pool.length - 1), 1)[0]!.id });
+  return out;
+}
 /** What the mini boss had on him, by the card's paper. */
 const printWhy = (who: string, cards: readonly Offer[] | undefined): string => `${who} had a ${CARDS[cards?.[0]?.id ?? '']?.paper === 'silver' ? 'silver' : 'photo'} card on him.`;
 /** The items sold to whoever is playing (Kessler's, Ray's or Nora's). */
@@ -1239,6 +1251,14 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     // Only the final fight takes the clue memories and the Negative.
     setup.memories = ['why-i-did-it', 'how-i-did-it', 'when-i-did-it', 'the-negative'].filter((id) => n.run.memories.includes(id));
     if (stage === 1) setup.extra = { moves: dirtyMoves(n), every: 3 };
+  }
+  // Dec 19: once a run, one ordinary street fight from loop NIGHT.negativeFrom plays in negative (Kessler only): a
+  // chance each fight, sure by loop NIGHT.negativeSure so every long case gets one. Never a boss or Shaw.
+  if (src === 'street' && kind === 'street' && (n.run.hero ?? 'kessler') === 'kessler' && !n.run.negDone && n.run.loop >= NIGHT.negativeFrom
+    && !ENCOUNTERS[encounter]!.boss && !encounter.startsWith('shaw')) {
+    const [hit, roll, rng] = rollChance(n.rng, NIGHT.negativeOdds); n.rng = rng;
+    say(n, 'roll', `In negative: ${NIGHT.negativeOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
+    if (hit || n.run.loop >= NIGHT.negativeSure) { setup.negative = true; n.run.negDone = true; }
   }
   const step = startFight(setup);
   n.fight = step.state;
@@ -1831,8 +1851,10 @@ function endFight(n: Night): Event[] {
       pocketFind(n);
     }
     if (dawnCheck(n)) return [];
+    const neg = !!n.fight?.negative;
     n.fight = null;
-    n.mode = { m: 'reward', cards: rewardCards(n, 'street'), why: 'You won. Take one.' };
+    // Dec 19: the fight in negative pays in silver: three silver cards, take one.
+    n.mode = neg ? { m: 'reward', cards: negativePrints(n), why: 'The negative develops into silver. Take one.' } : { m: 'reward', cards: rewardCards(n, 'street'), why: 'You won. Take one.' };
     return [];
   }
   return afterFight(n);
@@ -3180,6 +3202,22 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     if (n.mode.m !== 'map' || n.row !== 0) return fail('Only before the first step');
     const why = action.t === 'envelope' ? pruittEnvelope(n, action.which) : pruittRiddle(n, action.which, action.answer);
     return why ? fail(why) : done();
+  }
+  if (action.t === 'mirror') {
+    // Dec 19: look into the office mirror at high Guilt and the old self looks back: once a night he takes one clean
+    // card out of tonight's deck and leaves one of his Dirty ones in its place, at 0 Nerve. The deck is dealt fresh
+    // every night, so the swap lasts until dawn.
+    if ((n.run.hero ?? 'kessler') !== 'kessler' || n.mode.m !== 'map') return fail('Not now');
+    if (guiltTier(n.run.guilt) < NIGHT.mirrorTier || n.mirror) return fail('Just the mirror');
+    const clean = n.deck.filter((c) => { const d = CARDS[c.id]; return !!d && !d.dirty && d.type !== 'wound' && d.type !== 'doubt'; });
+    const pool = REWARD_POOL.filter((d) => d.dirty);
+    if (!clean.length || !pool.length) return fail('Just the mirror');
+    const [i, r1] = nextInt(n.rng, 0, clean.length - 1), [p, r2] = nextInt(r1, 0, pool.length - 1);
+    n.rng = r2;
+    const out = clean[i]!, put: CardInst = { uid: n.nextUid++, id: pool[p]!.id, free: true };
+    n.deck[n.deck.indexOf(out)] = put;
+    n.mirror = { from: out.id, to: put.id };
+    return done();
   }
   if (n.pruitt && (action.t === 'riddle' || action.t === 'accuse' || action.t === 'boon' || action.t === 'rayRiddle' || action.t === 'callbox' || action.t === 'noraRiddle' || action.t === 'blotter')) return fail('Not in Pruitt\u2019s night');
   if (n.john && (action.t === 'riddle' || action.t === 'accuse' || action.t === 'boon' || action.t === 'rayRiddle' || action.t === 'callbox' || action.t === 'noraRiddle' || action.t === 'blotter')) return fail('Not in John\'s night');

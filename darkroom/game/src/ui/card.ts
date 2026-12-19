@@ -68,13 +68,13 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
-  const price = dirtyPrice(def), text1 = price.length ? `${text0}. ${price.join('. ')}` : text0;
+  const price = dirtyPrice(def), text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
     id: def.id, uid: c.uid, name: sit ? sit.name.charAt(0) + sit.name.slice(1).toLowerCase() : plainWords(def.name), cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
-    type: plainWords(TYPE_NAME[f ? typeIn(def, f.kind) : def.type]), paper,
+    type: plainWords(negType(TYPE_NAME[f ? typeIn(def, f.kind) : def.type], !!f?.negative)), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
     tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
     dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
@@ -88,6 +88,19 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   };
 }
 
+/** Dec 19, the fight in negative: the card says what it does there. Damage and prevented minutes trade places, and so
+ *  do the Strike and Calm labels ("6 damage" reads "Prevent 6 minutes", and the other way round). */
+function negText(t: string, neg: boolean): string {
+  if (!neg) return t;
+  return t.replace(/(Prevent |prevent |deal )?(\{[^}]*\}|\+?\d+) (damage|minutes)/g, (m, pre: string | undefined, n: string, what: string, at: number) => {
+    if (pre === 'deal ' && what === 'damage') return `prevent ${n} minutes`;
+    if (pre && pre !== 'deal ' && what === 'minutes') return `${n} damage`;
+    if (pre || what !== 'damage') return m;
+    const start = at === 0 || /[.;]\s*$/.test(t.slice(0, at));
+    return `${start ? 'Prevent' : 'prevent'} ${n} minutes`;
+  });
+}
+const negType = (t: string, neg: boolean): string => (!neg ? t : t === 'Strike' ? 'Calm' : t === 'Calm' ? 'Strike' : t);
 /** The sober printing under a drunk napkin (smeared, half legible). */
 function johnBits(c0: CardInst, drunk: boolean): NonNullable<CardV['john']> {
   const sober = resolveInst(faceInst(c0, 'b')), d = sober.def;

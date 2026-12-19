@@ -27,7 +27,7 @@ import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, sh
 import { RAY_ENDINGS } from '../data/ray-night';
 import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
-import { holders, stampsNow, ENDINGS, boonsFor, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { holders, stampsNow, ENDINGS, boonsFor, guiltTier, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -1271,9 +1271,11 @@ function drawScreen(): void {
   // to clear the wait before the new night began, so the telephone never rang (Dec 18 fix).
   if (ui.boonWait && !ui.dawn && (!ui.night || ui.night.row > 0)) { ui.boonWait = false; ui.boonLeave = false; }
   document.documentElement.classList.toggle('boon-wait', ui.boonWait && ui.screen === 'night');
+  document.documentElement.classList.toggle('neg-fight', ui.screen === 'fight' && !!ui.sess?.fight.negative); // Dec 19: the fight in negative (mirror.css)
   stage.className = (ui.line?.block ? 'wait' : '') + (ui.screen === 'title' ? ' at-title' : '') + (ui.screen === 'fight' && ui.sess?.fight.kind === 'interrogation' ? ` fp${ui.sess.fight.stance ? ` stance-${ui.sess.fight.stance}` : ''}` : '') + lookClasses(); // interrogations are first person
   // the darkroom's red light grows with hidden Guilt (whole case): none at zero, full at the worst tier (?guilt=N in the address tries a level)
-  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); setCatEye(g); } // full red at the worst tier
+  { const g = GUILT_TRY ?? (ui.night?.run.guilt ?? 0) + (ui.screen === 'fight' && ui.sess && !ui.sess.fight.outcome ? ui.sess.fight.guilt : 0); document.documentElement.style.setProperty('--guilt', Math.min(1, Math.sqrt(Math.max(0, g) / NIGHT.worstGuilt)).toFixed(3)); setCatEye(g);
+    const gt = String(guiltTier(g)); if (document.documentElement.dataset.gtier !== gt) document.documentElement.dataset.gtier = gt; } // full red at the worst tier; the office mirror reads the tier (room.ts)
   if (fight) {
     const over = !ui.lag && !!s.fight.outcome;
     buildSet(`${s.no}`, s.fight);
@@ -2339,6 +2341,16 @@ function onClick(ev: MouseEvent): void {
       break;
     }
     case 'n-blotter': nightDo({ t: 'blotter' }); break;
+    case 'n-mirror': {
+      // Kessler's office mirror at high Guilt (Dec 19, room.ts): once a night the old self swaps a card in tonight's deck.
+      const n = ui.night;
+      if (!n || n.mirror || (n.run.hero ?? 'kessler') !== 'kessler' || guiltTier(n.run.guilt) < NIGHT.mirrorTier || !nightDo({ t: 'mirror' })) break;
+      const sw = ui.night!.mirror!, html = document.documentElement;   // on <html>: #stage's classes are rewritten every draw
+      if (settings.motion) { html.classList.remove('mirror-flash'); void html.offsetWidth; html.classList.add('mirror-flash'); window.setTimeout(() => html.classList.remove('mirror-flash'), 800); }
+      // after this click's redraw (a night redraw clears notices), so it stays up
+      window.setTimeout(() => toast(`<div class="f-mirror"><div class="shard"></div><div><p>“Give me that. You’re holding it wrong.”</p><p class="swap">He took ${esc(CARDS[sw.from]?.name ?? 'a card')} and left ${esc(CARDS[sw.to]?.name ?? 'a Dirty card')}, for tonight. It costs 0.</p></div></div>`, 5600), 0);
+      break;
+    }
     case 'rriddle-key': {
       // Ray's bedroom riddles: marks go in until the lock is full, then it's tried.
       const which = ui.overlay?.startsWith('rriddle-') ? ui.overlay.slice(8) as RayRiddle : null, k = el.dataset.k ?? '';

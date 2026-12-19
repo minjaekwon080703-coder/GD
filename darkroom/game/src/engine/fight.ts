@@ -19,6 +19,8 @@ import type {
 
 export interface FightSetup {
   encounter: string;
+  /** Dec 19: the once-a-run fight "in negative" (Kessler): hits give Calm and Calm hits. */
+  negative?: boolean;
   deck: CardInst[];
   rng: Rng;
   /** Minutes on the clock before 6:00. */
@@ -108,7 +110,7 @@ export function startFight(s: FightSetup): Step<Fight> {
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
   // An overprinted holy card (Nora's 'fog') doesn't Fade: it raises her Undertow when played instead.
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.free ? { free: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
@@ -130,7 +132,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     caught: [], guilt: 0, heat: 0, cash: s.cash ?? 0, cashStart: s.cash ?? 0, rewardLost: false,
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
     ...(enc.boss ? { boss: true } : {}), ...(enc.every ? { every: enc.every } : {}),
-    ...(s.cat ? { cat: true } : {}),
+    ...(s.cat ? { cat: true } : {}), ...(s.negative ? { negative: true } : {}),
   };
   if (s.startEdge) f.edge = s.startEdge;
   if (s.hero === 'ray') {
@@ -205,6 +207,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     f.ward = { name: enc.witness[0], hp: enc.witness[1], max: enc.witness[1] };
     events.push({ t: 'note', text: `Keep ${f.ward.name} standing: some of their hits go at the witness. Your Calm covers them too.` });
   }
+  if (f.negative) events.push({ t: 'note', text: 'In negative: everything is the other way round. Cards that hit give you Calm. Calm cards hit him.' });
   rollMoves(f, events);
   for (const id of s.extraHand ?? []) f.hand.push({ uid: f.nextUid++, id, temp: true });
 
@@ -1305,13 +1308,19 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           let targets = e.all ? alive(f) : ctx.target && !ctx.target.gone ? [ctx.target] : alive(f).slice(0, 1);
           if (e.random && alive(f).length) { const [k, rng] = nextInt(f.rng, 0, alive(f).length - 1); f.rng = rng; targets = [alive(f)[k]!]; }
           if (e.upTo) targets = [...(ctx.target && !ctx.target.gone ? [ctx.target] : []), ...targets.filter((t) => t !== ctx.target)].slice(0, e.upTo);
-          for (const t of targets) hurt(f, t, cardDamage(f, base + extra(t), ctx, t), events);
+          for (const t of targets) {
+            const n = cardDamage(f, base + extra(t), ctx, t);
+            // In negative (Dec 19): what would hit him steadies you instead, the same number as Calm.
+            if (f.negative) { f.calm += n; events.push({ t: 'calm', n, total: f.calm }); } else hurt(f, t, n, events);
+          }
           ctx.bonus = 0;
         }
         break;
       }
       case 'calm': {
         const n = solarize(num(e.n), ctx) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        // In negative (Dec 19): Calm hits instead, the same number, on the target (or the first one standing).
+        if (f.negative) { const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]; if (t) hurt(f, t, n, events); break; }
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
         break;

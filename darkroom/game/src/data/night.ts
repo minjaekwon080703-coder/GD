@@ -65,6 +65,10 @@ export const NIGHT = {
   // Guilt builds up over the whole case (it lives in the run). Tiers picked by the user, December 10, 2026:
   // low 0-14, middle 15-44, high 45+, and the worst endings (The new fixer, Erased) from 75.
   middleGuilt: 15,
+  negativeFrom: 3, // Dec 19: the once-a-run fight in negative can come from this loop (Kessler, ordinary street fights)
+  negativeOdds: 0.25, // ... the chance each such fight is the one
+  negativeSure: 6, // ... and from this loop the next one surely is
+  mirrorTier: 2, // Dec 19: from this Guilt tier (high) the old self in the office mirror swaps a card in tonight's deck, once a night
   highGuilt: 45, // from here the voice's 10:00 call adds its postscript
   worstGuilt: 75,
   // The ending path (Concept v1.md, Gameplay.md):
