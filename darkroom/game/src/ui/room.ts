@@ -759,6 +759,77 @@ export function installRoom(stage: HTMLElement): void {
   // left wall above the sink: clippings
   looks.push({ obj: pinned('game/title/clipping-photo.webp', 1.1, 1.0, WL + 0.05, 5.3, -2.2, Math.PI / 2, 0.04), name: 'A clipping', line: 'A face from the society page. You cut it out for a reason you forgot.' });
   looks.push({ obj: pinned('game/title/bay-bridge.webp', 1.3, 1.05, WL + 0.05, 5.4, 2.4, Math.PI / 2, -0.05), name: 'A clipping: the bridge', line: 'The bridge in fog. The city looks better when you can\'t see it.' });
+  // ---- the shaving mirror above the sink (Kessler's office only, Dec 19): his own face at first; as Guilt rises it
+  // takes a red cast and a crack, then his old self moves a beat late and talks back, and at the worst you catch the
+  // old self from the corner of your eye (turned the wrong way, closer) until you look straight at it.
+  // The bust in it is cut from the old self's own puppet pieces (art/game/kessler/mirror.webp: grey | red).
+  const MZ = 0.1, MY = 5.25, mirC = document.createElement('canvas'); mirC.width = 400; mirC.height = 500;
+  const mirTex = canvasTex(mirC);
+  const mirror = cutout(mirTex, 1.3, 1.625); (mirror.material as THREE.MeshStandardMaterial).color.set(0xb0b0b0); mirror.rotation.y = Math.PI / 2; mirror.position.set(WL + 0.07, MY, MZ); scene.add(mirror);
+  let mirImg: HTMLImageElement | null = null;
+  void image('game/kessler/mirror.webp').then((im) => { mirImg = im; mirDrawn = ''; });
+  let mirDrawn = 'none', mirOff = 0, mirSaid = 0;
+  const gTier = (): number => Math.max(0, Math.min(3, Number(document.documentElement.dataset.gtier) || 0));
+  function drawMirror(tier: number, off: number, sneak: boolean): void {
+    const g = mirC.getContext('2d')!, W = mirC.width, H = mirC.height, I = 44;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = '#d6cbb0'; g.beginPath(); g.roundRect(2, 2, W - 4, H - 4, 26); g.fill();            // the pale scissor edge
+    const wood = g.createLinearGradient(0, 0, W, H); wood.addColorStop(0, '#4a4036'); wood.addColorStop(1, '#2a241e');
+    g.fillStyle = wood; g.beginPath(); g.roundRect(10, 10, W - 20, H - 20, 20); g.fill();
+    g.save(); g.beginPath(); g.roundRect(I, I, W - 2 * I, H - 2 * I, 8); g.clip();
+    const glass = g.createLinearGradient(0, I, 0, H - I); glass.addColorStop(0, '#2f3634'); glass.addColorStop(1, '#141817');
+    g.fillStyle = glass; g.fillRect(0, 0, W, H);
+    if (mirImg) {
+      const red = tier >= 2 || sneak, sw = mirImg.width / 2, sh = mirImg.height;
+      const dw = (W - 2 * I) * (sneak ? 1.18 : 0.98), dh = dw * sh / sw, dx = W / 2 - dw / 2 + off, dy = H - I - dh + (sneak ? 30 : 6);
+      g.globalAlpha = tier === 0 ? 0.72 : tier === 1 ? 0.82 : 0.95;
+      if (sneak) { g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(mirImg, sw, 0, sw, sh, W - dx - dw, dy, dw, dh); g.restore(); }
+      else g.drawImage(mirImg, red ? sw : 0, 0, sw, sh, dx, dy, dw, dh);
+      g.globalAlpha = 1;
+      if (tier === 1) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(150,24,20,.2)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+    }
+    const sheen = g.createLinearGradient(I, I, W - I, H - I);                                          // the glass catching the lamp
+    sheen.addColorStop(0, 'rgba(255,255,255,.10)'); sheen.addColorStop(0.35, 'rgba(255,255,255,0)'); sheen.addColorStop(0.6, 'rgba(255,255,255,.05)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = sheen; g.fillRect(0, 0, W, H);
+    // the crack: a hairline from the top corner at middle Guilt, more of it after
+    const CRACKS: [number, number][][] = [
+      [[356, 44], [318, 120], [300, 150], [262, 232], [251, 300]],
+      [[300, 150], [232, 176], [178, 170]], [[262, 232], [330, 286], [356, 330]],
+      [[251, 300], [196, 352], [150, 456]], [[251, 300], [300, 380], [292, 456]], [[178, 170], [110, 128], [44, 140]],
+    ];
+    const n = tier === 1 ? 1 : tier === 2 ? 3 : tier === 3 ? CRACKS.length : 0;
+    g.strokeStyle = 'rgba(214,222,218,.7)'; g.lineWidth = 1.6; g.lineJoin = 'round';
+    for (const c of CRACKS.slice(0, n)) { g.beginPath(); c.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+    g.restore();
+    mirTex.needsUpdate = true;
+  }
+  const camDir = new THREE.Vector3(), toMir = new THREE.Vector3();
+  /** Every frame in the office: keep the glass in step with Guilt and with where you stand. True when it was redrawn. */
+  function mirrorStep(): boolean {
+    if (mode !== 'map' || (dressed || 'kessler') !== 'kessler') return false;
+    const tier = gTier(), calm = lessMotion();
+    // the reflection slides as you walk past (a cheap parallax); from high Guilt it trails behind you
+    const want = Math.max(-44, Math.min(44, (camera.position.z - MZ) * 9));
+    mirOff = calm ? want : mirOff + (want - mirOff) * (tier >= 2 ? 0.03 : 0.4);
+    camera.getWorldDirection(camDir); toMir.copy(mirror.position).sub(camera.position).normalize();
+    const ang = camDir.angleTo(toMir), sneak = tier === 3 && !calm && ang > 0.42 && ang < 0.95;
+    const key = `${tier}|${Math.round(mirOff)}|${sneak}|${!!mirImg}`;
+    if (key === mirDrawn) return false;
+    mirDrawn = key; drawMirror(tier, Math.round(mirOff), sneak); return true;
+  }
+  /** What he sees, by Guilt tier: his own tired face, then the red and the crack, then the old self talking back. */
+  const MIRROR_LINES: string[][] = [
+    ['Just you. Older than you remember.', 'You should shave. You keep saying that.', 'Same face. You\u2019re tired of it.'],
+    ['The red light again. You look like somebody you used to arrest.', 'There\u2019s a crack in it. There wasn\u2019t last week.', 'You look away first. You always do now.'],
+    ['\u201CLook at you. Doing it the long way.\u201D', '\u201CKeep the coat on, Walt. It hides the hands.\u201D', '\u201CI\u2019m not the one who\u2019s late. You are.\u201D'],
+    ['\u201CTurn around and finish it. I\u2019ll hold your hat.\u201D', '\u201CSame face. I just stopped pretending.\u201D', '\u201CAbrams looked at me like that too. Once.\u201D'],
+  ];
+  looks.push({ obj: mirror, name: 'The shaving mirror', get line(): string { const l = MIRROR_LINES[gTier()]!; return l[mirSaid++ % l.length]!; },
+    play: () => {
+      anim(700, (k) => { mirror.rotation.z = Math.sin(k * Math.PI * 3) * 0.03 * (1 - k); });
+      // from high Guilt he may reach out of the glass: once a night, a card in tonight's deck swapped (app.ts n-mirror)
+      if (gTier() >= 2) { const b = document.createElement('button'); b.dataset.act = 'n-mirror'; b.style.display = 'none'; stage.appendChild(b); b.click(); b.remove(); }
+    } });
   // (the city map that hung on the right wall was taken down, playtest round 3: the map is the table)
   // the enlarger's bench in the back left corner, built from the room's own planks
   const bench = plankMat(1, 0.5, 0x3a322a);
@@ -1463,7 +1534,7 @@ export function installRoom(stage: HTMLElement): void {
   const tbox = pstand('game/pruitt/room/box.webp', 1.7, 2.28, -3.2, FLOOR + 1.14, 6.4, 0.15);
   { const lab = cutout(paper(['1946', 'ABRAMS'], 1.1, 0.6, { size: 0.2 }), 1.1, 0.6); lab.position.set(0, 0.3, 0.02); tbox.add(lab); }
   pruittUses.push({ obj: tbox, name: 'The 1946 transcript, in its box', act: () => { anim(500, sway(tbox, 0.02)); openWhat('priddle-transcript'); } });
-  const kesslerOnly: THREE.Object3D[] = [sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
+  const kesslerOnly: THREE.Object3D[] = [mirror, sink, counter, enl, enlLight, cab, radio, photoG, books, paperFold, phone, safe, corner, loose, spike, cal, coat, hat];
   const KESSLER_LOOKS = ['An old print', 'A newspaper page', 'A clipping', 'A test print', 'The black cat'];
   for (const l of looks) if (KESSLER_LOOKS.some((k) => l.name.startsWith(k))) kesslerOnly.push(l.obj);
   // Each hero's room its own walls, floor, door, window view and chair (person, Dec 11: "never use the same image for
@@ -2348,6 +2419,7 @@ export function installRoom(stage: HTMLElement): void {
     let light = weatherStep(now);
     if (blindsStep(now)) light = true;
     if (mode === 'map') { photoStep(); radioStep(); dressStep(); }
+    if (mirrorStep()) light = true;   // the shaving mirror: a new texture, no new shadows
     // the blessing: the telephone rings (it shakes, and he says so) until he picks it up or leaves the office
     if (mode === 'map' && document.documentElement.classList.contains('boon-wait') && now > ringAt) {
       ringAt = now + 5200; sfx('phone', { vol: 0.8 }); anim(900, (k) => { phone.rotation.z = Math.sin(k * Math.PI * 14) * 0.07 * (1 - k * 0.4); });

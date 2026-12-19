@@ -26,3 +26,6 @@ import { LIFE } from '../src/data/life';
 export const REAL_NIGHT = { walkLane: NIGHT.walkLane, stopMinutes: NIGHT.stopMinutes, flashbackMinutes: NIGHT.flashbackMinutes, phoneMinutes: NIGHT.phoneMinutes, secondUpgradeMinutes: NIGHT.secondUpgradeMinutes, thinKeep: NIGHT.thinKeep, shawPatrol: NIGHT.shawPatrol };
 Object.assign(NIGHT as Record<string, unknown>, { walkLane: 5, stopMinutes: 10, flashbackMinutes: 20, phoneMinutes: 5, secondUpgradeMinutes: 10, thinKeep: 1, shawPatrol: 0 });
 (FIGHT as { phases: boolean }).phases = false;
+// The once-a-run fight in negative (Dec 19) is tested in mirror-negative.test.ts; the older tests expect plain fights.
+export const REAL_NEGATIVE_FROM = NIGHT.negativeFrom;
+Object.assign(NIGHT as Record<string, unknown>, { negativeFrom: 99 });

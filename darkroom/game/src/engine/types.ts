@@ -523,6 +523,8 @@ export interface Caught { lie: string | null; honest: boolean; how: 'cancel' | '
 export type Outcome = 'won' | 'knockedOut' | 'escaped' | 'walked' | 'dawn';
 
 export interface Fight {
+  /** Dec 19: this fight plays in negative (Kessler, once a run): card hits give Calm, card Calm hits. */
+  negative?: boolean;
   /** Double-exposed copies already repeated this fight (by uid). */
   doubled?: number[];
   /** The run's Guilt tier (0 low to 3 worst), for his old self's voice. */
