@@ -26,7 +26,7 @@ export const TEACH_NIGHT: TeachLine[] = [
   T('pin', 'Pin (accusing)', 'phone', 'All three, Walter. Now the board. His photo in the WHO slot, every clue tied to it with string. Tie them to the wrong man and it all moves on you.'),
   T('flashback', 'Flashback', 'phone', 'There’s a door on your way you keep walking past. The flashback. Twenty minutes, and it takes something out of you. But you come out with more nerve than you went in with, for good. Once a night.'),
   T('guilt', 'Guilt', 'phone', 'You sound different tonight, Walter. The things you do in the dark keep their own count, even when you don’t. You’ll see it at the edges of the room. Only the chapel takes any of it back.'),
-  T('keepsakes', 'Keepsakes', 'cat', 'Pretty things, keepsakes. Four in your pockets at a time. They help every fight, but they’re only yours till six. Like everything, Walter. Like everything but me.'),
+  T('keepsakes', 'Keepsakes', 'cat', 'Pretty things, keepsakes. Four in your pockets at a time. They help every fight, and they stay with you past six. Everything else goes back, Walter. Not them. Not me.'),
   T('items', 'Items', 'kessler', 'Three pockets. Cab fare, a bandage, the late edition: each one is good for one use, then it’s gone.'),
   T('shelf', 'Office shelf', 'kessler', 'The shelf by the door keeps what I’ve won for good. One of them comes out with me tonight, if I take it before the first step.'),
   T('matchbook', 'Matchbooks', 'kessler', 'Pocketed the place’s matchbook on my way out. Habit. A whole set of the bars, or of the counters, and something turns up on my office shelf.'),
