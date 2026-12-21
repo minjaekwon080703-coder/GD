@@ -83,8 +83,9 @@
 .cg-lamp { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%, rgba(255,220,160,.28), rgba(0,0,0,0) 45%, rgba(0,0,0,.8) 100%); }
 .cg-row { position: absolute; left: 0; width: 1280px; height: 200px; }
 .cg-row.them { top: 92px; } .cg-row.you { top: 410px; }
-.pc { position: absolute; left: calc(380px + var(--i) * 108px); top: 0; width: 100px; height: 146px; perspective: 600px; rotate: var(--r); animation: pc-deal .45s cubic-bezier(.2,.9,.3,1) both; }
-.pc.them { animation-delay: calc(var(--i) * .22s + .1s); } .pc.you { animation-delay: calc(var(--i) * .22s + .21s); }
+/* scoped to the card game: puppet parts are also .pc, and an unscoped rule made them spin back in after every move (Dec 21) */
+.cg-show .pc { position: absolute; left: calc(380px + var(--i) * 108px); top: 0; width: 100px; height: 146px; perspective: 600px; rotate: var(--r); animation: pc-deal .45s cubic-bezier(.2,.9,.3,1) both; }
+.cg-show .pc.them { animation-delay: calc(var(--i) * .22s + .1s); } .cg-show .pc.you { animation-delay: calc(var(--i) * .22s + .21s); }
 @keyframes pc-deal { from { translate: calc(260px - var(--i) * 108px) 120px; rotate: 160deg; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 .pc-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .45s ease-in-out; }
 .pc-back, .pc-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 4px; box-shadow: 0 6px 12px rgba(0,0,0,.7); }
@@ -97,7 +98,7 @@
 .pc-face i.dn { left: auto; top: auto; right: 8px; bottom: 6px; rotate: 180deg; }
 .pc-face b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 56px; font-weight: normal; }
 .cg-show.turn-them .pc.them .pc-in, .cg-show.turn-you .pc.you .pc-in { transform: rotateY(180deg); }
-.pc.them .pc-in { transition-delay: calc(var(--i) * .12s); } .pc.you .pc-in { transition-delay: calc(var(--i) * .12s); }
+.cg-show .pc.them .pc-in { transition-delay: calc(var(--i) * .12s); } .cg-show .pc.you .pc-in { transition-delay: calc(var(--i) * .12s); }
 .cg-label { position: absolute; left: 380px; font-family: 'Boston Traffic', monospace; font-size: 22px; letter-spacing: 2px; color: #e8dcc4; text-shadow: 0 2px 6px #000; }
 .cg-label.them { top: 52px; } .cg-label.you { top: 572px; }
 .cg-label b { margin-left: 14px; color: #f6e7a8; opacity: 0; transition: opacity .4s; }
