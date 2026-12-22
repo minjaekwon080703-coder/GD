@@ -68,6 +68,18 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   torch: { spread: 'e:spread', 'gas-can': 'e:can', smoke: 'e:smoke' },
   collector: { knuckles: 'e:gut', interest: 'e:onetwo', collect: 'e:collect' },
   'washed-up-boxer': { jab: 'e:jab', 'one-two': 'e:onetwo', clinch: 'e:clinch', haymaker: 'e:haymaker' },
+  doorman: { 'not-tonight': 'e:bar', 'by-the-collar': 'e:collar', 'fold-arms': 'e:fold-arms' },
+  watchman: { snore: 'e:snore', 'comes-to': 'e:wakes', lamp: 'e:lamp', whistle: 'e:whistle', keys: 'e:keys' },
+  'tall-man': { 'long-arm': 'e:longarm', 'lean-over': 'e:leanover', 'four-hands': 'e:fourhands' },
+  'coat-half': { jab: 'e:jab', trip: 'e:trip' },
+  'dog-man': { chain: 'e:club', 'let-him-out': 'e:letgo', heel: 'e:heel' },
+  dog: { bite: 'swing' },
+  bookie: { 'odds-on': 'e:odds', 'cash-out': 'e:cashout' },
+  bagman: { 'the-bag': 'e:bag', 'backs-off': 'e:backoff' },
+  'powder-man': { 'light-it': 'e:lightit', crowbar: 'e:haymaker', boot: 'e:boot' },
+  fence: { 'nice-piece': 'e:palm', cane: 'e:cane', haggle: 'e:haggle' },
+  preacher: { 'good-book': 'e:goodbook', repent: 'e:repent', hymn: 'e:hymn' },
+  'list-man': { 'remember-me': 'e:remember', 'three-years': 'e:years', shiv: 'e:stab' },
   'knife-man': { cut: 'cut', feint: 'feint', lunge: 'lunge', twist: 'twist' },
   uniform: { nightstick: 'stick', grab: 'cuffs', 'call-it-in': 'backup' },
   'crooked-cop': { nightstick: 'stick', 'flash-the-badge': 'badge', 'call-backup': 'backup', cuffs: 'cuffs' },
@@ -141,6 +153,7 @@ export const FEET = { x: 965, y: 446 };
 
 /** The small things each of them does while he waits (moves.ts): a boxer bounces, a gambler fixes his cuffs, a suspect eyes the door. */
 const HABITS: Record<string, string[]> = {
+  watchman: ['e:fidget-doze'], 'tall-man': ['e:fidget-sway'], dog: ['e:fidget-sniff'], bookie: ['e:fidget-look', 'e:fidget-cuffs'], bagman: ['e:fidget-look', 'e:fidget-step'], fence: ['e:fidget-look', 'e:fidget-cuffs'], doorman: ['e:fidget-cuffs', 'e:fidget-roll'],
   'washed-up-boxer': ['e:fidget-bounce', 'e:fidget-bounce', 'e:fidget-roll'], choirboy: ['e:fidget-bounce', 'e:fidget-roll'], 'card-sharp': ['e:fidget-cuffs', 'e:fidget-look'], collector: ['e:fidget-cuffs', 'e:fidget-roll'],
   cleaner: ['e:fidget-cuffs', 'e:fidget-look'], 'the-tail': ['e:fidget-look', 'e:fidget-step'], pickpocket: ['e:fidget-look', 'e:fidget-step'], shutterbug: ['e:fidget-look', 'e:fidget-step'], torch: ['e:fidget-look', 'e:fidget-roll'],
   moreau: ['t:fidget-shift', 't:fidget-door', 't:fidget-drum'], vivian: ['t:fidget-door', 't:fidget-lean'], whitcomb: ['t:fidget-lean', 't:fidget-drum'], deacon: ['t:fidget-lean', 't:fidget-drum'],

@@ -484,7 +484,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
   bookie: {
     id: 'bookie', name: 'The bookie', pool: 'grit', hp: [24, 32], puppet: 'bookie',
     moves: [
-      { id: 'odds-on', name: 'Odds on my boy', kind: 'other', odds: 100, onlyWithOthers: true, fx: [{ k: 'egg', n: 1 }], text: 'His man gains 1 Edge' },
+      { id: 'odds-on', name: 'Backs his boy', kind: 'other', odds: 100, onlyWithOthers: true, fx: [{ k: 'egg', n: 1 }], text: 'His man gains 1 Edge' },
       { id: 'cash-out', name: 'Cashes out', kind: 'run', odds: 100, onlyWhenAlone: true, fx: [{ k: 'run' }], text: 'He runs with the takings: gone next turn, with the reward' },
     ],
   },
@@ -509,7 +509,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     id: 'fence', name: 'The fence', pool: 'grit', hp: [34, 44], puppet: 'fence',
     cycle: [['nice-piece'], ['cane'], ['haggle']],
     moves: [
-      { id: 'nice-piece', name: 'Nice piece, that', kind: 'grab', max: 1, fx: [{ k: 'swipe' }], text: 'Takes your best card. Beat him and it comes back sharpened for tonight. If he gets away, so does the card' },
+      { id: 'nice-piece', name: 'Nice piece', kind: 'grab', max: 1, fx: [{ k: 'swipe' }], text: 'Takes your best card. Beat him and it comes back sharpened for tonight. If he gets away, so does the card' },
       { id: 'cane', name: 'Cane', kind: 'swing', fx: [hit(6)], text: '6 minutes' },
       { id: 'haggle', name: 'Haggles', kind: 'other', fx: [{ k: 'cover', n: 5 }, hit(3)], text: '3 minutes, and he gains 5 Guard' },
     ],
@@ -525,10 +525,10 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     traits: [['preacher', {}]],
   },
   'list-man': {
-    id: 'list-man', name: "A man off Lark's list", pool: 'grit', hp: [50, 64], puppet: 'listman',
+    id: 'list-man', name: 'Man off the list', pool: 'grit', hp: [50, 64], puppet: 'listman',
     cycle: [['remember-me'], ['three-years'], ['shiv'], ['three-years']],
     moves: [
-      { id: 'remember-me', name: 'Remember me?', kind: 'other', fx: [{ k: 'enrage', n: 1 }], text: 'He gains 1 Edge' },
+      { id: 'remember-me', name: 'Remember me', kind: 'other', fx: [{ k: 'enrage', n: 1 }], text: 'He gains 1 Edge' },
       { id: 'three-years', name: 'Three years', kind: 'swing', fx: [hit(3, { times: 3 })], text: '3 minutes, three times' },
       { id: 'shiv', name: 'Shiv', kind: 'swing', fx: [hit(9, { woundIfHurt: true })], text: "9 minutes, plus a Wound if Calm didn't stop all of it" },
     ],
@@ -587,7 +587,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'powder-man': { id: 'powder-man', name: 'The powder man', kind: 'street', enemies: ['powder-man'] },
   fence: { id: 'fence', name: 'The fence', kind: 'street', type: 'timed', turns: 5, enemies: ['fence'] },
   preacher: { id: 'preacher', name: 'Street preacher', kind: 'street', enemies: ['preacher'] },
-  'list-man': { id: 'list-man', name: "A man off Lark's list", kind: 'street', enemies: ['list-man'] },
+  'list-man': { id: 'list-man', name: 'Man off the list', kind: 'street', enemies: ['list-man'] },
   // ... and pairs of men the player already knows
   'pair-knife-pick': { id: 'pair-knife-pick', name: 'Knife man and a pickpocket', kind: 'street', enemies: ['knife-man', 'pickpocket'], scale: [0.65, 0.65] },
   'pair-boxer-boy': { id: 'pair-boxer-boy', name: 'Washed-up boxer and a corner boy', kind: 'street', enemies: ['washed-up-boxer', 'corner-boy'], scale: [0.65, 0.9] },

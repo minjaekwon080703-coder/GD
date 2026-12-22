@@ -44,6 +44,19 @@ PUPPETS = {
     'Puppet-the-tail': ('tail', ['']),
     'Puppet-card-sharp': ('sharp', ['']),
     'Puppet-shutterbug': ('shutter', ['']),
+    # Dec 22: more street enemies (puppets/opponents/new_faces_*.py)
+    'Puppet-doorman': ('doorman', ['']),
+    'Puppet-night-watchman': ('watchman', ['']),
+    'Puppet-tall-man': ('tallman', ['']),
+    'Puppet-half-of-the-tall-man': ('coathalf', ['']),
+    'Puppet-dog-man': ('dogman', ['']),
+    'Puppet-his-dog': ('dog', ['']),
+    'Puppet-bookie': ('bookie', ['']),
+    'Puppet-bagman': ('bagman', ['']),
+    'Puppet-powder-man': ('powder', ['']),
+    'Puppet-fence': ('fence', ['']),
+    'Puppet-street-preacher': ('preacher', ['']),
+    'Puppet-man-off-the-list': ('listman', ['']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip

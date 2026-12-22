@@ -325,7 +325,7 @@ function syncOpps(f: Fight, V: View | null, walk: boolean): void {
       el = document.createElement('div');
       el.className = 'oslot';
       el.dataset.key = String(e.key);
-      el.innerHTML = `<div class="opp ${rigOf(e).rig}${walk && box.children.length ? ' walkin' : ''}">${rigOf(e).opp}</div>`;
+      el.innerHTML = `<div class="opp ${rigOf(e).rig}${walk && box.children.length && e.def !== 'coat-half' ? ' walkin' : ''}${e.name === 'The bottom half' ? ' lower' : ''}">${rigOf(e).opp}</div>`;
       box.appendChild(el);
     }
     const p = slot(i, f.enemies.length);
@@ -334,7 +334,7 @@ function syncOpps(f: Fight, V: View | null, walk: boolean): void {
     const gone = V ? V.en[e.key]?.gone : e.gone;
     const opp = el.firstElementChild as HTMLElement;
     if (gone && !opp.classList.contains('down-fall') && !opp.classList.contains('down-walk') && !opp.classList.contains('down-slump')) { const pz = opp.querySelector('.o-pz'); if (pz) stopMove(pz); }
-    const want = gone === 'fled' || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
+    const want = gone === 'fled' || (gone && e.def === 'dog') || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
     for (const c of ['down-walk', 'down-fall', 'down-slump']) opp.classList.toggle(c, c === want);
     opp.classList.toggle('phased', !!e.phased && !gone); // Dec 18: a boss in his second gear glows red
   });
@@ -563,7 +563,7 @@ function oppHtml(s: Session, V: View): string {
     }
     // his name, and the strip that tears shorter as he loses Grit or Composure
     const w = Math.round(170 * Math.max(0, v.hp) / e.maxHp), out = w < at.stat.length * 9 + 52;
-    h += `<div class="sc" id="np-name" style="left:${at.name[0]}px;top:${at.name[1]}px;transform:rotate(-2deg)"><i style="min-width:${at.name[2]}px">${label(e.name)}</i></div>` +
+    h += `<div class="sc" id="np-name" style="${f.kind === 'street' && plain(e.name).length > 11 ? 'left:1266px;translate:-100% 0' : `left:${at.name[0]}px`};top:${at.name[1]}px;transform:rotate(-2deg)"><i style="min-width:${at.name[2]}px">${label(e.name)}</i></div>` +
       `<div id="np-strip" style="left:${at.strip[0]}px;top:${at.strip[1]}px"><div class="ghost"></div><div class="left" style="width:${w}px"></div>` +
       `<div class="what">${out ? '' : at.stat}</div><div class="num${out ? ' out' : ''}" style="left:${out ? w + 8 : w - 8}px">${out ? `[${v.hp}] ${at.stat}` : `[${v.hp}]`}</div></div>`;
     // told lies: red cracked-paper bubbles. The first one soaks up damage first.
@@ -1590,7 +1590,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
         if (ev.n > 0) { if (e) oplay(ev.enemy, hurt ?? oppHurt(e)); stamp(x + (n % 4) * 26, y + (n % 4) * 32, `[${ev.n}]`); }
         // his own words when it lands (not every time: about half the cards across a table)
         if (ev.n > 0 && e && !hurtSaid && Math.random() < 0.5) { hurtSaid = true; const l = hurtLine(e.def, playedDirty, heroNow(f)); if (l) at(t + 380, () => showBark(stage, x, y - 130, l)); }
-        else stamp(x + (n % 4) * 26, y + (n % 4) * 32, 'BLOCKED', 'word grey');
+        else if (ev.n <= 0) stamp(x + (n % 4) * 26, y + (n % 4) * 32, 'BLOCKED', 'word grey');
       });
       show(t, {}, [ev.enemy, { hp: ev.hp, told: toldNow(ev.enemy) }]);
     } else if (ev.t === 'beaten') {
@@ -1652,7 +1652,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'joined') {
       const e = foe(ev.enemy);
       show(impact, {}, [ev.enemy, { hp: e?.maxHp ?? 0, told: [], cancelled: false, gone: null }]);
-      at(impact + 10, () => { syncOpps(f, ui.lag, true); const [x, y] = stampAt(f, ev.enemy); stamp(x, y, 'BACKUP', 'word'); });
+      at(impact + 10, () => { syncOpps(f, ui.lag, true); const [x, y] = stampAt(f, ev.enemy); if (e?.def !== 'coat-half') stamp(x, y, 'BACKUP', 'word'); else if (e.name.endsWith('top half')) stamp(x, y, 'TWO OF THEM', 'word'); });
     } else if (ev.t === 'turn') {
       const t = Math.max(impact + 560, moveEnd - 250, last);
       const en: Record<number, EnemyV> = {};

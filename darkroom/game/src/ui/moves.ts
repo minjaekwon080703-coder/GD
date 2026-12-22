@@ -189,6 +189,77 @@ const E: Record<string, Move> = {
   // a whistle for the next beat over, and one arm up in front of him
   whistle: { ms: 1500, land: 700, fx: [[0.3, 'steps']],
     f: [[[0.24, 0.5], { torso: 9, head: 9, fu: 42, ff: 144 }], [[0.64, 0.82], { torso: -4, head: -4, fu: 62, ff: 88, nu: 54, nf: 92 }]] },
+  // ---- the Dec 22 street enemies
+  // the doorman: one flat hand in the middle of your chest
+  bar: { ms: 1150, land: 540, hand: ['open', 0.14, 0.82], go: [[0.24, 0.5], [0.46, 1.02], [0.68, 1.02]], fx: [[0.1, 'steps'], [0.47, 'thud']],
+    f: [[0.26, { torso: 6, head: -4, nu: 30, nf: 100 }], [[0.47, 0.66], { torso: -11, head: -3, legF: -14, legN: 16, nu: 88, nf: 4, fu: -10, ff: 24 }]] },
+  // lifts you by the collar and puts you down somewhere else
+  collar: { ms: 1500, land: 620, hand: ['open', 0.1, 0.84], go: [[0.3, 1.08], [0.5, 1.02], [0.72, 1.12]], fx: [[0.36, 'thud'], [0.68, 'dust'], [0.68, 'shake']],
+    f: [[0.28, { torso: -8, nu: 82, nf: 12, fu: 78, ff: 12 }], [[0.42, 0.56], { root: [0, 0, -10], torso: 6, head: -8, nu: 122, nf: 14, fu: 118, ff: 14 }], [[0.68, 0.78], { torso: -20, head: -6, legF: -12, legN: 14, nu: 72, nf: 6, fu: 68, ff: 6 }]] },
+  'fold-arms': { ms: 1500, land: 640, fx: [[0.42, 'thud']],
+    f: [[0.2, { torso: 3, head: -6, nu: 10, nf: 20, fu: 10, ff: 20 }], [[0.42, 0.8], { root: [0, 0, 4], torso: 3, head: 7, nu: 26, nf: 104, fu: 22, ff: 100 }]] },
+  // the watchman: chin on his chest, a long breath in, a long breath out
+  snore: { ms: 2100, land: 900, f: [[[0.2, 0.3], { root: [0, 0, 8], torso: -9, head: -24, nu: 6, fu: 6 }], [[0.5, 0.62], { root: [0, 0, 2], torso: -4, head: -16, nu: 4, fu: 4 }], [0.8, { root: [0, 0, 9], torso: -10, head: -25, nu: 7, fu: 7 }]] },
+  wakes: { ms: 1500, land: 700, fx: [[0.2, 'steps'], [0.42, 'steps']],
+    f: [[0.18, { root: [4, 0, -12], torso: 12, head: 20, legN: -12, nu: -20, fu: -24 }], [0.4, { torso: -8, head: -10, legF: -12, legN: 8, nu: 40, nf: 20, fu: 30, ff: 40 }], [0.62, { torso: 5, head: 10, nu: 60, nf: 60 }]] },
+  // the lamp comes round on its whole arm, low to high
+  lamp: { ms: 1350, land: 700, hand: ['swing', 0.1, 0.84], go: [[0.3, 0.3], [0.5, 0.96], [0.68, 0.96]], fx: [[0.42, 'swish'], [0.52, 'flash'], [0.52, 'shake']],
+    f: [[[0.28, 0.38], { torso: 14, head: 6, nu: -78, nf: 12, fu: 30, ff: 40 }], [[0.52, 0.66], { torso: -20, head: -8, legF: -18, legN: 20, nu: 104, nf: 4, nh: -14, fu: -24, ff: 30 }]] },
+  keys: { ms: 1350, land: 420, hand: ['swing', 0.12, 0.86], go: [[0.22, 0.7], [0.32, 0.95], [0.76, 0.98]], fx: [[0.24, 'swish'], [0.32, 'thud'], [0.54, 'swish'], [0.62, 'thud']],
+    f: [[0.18, { torso: 8, fu: 150, ff: 50, nu: 20, nf: 60 }], [[0.32, 0.38], { torso: -14, fu: 66, ff: 14 }], [0.5, { torso: 5, fu: -40, ff: 40 }], [[0.62, 0.72], { torso: -16, head: -5, legF: -12, legN: 14, fu: 96, ff: 6 }]] },
+  // the tall man: he doesn't step in, the arm simply keeps coming
+  longarm: { ms: 1300, land: 660, hand: ['swing', 0.2, 0.8], go: [[0.36, 0.1], [0.51, 0.78], [0.68, 0.78]], fx: [[0.42, 'swish'], [0.51, 'thud']],
+    f: [[[0.26, 0.38], { torso: 10, head: 6, nu: -30, nf: 110 }], [[0.51, 0.66], { torso: -20, head: 2, legF: -6, legN: 8, nu: [98, -14, 0, 1.14], nf: 0, fu: -20 }]] },
+  // folds in the middle, where no man should fold
+  leanover: { ms: 1650, land: 860, hand: ['open', 0.2, 0.84], go: [[0.4, 0.5], [0.52, 0.86], [0.76, 0.86]], fx: [[0.12, 'dark'], [0.52, 'thud']],
+    f: [[0.24, { torso: 8, head: 12 }], [[0.52, 0.74], { root: [-3, 0, 0], torso: -33, head: 16, nu: 78, nf: 20, fu: 70, ff: 24 }]] },
+  // hands from everywhere: one too high, one too low, one from the middle of his coat
+  fourhands: { ms: 1500, land: 400, hand: ['swing', 0.1, 0.88], go: [[0.2, 0.7], [0.27, 0.92], [0.78, 0.98]], fx: [[0.2, 'swish'], [0.4, 'swish'], [0.62, 'swish']],
+    f: [[0.14, { nu: 150, nf: 30, fu: 20, ff: 100 }], [0.28, { torso: -10, nu: 116, nf: 0, fu: 30, ff: 110 }], [0.38, { torso: 6, nu: 60, nf: 90, fu: 30, ff: 60 }], [0.5, { torso: -14, nu: 30, nf: 110, fu: 74, ff: 4 }], [0.6, { torso: 4, nu: 20, nf: 90, fu: 40, ff: 80 }], [[0.7, 0.78], { torso: -18, head: -6, nu: 80, nf: 0, fu: 98, ff: 0 }]] },
+  // half of him, low, at your ankles
+  trip: { ms: 1050, land: 500, go: [[0.28, 0.6], [0.47, 0.98], [0.62, 0.98]], fx: [[0.38, 'swish'], [0.48, 'thud'], [0.48, 'dust']],
+    f: [[0.28, { root: [0, 0, 36], torso: -4, legF: -20, shinF: 30, legN: -20, nu: 30, nf: 50 }], [[0.48, 0.6], { root: [8, 0, 34], torso: 12, head: -10, legN: 62, shinN: 0, legF: -10, shinF: 22, nu: -40, fu: -36 }]] },
+  // the dog man: points, and the lead runs out through his hand
+  letgo: { ms: 1500, land: 700, hand: ['open', 0.34, 0.84], fx: [[0.36, 'swish'], [0.44, 'steps']],
+    f: [[0.26, { torso: 12, head: 6, nu: -36, nf: 40 }], [[0.44, 0.76], { torso: -13, head: -8, legF: -10, legN: 12, nu: 92, nf: 0, fu: 20, ff: 40 }]] },
+  heel: { ms: 1400, land: 600, fx: [[0.3, 'thud'], [0.46, 'thud']],
+    f: [[0.24, { torso: -5, head: 6, nu: 22, nf: 40 }], [0.32, { nu: 6, nf: 6 }], [0.4, { nu: 24, nf: 40 }], [0.48, { nu: 6, nf: 6 }], [[0.6, 0.78], { torso: 4, head: -6, fu: 46, ff: 120 }]] },
+  // the bookie holds the slip up high, for his boy to see
+  odds: { ms: 1500, land: 700, fx: [[0.3, 'write'], [0.46, 'card']],
+    f: [[0.24, { head: 10, nu: 34, nf: 108, fu: 40, ff: 100 }], [[0.46, 0.74], { torso: 7, head: -12, nu: 162, nf: 8, fu: 34, ff: 90 }]] },
+  // thumbs the takings and tips his hat goodnight
+  cashout: { ms: 1500, land: 760, go: [[0.4, -0.05], [0.9, -0.5]], fx: [[0.2, 'card'], [0.6, 'steps']],
+    f: [[0.24, { head: 12, nu: 30, nf: 112, fu: 26, ff: 100 }], [[0.42, 0.56], { torso: 5, head: -8, fu: 104, ff: 98 }], [0.78, { torso: 10, legF: 14, legN: -14, nu: 20, nf: 60 }]] },
+  // the bagman's case, in an arc from his heels
+  bag: { ms: 1300, land: 640, go: [[0.3, 0.35], [0.49, 0.94], [0.66, 0.94]], fx: [[0.38, 'swish'], [0.49, 'shake'], [0.5, 'card']],
+    f: [[0.3, { root: [2, 0, 12], torso: 16, head: 6, legN: -10, nu: -64, nf: 4, fu: 34, ff: 40 }], [[0.49, 0.64], { root: [-3, 0, 6], torso: -20, head: -6, legF: -18, legN: 22, nu: 106, nf: 0, nh: -10, fu: -30, ff: 30 }]] },
+  // both arms round the case, one step back, then another
+  backoff: { ms: 1550, land: 640, go: [[0.3, -0.12], [0.44, -0.12], [0.62, -0.26], [0.8, -0.26]], fx: [[0.16, 'steps'], [0.46, 'steps']],
+    f: [[0.24, { torso: 7, head: -4, legF: 12, legN: -12, nu: 24, nf: 82, fu: 40, ff: 74 }], [0.4, { legF: -2, legN: 2, nu: 26, nf: 86, fu: 42, ff: 78 }], [[0.6, 0.78], { torso: 9, head: 6, legF: 12, legN: -10, nu: 26, nf: 88, fu: 42, ff: 80 }]] },
+  // the powder man strikes a match on his sleeve, waits, and tosses it underarm
+  lightit: { ms: 1750, land: 1080, go: [[0.4, 0.05], [0.62, 0.3], [0.8, 0.2]], fx: [[0.26, 'swish'], [0.56, 'card']],
+    f: [[[0.2, 0.4], { torso: -3, head: 11, nu: 34, nf: 100, fu: 40, ff: 96 }], [0.5, { torso: 9, head: 0, nu: -48, nf: 14, fu: 20, ff: 60 }], [[0.62, 0.78], { torso: -12, head: -10, legF: -10, legN: 12, nu: 96, nf: 10, fu: 10, ff: 40 }]] },
+  // the fence: the cane's tip, straight in, no more effort than a doorbell
+  cane: { ms: 1100, land: 500, go: [[0.28, 0.3], [0.46, 0.78], [0.62, 0.78]], fx: [[0.36, 'swish'], [0.46, 'thud']],
+    f: [[0.26, { torso: 8, head: -4, nu: 26, nf: 120, nh: -30 }], [[0.46, 0.58], { torso: -13, head: -6, legF: -16, legN: 14, nu: 72, nf: 16, nh: 0, fu: -30, ff: 60 }]] },
+  // no, no. Look at the state of it
+  haggle: { ms: 1650, land: 900, go: [[0.3, 0.2], [0.56, 0.72], [0.74, 0.72]], fx: [[0.55, 'thud']],
+    f: [[0.18, { torso: 5, head: -10, fu: 40, ff: 80 }], [0.28, { head: 10, fu: 56, ff: 60 }], [0.38, { head: -9, fu: 40, ff: 84 }], [[0.55, 0.7], { torso: -12, head: 8, nu: 62, nf: 24, fu: 78, ff: 12 }]] },
+  // the preacher: chapter and verse, spine first
+  goodbook: { ms: 1200, land: 580, go: [[0.28, 0.5], [0.48, 1], [0.64, 1]], fx: [[0.4, 'swish'], [0.49, 'thud'], [0.5, 'tear']],
+    f: [[[0.28, 0.36], { torso: 11, head: 8, nu: 172, nf: 20, fu: 30, ff: 70 }], [[0.49, 0.62], { torso: -20, head: -8, legF: -16, legN: 18, nu: 74, nf: 4, fu: 40, ff: 60 }]] },
+  // one finger at heaven, then the same finger at you
+  repent: { ms: 1700, land: 960, hand: ['open', 0.14, 0.86], go: [[0.4, 0.35], [0.56, 0.7], [0.76, 0.7]], fx: [[0.56, 'thud']],
+    f: [[[0.22, 0.4], { root: [0, 0, -8], torso: 9, head: 14, nu: 168, nf: 8, fu: 20, ff: 80 }], [[0.56, 0.74], { torso: -17, head: -8, legF: -12, legN: 14, nu: 88, nf: 0, fu: 24, ff: 90 }]] },
+  hymn: { ms: 2000, land: 900, f: [[0.22, { torso: -3, head: 8, nu: 50, nf: 66, fu: 48, ff: 66 }], [0.42, { root: [0, -4, 0], torso: 5, head: 16, nu: 54, nf: 62, fu: 84, ff: 40 }], [0.6, { root: [0, 4, 0], torso: -2, head: 9, nu: 50, nf: 66, fu: 56, ff: 62 }], [0.78, { torso: 6, head: 18, nu: 54, nf: 62, fu: 104, ff: 20 }]] },
+  // the man off the list: walks right up, and taps the place where the number used to be
+  remember: { ms: 1800, land: 960, go: [[0.3, 0.9], [0.8, 0.9]], fx: [[0.06, 'steps'], [0.22, 'steps'], [0.5, 'thud'], [0.6, 'thud']],
+    f: [[0.16, { legF: -16, legN: 16 }], [0.3, { torso: -8, head: -12, legF: 2, legN: -2 }], [0.46, { torso: -8, head: -14, nu: 26, nf: 124 }], [0.54, { nu: 34, nf: 112 }], [0.62, { nu: 26, nf: 124 }], [0.76, { torso: -13, head: -16, nu: 18, nf: 60 }]] },
+  years: { ms: 1500, land: 380, hand: ['swing', 0.1, 0.9], go: [[0.2, 0.8], [0.26, 1], [0.8, 1.04]], fx: [[0.25, 'thud'], [0.46, 'thud'], [0.68, 'shake']],
+    f: [[0.14, { torso: 6, nu: -30, nf: 90, fu: 30, ff: 100 }], [0.25, { torso: -10, nu: 66, nf: 24, fu: 20, ff: 100 }], [0.36, { torso: 0, nu: -20, nf: 90, fu: -30, ff: 90 }], [0.46, { torso: -14, nu: 10, nf: 100, fu: 68, ff: 22 }], [0.56, { torso: 8, nu: -60, nf: 60, fu: 10, ff: 90 }], [[0.68, 0.78], { torso: -22, head: -8, legF: -18, legN: 22, nu: 98, nf: 6, fu: -20, ff: 60 }]] },
+  'fidget-doze': { ms: 1900, land: 0, f: [[[0.3, 0.55], { torso: -5, head: -18 }], [0.66, { torso: 3, head: 8 }]] },
+  'fidget-sway': { ms: 1900, land: 0, f: [[0.24, { root: [1.2, 0, 0], torso: 5, head: 6 }], [0.5, { torso: -7, head: -6 }], [0.74, { root: [-1, 0, 0], torso: 5, head: 8 }]] },
+  'fidget-sniff': { ms: 1500, land: 0, f: [[0.24, { head: -20 }], [0.4, { head: -13 }], [0.56, { head: -22, torso: -2 }], [0.76, { head: 6 }]] },
   // ---- how a card's blow takes them (instead of the one flinch)
   'hit-snap': { ms: 950, land: 0, go: [[0.2, -0.1], [0.6, -0.04]], f: [[0.14, { root: [6, 0, -22], torso: 15, head: 34, legF: 10, legN: -14, nu: -50, nf: 20, fu: -54, ff: 20 }], [0.46, { root: [0, 0, 6], torso: 5, head: 8 }]] },
   'hit-fold': { ms: 1050, land: 0, go: [[0.18, -0.06], [0.6, -0.04]], f: [[[0.16, 0.42], { root: [0, 0, 30], torso: -30, head: -20, legF: -14, shinF: 24, legN: 12, shinN: 16, nu: 46, nf: 62, fu: 44, ff: 62 }], [0.7, { torso: -10, head: -4 }]] },

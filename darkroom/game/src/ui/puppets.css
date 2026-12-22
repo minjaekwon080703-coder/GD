@@ -691,3 +691,17 @@
 .rig-torch .g-root{transform:scale(1.04, .92);filter:brightness(1.18) contrast(.95)}
 .rig-collector .g-root{transform:scale(1.12, .93)}
 .rig-shutter .g-root{filter:brightness(1.08)}
+/* Dec 22: the new faces */
+.rig-doorman .g-root{transform:scale(1.22, .98)}
+.rig-watchman .g-root{transform:scale(1.04, .97);filter:brightness(1.12)}
+.rig-tallman .g-root{transform:scale(.92, 1.12)}
+.rig-coathalf .g-root{transform:scale(.72, .66);filter:brightness(1.1)}
+.rig-coathalf.lower .g-root{transform:scale(.86, .58);filter:brightness(.82)}
+.rig-dogman .g-root{transform:scale(.94, .95)}
+.rig-dog .g-root{filter:brightness(1.35)}
+.rig-bookie .g-root{transform:scale(.94, .9);filter:brightness(1.12)}
+.rig-bagman .g-root{transform:scale(.94, .98)}
+.rig-powder .g-root{transform:scale(1.08, .96);filter:brightness(1.1)}
+.rig-fence .g-root{transform:scale(1.02, .92)}
+.rig-preacher .g-root{transform:scale(.92, 1.08)}
+.rig-listman .g-root{transform:scale(1.04, 1);filter:brightness(1.1)}

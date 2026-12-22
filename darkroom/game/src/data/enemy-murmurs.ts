@@ -25,4 +25,17 @@ export const ENEMY_MURMURS: Record<string, string[]> = {
   'nobody-3': ['This is irregular. Highly irregular.', 'I know the rule book. I know it backwards.'],
   'nobody-4': ['Ship sails at eight. I gotta be on it.', 'Every port’s the same. Every one.'],
   'nobody-5': ['Meter’s running, pal. Meter’s always running.', 'I drove the whole city tonight. Twice.'],
+  // Dec 22: the new faces on the street
+  doorman: ['No hat, no tie, no.', 'I open it for some. I shut it for you.', 'Nice shoulders on you. Won’t fit through my door.'],
+  watchman: ['Zzz.', 'Mm? All quiet, sir. All quiet.', 'Nineteen years of nights. Nobody ever comes.'],
+  'tall-man': ['We’re fine. I’m fine. Just me in here.', 'Don’t mind the buttons, mister.', 'Quit kicking. Not you. Nobody.'],
+  'coat-half': ['You said he wouldn’t look down!', 'It’s your turn on the bottom next time.', 'I want my half of the coat.'],
+  'dog-man': ['He’s friendly. He was friendly.', 'Don’t run. He likes it when they run.', 'I feed him better than I feed me.'],
+  dog: ['Grrr.', '*It hasn’t looked away from you once.*'],
+  bookie: ['Three to one you don’t see morning.', 'I never hit anybody. It’s bad for business.', 'He’s got money on this. So do I. His.'],
+  bagman: ['This? Laundry. It’s laundry.', 'I just carry it. I don’t ask.', 'You didn’t see a bag. Okay?'],
+  'powder-man': ['Hold still. I had ten fingers once.', 'Long fuse, short fuse. I forget which.', 'You hear that? No? Me neither, not since ’38.'],
+  fence: ['I can get you two dollars for that hat.', 'Everything’s stolen, friend. I only write it down.', 'I had a violin in here once. Cried when I sold it.'],
+  preacher: ['I see it on you, brother. All of it.', 'The river is right there. It takes everybody.', 'Somebody has to say it out loud.'],
+  'list-man': ['K:You signed it, Kessler. I read the paper every night for three years.', 'My girl was four. She’s seven.', 'Lark found my name. Nobody else ever looked.'],
 };
