@@ -4,7 +4,7 @@
 import type { Hero } from '../engine/types';
 import type { Night } from '../engine/night';
 import { ALL_CARDS, CARDS, RETIRED } from './cards';
-import { ENEMIES } from './enemies';
+import { ENCOUNTERS, ENEMIES, NEW_FACES } from './enemies';
 import { EVENT_LIST } from './events';
 import { JOHN_ITEMS, JOHN_KEEPSAKES } from './john-night';
 import { CARGO_HOOK, HYMNAL, ITEMS, KEEPSAKE, KEEPSAKES } from './night';
@@ -19,7 +19,7 @@ export type Found = Record<FoundKind, string[]>;
 export const noFound = (): Found => ({ cards: [], exhibits: [], keepsakes: [], people: [], events: [] });
 
 /** The same man under two ids (Shaw on his beat, the old self at the table, half of the tall man) is one entry. */
-const SAME: Record<string, string> = { 'shaw-beat': 'shaw', 'old-self-denial': 'old-self-anger', 'coat-half': 'tall-man' };
+const SAME: Record<string, string> = { 'shaw-beat': 'shaw', 'shaw-lesson': 'shaw', 'old-self-denial': 'old-self-anger', 'coat-half': 'tall-man' };
 /** A card's other face (Ray's street side, John's drunk side) counts as the card. */
 const face = (id: string): string => id.replace(/\.(s|d)$/, '');
 export const foundId = (kind: FoundKind, id: string): string => (kind === 'people' ? SAME[id] ?? id : kind === 'cards' ? face(id) : id);
@@ -59,6 +59,9 @@ const HERO_ITEMS: Record<Hero, string[]> = {
 };
 /** Only met in another hero's case (Kessler himself across Ray's table, Nora's brother). */
 const OTHERS_ONLY = new Set(['kessler-f2f', 'dewey']);
+/** Whose case a street face belongs to (NEW_FACES); the ones everybody can meet are not in it. */
+const FACE_OF: Record<string, Hero> = Object.fromEntries(NEW_FACES.flatMap((f) => (f.hero ? (ENCOUNTERS[f.id]?.enemies ?? []).map((e) => [foundId('people', e), f.hero!]) : [])));
+const CASE_OF: [Hero, string][] = [['ray', 'THE DOYLE CASE'], ['nora', 'THE MALONE CASE'], ['john', 'THE DOE CASE'], ['pruitt', 'THE PRUITT CASE']];
 
 /** The shelves of one kind, in order. Cards and keepsakes are the hero's own; people, exhibits and events are shared. */
 export function shelves(kind: FoundKind, hero: Hero, kesslerOnly: boolean): Shelf[] {
@@ -82,11 +85,13 @@ export function shelves(kind: FoundKind, hero: Hero, kesslerOnly: boolean): Shel
     out = [{ title: 'KEEPSAKES', ids: HERO_KEEP[hero].filter((id) => KEEPSAKE[id]) }, { title: 'POCKET ITEMS', ids: HERO_ITEMS[hero] }];
   } else if (kind === 'people') {
     const all = Object.values(ENEMIES).filter((e) => foundId('people', e.id) === e.id && !(kesslerOnly && OTHERS_ONLY.has(e.id)));
+    const other = (id: string): boolean => (FACE_OF[id] ?? 'kessler') !== 'kessler';
     const boss = new Set(['coyle', 'choirboy', 'shaw', 'old-self-anger']);
     out = [
-      { title: 'ON THE STREET', ids: all.filter((e) => e.pool === 'grit' && !boss.has(e.id)).map((e) => e.id) },
+      { title: 'ON THE STREET', ids: all.filter((e) => e.pool === 'grit' && !boss.has(e.id) && !other(e.id)).map((e) => e.id) },
       { title: 'ACROSS THE TABLE', ids: all.filter((e) => e.pool === 'composure').map((e) => e.id) },
       { title: 'BOSSES', ids: all.filter((e) => boss.has(e.id)).map((e) => e.id) },
+      ...(kesslerOnly ? [] : CASE_OF.map(([h, title]) => ({ title, ids: all.filter((e) => FACE_OF[e.id] === h).map((e) => e.id) }))),
     ];
   } else out = [{ title: 'THINGS THAT HAPPEN ON THE WAY', ids: EVENT_LIST.map((e) => e.id) }];
   return out.filter((s) => s.ids.length);

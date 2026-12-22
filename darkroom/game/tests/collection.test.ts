@@ -40,6 +40,8 @@ describe('the collection', () => {
   it('leaves the other heroes out of the Kessler-only game', () => {
     const ids = shelves('people', 'kessler', true).flatMap((s) => s.ids);
     expect(ids).not.toContain('kessler-f2f');
+    expect(ids).not.toContain('russo');
+    expect(ids).toContain('preacher');
     expect(shelves('cards', 'kessler', true).flatMap((s) => s.ids).every((id) => !CARDS[id]!.hero || CARDS[id]!.hero === 'kessler')).toBe(true);
   });
 });
