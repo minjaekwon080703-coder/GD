@@ -1,7 +1,7 @@
 // The nine places with a counter (board: Screen-stops): pawn shop, diner, chapel, doctor, gym,
 // darkroom, evidence room, quiet booth, pub. The rules are the night's (engine/night.ts); this
 // file only lays the board out from them and remembers what is picked up off the counter.
-import { CARDS } from '../../data/cards';
+import { CARDS, isCurse } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
 import { ITEM, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
 import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
@@ -301,7 +301,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add(name, () => { if (doStop('question', { id })) su = null; }, { aria: `question ${SUSPECTS[id].name}` });
   };
   if (stop === 'chapel') {
-    if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
+    if (picked && !s.used && isCurse(picked.id)) add('IT WON’T COME OUT', () => {}, { cls: 'off', aria: 'this card can not be removed' });
+    else if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
     // the doctor was folded into the chapel (Dec 13): the deacon at the rail patches you up for the poor box
     const hurt = n.deck.filter((c) => c.id === 'wound').length, pp = cost(PRICE.patch);
     // MJ asked (Dec 18) for PATCH UP to be plainer: the button says how many Wounds come out, and with none it still shows, dark

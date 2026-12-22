@@ -1235,7 +1235,7 @@ function gainsCheck(): void {
   for (const [k, now] of Object.entries(lists)) {
     const left = [...(was[k] ?? [])], added: string[] = [];
     for (const x of now) { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); else added.push(x); }
-    if (!added.length || added.length > 3) continue; // a whole new deck at dawn is not a gain
+    if (!added.length || added.length > (k === 'exhibit' ? 4 : 3)) continue; // a whole new deck at dawn is not a gain
     for (const x of added) {
       const id = k === 'deck' ? x.split(':')[1]! : x;
       const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : k === 'exhibit' ? RELIC[id]?.name : undefined) ?? '';
@@ -1243,7 +1243,7 @@ function gainsCheck(): void {
       say.push(name ? `${head}: ${name.toUpperCase()}` : head);
     }
   }
-  say.slice(0, 3).forEach((t, i) => tickGain(t, i));
+  say.slice(0, 5).forEach((t, i) => tickGain(t, i)); // five: the desk bell, its three exhibits and its bad card
 }
 /** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
 const FIGHT_MUSIC: Record<string, audio.Track> = {

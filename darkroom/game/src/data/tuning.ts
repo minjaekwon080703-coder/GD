@@ -29,6 +29,7 @@ export const FIGHT = {
   mouthOffMinutes: 2,
   wordSpreadScale: 0.1, // another suspect was warned tonight: +10% Composure
   digNerve: 1, // DRAFT (invented): Nerve to draw one more card, once a turn
+  badBlood: 1, coldSweat: 2, // curses: minutes for every card played with Bad blood in hand, and for ending a turn holding a Cold sweat
   regretMinutes: 2, // a Regret costs this each time you draw it
   regretMinutesLate: 3, // from loop 5 (She's waited years)
   guardSermon: 5, // each bodyguard standing adds this to a Sermon's block
