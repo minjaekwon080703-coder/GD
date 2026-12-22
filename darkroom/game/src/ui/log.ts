@@ -17,7 +17,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'play': return ev.ghost ? { kind: 'echo', text: `Echo: ${card(ev.id)} plays again` } : { kind: 'you', text: `You play ${card(ev.id)}${ev.up ? ' +' : ''}` };
     case 'dmg': return { kind: 'hit', text: `${who(ev.enemy)} takes ${ev.n}${ev.blocked ? ` (${ev.blocked} blocked by a lie)` : ''}: ${ev.hp} left` };
     case 'beaten': return { kind: 'good', text: ev.cracked ? `${who(ev.enemy)} cracks: caught lying too many times` : `${who(ev.enemy)} is beaten` };
-    case 'calm': return { kind: 'you', text: `Calm +${ev.n} (${ev.total} in all)` };
+    case 'calm': return { kind: 'you', text: ev.kept ? `${ev.n} Calm carries over` : `Calm +${ev.n} (${ev.total} in all)` };
     case 'status': return { kind: 'good', text: `${who(ev.enemy)} is ${plainWords(ev.s[0]!.toUpperCase() + ev.s.slice(1))} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
     case 'crack': return ev.now > 0 ? { kind: 'good', text: `${who(ev.enemy)}: Cracking ${ev.now}` } : null;
     case 'onMe': return { kind: 'bad', text: ev.s === 'bleed' ? `You are Bleeding: ${ev.turns}` : `${{ rattled: 'You are Rattled', off: 'You are Off balance', blind: 'You are Blinded', grief: 'Grief' }[ev.s]} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
@@ -65,7 +65,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'say': return { kind: ev.who === 'ray' || ev.who === 'nora' || ev.who === 'john' || ev.who === 'pruitt' ? 'you' : 'them', text: `“${ev.text}”` };
     case 'owed': return ev.wiped ? { kind: 'bad', text: `${who(ev.enemy)} settles the account: Owed ${ev.n}` } : { kind: 'you', text: `${who(ev.enemy)} owes ${ev.n}` };
     case 'undertow': return null; // hidden, like Guilt
-    case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk. Swings land harder; across a table, nobody believes a word' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
+    case 'drink': return ev.flipped ? { kind: ev.flipped === 'drunk' ? 'bad' : 'good', text: ev.flipped === 'drunk' ? 'The napkins go wet: the hand reads drunk. you hit half again as hard, and so do they' : 'The room stops tilting: the hand reads sober' } : null; // Drink itself is never shown as a number
     case 'noteLeft': return { kind: 'you', text: `${card(ev.id)} is left here as a note for Kessler${ev.n > 1 ? ` (counts as ${ev.n})` : ''}` };
     case 'line': return ev.broke ? null : { kind: 'you', text: ev.open ? `The line: ${ev.steps} step${ev.steps === 1 ? '' : 's'}` : 'The line is closed' };
     case 'fact': { const e = f.enemies.find((x) => x.key === ev.enemy); const x = SEALED_FACTS.find((y) => y.n === ev.n); return { kind: 'good', text: `On the record: “${(e && x?.says[e.def]) ?? x?.crane ?? ''}”` }; }

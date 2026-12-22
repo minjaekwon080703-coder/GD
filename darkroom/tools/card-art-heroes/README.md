@@ -20,3 +20,7 @@ Adobe Stock stopped giving new licences, so most pictures come from Wikimedia Co
 
 The 24 combo cards got their pictures from Wikimedia Commons photos (fetched in a browser, metadata in `combo-photos.json`, picks and crops in `combo-picks.json`).
 `python3 add_combo.py` (photos in /tmp/combo-photos/raw/) appends the 12 hero tiles under the existing atlases (their old source photos are not kept, so the atlases are not rebuilt) and writes the 12 shared cards, in Kessler's silver-print look, as data URLs in `game/src/data/combo-art.gen.ts` (no new files for the game link). Run it on a clean checkout of the atlases and card-art.gen.ts. `credits.py` adds them to CREDITS.md. Photo copies: project files darkroom/combos/photos/.
+
+## John's and Pruitt's build cards (Dec 22)
+
+`python3 add_builds.py <photo folder>` appends 22 cards' tiles under the existing atlases (picks and crops are at the top of the script). The photos were already in the project: free Adobe Stock photos licensed for other art, and open-licence photos from other cards, redrawn in each man's own look. Copies: project files darkroom/hero-builds/photos/. Their rows in CREDITS.md and sources.json were added by hand, so add them to `credits.py` before running it again.

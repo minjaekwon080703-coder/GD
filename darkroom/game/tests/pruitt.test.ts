@@ -13,9 +13,9 @@ const moreau = (o: Parameters<typeof begin>[0] = {}) => tough(pruitt({ encounter
 describe("Pruitt's cards as data", () => {
   it('has 12 starters and 80 reward cards on the agreed papers', () => {
     expect(PRUITT_STARTING_DECK.length).toBe(12);
-    expect(PRUITT_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([34, 31 + 1, 10 + 2, 5]);
-    expect(new Set(PRUITT_REWARDS.map((c) => c.id)).size).toBe(80 + 3);
+    expect(PRUITT_REWARDS.length).toBe(82); // Dec 22: 8 swapped for his survivor build
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([30, 34, 13, 5]);
+    expect(new Set(PRUITT_REWARDS.map((c) => c.id)).size).toBe(82);
     expect(PRUITT_REWARDS.every((c) => c.hero === 'pruitt' && !c.dirty)).toBe(true);
   });
 });
@@ -69,17 +69,10 @@ describe('Lines of questioning', () => {
     f = play(f, P('Breaking point'));
     expect(f.said).toEqual([6, 7]);
   });
-  it('in a street fight, line cards deal two thirds; Coyle’s blackjack gives full damage for 3 turns', () => {
-    let f = tough(hand(pruitt(), P("Isn't it true"), P('Briefcase')));
-    f = play(f, P('Briefcase'));
-    expect(500 - hp(f)).toBe(5); // Out of his depth: never halved
-    f = tweak(f, (g) => { g.line = { open: true, steps: 0 }; });
-    const was = hp(f);
-    f = play(f, P("Isn't it true"));
-    expect(was - hp(f)).toBe(2); // 3, two thirds, rounded down
-    let g = tough(hand(pruitt({ keepsakes: ['blackjack'] }), P("Isn't it true")));
-    g = play(g, P("Isn't it true"));
-    expect(500 - hp(g)).toBe(3);
+  it('in a street fight, line cards deal their full damage; Coyle’s blackjack adds half for 3 turns', () => {
+    const one = (o: Parameters<typeof pruitt>[0]): number => 500 - hp(play(tweak(tough(hand(pruitt(o), P('Yes or no?'))), (g) => { g.line = { open: true, steps: 0 }; }), P('Yes or no?')));
+    expect(one({})).toBe(5);
+    expect(one({ keepsakes: ['blackjack'] })).toBe(7); // 5, half again, rounded down
   });
 });
 

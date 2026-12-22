@@ -3,12 +3,12 @@
 import { lifeData } from './screens/life';
 import { CAT_SCENE } from '../data/cat';
 import { catHtml, pawHtml } from './cat';
-import { HEAT5, heat5For, laddered } from '../data/simplify';
+import { HEAT5, bossPlaces, heat5For, laddered, opened } from '../data/simplify';
 import { loyaltyTier } from '../data/ray-night';
 import { CARDS } from '../data/cards';
 import { ITEM, KEEPSAKE, LANE_NAME, MOREAU_SCHEDULE, NIGHT, PRICE, STOP_NAME, type Lane, type StopKind , SUSPECTS, SUSPECT_IDS, type SuspectId } from '../data/night';
 import { lanesOf, type Stop } from '../engine/map';
-import { sideOffer, johnDrunkNow, keepsakeSlots, noraTier, pruittTier, canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
+import { canLayLow, itemAt, sideOffer, johnDrunkNow, keepsakeSlots, noraTier, pruittTier, canUpgradeAt, heroItems, johnRoute, rayTier, clockLabel, guiltTier, type SceneKind, maxNerve, moreauAt, nobodyEncounter, pocketsOf, price, walkOptions, wounds, type Night, type StopState , suspectAt } from '../engine/night';
 import { ENCOUNTERS, ENEMIES } from '../data/enemies';
 import { hunter, photoState, radioNews } from '../data/office-signs';
 import { looseCardHtml } from './card';
@@ -55,7 +55,7 @@ function sideHtml(n: Night, showGuilt: boolean): string {
     (n.crane ? sc('note bt lie', 150, 92, 2, '<b>[3:15]</b> CRANE IS DEAD', ' title="3:15 is a fixed point of every night. It has passed."')
       : sc('note bt', 150, 92, 2, `<b>[3:15]</b> IN <b>[${span(NIGHT.crane - n.clock)}]</b>`, ' title="3:15 am: Crane dies on the waterfront. It happens every night at this time, wherever you are."')) +
     sc('note bt', 146, 120, -1, `<b>[6:00]</b> IN <b>[${span(NIGHT.minutes - n.clock)}]</b>`, ' title="6:00 am: the night ends, wherever you are."') +
-    (h5 ? `<div class="n-notice h5${n.heat >= 4 ? ' hot' : ''}" title="Heat: the more of these are lit, the more likely they jump you on the way (${Math.round(HEAT5.perPip * 100)}% a light, twice when you cross lanes)."><span>HEAT</span><b class="pips">${Array.from({ length: HEAT5.max }, (_, i) => `<em class="${i < n.heat ? 'on' : ''}"></em>`).join('')}</b><i>${heatWord}</i></div>` :
+    (!opened(n.run, 'second') && !n.heat ? '' : h5 ? `<div class="n-notice h5${n.heat >= 4 ? ' hot' : ''}" title="Heat: the more of these are lit, the more likely they jump you on the way (${Math.round(HEAT5.perPip * 100)}% a light, twice when you cross lanes)."><span>HEAT</span><b class="pips">${Array.from({ length: HEAT5.max }, (_, i) => `<em class="${i < n.heat ? 'on' : ''}"></em>`).join('')}</b><i>${heatWord}</i></div>` :
     `<div class="n-notice${n.heat >= NIGHT.hotPricesAt ? ' hot' : ''}" title="${n.john ? 'Heat: 4% chance a patrol catches you per point on every walk. A catch costs an hour. At 7 or more, shops charge $2 extra.' : 'Heat: 2% chance of an ambush per point on every walk, twice when you cross lanes. At 7 or more, shops charge $2 extra.'}"><span>HEAT</span><b>${n.heat}</b><i>${heatWord}</i></div>`) +
     `<div class="n-cash" title="The cash in your pocket."><img src="game/map/bills.webp" alt=""><i></i><u></u></div>` +
     sc('note bt cash', 32, 320, 5, `CASH <b>[${money(n.cash)}]</b>`) +
@@ -122,7 +122,7 @@ function pinHtml(n: Night, s: Stop, x: number, y: number, state: 'next' | 'here'
   }
   if (s.up && state === 'next' && talkSpent(n) && (s.kind === 'studio' || s.kind === 'pub' || s.kind === 'hotel' || s.kind === 'courier' || s.kind === 'jazz' || s.kind === 'chapel')) tip += ` Tonight's sit-down is used (${talkSpent(n)}): no more interrogations until tomorrow.`;
   if (s.up && s.kind === 'beat') tip += n.shawBeat || n.shawDown ? '. Mickey has gone home for the night.' : '. Mickey Shaw walks it. A boss fight, nothing else.';
-  if (s.up && s.kind === 'gym' && laddered(n.run.hero)) tip += n.choirboyDown ? '. The Choirboy is down tonight.' : '. The Choirboy has the ring. A boss fight, nothing else.';
+  if (s.up && s.kind === 'gym' && bossPlaces(n.run.hero)) tip += n.choirboyDown ? '. The Choirboy is down tonight.' : '. The Choirboy has the ring. A boss fight, nothing else.';
   if (s.up && s.cat) tip += '. A black cat sits on the step.';
   const named = s.up && !PRINT[s.kind];
   const inner = `<img src="${s.up ? printOf(s.kind) : 'game/map/print-blank.webp'}" alt="">` +
@@ -251,7 +251,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   };
   const here = (id: SuspectId): boolean => s.who.includes(id) && suspectAt(n, id, s.kind) >= 0;
   const warn = (id: SuspectId): string => (n.suspects[id].warned ? ' Warned: harder to break, and one lie is already told.' : '');
-  if (s.kind === 'hotel' && here('vivian') && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) h += row(btn('n-stop', 'ASK HER TO THE PIER', ' data-do="witness"', 'big'), `Walk Mrs. Lark to Coyle’s pier, so Crane says it in front of somebody who wasn’t paid to sit there. Every walk with her takes ${PRUITT.walkMinutes} minutes longer${n.keepsakes.includes('calling-card') ? ' (not with her card in your pocket)' : ''}.`);
+  if (s.kind === 'hotel' && here('vivian') && n.pruitt && opened(n.run, 'chase') && !n.pruitt.walked && !n.pruitt.witness && !n.crane) h += row(btn('n-stop', 'ASK HER TO THE PIER', ' data-do="witness"', 'big'), `Walk Mrs. Lark to Coyle’s pier, so Crane says it in front of somebody who wasn’t paid to sit there. Every walk with her takes ${PRUITT.walkMinutes} minutes longer${n.keepsakes.includes('calling-card') ? ' (not with her card in your pocket)' : ''}.`);
   if (s.kind === 'hotel' && here('vivian')) h += ask('vivian', false, `Vivian Lark, the widow. An interrogation: her lies are about Motive. Dirty cards weigh double on you here.${warn('vivian')}`);
   if (s.kind === 'hotel' && here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, drinking at the end of the bar. His lawyer is already on the way.${warn('whitcomb')}`);
   if (s.kind === 'courier' && here('whitcomb')) h += ask('whitcomb', false, `Lyle Whitcomb, the editor. His lawyer is already on the way, and he may slide you an envelope.${warn('whitcomb')}`);
@@ -271,7 +271,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
   }
   if (s.kind === 'jazz') {
     // Dec 18 (the person: the jazz club had too much): Whitcomb drinks at the hotel bar after the Courier now.
-    const gymBoy = laddered(n.run.hero); // Dec 18: Kessler's Choirboy trains at the gym on Market street, not on this door
+    const gymBoy = bossPlaces(n.run.hero); // Dec 18: Kessler's Choirboy trains at the gym on Market street, not on this door
     if (gymBoy) h += n.choirboyDown ? '<p>The Choirboy is down, and word got here first. The back room door is open: a free sit-down tonight.</p>' : '<p>Nobody on the back room door tonight. Word is the Choirboy is at the boxing gym on Market street: beat him there and a sit-down here is free.</p>';
     else if (!n.choirboyDown) h += row(btn('n-stop', 'FIGHT THE CHOIRBOY', ' data-do="choirboy"', 'big'), 'He guards the back room. A mini boss: he counters clean Strikes, and every verse he sings makes his punches harder. Dirty cards slip past his Counter.');
     else h += '<p>The Choirboy is down. The back room door is open.</p>';
@@ -324,7 +324,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
       break;
     case 'diner':
       // What the counter sells depends on who's asking (Kessler's coffee; Ray's and Nora's own items).
-      for (const it of heroItems(n).filter((x) => x.at === 'diner')) h += row(btn('n-stop', `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), `${esc(it.text)} It goes in a pocket.`);
+      for (const it of heroItems(n).filter((x) => itemAt(n, x) === 'diner')) h += row(btn('n-stop', `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), `${esc(it.text)} It goes in a pocket.`);
       break;
     case 'flashback': {
       const done = n.flashbackTaken, full = n.run.nerveBonus >= NIGHT.nerveBonusCap;
@@ -345,7 +345,7 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
         if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
       });
       h += `<div class="fine">You can carry ${keepsakeSlots(n)} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
-      for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
+      for (const it of heroItems(n).filter((x) => itemAt(n, x) === 'pawn')) {
         const sold = s.sold.includes(it.id);
         h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));
       }
@@ -539,6 +539,7 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
         if (n.cash >= JOHN_STRANGER.cash) picks.push(['cash', `FIVE DOLLARS`, `The stranger gives you ${give}.`]);
         picks.push(['heat', 'LET HIM TALK ABOUT YOU', `+${JOHN_STRANGER.heat} Heat. The stranger gives you ${give}.`]);
       }
+      if (canLayLow(n)) picks.push(['lay', 'LAY LOW IN THE BOOTH', `-${NIGHT.boothHeat} Heat. It takes ${NIGHT.stopMinutes} minutes.`]);
       picks.push(['no', 'HANG UP', 'Walk on.']);
       return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
         [N, 'The booth rings as I pass. I pick up. Who calls a phone booth?'],
@@ -575,6 +576,7 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
       const picks: [string, string, string][] = [];
       if (n.cash >= PRUITT.strangerCash) picks.push(['cash', 'FIVE DOLLARS', 'The stranger leaves a steno pencil on the shelf.']);
       picks.push(['heat', 'LET HIM TALK ABOUT YOU', `+${PRUITT.strangerHeat} Heat. The stranger leaves a steno pencil on the shelf.`]);
+      if (canLayLow(n)) picks.push(['lay', 'LAY LOW IN THE BOOTH', `-${NIGHT.boothHeat} Heat. It takes ${NIGHT.stopMinutes} minutes.`]);
       picks.push(['no', 'HANG UP', 'Walk on.']);
       return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
         [N, 'The booth rings as I pass. A lawyer always answers. It might be a client.'],

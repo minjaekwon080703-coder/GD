@@ -3,9 +3,9 @@
 // The voice's words are from Writing.md (Start-of-loop call).
 import { lifeOn } from '../../engine/night';
 import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
-import { NIGHT, STOP_NAME } from '../../data/night';
+import { KEEPSAKE, NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
-import { boonsFor, canKeepDead, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
+import { boonsFor, canKeepDead, keepOneFrom, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
 import { PRUITT_OPENING } from '../../data/pruitt-lines';
 import { CARDS, kesslerDeck } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
@@ -320,7 +320,7 @@ function keepHtml(n: Night, sel?: number): string {
   const seen = new Set<string>(), uniq = cards.filter((c) => { const k = `${c.id}|${c.up ? 1 : 0}|${c.finish ?? ''}`; if (seen.has(k)) return false; seen.add(k); return true; });
   const per = Math.min(9, uniq.length), w = 106, gap = 18, rows = Math.ceil(uniq.length / per);
   const kept = n.run.kept ?? [], full = kept.length >= NIGHT.keptMax;
-  let h = `<div class="keepdead" style="position:absolute;inset:0;z-index:4">` +
+  let h = `<div class="keepdead${keepOneFrom(n).length ? ' two' : ''}" style="position:absolute;inset:0;z-index:4">` +
     `<div class="voice" style="position:absolute;left:140px;top:150px;width:1000px;font-family:'Courier Prime',monospace;font-size:19px;line-height:27px;color:#e6dfcf">${esc(KEEP_LINE)}</div>` +
     `<div class="kd-count">KEPT ${kept.length} OF ${NIGHT.keptMax}${kept.length ? ': ' + kept.map((id) => esc(CARDS[id]?.name ?? id) + (n.run.keptUp?.[kept.indexOf(id)] ? ' (SHARP)' : '')).join(', ') : ''}${full ? `. A NEW ONE PUSHES OUT ${esc((CARDS[kept[0]!]?.name ?? '').toUpperCase())}` : ''}</div>` +
     // Dec 17 (combos over the case): one kept card sharpened for good each morning.
@@ -337,6 +337,13 @@ function keepHtml(n: Night, sel?: number): string {
       `<div style="transform:scale(.53);transform-origin:0 0;width:200px;height:300px;pointer-events:none">${looseCardHtml(c.id, 80 + i, !!c.up, null, c.finish)}</div></button>`;
     if (on) stamp = `<button class="kd-stamp" data-act="dead-keep" data-uid="${c.uid}" aria-label="keep ${esc(c.id.replace(/-/g, ' '))}" style="left:${x + w / 2}px;top:${y + 52}px"><span>KEEP</span></button>`;
   });
+  // John and Pruitt (Dec 22): one keepsake comes too. It stays in the coat until another is picked.
+  const ks = keepOneFrom(n).filter((id) => KEEP_ART[id]);
+  if (ks.length) {
+    const step = Math.min(74, Math.floor(420 / ks.length));
+    h += `<div class="kd-ks"><span>AND ONE KEEPSAKE${n.run.oneKept && ks.includes(n.run.oneKept) ? ': ' + esc(keepName(n.run.oneKept)) : ''}</span>` +
+      ks.map((id, i) => `<button data-act="keep-one" data-k="${id}" class="${n.run.oneKept === id ? 'on' : ''}" title="${esc(`${KEEPSAKE[id]?.name ?? id}: ${KEEPSAKE[id]?.text ?? ''}`)}" aria-label="keep ${esc(KEEPSAKE[id]?.name ?? id)}" style="left:${i * step}px"><img src="${KEEP_ART[id]}" alt=""></button>`).join('') + '</div>';
+  }
   h += stamp + `<button class="kd-none" data-act="dead-keep" data-uid="" aria-label="keep nothing" style="position:absolute;left:566px;top:${312 + rows * 172}px">[EMPTY POCKETS]</button>`;
   return h + '</div>';
 }

@@ -626,7 +626,9 @@ function oppHtml(s: Session, V: View): string {
 function meHtml(s: Session): string {
   const f = s.fight, notes: [string, string, string][] = [];
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
-  if (f.kind === 'street') notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
+  if (f.hearing) notes.push(['bt lie', `HEARING: LAST <b>[${f.hearing}]</b> MORE`, 'The hearing: nothing you do hurts him. Last this many more turns and you win.']);
+  if (f.lostNight) notes.push(['bt lie', 'THE LOST NIGHT', `He is already hurt, and every hit of his lands ${FIGHT.lostNightEdge} harder for it.`]);
+  if (f.kind === 'street' && !f.lostNight) notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
   if (!f.effects) {
     if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
     if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
@@ -638,8 +640,11 @@ function meHtml(s: Session): string {
     for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
     if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
   }
-  // John: across a table, a sober man is believed and a drunk isn't.
-  if (f.hero === 'john' && f.kind === 'interrogation') notes.push(johnDrunk(f) ? ['bt neg', 'LIT  NOBODY BELIEVES YOU', `Drunk Pressure deals ${FIGHT.drunkPressure} less (Believed cards don’t).`] : ['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more.`]);
+  // John: drunk, everything he does lands half again as hard, and so does everything done to him.
+  if (f.hero === 'john') {
+    if (johnDrunk(f)) notes.push(['bt neg', 'DRUNK  HIT HARD, GET HIT HARD', 'Your damage is half again as much. So are the minutes their hits cost you. Your Evidence cancels nothing.']);
+    else if (f.kind === 'interrogation') notes.push(['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more, and your Evidence cancels lies.`]);
+  }
   // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
   // Pruitt: the open line and its steps, the objections lying face-down, the record.
   if (f.hero === 'pruitt') {
@@ -647,7 +652,6 @@ function meHtml(s: Session): string {
     else notes.push(['bt neg', 'NO LINE OPEN', 'A Foundation card opens a line of questioning.']);
     if (f.set?.length) notes.push(['bt', `OBJECTIONS SET <b>[${f.set.length}]</b>`, f.set.map((c) => CARDS[c.id]?.name ?? c.id).join(', ')]);
     if (f.kind === 'interrogation') notes.push(['bt', `ON THE RECORD <b>[${(f.facts ?? 0) + (f.said?.length ?? 0)}]</b>`, `Sealed facts on the record.${f.holds?.length ? ` This one holds ${f.holds.filter((x) => !(f.said ?? []).includes(x)).length} more.` : ' This one holds nothing new.'}`]);
-    if (f.kind === 'street') notes.push(['bt neg', 'OUT OF MY DEPTH', 'In a street fight, Foundation, Leading and Question cards deal two thirds of their damage.']);
   }
   if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
@@ -693,10 +697,11 @@ function votiveHtml(f: Fight): string {
 // At Drink 8 or more they tremble: the only place his Drink shows.
 function shotsHtml(f: Fight): string {
   const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
-  let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
-  for (let i = 0; i < Math.min(total, 8); i++) {
-    const full = i < f.nerve, drained = !full && i < was, row = i < 4 ? 0 : 1;
-    h += `<img class="shot${drained ? ' drain' : ''}" src="${full ? 'game/john/shot-full.webp' : 'game/john/shot-empty.webp'}" alt="" style="left:${(i % 4) * 54 + row * 18}px;top:${row ? 70 : 0}px">`;
+  let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}${f.effects && onMe(f).length ? ' low' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
+  const shown = Math.min(total, 8), step = shown <= 4 ? 54 : Math.floor(200 / (shown - 1)); // one row: they stand closer when there are more
+  for (let i = 0; i < shown; i++) {
+    const full = i < f.nerve, drained = !full && i < was;
+    h += `<img class="shot${drained ? ' drain' : ''}" src="${full ? 'game/john/shot-full.webp' : 'game/john/shot-empty.webp'}" alt="" style="left:${i * step}px;top:0">`;
   }
   ui.nerveShown = f.nerve;
   return h + '</button>';
@@ -946,13 +951,13 @@ const NERVE_STEP: Record<Other, string> = {
 const HAND_STEP: Record<Other, [string, string]> = {
   ray: ['TWO SIDES', 'Every card has a badge side (typed) and a street side (pencil). The side that is up is the one you play. Click TURN on a card, or right-click it, to turn it over.'],
   nora: ['WHAT THEY OWE', 'Entry cards put Owed marks on him, like lines in a ledger. Call in cards hit once for every mark. If his hit wounds you, he wipes the slate: call in before a big swing lands.'],
-  john: ['SOBER OR NOT', 'Your cards are bar napkins. You do not pick how they read: the drink does. Past a point the whole hand turns to its drunk scrawl, wilder, with a catch.'],
-  pruitt: ['A LINE OF QUESTIONING', 'A Foundation card opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
+  john: ['SOBER OR NOT', 'At 5 Drink the whole hand turns to its drunk scrawl. Drunk, your damage is half again as much, and so is every hit you take. You win by ending it first.'],
+  pruitt: ['OUTLAST HIM', 'Half of the Calm you did not use stays for your next turn, and some cards hit as hard as the Calm you hold. A Foundation card also opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
 };
 const TABLE_STEP: Record<Other, [string, string]> = {
   ray: ['TURN IT OVER', 'Strikes do nothing across a table. If the side that is up has gone dark, turn the card over: the other side may still work here.'],
   nora: ['CALL IT IN', 'Calling in works here too: it counts as Pressure. Marks you leave on a suspect stay in the books for the next loop.'],
-  john: ['NOBODY BELIEVES A DRUNK', 'While the napkins read drunk, your Pressure deals less and Evidence cancels a lie without its bonus. Cards marked Believed do not care.'],
+  john: ['NOBODY BELIEVES A DRUNK', 'Drunk, you hit half again as hard but your Evidence cancels nothing, and their stalls cost you more. Believed cards go straight past the lies he told.'],
   pruitt: ['ON THE RECORD', 'Close a line with at least one step and he says a sealed fact he holds. It goes on the record and stays there, loop after loop.'],
 };
 function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): TutStep[] {
@@ -960,7 +965,7 @@ function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): 
   if (kind === 'street') {
     out[2] = [out[2]![0], out[2]![1], 'NERVE', NERVE_STEP[h]];
     out.splice(4, 0, [out[3]![0], [400, 150], HAND_STEP[h][0], HAND_STEP[h][1]]);
-    const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft: Out of my depth cards do not. Calm cards stop the minutes of his next move.' : out[5]![3];
+    const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft, so let him wear himself out: Calm stops his minutes, and half of what is left carries over.' : out[5]![3];
     out[5] = [out[5]![0], out[5]![1], out[5]![2], win];
     // no lighter: the last step points at the buttons for what you carry
     out[out.length - 1] = [[8, 0, 560, 142], [300, 170], 'POCKETS', 'What you carry shows up here: each works once a fight. HELP has more.'];
@@ -2503,6 +2508,7 @@ function onClick(ev: MouseEvent): void {
     case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') { ui.boonLeave = true; ui.overlay = 'boon' as never; } else boonRoom(b); break; }
     case 'dead-sel': { if (ui.dawn?.ph === 'keep') { const u = Number(el.dataset.uid); ui.dawn.keepSel = ui.dawn.keepSel === u ? undefined : u; audio.sfx('stamp'); } break; }
     case 'kept-sharpen': { if (ui.dawn?.ph === 'keep' && nightDo({ t: 'sharpenKept', i: Number(el.dataset.i) })) audio.sfx('stamp'); break; }
+    case 'keep-one': { if (ui.dawn?.ph === 'keep' && ui.night) { const k = el.dataset.k!; if (nightDo({ t: 'keepOne', id: ui.night.run.oneKept === k ? null : k })) audio.sfx('stamp'); } break; }
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

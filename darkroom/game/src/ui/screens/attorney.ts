@@ -4,6 +4,7 @@
 import { FACT_COUNT, PRUITT, PRUITT_RIDDLES, SEALED_FACTS, SEALED_LINE, SIGN_IN_MISSED, type PruittRiddle } from '../../data/pruitt-night';
 import { ATTORNEY_ROOM, PRUITT_RIDDLE_ROWS, SAY_IT } from '../../data/pruitt-lines';
 import type { Night } from '../../engine/night';
+import { opened } from '../../data/simplify';
 import type { RiddleUi } from './office';
 import { esc } from '../util';
 
@@ -74,6 +75,7 @@ export function attorneyHtml(n: Night): string {
     h += `<button data-act="open" data-what="priddle-${w}" style="position:absolute;left:${200 + (i % 2) * 450}px;top:${214 + Math.floor(i / 2) * 150}px;width:400px;min-height:120px;padding:14px 18px;border:0;text-align:left;cursor:pointer;background:#a39d92;color:#17140f;rotate:${[-1.5, 1, 0.8, -1][i]}deg;box-shadow:0 8px 14px rgba(0,0,0,.6);font-family:'Courier Prime',monospace;font-size:14px;line-height:20px">` +
       `<b style="font-family:'Top Secret','Courier New',monospace;font-size:18px">${NAME[w]}${open ? ' [OPEN]' : ''}</b><br>${esc(open ? row[2]! : row[1]!)}</button>`;
   });
+  if (!opened(n.run, 'second')) return h + shut('[OUT TO THE STREET]') + '</div>'; // the two columns come on loop 2
   h += env('deacon', 'THE DEACON’S ENVELOPE', `From the pier, thicker than usual. $${PRUITT.deaconEnvelope.cash}. It goes on his books.`, 200, !!pn.deaconEnv);
   h += env('friend', 'THE FRIEND’S ENVELOPE', `Under the door, typed. $${PRUITT.friendEnvelope.cash}. The friend pays for the filings.`, 650, !!pn.friendEnv);
   return h + shut('[OUT TO THE STREET]') + '</div>';

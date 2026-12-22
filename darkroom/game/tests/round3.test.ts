@@ -48,23 +48,6 @@ describe('Ray after a shuffle', () => {
   });
 });
 
-describe('John drunk', () => {
-  const john = (o: Parameters<typeof begin>[0] = {}) => begin({ hero: 'john', cards: [...JOHN_STARTING_DECK], ...o });
-  const tough = (f: ReturnType<typeof begin>) => tweak(f, (g) => { for (const e of g.enemies) { e.hp = 500; e.maxHp = 500; } });
-  it('deals less across a table and more on the street', () => {
-    const was = { table: FIGHT.drunkTable, street: FIGHT.drunkStreet };
-    Object.assign(FIGHT, { drunkTable: 0.7, drunkStreet: 2 });
-    try {
-      let t = tough(hand(john({ encounter: 'moreau', drink: 6 }), johnId('Talk it out')));
-      t = play(t, johnId('Talk it out'));
-      expect(500 - hp(t)).toBe(3); // (8 - 3) x 0.7, rounded down
-      let sober = tough(hand(john({ encounter: 'moreau', drink: 0 }), johnId('Talk it out')));
-      sober = play(sober, johnId('Talk it out'));
-      expect(500 - hp(sober)).toBeGreaterThan(500 - hp(t));
-    } finally { Object.assign(FIGHT, { drunkTable: was.table, drunkStreet: was.street }); }
-  });
-});
-
 describe('a harsher knockout', () => {
   it('costs the sleep and a Wound card', () => {
     const was = FIGHT.knockoutWound;

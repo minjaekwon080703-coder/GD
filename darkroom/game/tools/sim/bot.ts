@@ -8,6 +8,7 @@ import { ENCOUNTERS } from '../../src/data/enemies';
 import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
 import { NORA_REWARDS, NORA_STARTING_DECK } from '../../src/data/nora';
+import { FIGHT } from '../../src/data/tuning';
 import { JOHN_REWARDS, JOHN_STARTING_DECK } from '../../src/data/john';
 import { PRUITT_REWARDS, PRUITT_STARTING_DECK } from '../../src/data/pruitt';
 import { resolveInst, worksIn } from '../../src/engine/cards';
@@ -28,11 +29,13 @@ function score(f: Fight): number {
   const cracking = foes.reduce((s, e) => s + Math.min(e.hp, (e.cracking ?? 0) * ((e.cracking ?? 0) + 1) / 2) * 0.8, 0);
   // Nora's Owed marks are damage in the bank (Blackmail calls them in at about 4 a mark); Undertow costs her later.
   const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + (e.owed ?? 0), 0) * 3 - (f.undertow ?? 0) * 0.3 : 0;
-  // John: a blackout ends the fight's usefulness and costs half an hour after; stay under 10.
-  const drunk = f.hero === 'john' ? -Math.max(0, (f.drink ?? 0) - 8) * 6 - (f.kind === 'interrogation' && (f.drink ?? 0) >= 5 ? 8 : 0) : 0; // and across a table, nobody believes a drunk
+  // John: a blackout costs half an hour after, so stay under 10; in the street being drunk is half again the damage every turn to come.
+  const dr = f.drink ?? 0, drunk = f.hero === 'john' ? -Math.max(0, dr - 8) * 6 + (f.kind === 'street' ? (dr >= 5 ? 5 : dr) : dr >= 5 ? -4 : 0) : 0;
   // Pruitt: an open line's steps are damage waiting for a Question (about 3 a step); a set Objection is a shield waiting.
   const line = f.hero === 'pruitt' ? (f.line?.open ? 2 + f.line.steps * 2.5 : 0) + (f.set?.length ?? 0) * 4 : 0;
-  return -hpLeft * 1.0 - lost * 1.3 + lasting + cracking + owed + drunk + line + f.hand.length * 0.5;
+  // ... and the Calm he won't need this turn is partly there the next.
+  const spare = f.hero === 'pruitt' && f.kind === 'street' ? Math.min(20, Math.max(0, f.calm - incoming(f).reduce((s, r) => s + r.minutes, 0))) * FIGHT.calmKept * 0.8 : 0;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + cracking + owed + drunk + line + spare + f.hand.length * 0.5;
 }
 
 export function candidates(f: Fight): FightAction[] {
@@ -62,7 +65,13 @@ export function candidates(f: Fight): FightAction[] {
 export function playFight(setup: Parameters<typeof playGreedy>[0]): FightResult {
   // Dec 13: the greedy bot stalls out against some interrogations (Vivian, the old self) that plain play wins every time.
   // A competent player would just play the cards: across a table, take the better of the two (fewer minutes when both win).
-  const g = playGreedy(setup);
+  let g: FightResult;
+  try { g = playGreedy(setup); } catch (e) { // the greedy bot sat behind its Calm for good: count the plain play instead
+    const p = playPlain(setup);
+    if (process.env.STUCK) console.error(String(e));
+    if (!p) throw e;
+    return p;
+  }
   if (ENCOUNTERS[setup.encounter]?.kind !== 'interrogation' || setup.hero) return g;
   const p = playPlain(setup);
   if (!p) return g;
@@ -70,9 +79,17 @@ export function playFight(setup: Parameters<typeof playGreedy>[0]): FightResult 
   if (g.outcome === 'won' && p.outcome === 'won' && p.minutes < g.minutes) return p;
   return g;
 }
+/** The opening state for whoever is playing. */
+function openFight(setup: Parameters<typeof playGreedy>[0]): Fight {
+  return startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
+    ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
+    ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
+    ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 4, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
+    ...(setup.hero === 'pruitt' ? { hero: 'pruitt' as const, facts: setup.facts ?? 0, holds: setup.holds ?? [], heldOnRecord: false, deacon: setup.deacon ?? 0, friend: setup.friend ?? 0, witness: !!setup.witness, pass: false, memories: [] } : {}) }).state;
+}
 /** Play every card in hand order, then end the turn. */
 function playPlain(setup: Parameters<typeof playGreedy>[0]): FightResult | null {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}) }).state;
+  let f = openFight(setup);
   for (let t = 0; t < 60 && f.phase === 'player'; t++) {
     for (const c of [...f.hand]) { if (f.phase !== 'player') break; const tgt = alive(f)[0]?.key; const r = stepFight(f, { t: 'play', uid: c.uid, ...(tgt !== undefined ? { target: tgt } : {}) } as FightAction); if (!r.error) f = r.state; }
     if (f.phase === 'player') f = stepFight(f, { t: 'end' }).state;
@@ -80,11 +97,7 @@ function playPlain(setup: Parameters<typeof playGreedy>[0]): FightResult | null 
   return f.phase === 'player' ? null : fightResult(f); // 60 turns without an end: no use as a comparison
 }
 function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number }; stance?: 'lean' | 'sit' | 'stand' }): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
-    ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
-    ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
-    ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
-    ...(setup.hero === 'pruitt' ? { hero: 'pruitt' as const, facts: setup.facts ?? 0, holds: setup.holds ?? [], heldOnRecord: false, deacon: setup.deacon ?? 0, friend: setup.friend ?? 0, witness: !!setup.witness, pass: false, memories: [] } : {}) }).state;
+  let f = openFight(setup);
   if (setup.stance) { const r = stepFight(f, { t: 'stance', s: setup.stance }); if (!r.error) f = r.state; } // sits one way the whole fight
   let guard = 0;
   while (f.phase === 'player' && guard++ < 1500) {
@@ -99,7 +112,7 @@ function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; 
     if (best && best.s > base - 0.01 && guard < 1490) { f = best.f; continue; }
     f = stepFight(f, { t: 'end' }).state;
   }
-  if (f.phase === 'player') throw new Error(`Bot got stuck in ${setup.encounter}`);
+  if (f.phase === 'player') throw new Error(`Bot got stuck in ${setup.encounter}: turn ${f.turn}, clock ${f.elapsed}, played ${f.played.slice(-6).map((p) => p.id).join(' ')}`);
   return fightResult(f);
 }
 
