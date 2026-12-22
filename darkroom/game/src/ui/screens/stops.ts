@@ -1,13 +1,15 @@
 // The nine places with a counter (board: Screen-stops): pawn shop, diner, chapel, doctor, gym,
 // darkroom, evidence room, quiet booth, pub. The rules are the night's (engine/night.ts); this
 // file only lays the board out from them and remembers what is picked up off the counter.
-import { CARDS } from '../../data/cards';
+import { CARDS, isCurse } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
 import { ITEM, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
 import { itemAt, twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { talkSpent } from '../../engine/pacing';
 import { BOARD } from '../boards.gen';
+import { EXHIBIT_ART } from '../exhibits';
+import { RELIC, RELIC_N } from '../../data/relics';
 import { cardView } from '../card';
 import { cardGameShow } from '../show';
 import { fill, raw, type Vals } from '../tpl';
@@ -235,6 +237,15 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
         peek: raw(note(it.text)), buy: () => { if (!sold && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
       });
     }
+    // the one exhibit (Dec 22): it is under the glass with the rest, and it is his for the whole case
+    if (s.relic !== undefined) {
+      const id = s.relic, r = id ? RELIC[id] : undefined, p = cost(RELIC_N.price), poor = n.cash < p;
+      shelf.push({
+        src: id ? EXHIBIT_ART[id] ?? NO_ART : NO_ART, w: 70, h: 66, css: id ? 'object-fit: contain' : 'visibility: hidden', label: r ? r.name.toUpperCase() : 'EXHIBIT', price: `[$${p}]`,
+        cls: !id ? 'sold' : poor ? 'poor' : '', aria: r ? `exhibit, ${r.name.toLowerCase()}, ${p} dollars${poor ? ', not enough cash' : ''}` : 'sold',
+        peek: raw(r ? note(`Exhibit: ${r.text}`) : ''), buy: () => { if (id && doStop('relic')) u.result = '[A NEW EXHIBIT]'; },
+      });
+    }
     v.shelf = shelf.map((it, i) => ({ ...it, x: xs[i % 7], y: ys[i % 7], r: rs[i % 7] }));
     // the two keepsakes on the wall behind the bars
     const full = n.keepsakes.length >= keepsakeSlots(n);
@@ -290,7 +301,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     add(name, () => { if (doStop('question', { id })) su = null; }, { aria: `question ${SUSPECTS[id].name}` });
   };
   if (stop === 'chapel') {
-    if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
+    if (picked && !s.used && isCurse(picked.id)) add('IT WON’T COME OUT', () => {}, { cls: 'off', aria: 'this card can not be removed' });
+    else if (picked && !s.used) add('SET IT DOWN', () => { if (doStop('remove', { uid: picked.uid })) { u.rail = { id: picked.id, up: !!picked.up }; u.sel = null; u.result = '[REMOVED]'; } }, { cls: 'lit', stamp: true, aria: 'remove this card from the deck' });
     // the doctor was folded into the chapel (Dec 13): the deacon at the rail patches you up for the poor box
     const hurt = n.deck.filter((c) => c.id === 'wound').length, pp = cost(PRICE.patch);
     // MJ asked (Dec 18) for PATCH UP to be plainer: the button says how many Wounds come out, and with none it still shows, dark

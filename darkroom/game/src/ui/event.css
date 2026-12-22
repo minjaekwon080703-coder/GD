@@ -1,0 +1,47 @@
+/* Random events (Dec 22): the photograph on the left, the lines and the choices on the right, the lane's street behind. */
+.scr-event { overflow: hidden; background: #050505; }
+.scr-event > img { position: absolute; left: -20px; width: 1320px; object-fit: cover; filter: grayscale(1); }
+.scr-event > .ev-sky { top: -10px; height: 300px; }
+.scr-event > .ev-place { top: 110px; height: 440px; }
+.scr-event > .ev-ground { top: 520px; height: 220px; }
+.scr-event .headline.long > i { font-size: 32px; line-height: 38px; }
+.ev-dark { position: absolute; inset: 0; background: rgba(4,4,5,.62); }
+.ev-photo { position: absolute; left: 52px; top: 142px; width: 500px; height: 375px; padding: 13px 13px 44px; background: #b9b5aa url(/game/cards/paper-casefile.webp) center / cover; rotate: -2.2deg; filter: drop-shadow(0 16px 18px rgba(0,0,0,.85)); }
+.ev-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-photo .pin { left: 256px; top: -6px; }
+.scr-event .ev-sheet { left: 610px; top: 104px; width: 610px; padding: 26px 30px 24px; rotate: .4deg; }
+.scr-event .ev-story { margin: 0 0 18px; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 22px; line-height: 31px; color: #0f0e0c; }
+.ev-word { font-family: var(--label); font-weight: normal; font-size: 23px; line-height: 27px; letter-spacing: 1px; color: #14120f; }
+/* each choice is a strip of the same worn manila the game's buttons are cut from (paper-kit.css), laid down by hand: no two at the same angle */
+.ev-pick { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; width: calc(100% + 14px); margin: 0 0 11px -7px; padding: 17px 20px 13px 22px; background: none; text-align: left; cursor: pointer;
+  border: 0; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); rotate: -.7deg; transition: translate .13s ease-out, filter .13s; }
+.ev-pick::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 15px 25px 4px 17px stretch; }
+/* turned over and turned round, so the same creases never sit under each other */
+.ev-pick:nth-of-type(2n)::before { scale: -1 1; }
+.ev-pick:nth-of-type(3n)::before { scale: -1 -1; }
+.ev-pick:nth-of-type(2n) { rotate: .5deg; width: calc(100% + 4px); margin-left: 3px; }
+.ev-pick:nth-of-type(3n) { rotate: -.3deg; width: calc(100% + 9px); margin-left: -10px; }
+.ev-pick:hover, .ev-pick:focus-visible { translate: 7px -2px; filter: brightness(1.1) drop-shadow(0 7px 6px rgba(0,0,0,.55)); }
+.ev-pick:focus-visible, .ev-card:focus-visible { outline: 3px solid #8a1a14; outline-offset: 2px; }
+.ev-text { grid-column: 1 / -1; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 18px; line-height: 23px; color: #1d1a16; }
+.ev-text i { font-style: normal; color: #7d1610; }
+.ev-pick.off { cursor: default; filter: brightness(.74) drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.ev-pick.off:hover { translate: 0 0; }
+.ev-tags { display: flex; gap: 12px; align-items: center; }
+/* the minutes: ink straight on the paper. The price: a manila tag. Dirty: a red rubber stamp between its real inked rules */
+.ev-tag { font-family: var(--stamp); font-weight: normal; font-size: 19px; line-height: 24px; white-space: nowrap; text-transform: uppercase; color: #1c1a16; }
+.ev-tag.cost { padding: 5px 11px 3px 28px; margin: -5px 0; background: url(/game/paper/cash-tag.webp) left center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); rotate: 2deg; }
+.ev-tag.dirty { padding: 5px 9px 4px; margin: -4px 0; color: #96221c; border: 0 solid transparent; border-image: url(/game/paper/stamp-rules.webp) 22 40 22 40 / 5px 9px 5px 9px stretch; mix-blend-mode: multiply; rotate: -4deg; }
+.ev-got { display: flex; flex-wrap: wrap; gap: 9px 12px; margin: 4px 0 20px; }
+.ev-got .ev-tag { font-size: 21px; line-height: 26px; padding: 11px 18px 6px 15px; border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); rotate: -1deg; }
+.ev-does { margin: -8px 0 18px; }
+.ev-got .ev-tag:nth-child(2n) { rotate: .8deg; }
+.ev-foot { display: flex; justify-content: flex-end; }
+.ev-shade { position: absolute; inset: 0; background: rgba(0,0,0,.72); z-index: 5; }
+.scr-event .ev-cards { left: 90px; top: 50px; width: 1060px; height: 620px; padding: 22px 26px; display: flex; flex-direction: column; z-index: 6; }
+.ev-cardhead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .ev-cardhead .ev-word { flex: 1; }
+.ev-cards .body { overflow: auto; flex: 1; align-content: flex-start; justify-content: center; padding: 14px 10px; }
+.ev-card { position: relative; width: 200px; height: 300px; padding: 0; border: 0; background: none; text-align: inherit; cursor: pointer; }
+.ev-card.on { outline: 6px solid #8a1a14; outline-offset: -5px; }
+/* the map pin: a real corner, and a question mark you can read across the room */
+.n-pin .q.ev { color: #f4eedd; font-size: 60px; text-shadow: 0 0 7px #000, 0 2px 4px #000, 0 0 2px #000; }

@@ -99,3 +99,9 @@ Collages from public-domain photos on Wikimedia Commons (Library of Congress: Ha
 - x_bowler2 ("Oscar" of Waldorf Astoria LCCN2016848257), x_bowlercoat (Eliodoro Yañez, LOC), x_cop2 sleeve, p_gloves (Hallwylska museet 85841, CC0): The Cleaner
 - x_flatcap ("Oude mannen op Waterlooplein brengen dronk uit", Nationaal Archief, CC0), x_belted (soldier in belted mackinaw, WWI portrait), x_raincoat sleeve, p_lamp (kerosene lamp, CC0): The Torch
 - x_bowlerhead (John Philip Bagwell), x_furcoat (Italo Balbo), x_cop2 and x_overcoat sleeves and legs, p_knux (brass knuckles, CC0): Loan shark's collector
+
+## Random events (Dec 22, 2026)
+Free Adobe Stock photos, cropped, greyed and darkened by game/tools/art/events.py into art/game/events/<id>.webp (720x540):
+hearse 660896951, shells 520811430, wallet 1244569974, photographer 692474447, doctors-bag 116805293, burning-car 142532995, wedding 303788568, put-away 404044371,
+flood 474864578, barber 245333568, runner 240441892, newsman 603391786, laundry 1665024760, police-car 123621014, soup 314028987, same-man 537218668.
+The map pin, art/game/map/print-event.webp: 478173158.

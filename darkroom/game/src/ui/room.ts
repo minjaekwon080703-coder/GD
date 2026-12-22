@@ -373,7 +373,8 @@ export function installRoom(stage: HTMLElement): void {
   async function pinTexture(el: HTMLElement): Promise<THREE.Texture> {
     const src = el.querySelector('img')?.getAttribute('src') ?? '';
     const down = el.classList.contains('down'), label = el.querySelector('em')?.textContent ?? '', name = el.querySelector('.nm')?.textContent ?? '';
-    const key = `${src}|${down}|${label}|${name}`;
+    const ev = !!el.querySelector('.q.ev');
+    const key = `${src}|${down}|${label}|${name}|${ev}`;
     let p = pinTex.get(key);
     if (!p) {
       p = (async () => {
@@ -382,6 +383,7 @@ export function installRoom(stage: HTMLElement): void {
         const im = await image(src);
         g.drawImage(im, 0, 0, 104, 77);
         if (down) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, 104, 77); g.fillStyle = '#c9c9c9'; g.font = font(44, "'Top Secret'"); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 52, 40); }
+        if (ev) { g.fillStyle = '#f4eedd'; g.shadowColor = '#000'; g.shadowBlur = 24; g.font = font(62, "'Top Secret'"); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 52, 41); g.fillText('?', 52, 41); g.shadowBlur = 0; } // a random event
         if (name) { g.fillStyle = '#1b1b1b'; g.font = font(14, "'28 Days Later'"); g.textAlign = 'center'; g.textBaseline = 'middle'; wrap(g, name, 52, 38, 92, 15); }
         // the pin head
         const r = g.createRadialGradient(50, 3, 0.5, 52, 5, 5); r.addColorStop(0, '#9a9a9a'); r.addColorStop(1, '#222'); g.fillStyle = r; g.beginPath(); g.arc(52, 5, 4.5, 0, Math.PI * 2); g.fill();
@@ -573,10 +575,10 @@ export function installRoom(stage: HTMLElement): void {
     }
     // wounds and coffee, when there are any: slips under the notebook
     let z = 1.9;
-    for (const word of ['WOUNDS', 'COFFEE']) {
+    for (const word of ['WOUNDS', 'NERVE UP', 'FREE WALKS', 'FOLLOWED']) {
       const n = find(word); if (!n) continue;
       const lie = n.e.classList.contains('lie');
-      const m = lay(paper([n.t], 1.25, 0.32, { size: 0.22, desk: true, bg: lie ? '#8c2a26' : undefined, ink: lie ? '#e8e2d6' : undefined }), 1.25, 0.32, L + 1.25, z, 2); out.push(m);
+      const m = lay(paper([n.t], 1.25, 0.32, { size: 0.22, desk: true, bg: lie ? '#8c2a26' : undefined, ink: lie ? '#e8e2d6' : undefined }), 1.25, 0.32, L + 1.12, z, 2, 0.06); out.push(m); // over the matchbook, so its corner never hides the number
       hit.push({ el: n.e, obj: m, w: 1.25, h: 0.32, up: -1 }); z += 0.38;
     }
 

@@ -1,5 +1,6 @@
 // The notebook: every event of a fight written out as a line, odds rolls included.
 import { TRICKS } from './fxsyms';
+import { RELIC } from '../data/relics';
 import { CARDS } from '../data/cards';
 import { SEALED_FACTS } from '../data/pruitt-night';
 import { plainWords } from '../data/simplify';
@@ -50,6 +51,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'joined': return { kind: 'bad', text: `${ev.name} joins the fight` };
     case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };
     case 'keepsake': return { kind: 'you', text: `You use the ${ev.id}` };
+    case 'relic': return { kind: 'you', text: `Exhibit: ${RELIC[ev.id]?.name ?? ev.id}` };
     case 'note': return { kind: 'them', text: ev.text };
     case 'stance': return { kind: 'you', text: ev.s === 'lean' ? 'You lean in.' : ev.s === 'stand' ? 'You stand up.' : 'You sit back.' };
     case 'remember': return { kind: ev.who === 'them' ? 'them' : 'you', text: ev.who === 'them' ? `“${ev.text}”` : ev.text };

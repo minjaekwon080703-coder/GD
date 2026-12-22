@@ -270,6 +270,7 @@ function cardHtml0(v: CardV, seed: number, inHand: boolean): string {
   if (v.dirty) h += '<img class="cd-stain" src="game/cards/dirty-low.webp" alt="">';
   if (v.junk) {
     for (const p of [[118, 52, 22, 13, 24], [26, 176, 15, 10, -31], [140, 188, 12, 8, 12], [86, 30, 9, 6, -8], [150, 244, 17, 9, 40]]) {
+      if (v.art && p[1]! > 60) continue; // the bad cards say what they do: nothing torn over the picture or the words
       h += `<div class="cd-scr" style="left:${p[0]}px;top:${p[1]}px;width:${p[2]}px;height:${p[3]}px;transform:rotate(${p[4]}deg)"></div>`;
     }
   }
