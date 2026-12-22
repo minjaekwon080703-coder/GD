@@ -73,10 +73,12 @@ export const FIGHT = {
   lostNightHp: 0.55, // Dec 22, The lost night (John, once a run): the share of his health the man still has ...
   lostNightEdge: 3, // ... and how much harder each of his hits lands
   calmKept: 0.5, // Pruitt (Dec 22, his build): the share of the Calm he didn't use that is still there next turn (all of it with Continuance)
-  tableLines: 1.25, // Pruitt: his line cards deal this much across the table
+  pruittTimed: 2, // ... and since he wins slowly, a man against the clock gives him this many turns more
+  tableLines: 1.5, // Pruitt: his line cards deal this much across the table
   noraPrice: 0.75, // Nora: stop prices (she knows what everything is worth), rounded down, never under $1
-  streetLines: 2 / 3, // No good in a street fight: line cards deal this much there (was 1/2; balance bot, Dec 11)
-  blackjackTurns: 3, // Coyle's blackjack: street lines at full damage for this many turns
+  streetLines: 1, // Pruitt's line cards at full strength in the street too (was 2/3; his protection is what makes him slow now, Dec 22)
+  blackjackTurns: 3, // Coyle's blackjack: street lines hit harder for this many turns ...
+  blackjackLines: 1.5, // ... this much
   aspirinBottle: 2, // Nerve from the aspirin bottle
   deaconsEnvelope: 5, // Deacon column the Deacon's envelope adds
   slipHeat: 1, // Slip out the back

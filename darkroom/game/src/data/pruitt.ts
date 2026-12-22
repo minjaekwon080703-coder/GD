@@ -72,7 +72,7 @@ const START = fam('plain', [
   { name: 'Where were you?', p: 'start', cost: 1, type: 'calm', line: 'foundation', fx: [open(), calm(3)], text: `Open a line. Prevent ${T(3)} minutes` },
   { name: "Isn't it true", p: 'start', cost: 1, type: SP, line: 'leading', fx: [step(), dmg(3)], text: `+1 step. ${T(3)} damage` },
   { name: 'Yes or no?', p: 'start', cost: 1, type: SP, line: 'question', fx: [close(5, 3)], text: `Close the line: ${T(5)} damage, +${T(3)} per step` },
-  { name: 'Hat in hand', p: 'start', cost: 1, type: 'calm', fx: [calm(6)], text: `Prevent ${T(6)} minutes` },
+  { name: 'Hat in hand', p: 'start', cost: 1, type: 'calm', fx: [calm(8)], text: `Prevent ${T(8)} minutes` },
   { name: 'Objection!', id: 'p-objection-start', p: 'start', cost: 1, type: 'objection', ob: 'attack', fx: [shield(8)], text: `Set. Springs on an attack: prevent up to ${T(8)} of it` },
   { name: "The friend's envelope", p: 'start', cost: 0, type: 'calm', bill: 'friend', fx: [fees(0, 2), draw(1)], text: '+2 Friend. Draw 1' },
   { name: 'The defense rests', p: 'start', cost: 1, type: SP, fx: [dmg(0, { per: per('calmNow', 1) }), { k: 'draw', n: [0, 1] }], text: 'Damage equal to your Calm. You keep the Calm{|. Draw 1}' },
@@ -208,5 +208,5 @@ export const PRUITT_ALL: readonly CardDef[] = [...START, ...PRUITT_REWARDS, ...R
 /** Pruitt's 12-card starting deck. */
 export const PRUITT_STARTING_DECK: readonly string[] = [
   ...Array(2).fill(pruittId('Where were you?')), ...Array(2).fill(pruittId("Isn't it true")), ...Array(2).fill(pruittId('Yes or no?')),
-  pruittId('Hat in hand'), pruittId('Hat in hand'), pruittId('The defense rests'), pruittId('Duck'), 'p-objection-start', pruittId("The friend's envelope"),
+  pruittId('Hat in hand'), pruittId('The defense rests'), pruittId('The defense rests'), pruittId('Cease and desist'), 'p-objection-start', pruittId("The friend's envelope"),
 ];

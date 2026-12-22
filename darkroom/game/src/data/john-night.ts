@@ -3,7 +3,7 @@ import type { ItemDef, KeepsakeDef, StopKind } from './night';
 import { KESSLER_ROUTE, type RouteStop } from './ray-night';
 
 export const JOHN = {
-  drinkStart: 2, // the tank sobers everyone to 2
+  drinkStart: 4, // the tank sobers everyone, but not all the way: one more and he is drunk (was 2; balance bot, Dec 22)
   barDrink: 3, // a drink at the pub (Charlie's bar fills the flask too)
   barPrice: 1,
   hourDrop: 1, // Drink falls by 1 for every hour on the map

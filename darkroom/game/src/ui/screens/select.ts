@@ -40,7 +40,7 @@ export const DOSSIER: Record<Hero['id'], { good: string; bad: string; plays: str
   },
   pruitt: {
     good: 'Outlasting them. Half of the Calm he does not use stays with him, and some cards hit as hard as his Calm.',
-    bad: 'Speed. In the street his lines deal only two thirds, so his fights run long.',
+    bad: 'Speed. His fights run long, and the men who bolt often get away.',
     plays: 'Soften their hits, stack Calm, then rest the case. Lines and the record still win the table.',
   },
 };

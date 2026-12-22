@@ -61,7 +61,7 @@ export const PRUITT_KEEPSAKES: KeepsakeDef[] = [
   { id: 'visitors-pass', name: "Abrams's visitor's pass", effect: '', text: 'Once a night, a line with no steps still gets a fact.' },
   { id: 'loupe', name: "Moreau's loupe", effect: '', text: 'Leading cards deal 2 more.' },
   { id: 'calling-card', name: "Vivian's calling card", effect: '', text: 'Walking a witness to the pier takes no extra time.' },
-  { id: 'blackjack', name: "Coyle's blackjack", effect: '', text: 'In a street fight, lines deal full damage for the first 3 turns.' },
+  { id: 'blackjack', name: "Coyle's blackjack", effect: '', text: 'In a street fight, lines deal half again the damage for the first 3 turns.' },
 ];
 export const PRUITT_PAWN_KEEPSAKES = ['law-ring', 'spectacles'];
 /** The pickup lines (Script, section 5). */

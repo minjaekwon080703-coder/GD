@@ -224,6 +224,6 @@ export const JOHN_ALL: readonly CardDef[] = [...START, ...PRINTINGS, ...RETIRED,
 
 /** John's 12-card starting deck (sober ids). */
 export const JOHN_STARTING_DECK: readonly string[] = [
-  ...Array(5).fill(johnId('Haymaker')), johnId('Talk it out'), johnId('Talk it out'),
-  johnId('Duck'), johnId('Duck'), johnId('Swig'), johnId('Saw it happen'), johnId('Napkin note'),
+  ...Array(4).fill(johnId('Haymaker')), johnId('Bleed for it'), johnId('Talk it out'), johnId('Talk it out'),
+  johnId('Duck'), johnId('One more'), johnId('Swig'), johnId('Saw it happen'), johnId('Napkin note'),
 ];

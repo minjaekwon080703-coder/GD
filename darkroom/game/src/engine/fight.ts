@@ -207,7 +207,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     if (s.gossip) suspect.seen = 2;
   }
   if (enc.type === 'timed') {
-    f.lawyerIn = enc.turns ?? FIGHT.timedTurns; f.bolting = true; f.timed = true;
+    f.lawyerIn = (enc.turns ?? FIGHT.timedTurns) + (f.hero === 'pruitt' && FIGHT.calmKept ? FIGHT.pruittTimed : 0); f.bolting = true; f.timed = true;
     events.push({ t: 'note', text: `Against the clock: beat ${f.enemies[0]!.name} within ${f.lawyerIn} turns or he gets away.` });
   }
   if (enc.type === 'witness' && enc.witness) {
@@ -1814,8 +1814,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
   if (f.hero === 'pruitt' && ctx.card.uid !== -2) {
     const line = CARDS[ctx.card.id]?.line;
     if (line === 'leading' && f.keepsakes.includes('loupe')) n += 2; // Moreau's loupe
-    // No good in a street fight: line cards deal two thirds (FIGHT.streetLines) (Coyle's blackjack: full for the first 3 turns).
-    if (line && f.kind === 'street' && !(f.blackjack && f.turn <= FIGHT.blackjackTurns)) n = Math.floor(n * FIGHT.streetLines);
+    // In the street line cards deal FIGHT.streetLines of their damage (Coyle's blackjack: half again as much for the first 3 turns).
+    if (line && f.kind === 'street') n = Math.floor(n * (f.blackjack && f.turn <= FIGHT.blackjackTurns ? FIGHT.blackjackLines : FIGHT.streetLines));
     // His strength, the other side of it (playtest round 3): across the table his lines land a quarter harder.
     if (line && f.kind === 'interrogation') n = Math.ceil(n * FIGHT.tableLines);
   }

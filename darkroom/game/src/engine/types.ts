@@ -837,7 +837,7 @@ export interface Fight {
   /** Abrams's visitor's pass: once a night, a line with no steps still gets a fact. */
   passReady?: boolean;
   passUsed?: boolean;
-  /** Coyle's blackjack: street lines at full damage for the first 3 turns. */
+  /** Coyle's blackjack: street lines deal half again as much for the first 3 turns. */
   blackjack?: boolean;
   /** Know your rights: a uniform turns up when this reaches 0. */
   uniformIn?: number;
