@@ -75,6 +75,9 @@ export const NIGHT = {
   leadGap: 5, // Dec 17 (longer runs): 5, so the killer is pinned around loop 6 (was 4, loop 5). Moreau: the clue comes from a break this many loops after the first. Retuned Dec 13 with the one-interrogation-a-night cap:
   // only the Means holder needs the second break now (Moreau, or Whitcomb in the shuffle's second set-up); the Opportunity comes at once.
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
+  // Exhibits stay for the whole case, so the later nights push back harder (Dec 22): this share more Grit and Composure
+  // for each loop past the first, on top of FIGHT.loopScale. Kessler only.
+  relicTough: 0.12,
   loopLimit: 9, // Dec 17: 9 loops (was 7): the ninth night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
   shawMemories: 7, // the most remembered moves he keeps (one a night)

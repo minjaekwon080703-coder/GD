@@ -1,6 +1,7 @@
 // One night: the clock, the map, Heat, cash, the deck, keepsakes, items, stops and Moreau.
 // Pure rules: stepNight(night, action) returns the new night and what happened. No screen code here.
 
+import { RELIC, RELIC_N, RELICS, relicsFor, type RelicKind } from '../data/relics';
 import { CAT_DEALS, LIFE, SCRAP_LINE, type Mark } from '../data/life';
 import { CAT, CAT_CHAPEL, CAT_FOLLOW, CAT_MATCH, CAT_STASH_LINE, CAT_TIP } from '../data/cat';
 import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_DECK } from '../data/cards';
@@ -131,6 +132,11 @@ export interface Run {
   unlocked?: string[];
   /** The unlocked keepsake he carries from 10:00, picked at the office shelf. */
   carry?: string;
+  /** Exhibits (data/relics.ts): every one he has found, in order, kept for the whole case. The night's own list is n.relics. */
+  relics?: string[];
+  /** Street fights won over the case (every third drops an exhibit), and the bosses whose three have been laid out. */
+  relicWins?: number;
+  relicBosses?: string[];
   /** Kessler's keepsakes at 6:00: all back in his coat at 10:00 the next night (Dec 18, NIGHT.keepKeepsakes). */
   coat?: string[];
   /** Story bits that play once a game: the lighter-and-matchbook question, Lean on him left at the chapel. */
@@ -337,6 +343,7 @@ function koSleep(n: Night): number {
   if (owedOnce(n, 'watch')) { say(n, 'good', `${OWED.watch!.name}: a cab at the curb before you hit the ground. No time lost.`); return 0; }
   // round 3: a knockout costs more (and enemies hit a little softer): you also carry the beating, a Wound in the deck
   if (FIGHT.knockoutWound) { n.deck.push({ uid: n.nextUid++, id: 'wound' }); say(n, 'bad', 'The pavement leaves its mark: a Wound in your deck.'); }
+  if (holds(n, 'hotel-key')) return Math.max(0, FIGHT.knockoutSleep - RELIC_N.hotelMinutes);
   return FIGHT.knockoutSleep;
 }
 const koText = (m: number): string => (m ? `You come to ${m} minutes later` : 'You come to at once');
@@ -522,6 +529,8 @@ export interface StopState {
   upgrades: number;
   cards: Offer[];
   keepsakes: (string | null)[];
+  /** The one exhibit on the pawn shop's shelf (null once bought). */
+  relic?: string | null;
   sold: string[];
   moreau: boolean;
   /** The other suspects who are here right now. */
@@ -599,6 +608,13 @@ export interface Night {
   deck: CardInst[];
   nextUid: number;
   keepsakes: string[];
+  /** Exhibits he carries, in the order found (missing in saves from before Dec 22). */
+  relics?: string[];
+  /** How far along the counting ones are, and whether the wedding ring has saved him tonight. */
+  relicN?: Record<string, number>;
+  ringUsed?: boolean;
+  /** A boss went down: three exhibits on the ground, take one (stays until it is picked). */
+  relicPick?: { boss: string; ids: string[] };
   items: string[];
   map: NightMap;
   /** Row 0 is the start, before the first row. */
@@ -698,6 +714,8 @@ export type NightAction =
   | { t: 'take'; i: number }
   /** On the reward screen, instead of a card: upgrade one card in the deck, or cut one out. */
   | { t: 'cut'; id: string }
+  /** Take one of the three exhibits a boss left. */
+  | { t: 'relicPick'; id: string }
   | { t: 'stop'; do: string; i?: number; uid?: number; id?: string; trade?: string }
   | { t: 'leave' }
   | { t: 'item'; id: string }
@@ -752,7 +770,49 @@ export const hot = (n: Night): boolean => !heat5For(n.run.hero) && n.heat >= NIG
 /** The top of the Heat meter: 5 pips for Kessler (simplify #19), 10 before. */
 export const heatMax = (n: Night): number => (heat5For(n.run.hero) ? HEAT5.max : NIGHT.heatMax);
 /** A shop price: $2 more at Heat 7 or higher. */
-export const price = (n: Night, base: number): number => Math.max(1, Math.floor((base + (hot(n) ? NIGHT.hotPriceExtra : 0) + ruleSum(n.run, 'prices')) * (n.run.hero === 'nora' ? FIGHT.noraPrice : 1)));
+export const price = (n: Night, base: number): number => Math.max(1, Math.floor((base + (hot(n) ? NIGHT.hotPriceExtra : 0) + ruleSum(n.run, 'prices') - (holds(n, 'pawn-ticket') && n.mode.m === 'stop' && n.mode.s.kind === 'pawn' ? RELIC_N.pawnOff : 0)) * (n.run.hero === 'nora' ? FIGHT.noraPrice : 1)));
+
+// ---------- exhibits (data/relics.ts) ----------
+/** Does he carry this exhibit tonight? */
+export const holds = (n: Night, id: string): boolean => !!n.relics?.includes(id);
+/** The exhibits he hasn't found yet. */
+const relicsLeft = (n: Night, kind: RelicKind): string[] => RELICS.filter((r) => r.kind === kind && !holds(n, r.id)).map((r) => r.id);
+/** Hand him an exhibit: this one, or a random ordinary one he hasn't found (rolled from the night). Returns the id, or null
+ *  when there is none to give (he has it already, he has them all, or it isn't Kessler). */
+export function giveRelic(n: Night, id?: string): string | null {
+  if (!relicsFor(n.run.hero)) return null;
+  const left = id === undefined ? relicsLeft(n, 'plain') : [];
+  const got = id ?? (left.length ? left[int(n, 0, left.length - 1)]! : undefined);
+  if (!got || !RELIC[got] || holds(n, got)) return null;
+  (n.relics ??= []).push(got);
+  if (got === 'wanted-poster') n.heat = Math.max(n.heat, heatFloor(n));
+  say(n, 'good', `An exhibit: ${RELIC[got]!.name}. ${RELIC[got]!.text}${RELIC[got]!.catch ? ` ${RELIC[got]!.catch}` : ''}`);
+  return got;
+}
+/** Take one away (a trade). True if he had it. */
+export function takeRelic(n: Night, id: string): boolean {
+  if (!holds(n, id)) return false;
+  n.relics = n.relics!.filter((r) => r !== id);
+  if (n.relicN) delete n.relicN[id];
+  return true;
+}
+/** The wanted poster keeps Heat from dropping under this. */
+const heatFloor = (n: Night): number => (holds(n, 'wanted-poster') ? RELIC_N.posterHeat : 0);
+/** A street fight won: every third one over the case, something falls out of their pockets. */
+function relicDrop(n: Night): void {
+  if (!relicsFor(n.run.hero)) return;
+  n.run.relicWins = (n.run.relicWins ?? 0) + 1;
+  if (n.run.relicWins % RELIC_N.dropEvery === 0) giveRelic(n);
+}
+/** A boss beaten for the first time in the case lays out three; ordinary ones fill in when the boss ones run short. */
+function relicBoss(n: Night, boss: string): void {
+  if (!relicsFor(n.run.hero) || n.run.relicBosses?.includes(boss)) return;
+  (n.run.relicBosses ??= []).push(boss);
+  let ids: string[];
+  [ids, n.rng] = shuffle(n.rng, relicsLeft(n, 'boss'));
+  if (ids.length < RELIC_N.bossChoice) { const [more, rng] = shuffle(n.rng, relicsLeft(n, 'plain')); n.rng = rng; ids.push(...more); }
+  if (ids.length) n.relicPick = { boss, ids: ids.slice(0, RELIC_N.bossChoice) };
+}
 
 /** Is this suspect at this place right now? The stage of their schedule, or -1. */
 export function suspectAt(n: Night, id: SuspectId, place: StopKind, clock = n.clock): number {
@@ -803,6 +863,8 @@ export function walkOptions(n: Night): WalkOption[] {
     let minutes = crossed > 0 ? crossed * (NIGHT.walkCross + (n.weather === 'rain' ? NIGHT.rainCross : 0) + ruleSum(n.run, 'cross')) + fire : NIGHT.walkLane;
     // Dec 18: the far column (Market street on a wide row) is an hour's walk from any other lane
     if (lane === 'market' && n.map.wide && n.lane !== 'market') minutes = Math.max(minutes, NIGHT.farMinutes);
+    if (crossed > 0 && holds(n, 'compass')) minutes = Math.max(NIGHT.walkLane, minutes - RELIC_N.mapMinutes);
+    if (holds(n, 'dead-mans-shoes')) minutes += RELIC_N.shoesMinutes;
     // the ferry is a loop 3 unlock (Dec 13): before that it doesn't run
     const free = crossed > 0 && n.run.loop >= FERRY_FROM && ((!!n.nora && n.keepsakes.includes('ferry-timetable') && !n.ferryUsed) // Nora's ferry timetable
       || (owes(n.run, 'ferry') && !n.owedUsed?.includes('ferry'))); // Gus's ferry, once a night
@@ -851,6 +913,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] })), ...(run.drawer?.card ? [{ id: run.drawer.card, up: false }] : [])].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + (run.drawer?.card ? 1 : 0) + 1,
     keepsakes: keepsKeepsakes(run) && run.coat ? [...run.coat] : [run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter'], items: [],
+    ...(relicsFor(run.hero) && run.relics?.length ? { relics: [...run.relics] } : {}),
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
     suspects: { vivian: { minStage: 0, warned: false, broken: false }, whitcomb: { minStage: 0, warned: false, broken: false }, deacon: { minStage: 0, warned: false, broken: false }, nobody: { minStage: 0, warned: false, broken: false } },
@@ -930,6 +993,7 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (lifeOn(run, 'catDoor') && CAT.on && nextFloat(seedRng(`${seed}/catdoor${run.loop}`))[0] < LIFE.catDoorOdds) {
     n.catDoor = 'open'; n.catDeals = shuffle(seedRng(`${seed}/catdeals${run.loop}`), CAT_DEALS.map((d) => d.id))[0].slice(0, 2);
   }
+  n.heat = Math.max(n.heat, heatFloor(n)); // the wanted poster
   say(n, 'head', `Loop ${run.loop}. Seed ${seed}.`);
   say(n, 'roll', `Tonight's map: ${map.split[0] < 0 ? 'three lanes all night; ' : `the Market splits off on rows ${map.split[0]} to ${map.split[1]}; the swing bridge is rows ${map.bridge[0]} and ${map.bridge[1]}; `}` +
     `chokepoints on rows ${map.chokes.join(', ')} (the Flashback is on row ${map.flashback}); the studio on rows ${map.studio.join(', ')}; the pub on rows ${map.pub.join(', ')}; the hotel bar on ${map.places.hotel.join(', ')}; the Courier on ${map.places.courier.join(', ')}; the jazz club on ${map.places.jazz.join(', ')}; the chapel on ${map.places.chapel.join(', ')}.`);
@@ -945,6 +1009,9 @@ export function nextNight(n: Night, seed: string): Night {
     const mark: Mark = n.lostTo ? { loop: n.run.loop, k: 'pin', what: n.lostTo } : n.ashCard ? { loop: n.run.loop, k: 'ash', what: n.ashCard } : { loop: n.run.loop, k: 'bottle' };
     run.marks = [...(n.run.marks ?? []), mark].slice(-LIFE.marksMax);
   }
+  run.relics = [...(n.relics ?? [])]; // exhibits stay for the whole case (the person, Dec 22)
+  if (n.relicPick && !run.relics.includes(n.relicPick.ids[0]!)) run.relics.push(n.relicPick.ids[0]!); // six o'clock came before he could choose: the first one is in his pocket
+  if (!run.relics.length) delete run.relics;
   if (keepsKeepsakes(run)) run.coat = [...n.keepsakes]; // what he has at 6:00 is in his coat at 10:00 (a traded-away lighter stays gone)
   // Shaw remembers: tonight's most-played card becomes one of his moves (one a night, stacking).
   const best = mostPlayed(n);
@@ -1133,7 +1200,7 @@ function addHeat(n: Night, d: number, why: string): void {
   d = heatStep(d, h5); // simplify #19: the 0-5 meter moves half as far
   if (d > 0 && h5 && laddered(n.run.hero) && n.run.loop <= 1) return; // and nothing raises it on loop 1
   if (d > 0 && n.boon?.quiet) { n.boon.quiet--; say(n, 'good', `${why}: Heat would rise, but you are lying low.`); return; } // the Lie low deal
-  n.heat = Math.max(0, Math.min(heatMax(n), n.heat + d));
+  n.heat = Math.max(heatFloor(n), Math.min(heatMax(n), n.heat + d));
   if (n.heat !== before) say(n, d > 0 ? 'bad' : 'good', `${why}: Heat ${d > 0 ? '+' : ''}${n.heat - before} (now ${n.heat}).`);
 }
 function addCard(n: Night, id: string, up = false): void {
@@ -1262,6 +1329,7 @@ function begin(n: Night, encounter: string, src: FightSource, stage = -1): Event
     extraHand: [], guiltTier: guiltTier(n.run.guilt), ...(catTalks(n.run) ? { cat: true } : {}),
     ...(suspect ? { memories: Object.entries(LIE_MEMORIES).filter(([lie, id]) => lies.has(lie) && n.run.memories.includes(id)).map(([, id]) => id), warned, wordSpread } : {}),
     ...(moreau ? { gossip: n.moreau.gossip } : {}),
+    ...(relicsFor(n.run.hero) ? { relics: n.relics ?? [], relicN: n.relicN ?? {}, ringUsed: !!n.ringUsed, tough: NIGHT.relicTough * (n.run.loop - 1) } : {}),
   };
   if (moreau) n.moreau.gossip = false;
   if (n.keepsakes.includes(CARGO_HOOK) && ENCOUNTERS[encounter]!.kind === 'street') setup.startEdge = 1;
@@ -1576,6 +1644,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const [mixed, rng] = shuffle(n.rng, forSale.filter((id) => !n.keepsakes.includes(id)));
     n.rng = rng;
     s.keepsakes = unlocked(n.run, 'keepsakeShop') ? mixed.slice(0, NIGHT.pawnKeepsakes) : []; // simplify part 5: keepsakes for sale from loop 2
+    if (relicsFor(n.run.hero) && unlocked(n.run, 'keepsakeShop')) { const left = relicsLeft(n, 'plain'); if (left.length) s.relic = left[int(n, 0, left.length - 1)]!; }
   }
   n.mode = { m: 'stop', s };
   rememberYou(n, s);
@@ -1646,6 +1715,13 @@ function endFight(n: Night): Event[] {
   n.clock += r.minutes;
   n.run.guilt += r.guilt;
   n.cash = f.cash;
+  if (f.relics) {
+    n.relicN = { ...f.relicN };
+    if (f.ringUsed) n.ringUsed = true;
+    if (r.outcome === 'won' && !r.paidOff && r.minutesLost === 0 && holds(n, 'wallet-photo')) { n.cash += RELIC_N.wallet; n.stats.cashEarned += RELIC_N.wallet; say(n, 'good', `Not a minute lost. The empty wallet: +$${RELIC_N.wallet}.`); }
+  }
+  if (r.outcome === 'won' && (mode.src === 'coyle' || mode.src === 'choirboy' || mode.src === 'shaw' || f.encounter === 'shaw-patrol')) relicBoss(n, f.encounter === 'shaw-patrol' ? 'shaw' : mode.src);
+  else if (r.reward && f.kind === 'street' && (mode.src === 'street' || mode.src === 'ambush' || mode.src === 'bar')) relicDrop(n);
   n.deck = n.deck.filter((c) => !r.removed.includes(c.uid));
   for (const c of r.newCards) {
     if (c.id === 'wound' && owedOnce(n, 'poorbox')) { say(n, 'good', `${OWED.poorbox!.name}: the Wound is struck out.`); continue; }
@@ -1916,10 +1992,10 @@ function endFight(n: Night): Event[] {
   if (r.outcome === 'won') n.stats.fightsWon++; else if (r.outcome !== 'dawn') n.stats.fightsLost++;
   if (r.outcome === 'knockedOut') { const ko = koSleep(n); n.clock += ko; say(n, 'bad', `Knocked out. ${koText(ko)}, with nothing.`); }
   if (r.reward) {
-    const cash = Math.round((mode.src === 'bar' ? NIGHT.barFightCash : int(n, NIGHT.streetCash[0], NIGHT.streetCash[1])) * ruleMul(n.run, 'streetCash'));
+    const cash = Math.round((mode.src === 'bar' ? NIGHT.barFightCash : int(n, NIGHT.streetCash[0], NIGHT.streetCash[1])) * ruleMul(n.run, 'streetCash') * (holds(n, 'blackthorn') ? 0 : 1));
     n.cash += cash;
     n.stats.cashEarned += cash;
-    say(n, 'good', `From their pockets: $${cash}.`);
+    say(n, cash ? 'good' : 'bad', cash ? `From their pockets: $${cash}.` : 'Nobody pays a man with a stick like that. No cash.');
     if ((mode.src === 'street' || mode.src === 'ambush') && unlocked(n.run, 'sides')) { // stray clues come with the side cases (loop 3)
       const [hit, roll, rng] = rollChance(n.rng, NIGHT.strayClueOdds); n.rng = rng;
       say(n, 'roll', `Stray clue: ${NIGHT.strayClueOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
@@ -3093,6 +3169,14 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
       s.note = n.pruitt ? PRUITT_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.ray ? RAY_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : n.nora ? NORA_KEEPSAKE_LINE[id] ?? `Bought: ${KEEPSAKE[id]!.name}.` : `Bought: ${KEEPSAKES.find((k) => k.id === id)!.name}.`;
       break;
     }
+    case 'pawn/relic': {
+      if (!s.relic) return 'Sold';
+      if (!spend(price(n, RELIC_N.price))) return 'Not enough cash';
+      pay();
+      s.note = `Bought: ${RELIC[s.relic]!.name}.`;
+      giveRelic(n, s.relic); s.relic = null;
+      break;
+    }
     case 'pawn/tip':
       if (s.sold.includes('tip')) return 'He has told you what he knows';
       // Nora pays for a tip with a page of the Deacon's books, not cash: it pulls her down.
@@ -3202,6 +3286,12 @@ export function stepNight(night: Night, action: NightAction): NightStep {
     return done();
   }
 
+  if (action.t === 'relicPick') {
+    if (!n.relicPick?.ids.includes(action.id)) return fail('Nothing to take');
+    n.relicPick = undefined;
+    giveRelic(n, action.id);
+    return done();
+  }
   if (action.t === 'cut') {
     // Four keepsakes and a fifth at your feet: one of the five is left behind for the night.
     if (!n.drop || n.mode.m === 'fight' || n.mode.m === 'over') return fail('Nothing to cut loose');

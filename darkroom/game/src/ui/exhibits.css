@@ -1,0 +1,43 @@
+/* Exhibits (Dec 22): the row of small objects, its own layer over the room and the screens, under the overlays */
+#exhibits { position: absolute; inset: 0; z-index: 41; pointer-events: none; }
+.ex-row { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-start; --ex: 44px; --gap: 5px; gap: 10px var(--gap); }
+.ex-row.mid { --ex: 36px; --gap: 4px; }
+.ex-row.small { --ex: 30px; --gap: 3px; }
+.ex-row.at-fight, .ex-row.at-grill { left: 340px; top: 108px; width: 240px; }
+.ex-row.at-grill { left: 316px; }
+.ex-row.at-map, .ex-row.at-stop { left: 300px; top: 8px; width: 800px; }
+.ex-row.at-reward { left: 24px; top: 118px; width: 250px; }
+.ex { position: relative; width: var(--ex); height: calc(var(--ex) + 8px); pointer-events: auto; }
+.ex img { width: var(--ex); height: var(--ex); object-fit: contain; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.85)); }
+.ex b, .ex i { position: absolute; bottom: -4px; min-width: 16px; padding: 1px 3px 0; box-sizing: border-box; font: 700 14px/16px 'Courier Prime', monospace; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.ex b { left: -2px; background: #e3d2a0; color: #17130c; rotate: -3deg; }
+.ex i { right: -4px; bottom: auto; top: -5px; background: #a3201b; color: #fff; font-style: normal; rotate: 3deg; }
+.ex-row.small .ex b, .ex-row.small .ex i { font-size: 12px; line-height: 13px; min-width: 13px; padding: 1px 2px 0; }
+.ex:hover { z-index: 3; scale: 1.18; }
+.ex.pulse { z-index: 4; animation: ex-pulse .9s var(--since, 0ms) ease-out both; }
+@keyframes ex-pulse {
+  0% { transform: none; filter: none; } 18% { transform: translateY(-8px) scale(1.7) rotate(-6deg); filter: drop-shadow(0 0 10px #ffe9a8) brightness(1.35); }
+  45% { transform: translateY(-4px) scale(1.45) rotate(4deg); filter: drop-shadow(0 0 8px #ffe9a8) brightness(1.2); } 100% { transform: none; filter: none; }
+}
+#tip span { white-space: pre-line; }
+
+/* the three a boss leaves on the ground */
+#ex-pick { position: absolute; inset: 0; z-index: 44; pointer-events: none; }
+.ex-pick { position: absolute; inset: 0; pointer-events: auto; background: rgba(8, 7, 6, .86); text-align: center; animation: ex-in .35s ease-out; }
+@keyframes ex-in { from { opacity: 0; } }
+.ex-pick h2 { margin: 70px 0 0; font: 400 46px/50px 'Top Secret', monospace; letter-spacing: 4px; color: #f1e6c8; }
+.ex-pick p { margin: 6px auto 26px; width: 860px; font: 21px/29px 'Courier Prime', monospace; color: #e6dfcf; }
+.ex-three { display: flex; justify-content: center; gap: 34px; }
+.ex-card { width: 290px; min-height: 380px; padding: 16px 20px 20px; border: 0; background: #e3d2a0; color: #17130c; cursor: pointer; display: flex; flex-direction: column; align-items: center; box-shadow: 0 14px 26px rgba(0,0,0,.8); transition: translate .16s ease-out; }
+.ex-card:hover, .ex-card:focus-visible { translate: 0 -10px; outline: 3px solid #f6ecd0; }
+.ex-card em { align-self: flex-start; font: 700 17px/20px 'Courier Prime', monospace; border: 2px solid #8a1a14; color: #8a1a14; padding: 3px 8px 0; }
+.ex-card img { width: 150px; height: 150px; object-fit: contain; margin: 10px 0 8px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.55)); }
+.ex-card strong { font: 700 23px/27px 'Courier Prime', monospace; margin-bottom: 8px; }
+.ex-card span { font: 700 19px/25px 'Courier Prime', monospace; }
+.ex-card .catch { margin-top: 8px; color: #8a1a14; }
+@media (prefers-reduced-motion: reduce) { .ex.pulse, .ex-pick { animation: none; } }
+
+/* under KEPT at dawn */
+.ex-kept { position: absolute; left: 700px; top: 372px; width: 540px; z-index: 3; pointer-events: none; display: flex; flex-wrap: wrap; gap: 4px 6px; justify-content: center; }
+.ex-kept img { object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,.8)); animation: ex-in .4s both; }
+.ex-kept b { width: 100%; text-align: center; font: 400 19px/24px 'Top Secret', monospace; color: #e0e0e0; animation: ex-in .5s 1.3s both; }

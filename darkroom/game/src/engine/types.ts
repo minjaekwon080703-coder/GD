@@ -640,6 +640,20 @@ export interface Fight {
 
   keepsakes: string[];
   usedKeepsakes: string[];
+  // ---- Exhibits (data/relics.ts): only set when he carries any ----
+  relics?: string[];
+  /** The counting ones (matchbox, bent nail): how far along, carried from fight to fight. */
+  relicN?: Record<string, number>;
+  /** The black glove, the dog tag and tonight's wedding ring have done their one thing. */
+  gloveUsed?: boolean; dogTagUsed?: boolean; ringUsed?: boolean;
+  /** Exhibits that do one thing a fight and have done it (spent bullet, marked ace, sewing kit). */
+  relicDone?: string[];
+  /** Nerve the key ring keeps, and an empty hand for the candle end. */
+  keptNerve?: number; emptyHand?: boolean;
+  /** Burned cards the ashtray has already answered. */
+  ashSeen?: number;
+  /** Kessler's later nights: opponents this much tougher (a share of their Grit or Composure). */
+  tough?: number;
   /** Cards taken out of the deck for good during this fight (a bandage on a Wound). */
   removed: number[];
 
@@ -820,6 +834,7 @@ export type Event =
   | { t: 'joined'; enemy: number; name: string }
   | { t: 'fled'; enemy: number }
   | { t: 'keepsake'; id: string }
+  | { t: 'relic'; id: string } // an exhibit did its thing
   | { t: 'note'; text: string }
   /** The black cat (Kessler): a paw on a card, a free Dirty card, or the Nerve it pays when you follow it. */
   | { t: 'cat'; text: string; uid?: number; paid?: boolean }

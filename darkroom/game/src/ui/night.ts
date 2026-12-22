@@ -1,5 +1,6 @@
 // The night on screen: the pin-board map, the stops, the reward pick and the dawn sheet.
 // It only builds HTML from a Night; every rule is in src/engine/night.ts.
+import { RELIC, RELIC_N } from '../data/relics';
 import { lifeData } from './screens/life';
 import { CAT_SCENE } from '../data/cat';
 import { catHtml, pawHtml } from './cat';
@@ -344,7 +345,9 @@ function stopBody(n: Night, s: StopState, u: NightUi): string {
         h += row(buy + trade, esc(k.text));
         if (u.trade === i) h += `<div class="row n-tradein"><span class="what">Hand over which one?</span>${n.keepsakes.map((own) => btn('n-stop', label(KEEPSAKE[own]?.name ?? own), ` data-do="keepsake" data-i="${i}" data-trade="${own}"`, 'tiny')).join('')}</div>`;
       });
-      h += `<div class="fine">You can carry ${keepsakeSlots(n)} keepsakes. You have ${n.keepsakes.length}.</div><h4>ODDS AND ENDS</h4>`;
+      h += `<div class="fine">You can carry ${keepsakeSlots(n)} keepsakes. You have ${n.keepsakes.length}.</div>`;
+      if (s.relic) h += `<h4>EXHIBIT</h4>${row(btn('n-stop', `${label(RELIC[s.relic]!.name)}  ${cost(RELIC_N.price)}`, ' data-do="relic"', n.cash < price(n, RELIC_N.price) ? 'off' : ''), esc(RELIC[s.relic]!.text))}`;
+      h += '<h4>ODDS AND ENDS</h4>';
       for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
         const sold = s.sold.includes(it.id);
         h += row(btn('n-stop', sold ? 'SOLD' : `${label(it.name)}  ${cost(it.price)}`, ` data-do="item" data-id="${it.id}"`, sold || n.cash < price(n, it.price) || n.items.length >= pocketsOf(n) ? 'off' : ''), esc(it.text));

@@ -24,7 +24,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 - **Kessler also starts every night with the lighter** (see Keepsakes).
 
 ### Keepsakes
-Keepsakes are like Spire's relics. **Kessler keeps his keepsakes from loop to loop (December 18, 2026): what he carries at 6:00 is back in his coat at 10:00** (the other heroes' still reset at dawn). **Kessler starts his first night with the lighter** (trade it away and it stays gone). The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
+**Kessler keeps his keepsakes from loop to loop (December 18, 2026): what he carries at 6:00 is back in his coat at 10:00** (the other heroes' still reset at dawn). **Kessler starts his first night with the lighter** (trade it away and it stays gone). The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
@@ -47,6 +47,61 @@ Keepsakes are like Spire's relics. **Kessler keeps his keepsakes from loop to lo
 | **Hymnal** | The Choirboy drops it | Once per fight, the last card you played this turn plays again, free (Dec 18; was: echoes prevent 2 minutes) |
 
 - The pocket watch and the notebook are sold at the pawn shop too.
+
+### Exhibits (December 22, 2026; Kessler)
+Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes**: a keepsake is one of four you choose to carry and mostly use by hand, once a fight. An exhibit works by itself, there is **no limit** on how many he carries, and he **keeps every one across dawns** (the person's pick). They are tagged Exhibit A, B, C... in the order found, in a row on screen in fights, on the map and at the stops; the ones that count show a red number, and one that goes off jumps and glows.
+
+- **Where from:** every **third street fight won** over the whole case drops one; the **pawn shop** has one for $25 each visit from loop 2; and the first time in a case that **Coyle, the Choirboy or Shaw** goes down, he lays out **three to pick one from** (boss exhibits: strong, with a catch).
+- **To match, later nights are tougher:** every opponent has 12% more Grit or Composure per loop after the first, on top of the usual growth (`NIGHT.relicTough`).
+- If 6:00 comes before he has picked a boss's exhibit, the first of the three is his.
+- Rules in `engine/fight.ts` and `engine/night.ts`, numbers in `data/relics.ts`, pictures in `art/game/exhibits`.
+
+| Exhibit | Effect |
+|---|---|
+| **Matchbox** | Every 8th Strike or Pressure you play hits twice as hard. |
+| **Bent nail** | Every 10th card you play gives 1 Nerve. |
+| **Loaded die** | Play 3 Strikes or Pressures in one turn: +1 Edge for the rest of the fight. |
+| **Telephone receiver** | Every 3rd turn, deal 8 damage to everyone. |
+| **Red handkerchief** | Everyone starts the fight Rattled for 2 turns. |
+| **Broken glasses** | Everyone starts the fight Off balance for 2 turns. |
+| **Cigar tin** | Start every fight with 8 Calm. |
+| **Umbrella** | Up to 6 unused Calm stays for your next turn. |
+| **Bus ticket** | Draw 2 more cards on your first turn. |
+| **Cold coffee** | +1 Nerve on your first turn. |
+| **Ring of keys** | 1 unspent Nerve carries over to your next turn. |
+| **Candle** | End a turn with an empty hand: draw 2 more next turn. |
+| **Dog tag** | The first time a hit costs you minutes in a fight, draw 2. |
+| **Empty bottle** | When someone goes down and others are still standing, gain 1 Nerve and draw 1. |
+| **Ashtray** | Whenever one of your cards burns or Fades, deal 4 damage to everyone. |
+| **Magnifying glass** | Whenever you catch a lie, draw 1. |
+| **Black gloves** | The first Dirty card you play each fight costs no Nerve and no minutes. Its Guilt still counts. |
+| **Empty wallet** | Win a fight without losing a minute: +$6. |
+| **Pawn ticket** | Everything at the pawn shop costs $3 less. |
+| **Wedding rings** | Once a night, the blow that would knock you out costs you nothing. |
+| **Handcuffs** | Every Evidence card you play also gives 3 Calm. |
+| **Spare bullets** | Your first Strike or Pressure each fight deals 8 more damage. |
+| **Pipe wrench** | Your cards deal 3 more damage to anyone Rattled or Off balance. |
+| **Marked aces** | The first card you play each fight that costs 2 Nerve or more is free. |
+| **Sewing kit** | The first Wound you would take each fight is stitched up on the spot. |
+| **Alarm clock** | On turn 4 of every fight, gain 2 Edge. |
+| **Rolled newspaper** | End a turn with no Calm: you get 5 Calm before they act. |
+| **Eight ball** | When someone goes down, everyone else takes 8 damage. |
+| **Love letters** | Suspects start every interrogation with 10% less Composure. |
+| **Brass compass** | Crossing to another lane takes 5 minutes less. |
+| **Hotel key** | When you are knocked out, you wake up 30 minutes sooner. |
+| **Film spool** | Whenever your discard pile is shuffled back into your draw pile, gain 1 Nerve. |
+| **Leather belt** | Every hit on you costs 1 minute less. |
+| **Chess knight** | End a turn without playing a Strike or a Pressure: +1 Nerve next turn. |
+| **Firecrackers** | Whenever you leave someone Rattled or Off balance, they also take 4 damage. |
+
+| Boss exhibit | Effect | Catch |
+|---|---|---|
+| **Blackthorn stick** | +1 Nerve every turn. | Street fights pay no cash. |
+| **Dead bulb** | +1 Nerve every turn. | In street fights you can’t see what they will do next. |
+| **Dead man’s shoes** | Draw 1 more card every turn. | Every walk takes 5 more minutes. |
+| **Wanted poster** | +2 Edge in every fight. | Heat can’t drop below 2. |
+| **Bottle of pills** | +1 Nerve every turn. | Every fight starts with a Wound in your draw pile. |
+| **Straight razor** | Your Strikes and Pressures deal 3 more damage. | Your Calm cards give 2 less Calm. |
 
 ### Reward card pool
 Cards you win or buy during a night, on top of the starting deck. **The card list is in Card pool.md.**

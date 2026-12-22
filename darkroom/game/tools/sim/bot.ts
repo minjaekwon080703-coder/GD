@@ -69,15 +69,15 @@ export function playFight(setup: Parameters<typeof playGreedy>[0]): FightResult 
 }
 /** Play every card in hand order, then end the turn. */
 function playPlain(setup: Parameters<typeof playGreedy>[0]): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}) }).state;
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}), ...(setup.relics ? { relics: setup.relics, relicN: {}, ringUsed: true, tough: setup.tough ?? 0 } : {}) }).state;
   for (let t = 0; t < 60 && f.phase === 'player'; t++) {
     for (const c of [...f.hand]) { if (f.phase !== 'player') break; const tgt = alive(f)[0]?.key; const r = stepFight(f, { t: 'play', uid: c.uid, ...(tgt !== undefined ? { target: tgt } : {}) } as FightAction); if (!r.error) f = r.state; }
     if (f.phase === 'player') f = stepFight(f, { t: 'end' }).state;
   }
   return fightResult(f);
 }
-function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number }; stance?: 'lean' | 'sit' | 'stand' }): FightResult {
-  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
+function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number }; stance?: 'lean' | 'sit' | 'stand'; relics?: string[]; tough?: number }): FightResult {
+  let f = startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}), ...(setup.relics ? { relics: setup.relics, relicN: {}, ringUsed: true, tough: setup.tough ?? 0 } : {}),
     ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
     ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
     ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 2, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
