@@ -37,7 +37,8 @@ export function chip(s: Sym, key: string, i = 0): string {
   const turn = [-3, 2, -1, 3, -2, 1][i % 6];
   const tip = `${s.name}${s.n !== undefined && s.n !== '' ? ` ${s.n}` : ''}. ${s.tip}`;
   return `<div class="chip${s.bad ? ' bad' : ''}${s.art ? ' pic' : ''}" data-sym="${esc(key)}" data-name="${esc(s.name)}" data-tick="sym:${esc(key)}" title="${esc(tip)}" aria-label="${esc(tip)}" style="rotate:${turn}deg">` +
-    (s.art ? `<img src="${s.art}" alt="">` : '') + glyph(s.id) + (s.n !== undefined && s.n !== '' ? `<b>${esc(s.n)}</b>` : '') + '</div>';
+    (s.art ? `<img src="${s.art}" alt="">` : '') + (s.art && s.id === 'steady' ? '' : glyph(s.id)) + // a habit is just its card's picture
+     (s.n !== undefined && s.n !== '' ? `<b>${esc(s.n)}</b>` : '') + '</div>';
 }
 export const chips = (list: Sym[], who: string, x: number, y: number, w: number): string =>
   (list.length ? `<div class="chips${list.length > 6 ? ' many' : ''}" style="left:${x}px;top:${y}px;width:${w}px">${list.map((s, i) => chip(s, `${who}:${s.id}:${s.name}`, i)).join('')}</div>` : '');
