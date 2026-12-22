@@ -1,8 +1,9 @@
 // Drawing one card. The game builds the whole frame; only the art window is a picture
 // (art/cards/card-<card id>.webp). A card without art shows an empty window.
+import { FIGHT } from '../data/tuning';
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
-import { cardCost, faceInst, grownOf, whyNot } from '../engine/fight';
+import { cardCost, faceInst, flashes, grownOf, whyNot } from '../engine/fight';
 import type { CardDef, CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
@@ -70,9 +71,11 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const junk = def.type === 'wound' || def.type === 'doubt';
   const cost = f ? cardCost(f, c0) : r.cost;
   const why = f ? whyNot(f, c0) : null;
+  // Dec 22: Ray's side with no use here is a flash, and says so.
+  const flash = !!f && flashes(f, def);
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
-  const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
+  const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : flash ? (f!.kind === 'street' ? `Flash the badge: prevent ${FIGHT.flash} minutes. It keeps the Chain going` : `A look at the other side: ${FIGHT.flash} damage. It keeps the Chain going`) : plainWords(def.text);
   // Dec 22: a card that grows says by how much (Sore spot, Needle him, Notches).
   const grown = f ? grownOf(f, c.id, c.uid) : c.grow ?? 0, price = [...dirtyPrice(def), ...(grown ? [`Now +${grown}`] : [])], text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
@@ -81,11 +84,11 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
     id: def.id, uid: c.uid, name: sit ? sit.name.charAt(0) + sit.name.slice(1).toLowerCase() : plainWords(def.name), cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
-    type: plainWords(negType(TYPE_NAME[f ? typeIn(def, f.kind) : def.type], !!f?.negative)), paper,
+    type: plainWords(negType(flash ? 'Flash' : TYPE_NAME[f ? typeIn(def, f.kind) : def.type], !!f?.negative)), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
-    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml: marked, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
+    tag: !flash && def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml: marked, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
     dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
-    usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
+    usable: f ? flash || worksIn(def, f.kind) : true, playable: why === null, why,
     art: def.sit ? pic(SIT_ART[def.sit]) : HAS_ART.has(def.id) ? pic(def.id) : COMBO_ART[def.id] ?? null,
     finish: c.finish ?? null,
     ...(def.hero === 'nora' ? { nora: { print: def.print ?? 'sepia', family: def.family, blackmail: def.blackmail ?? null, entry: !!def.kw?.entry } } : {}),

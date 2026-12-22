@@ -1,9 +1,10 @@
 // Which symbols to show (ui/symbols.ts draws them): what is on Kessler, what is on an opponent, and what a shown move
-// will do. Only for fights with the Dec 22 effects on (f.effects: Kessler, John, Pruitt); Ray and Nora keep their paper notes.
+// will do. Only for fights with the Dec 22 effects on (f.effects: all five heroes).
 import { CARDS } from '../data/cards';
 import { FIGHT } from '../data/tuning';
 import { plainWords } from '../data/simplify';
 import { resolveInst } from '../engine/cards';
+import { owedWorth } from '../engine/fight';
 import type { Enemy, Fight, Move, MoveFx, SigId, Trait } from '../engine/types';
 import { cardView } from './card';
 import { FACES } from '../data/faces';
@@ -75,6 +76,13 @@ export function onMe(f: Fight): Sym[] {
   if (f.edgeTurn) out.push({ id: 'edge', n: `+${f.edgeTurn}`, name: 'Edge this turn', tip: `Every hit you land does ${f.edgeTurn} more until you end your turn.` });
   // Pruitt, the survivor (Dec 22)
   if (f.gag) out.push({ id: 'cuffs', n: f.gag, name: 'Gag order', tip: `No hit costs you more than 1 minute, for ${turns(f.gag)}. After that, 1 less Nerve for a turn.` });
+  // Ray, the two-step (Dec 22): what he has built, and which side comes next
+  if (f.hero === 'ray' && FIGHT.chainSwitch) {
+    const bonus = f.standing.some((h) => 'flag' in h && h.flag === 'chainPer1') ? f.chain ?? 0 : Math.floor((f.chain ?? 0) / FIGHT.chainPer);
+    if (f.chain) out.push({ id: 'chain', n: f.chain, name: 'Chain', tip: `Every hit you land does ${bonus} more. It grows by 1 each time you change sides, and a hit that costs you minutes cuts it in half.` });
+    if (f.bothNext) out.push({ id: 'echo', name: 'Night court', tip: 'The next card you play this turn plays both of its sides.' });
+  }
+  if ((f.frozen ?? 0) >= f.turn && f.hero === 'nora') out.push({ id: 'steady', name: 'Frozen account', tip: `Nobody can wipe their marks, for ${turns(f.frozen! - f.turn + 1)}.` });
   if (f.edge) out.push({ id: 'edge', n: f.edge, name: 'Edge', tip: `Every hit you land does ${f.edge} more, all fight.` });
   if (f.cool) out.push({ id: 'cool', n: f.cool, name: 'Cool', tip: `Every Calm card prevents ${f.cool} more, all fight.` });
   if (f.strikesThisTurn) out.push({ id: 'strikes', n: f.strikesThisTurn, name: 'Strikes', tip: 'Strikes you have played this turn. Some cards count them.' });
@@ -90,8 +98,12 @@ export function onMe(f: Fight): Sym[] {
 }
 
 /** On him: under his Grit or Composure strip, or on his tag in a crowd. */
-export function onThem(b: Enemy): Sym[] {
+export function onThem(b: Enemy, f?: Fight): Sym[] {
   const out: Sym[] = [], s = b.statuses;
+  if (b.owed) {
+    const worth = f ? owedWorth(f) : 0, cover = b.owed * worth >= b.hp && worth > 0;
+    out.push({ id: 'owed', n: worth ? `${b.owed * worth}/${b.hp}` : b.owed, name: cover ? 'He folds this turn' : `Owes ${b.owed}`, tip: worth ? `${b.owed} mark${b.owed === 1 ? '' : 's'} at ${worth} each. ${cover ? 'That covers all he has left: end your turn and he folds.' : `When that reaches the ${b.hp} he has left, he folds at the end of his turn.`} A Wound from him wipes them.` : 'Marks in the ledger. Call them in.' });
+  }
   const rattled = s.dazed + s.sweating, off = s.winded + s.flustered;
   if (b.sig) { const [id, name, tip] = TRICKS[b.sig]; out.push({ id, name, tip, bad: true, n: b.sig === 'rhythm' ? `${b.sigN ?? 0}/${EFFECTS.rhythmEvery}` : '' }); }
   for (const t of b.traits) { const s0 = TRAIT_SYMS[t]; if (s0) out.push({ id: s0[0], name: s0[1], tip: s0[2], bad: true, ...(t === 'writesUp' ? { n: `${b.sigN ?? 0}/${FACES.reportAt}` } : t === 'keepsBooks' ? { n: b.sigN ?? 0 } : {}) }); }

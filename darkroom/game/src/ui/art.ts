@@ -119,6 +119,7 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   dockhand: { swing: 'swing' },
   // numbered moves (his remembered moves, his old self's denials and Dirty cards) are looked up as 'name-*'
   shaw: { stick: 'stick', grapple: 'grapple', charge: 'charge', 'mem-*': 'memory', 'by-the-book': 'e:badge' },
+  'shaw-lesson': { stick: 'stick' },
   'shaw-beat': { stick: 'stick', grapple: 'grapple', charge: 'charge', 'call-it-in': 'e:whistle' },
   'old-self-denial': { 'deny-*': 'deny', 'lean-in': 'leanin' },
   'old-self-anger': { jab: 'k:onetwo', 'lean-on': 'leanon', rough: 'k:haymaker', 'dirty-*': 'leanon' },

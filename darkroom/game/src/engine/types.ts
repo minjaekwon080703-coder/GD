@@ -54,6 +54,7 @@ export type Counter =
   | 'badgeTurn' | 'streetTurn' // ... this turn
   | 'preventedTurn' // minutes your Calm has prevented this turn
   | 'enemies' // opponents still standing
+  | 'switchTurn' // times he changed sides this turn (Dec 22)
   // Nora Malone (Card pool - Nora Malone.md):
   | 'owed' // Owed marks on the target
   | 'undertow' // her Undertow right now
@@ -89,6 +90,7 @@ export type Cond =
   | { atLeast: [Counter, number] }
   | { clammed: true } // the target has clammed up this fight (Ray)
   | { turned: true } // this card was turned over (Ray's Turnover)
+  | { switched: true } // this card is the other side from the one before (Ray, Dec 22)
   | { kind: FightKind }
   | { kesslerHurt: true } // Kessler already beat this opponent tonight (Ray's trail)
   | { below: [Counter, number] } // a counter is under a number (Nora: Undertow under 30)
@@ -98,6 +100,7 @@ export type Cond =
 export type Trigger = 'play' | 'burn' | 'junk' // Dec 22: a card played from the hand, a card Burned on your turn, an unplayable card drawn
   | 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
+  | 'switch' | 'switch1' | 'switch3' // Ray (Dec 22): every change of sides, the first of a turn, the third of a turn
   | 'bayTakes' | 'callIn' // Nora
   | 'note' // John: whenever he leaves a Note
   | 'drinkUp' // John: whenever his Drink goes up (The empties)
@@ -120,8 +123,8 @@ export type Flag =
   | 'nerveUp' // +n Nerve every turn
   // Ray:
   | 'chainOnBadge' // the first badge side each turn adds 1 Chain
-  | 'chainPer1' // Strikes deal +1 per Chain instead of per 2
-  | 'idleKeep' // ending a turn without a Strike doesn't break Chain
+  | 'chainPer1' // Strikes deal +1 per Chain instead of per 3
+  | 'idleKeep' // a hit takes only 1 Chain, not half (before Dec 22: a turn without a Strike doesn't break it)
   | 'cleanRecord' // badge sides add no Word
   | 'thirdBadgeFree' // every third badge side costs 0
   | 'streetPlus' // street sides deal +n
@@ -138,6 +141,9 @@ export type Flag =
   | 'compound' // at the start of each turn, +1 Owed if they owe 2 or more
   | 'kneeler' // at the start of each turn, if Undertow is under 30, prevent 2 minutes
   | 'lowTide' | 'bottomFeeder' | 'drownedLuck' // whenever the bay takes a card: prevent 3 / +1 Owed / draw 1
+  | 'judgement' // Dec 22: a mark is worth n more against what they have left
+  | 'nextOfKin' // Dec 22: when someone goes down, half of their marks move to the next one
+  | 'veil' // Dec 22: whenever Owed marks go on someone, prevent n minutes
   | 'doubleEntry' // your next Entry this turn puts 1 more
   // John:
   | 'dogHair' // Strikes deal +1 per 2 Drink (Hair of the dog)
@@ -230,7 +236,8 @@ export type Effect =
   | { k: 'nerveNext'; n: N } // +n Nerve next turn
   | { k: 'nextLieLess'; n: N } // the target's next lie blocks n less
   // Nora:
-  | { k: 'owe'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; all?: boolean; ifShown?: MoveKind[] } // put Owed marks on the target
+  | { k: 'owe'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; all?: boolean; ifShown?: MoveKind[]; times?: 'X' } // put Owed marks on the target
+  | { k: 'freeze'; n: N } // nobody's marks can be wiped for n turns (Frozen account)
   | { k: 'owedDouble'; cap: number } // double their Owed (up to +cap)
   | { k: 'callIn'; n: N; keep?: number | 'all'; plus?: { c: Counter; n: N; every?: number }; all?: boolean; cash?: number } // Blackmail: deal n per Owed mark, then remove them
   | { k: 'unowe'; n: number | 'all'; undertowPer?: number } // remove Owed marks (Let it go: -1 Undertow per mark)
@@ -242,6 +249,7 @@ export type Effect =
   | { k: 'discardToHand'; n: N } // the top n cards of your discard pile go to your hand
   | { k: 'discardToTop' } // the top card of your discard pile goes on top of your draw pile
   | { k: 'doubleNext' } // the next card you play this turn is played twice
+  | { k: 'bothNext' } // Ray: the next card you play this turn plays both of its sides (Night court)
   | { k: 'chainSpend' } // Ray: Chain drops to 0 (spent, not broken)
   | { k: 'goUnder' } // put the picked card from your hand under
   | { k: 'bringBack'; n: number } // bring back cards from under into your hand
@@ -295,6 +303,7 @@ export interface Keywords {
   believed?: boolean; // John: ignores Nobody believes a drunk
   sure?: boolean; // John: this note always lands (The last note)
   signed?: boolean; // John: next loop Kessler comes to this stop first (Signed John Doe)
+  follows?: boolean; // Ray: whenever he changes sides, it comes back from the discard pile to his hand (once a turn)
   returns?: boolean; // brings cards back to your hand: never brought back itself
   comeback?: boolean; // goes back to your hand after you play it (twice a turn at most)
 }
@@ -342,6 +351,8 @@ export interface CardDef {
   /** A badge side that doesn't add Word / doesn't clam the suspect up. */
   noWord?: boolean;
   noClam?: boolean;
+  /** Counts as whichever side he needs (Plain clothes). */
+  anySide?: boolean;
   /** A crossed-out side that can't be played (No badge tonight). */
   blank?: boolean;
   /** Only playable while the draw pile is empty (Last page). */
@@ -827,7 +838,13 @@ export interface Fight {
   medalUsed?: boolean;
   /** The pencil stub: this copy's two sides swap numbers for the fight. */
   swapped?: number[];
+  // Dec 22, his build (the two-step): the side of the last card played, whether this one switched, switches this turn,
+  // Night court waiting, loop 1 (no clamming up, no Word yet), and the once-a-run spar with his father.
+  lastSide?: Face | 'any'; switched?: boolean; switchTurn?: number; bothNext?: boolean; noWord?: boolean;
+  lesson?: boolean;
   // ---- Nora Malone (Card pool - Nora Malone.md) ----
+  /** Dec 22, her build: marks can't be wiped through this turn; loop 1 (the bay takes nothing yet); and the once-a-run High tide. */
+  frozen?: number; noBay?: boolean; highTide?: boolean;
   /** Her Undertow, 0 to 100 (carried from the night; the night takes back the change). */
   undertow?: number;
   undertowStart?: number;
@@ -972,6 +989,8 @@ export type Event =
   | { t: 'stance'; s: Stance }
   /** Ray: the held chain moved, a suspect clammed up, Word went up, a card turned over. */
   | { t: 'chain'; n: number; broke?: boolean }
+  | { t: 'switch'; to: Face }
+  | { t: 'flash'; face: Face; n: number }
   | { t: 'clam'; enemy: number }
   | { t: 'word'; n: number }
   | { t: 'turned'; uid: number }
@@ -979,6 +998,7 @@ export type Event =
   | { t: 'say'; who: string; text: string }
   /** Nora: Owed marks on an opponent changed; the Undertow moved; the bay took a card or gave one back. */
   | { t: 'owed'; enemy: number; n: number; wiped?: boolean }
+  | { t: 'fold'; enemy: number; half?: boolean }
   | { t: 'undertow'; n: number; now: number }
   | { t: 'bay'; uid: number; back?: boolean }
   /** John: Drink moved (the hand may flip); a card was left as a note. */

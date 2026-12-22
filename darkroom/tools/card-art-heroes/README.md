@@ -24,3 +24,5 @@ The 24 combo cards got their pictures from Wikimedia Commons photos (fetched in 
 ## John's and Pruitt's build cards (Dec 22)
 
 `python3 add_builds.py <photo folder>` appends 22 cards' tiles under the existing atlases (picks and crops are at the top of the script). The photos were already in the project: free Adobe Stock photos licensed for other art, and open-licence photos from other cards, redrawn in each man's own look. Copies: project files darkroom/hero-builds/photos/. Their rows in CREDITS.md and sources.json were added by hand, so add them to `credits.py` before running it again.
+
+`python3 add_nora_ray.py <photo folder>` does the same for Nora's 9 and Ray's 8 build cards, in the same photo folder. Eleven photos are free Adobe Stock, six are open-licence photos from other cards.

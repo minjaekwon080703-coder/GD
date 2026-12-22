@@ -11,7 +11,7 @@ import { REAL_STRENGTHS } from './setup';
 
 const J = johnId, P = pruittId;
 beforeEach(() => { Object.assign(FIGHT as Record<string, unknown>, REAL_STRENGTHS); });
-afterEach(() => { Object.assign(FIGHT as Record<string, unknown>, { rayStreet: 0, drunkDeal: 1, drunkTake: 1, calmKept: 0, tableLines: 1, noraPrice: 1 }); });
+afterEach(() => { Object.assign(FIGHT as Record<string, unknown>, { rayStreet: 0, drunkDeal: 1, drunkTake: 1, calmKept: 0, tableLines: 1, noraPrice: 1, owedWorth: 0, chainSwitch: false, chainPer: 2 }); });
 const tough = (f: Fight): Fight => tweak(f, (g) => { for (const e of g.enemies) { e.hp = 500; e.maxHp = 500; } g.nerve = 9; });
 const john = (cards: string[], o: Parameters<typeof begin>[0] = {}): Fight => hand(tough(begin({ hero: 'john', cards: [...JOHN_STARTING_DECK], keepsakes: [], ...o })), ...cards);
 const pruitt = (cards: string[], o: Parameters<typeof begin>[0] = {}): Fight => hand(tough(begin({ hero: 'pruitt', cards: [...PRUITT_STARTING_DECK], keepsakes: [], ...o })), ...cards);

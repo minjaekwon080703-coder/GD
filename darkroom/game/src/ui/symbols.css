@@ -1,8 +1,8 @@
 /* Fight effects as symbols (Dec 22, 2026): ui/symbols.ts. The sheet is a mask, so the ink is whatever color the text is. */
 :root { --symsheet: url(/game/symbols/sheet.webp); }
 .sym { display: inline-block; width: 1em; height: 1em; font-size: 34px; background: currentColor; vertical-align: middle; flex: none;
-  -webkit-mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 8em no-repeat;
-  mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 8em no-repeat; }
+  -webkit-mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em auto no-repeat;
+  mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em auto no-repeat; }
 
 .chips { position: absolute; display: flex; flex-wrap: wrap; gap: 6px; z-index: 6; }
 .chip { position: relative; width: 48px; height: 48px; display: grid; place-items: center; color: #141414; filter: drop-shadow(0 4px 4px rgba(0,0,0,.7)); transition: scale .13s ease-out; }

@@ -10,7 +10,7 @@ import { REAL_STRENGTHS } from './setup';
 import { SET } from './night-helpers';
 
 const tough = (f: ReturnType<typeof begin>) => tweak(f, (g) => { for (const e of g.enemies) { e.hp = 500; e.maxHp = 500; } });
-const OFF = { rayStreet: 0, drunkDeal: 1, drunkTake: 1, calmKept: 0, tableLines: 1, noraPrice: 1 };
+const OFF = { rayStreet: 0, drunkDeal: 1, drunkTake: 1, calmKept: 0, tableLines: 1, noraPrice: 1, owedWorth: 0, chainSwitch: false, chainPer: 2 };
 const on = () => Object.assign(FIGHT as Record<string, unknown>, REAL_STRENGTHS);
 afterEach(() => { Object.assign(FIGHT as Record<string, unknown>, OFF); });
 

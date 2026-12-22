@@ -39,13 +39,13 @@ export const SIMPLE = {
   shortTutor: true,
   /** Part 5: the unlock ladder (Kessler's game; the other heroes keep their own story beats). */
   ladder: true,
-  /** Dec 22: the fuller set of fight effects (data/effects.ts): Kessler, and John and Pruitt with their new builds. */
+  /** Dec 22: the fuller set of fight effects (data/effects.ts): Kessler, and the four others with their new builds. */
   effects: true,
-  /** Dec 22 (John, Pruitt): loop 1 is only their own rule; the second half of their meter comes on loop 2, the story chase on loop 3. */
+  /** Dec 22 (the four others): loop 1 is only their own rule; the second half of their meter comes on loop 2, the story chase on loop 3. */
   slowStart: true,
-  /** Dec 22 (John, Pruitt): one keepsake of their choice comes through the dawn with them (Kessler keeps them all). */
+  /** Dec 22 (the four others): one keepsake of their choice comes through the dawn with them (Kessler keeps them all). */
   oneKeepsake: true,
-  /** Dec 22: one fight a case that breaks their own rules (John: The lost night. Pruitt: The hearing). */
+  /** Dec 22: one fight a case that breaks their own rules (John: The lost night. Pruitt: The hearing. Nora: High tide. Ray: His father's lesson). */
   surprise: true,
 };
 
@@ -65,14 +65,14 @@ export const HEAT5 = { max: 5, perPip: 0.04 } as const;
 export const heatStep = (d: number, on = SIMPLE.heat5): number => (on ? Math.sign(d) * Math.ceil(Math.abs(d) / 2) : d);
 
 /** The heroes on the Dec 22 build (thread "Give each character a different build"): their own way to fight, plus the parts of
- *  Kessler's newer game that suit them. Nora and Ray wait until these two have been played. */
-export const rebuilt = (hero: Hero | undefined): boolean => hero === 'john' || hero === 'pruitt';
+ *  Kessler's newer game that suit them. */
+export const rebuilt = (hero: Hero | undefined): boolean => hero === 'john' || hero === 'pruitt' || hero === 'nora' || hero === 'ray';
 /** Effect symbols and the enemy effects behind them. */
 export const effectsFor = (hero: Hero | undefined): boolean => SIMPLE.effects && ((hero ?? 'kessler') === 'kessler' || rebuilt(hero));
 
-/** Heat 0 to 5 (#19): Kessler and Pruitt. John's cards count Heat up to 10, so he keeps the long meter; Nora and Ray wait. */
-export const heat5For = (hero: Hero | undefined): boolean => SIMPLE.heat5 && ((hero ?? 'kessler') === 'kessler' || hero === 'pruitt');
-/** The stop merges (#22): Kessler, John and Pruitt. Ray's and Nora's trails are still built on the diner and the quiet booth. */
+/** Heat 0 to 5 (#19): everyone but John, whose cards count Heat up to 10, so he keeps the long meter. */
+export const heat5For = (hero: Hero | undefined): boolean => SIMPLE.heat5 && ((hero ?? 'kessler') === 'kessler' || (rebuilt(hero) && hero !== 'john'));
+/** The stop merges (#22): all five. Ray's trail goes past the pawn shop instead of the diner (night.ts, rayRoute). */
 export const mergedStopsFor = (hero: Hero | undefined): boolean => (SIMPLE.dinerInPawn || SIMPLE.boothInPhone) && ((hero ?? 'kessler') === 'kessler' || rebuilt(hero));
 /** Is the unlock ladder on for this hero? */
 export const laddered = (hero: Hero | undefined): boolean => SIMPLE.ladder && (hero ?? 'kessler') === 'kessler';
@@ -110,10 +110,11 @@ export const FAVORS_KEPT = ['camera', 'watch', 'ferry', 'badge', 'letters', 'sto
 /** #47: the four tutorial lines kept. */
 export const TUTOR_KEPT = ['clock', 'goal', 'lens', 'memory', 'keep'] as const;
 
-/** The bosses keep their own places (the Choirboy at the gym) and can be tried again: Kessler, John and Pruitt. */
+/** The bosses keep their own places (the Choirboy at the gym) and can be tried again: all five. */
 export const bossPlaces = (hero: Hero | undefined): boolean => laddered(hero) || (SIMPLE.ladder && rebuilt(hero));
 
-/** John's and Pruitt's slow start: 'second' is the other half of their meter (blackouts, patrols and Heat cards; the Fees
- *  columns and the five o'clock judge), 'chase' their story (notes for Kessler; walking a witness to the pier). */
+/** The slow start: 'second' is the other half of their meter (John: blackouts, patrols and Heat cards; Pruitt: the Fees columns
+ *  and the five o'clock judge; Nora: the bay takes cards; Ray: Word, clamming up and Kessler's trail), 'chase' their story
+ *  (John: notes for Kessler; Pruitt: walking a witness to the pier; Nora: Dewey; Ray: Kessler face to face). */
 export const SLOW = { second: 2, chase: 3 } as const;
 export const opened = (run: { loop: number; hero?: Hero }, what: keyof typeof SLOW): boolean => !SIMPLE.slowStart || !rebuilt(run.hero) || run.loop >= SLOW[what];

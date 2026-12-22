@@ -1,4 +1,4 @@
-// John and Pruitt's nights with their new builds (Dec 22, 2026): the merged stops, the slow start, the one kept keepsake
+// The four other heroes' nights with their new builds (Dec 22, 2026): the merged stops, the slow start, the one kept keepsake
 // and the fight that breaks their rules. Run with the simplify switches on (tests/setup.ts turns them off).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
@@ -18,7 +18,7 @@ beforeAll(() => { Object.assign(SIMPLE, REAL_SIMPLE); });
 afterAll(() => { for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[]) (SIMPLE as Record<string, boolean>)[k] = false; });
 
 const at = (hero: Hero, loop: number, seed = 's'): Night => newNight({ ...newRun(hero), loop }, seed, SET);
-const both: Hero[] = ['john', 'pruitt'];
+const both: Hero[] = ['john', 'pruitt', 'nora', 'ray'];
 
 describe('the same town as Kessler’s', () => {
   it('no diner or quiet booth pins, and what they sold has a counter somewhere else', () => {
@@ -27,11 +27,11 @@ describe('the same town as Kessler’s', () => {
       expect(kinds).not.toContain('diner'); expect(kinds).not.toContain('booth');
       for (const it of heroItems(n)) expect(['diner', 'booth']).not.toContain(itemAt(n, it));
     }
-    expect([mergedStopsFor('ray'), mergedStopsFor('nora')]).toEqual([false, false]);
+    expect([mergedStopsFor('ray'), mergedStopsFor('nora')]).toEqual([true, true]);
   });
-  it('bosses keep their places; John keeps the long Heat meter, Pruitt gets the short one', () => {
-    expect([bossPlaces('john'), bossPlaces('pruitt'), bossPlaces('ray')]).toEqual([true, true, false]);
-    expect([heat5For('john'), heat5For('pruitt')]).toEqual([false, true]);
+  it('bosses keep their places; John keeps the long Heat meter, the others get the short one', () => {
+    expect([bossPlaces('john'), bossPlaces('pruitt'), bossPlaces('ray')]).toEqual([true, true, true]);
+    expect([heat5For('john'), heat5For('pruitt'), heat5For('nora'), heat5For('ray')]).toEqual([false, true, true, true]);
   });
   it('laying low in the phone booth takes Heat off, and only with Heat on', () => {
     const n = visit({ ...at('john', 3), heat: 5 }, 'phone');
@@ -144,7 +144,7 @@ describe('whole nights', () => {
             n = { ...n, fight: f }; expect(tryAll([{ t: 'endFight' }])).toBe(true);
           } else if (m.m === 'reward') expect(tryAll([{ t: 'take', i: 0 }, { t: 'leave' }])).toBe(true);
           else if (m.m === 'stop') expect(tryAll([{ t: 'leave' }, ...m.s.cards.map((_c, i): NightAction => ({ t: 'stop', do: 'take', i }))])).toBe(true);
-          else expect([m, tryAll(['lay', 'leave', 'hang', 'go', 'no', 'walk', 'back', 'keep', 'fight', 'listen', 'next', 'away'].map((p): NightAction => ({ t: 'scene', pick: p })))]).toEqual([m, true]);
+          else expect([m, tryAll(['lay', 'leave', 'hang', 'go', 'no', 'walk', 'back', 'keep', 'fight', 'listen', 'next', 'away', 'on', 'desk', 'not', 'close', 'let', 'pocket', 'push', 'hold'].map((p): NightAction => ({ t: 'scene', pick: p })))]).toEqual([m, true]);
         }
         expect(n.mode.m).toBe('over');
         if (!n.ending) n = nextNight(n, `w${seed}/${loop}`);

@@ -66,10 +66,8 @@ describe('Dec 22 effects', () => {
     expect(ids).toContain('bright-lamp');
   });
 
-  it('the other heroes fight by the old rules', () => {
-    const f = begin({ hero: 'ray' });
-    expect(f.effects).toBeUndefined();
-    expect(f.me).toBeUndefined();
+  it('all five heroes fight with them', () => {
+    for (const hero of ['kessler', 'ray', 'nora', 'john', 'pruitt'] as const) expect(begin({ hero }).effects).toBe(true);
   });
 
   it('Guard blocks first, and is gone once he moves again', () => {

@@ -430,3 +430,25 @@ CC BY / CC BY-SA photos need this credit; the game also shows it on HELP > CREDI
 | dripping-tap | [483358613](https://stock.adobe.com/483358613) |
 | short-fuse | [256961060](https://stock.adobe.com/256961060) |
 | shard | [427104470](https://stock.adobe.com/427104470) |
+
+## Nora's and Ray's Dec 22 build cards (add_nora_ray.py)
+
+| Card | Picture | Creator | Licence | Source |
+|---|---|---|---|---|
+| n-pass-the-plate | [Adobe Stock 334584912](https://stock.adobe.com/334584912) | | free tier, standard licence | Adobe Stock |
+| n-final-notice | Christmas Party For Trooper Devereux's Daughter- Christmas in Wartime, Pinner, Middlesex, December 1944 D23006.jpg | Ministry of Information Photo Division Photographer | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Christmas_Party_For_Trooper_Devereux%27s_Daughter-_Christmas_in_Wartime,_Pinner,_Middlesex,_December_1944_D23006.jpg) |
+| n-hand-in-his-pocket | Albert Reiss LOC ggbain-25651.jpg | Bain News Service; Restored by Adam Cuerden | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Albert_Reiss_LOC_ggbain-25651.jpg) |
+| n-wages-of-sin | Vandalized dollar bill | dankeck | CC0 | [Openverse (flickr)](https://www.flickr.com/photos/140641142@N05/51592441090) |
+| n-next-of-kin | [Adobe Stock 307649099](https://stock.adobe.com/307649099) | | free tier, standard licence | Adobe Stock |
+| n-frozen-account | [Adobe Stock 290384225](https://stock.adobe.com/290384225) | | free tier, standard licence | Adobe Stock |
+| n-judgement | Blind Justice (2830780815).jpg | Tim Green from Bradford | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Blind_Justice_(2830780815).jpg) |
+| n-black-veil | [Adobe Stock 452426669](https://stock.adobe.com/452426669) | | free tier, standard licence | Adobe Stock |
+| n-word-gets-round | A Woman Whispering to a Priest MET DP800214.jpg | Francisco Goya | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_Woman_Whispering_to_a_Priest_MET_DP800214.jpg) |
+| r-protect-and-serve | [Adobe Stock 192802151](https://stock.adobe.com/192802151) | | free tier, standard licence | Adobe Stock |
+| r-plain-clothes | [Adobe Stock 367567764](https://stock.adobe.com/367567764) | | free tier, standard licence | Adobe Stock |
+| r-double-shift | [Adobe Stock 1154495169](https://stock.adobe.com/1154495169) | | free tier, standard licence | Adobe Stock |
+| r-split-knuckles | [Adobe Stock 436571701](https://stock.adobe.com/436571701) | | free tier, standard licence | Adobe Stock |
+| r-night-court | [Adobe Stock 291852394](https://stock.adobe.com/291852394) | | free tier, standard licence | Adobe Stock |
+| r-right-behind-you | [Adobe Stock 553189568](https://stock.adobe.com/553189568) | | free tier, standard licence | Adobe Stock |
+| r-long-arm-of-the-law | [Adobe Stock 626835261](https://stock.adobe.com/626835261) | | free tier, standard licence | Adobe Stock |
+| r-keep-them-guessing | Crystal ball | Joe K Gage | CC BY-SA 2.0 | [Openverse (flickr)](https://www.flickr.com/photos/181920661@N03/51727268805) |
