@@ -38,6 +38,12 @@ export const TRAIT_SYMS: Partial<Record<Trait, [SymId, string, string, string]>>
   leaky: ['money', 'Full bag', `He carries $${FACES.purse}. Every ${FACES.spillEvery} damage knocks $${FACES.spillCash} loose, and you keep it even if he gets away.`, 'The bagman'],
   preacher: ['preacher', 'He hears everything', `Each Dirty card you play gives him ${FACES.sermonEdge} Edge. Beat him without one and ${FACES.cleanGuilt} Guilt comes off you.`, 'Street preacher'],
   framed: ['framed', 'You put him away', 'He starts with 1 Edge for each step your Guilt has climbed. Dirty cards hit him half again as hard, but cost you double Guilt.', 'A man off Lark’s list'],
+  bounty: ['framed', 'Paid by the head', `Every hit of his costs 1 more for each Heat you have. Beat him and your Heat drops by ${FACES.bountyHeat}.`, 'John: the bounty man'],
+  double: ['double', 'Seeing double', 'While you are drunk there are two of him. Every hit of his lands twice, and so does anything you do to everyone.', 'John: the man you see twice'],
+  heckler: ['heckler', 'He won’t shut up', 'Half of the Calm you saved is gone at the start of each turn.', 'Pruitt: the heckler'],
+  swinger: ['windmill', 'Swings at anything', `Each swing your Calm stops whole costs him ${FACES.swingCost} Grit.`, 'Pruitt: the windmill'],
+  loud: ['mouth', 'Says it out loud', 'You always see his next two moves. An Objection that catches one costs him the next one too.', 'Pruitt: the loudmouth'],
+  patient: ['bench', 'He just wants to be heard', `Still on your feet after ${FACES.clientTurns} turns? He sits down, and it counts as a win.`, 'Pruitt: an old client'],
   absolution: ['heal', 'Absolution', `Gets back ${FIGHT.absolution} whenever a bodyguard falls.`, 'The Deacon, late'],
 };
 export const TRICK_HELP: [SymId, string, string][] = [...Object.values(TRICKS), ...Object.values(TRAIT_SYMS)].map(([id, name, tip, who]) => [id, name, `(${who}) ${tip}`]);
@@ -126,6 +132,7 @@ const FX: { [K in MoveFx['k']]?: (x: Extract<MoveFx, { k: K }>, f: Fight) => Sym
   grief: (x) => ({ id: 'grief', n: x.n, name: 'Grief', tip: `For ${turns(x.n)}: ${RULE.grief}` }),
   enrage: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge', tip: `Every hit of his costs ${x.n} more for the rest of the fight.` }),
   egg: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge for the other one', tip: `Every hit from the man beside him costs ${x.n} more for the rest of the fight.` }),
+  drink: (x) => ({ id: 'bottle', n: x.n > 0 ? `+${x.n}` : x.n, name: x.n > 0 ? 'He is buying' : 'Pours it out', tip: `Your Drink goes ${x.n > 0 ? 'up' : 'down'} ${Math.abs(x.n)}.` }),
   swipe: () => ({ id: 'grab', name: 'Takes your best card', tip: 'Beat him to get it back, sharpened for tonight. If he gets away you lose it until dawn.' }),
   rattle: (x) => ({ id: 'rattled', n: x.n, name: 'Rattled', tip: `You take half again as much, for ${turns(x.n)}.` }),
   unsteady: (x) => ({ id: 'off', n: x.n, name: 'Off balance', tip: `Your cards hit a quarter softer, for ${turns(x.n)}.` }),

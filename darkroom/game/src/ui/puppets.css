@@ -705,3 +705,14 @@
 .rig-fence .g-root{transform:scale(1.02, .92)}
 .rig-preacher .g-root{transform:scale(.92, 1.08)}
 .rig-listman .g-root{transform:scale(1.04, 1);filter:brightness(1.1)}
+/* John's own, and Pruitt's */
+.rig-temperance .g-root{transform:scale(.92, 1.03);filter:brightness(1.1)}
+.rig-spender .g-root{transform:scale(1.16, .97);filter:brightness(1.08)}
+.rig-bounty .g-root{transform:scale(1.02, 1.02);filter:brightness(1.12)}
+.rig-bottles .g-root{transform:scale(.94, .94);filter:brightness(1.1)}
+.rig-twice .g-root{transform:scale(1, 1);filter:brightness(1.1)}
+.rig-heckler .g-root{transform:scale(.92, .92);filter:brightness(1.1)}
+.rig-windmill .g-root{transform:scale(.98, .9);filter:brightness(1.1)}
+.rig-loudmouth .g-root{transform:scale(1.14, 1.03);filter:brightness(1.08)}
+.rig-server .g-root{transform:scale(.92, 1);filter:brightness(1.12)}
+.rig-client .g-root{transform:scale(1.02, .96);filter:brightness(1.1)}

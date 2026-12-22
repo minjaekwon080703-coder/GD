@@ -154,6 +154,7 @@ export function startFight(s: FightSetup): Step<Fight> {
   for (const [i, id] of enc.enemies.entries()) {
     const e = buildEnemy(id, f.nextKey++, hour, (enc.scale?.[i] ?? 1) - 1 + (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
     if (e.traits.includes('asleep')) e.cover = FACES.sleepGuard;
+    if (e.traits.includes('loud')) e.seen = 2;
     if (e.traits.includes('leaky')) { e.purse = FACES.purse; f.bagged = true; }
     if (e.traits.includes('framed') && s.guiltTier) { e.verse += s.guiltTier; events.push({ t: 'enraged', enemy: e.key, n: s.guiltTier, now: e.verse }); } // he knows what you are
     f.enemies.push(e);
@@ -338,6 +339,8 @@ function taken(f: Fight, e: Enemy, n0: number): number {
   if (johnDrunk(f)) n = scale(n, FIGHT.drunkTake);
   return f.gag ? Math.min(n, 1) : n;
 }
+/** The man you see twice: two of him while John is drunk. */
+export const seenAs = (f: Fight, e: Enemy): number => (e.traits.includes('double') && johnDrunk(f) ? 2 : 1);
 /** Turn every napkin to the text Drink says (a Neat card, Charlie's ink, always reads sober). */
 function syncFaces(f: Fight): void {
   if (f.hero !== 'john') return;
@@ -423,7 +426,7 @@ export function incoming(f: Fight): Incoming[] {
     const m = shownMove(e);
     const row: Incoming = { enemy: e.key, minutes: 0, lost: 0, wound: false, noCalm: false };
     out.push(row);
-    if (e.cancelled || e.rewind || (e.cracking ?? 0) >= e.hp) continue; // Cracking finishes him before he moves
+    if (e.cancelled || e.skipNext || e.rewind || (e.cracking ?? 0) >= e.hp) continue; // Cracking finishes him before he moves
     if (atWitness(f, e)) row.witness = true;
     for (const x of m.fx) {
       if (x.k === 'hit') {
@@ -432,6 +435,7 @@ export function incoming(f: Fight): Incoming[] {
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; row.wound = true; }
         if (e.def === 'dockhand') n += rallyShown(f);
         if (e.traits.includes('vig')) n += FIGHT.vigPerTurn * Math.max(0, f.turn - 1);
+        if (e.traits.includes('bounty')) n += heatNow(f);
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) noCalm = true;
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -441,7 +445,7 @@ export function incoming(f: Fight): Incoming[] {
         if (!row.witness) n = taken(f, e, n);
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
-        for (let i = 0; i < (x.times ?? 1); i++) {
+        for (let i = 0; i < (x.times ?? 1) * seenAs(f, e); i++) {
           const n1 = exposed && n > 0 && !row.witness ? n * 2 : n;
           if (n1 > n) exposed = false;
           const stop = noCalm ? 0 : Math.min(calm, x.halfCalm ? Math.floor(n1 / 2) : n1);
@@ -1205,6 +1209,7 @@ function springObjection(f: Fight, e: Enemy, m: Move, events: Event[]): void {
   events.push({ t: 'sprung', uid: c!.uid, id: c!.id, enemy: e.key }, { t: 'say', who: 'pruitt', text: `${r.def.name === 'Objection!' ? 'Objection!' : `Objection: ${r.def.name.toLowerCase()}.`}` });
   run(f, r.fx, { card: { id: c!.id, up: r.up, uid: c!.uid }, type: 'objection', dirty: false, ghost: false, x: 0, target: e, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth: 0 }, events);
   fire(f, 'objection', events);
+  if (e.traits.includes('loud') && !e.gone) { e.skipNext = true; events.push({ t: 'note', text: `${e.name} has nothing to say to that. He loses his next turn too.` }); }
   if (r.kw.burn || r.kw.fades) { f.burned.push(c!); events.push({ t: 'burn', uid: c!.uid, id: c!.id, why: 'sprung' }); } else f.discard.push(c!);
 }
 
@@ -1369,7 +1374,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           for (const t of targets) {
             const n = cardDamage(f, base + extra(t), ctx, t);
             // In negative (Dec 19): what would hit him steadies you instead, the same number as Calm.
-            if (f.negative) { f.calm += n; events.push({ t: 'calm', n, total: f.calm }); } else hurt(f, t, n, events, ctx.believed);
+            if (f.negative) { f.calm += n; events.push({ t: 'calm', n, total: f.calm }); } else for (let k = e.all ? seenAs(f, t) : 1; k > 0; k--) hurt(f, t, n, events, ctx.believed);
           }
           ctx.bonus = 0;
         }
@@ -1962,6 +1967,7 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
     }
     rollMoves(f, events);
   }
+  if (e.traits.includes('bounty') && heatNow(f) > 0) { f.heat -= FACES.bountyHeat; events.push({ t: 'heat', n: -FACES.bountyHeat, why: 'One less man looking for you' }); }
   if (e.traits.includes('preacher') && !f.sinned) { f.guilt -= FACES.cleanGuilt; events.push({ t: 'note', text: `${e.name} puts his hand on your hat. You feel lighter than you have in years.` }); }
   if (e.lifted) {
     f.cash += e.lifted;
@@ -2082,6 +2088,10 @@ function beginTurn(f: Fight, events: Event[]): void {
   // Pruitt's build (Dec 22): half of the Calm he didn't use is still there (all of it with Continuance).
   f.calm = f.hero === 'pruitt' ? (hasFlag(f, 'keepCalm') ? calmReal(f) : scale(calmReal(f), FIGHT.calmKept)) : 0;
   f.calmLoose = 0;
+  if (f.calm > 0 && alive(f).some((e) => e.traits.includes('heckler'))) {
+    const was = f.calm; f.calm = Math.floor(f.calm * (1 - FACES.heckle));
+    events.push({ t: 'calm', n: f.calm - was, total: f.calm }, { t: 'note', text: `He won’t shut up. ${was - f.calm} of the Calm you saved is gone.` });
+  }
   if (f.hero === 'pruitt') f.calmKept = f.calm;
   if (f.hero === 'john') f.edgeTurn = 0;
   f.played = [];
@@ -2349,6 +2359,13 @@ function endTurn(f: Fight, events: Event[]): void {
     f.hand.splice(f.hand.indexOf(c), 1); f.burned.push(c);
     events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'it goes off' });
   }
+  for (const c of f.hand.filter((h) => h.id === 'loose-bottle')) { // kept it: it doesn't stay full
+    f.hand.splice(f.hand.indexOf(c), 1); f.burned.push(c);
+    events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'he drinks it' });
+    addDrink(f, FACES.bottleDrink, events);
+  }
+  const papers = f.hand.filter((h) => h.id === 'papers').length * FACES.papersMinutes;
+  if (papers) { const stop = Math.min(f.calm, papers); f.calm -= stop; lose(f, papers - stop, stop, 'Papers', events); }
   if (f.me?.bleed) { lose(f, f.me.bleed, 0, 'Bleeding', events); f.me.bleed--; }
   if (f.nerve > 0) for (const e of alive(f)) if (e.sig === 'tithe' && e.hp < e.maxHp) { // the Deacon collects what you didn't spend
     const n = Math.min(EFFECTS.tithe * f.nerve, e.maxHp - e.hp);
@@ -2396,6 +2413,10 @@ function endTurn(f: Fight, events: Event[]): void {
     events.push({ t: 'note', text: 'Time. He is out of breath before I am out of words.' });
     for (const e of alive(f)) beat(f, e, events);
   }
+  for (const e of alive(f)) if (e.traits.includes('patient') && f.turn >= FACES.clientTurns) { // you stood there and took it
+    e.gone = 'fled';
+    events.push({ t: 'sat', enemy: e.key }, { t: 'say', who: e.def, text: 'I don’t even want to hit you any more. Sit down. Nobody ever let me finish.' });
+  }
   if (settle(f, events)) return;
   beginTurn(f, events);
 }
@@ -2412,7 +2433,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     if (e.gone) continue;
     if (e.sig === 'union' && alive(f).some((g) => g.def === 'dockhand')) giveCover(e, EFFECTS.union, events);
     const m = shownMove(e);
-    if (e.skipNext && !e.cancelled) { e.cancelled = true; e.skipNext = false; events.push({ t: 'note', text: `Mistrial: ${e.name} does nothing this turn.` }); }
+    if (e.skipNext && !e.cancelled) { e.cancelled = true; e.skipNext = false; events.push({ t: 'note', text: e.traits.includes('loud') ? `${e.name} is lost for words. He does nothing this turn.` : `Mistrial: ${e.name} does nothing this turn.` }); }
     if (e.rewind) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
     if (!e.cancelled) springObjection(f, e, m, events);
     if (e.cancelled) { f.moveShield = 0; f.moveHalf = false; f.moveReflect = false; events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
@@ -2442,7 +2463,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     for (const s of Object.keys(e.statuses) as (keyof Enemy['statuses'])[]) if (e.statuses[s] > 0) e.statuses[s]--;
     e.rewind = false; // the watch's hit just misses (Dec 18: no repeat any more)
     e.queue.shift();
-    e.seen = Math.max(1, e.seen - 1);
+    e.seen = Math.max(e.traits.includes('loud') ? 2 : 1, e.seen - 1);
     e.cancelled = false;
     e.madeLie = null;
     e.guarded = 0;
@@ -2479,6 +2500,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (e.def === 'hired-muscle' && m.id === 'swing' && e.windup) { n *= 2; wound = true; e.windup = false; }
         if (e.def === 'dockhand') n += f.rally ?? 0;
         if (e.traits.includes('vig')) n += FIGHT.vigPerTurn * Math.max(0, f.turn - 1);
+        if (e.traits.includes('bounty')) n += heatNow(f);
         if (e.def === 'corner-boy' && m.id === 'jab' && f.mouthOff) n += FIGHT.mouthOffMinutes;
         if (m.id === 'cut' && e.feint) { noCalm = true; e.feint = false; }
         if (e.statuses.winded > 0) n = scale(n, FIGHT.windedMult);
@@ -2488,7 +2510,8 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (!toWard) n = taken(f, e, n);
         if (f.moveHalf) n = Math.floor(n / 2);
         if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
-        for (let i = 0; i < (x.times ?? 1); i++) {
+        const swings = (x.times ?? 1) * seenAs(f, e);
+        for (let i = 0; i < swings; i++) {
           if ((e.gone as string | null) === 'beaten') break;
           let n1 = n;
           if (f.exposed && n > 0 && !toWard) { n1 *= 2; f.exposed = false; }
@@ -2516,6 +2539,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
           if (lost >= 10) fire(f, 'bigHit', events);
           if (lost > 0) fire(f, 'hurt', events);
           if (n > 0 && lost <= 0) fire(f, 'stopped', events, e);
+          if (stop > 0 && lost <= 0 && e.traits.includes('swinger') && !e.gone) hurt(f, e, FACES.swingCost, events); // he hits a wall
           if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events, e);
         }
         break;
@@ -2604,6 +2628,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         break;
       case 'frisk': f.friskNext = e.key; break;
       case 'egg': for (const g of alive(f)) if (g !== e) { g.verse += x.n; events.push({ t: 'enraged', enemy: g.key, n: x.n, now: g.verse }); } break;
+      case 'drink': addDrink(f, x.n, events); break;
       case 'swipe': swipe(f, e, events); break;
       case 'repeat': {
         const prev = e.lastDone ? e.moves.find((mv) => mv.id === e.lastDone) : undefined;

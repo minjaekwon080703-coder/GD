@@ -72,6 +72,16 @@ const BOARD_MOVE: Record<string, Record<string, string>> = {
   watchman: { snore: 'e:snore', 'comes-to': 'e:wakes', lamp: 'e:lamp', whistle: 'e:whistle', keys: 'e:keys' },
   'tall-man': { 'long-arm': 'e:longarm', 'lean-over': 'e:leanover', 'four-hands': 'e:fourhands' },
   'coat-half': { jab: 'e:jab', trip: 'e:trip' },
+  temperance: { 'pours-out': 'e:pours', tract: 'e:tract', pledge: 'e:pledge' },
+  'big-spender': { 'next-round': 'e:round', backslap: 'e:backslap', 'bear-hug': 'e:hug' },
+  'bounty-man': { blackjack: 'e:sap', 'cuffs-on': 'e:cuffson', 'reads-poster': 'e:poster' },
+  'bottle-man': { 'lobs-one': 'e:lob', 'breaks-one': 'e:glass', crate: 'e:crate' },
+  'seen-twice': { 'left-one': 'e:blur', 'right-one': 'e:other', 'holds-still': 'e:still' },
+  heckler: { 'throws-fruit': 'e:tomato', boo: 'e:boo', pokes: 'e:poke' },
+  windmill: { 'six-swings': 'e:mill', puffs: 'e:puffed' },
+  loudmouth: { 'big-one': 'e:bigone', 'tells-you': 'e:tells', 'both-hands': 'e:bothhands' },
+  'process-server': { served: 'e:serve', briefcase: 'e:briefcase' },
+  'old-client': { 'nine-years': 'e:nine', 'my-wife': 'e:promised', 'look-at-me': 'e:lookatme' },
   'dog-man': { chain: 'e:club', 'let-him-out': 'e:letgo', heel: 'e:heel' },
   dog: { bite: 'swing' },
   bookie: { 'odds-on': 'e:odds', 'cash-out': 'e:cashout' },
@@ -153,6 +163,8 @@ export const FEET = { x: 965, y: 446 };
 
 /** The small things each of them does while he waits (moves.ts): a boxer bounces, a gambler fixes his cuffs, a suspect eyes the door. */
 const HABITS: Record<string, string[]> = {
+  temperance: ['e:fidget-look', 'e:fidget-cuffs'], 'big-spender': ['e:fidget-roll', 'e:fidget-sway'], 'bounty-man': ['e:fidget-look', 'e:fidget-step'], 'bottle-man': ['e:fidget-sway', 'e:fidget-roll'], 'seen-twice': ['e:fidget-sway'],
+  heckler: ['e:fidget-bounce', 'e:fidget-look'], windmill: ['e:fidget-bounce', 'e:fidget-roll'], loudmouth: ['e:fidget-look', 'e:fidget-roll'], 'process-server': ['e:fidget-look', 'e:fidget-cuffs'], 'old-client': ['e:fidget-doze', 'e:fidget-sway'],
   watchman: ['e:fidget-doze'], 'tall-man': ['e:fidget-sway'], dog: ['e:fidget-sniff'], bookie: ['e:fidget-look', 'e:fidget-cuffs'], bagman: ['e:fidget-look', 'e:fidget-step'], fence: ['e:fidget-look', 'e:fidget-cuffs'], doorman: ['e:fidget-cuffs', 'e:fidget-roll'],
   'washed-up-boxer': ['e:fidget-bounce', 'e:fidget-bounce', 'e:fidget-roll'], choirboy: ['e:fidget-bounce', 'e:fidget-roll'], 'card-sharp': ['e:fidget-cuffs', 'e:fidget-look'], collector: ['e:fidget-cuffs', 'e:fidget-roll'],
   cleaner: ['e:fidget-cuffs', 'e:fidget-look'], 'the-tail': ['e:fidget-look', 'e:fidget-step'], pickpocket: ['e:fidget-look', 'e:fidget-step'], shutterbug: ['e:fidget-look', 'e:fidget-step'], torch: ['e:fidget-look', 'e:fidget-roll'],

@@ -23,7 +23,7 @@ import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
 import { shownMove } from '../engine/enemies';
-import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
+import { evidenceOptions, guards, fightResult, incoming, johnDrunk, seenAs, sellable, shownLie, startFight, stepFight, whyNot } from '../engine/fight';
 import { RAY_ENDINGS } from '../data/ray-night';
 import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
@@ -314,6 +314,16 @@ function buildSet(key0: string, f: Fight | null): void {
   syncOpps(f, null, settings.motion);
   if (settings.motion) walkIn(key);
 }
+/** The man you see twice: while John is drunk there is a second one of him, half there, beside the first. */
+function twin(el: HTMLElement, opp: HTMLElement, two: boolean): void {
+  const had = el.querySelector('.opp.twin');
+  if (two && !had) {
+    const g = opp.cloneNode(true) as HTMLElement;
+    g.classList.remove('walkin');
+    g.classList.add('twin');
+    el.appendChild(g);
+  } else if (!two && had) had.remove();
+}
 /** One puppet per opponent. New arrivals (backup, a fourth corner boy) are added as they come. */
 function syncOpps(f: Fight, V: View | null, walk: boolean): void {
   const box = setEl.querySelector('#opps');
@@ -333,9 +343,10 @@ function syncOpps(f: Fight, V: View | null, walk: boolean): void {
     el.style.transform = `translateX(${p.dx}px) scale(${p.s})`;
     const gone = V ? V.en[e.key]?.gone : e.gone;
     const opp = el.firstElementChild as HTMLElement;
-    if (gone && !opp.classList.contains('down-fall') && !opp.classList.contains('down-walk') && !opp.classList.contains('down-slump')) { const pz = opp.querySelector('.o-pz'); if (pz) stopMove(pz); }
-    const want = gone === 'fled' || (gone && e.def === 'dog') || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
-    for (const c of ['down-walk', 'down-fall', 'down-slump']) opp.classList.toggle(c, c === want);
+    if (gone && !opp.classList.contains('down-fall') && !opp.classList.contains('down-walk') && !opp.classList.contains('down-slump') && !opp.classList.contains('down-sit')) { const pz = opp.querySelector('.o-pz'); if (pz) stopMove(pz); }
+    const want = gone === 'fled' && e.traits.includes('patient') ? 'down-sit' : gone === 'fled' || (gone && e.def === 'dog') || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
+    for (const c of ['down-walk', 'down-fall', 'down-slump', 'down-sit']) opp.classList.toggle(c, c === want);
+    if (e.traits.includes('double')) twin(el, opp, seenAs(f, e) > 1 && !gone);
     opp.classList.toggle('phased', !!e.phased && !gone); // Dec 18: a boss in his second gear glows red
   });
   setEl.querySelector('#rig-k')?.classList.toggle('down', (V ? V.over : f.outcome) === 'knockedOut');
@@ -1412,6 +1423,8 @@ function kplay(a: Anim, negative = false, at?: number): void { // Kessler; negat
 function oplay(key: number, a: Anim): void { // an opponent
   const pz = setEl.querySelector<HTMLElement>(`.oslot[data-key="${key}"] .o-pz`), own = isMove(a.move);
   if (!pz || !a.move) return;
+  const two = setEl.querySelector<HTMLElement>(`.oslot[data-key="${key}"] .twin .o-pz`);
+  if (two && own) setTimeout(() => { if (two.isConnected) playMove(stage, two, a.move, gapTo(key) + 60, -1); }, 170); // the other one of him, a beat behind
   restart(pz, own ? '' : a.move, a.ms, `o${key}`);
   if (own) playMove(stage, pz, a.move, gapTo(key), -1); else stride(stage, pz, gapTo(key), -1, a.ms, a.land, a.go ?? 0);
 }
@@ -1653,6 +1666,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
     else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
     else if (ev.t === 'shakes') at(impact + 120, () => kstamp(`SHAKES -${ev.n} NERVE`, 'word', 1));
+    else if (ev.t === 'sat') { const [x, y] = stampAt(f, ev.enemy), t = Math.max(impact, last) + 300; at(t, () => stamp(x, y - 30, 'SITS DOWN', 'word clue')); show(t, {}, [ev.enemy, { gone: 'fled' }]); last = t + 500; }
     else if (ev.t === 'fled') show(impact, {}, [ev.enemy, { gone: 'fled' }]);
     else if (ev.t === 'joined') {
       const e = foe(ev.enemy);
@@ -1843,7 +1857,7 @@ function startNight(next: boolean): void {
 function warmFights(): void {
   const h = ui.night?.run.hero;
   const hero = h === 'ray' ? RAY_SET : h === 'nora' ? NORA_SET : h === 'john' ? JOHN_SET : h === 'pruitt' ? PRUITT_SET : SET.kessler;
-  const street = [...STREET_ENCOUNTERS, ...NEW_FACES.map((x) => x.id)].flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
+  const street = [...STREET_ENCOUNTERS, ...NEW_FACES.filter((x) => !x.hero || x.hero === (ui.night?.run.hero ?? 'kessler')).map((x) => x.id)].flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
   warm(hero, SET.dock_thug, BACKDROP_FILES, street, 'game/kit/notebook.webp game/kit/matches.webp game/kit/lighter.webp game/kit/envelope.webp');
   warm(SET.felix_moreau);
 }

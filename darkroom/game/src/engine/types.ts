@@ -425,6 +425,7 @@ export type MoveFx =
   | { k: 'grief'; n: number } // on Kessler: for n turns, every card past your 2nd costs minutes
   | { k: 'enrage'; n: number } // Dec 22: he gains Edge (every hit and Stall costs n more, all fight)
   | { k: 'egg'; n: number } // the bookie: every other man standing gains Edge
+  | { k: 'drink'; n: number } // on John: Drink goes up or down
   | { k: 'swipe' } // the Fence: takes your best card until you beat him
   | { k: 'frisk' }; // Vice sergeant: takes one card from your next hand until you hurt him hard in one turn
 
@@ -468,6 +469,13 @@ export type Trait =
   | 'leaky' // the bagman: damage knocks cash out of his bag
   | 'preacher' // the street preacher: every Dirty card gives him Edge; beaten clean, Guilt comes off
   | 'framed' // the man off Lark's list: Dirty cards hit him half again as hard
+  // John's and Pruitt's own (Dec 22)
+  | 'bounty' // the bounty man: every hit costs 1 more for each Heat; beaten, Heat drops
+  | 'double' // the man you see twice: while John is drunk every hit of his lands twice, and so does every hit on everyone
+  | 'heckler' // Pruitt starts each turn with half the Calm he saved
+  | 'swinger' // the windmill: a hit Calm stops whole costs him Grit
+  | 'loud' // the loudmouth: you always see two moves; an Objection that catches one costs him the next
+  | 'patient' // the old client: after FACES.clientTurns turns he sits down and it counts as a win
   | 'toldBefore'; // from loop 5 he opens with his first lie already told
 
 export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }
@@ -902,6 +910,7 @@ export type Event =
   | { t: 'guilt'; n: number; why: string }
   | { t: 'joined'; enemy: number; name: string }
   | { t: 'fled'; enemy: number }
+  | { t: 'sat'; enemy: number } // the old client stops, and sits down on the kerb
   | { t: 'keepsake'; id: string }
   | { t: 'note'; text: string }
   /** The black cat (Kessler): a paw on a card, a free Dirty card, or the Nerve it pays when you follow it. */

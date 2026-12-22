@@ -57,6 +57,11 @@ PUPPETS = {
     'Puppet-fence': ('fence', ['']),
     'Puppet-street-preacher': ('preacher', ['']),
     'Puppet-man-off-the-list': ('listman', ['']),
+    # Dec 22: John's and Pruitt's own (puppets/opponents/own_*.py)
+    'Puppet-temperance-man': ('temperance', ['']), 'Puppet-big-spender': ('spender', ['']), 'Puppet-bounty-man': ('bounty', ['']),
+    'Puppet-bottle-thrower': ('bottles', ['']), 'Puppet-man-you-see-twice': ('twice', ['']),
+    'Puppet-heckler': ('heckler', ['']), 'Puppet-windmill': ('windmill', ['']), 'Puppet-loudmouth': ('loudmouth', ['']),
+    'Puppet-process-server': ('server', ['']), 'Puppet-old-client': ('client', ['']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip

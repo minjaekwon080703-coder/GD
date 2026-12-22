@@ -49,6 +49,7 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'guilt': return null; // hidden from players (the test panel shows the total)
     case 'joined': return { kind: 'bad', text: `${ev.name} joins the fight` };
     case 'fled': return { kind: 'bad', text: `${who(ev.enemy)} runs off` };
+    case 'sat': return { kind: 'good', text: `${who(ev.enemy)} stops swinging and sits down on the kerb` };
     case 'keepsake': return { kind: 'you', text: `You use the ${ev.id}` };
     case 'note': return { kind: 'them', text: ev.text };
     case 'stance': return { kind: 'you', text: ev.s === 'lean' ? 'You lean in.' : ev.s === 'stand' ? 'You stand up.' : 'You sit back.' };

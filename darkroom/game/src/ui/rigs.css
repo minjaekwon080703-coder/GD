@@ -6002,3 +6002,1173 @@
 @keyframes scrap--listman{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
 @media (prefers-reduced-motion: reduce){.rig-listman .g,.rig-listman .pc,.rig-listman .scrap,.rig-listman .fib,.rig-listman .fib-h,.rig-listman .glint,.rig-listman .prop{animation:none !important}}
 @media (prefers-reduced-motion: reduce){.rig-listman .pz,.rig-listman .pz *{animation:none !important}}
+/* ---- Puppet-temperance-man ---- */
+.rig-temperance .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-temperance .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-temperance .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-temperance .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-temperance .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-temperance .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-temperance .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-temperance .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-temperance .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-temperance .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-temperance .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-temperance .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-temperance .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--temperance{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-temperance .g-root{animation:i-root--temperance 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--temperance{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-temperance .g-torso{animation:i-torso--temperance 3.2s ease-in-out 0s infinite}
+@keyframes i-head--temperance{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-temperance .g-head{animation:i-head--temperance 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--temperance{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-temperance .g-fu{animation:i-fu--temperance 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--temperance{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-temperance .g-nu{animation:i-nu--temperance 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--temperance{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-temperance .g-nh{animation:i-nh--temperance 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--temperance{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-legF{animation:swing-legF--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--temperance{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-shinF{animation:swing-shinF--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--temperance{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-legN{animation:swing-legN--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--temperance{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-shinN{animation:swing-shinN--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--temperance{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-torso{animation:swing-torso--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--temperance{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-fu{animation:swing-fu--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--temperance{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-ff{animation:swing-ff--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--temperance{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-head{animation:swing-head--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--temperance{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-nu{animation:swing-nu--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--temperance{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-nf{animation:swing-nf--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--temperance{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-swing .g-nh{animation:swing-nh--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--temperance{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-temperance .mv-swing .g-root{animation:swing-root--temperance 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--temperance{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-legF{animation:grab-legF--temperance 1.4s ease-in-out 1}
+@keyframes grab-shinF--temperance{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-shinF{animation:grab-shinF--temperance 1.4s ease-in-out 1}
+@keyframes grab-legN--temperance{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-legN{animation:grab-legN--temperance 1.4s ease-in-out 1}
+@keyframes grab-shinN--temperance{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-shinN{animation:grab-shinN--temperance 1.4s ease-in-out 1}
+@keyframes grab-torso--temperance{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-torso{animation:grab-torso--temperance 1.4s ease-in-out 1}
+@keyframes grab-fu--temperance{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-fu{animation:grab-fu--temperance 1.4s ease-in-out 1}
+@keyframes grab-ff--temperance{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-ff{animation:grab-ff--temperance 1.4s ease-in-out 1}
+@keyframes grab-head--temperance{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-head{animation:grab-head--temperance 1.4s ease-in-out 1}
+@keyframes grab-nu--temperance{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-nu{animation:grab-nu--temperance 1.4s ease-in-out 1}
+@keyframes grab-nf--temperance{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-nf{animation:grab-nf--temperance 1.4s ease-in-out 1}
+@keyframes grab-nh--temperance{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-grab .g-nh{animation:grab-nh--temperance 1.4s ease-in-out 1}
+@keyframes grab-root--temperance{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-temperance .mv-grab .g-root{animation:grab-root--temperance 1.4s ease-in-out 1}
+@keyframes hit-legF--temperance{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-legF{animation:hit-legF--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--temperance{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-shinF{animation:hit-shinF--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--temperance{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-legN{animation:hit-legN--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--temperance{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-shinN{animation:hit-shinN--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--temperance{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-torso{animation:hit-torso--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--temperance{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-fu{animation:hit-fu--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--temperance{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-ff{animation:hit-ff--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--temperance{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-head{animation:hit-head--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--temperance{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-nu{animation:hit-nu--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--temperance{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-temperance .mv-hit .g-nf{animation:hit-nf--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--temperance{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-temperance .mv-hit .g-root{animation:hit-root--temperance .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-temperance .pf-swing,.rig-temperance .pf-open{opacity:0}
+.rig-temperance .mv-swing .pf-fist{animation:swing-fist--temperance 1.1s linear 1}
+.rig-temperance .mv-swing .pf-swing{animation:swing-sw--temperance 1.1s linear 1}
+@keyframes swing-fist--temperance{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--temperance{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-temperance .mv-grab .pf-fist{animation:grab-fist--temperance 1.4s linear 1}
+.rig-temperance .mv-grab .pf-open{animation:grab-open--temperance 1.4s linear 1}
+@keyframes grab-fist--temperance{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--temperance{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-temperance .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-temperance .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-temperance .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-temperance .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-temperance .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-temperance .scraps{position:absolute;inset:0}
+.rig-temperance .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-temperance .mv-hit .scrap,.rig-temperance .crack .scrap{animation:scrap--temperance .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--temperance{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-temperance .g,.rig-temperance .pc,.rig-temperance .scrap,.rig-temperance .fib,.rig-temperance .fib-h,.rig-temperance .glint,.rig-temperance .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-temperance .pz,.rig-temperance .pz *{animation:none !important}}
+/* ---- Puppet-big-spender ---- */
+.rig-spender .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-spender .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-spender .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-spender .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-spender .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-spender .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-spender .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-spender .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-spender .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-spender .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-spender .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-spender .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-spender .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--spender{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-spender .g-root{animation:i-root--spender 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--spender{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-spender .g-torso{animation:i-torso--spender 3.2s ease-in-out 0s infinite}
+@keyframes i-head--spender{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-spender .g-head{animation:i-head--spender 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--spender{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-spender .g-fu{animation:i-fu--spender 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--spender{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-spender .g-nu{animation:i-nu--spender 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--spender{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-spender .g-nh{animation:i-nh--spender 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--spender{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-legF{animation:swing-legF--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--spender{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-shinF{animation:swing-shinF--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--spender{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-legN{animation:swing-legN--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--spender{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-shinN{animation:swing-shinN--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--spender{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-torso{animation:swing-torso--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--spender{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-fu{animation:swing-fu--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--spender{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-ff{animation:swing-ff--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--spender{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-head{animation:swing-head--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--spender{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-nu{animation:swing-nu--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--spender{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-nf{animation:swing-nf--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--spender{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-swing .g-nh{animation:swing-nh--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--spender{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-spender .mv-swing .g-root{animation:swing-root--spender 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--spender{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-legF{animation:grab-legF--spender 1.4s ease-in-out 1}
+@keyframes grab-shinF--spender{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-shinF{animation:grab-shinF--spender 1.4s ease-in-out 1}
+@keyframes grab-legN--spender{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-legN{animation:grab-legN--spender 1.4s ease-in-out 1}
+@keyframes grab-shinN--spender{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-shinN{animation:grab-shinN--spender 1.4s ease-in-out 1}
+@keyframes grab-torso--spender{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-torso{animation:grab-torso--spender 1.4s ease-in-out 1}
+@keyframes grab-fu--spender{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-fu{animation:grab-fu--spender 1.4s ease-in-out 1}
+@keyframes grab-ff--spender{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-ff{animation:grab-ff--spender 1.4s ease-in-out 1}
+@keyframes grab-head--spender{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-head{animation:grab-head--spender 1.4s ease-in-out 1}
+@keyframes grab-nu--spender{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-nu{animation:grab-nu--spender 1.4s ease-in-out 1}
+@keyframes grab-nf--spender{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-nf{animation:grab-nf--spender 1.4s ease-in-out 1}
+@keyframes grab-nh--spender{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-grab .g-nh{animation:grab-nh--spender 1.4s ease-in-out 1}
+@keyframes grab-root--spender{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-spender .mv-grab .g-root{animation:grab-root--spender 1.4s ease-in-out 1}
+@keyframes hit-legF--spender{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-legF{animation:hit-legF--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--spender{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-shinF{animation:hit-shinF--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--spender{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-legN{animation:hit-legN--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--spender{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-shinN{animation:hit-shinN--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--spender{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-torso{animation:hit-torso--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--spender{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-fu{animation:hit-fu--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--spender{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-ff{animation:hit-ff--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--spender{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-head{animation:hit-head--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--spender{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-nu{animation:hit-nu--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--spender{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-spender .mv-hit .g-nf{animation:hit-nf--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--spender{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-spender .mv-hit .g-root{animation:hit-root--spender .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-spender .pf-swing,.rig-spender .pf-open{opacity:0}
+.rig-spender .mv-swing .pf-fist{animation:swing-fist--spender 1.1s linear 1}
+.rig-spender .mv-swing .pf-swing{animation:swing-sw--spender 1.1s linear 1}
+@keyframes swing-fist--spender{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--spender{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-spender .mv-grab .pf-fist{animation:grab-fist--spender 1.4s linear 1}
+.rig-spender .mv-grab .pf-open{animation:grab-open--spender 1.4s linear 1}
+@keyframes grab-fist--spender{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--spender{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-spender .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-spender .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-spender .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-spender .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-spender .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-spender .scraps{position:absolute;inset:0}
+.rig-spender .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-spender .mv-hit .scrap,.rig-spender .crack .scrap{animation:scrap--spender .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--spender{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-spender .g,.rig-spender .pc,.rig-spender .scrap,.rig-spender .fib,.rig-spender .fib-h,.rig-spender .glint,.rig-spender .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-spender .pz,.rig-spender .pz *{animation:none !important}}
+/* ---- Puppet-bounty-man ---- */
+.rig-bounty .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-bounty .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-bounty .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-bounty .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-bounty .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-bounty .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-bounty .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-bounty .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-bounty .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-bounty .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-bounty .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-bounty .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-bounty .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--bounty{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-bounty .g-root{animation:i-root--bounty 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--bounty{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-bounty .g-torso{animation:i-torso--bounty 3.2s ease-in-out 0s infinite}
+@keyframes i-head--bounty{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-bounty .g-head{animation:i-head--bounty 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--bounty{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-bounty .g-fu{animation:i-fu--bounty 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--bounty{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-bounty .g-nu{animation:i-nu--bounty 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--bounty{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-bounty .g-nh{animation:i-nh--bounty 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--bounty{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-legF{animation:swing-legF--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--bounty{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-shinF{animation:swing-shinF--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--bounty{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-legN{animation:swing-legN--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--bounty{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-shinN{animation:swing-shinN--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--bounty{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-torso{animation:swing-torso--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--bounty{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-fu{animation:swing-fu--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--bounty{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-ff{animation:swing-ff--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--bounty{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-head{animation:swing-head--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--bounty{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-nu{animation:swing-nu--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--bounty{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-nf{animation:swing-nf--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--bounty{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-swing .g-nh{animation:swing-nh--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--bounty{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bounty .mv-swing .g-root{animation:swing-root--bounty 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--bounty{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-legF{animation:grab-legF--bounty 1.4s ease-in-out 1}
+@keyframes grab-shinF--bounty{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-shinF{animation:grab-shinF--bounty 1.4s ease-in-out 1}
+@keyframes grab-legN--bounty{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-legN{animation:grab-legN--bounty 1.4s ease-in-out 1}
+@keyframes grab-shinN--bounty{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-shinN{animation:grab-shinN--bounty 1.4s ease-in-out 1}
+@keyframes grab-torso--bounty{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-torso{animation:grab-torso--bounty 1.4s ease-in-out 1}
+@keyframes grab-fu--bounty{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-fu{animation:grab-fu--bounty 1.4s ease-in-out 1}
+@keyframes grab-ff--bounty{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-ff{animation:grab-ff--bounty 1.4s ease-in-out 1}
+@keyframes grab-head--bounty{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-head{animation:grab-head--bounty 1.4s ease-in-out 1}
+@keyframes grab-nu--bounty{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-nu{animation:grab-nu--bounty 1.4s ease-in-out 1}
+@keyframes grab-nf--bounty{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-nf{animation:grab-nf--bounty 1.4s ease-in-out 1}
+@keyframes grab-nh--bounty{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-grab .g-nh{animation:grab-nh--bounty 1.4s ease-in-out 1}
+@keyframes grab-root--bounty{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bounty .mv-grab .g-root{animation:grab-root--bounty 1.4s ease-in-out 1}
+@keyframes hit-legF--bounty{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-legF{animation:hit-legF--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--bounty{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-shinF{animation:hit-shinF--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--bounty{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-legN{animation:hit-legN--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--bounty{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-shinN{animation:hit-shinN--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--bounty{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-torso{animation:hit-torso--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--bounty{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-fu{animation:hit-fu--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--bounty{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-ff{animation:hit-ff--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--bounty{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-head{animation:hit-head--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--bounty{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-nu{animation:hit-nu--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--bounty{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bounty .mv-hit .g-nf{animation:hit-nf--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--bounty{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bounty .mv-hit .g-root{animation:hit-root--bounty .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-bounty .pf-swing,.rig-bounty .pf-open{opacity:0}
+.rig-bounty .mv-swing .pf-fist{animation:swing-fist--bounty 1.1s linear 1}
+.rig-bounty .mv-swing .pf-swing{animation:swing-sw--bounty 1.1s linear 1}
+@keyframes swing-fist--bounty{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--bounty{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-bounty .mv-grab .pf-fist{animation:grab-fist--bounty 1.4s linear 1}
+.rig-bounty .mv-grab .pf-open{animation:grab-open--bounty 1.4s linear 1}
+@keyframes grab-fist--bounty{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--bounty{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-bounty .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-bounty .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-bounty .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-bounty .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-bounty .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-bounty .scraps{position:absolute;inset:0}
+.rig-bounty .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-bounty .mv-hit .scrap,.rig-bounty .crack .scrap{animation:scrap--bounty .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--bounty{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-bounty .g,.rig-bounty .pc,.rig-bounty .scrap,.rig-bounty .fib,.rig-bounty .fib-h,.rig-bounty .glint,.rig-bounty .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-bounty .pz,.rig-bounty .pz *{animation:none !important}}
+/* ---- Puppet-bottle-thrower ---- */
+.rig-bottles .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-bottles .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-bottles .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-bottles .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-bottles .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-bottles .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-bottles .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-bottles .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-bottles .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-bottles .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-bottles .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-bottles .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-bottles .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--bottles{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-bottles .g-root{animation:i-root--bottles 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--bottles{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-bottles .g-torso{animation:i-torso--bottles 3.2s ease-in-out 0s infinite}
+@keyframes i-head--bottles{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-bottles .g-head{animation:i-head--bottles 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--bottles{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-bottles .g-fu{animation:i-fu--bottles 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--bottles{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-bottles .g-nu{animation:i-nu--bottles 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--bottles{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-bottles .g-nh{animation:i-nh--bottles 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--bottles{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-legF{animation:swing-legF--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--bottles{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-shinF{animation:swing-shinF--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--bottles{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-legN{animation:swing-legN--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--bottles{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-shinN{animation:swing-shinN--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--bottles{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-torso{animation:swing-torso--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--bottles{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-fu{animation:swing-fu--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--bottles{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-ff{animation:swing-ff--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--bottles{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-head{animation:swing-head--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--bottles{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-nu{animation:swing-nu--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--bottles{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-nf{animation:swing-nf--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--bottles{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-swing .g-nh{animation:swing-nh--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--bottles{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bottles .mv-swing .g-root{animation:swing-root--bottles 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--bottles{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-legF{animation:grab-legF--bottles 1.4s ease-in-out 1}
+@keyframes grab-shinF--bottles{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-shinF{animation:grab-shinF--bottles 1.4s ease-in-out 1}
+@keyframes grab-legN--bottles{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-legN{animation:grab-legN--bottles 1.4s ease-in-out 1}
+@keyframes grab-shinN--bottles{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-shinN{animation:grab-shinN--bottles 1.4s ease-in-out 1}
+@keyframes grab-torso--bottles{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-torso{animation:grab-torso--bottles 1.4s ease-in-out 1}
+@keyframes grab-fu--bottles{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-fu{animation:grab-fu--bottles 1.4s ease-in-out 1}
+@keyframes grab-ff--bottles{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-ff{animation:grab-ff--bottles 1.4s ease-in-out 1}
+@keyframes grab-head--bottles{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-head{animation:grab-head--bottles 1.4s ease-in-out 1}
+@keyframes grab-nu--bottles{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-nu{animation:grab-nu--bottles 1.4s ease-in-out 1}
+@keyframes grab-nf--bottles{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-nf{animation:grab-nf--bottles 1.4s ease-in-out 1}
+@keyframes grab-nh--bottles{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-grab .g-nh{animation:grab-nh--bottles 1.4s ease-in-out 1}
+@keyframes grab-root--bottles{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bottles .mv-grab .g-root{animation:grab-root--bottles 1.4s ease-in-out 1}
+@keyframes hit-legF--bottles{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-legF{animation:hit-legF--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--bottles{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-shinF{animation:hit-shinF--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--bottles{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-legN{animation:hit-legN--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--bottles{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-shinN{animation:hit-shinN--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--bottles{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-torso{animation:hit-torso--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--bottles{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-fu{animation:hit-fu--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--bottles{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-ff{animation:hit-ff--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--bottles{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-head{animation:hit-head--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--bottles{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-nu{animation:hit-nu--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--bottles{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-bottles .mv-hit .g-nf{animation:hit-nf--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--bottles{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-bottles .mv-hit .g-root{animation:hit-root--bottles .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-bottles .pf-swing,.rig-bottles .pf-open{opacity:0}
+.rig-bottles .mv-swing .pf-fist{animation:swing-fist--bottles 1.1s linear 1}
+.rig-bottles .mv-swing .pf-swing{animation:swing-sw--bottles 1.1s linear 1}
+@keyframes swing-fist--bottles{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--bottles{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-bottles .mv-grab .pf-fist{animation:grab-fist--bottles 1.4s linear 1}
+.rig-bottles .mv-grab .pf-open{animation:grab-open--bottles 1.4s linear 1}
+@keyframes grab-fist--bottles{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--bottles{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-bottles .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-bottles .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-bottles .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-bottles .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-bottles .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-bottles .scraps{position:absolute;inset:0}
+.rig-bottles .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-bottles .mv-hit .scrap,.rig-bottles .crack .scrap{animation:scrap--bottles .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--bottles{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-bottles .g,.rig-bottles .pc,.rig-bottles .scrap,.rig-bottles .fib,.rig-bottles .fib-h,.rig-bottles .glint,.rig-bottles .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-bottles .pz,.rig-bottles .pz *{animation:none !important}}
+/* ---- Puppet-man-you-see-twice ---- */
+.rig-twice .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-twice .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-twice .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-twice .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-twice .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-twice .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-twice .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-twice .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-twice .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-twice .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-twice .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-twice .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-twice .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--twice{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-twice .g-root{animation:i-root--twice 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--twice{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-twice .g-torso{animation:i-torso--twice 3.2s ease-in-out 0s infinite}
+@keyframes i-head--twice{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-twice .g-head{animation:i-head--twice 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--twice{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-twice .g-fu{animation:i-fu--twice 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--twice{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-twice .g-nu{animation:i-nu--twice 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--twice{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-twice .g-nh{animation:i-nh--twice 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--twice{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-legF{animation:swing-legF--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--twice{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-shinF{animation:swing-shinF--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--twice{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-legN{animation:swing-legN--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--twice{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-shinN{animation:swing-shinN--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--twice{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-torso{animation:swing-torso--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--twice{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-fu{animation:swing-fu--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--twice{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-ff{animation:swing-ff--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--twice{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-head{animation:swing-head--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--twice{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-nu{animation:swing-nu--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--twice{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-nf{animation:swing-nf--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--twice{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-swing .g-nh{animation:swing-nh--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--twice{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-twice .mv-swing .g-root{animation:swing-root--twice 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--twice{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-legF{animation:grab-legF--twice 1.4s ease-in-out 1}
+@keyframes grab-shinF--twice{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-shinF{animation:grab-shinF--twice 1.4s ease-in-out 1}
+@keyframes grab-legN--twice{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-legN{animation:grab-legN--twice 1.4s ease-in-out 1}
+@keyframes grab-shinN--twice{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-shinN{animation:grab-shinN--twice 1.4s ease-in-out 1}
+@keyframes grab-torso--twice{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-torso{animation:grab-torso--twice 1.4s ease-in-out 1}
+@keyframes grab-fu--twice{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-fu{animation:grab-fu--twice 1.4s ease-in-out 1}
+@keyframes grab-ff--twice{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-ff{animation:grab-ff--twice 1.4s ease-in-out 1}
+@keyframes grab-head--twice{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-head{animation:grab-head--twice 1.4s ease-in-out 1}
+@keyframes grab-nu--twice{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-nu{animation:grab-nu--twice 1.4s ease-in-out 1}
+@keyframes grab-nf--twice{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-nf{animation:grab-nf--twice 1.4s ease-in-out 1}
+@keyframes grab-nh--twice{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-grab .g-nh{animation:grab-nh--twice 1.4s ease-in-out 1}
+@keyframes grab-root--twice{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-twice .mv-grab .g-root{animation:grab-root--twice 1.4s ease-in-out 1}
+@keyframes hit-legF--twice{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-legF{animation:hit-legF--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--twice{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-shinF{animation:hit-shinF--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--twice{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-legN{animation:hit-legN--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--twice{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-shinN{animation:hit-shinN--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--twice{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-torso{animation:hit-torso--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--twice{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-fu{animation:hit-fu--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--twice{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-ff{animation:hit-ff--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--twice{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-head{animation:hit-head--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--twice{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-nu{animation:hit-nu--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--twice{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-twice .mv-hit .g-nf{animation:hit-nf--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--twice{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-twice .mv-hit .g-root{animation:hit-root--twice .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-twice .pf-swing,.rig-twice .pf-open{opacity:0}
+.rig-twice .mv-swing .pf-fist{animation:swing-fist--twice 1.1s linear 1}
+.rig-twice .mv-swing .pf-swing{animation:swing-sw--twice 1.1s linear 1}
+@keyframes swing-fist--twice{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--twice{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-twice .mv-grab .pf-fist{animation:grab-fist--twice 1.4s linear 1}
+.rig-twice .mv-grab .pf-open{animation:grab-open--twice 1.4s linear 1}
+@keyframes grab-fist--twice{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--twice{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-twice .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-twice .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-twice .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-twice .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-twice .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-twice .scraps{position:absolute;inset:0}
+.rig-twice .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-twice .mv-hit .scrap,.rig-twice .crack .scrap{animation:scrap--twice .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--twice{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-twice .g,.rig-twice .pc,.rig-twice .scrap,.rig-twice .fib,.rig-twice .fib-h,.rig-twice .glint,.rig-twice .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-twice .pz,.rig-twice .pz *{animation:none !important}}
+/* ---- Puppet-heckler ---- */
+.rig-heckler .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-heckler .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-heckler .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-heckler .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-heckler .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-heckler .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-heckler .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-heckler .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-heckler .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-heckler .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-heckler .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-heckler .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-heckler .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--heckler{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-heckler .g-root{animation:i-root--heckler 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--heckler{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-heckler .g-torso{animation:i-torso--heckler 3.2s ease-in-out 0s infinite}
+@keyframes i-head--heckler{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-heckler .g-head{animation:i-head--heckler 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--heckler{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-heckler .g-fu{animation:i-fu--heckler 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--heckler{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-heckler .g-nu{animation:i-nu--heckler 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--heckler{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-heckler .g-nh{animation:i-nh--heckler 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--heckler{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-legF{animation:swing-legF--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--heckler{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-shinF{animation:swing-shinF--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--heckler{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-legN{animation:swing-legN--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--heckler{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-shinN{animation:swing-shinN--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--heckler{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-torso{animation:swing-torso--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--heckler{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-fu{animation:swing-fu--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--heckler{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-ff{animation:swing-ff--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--heckler{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-head{animation:swing-head--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--heckler{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-nu{animation:swing-nu--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--heckler{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-nf{animation:swing-nf--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--heckler{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-swing .g-nh{animation:swing-nh--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--heckler{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-heckler .mv-swing .g-root{animation:swing-root--heckler 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--heckler{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-legF{animation:grab-legF--heckler 1.4s ease-in-out 1}
+@keyframes grab-shinF--heckler{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-shinF{animation:grab-shinF--heckler 1.4s ease-in-out 1}
+@keyframes grab-legN--heckler{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-legN{animation:grab-legN--heckler 1.4s ease-in-out 1}
+@keyframes grab-shinN--heckler{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-shinN{animation:grab-shinN--heckler 1.4s ease-in-out 1}
+@keyframes grab-torso--heckler{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-torso{animation:grab-torso--heckler 1.4s ease-in-out 1}
+@keyframes grab-fu--heckler{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-fu{animation:grab-fu--heckler 1.4s ease-in-out 1}
+@keyframes grab-ff--heckler{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-ff{animation:grab-ff--heckler 1.4s ease-in-out 1}
+@keyframes grab-head--heckler{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-head{animation:grab-head--heckler 1.4s ease-in-out 1}
+@keyframes grab-nu--heckler{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-nu{animation:grab-nu--heckler 1.4s ease-in-out 1}
+@keyframes grab-nf--heckler{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-nf{animation:grab-nf--heckler 1.4s ease-in-out 1}
+@keyframes grab-nh--heckler{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-grab .g-nh{animation:grab-nh--heckler 1.4s ease-in-out 1}
+@keyframes grab-root--heckler{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-heckler .mv-grab .g-root{animation:grab-root--heckler 1.4s ease-in-out 1}
+@keyframes hit-legF--heckler{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-legF{animation:hit-legF--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--heckler{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-shinF{animation:hit-shinF--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--heckler{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-legN{animation:hit-legN--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--heckler{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-shinN{animation:hit-shinN--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--heckler{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-torso{animation:hit-torso--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--heckler{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-fu{animation:hit-fu--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--heckler{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-ff{animation:hit-ff--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--heckler{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-head{animation:hit-head--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--heckler{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-nu{animation:hit-nu--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--heckler{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-heckler .mv-hit .g-nf{animation:hit-nf--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--heckler{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-heckler .mv-hit .g-root{animation:hit-root--heckler .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-heckler .pf-swing,.rig-heckler .pf-open{opacity:0}
+.rig-heckler .mv-swing .pf-fist{animation:swing-fist--heckler 1.1s linear 1}
+.rig-heckler .mv-swing .pf-swing{animation:swing-sw--heckler 1.1s linear 1}
+@keyframes swing-fist--heckler{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--heckler{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-heckler .mv-grab .pf-fist{animation:grab-fist--heckler 1.4s linear 1}
+.rig-heckler .mv-grab .pf-open{animation:grab-open--heckler 1.4s linear 1}
+@keyframes grab-fist--heckler{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--heckler{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-heckler .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-heckler .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-heckler .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-heckler .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-heckler .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-heckler .scraps{position:absolute;inset:0}
+.rig-heckler .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-heckler .mv-hit .scrap,.rig-heckler .crack .scrap{animation:scrap--heckler .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--heckler{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-heckler .g,.rig-heckler .pc,.rig-heckler .scrap,.rig-heckler .fib,.rig-heckler .fib-h,.rig-heckler .glint,.rig-heckler .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-heckler .pz,.rig-heckler .pz *{animation:none !important}}
+/* ---- Puppet-windmill ---- */
+.rig-windmill .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-windmill .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-windmill .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-windmill .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-windmill .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-windmill .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-windmill .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-windmill .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-windmill .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-windmill .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-windmill .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-windmill .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-windmill .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--windmill{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-windmill .g-root{animation:i-root--windmill 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--windmill{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-windmill .g-torso{animation:i-torso--windmill 3.2s ease-in-out 0s infinite}
+@keyframes i-head--windmill{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-windmill .g-head{animation:i-head--windmill 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--windmill{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-windmill .g-fu{animation:i-fu--windmill 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--windmill{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-windmill .g-nu{animation:i-nu--windmill 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--windmill{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-windmill .g-nh{animation:i-nh--windmill 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--windmill{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-legF{animation:swing-legF--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--windmill{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-shinF{animation:swing-shinF--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--windmill{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-legN{animation:swing-legN--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--windmill{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-shinN{animation:swing-shinN--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--windmill{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-torso{animation:swing-torso--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--windmill{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-fu{animation:swing-fu--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--windmill{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-ff{animation:swing-ff--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--windmill{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-head{animation:swing-head--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--windmill{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-nu{animation:swing-nu--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--windmill{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-nf{animation:swing-nf--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--windmill{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-swing .g-nh{animation:swing-nh--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--windmill{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-windmill .mv-swing .g-root{animation:swing-root--windmill 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--windmill{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-legF{animation:grab-legF--windmill 1.4s ease-in-out 1}
+@keyframes grab-shinF--windmill{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-shinF{animation:grab-shinF--windmill 1.4s ease-in-out 1}
+@keyframes grab-legN--windmill{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-legN{animation:grab-legN--windmill 1.4s ease-in-out 1}
+@keyframes grab-shinN--windmill{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-shinN{animation:grab-shinN--windmill 1.4s ease-in-out 1}
+@keyframes grab-torso--windmill{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-torso{animation:grab-torso--windmill 1.4s ease-in-out 1}
+@keyframes grab-fu--windmill{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-fu{animation:grab-fu--windmill 1.4s ease-in-out 1}
+@keyframes grab-ff--windmill{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-ff{animation:grab-ff--windmill 1.4s ease-in-out 1}
+@keyframes grab-head--windmill{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-head{animation:grab-head--windmill 1.4s ease-in-out 1}
+@keyframes grab-nu--windmill{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-nu{animation:grab-nu--windmill 1.4s ease-in-out 1}
+@keyframes grab-nf--windmill{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-nf{animation:grab-nf--windmill 1.4s ease-in-out 1}
+@keyframes grab-nh--windmill{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-grab .g-nh{animation:grab-nh--windmill 1.4s ease-in-out 1}
+@keyframes grab-root--windmill{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-windmill .mv-grab .g-root{animation:grab-root--windmill 1.4s ease-in-out 1}
+@keyframes hit-legF--windmill{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-legF{animation:hit-legF--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--windmill{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-shinF{animation:hit-shinF--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--windmill{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-legN{animation:hit-legN--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--windmill{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-shinN{animation:hit-shinN--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--windmill{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-torso{animation:hit-torso--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--windmill{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-fu{animation:hit-fu--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--windmill{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-ff{animation:hit-ff--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--windmill{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-head{animation:hit-head--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--windmill{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-nu{animation:hit-nu--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--windmill{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-windmill .mv-hit .g-nf{animation:hit-nf--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--windmill{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-windmill .mv-hit .g-root{animation:hit-root--windmill .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-windmill .pf-swing,.rig-windmill .pf-open{opacity:0}
+.rig-windmill .mv-swing .pf-fist{animation:swing-fist--windmill 1.1s linear 1}
+.rig-windmill .mv-swing .pf-swing{animation:swing-sw--windmill 1.1s linear 1}
+@keyframes swing-fist--windmill{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--windmill{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-windmill .mv-grab .pf-fist{animation:grab-fist--windmill 1.4s linear 1}
+.rig-windmill .mv-grab .pf-open{animation:grab-open--windmill 1.4s linear 1}
+@keyframes grab-fist--windmill{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--windmill{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-windmill .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-windmill .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-windmill .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-windmill .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-windmill .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-windmill .scraps{position:absolute;inset:0}
+.rig-windmill .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-windmill .mv-hit .scrap,.rig-windmill .crack .scrap{animation:scrap--windmill .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--windmill{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-windmill .g,.rig-windmill .pc,.rig-windmill .scrap,.rig-windmill .fib,.rig-windmill .fib-h,.rig-windmill .glint,.rig-windmill .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-windmill .pz,.rig-windmill .pz *{animation:none !important}}
+/* ---- Puppet-loudmouth ---- */
+.rig-loudmouth .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-loudmouth .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-loudmouth .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-loudmouth .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-loudmouth .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-loudmouth .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-loudmouth .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-loudmouth .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-loudmouth .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-loudmouth .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-loudmouth .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-loudmouth .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-loudmouth .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--loudmouth{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-loudmouth .g-root{animation:i-root--loudmouth 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--loudmouth{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-loudmouth .g-torso{animation:i-torso--loudmouth 3.2s ease-in-out 0s infinite}
+@keyframes i-head--loudmouth{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-loudmouth .g-head{animation:i-head--loudmouth 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--loudmouth{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-loudmouth .g-fu{animation:i-fu--loudmouth 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--loudmouth{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-loudmouth .g-nu{animation:i-nu--loudmouth 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--loudmouth{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-loudmouth .g-nh{animation:i-nh--loudmouth 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--loudmouth{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-legF{animation:swing-legF--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--loudmouth{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-shinF{animation:swing-shinF--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--loudmouth{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-legN{animation:swing-legN--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--loudmouth{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-shinN{animation:swing-shinN--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--loudmouth{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-torso{animation:swing-torso--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--loudmouth{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-fu{animation:swing-fu--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--loudmouth{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-ff{animation:swing-ff--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--loudmouth{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-head{animation:swing-head--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--loudmouth{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-nu{animation:swing-nu--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--loudmouth{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-nf{animation:swing-nf--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--loudmouth{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-nh{animation:swing-nh--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--loudmouth{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-loudmouth .mv-swing .g-root{animation:swing-root--loudmouth 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--loudmouth{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-legF{animation:grab-legF--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-shinF--loudmouth{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-shinF{animation:grab-shinF--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-legN--loudmouth{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-legN{animation:grab-legN--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-shinN--loudmouth{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-shinN{animation:grab-shinN--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-torso--loudmouth{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-torso{animation:grab-torso--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-fu--loudmouth{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-fu{animation:grab-fu--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-ff--loudmouth{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-ff{animation:grab-ff--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-head--loudmouth{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-head{animation:grab-head--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-nu--loudmouth{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-nu{animation:grab-nu--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-nf--loudmouth{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-nf{animation:grab-nf--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-nh--loudmouth{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-nh{animation:grab-nh--loudmouth 1.4s ease-in-out 1}
+@keyframes grab-root--loudmouth{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-loudmouth .mv-grab .g-root{animation:grab-root--loudmouth 1.4s ease-in-out 1}
+@keyframes hit-legF--loudmouth{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-legF{animation:hit-legF--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--loudmouth{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-shinF{animation:hit-shinF--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--loudmouth{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-legN{animation:hit-legN--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--loudmouth{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-shinN{animation:hit-shinN--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--loudmouth{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-torso{animation:hit-torso--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--loudmouth{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-fu{animation:hit-fu--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--loudmouth{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-ff{animation:hit-ff--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--loudmouth{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-head{animation:hit-head--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--loudmouth{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-nu{animation:hit-nu--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--loudmouth{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-nf{animation:hit-nf--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--loudmouth{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-loudmouth .mv-hit .g-root{animation:hit-root--loudmouth .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-loudmouth .pf-swing,.rig-loudmouth .pf-open{opacity:0}
+.rig-loudmouth .mv-swing .pf-fist{animation:swing-fist--loudmouth 1.1s linear 1}
+.rig-loudmouth .mv-swing .pf-swing{animation:swing-sw--loudmouth 1.1s linear 1}
+@keyframes swing-fist--loudmouth{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--loudmouth{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-loudmouth .mv-grab .pf-fist{animation:grab-fist--loudmouth 1.4s linear 1}
+.rig-loudmouth .mv-grab .pf-open{animation:grab-open--loudmouth 1.4s linear 1}
+@keyframes grab-fist--loudmouth{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--loudmouth{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-loudmouth .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-loudmouth .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-loudmouth .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-loudmouth .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-loudmouth .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-loudmouth .scraps{position:absolute;inset:0}
+.rig-loudmouth .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-loudmouth .mv-hit .scrap,.rig-loudmouth .crack .scrap{animation:scrap--loudmouth .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--loudmouth{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-loudmouth .g,.rig-loudmouth .pc,.rig-loudmouth .scrap,.rig-loudmouth .fib,.rig-loudmouth .fib-h,.rig-loudmouth .glint,.rig-loudmouth .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-loudmouth .pz,.rig-loudmouth .pz *{animation:none !important}}
+/* ---- Puppet-process-server ---- */
+.rig-server .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-server .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-server .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-server .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-server .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-server .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-server .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-server .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-server .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-server .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-server .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-server .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-server .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--server{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-server .g-root{animation:i-root--server 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--server{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-server .g-torso{animation:i-torso--server 3.2s ease-in-out 0s infinite}
+@keyframes i-head--server{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-server .g-head{animation:i-head--server 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--server{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-server .g-fu{animation:i-fu--server 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--server{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-server .g-nu{animation:i-nu--server 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--server{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-server .g-nh{animation:i-nh--server 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--server{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-swing .g-legF{animation:swing-legF--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--server{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-server .mv-swing .g-shinF{animation:swing-shinF--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--server{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-server .mv-swing .g-legN{animation:swing-legN--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--server{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-swing .g-shinN{animation:swing-shinN--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--server{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-swing .g-torso{animation:swing-torso--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--server{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-swing .g-fu{animation:swing-fu--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--server{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-server .mv-swing .g-ff{animation:swing-ff--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--server{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-swing .g-head{animation:swing-head--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--server{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-swing .g-nu{animation:swing-nu--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--server{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-swing .g-nf{animation:swing-nf--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--server{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-swing .g-nh{animation:swing-nh--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--server{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-server .mv-swing .g-root{animation:swing-root--server 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--server{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-grab .g-legF{animation:grab-legF--server 1.4s ease-in-out 1}
+@keyframes grab-shinF--server{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-server .mv-grab .g-shinF{animation:grab-shinF--server 1.4s ease-in-out 1}
+@keyframes grab-legN--server{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-server .mv-grab .g-legN{animation:grab-legN--server 1.4s ease-in-out 1}
+@keyframes grab-shinN--server{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-grab .g-shinN{animation:grab-shinN--server 1.4s ease-in-out 1}
+@keyframes grab-torso--server{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-grab .g-torso{animation:grab-torso--server 1.4s ease-in-out 1}
+@keyframes grab-fu--server{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-grab .g-fu{animation:grab-fu--server 1.4s ease-in-out 1}
+@keyframes grab-ff--server{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-server .mv-grab .g-ff{animation:grab-ff--server 1.4s ease-in-out 1}
+@keyframes grab-head--server{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-grab .g-head{animation:grab-head--server 1.4s ease-in-out 1}
+@keyframes grab-nu--server{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-grab .g-nu{animation:grab-nu--server 1.4s ease-in-out 1}
+@keyframes grab-nf--server{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-grab .g-nf{animation:grab-nf--server 1.4s ease-in-out 1}
+@keyframes grab-nh--server{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-grab .g-nh{animation:grab-nh--server 1.4s ease-in-out 1}
+@keyframes grab-root--server{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-server .mv-grab .g-root{animation:grab-root--server 1.4s ease-in-out 1}
+@keyframes hit-legF--server{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-hit .g-legF{animation:hit-legF--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--server{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-server .mv-hit .g-shinF{animation:hit-shinF--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--server{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-server .mv-hit .g-legN{animation:hit-legN--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--server{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-hit .g-shinN{animation:hit-shinN--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--server{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-hit .g-torso{animation:hit-torso--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--server{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-hit .g-fu{animation:hit-fu--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--server{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-server .mv-hit .g-ff{animation:hit-ff--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--server{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-server .mv-hit .g-head{animation:hit-head--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--server{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-server .mv-hit .g-nu{animation:hit-nu--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--server{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-server .mv-hit .g-nf{animation:hit-nf--server .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--server{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-server .mv-hit .g-root{animation:hit-root--server .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-server .pf-swing,.rig-server .pf-open{opacity:0}
+.rig-server .mv-swing .pf-fist{animation:swing-fist--server 1.1s linear 1}
+.rig-server .mv-swing .pf-swing{animation:swing-sw--server 1.1s linear 1}
+@keyframes swing-fist--server{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--server{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-server .mv-grab .pf-fist{animation:grab-fist--server 1.4s linear 1}
+.rig-server .mv-grab .pf-open{animation:grab-open--server 1.4s linear 1}
+@keyframes grab-fist--server{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--server{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-server .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-server .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-server .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-server .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-server .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-server .scraps{position:absolute;inset:0}
+.rig-server .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-server .mv-hit .scrap,.rig-server .crack .scrap{animation:scrap--server .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--server{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-server .g,.rig-server .pc,.rig-server .scrap,.rig-server .fib,.rig-server .fib-h,.rig-server .glint,.rig-server .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-server .pz,.rig-server .pz *{animation:none !important}}
+/* ---- Puppet-old-client ---- */
+.rig-client .g-root{transform-origin:430px 930px;rotate:0deg}
+.rig-client .g-legF{transform-origin:404px 520px;rotate:2deg}
+.rig-client .g-shinF{transform-origin:400px 712px;rotate:-1deg}
+.rig-client .g-legN{transform-origin:454px 520px;rotate:-3deg}
+.rig-client .g-shinN{transform-origin:460px 712px;rotate:2deg}
+.rig-client .g-torso{transform-origin:428px 505px;rotate:0deg}
+.rig-client .g-fu{transform-origin:352px 330px;rotate:4deg}
+.rig-client .g-ff{transform-origin:342px 470px;rotate:6deg}
+.rig-client .g-fh{transform-origin:338px 606px;rotate:0deg}
+.rig-client .g-head{transform-origin:428px 264px;rotate:0deg}
+.rig-client .g-nu{transform-origin:502px 330px;rotate:2deg}
+.rig-client .g-nf{transform-origin:510px 470px;rotate:4deg}
+.rig-client .g-nh{transform-origin:508px 606px;rotate:0deg}
+@keyframes i-root--client{0%,100%{rotate:0deg;translate:0 0}50%{rotate:0deg;translate:0 2px}}
+.rig-client .g-root{animation:i-root--client 3.2s ease-in-out 0s infinite}
+@keyframes i-torso--client{0%,100%{rotate:0deg}50%{rotate:-1.2deg}}
+.rig-client .g-torso{animation:i-torso--client 3.2s ease-in-out 0s infinite}
+@keyframes i-head--client{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+.rig-client .g-head{animation:i-head--client 4.6s ease-in-out -.6s infinite}
+@keyframes i-fu--client{0%,100%{rotate:4deg}50%{rotate:6deg}}
+.rig-client .g-fu{animation:i-fu--client 3.2s ease-in-out -.4s infinite}
+@keyframes i-nu--client{0%,100%{rotate:2deg}50%{rotate:0deg}}
+.rig-client .g-nu{animation:i-nu--client 3.2s ease-in-out -.9s infinite}
+@keyframes i-nh--client{0%,100%{rotate:0deg}50%{rotate:-4deg}}
+.rig-client .g-nh{animation:i-nh--client 2.4s ease-in-out 0s infinite}
+@keyframes swing-legF--client{0%{rotate:2deg;--lift:0.0px}28%{rotate:-6deg;--lift:0.7px}46%,62%{rotate:-14deg;--lift:1.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-swing .g-legF{animation:swing-legF--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinF--client{0%{rotate:-1deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:8deg;--lift:0.8px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-client .mv-swing .g-shinF{animation:swing-shinF--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-legN--client{0%{rotate:-3deg;--lift:0.0px}28%{rotate:6deg;--lift:0.8px}46%,62%{rotate:22deg;--lift:2.2px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-client .mv-swing .g-legN{animation:swing-legN--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-shinN--client{0%{rotate:2deg;--lift:0.0px}28%{rotate:2deg;--lift:0.0px}46%,62%{rotate:-8deg;--lift:0.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-swing .g-shinN{animation:swing-shinN--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-torso--client{0%{rotate:0deg;--lift:0.0px}28%{rotate:7deg;--lift:0.6px}46%,62%{rotate:-14deg;--lift:1.3px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-swing .g-torso{animation:swing-torso--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-fu--client{0%{rotate:4deg;--lift:0.0px}28%{rotate:14deg;--lift:0.9px}46%,62%{rotate:-24deg;--lift:2.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-swing .g-fu{animation:swing-fu--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-ff--client{0%{rotate:6deg;--lift:0.0px}28%{rotate:20deg;--lift:1.3px}46%,62%{rotate:-30deg;--lift:3.2px}100%{rotate:6deg;--lift:0.0px}}
+.rig-client .mv-swing .g-ff{animation:swing-ff--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-head--client{0%{rotate:0deg;--lift:0.0px}28%{rotate:4deg;--lift:0.4px}46%,62%{rotate:-6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-swing .g-head{animation:swing-head--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nu--client{0%{rotate:2deg;--lift:0.0px}28%{rotate:-48deg;--lift:4.5px}46%,62%{rotate:108deg;--lift:7.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-swing .g-nu{animation:swing-nu--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nf--client{0%{rotate:4deg;--lift:0.0px}28%{rotate:-38deg;--lift:3.8px}46%,62%{rotate:14deg;--lift:0.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-swing .g-nf{animation:swing-nf--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-nh--client{0%{rotate:0deg;--lift:0.0px}28%{rotate:-10deg;--lift:0.9px}46%,62%{rotate:8deg;--lift:0.7px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-swing .g-nh{animation:swing-nh--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes swing-root--client{0%{rotate:0deg;translate:0 0;--lift:0.0px}28%{rotate:0deg;translate:8px 0;--lift:0.0px}46%,62%{rotate:0deg;translate:-26px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-client .mv-swing .g-root{animation:swing-root--client 1.1s cubic-bezier(.3,.6,.3,1) 1}
+@keyframes grab-legF--client{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:0.9px}58%,80%{rotate:6deg;--lift:0.4px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-grab .g-legF{animation:grab-legF--client 1.4s ease-in-out 1}
+@keyframes grab-shinF--client{0%{rotate:-1deg;--lift:0.0px}26%,40%{rotate:4deg;--lift:0.4px}58%,80%{rotate:0deg;--lift:0.1px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-client .mv-grab .g-shinF{animation:grab-shinF--client 1.4s ease-in-out 1}
+@keyframes grab-legN--client{0%{rotate:-3deg;--lift:0.0px}26%,40%{rotate:16deg;--lift:1.7px}58%,80%{rotate:2deg;--lift:0.4px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-client .mv-grab .g-legN{animation:grab-legN--client 1.4s ease-in-out 1}
+@keyframes grab-shinN--client{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.7px}58%,80%{rotate:4deg;--lift:0.2px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-grab .g-shinN{animation:grab-shinN--client 1.4s ease-in-out 1}
+@keyframes grab-torso--client{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-12deg;--lift:1.1px}58%,80%{rotate:6deg;--lift:0.5px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-grab .g-torso{animation:grab-torso--client 1.4s ease-in-out 1}
+@keyframes grab-fu--client{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:-8deg;--lift:1.1px}58%,80%{rotate:10deg;--lift:0.5px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-grab .g-fu{animation:grab-fu--client 1.4s ease-in-out 1}
+@keyframes grab-ff--client{0%{rotate:6deg;--lift:0.0px}26%,40%{rotate:0deg;--lift:0.5px}58%,80%{rotate:18deg;--lift:1.1px}100%{rotate:6deg;--lift:0.0px}}
+.rig-client .mv-grab .g-ff{animation:grab-ff--client 1.4s ease-in-out 1}
+@keyframes grab-head--client{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-4deg;--lift:0.4px}58%,80%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-grab .g-head{animation:grab-head--client 1.4s ease-in-out 1}
+@keyframes grab-nu--client{0%{rotate:2deg;--lift:0.0px}26%,40%{rotate:74deg;--lift:6.5px}58%,80%{rotate:34deg;--lift:2.9px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-grab .g-nu{animation:grab-nu--client 1.4s ease-in-out 1}
+@keyframes grab-nf--client{0%{rotate:4deg;--lift:0.0px}26%,40%{rotate:8deg;--lift:0.4px}58%,80%{rotate:70deg;--lift:5.9px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-grab .g-nf{animation:grab-nf--client 1.4s ease-in-out 1}
+@keyframes grab-nh--client{0%{rotate:0deg;--lift:0.0px}26%,40%{rotate:-6deg;--lift:0.5px}58%,80%{rotate:0deg;--lift:0.0px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-grab .g-nh{animation:grab-nh--client 1.4s ease-in-out 1}
+@keyframes grab-root--client{0%{rotate:0deg;translate:0 0;--lift:0.0px}26%,40%{rotate:0deg;translate:-14px 0;--lift:0.0px}58%,80%{rotate:0deg;translate:6px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-client .mv-grab .g-root{animation:grab-root--client 1.4s ease-in-out 1}
+@keyframes hit-legF--client{0%{rotate:2deg;--lift:0.0px}18%{rotate:-6deg;--lift:0.7px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-hit .g-legF{animation:hit-legF--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinF--client{0%{rotate:-1deg;--lift:0.0px}18%{rotate:6deg;--lift:0.6px}50%{rotate:-1deg;--lift:0.0px}100%{rotate:-1deg;--lift:0.0px}}
+.rig-client .mv-hit .g-shinF{animation:hit-shinF--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-legN--client{0%{rotate:-3deg;--lift:0.0px}18%{rotate:10deg;--lift:1.2px}50%{rotate:-3deg;--lift:0.0px}100%{rotate:-3deg;--lift:0.0px}}
+.rig-client .mv-hit .g-legN{animation:hit-legN--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-shinN--client{0%{rotate:2deg;--lift:0.0px}18%{rotate:8deg;--lift:0.5px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-hit .g-shinN{animation:hit-shinN--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-torso--client{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:5deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-hit .g-torso{animation:hit-torso--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-fu--client{0%{rotate:4deg;--lift:0.0px}18%{rotate:-30deg;--lift:3.1px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-hit .g-fu{animation:hit-fu--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-ff--client{0%{rotate:6deg;--lift:0.0px}18%{rotate:-40deg;--lift:4.1px}50%{rotate:6deg;--lift:0.0px}100%{rotate:6deg;--lift:0.0px}}
+.rig-client .mv-hit .g-ff{animation:hit-ff--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-head--client{0%{rotate:0deg;--lift:0.0px}18%{rotate:16deg;--lift:1.4px}50%{rotate:4deg;--lift:0.4px}100%{rotate:0deg;--lift:0.0px}}
+.rig-client .mv-hit .g-head{animation:hit-head--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nu--client{0%{rotate:2deg;--lift:0.0px}18%{rotate:-36deg;--lift:3.4px}50%{rotate:2deg;--lift:0.0px}100%{rotate:2deg;--lift:0.0px}}
+.rig-client .mv-hit .g-nu{animation:hit-nu--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-nf--client{0%{rotate:4deg;--lift:0.0px}18%{rotate:-48deg;--lift:4.7px}50%{rotate:4deg;--lift:0.0px}100%{rotate:4deg;--lift:0.0px}}
+.rig-client .mv-hit .g-nf{animation:hit-nf--client .9s cubic-bezier(.2,.7,.3,1) 1}
+@keyframes hit-root--client{0%{rotate:0deg;translate:0 0;--lift:0.0px}18%{rotate:0deg;translate:30px 0;--lift:0.0px}50%{rotate:0deg;translate:8px 0;--lift:0.0px}100%{rotate:0deg;translate:0 0;--lift:0.0px}}
+.rig-client .mv-hit .g-root{animation:hit-root--client .9s cubic-bezier(.2,.7,.3,1) 1}
+.rig-client .pf-swing,.rig-client .pf-open{opacity:0}
+.rig-client .mv-swing .pf-fist{animation:swing-fist--client 1.1s linear 1}
+.rig-client .mv-swing .pf-swing{animation:swing-sw--client 1.1s linear 1}
+@keyframes swing-fist--client{0%,19%{opacity:1}20%,79%{opacity:0}80%,100%{opacity:1}}
+@keyframes swing-sw--client{0%,19%{opacity:0}20%,79%{opacity:1}80%,100%{opacity:0}}
+.rig-client .mv-grab .pf-fist{animation:grab-fist--client 1.4s linear 1}
+.rig-client .mv-grab .pf-open{animation:grab-open--client 1.4s linear 1}
+@keyframes grab-fist--client{0%,13%{opacity:1}14%,45%{opacity:0}46%,100%{opacity:1}}
+@keyframes grab-open--client{0%,13%{opacity:0}14%,45%{opacity:1}46%,100%{opacity:0}}
+@property --lift{syntax:'<length>';inherits:true;initial-value:0px}
+.rig-client .g{position:absolute;left:0;top:0;width:800px;height:960px;pointer-events:none}
+.rig-client .pc{position:absolute;display:block;filter:drop-shadow(0.5px 1.2px 0 rgba(23,23,23,0.95)) drop-shadow(0 calc(3px + var(--lift)) calc(3px + var(--lift) * 1.3) rgba(0,0,0,0.72))}
+.rig-client .pc-seam{filter:drop-shadow(0 calc(var(--lift) * 0.8) calc(var(--lift) * 1.3) rgba(0,0,0,0.6))}
+.rig-client .brad{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 32%, #a2a2a2 0, #747474 30%, #424242 62%, #242424 100%);box-shadow:0 1px 2px rgba(0,0,0,0.85), inset 0 0 0 0.6px rgba(34,34,34,0.9)}
+.rig-client .brad::after{content:'';position:absolute;left:3.4px;top:1.6px;width:1.2px;height:4.8px;background:#343434;border-radius:1px}
+.rig-client .scraps{position:absolute;inset:0}
+.rig-client .scrap{position:absolute;opacity:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,0.6))}
+.rig-client .mv-hit .scrap,.rig-client .crack .scrap{animation:scrap--client .8s cubic-bezier(.15,.7,.3,1) 1 both}
+@keyframes scrap--client{0%{opacity:0;translate:0 0;rotate:0deg}12%{opacity:1}70%{opacity:1}100%{opacity:0;translate:var(--dx) var(--dy);rotate:var(--r)}}
+@media (prefers-reduced-motion: reduce){.rig-client .g,.rig-client .pc,.rig-client .scrap,.rig-client .fib,.rig-client .fib-h,.rig-client .glint,.rig-client .prop{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.rig-client .pz,.rig-client .pz *{animation:none !important}}

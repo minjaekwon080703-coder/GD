@@ -6,6 +6,7 @@ import { NORA_ALL } from './nora';
 import { JOHN_ALL } from './john';
 import { PRUITT_ALL } from './pruitt';
 import { SIMPLE, STANCE_CARD } from './simplify';
+import { FACES } from './faces';
 import type { CardDef, CardType, Effect, Family, Keywords, N, Paper, Side, Status, Tag, Counter, MoveKind } from '../engine/types';
 
 // ---- short ways to write the effect pieces ----
@@ -205,6 +206,9 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'junk', { name: 'Bad hand', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Gone after this fight" }), canUpgrade: false },
   // The powder man's: throw it before the end of the turn (fight.ts endTurn).
   { ...make('both', 'junk', 'junk', { name: 'Lit stick', type: 'strike', cost: 1, kw: { burn: true }, fx: [{ k: 'dmg', n: 14, all: true }], text: '14 damage to all of them. Still in your hand at the end of the turn: you lose 10 minutes' }), canUpgrade: false },
+  // John's bottle thrower: throw it back, or keep it and it gets drunk. Pruitt's process server: pay to be rid of them (fight.ts endTurn).
+  { ...make('both', 'junk', 'junk', { name: 'Loose bottle', type: 'strike', cost: 1, kw: { burn: true }, fx: [{ k: 'dmg', n: FACES.bottleHit }], text: `${FACES.bottleHit} damage. Still in your hand at the end of the turn: you drink it, +${FACES.bottleDrink} Drink` }), canUpgrade: false },
+  { ...make('both', 'junk', 'junk', { name: 'Papers', type: 'calm', cost: 1, kw: { burn: true, hold: true }, fx: [], text: `Sign them and they are gone. Costs you ${FACES.papersMinutes} minutes at the end of every turn you hold them` }), canUpgrade: false },
   // Whitcomb's bribe. Only ever in your hand while he is across the table.
   { ...make('interrogation', 'junk', 'dirty', { name: 'Envelope', type: 'calm', dirty: 2, cost: 0, kw: { fades: true }, fx: [{ k: 'envelope' }], text: 'Take it: the interrogation ends as a win with $20. No clue, no memory' }), canUpgrade: false },
   { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'motive', n: 15 }], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },

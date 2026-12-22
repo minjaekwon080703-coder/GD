@@ -1468,11 +1468,21 @@ function rollCrew(n: Night, lane: Lane, recent: string[]): string {
     const [hit, , r] = rollChance(n.rng, FACES.listOdds); n.rng = r;
     if (hit) { say(n, 'stop', 'He says my name before I see him. I know the face. It was on Lark’s list, third from the bottom. I sold what put him away.'); return 'list-man'; }
   }
+  // John's and Pruitt's own: about one a night.
+  const own = FACES.on && !kessler ? NEW_FACES.filter((x) => x.hero === n.run.hero && loop >= x.from && !recent.includes(x.id)) : [];
+  if (own.length) {
+    const [hit, , r] = rollChance(n.rng, FACES.ownShare / 100); n.rng = r;
+    if (hit) {
+      const [i, r2] = nextInt(n.rng, 0, own.length - 1); n.rng = r2;
+      say(n, 'roll', `Somebody who knows you (${LANE_NAME[lane]}): ${own[i]!.id}.`);
+      return own[i]!.id;
+    }
+  }
   const [f, rng] = nextFloat(n.rng);
   n.rng = rng;
   // One roll: the new faces, the pairs, the Dec 13 pool, then the old table (tonight's rule crews take an even share of that).
   let pct = f * 100;
-  const faces = fresh(NEW_FACES.filter((x) => loop >= x.from && (!x.hero || kessler)).map((x) => [x.id, 1] as const));
+  const faces = fresh(NEW_FACES.filter((x) => loop >= x.from && (!x.hero || (kessler && x.hero === 'kessler'))).map((x) => [x.id, 1] as const));
   const facePct = FACES.on && faces.some(([id]) => !recent.includes(id)) ? FACES.share[Math.min(loop, FACES.share.length - 1)]! : 0;
   const pairPct = FACES.on && loop >= FACES.pairsFrom ? FACES.pairShare : 0;
   const newPct = NEW_STREET[lane]!.every(([id]) => recent.includes(id)) ? 0 : FACES.on && loop > 1 ? FACES.dec13Share : NIGHT.newStreetShare;

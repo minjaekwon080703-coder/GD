@@ -15,4 +15,5 @@ for n in sys.argv[1:]:
     subprocess.run(['python3', 'build_opp.py', n, out], check=True)
     h = open(out).read(); h = re.sub(r'/_blob/([0-9a-f]{32})', r'../blobs/\1.webp', h); open(out, 'w').write(h)
     subprocess.run(['python3', 'puppets/opponents/pack_board.py', out.replace('../../', '')], check=True, cwd='../..')
-    for m in made: os.remove(m)   # the board now uses the atlas only
+    if not os.environ.get('KEEP'):   # KEEP=1 when several run at once: men who share a photo share a piece (then delete the unused blobs after)
+        for m in made: os.remove(m)   # the board now uses the atlas only

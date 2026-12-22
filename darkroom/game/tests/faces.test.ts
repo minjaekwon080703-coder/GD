@@ -9,6 +9,8 @@ import { begin, end, hand, hp, play, shows, tweak } from './helpers';
 import { SET } from './night-helpers';
 
 const DIRTY = 'cheap-shot';
+/** John's and Pruitt's own are in own-faces.test.ts. */
+const KESSLERS = NEW_FACES.filter((x) => !x.hero || x.hero === 'kessler');
 const meet = (encounter: string, ...cards: string[]): Fight => tweak(hand(begin({ encounter }), ...cards), (g) => { g.nerve = 9; g.calm = 0; });
 const weaken = (f: Fight, i = 0, n = 1): Fight => tweak(f, (g) => { g.enemies[i]!.hp = n; g.enemies[i]!.cover = 0; });
 
@@ -135,7 +137,7 @@ describe('the new faces, one trick each', () => {
   });
 
   it('the clock stamp agrees with what they do', () => {
-    for (const id of [...NEW_FACES.map((x) => x.id), 'list-man', ...PAIRS]) {
+    for (const id of [...KESSLERS.map((x) => x.id), 'list-man', ...PAIRS]) {
       const f = meet(id);
       const said = incoming(f).reduce((n, r) => n + r.minutes, 0);
       expect(end(tweak(f, (g) => { g.hand = []; })).minutesLost, id).toBe(said);
@@ -156,7 +158,7 @@ describe('who is out there', () => {
     expect(crews(1, 60).flat().some((id) => news.has(id))).toBe(false);
     for (const loop of [2, 3, 4, 5]) {
       const met = new Set(crews(loop, 150).flat());
-      for (const x of NEW_FACES) expect(met.has(x.id), `${x.id} loop ${loop}`).toBe(loop >= x.from);
+      for (const x of KESSLERS) expect(met.has(x.id), `${x.id} loop ${loop}`).toBe(loop >= x.from);
     }
   });
   it('the preacher and the man off the list are Kessler’s; the list man comes once', () => {

@@ -34,7 +34,7 @@ export interface EnemyDef {
   phase2?: { cycle: [string, When?][]; line: string };
   /** She, not he (Vivian), for the lines the fight writes about her. */
   she?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector' | 'doorman' | 'watchman' | 'tallman' | 'coathalf' | 'dogman' | 'dog' | 'bookie' | 'bagman' | 'powder' | 'fence' | 'preacher' | 'listman';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector' | 'doorman' | 'watchman' | 'tallman' | 'coathalf' | 'dogman' | 'dog' | 'bookie' | 'bagman' | 'powder' | 'fence' | 'preacher' | 'listman' | 'temperance' | 'spender' | 'bounty' | 'bottles' | 'twice' | 'heckler' | 'windmill' | 'loudmouth' | 'server' | 'client';
 }
 
 export interface EncounterDef {
@@ -534,6 +534,99 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
     traits: [['framed', {}], ['doubleGuilt', {}]],
   },
+  // John's own (Dec 22): each one plays with his Drink or his Heat
+  temperance: {
+    id: 'temperance', name: 'Temperance man', pool: 'grit', hp: [42, 54], puppet: 'temperance',
+    cycle: [['pours-out'], ['tract'], ['pours-out'], ['pledge']],
+    moves: [
+      { id: 'pours-out', name: 'Pours it out', kind: 'grab', fx: [hit(3), { k: 'drink', n: -FACES.pourOut }], text: `3 minutes, and your Drink goes down ${FACES.pourOut}` },
+      { id: 'tract', name: 'Rolled-up tract', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
+      { id: 'pledge', name: 'Sign the pledge', kind: 'grab', fx: [hit(4), { k: 'lock', n: 1 }], text: "4 minutes, and one card in your next hand can't be played" },
+    ],
+  },
+  'big-spender': {
+    id: 'big-spender', name: 'The big spender', pool: 'grit', hp: [46, 58], puppet: 'spender',
+    cycle: [['next-round'], ['backslap'], ['next-round'], ['bear-hug']],
+    moves: [
+      { id: 'next-round', name: 'Buys a round', kind: 'other', fx: [{ k: 'drink', n: FACES.buysRound }, { k: 'cover', n: 4 }], text: `Your Drink goes up ${FACES.buysRound}, like it or not. He gains 4 Guard` },
+      { id: 'backslap', name: 'Slaps your back', kind: 'swing', fx: [hit(10)], text: '10 minutes' },
+      { id: 'bear-hug', name: 'Bear hug', kind: 'grab', fx: [hit(7), { k: 'discardNext', n: 1 }], text: '7 minutes; discard one random card from your next hand' },
+    ],
+  },
+  'bounty-man': {
+    id: 'bounty-man', name: 'The bounty man', pool: 'grit', hp: [40, 52], puppet: 'bounty',
+    moves: [
+      { id: 'blackjack', name: 'Blackjack', kind: 'swing', odds: 50, fx: [hit(4)], text: '4 minutes, plus 1 for each Heat' },
+      { id: 'cuffs-on', name: 'Cuffs on', kind: 'grab', odds: 25, fx: [hit(2), { k: 'lock', n: 1 }], text: "2 minutes, plus 1 for each Heat, and one card in your next hand can't be played" },
+      { id: 'reads-poster', name: 'Checks poster', kind: 'other', odds: 25, fx: [{ k: 'cover', n: 7 }], text: 'He gains 7 Guard' },
+    ],
+    traits: [['bounty', {}]],
+  },
+  'bottle-man': {
+    id: 'bottle-man', name: 'Bottle thrower', pool: 'grit', hp: [36, 46], puppet: 'bottles',
+    cycle: [['lobs-one'], ['breaks-one'], ['lobs-one'], ['crate']],
+    moves: [
+      { id: 'lobs-one', name: 'Lobs a bottle', kind: 'other', fx: [hit(4), { k: 'give', card: 'loose-bottle', to: 'hand', temp: true }], text: `4 minutes, and a Loose bottle in your next hand. Throw it back for ${FACES.bottleHit}, or keep it and drink it` },
+      { id: 'breaks-one', name: 'Broken glass', kind: 'swing', fx: [hit(9, { woundIfHurt: true })], text: "9 minutes, plus a Wound if Calm didn't stop all of it" },
+      { id: 'crate', name: 'Whole crate', kind: 'swing', fx: [hit(4, { times: 3 })], text: '4 minutes, three times' },
+    ],
+  },
+  'seen-twice': {
+    id: 'seen-twice', name: 'Man you see twice', pool: 'grit', hp: [50, 64], puppet: 'twice',
+    moves: [
+      { id: 'left-one', name: 'The left one', kind: 'swing', odds: 45, fx: [hit(6)], text: '6 minutes. Twice while you are drunk' },
+      { id: 'right-one', name: 'The right one', kind: 'swing', odds: 30, fx: [hit(3), { k: 'discardNext', n: 1 }], text: '3 minutes, twice while you are drunk; discard one random card from your next hand' },
+      { id: 'holds-still', name: 'Holds still', kind: 'other', odds: 25, fx: [{ k: 'cover', n: 6 }], text: 'He gains 6 Guard' },
+    ],
+    traits: [['double', {}]],
+  },
+  // Pruitt's own: each one leans on his saved Calm or his Objections
+  heckler: {
+    id: 'heckler', name: 'The heckler', pool: 'grit', hp: [34, 44], puppet: 'heckler',
+    moves: [
+      { id: 'throws-fruit', name: 'Old tomato', kind: 'swing', odds: 45, fx: [hit(7)], text: '7 minutes' },
+      { id: 'boo', name: 'Boos you', kind: 'other', odds: 30, fx: [hit(5), { k: 'discardNext', n: 1 }], text: '5 minutes; discard one random card from your next hand' },
+      { id: 'pokes', name: 'Pokes you', kind: 'grab', odds: 25, fx: [hit(3, { times: 3 })], text: '3 minutes, three times' },
+    ],
+    traits: [['heckler', {}]],
+  },
+  windmill: {
+    id: 'windmill', name: 'The windmill', pool: 'grit', hp: [44, 56], puppet: 'windmill',
+    cycle: [['six-swings'], ['six-swings'], ['puffs']],
+    moves: [
+      { id: 'six-swings', name: 'Six swings', kind: 'swing', fx: [hit(2, { times: 6 })], text: '2 minutes, six times' },
+      { id: 'puffs', name: 'Out of breath', kind: 'other', fx: [hit(5)], text: '5 minutes' },
+    ],
+    traits: [['swinger', {}]],
+  },
+  loudmouth: {
+    id: 'loudmouth', name: 'The loudmouth', pool: 'grit', hp: [46, 58], puppet: 'loudmouth',
+    cycle: [['big-one'], ['tells-you'], ['big-one'], ['both-hands']],
+    moves: [
+      { id: 'big-one', name: 'The big one', kind: 'swing', fx: [hit(14)], text: '14 minutes' },
+      { id: 'tells-you', name: 'Tells everyone', kind: 'other', fx: [{ k: 'cover', n: 6 }], text: 'He gains 6 Guard' },
+      { id: 'both-hands', name: 'Both hands', kind: 'grab', fx: [hit(6), { k: 'lock', n: 1 }], text: "6 minutes, and one card in your next hand can't be played" },
+    ],
+    traits: [['loud', {}]],
+  },
+  'process-server': {
+    id: 'process-server', name: 'Process server', pool: 'grit', hp: [30, 40], puppet: 'server',
+    cycle: [['served'], ['served'], ['briefcase']],
+    moves: [
+      { id: 'served', name: 'You are served', kind: 'grab', fx: [hit(1), { k: 'give', card: 'papers', to: 'hand', temp: true }], text: `1 minute, and Papers in your hand: ${FACES.papersMinutes} minutes at the end of every turn you hold them` },
+      { id: 'briefcase', name: 'Briefcase', kind: 'swing', fx: [hit(4), { k: 'give', card: 'papers', to: 'hand', temp: true }], text: `4 minutes, and Papers in your hand` },
+    ],
+  },
+  'old-client': {
+    id: 'old-client', name: 'An old client', pool: 'grit', hp: [70, 88], puppet: 'client',
+    cycle: [['nine-years'], ['my-wife'], ['nine-years'], ['look-at-me']],
+    moves: [
+      { id: 'nine-years', name: 'Nine years', kind: 'swing', fx: [hit(9)], text: '9 minutes' },
+      { id: 'my-wife', name: 'You promised', kind: 'swing', fx: [hit(4, { times: 2 })], text: '4 minutes, twice' },
+      { id: 'look-at-me', name: 'Look at me', kind: 'grab', fx: [hit(5), { k: 'lock', n: 1 }], text: "5 minutes, and one card in your next hand can't be played" },
+    ],
+    traits: [['patient', {}]],
+  },
 };
 
 export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
@@ -579,6 +672,16 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   collector: { id: 'collector', name: "Loan shark's collector", kind: 'street', enemies: ['collector'] },
   // Dec 22: more enemies
   doorman: { id: 'doorman', name: 'The doorman', kind: 'street', enemies: ['doorman'] },
+  'temperance': { id: 'temperance', name: 'Temperance man', kind: 'street', enemies: ['temperance'] },
+  'big-spender': { id: 'big-spender', name: 'The big spender', kind: 'street', enemies: ['big-spender'] },
+  'bounty-man': { id: 'bounty-man', name: 'The bounty man', kind: 'street', enemies: ['bounty-man'] },
+  'bottle-man': { id: 'bottle-man', name: 'Bottle thrower', kind: 'street', enemies: ['bottle-man'] },
+  'seen-twice': { id: 'seen-twice', name: 'Man you see twice', kind: 'street', enemies: ['seen-twice'] },
+  'heckler': { id: 'heckler', name: 'The heckler', kind: 'street', enemies: ['heckler'] },
+  'windmill': { id: 'windmill', name: 'The windmill', kind: 'street', enemies: ['windmill'] },
+  'loudmouth': { id: 'loudmouth', name: 'The loudmouth', kind: 'street', enemies: ['loudmouth'] },
+  'process-server': { id: 'process-server', name: 'Process server', kind: 'street', enemies: ['process-server'] },
+  'old-client': { id: 'old-client', name: 'An old client', kind: 'street', enemies: ['old-client'] },
   watchman: { id: 'watchman', name: 'Night watchman', kind: 'street', enemies: ['watchman'] },
   'tall-man': { id: 'tall-man', name: 'The tall man', kind: 'street', enemies: ['tall-man'] },
   'dog-man': { id: 'dog-man', name: 'The dog man and his dog', kind: 'street', enemies: ['dog', 'dog-man'] },
@@ -597,10 +700,12 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
 };
 
 /** Dec 22: the new faces, and the loop each one starts turning up on (two more every loop, so every early night has somebody new). */
-export const NEW_FACES: { id: string; from: number; hero?: 'kessler' }[] = [
+export const NEW_FACES: { id: string; from: number; hero?: 'kessler' | 'john' | 'pruitt' }[] = [
   { id: 'doorman', from: 2 }, { id: 'dog-man', from: 2 }, { id: 'watchman', from: 3 }, { id: 'powder-man', from: 3 },
   { id: 'tall-man', from: 4 }, { id: 'bagman', from: 4 }, { id: 'bookie', from: 5 }, { id: 'fence', from: 5 },
   { id: 'preacher', from: 3, hero: 'kessler' },
+  { id: 'temperance', from: 2, hero: 'john' }, { id: 'big-spender', from: 2, hero: 'john' }, { id: 'bounty-man', from: 3, hero: 'john' }, { id: 'bottle-man', from: 3, hero: 'john' }, { id: 'seen-twice', from: 4, hero: 'john' },
+  { id: 'heckler', from: 2, hero: 'pruitt' }, { id: 'process-server', from: 2, hero: 'pruitt' }, { id: 'windmill', from: 3, hero: 'pruitt' }, { id: 'loudmouth', from: 3, hero: 'pruitt' }, { id: 'old-client', from: 4, hero: 'pruitt' },
 ];
 export const PAIRS = ['pair-knife-pick', 'pair-boxer-boy', 'pair-sharp-thug', 'pair-cop-press', 'pair-thugs'] as const;
 
