@@ -113,7 +113,7 @@ export function startFight(s: FightSetup): Step<Fight> {
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
   // An overprinted holy card (Nora's 'fog') doesn't Fade: it raises her Undertow when played instead.
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.free ? { free: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.free ? { free: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.grow ? { grow: c.grow } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
@@ -138,6 +138,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     ...(s.cat ? { cat: true } : {}), ...(s.negative ? { negative: true } : {}),
   };
   if (effects) { f.effects = true; f.me = { rattled: 0, off: 0 }; }
+  for (const c of f.draw) if (c.grow) (f.grown ??= {})[`u${c.uid}`] = c.grow; // Notches: what it earned earlier tonight
   if (s.startEdge) f.edge = s.startEdge;
   if (s.hero === 'ray') {
     f.hero = 'ray'; f.chain = f.keepsakes.includes('taped-knuckles') ? 1 : 0; f.chainWas = 0; f.word = 0; f.wordStart = s.word ?? 0;
@@ -247,6 +248,8 @@ const hasFlag = (f: Fight, flag: Flag): boolean => f.standing.some((h) => 'flag'
 const allCards = (f: Fight): CardInst[] => [...f.hand, ...f.draw, ...f.discard];
 export const woundsInDeck = (f: Fight): number => allCards(f).filter((c) => c.id === 'wound').length;
 
+/** Damage a card has gained: every copy of it this fight, plus this one copy. */
+export const grownOf = (f: Fight, id: string, uid: number): number => (f.grown?.[id] ?? 0) + (f.grown?.[`u${uid}`] ?? 0);
 function counter(f: Fight, c: Counter, ctx?: Ctx): number {
   switch (c) {
     case 'otherStrikes': return ctx ? ctx.strikesBefore : f.strikesThisTurn;
@@ -289,6 +292,9 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'friend': return feesNow(f, 'friend');
     case 'fees': return feesNow(f, 'deacon') + feesNow(f, 'friend');
     case 'witness': return f.witness ? 1 : 0;
+    case 'strikesOwned': return allCards(f).filter((c) => typeIn(CARDS[c.id]!, 'street') === 'strike' && c.uid !== ctx?.card.uid).length;
+    case 'pairs': return f.hand.filter((c) => f.hand.some((o) => o !== c && o.id === c.id)).length;
+    case 'grown': return ctx ? grownOf(f, ctx.card.id, ctx.card.uid) : 0;
   }
 }
 
@@ -444,6 +450,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   const c = faceInst(c0, face);
   const r = resolveInst(c);
   if (r.def.blank) return 'This side is crossed out';
+  if (r.def.needEmptyDraw && f.draw.length) return 'Your draw pile must be empty';
   if (f.hero === 'john' && r.def.type === 'memory' && johnDrunk(f)) return 'A ring and a smear: he can\u2019t read it drunk';
   if (r.def.needTrail && counter(f, 'trail') < r.def.needTrail) return `Needs Trail ${r.def.needTrail}`;
   if (r.def.needSightings && counter(f, 'sightings') < r.def.needSightings) return `Needs ${r.def.needSightings} Sightings`;
@@ -496,6 +503,8 @@ export interface FightResult {
   reward: boolean;
   /** Cards (by uid) that left the deck for good during the fight. */
   removed: number[];
+  /** Extra damage a copy earned for the rest of the night, by uid (Notches). */
+  notched?: Record<number, number>;
   /** Whitcomb's envelope ended it: no clue, no memory, no card. */
   paidOff: boolean;
   /** Ray: Word this fight added, and whether the St. Michael medal was spent. */
@@ -534,6 +543,7 @@ export function fightResult(f: Fight): FightResult {
     reward: f.outcome === 'won' && !f.rewardLost && !f.paidOff,
     removed: [...f.removed, ...f.enemies.flatMap((e) => (e.swiped ?? []).map((c) => c.uid))],
     ...(f.sharpened?.length ? { sharpened: [...f.sharpened] } : {}), ...(f.bagged ? { bagged: true } : {}),
+    ...(f.notched ? { notched: { ...f.notched } } : {}),
     paidOff: f.paidOff,
   };
 }
@@ -837,6 +847,7 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     f.hand.splice(i, 1);
     f.burned.push(card);
     events.push({ t: 'keepsake', id: 'lighter' }, { t: 'burn', uid: card.uid, id: card.id, why: 'lighter' });
+    fireBurns(f, events, 0);
     drawCards(f, 1, events); // burn one, draw one (the person, Dec 18: "simple and useful")
     return { state: f, events };
   }
@@ -851,7 +862,9 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     if (no) return fail(no);
   }
   if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
+  const habits = [...f.standing]; // a habit doesn't answer its own card
   playFromHand(f, card, action, events);
+  if (alive(f).length && !f.outcome) { fireBurns(f, events, 0); fire(f, 'play', events, habits); }
   if (f.cat && f.catPaw === card.uid && !f.outcome) { // the black cat pays for following its paw
     f.catPaw = undefined; f.nerve += CAT.pawNerve;
     events.push({ t: 'cat', text: CAT_PAID, paid: true }, { t: 'buff', what: 'nerve', n: CAT.pawNerve });
@@ -1536,6 +1549,46 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           events.push({ t: 'crack', enemy: t.key, now: t.cracking });
         }
         break;
+      // ---- Slay the Spire style cards (Dec 22) ----
+      case 'copySelf': {
+        const c: CardInst = { uid: f.nextUid++, id: ctx.card.id, temp: true, ...(ctx.card.up ? { up: true } : {}) };
+        f.discard.push(c);
+        events.push({ t: 'add', id: c.id, to: 'discard' });
+        break;
+      }
+      case 'grow': case 'growAll': {
+        const key = e.k === 'growAll' ? ctx.card.id : `u${ctx.card.uid}`;
+        if (e.k === 'grow' && ctx.card.uid < 0) break; // an echo is no copy of its own
+        (f.grown ??= {})[key] = (f.grown[key] ?? 0) + num(e.n);
+        break;
+      }
+      case 'growNight': {
+        if (ctx.card.uid < 0) break;
+        (f.notched ??= {})[ctx.card.uid] = (f.notched[ctx.card.uid] ?? 0) + num(e.n);
+        events.push({ t: 'note', text: `One more notch: ${resolve(ctx.card.id).def.name} deals +${num(e.n)} for the rest of the night.` });
+        break;
+      }
+      case 'doubleCrack':
+        if (ctx.target?.cracking && !ctx.target.gone) { ctx.target.cracking *= 2; events.push({ t: 'crack', enemy: ctx.target.key, now: ctx.target.cracking }); }
+        break;
+      case 'crackNow': if (ctx.target) crackTick(f, ctx.target, events, true); break;
+      case 'burnHand': {
+        const out = f.hand;
+        f.hand = [];
+        for (const c of out) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: resolve(ctx.card.id).def.name }); }
+        run(f, out.map(() => ({ k: 'dmg' as const, n: num(e.n) })), ctx, events);
+        break;
+      }
+      case 'freeRandom': {
+        const can = f.hand.filter((c) => { const k = cardCost(f, c); return k !== 'X' && k > 0; });
+        if (!can.length) break;
+        const [i, rng] = nextInt(f.rng, 0, can.length - 1);
+        f.rng = rng;
+        can[i]!.free = true;
+        events.push({ t: 'note', text: `${resolveInst(can[i]!).def.name} costs 0 for the rest of this fight.` });
+        break;
+      }
+      case 'drip': for (const t of alive(f)) hurt(f, t, num(e.n), events); break;
       case 'edge': {
         const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0);
         if (n > 0) {
@@ -1720,9 +1773,14 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
   }
 }
 
+/** Every card that Burned since `at` in the event list sets off the habits that wait for one (Dec 22). */
+function fireBurns(f: Fight, events: Event[], at: number): void {
+  const n = events.slice(at).filter((e) => e.t === 'burn').length;
+  for (let i = 0; i < n; i++) fire(f, 'burn', events);
+}
 /** Habits that react to something happening. Their Calm gets no Cool: only Calm cards do. */
-function fire(f: Fight, on: Trigger, events: Event[]): void {
-  for (const h of [...f.standing]) {
+function fire(f: Fight, on: Trigger, events: Event[], from: Fight['standing'] = f.standing): void {
+  for (const h of [...from]) {
     if (!('on' in h) || h.on !== on) continue;
     run(f, h.fx, { card: { id: h.from, up: false, uid: -2 }, type: 'habit', dirty: false, ghost: false, x: 0, target: alive(f)[0], strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth: 0 }, events);
   }
@@ -1953,10 +2011,10 @@ function rattleCaught(f: Fight, e: Enemy, events: Event[]): void {
   events.push({ t: 'status', enemy: e.key, s: 'sweating', turns: e.statuses.sweating });
 }
 /** Dec 22: Cracking gives before he moves: straight off his Grit or Composure, past lies and Guard, then 1 less. */
-function crackTick(f: Fight, e: Enemy, events: Event[]): void {
-  if (!e.cracking) return;
+function crackTick(f: Fight, e: Enemy, events: Event[], keep = false): void {
+  if (!e.cracking || e.gone) return;
   const n = Math.min(e.cracking, e.hp);
-  e.hp -= n; e.cracking -= 1;
+  e.hp -= n; if (!keep) e.cracking -= 1; // Raw nerve sets it off early and leaves it as it was
   events.push({ t: 'dmg', enemy: e.key, n, blocked: 0, hp: e.hp }, { t: 'crack', enemy: e.key, now: e.cracking });
   shaken(f, e, n, events);
   if (e.hp <= 0) beat(f, e, events);
@@ -2007,6 +2065,7 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
     got.push(c.uid);
   }
   if (got.length || skipped) events.push({ t: 'draw', cards: got, ...(reshuffled ? { reshuffled } : {}), ...(skipped ? { skipped } : {}) });
+  for (const uid of got) if (['wound', 'doubt'].includes(CARDS[f.hand.find((c) => c.uid === uid)?.id ?? '']?.type ?? '')) fire(f, 'junk', events); // Used to it
   // A Regret costs minutes every time it is drawn.
   for (const uid of got) if (f.hand.find((c) => c.uid === uid)?.id === 'regret') lose(f, f.loop >= 5 ? FIGHT.regretMinutesLate : FIGHT.regretMinutes, 0, 'Regret', events);
 }

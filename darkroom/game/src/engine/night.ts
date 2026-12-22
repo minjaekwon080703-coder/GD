@@ -1683,6 +1683,7 @@ function endFight(n: Night): Event[] {
   n.cash = f.cash;
   n.deck = n.deck.filter((c) => !r.removed.includes(c.uid));
   if (r.sharpened) n.deck = n.deck.map((c) => (r.sharpened!.includes(c.uid) ? { ...c, up: true } : c)); // back from the Fence
+  for (const c of n.deck) { const more = r.notched?.[c.uid]; if (more) c.grow = (c.grow ?? 0) + more; } // Notches
   for (const c of r.newCards) {
     if (c.id === 'wound' && owedOnce(n, 'poorbox')) { say(n, 'good', `${OWED.poorbox!.name}: the Wound is struck out.`); continue; }
     n.deck.push({ uid: n.nextUid++, id: c.id });

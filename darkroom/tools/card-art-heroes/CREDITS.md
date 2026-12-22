@@ -379,3 +379,32 @@ CC BY / CC BY-SA photos need this credit; the game also shows it on HELP > CREDI
 | p-long-cross | SECOND FLOOR, COURTROOM - Powell County Courthouse, Washington and Court Streets, Stanton, Powell County, KY HABS KY,99-STAN,1-13.tif | unknown | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SECOND_FLOOR,_COURTROOM_-_Powell_County_Courthouse,_Washington_and_Court_Streets,_Stanton,_Powell_County,_KY_HABS_KY,99-STAN,1-13.tif) |
 | p-closing-argument | Finch murder trial Portland Oregon 1908.jpg | Unknown | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Finch_murder_trial_Portland_Oregon_1908.jpg) |
 | p-back-to-the-witness | Boone County Courthouse courtroom front.jpg | Brandonrush | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Boone_County_Courthouse_courtroom_front.jpg) |
+
+## Kessler's Dec 22 cards (add_spire.py, silver-print look)
+
+| Card | Adobe Stock number (free tier, standard licence) |
+|---|---|
+| every-punch-i-know | [240697165](https://stock.adobe.com/240697165) |
+| smash-the-glass | [213713335](https://stock.adobe.com/213713335) |
+| empty-his-pockets | [270963251](https://stock.adobe.com/270963251) |
+| needle-him | [74157090](https://stock.adobe.com/74157090) |
+| raw-nerve | [408384727](https://stock.adobe.com/408384727) |
+| bad-temper | [246143370](https://stock.adobe.com/246143370) |
+| slow-leak | [1596427517](https://stock.adobe.com/1596427517) |
+| take-it-on-the-chin | [1625701806](https://stock.adobe.com/1625701806) |
+| sore-spot | [169954020](https://stock.adobe.com/169954020) |
+| notches | [360886680](https://stock.adobe.com/360886680) |
+| full-house | [1197314024](https://stock.adobe.com/1197314024) |
+| twist-the-knife | [549580072](https://stock.adobe.com/549580072) |
+| poison-pen | [226754817](https://stock.adobe.com/226754817) |
+| ashtray | [245373350](https://stock.adobe.com/245373350) |
+| used-to-it | [277314684](https://stock.adobe.com/277314684) |
+| small-favor | [274582999](https://stock.adobe.com/274582999) |
+| burn-after-reading | [260541888](https://stock.adobe.com/260541888) |
+| burn-the-file | [348854126](https://stock.adobe.com/348854126) |
+| midnight-oil | [272334858](https://stock.adobe.com/272334858) |
+| last-page | [246983065](https://stock.adobe.com/246983065) |
+| keep-moving | [553189568](https://stock.adobe.com/553189568) |
+| dripping-tap | [483358613](https://stock.adobe.com/483358613) |
+| short-fuse | [256961060](https://stock.adobe.com/256961060) |
+| shard | [427104470](https://stock.adobe.com/427104470) |
