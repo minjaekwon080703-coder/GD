@@ -77,7 +77,7 @@ export const NIGHT = {
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
   // Exhibits stay for the whole case, so the later nights push back harder (Dec 22): this share more Grit and Composure
   // for each loop past the first, on top of FIGHT.loopScale. Kessler only.
-  relicTough: 0.12,
+  relicTough: 0.08,
   loopLimit: 9, // Dec 17: 9 loops (was 7): the ninth night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
   shawMemories: 7, // the most remembered moves he keeps (one a night)
