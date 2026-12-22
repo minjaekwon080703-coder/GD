@@ -1,0 +1,68 @@
+/* What goes with the distinct moves (moves.ts): a flashbulb, the dark, dust, smoke, a fire, a thing thrown. */
+.mvx { position: absolute; pointer-events: none; }
+.mvx-flash { inset: 0; z-index: 40; background: radial-gradient(ellipse at 60% 40%, #fff 0, rgba(255,252,240,.9) 45%, rgba(255,250,235,.55) 100%); animation: mvx-flash .85s ease-out both; }
+@keyframes mvx-flash { 0% { opacity: 0; } 6% { opacity: calc(.85 * var(--glow, 1)); } 30% { opacity: calc(.45 * var(--glow, 1)); } 100% { opacity: 0; } }
+.mvx-dark { inset: 0; z-index: 1; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.35), rgba(0,0,0,.85)); animation: mvx-dark 1.45s ease-in-out both; }
+@keyframes mvx-dark { 0%, 100% { opacity: 0; } 30%, 65% { opacity: 1; } }
+.mvx-dust { width: 260px; height: 60px; background: radial-gradient(closest-side, rgba(214,204,184,.6), rgba(214,204,184,0)); animation: mvx-dust .85s ease-out both; }
+@keyframes mvx-dust { 0% { opacity: .9; scale: .3; } 100% { opacity: 0; scale: 1.7 1.3; } }
+.mvx-fog { left: -300px; top: 120px; width: 1900px; height: 420px; background: url(/game/back/pier-fog.webp) center/cover; mix-blend-mode: screen; mask-image: radial-gradient(closest-side, #000 40%, transparent); animation: mvx-fog 2.3s ease-out both; }
+@keyframes mvx-fog { 0% { opacity: 0; translate: 420px 0; } 30%, 60% { opacity: .75; } 100% { opacity: 0; translate: -380px 0; } }
+.mvx-fire { width: 340px; height: 200px; filter: sepia(1) saturate(3.2) hue-rotate(-18deg) brightness(1.35); mix-blend-mode: screen; }
+.mvx-fire img { position: absolute; bottom: 0; height: 190px; transform-origin: 50% 100%; animation: mvx-fire 1.35s ease-out both; }
+@keyframes mvx-fire { 0% { opacity: 0; scale: .5 .1; } 18% { opacity: 1; scale: 1 1.15; } 32% { scale: 1.05 .9; } 48% { scale: .95 1.1; } 64% { opacity: 1; scale: 1 .9; } 100% { opacity: 0; scale: .9 .3; } }
+.mvx-throw img { display: block; filter: drop-shadow(0 6px 6px rgba(0,0,0,.7)); }
+.mvx-throw.card img { width: 30px; height: 42px; object-fit: cover; } .mvx-throw.bottle img { height: 78px; }
+.mvx-throw { animation: mvx-throw .5s linear both; }
+@keyframes mvx-throw { 0% { translate: 0 0; rotate: 0deg; } 50% { translate: calc(var(--dx) * .5) calc(var(--dy) * .5 - 46px); } 92% { opacity: 1; } 100% { translate: var(--dx) var(--dy); rotate: -760deg; opacity: 0; } }
+.less-motion .mvx { display: none; }
+
+/* ---- his key gestures across the table (show.ts fpGesture; the plain ones are in show.css) ---- */
+/* stare: the picture narrows to his eyes */
+.fpg-lid { position: absolute; left: -40px; width: 1360px; height: 200px; background: #050505; }
+.fpg-lid.up { top: -40px; animation: fpg-lid-up 2s ease-in-out both; } .fpg-lid.down { top: 520px; height: 240px; animation: fpg-lid-down 2s ease-in-out both; }
+@keyframes fpg-lid-up { 0%, 100% { translate: 0 -210px; } 32%, 70% { translate: 0 -70px; } }
+@keyframes fpg-lid-down { 0%, 100% { translate: 0 250px; } 32%, 70% { translate: 0 60px; } }
+/* lamp: a hand goes up to the shade and the light swings into his face */
+.fpg-beam { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 78% 0; mix-blend-mode: screen;
+  background: radial-gradient(circle at var(--tx) calc(var(--ty) + 10px), rgba(255,248,222,.95) 0, rgba(255,240,200,.6) 120px, rgba(255,235,190,.22) 230px, transparent 330px), linear-gradient(100deg, transparent 42%, rgba(255,240,205,.16) 50%, transparent 62%); animation: fpg-beam 1.65s ease-out both; }
+@keyframes fpg-beam { 0%, 32% { opacity: 0; } 35% { opacity: 1; } 38% { opacity: .35; } 42%, 74% { opacity: 1; } 100% { opacity: 0; } }
+.fpg-reach { left: 930px; top: 40px; height: 600px; rotate: -16deg; transform-origin: 50% 100%; animation: fpg-reach 1.65s ease-in-out both; }
+@keyframes fpg-reach { 0% { translate: 160px 640px; } 28% { translate: 0 0; rotate: -10deg; } 36% { translate: -26px 14px; rotate: -24deg; } 66% { translate: -26px 14px; rotate: -24deg; } 100% { translate: 160px 640px; } }
+/* fists: both of them, one after the other */
+.fpg-fists .fpg-fist { top: 330px; width: 250px; } .fpg-fists .l { left: 330px; animation: fpg-slam 1.6s ease-in both; } .fpg-fists .r { left: 700px; scale: -1 1; animation: fpg-fist-r 1.6s ease-in .08s both; }
+@keyframes fpg-fist-r { 0% { translate: 60px 420px; } 22% { translate: 0 -40px; } 30% { translate: 0 120px; } 34% { translate: 0 108px; } 80% { translate: 0 112px; } 100% { translate: 40px 480px; } }
+.fpg-fists .fpg-dust { left: 420px; width: 460px; }
+/* tap: one finger, down on the wood, three times */
+.fpg-finger { left: 700px; top: 330px; height: 520px; transform-origin: 50% 100%; rotate: -38deg; animation: fpg-tap 1.6s ease-in-out both; }
+@keyframes fpg-tap { 0% { translate: 120px 520px; } 16% { translate: 0 0; } 23% { translate: -20px 34px; } 29% { translate: 0 0; } 34% { translate: -20px 34px; } 40% { translate: 0 0; } 46%, 74% { translate: -20px 34px; } 100% { translate: 120px 520px; } }
+/* grill: the finger comes at him from the left, the right, and the middle */
+.fpg-grill .fpg-hand, .fpg-caught .fpg-hand { left: calc(var(--tx) - 90px); top: calc(var(--ty) + 10px); height: 620px; transform-origin: 50% 100%; }
+.fpg-grill .fpg-hand { animation: fpg-grill 1.65s ease-out both; }
+@keyframes fpg-grill { 0% { translate: -200px 560px; rotate: 14deg; } 20% { translate: -150px 20px; rotate: 14deg; } 25% { translate: -120px -26px; rotate: 14deg; } 33% { translate: 150px 30px; rotate: -14deg; } 39% { translate: 120px -26px; rotate: -14deg; } 47% { translate: 0 40px; rotate: 0deg; } 53% { translate: 0 -40px; } 60%, 80% { translate: 0 -10px; rotate: 0deg; } 100% { translate: 30px 560px; } }
+/* caught: the fist hits the table and the finger comes up off it */
+.fpg-caught .fpg-fist { left: 330px; top: 360px; width: 260px; animation: fpg-slam 1.6s ease-in both; } .fpg-caught .fpg-dust { left: 290px; }
+.fpg-caught .fpg-hand { animation: fpg-caught 1.6s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes fpg-caught { 0%, 32% { translate: 120px 600px; rotate: 12deg; } 48% { translate: 0 -30px; rotate: 0deg; } 56%, 82% { translate: 0 0; rotate: 0deg; } 100% { translate: 60px 600px; } }
+/* a thing pushed across, spun across, or dropped on the table */
+.fpg-thing { position: absolute; left: calc(var(--tx) - 90px); top: calc(var(--ty) + 190px); width: 180px; animation: fpg-slide 2.3s cubic-bezier(.2,.8,.3,1) both; }
+.fpg-thing img { position: static; display: block; width: 100%; }
+.fpg-thing.envelope { width: 130px; } .fpg-thing.smoke img { filter: grayscale(1) drop-shadow(0 10px 12px rgba(0,0,0,.8)); }
+.fpg-thing.matchbook { width: 130px; animation-name: fpg-spin; }
+@keyframes fpg-spin { 0% { translate: 260px 420px; rotate: 1100deg; scale: 1.5; } 46% { translate: 0 0; rotate: 12deg; scale: 1; } 86% { translate: 0 0; rotate: 8deg; opacity: 1; } 100% { translate: 0 0; rotate: 8deg; opacity: 0; } }
+.fpg-thing.drop { left: 540px; top: 400px; width: 210px; animation: fpg-drop 2.2s ease-in both; } .fpg-thing.drop.file { width: 170px; }
+@keyframes fpg-drop { 0% { translate: 40px -520px; rotate: -40deg; scale: 1.5; } 20% { translate: 0 0; rotate: 8deg; scale: 1; } 25% { translate: 0 -22px; rotate: 3deg; } 30%, 84% { translate: 0 0; rotate: 5deg; opacity: 1; } 100% { translate: 0 0; rotate: 5deg; opacity: 0; } }
+/* fan: three prints laid out in a row; stack: five, one on another, harder each time */
+.fpg-fan .fpg-print { animation: fpg-fan 2.2s cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--i) * .16s); left: calc(var(--tx) - 95px + (var(--i) - 1) * 205px); }
+.fpg .n0 { --i: 0; } .fpg .n1 { --i: 1; } .fpg .n2 { --i: 2; } .fpg .n3 { --i: 3; } .fpg .n4 { --i: 4; }
+@keyframes fpg-fan { 0% { translate: 0 480px; rotate: 30deg; scale: 1.4; } 30% { translate: 0 0; rotate: calc((var(--i) - 1) * 6deg); scale: 1; } 82% { translate: 0 0; rotate: calc((var(--i) - 1) * 6deg); opacity: 1; } 100% { translate: 0 0; rotate: calc((var(--i) - 1) * 6deg); opacity: 0; } }
+.fpg-stack .fpg-print { width: 230px; height: 168px; left: calc(var(--tx) - 115px + (var(--i) - 2) * 26px); top: calc(var(--ty) + 130px + var(--i) * 9px); animation: fpg-stack .22s ease-in both; animation-delay: calc(var(--i) * .18s); }
+.fpg-stack { animation: fpg-out 2.2s linear both; }
+@keyframes fpg-stack { 0% { translate: 0 -120px; scale: 2.1; opacity: 0; rotate: -20deg; } 100% { translate: 0 0; scale: 1; opacity: 1; rotate: calc((var(--i) - 2) * 7deg); } }
+@keyframes fpg-out { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+/* clear: one arm goes across and everything on the table goes with it */
+.fpg-arm { left: 480px; top: 400px; height: 700px; transform-origin: 50% 12%; animation: fpg-arm 1.6s ease-in-out both; }
+@keyframes fpg-arm { 0% { translate: -760px 260px; rotate: 62deg; } 24% { translate: -300px -20px; rotate: 72deg; } 32% { translate: -290px -20px; rotate: 72deg; } 62% { translate: 560px -30px; rotate: 60deg; } 100% { translate: 1100px 360px; rotate: 40deg; } }
+.fpg-clear .fpg-print { left: calc(380px + var(--i) * 110px); top: calc(430px + var(--i) * 8px); width: 130px; height: 98px; animation: fpg-clear 1.5s ease-in both; animation-delay: calc(var(--i) * .035s); }
+.fpg-clear .cup { background: none; box-shadow: none; padding: 0; height: 90px; } .fpg-clear .cup img { object-fit: contain; }
+@keyframes fpg-clear { 0% { opacity: 0; } 12%, 30% { opacity: 1; translate: 0 0; rotate: calc(var(--i) * 9deg - 14deg); } 100% { opacity: 1; translate: calc(560px + var(--i) * 60px) calc(-240px + var(--i) * 90px); rotate: calc(380deg + var(--i) * 90deg); } }
