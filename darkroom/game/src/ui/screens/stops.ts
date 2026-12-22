@@ -4,7 +4,7 @@
 import { CARDS } from '../../data/cards';
 import { JOHN } from '../../data/john-night';
 import { ITEM, KEEPSAKE, NIGHT, PRICE, SUSPECTS, type SuspectId } from '../../data/night';
-import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
+import { itemAt, twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, fuseTwin, heroItems, pocketsOf, price, suspectAt, wounds, type Night, type NightAction, type StopState } from '../../engine/night';
 import type { CardInst } from '../../engine/types';
 import { talkSpent } from '../../engine/pacing';
 import { BOARD } from '../boards.gen';
@@ -14,7 +14,7 @@ import { fill, raw, type Vals } from '../tpl';
 import { typed } from '../typer';
 import { esc, stampTime } from '../util';
 import { TAIL_TEXT } from '../../data/replay';
-import { SIMPLE, laddered, unlocked } from '../../data/simplify';
+import { SIMPLE, bossPlaces, laddered, opened, unlocked } from '../../data/simplify';
 import { boardCard, KEEP_ART, keepName } from './reward';
 
 type Board = 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'dark' | 'evid' | 'booth' | 'pub';
@@ -144,7 +144,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   const cost = (base: number): number => price(n, base);
   const v: Vals = {};
   // Dec 19 (the person: a boss's place is only his): Kessler's gym is the Choirboy's ring and nothing else, no training.
-  const bossGym = stop === 'gym' && laddered(n.run.hero);
+  const bossGym = stop === 'gym' && bossPlaces(n.run.hero);
   for (const k of Object.keys(FLAG) as Board[]) v[FLAG[k]] = k === stop;
   const t = (22 * 60 + n.clock) % (24 * 60), h = Math.floor(t / 60), m = t % 60;
   Object.assign(v, {
@@ -227,8 +227,8 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
         buy: () => { if (!o.sold && doStop('card', { i })) u.result = '[INTO THE DECK]'; },
       };
     });
-    for (const it of heroItems(n).filter((x) => x.at === 'pawn')) {
-      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= pocketsOf(n), art = ITEM_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
+    for (const it of heroItems(n).filter((x) => itemAt(n, x) === 'pawn')) {
+      const p = cost(it.price), sold = s.sold.includes(it.id), poor = n.cash < p || n.items.length >= pocketsOf(n), art = ITEM_ART[it.id] ?? STAND_ART[it.id] ?? { src: NO_ART, w: 64, h: 48, css: '' };
       shelf.push({
         ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
         aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}`,
@@ -273,7 +273,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
   if (stop === 'diner') {
     // What's on the counter depends on who's asking (Kessler's coffee; the others' own things). Each one stands there to be picked up.
     const xs = [318, 862, 990], rs = [-3, 4, -2];
-    v.stands = heroItems(n).filter((x) => x.at === 'diner').map((it, i) => {
+    v.stands = heroItems(n).filter((x) => itemAt(n, x) === 'diner').map((it, i) => {
       const p = cost(it.price), full = n.items.length >= pocketsOf(n), poor = n.cash < p || full, art = STAND_ART[it.id] ?? PROP('props/cup', 132, 90);
       return {
         ...art, x: xs[i % 3], y: 452 - art.h, r: rs[i % 3], label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: poor ? 'poor' : '',
@@ -297,7 +297,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
     if (hurt && !s.sold.includes('heal')) add(hurt === 1 ? 'PATCH UP: THE WOUND OUT' : `PATCH UP: ALL ${hurt} WOUNDS OUT`, () => { if (doStop('heal')) u.result = `[${hurt} WOUND${hurt === 1 ? '' : 'S'} GONE]`; }, { cls: n.cash < pp ? 'off' : 'lit', hasP: true, p: `[$${pp}]`, aria: `pay ${pp} dollars at the poor box: every Wound comes out of your deck` });
     else if (!s.sold.includes('heal') && !n.pruitt && !n.nora && !n.ray && !n.john) add('PATCH UP: NO WOUNDS', () => { u.result = '[NO WOUNDS TO TAKE OUT]'; }, { cls: 'off', aria: 'patch up: you have no Wounds right now' });
     ask('vivian'); ask('deacon');
-    if (n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
+    if (n.pruitt && opened(n.run, 'chase') && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('FATHER KEANE', () => { if (doStop('witness')) su = null; }, { aria: 'ask Father Keane to walk to the pier with you' });
     add('LEAVE', leave, { aria: 'leave the chapel' });
   }
   if (stop === 'doctor') {
@@ -322,7 +322,7 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
       }
     }
     if (s.upgrades === 1 && !u.second && deck.some((c) => canUpgradeAt(c, where) || (stop === 'dark' && canFinishHere(c)))) add('SECOND ONE', () => { u.second = true; u.sel = null; u.anim = ''; u.result = ''; }, { stamp: 'second', hasP: true, p: `[${NIGHT.secondUpgradeMinutes} MIN]`, aria: `upgrade a second card, ${NIGHT.secondUpgradeMinutes} more minutes` });
-    if (stop === 'dark' && n.pruitt && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('ASK EDITH', () => { if (doStop('witness')) su = null; }, { aria: 'ask Edith to bring her machine to the pier' });
+    if (stop === 'dark' && n.pruitt && opened(n.run, 'chase') && !n.pruitt.walked && !n.pruitt.witness && !n.crane) add('ASK EDITH', () => { if (doStop('witness')) su = null; }, { aria: 'ask Edith to bring her machine to the pier' });
     add('LEAVE', leave, { aria: 'leave' });
   }
   if (stop === 'evid') {

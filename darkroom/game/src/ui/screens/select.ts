@@ -34,14 +34,14 @@ export const DOSSIER: Record<Hero['id'], { good: string; bad: string; plays: str
     plays: 'Mark what people owe, then call it in. Cards that sink go to the bay. Dewey is one stop ahead.',
   },
   john: {
-    good: 'Taking a punch. Street hits land 1 lighter, 2 lighter when he\u2019s drunk.',
-    bad: 'Wanted from the start, and nobody believes a drunk across the table.',
-    plays: 'Drink turns his napkins over, sober to drunk. He leaves notes at stops for Kessler.',
+    good: 'Ending it fast. Drunk, everything he does lands half again as hard.',
+    bad: 'Everything. Drunk, every hit on him costs half again as much, and his Evidence stops working. Wanted from the start.',
+    plays: 'All in. Pay minutes for damage, drink past 5, and drop them before they drop him. Notes at stops for Kessler.',
   },
   pruitt: {
-    good: 'The table. His lines land a quarter harder in an interrogation.',
-    bad: 'The street. Out there his lines deal only two thirds.',
-    plays: 'Open a line, lead him step by step, close it with a Question. The record stays between loops.',
+    good: 'Outlasting them. Half of the Calm he does not use stays with him, and some cards hit as hard as his Calm.',
+    bad: 'Speed. His fights run long, and the men who bolt often get away.',
+    plays: 'Soften their hits, stack Calm, then rest the case. Lines and the record still win the table.',
   },
 };
 

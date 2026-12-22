@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { JOHN_REWARDS, JOHN_STARTING_DECK, drunkId, johnId } from '../src/data/john';
 import { resolve } from '../src/engine/cards';
 import { cardCost, fightResult, johnDrunk, whyNot } from '../src/engine/fight';
-import { act, begin, end, hand, hp, play, tweak } from './helpers';
+import { act, begin, end, hand, hp, play, shows, tweak } from './helpers';
 
 const J = johnId;
 const john = (o: Parameters<typeof begin>[0] = {}) => begin({ hero: 'john', cards: [...JOHN_STARTING_DECK], ...o });
@@ -12,8 +12,8 @@ const tough = (f: ReturnType<typeof begin>) => tweak(f, (g) => { for (const e of
 describe("John's cards as data", () => {
   it('has 12 starters and 80 reward cards on the agreed napkins', () => {
     expect(JOHN_STARTING_DECK.length).toBe(12);
-    expect(JOHN_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => JOHN_REWARDS.filter((c) => c.paper === p).length)).toEqual([33, 33 + 1, 9 + 2, 5]);
+    expect(JOHN_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026); Dec 22: 8 swapped for his all-in build
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => JOHN_REWARDS.filter((c) => c.paper === p).length)).toEqual([32, 33, 13, 5]);
     expect(JOHN_REWARDS.every((c) => c.hero === 'john' && c.twin === drunkId(c.id))).toBe(true);
   });
   it('both texts upgrade together', () => {
@@ -50,16 +50,18 @@ describe('Drink flips the hand', () => {
 });
 
 describe('Nobody believes a drunk', () => {
-  it('drunk Pressure deals 3 less; Believed ignores it; the church key lets one through', () => {
-    let f = tough(hand(john({ encounter: 'moreau', drink: 6 }), J('Talk it out'), J('Swear on it')));
-    f = play(f, J('Talk it out'));
-    expect(500 - hp(f)).toBe(5); // 8 - 3
-    const was = hp(f);
-    f = play(f, J('Swear on it'));
-    expect(was - hp(f)).toBe(5);
-    let g = tough(hand(john({ encounter: 'moreau', drink: 6, keepsakes: ['church-key'] }), J('Talk it out')));
-    g = play(g, J('Talk it out'));
-    expect(500 - hp(g)).toBe(8);
+  it('drunk Evidence cancels nothing, unless the church key, the handkerchief or leaning in his face says so', () => {
+    const cancels = (o: Parameters<typeof begin>[0], change: (g: ReturnType<typeof begin>) => void = () => {}): boolean => {
+      let f = tough(hand(john({ encounter: 'whitcomb', ...o }), J('Saw it happen')));
+      f = tweak(shows(f, 'smooth-lie'), change);
+      f = play(f, J('Saw it happen'));
+      return 500 - hp(f) > 6;
+    };
+    expect(cancels({ drink: 0 })).toBe(true);
+    expect(cancels({ drink: 6 })).toBe(false);
+    expect(cancels({ drink: 6, keepsakes: ['church-key'] })).toBe(true);
+    expect(cancels({ drink: 6 }, (g) => { g.believeNext = true; })).toBe(true);
+    expect(cancels({ drink: 6 }, (g) => { g.stance = 'lean'; })).toBe(true);
   });
 });
 

@@ -3,7 +3,7 @@ import type { ItemDef, KeepsakeDef, StopKind } from './night';
 import { KESSLER_ROUTE, type RouteStop } from './ray-night';
 
 export const JOHN = {
-  drinkStart: 2, // the tank sobers everyone to 2
+  drinkStart: 4, // the tank sobers everyone, but not all the way: one more and he is drunk (was 2; balance bot, Dec 22)
   barDrink: 3, // a drink at the pub (Charlie's bar fills the flask too)
   barPrice: 1,
   hourDrop: 1, // Drink falls by 1 for every hour on the map
@@ -34,8 +34,8 @@ export const JOHN_KEEPSAKES: KeepsakeDef[] = [
   { id: 'dime', name: 'A dime for the phone', effect: '', text: 'Once a night, at a phone booth, leave a Note card from your deck as a note for Kessler. It lands.' },
   { id: 'stopped-watch', name: 'A wristwatch stopped at 2:20', effect: '', text: 'Blackouts cost half an hour, never a whole one.' },
   { id: 'peppermints', name: 'Peppermints', effect: 'Hide it', text: 'Once a fight, the hand reads sober for a turn.', inFight: true },
-  { id: 'church-key', name: 'A church key', effect: '', text: 'Once a fight, the first drunk Pressure lands in full.' },
-  { id: 'handkerchief', name: "Vivian's handkerchief", effect: 'Hold it', text: 'Once a fight, the next card you play is Believed.', inFight: true },
+  { id: 'church-key', name: 'A church key', effect: '', text: 'Once a fight, the first Evidence you play drunk still cancels its lie.' },
+  { id: 'handkerchief', name: "Vivian's handkerchief", effect: 'Hold it', text: 'Once a fight, the next card you play is Believed: its damage goes past the lies he told, and drunk Evidence works.', inFight: true },
   { id: 'net-needle', name: "Coyle's net needle", effect: '', text: 'Once a night, a catch fight costs no hour.' },
   { id: 'wanted-poster', name: 'His own wanted poster', effect: '', text: 'Heat starts at 2 instead of 4.' },
 ];

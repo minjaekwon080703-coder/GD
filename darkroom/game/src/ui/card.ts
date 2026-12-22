@@ -9,7 +9,7 @@ import { dice, esc, plain } from './util';
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
 import { stanceOf } from '../data/stances';
-import { plainWords } from '../data/simplify';
+import { effectsFor, plainWords } from '../data/simplify';
 import { withSymbols } from './symbols';
 import type { Hero } from '../engine/types';
 import { HERO_FIT } from '../data/card-fit.gen';
@@ -75,7 +75,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
   const price = dirtyPrice(def), text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
-  const marked = !def.hero || def.hero === 'kessler' ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's cards print the symbol by the word
+  const marked = effectsFor(def.hero) || !def.hero ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's, John's and Pruitt's cards print the symbol by the word
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
@@ -112,6 +112,7 @@ function johnBits(c0: CardInst, drunk: boolean): NonNullable<CardV['john']> {
   const sober = resolveInst(faceInst(c0, 'b')), d = sober.def;
   return { napkin: d.napkin ?? 'plain', drunk, soberName: d.name, soberText: sober.text, soberType: TYPE_NAME[d.type] };
 }
+const nmSize = (n: string): string => (n.length > 16 ? ' xl' : n.length > 12 ? ' long' : ''); // the longest names take two lines
 /** John Doe's card: a cocktail napkin with the move in pencil (picked A, Dec 11, 2026). The napkin is the rarity:
  *  plain paper, a printed bar napkin (The Anchor), a linen club napkin, a lipstick kiss. While he's drunk the whole
  *  hand reads drunk: the sober words smeared under a wet glass ring, the drunk words scrawled over them. */
@@ -124,7 +125,7 @@ function johnCardHtml(v: CardV, seed: number, inHand: boolean): string {
   const kiss = nap === 'kiss' ? '<img class="jn-kiss" src="game/john/kiss.webp" alt="">' : '';
   const bar = nap === 'bar' ? '<div class="jn-band">THE ANCHOR</div>' : '';
   const sober = `<div class="jn-sober">${v.junk ? '' : `<span class="jn-cost${v.less ? ' less' : ''}">${esc(v.cost)}</span>`}` +
-    `<div class="jn-nm${(j.drunk ? j.soberName : v.name).length > 12 ? ' long' : ''}">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
+    `<div class="jn-nm${nmSize(j.drunk ? j.soberName : v.name)}">${esc(j.drunk ? j.soberName : v.name)}${v.up ? '<em class="cd-plus">+</em>' : ''}</div>` +
     `<div class="jn-ty">${esc((j.drunk ? j.soberType : v.type).toLowerCase())}${v.tag ? ` · ${esc(v.tag.toLowerCase())}` : ''}</div>` +
     `<div class="jn-tx${v.long ? ' long' : ''}">${j.drunk ? esc(j.soberText) : v.textHtml}</div></div>`;
   const scrawl = j.drunk ? `<div class="jn-scrawl"><div class="jn-dnm">${esc(v.name.toUpperCase())}${v.up ? '+' : ''}</div><div class="jn-dtx">${v.textHtml}</div></div>` : '';

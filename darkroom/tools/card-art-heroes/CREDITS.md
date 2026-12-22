@@ -379,3 +379,25 @@ CC BY / CC BY-SA photos need this credit; the game also shows it on HELP > CREDI
 | p-long-cross | SECOND FLOOR, COURTROOM - Powell County Courthouse, Washington and Court Streets, Stanton, Powell County, KY HABS KY,99-STAN,1-13.tif | unknown | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SECOND_FLOOR,_COURTROOM_-_Powell_County_Courthouse,_Washington_and_Court_Streets,_Stanton,_Powell_County,_KY_HABS_KY,99-STAN,1-13.tif) |
 | p-closing-argument | Finch murder trial Portland Oregon 1908.jpg | Unknown | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Finch_murder_trial_Portland_Oregon_1908.jpg) |
 | p-back-to-the-witness | Boone County Courthouse courtroom front.jpg | Brandonrush | CC0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Boone_County_Courthouse_courtroom_front.jpg) |
+| j-one-more | 246143370 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/246143370) |
+| j-bleed-for-it | Boxer bandage, close up | unknown | CC0 | [Openverse (rawpixel)](https://www.rawpixel.com/image/6036738/photo-image-tape-public-domain-hand) |
+| j-lead-with-the-chin | 1625701806 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/1625701806) |
+| j-every-bruise | 169954020 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/169954020) |
+| j-glass-jaw | 562384899 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/562384899) |
+| j-throw-everything | 247621189 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/247621189) |
+| j-see-red | 246143370 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/246143370) |
+| j-last-man-standing | 240697165 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/240697165) |
+| j-the-empties | 249591533 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/249591533) |
+| j-empty | 249591533 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/249591533) |
+| j-splash-of-cold-water | Water drop 001.jpg | José Manuel Suárez from Spain | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Water_drop_001.jpg) |
+| j-getting-even | 297356083 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/297356083) |
+| p-the-defense-rests | 116805293 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/116805293) |
+| p-cease-and-desist | 307396336 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/307396336) |
+| p-wear-him-down | 409883775 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/409883775) |
+| p-countersuit | Zegelstempel van staal (1795 - | rijksmuseum | CC0 | [Openverse (rawpixel)](https://www.rawpixel.com/image/13753293/zegelstempel-van-staal-1795-1806) |
+| p-war-of-attrition | 469310483 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/469310483) |
+| p-double-jeopardy | Spielwürfel.jpg | Schlurcher | CC BY 4.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Spielw%C3%BCrfel.jpg) |
+| p-gag-order | 378885431 |  | Adobe Stock standard licence (free tier) | [Adobe Stock](https://stock.adobe.com/378885431) |
+| p-continuance | 1946 - Lehigh Portland Cement Calendar - Allentown PA.jpg | Self Scanned | Public domain | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1946_-_Lehigh_Portland_Cement_Calendar_-_Allentown_PA.jpg) |
+| p-death-by-paperwork | Free stacks paper files image | unknown | CC0 | [Openverse (rawpixel)](https://www.rawpixel.com/image/5922472/photo-image-paper-texture-public-domain) |
+| p-thicker-skin | Closeup of black umbrella in rain.jpg | Shixart1985 | CC BY 2.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Closeup_of_black_umbrella_in_rain.jpg) |
