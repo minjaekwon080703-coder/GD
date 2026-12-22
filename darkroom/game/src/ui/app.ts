@@ -57,7 +57,7 @@ import { SET } from './set';
 import { RAY_SET } from './ray-set';
 import { warm } from './warm';
 import { BACKDROP_FILES } from './backdrops';
-import { ENEMIES, STREET_ENCOUNTERS } from '../data/enemies';
+import { ENEMIES, NEW_FACES, STREET_ENCOUNTERS } from '../data/enemies';
 import { NORA_SET } from './nora-set';
 import { JOHN_SET } from './john-set';
 import { PRUITT_SET } from './pruitt-set';
@@ -1838,7 +1838,7 @@ function startNight(next: boolean): void {
 function warmFights(): void {
   const h = ui.night?.run.hero;
   const hero = h === 'ray' ? RAY_SET : h === 'nora' ? NORA_SET : h === 'john' ? JOHN_SET : h === 'pruitt' ? PRUITT_SET : SET.kessler;
-  const street = STREET_ENCOUNTERS.flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
+  const street = [...STREET_ENCOUNTERS, ...NEW_FACES.map((x) => x.id)].flatMap((id) => ENCOUNTERS[id]!.enemies.map((e) => boardOf(ENEMIES[e]!.puppet))).filter(Boolean);
   warm(hero, SET.dock_thug, BACKDROP_FILES, street, 'game/kit/notebook.webp game/kit/matches.webp game/kit/lighter.webp game/kit/envelope.webp');
   warm(SET.felix_moreau);
 }

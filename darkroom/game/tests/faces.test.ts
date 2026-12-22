@@ -70,7 +70,7 @@ describe('the new faces, one trick each', () => {
 
   it('bookie: feeds his man Edge, and runs once he is alone', () => {
     let f = meet('bookie', 'jab');
-    expect(f.enemies[0]!.maxHp).toBe(Math.round(ENEMIES['hired-muscle']!.hp[0] * 0.66));
+    expect(f.enemies[0]!.maxHp).toBe(Math.round(ENEMIES['hired-muscle']!.hp[0] * 0.5));
     expect(f.enemies[1]!.queue[0]).toBe('odds-on');
     f = end(f);
     expect(f.enemies[0]!.verse).toBeGreaterThanOrEqual(1);

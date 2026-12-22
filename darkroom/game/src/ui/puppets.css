@@ -694,7 +694,7 @@
 /* Dec 22: the new faces */
 .rig-doorman .g-root{transform:scale(1.22, .98)}
 .rig-watchman .g-root{transform:scale(1.04, .97);filter:brightness(1.12)}
-.rig-tallman .g-root{transform:scale(.92, 1.12)}
+.rig-tallman .g-root{transform:scale(.9, 1.07)}
 .rig-coathalf .g-root{transform:scale(.72, .66);filter:brightness(1.1)}
 .rig-coathalf.lower .g-root{transform:scale(.86, .58);filter:brightness(.82)}
 .rig-dogman .g-root{transform:scale(.94, .95)}

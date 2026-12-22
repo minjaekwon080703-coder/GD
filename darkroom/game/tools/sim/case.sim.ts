@@ -9,9 +9,11 @@
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
 import { FIGHT } from '../../src/data/tuning';
+import { NEW_FACES, PAIRS } from '../../src/data/enemies';
+import { FACES } from '../../src/data/faces';
 import { NIGHT } from '../../src/data/night';
 import { CARDS, LIE_MEMORIES } from '../../src/data/cards';
-import { seedRng } from '../../src/engine/rng';
+import { nextFloat, seedRng } from '../../src/engine/rng';
 import type { CardInst } from '../../src/engine/types';
 import { builtDeck, playFight } from './bot';
 import { goalOf } from '../../src/engine/pacing';
@@ -36,9 +38,21 @@ const WR: Record<string, [number, number]> = {};
 const LW: Record<string, Record<number, [number, number]>> = {};
 const OLD_STREET = ['dock-thug', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'hired-muscle', 'cop-and-thug'];
 // NEWFOES=1 (Dec 13): the 3 new street enemies join the mix; from loop 4 the Tail (wary rule), from loop 5 one tonight card's enemy.
-const NEWFOES = process.env.NEWFOES === '1';
+const NEWFOES = (process.env.NEWFOES ?? '0') !== '0';
 const TONIGHT = ['vice-sergeant', 'cleaner', 'torch', 'collector'];
-const streetFor = (loop: number, seed: number): string[] => !NEWFOES ? OLD_STREET : [...OLD_STREET, 'washed-up-boxer', 'shutterbug', 'card-sharp', ...(loop >= 4 ? ['the-tail'] : []), ...(loop >= 5 ? [TONIGHT[(seed + loop) % TONIGHT.length]!, TONIGHT[(seed + loop) % TONIGHT.length]!] : [])];
+const oldStreet = (loop: number, seed: number): string[] => !NEWFOES ? OLD_STREET : [...OLD_STREET, 'washed-up-boxer', 'shutterbug', 'card-sharp', ...(loop >= 4 ? ['the-tail'] : []), ...(loop >= 5 ? [TONIGHT[(seed + loop) % TONIGHT.length]!, TONIGHT[(seed + loop) % TONIGHT.length]!] : [])];
+// NEWFOES=2 (Dec 22): the real mix by loop (data/faces.ts): new faces, pairs, the Dec 13 pool and the older crews, 24 slots in a shuffled order.
+const streetFor = (loop: number, seed: number): string[] => {
+  if (process.env.NEWFOES !== '2') return oldStreet(loop, seed);
+  const faces = NEW_FACES.filter((x) => loop >= x.from).map((x) => x.id), pct = FACES.share[Math.min(loop, FACES.share.length - 1)]!, pair = loop >= FACES.pairsFrom ? FACES.pairShare : 0;
+  const out: string[] = [], put = (list: readonly string[], share: number): void => { for (let k = 0; k < Math.round(share * 0.24); k++) out.push(list[(seed + loop + k) % list.length]!); };
+  put(faces, pct); put(PAIRS, pair); put(['washed-up-boxer', 'shutterbug', 'card-sharp'], 12);
+  const rest = [...OLD_STREET, ...(loop >= 4 ? ['the-tail'] : []), ...(loop >= 5 ? [TONIGHT[(seed + loop) % TONIGHT.length]!] : [])];
+  while (out.length < 24) out.push(rest[(seed + out.length) % rest.length]!);
+  let r = seedRng(`mix/${seed}/${loop}`);
+  for (let i = out.length - 1; i > 0; i--) { const [x, n] = nextFloat(r); r = n; const k = Math.floor(x * (i + 1)); [out[i], out[k]] = [out[k]!, out[i]!]; }
+  return out;
+};
 
 interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
 

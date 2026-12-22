@@ -582,7 +582,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   watchman: { id: 'watchman', name: 'Night watchman', kind: 'street', enemies: ['watchman'] },
   'tall-man': { id: 'tall-man', name: 'The tall man', kind: 'street', enemies: ['tall-man'] },
   'dog-man': { id: 'dog-man', name: 'The dog man and his dog', kind: 'street', enemies: ['dog', 'dog-man'] },
-  bookie: { id: 'bookie', name: 'The bookie and his muscle', kind: 'street', enemies: ['hired-muscle', 'bookie'], scale: [0.66, 1] },
+  bookie: { id: 'bookie', name: 'The bookie and his muscle', kind: 'street', enemies: ['hired-muscle', 'bookie'], scale: [0.5, 0.9] },
   bagman: { id: 'bagman', name: 'The bagman', kind: 'street', type: 'timed', turns: 4, enemies: ['bagman'] },
   'powder-man': { id: 'powder-man', name: 'The powder man', kind: 'street', enemies: ['powder-man'] },
   fence: { id: 'fence', name: 'The fence', kind: 'street', type: 'timed', turns: 5, enemies: ['fence'] },
@@ -591,9 +591,9 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   // ... and pairs of men the player already knows
   'pair-knife-pick': { id: 'pair-knife-pick', name: 'Knife man and a pickpocket', kind: 'street', enemies: ['knife-man', 'pickpocket'], scale: [0.65, 0.65] },
   'pair-boxer-boy': { id: 'pair-boxer-boy', name: 'Washed-up boxer and a corner boy', kind: 'street', enemies: ['washed-up-boxer', 'corner-boy'], scale: [0.65, 0.9] },
-  'pair-sharp-muscle': { id: 'pair-sharp-muscle', name: 'Card sharp and his muscle', kind: 'street', enemies: ['card-sharp', 'hired-muscle'], scale: [0.6, 0.5] },
-  'pair-cop-press': { id: 'pair-cop-press', name: 'Crooked cop and a shutterbug', kind: 'street', enemies: ['crooked-cop', 'shutterbug'], scale: [0.6, 0.7] },
-  'pair-thugs': { id: 'pair-thugs', name: 'Two dock thugs', kind: 'street', enemies: ['dock-thug', 'dock-thug'], scale: [0.6, 0.6] },
+  'pair-sharp-thug': { id: 'pair-sharp-thug', name: 'Card sharp and a dock thug', kind: 'street', enemies: ['card-sharp', 'dock-thug'], scale: [0.6, 0.55] },
+  'pair-cop-press': { id: 'pair-cop-press', name: 'Crooked cop and a shutterbug', kind: 'street', enemies: ['crooked-cop', 'shutterbug'], scale: [0.5, 0.7] },
+  'pair-thugs': { id: 'pair-thugs', name: 'Two dock thugs', kind: 'street', enemies: ['dock-thug', 'dock-thug'], scale: [0.52, 0.52] },
 };
 
 /** Dec 22: the new faces, and the loop each one starts turning up on (two more every loop, so every early night has somebody new). */
@@ -602,7 +602,7 @@ export const NEW_FACES: { id: string; from: number; hero?: 'kessler' }[] = [
   { id: 'tall-man', from: 4 }, { id: 'bagman', from: 4 }, { id: 'bookie', from: 5 }, { id: 'fence', from: 5 },
   { id: 'preacher', from: 3, hero: 'kessler' },
 ];
-export const PAIRS = ['pair-knife-pick', 'pair-boxer-boy', 'pair-sharp-muscle', 'pair-cop-press', 'pair-thugs'] as const;
+export const PAIRS = ['pair-knife-pick', 'pair-boxer-boy', 'pair-sharp-thug', 'pair-cop-press', 'pair-thugs'] as const;
 
 /** New street pool (Dec 13): a share of every street roll goes to one of these, weighted by lane. */
 export const NEW_STREET: Record<string, [string, number][]> = {

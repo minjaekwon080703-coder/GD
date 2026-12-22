@@ -20,7 +20,7 @@ function score(f: Fight): number {
   if ((f.outcome as string) === 'won') return 1e6 - f.minutesLost * 10;
   if (f.outcome && (f.outcome as string) !== 'won') return -1e6;
   const foes = alive(f);
-  const hpLeft = foes.reduce((s, e) => s + Math.max(0, e.hp), 0);
+  const hpLeft = foes.reduce((s, e) => s + Math.max(0, e.hp) + (e.traits.includes('coat') ? 60 : 0), 0); // the tall man still has two smaller men inside him
   const lost = incoming(f).reduce((s, r) => s + r.lost, 0);
   // Lasting things are worth a little up front: habits in play, Edge and Cool.
   const lasting = f.habitsPlayed.length * 6 + f.edge * 3 + f.cool * 3;

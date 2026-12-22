@@ -346,6 +346,29 @@ Found in the plans but never built; the person said build all four. **DRAFT numb
 - **Starting deck story bits** (Starting deck story tie-ins): **the first suspect you sit down with notices the lighter and the matchbook** he never uses, with a line of their own (once a game). **The first time you leave Lean on him on the chapel rail**, Kessler notices, and **at the next interrogation his old self answers** ("You left me on a rail with the candles...").
 - **Stray clues from street fights** (Street fight): a won street fight has a **15%** chance of a stray clue from their pockets: it moves an open side case on to its clue, or pins a suspect's hours on the case board.
 
+### More street enemies (December 22, 2026)
+Built on branch `claude/project-thread-nfitnt`. Numbers are in `game/src/data/faces.ts` (the knobs) and `game/src/data/enemies.ts` (the moves). Rule for a new enemy: **it asks a question no other enemy asks, and its trick fits in one sentence.**
+
+- **No repeats:** the last three street fights can't come up again.
+- **New faces arrive by loop:** doorman and dog man from loop 2; night watchman, powder man and (Kessler only) the street preacher from 3; tall man and bagman from 4; bookie and fence from 5. They take 25% of street rolls at loop 2, 32% at 3, 38% at 4, 42% from 5.
+- **Five pairs** of enemies you already know, each man at about half Grit: 12% of street rolls from loop 2.
+- **The man off the list** (Kessler only): once a case, from loop 3.
+
+| Enemy | Grit (before / after 1:00) | Trick |
+|---|---|---|
+| **The doorman** | 48 / 62 | No single hit takes more than 8 Grit off him |
+| **Night watchman** | 56 / 70 | Asleep behind 6 Guard a turn; wakes when a hit gets through or after 3 turns, then hits for 13 |
+| **The tall man** | 40 / 52 | Two small men in a coat: beat him and there are two more, 14 / 18 each |
+| **The dog man and his dog** | 32 / 42, 16 / 22 | Drop the dog and he gains 3 Edge; drop him and the dog runs off |
+| **The bookie and his muscle** | 24 / 32 and half a hired muscle | Gives his man 1 Edge a turn; left alone, he runs with the takings |
+| **The bagman** | 34 / 44 | $12 in the bag, gone after 4 turns; every 8 damage knocks $3 loose for good |
+| **The powder man** | 40 / 52 | Puts a Lit stick in your hand: throw it (1 Nerve, 14 to everyone) or lose 10 minutes |
+| **The fence** | 34 / 44 | Takes your best card; beat him within 5 turns and it comes back sharpened for the night |
+| **Street preacher** (Kessler) | 42 / 54 | 2 Edge for every Dirty card; beat him without one and lose 5 Guilt |
+| **Man off the list** (Kessler) | 50 / 64 | Dirty cards hit him half again as hard, for double Guilt |
+
+- **Bot check** (60 cases, RULE=gap2 CAP=1 WALK=20): the killer is pinned on loop 6.07 on average with the new mix, 6.08 with the old one; street wins at loops 7 to 9 go from 64-68% to 69-72%.
+
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
 
