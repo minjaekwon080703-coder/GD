@@ -65,7 +65,7 @@ export const EVENTS = {
   fromRow: 3, // the guided start of loop 1 is rows 1 and 2
   share: 0.2, // of the ordinary face-down stops: about 2 met a night (1.1 to 1.6 walking at random, 3 to 4 if you go after every one)
   minutes: 5,
-  relicCash: 30, // until relics are in the game: what a relic choice pays instead
+  relicCash: 30, // what an exhibit choice pays instead once he has found every ordinary exhibit
 };
 
 export const EVENT_LIST: EventDef[] = [

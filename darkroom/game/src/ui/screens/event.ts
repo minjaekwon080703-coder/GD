@@ -2,8 +2,9 @@
 // show what they cost and give before you pick. The rules are in engine/night.ts (takeEvent), the lines in data/events.ts.
 import { CARDS } from '../../data/cards';
 import { EVENT, EVENTS, type EventChoice } from '../../data/events';
+import { RELIC } from '../../data/relics';
 import { HEAT5 } from '../../data/simplify';
-import { eventBlocked, eventCards, eventChoices, wounds, type Mode, type Night } from '../../engine/night';
+import { eventBlocked, eventCards, eventChoices, relicsToFind, wounds, type Mode, type Night } from '../../engine/night';
 import { placeArt, placeOf } from '../backdrops';
 import { looseCardHtml } from '../card';
 import { btn, type NightUi } from '../night';
@@ -13,8 +14,13 @@ import { esc, label, sc, stampTime } from '../util';
 type EventMode = Extract<Mode, { m: 'event' }>;
 
 const PICK_TITLE = { remove: 'TAKE OUT', upgrade: 'UPGRADE', copy: 'COPY', trade: 'GIVE UP' } as const;
-/** What a relic choice pays until relics are in the game. */
-const relicText = (): string => `+$${EVENTS.relicCash}`;
+/** What a choice with an exhibit gives: cash instead once he has found them all. */
+const relicText = (n: Night): string => (relicsToFind(n) ? 'A random exhibit' : `+$${EVENTS.relicCash}`);
+/** What the exhibit he just got does, and its catch. */
+function exhibitLine(n: Night, m: EventMode): string {
+  const r = m.got?.some((g) => g.startsWith('EXHIBIT: ')) ? RELIC[n.relics?.[n.relics.length - 1] ?? ''] : undefined;
+  return r ? `<p class="ev-text ev-does">${esc(r.text)}</p>` : '';
+}
 const stamp = (text: string, cls = ''): string => `<b class="ev-tag ${cls}">${esc(text)}</b>`;
 
 function choiceHtml(n: Night, c: EventChoice, i: number): string {
@@ -22,7 +28,7 @@ function choiceHtml(n: Night, c: EventChoice, i: number): string {
   const tags = (c.cost ? stamp(`$${c.cost}`, 'cost') : '') + stamp(minutes ? `${minutes} min` : 'No time') + (c.dirty ? stamp('Dirty', 'dirty') : '');
   return `<button class="ev-pick${why ? ' off' : ''}" data-act="ev-pick" data-i="${i}"${why ? ' aria-disabled="true"' : ''}${c.dirty ? ' title="Dirty: it works, and it weighs on you."' : ''}>` +
     `<span class="ev-word">${label(c.label)}</span><span class="ev-tags">${tags}</span>` +
-    `<span class="ev-text">${esc(c.text.replace('[RELIC]', relicText()))}${why ? ` <i>${esc(why)}.</i>` : ''}</span></button>`;
+    `<span class="ev-text">${esc(c.text.replace('[RELIC]', relicText(n)))}${why ? ` <i>${esc(why)}.</i>` : ''}</span></button>`;
 }
 
 function pickHtml(n: Night, c: EventChoice, uids: number[]): string {
@@ -46,7 +52,7 @@ export function eventHtml(n: Night, m: EventMode, u: NightUi): string {
     `<div class="ev-photo"><img src="game/events/${e.id}.webp" alt=""><span class="pin"></span></div>` +
     '<div class="sheet ev-sheet">' +
     (done
-      ? `<p class="ev-story">${typedHtml(m.done!)}</p>${m.got?.length ? `<div class="ev-got">${m.got.map((g) => stamp(g)).join('')}</div>` : ''}<div class="ev-foot">${btn('n-leave', 'WALK ON', '', 'big')}</div>`
+      ? `<p class="ev-story">${typedHtml(m.done!)}</p>${m.got?.length ? `<div class="ev-got">${m.got.map((g) => stamp(g)).join('')}</div>` : ''}${exhibitLine(n, m)}<div class="ev-foot">${btn('n-leave', 'WALK ON', '', 'big')}</div>`
       : `<p class="ev-story">${typedHtml(m.back ? e.back! : e.text)}</p>${choices.map((c, i) => choiceHtml(n, c, i)).join('')}`) +
     '</div>' + (open?.pick ? pickHtml(n, open, u.ev!.uids) : '') + '</div>';
 }

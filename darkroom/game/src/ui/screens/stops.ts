@@ -8,6 +8,8 @@ import { twistHere, keepsakeSlots, canCopy, canFinish, canUpgradeAt, copyPrice, 
 import type { CardInst } from '../../engine/types';
 import { talkSpent } from '../../engine/pacing';
 import { BOARD } from '../boards.gen';
+import { EXHIBIT_ART } from '../exhibits';
+import { RELIC, RELIC_N } from '../../data/relics';
 import { cardView } from '../card';
 import { cardGameShow } from '../show';
 import { fill, raw, type Vals } from '../tpl';
@@ -233,6 +235,15 @@ export function stopsHtml(n: Night, s: StopState, key: string, step: (a: NightAc
         ...art, label: it.name.replace(/^The /, '').toUpperCase(), price: `[$${p}]`, cls: sold ? 'sold' : poor ? 'poor' : '',
         aria: `${it.name.toLowerCase()}, ${p} dollars${n.cash < p ? ', not enough cash' : n.items.length >= pocketsOf(n) ? ', your pockets are full' : ''}`,
         peek: raw(note(it.text)), buy: () => { if (!sold && doStop('item', { id: it.id })) u.result = '[INTO THE POCKET]'; },
+      });
+    }
+    // the one exhibit (Dec 22): it is under the glass with the rest, and it is his for the whole case
+    if (s.relic !== undefined) {
+      const id = s.relic, r = id ? RELIC[id] : undefined, p = cost(RELIC_N.price), poor = n.cash < p;
+      shelf.push({
+        src: id ? EXHIBIT_ART[id] ?? NO_ART : NO_ART, w: 70, h: 66, css: id ? 'object-fit: contain' : 'visibility: hidden', label: r ? r.name.toUpperCase() : 'EXHIBIT', price: `[$${p}]`,
+        cls: !id ? 'sold' : poor ? 'poor' : '', aria: r ? `exhibit, ${r.name.toLowerCase()}, ${p} dollars${poor ? ', not enough cash' : ''}` : 'sold',
+        peek: raw(r ? note(`Exhibit: ${r.text}`) : ''), buy: () => { if (id && doStop('relic')) u.result = '[A NEW EXHIBIT]'; },
       });
     }
     v.shelf = shelf.map((it, i) => ({ ...it, x: xs[i % 7], y: ys[i % 7], r: rs[i % 7] }));

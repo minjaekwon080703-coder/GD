@@ -6,6 +6,7 @@ import { ENCOUNTERS } from '../src/data/enemies';
 import { EVENT, EVENTS, EVENT_LIST } from '../src/data/events';
 import { ITEM, NIGHT } from '../src/data/night';
 import { eventBlocked, eventCards, eventChoices, newNight, newRun, walkOptions, wounds, type Mode, type Night } from '../src/engine/night';
+import { RELICS, RELICS_ON } from '../src/data/relics';
 import { REAL_NIGHT } from './setup';
 import { bad, go, SET, win } from './night-helpers';
 
@@ -101,6 +102,22 @@ describe('every choice', () => {
       if (d.mode.m === 'event') expect(d.mode.done).toBeTruthy();
     });
   }
+  it('an exhibit choice gives an exhibit, and cash once he has them all', () => {
+    RELICS_ON.on = true;
+    try {
+      const plain = RELICS.filter((r) => r.kind === 'plain').map((r) => r.id);
+      for (const e of EVENT_LIST) for (const c of e.choices.filter((x) => x.relic)) {
+        const n = at(e.id, undefined, !c.first), i = eventChoices(mode(n)).indexOf(c);
+        const d = go(n, { t: 'event', i });
+        expect(d.relics?.length).toBe(1); expect(plain).toContain(d.relics![0]);
+        expect(d.cash - n.cash).toBe((c.cash ?? 0) - (c.cost ?? 0));
+        expect(mode(d).got!.some((g) => g.startsWith('EXHIBIT: '))).toBe(true);
+        const all = go({ ...n, relics: [...plain] }, { t: 'event', i });
+        expect(all.relics!.length).toBe(plain.length);
+        expect(all.cash - n.cash).toBe((c.cash ?? 0) + EVENTS.relicCash - (c.cost ?? 0));
+      }
+    } finally { RELICS_ON.on = false; }
+  });
   it('each has two or three choices, one of them always open to a man with nothing', () => {
     for (const e of EVENT_LIST) {
       const n = at(e.id, (x) => { x.cash = 0; x.items = ['bandage', 'bandage', 'bandage', 'bandage']; });

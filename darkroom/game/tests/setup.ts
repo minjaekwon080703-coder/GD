@@ -32,3 +32,6 @@ Object.assign(NIGHT as Record<string, unknown>, { negativeFrom: 99 });
 // Random events (Dec 22) are tested in events.test.ts; the older tests expect a map without them.
 import { EVENTS } from '../src/data/events';
 EVENTS.on = false;
+// Exhibits (Dec 22) are tested in relics.test.ts; the older tests expect nights without them.
+import { RELICS_ON } from '../src/data/relics';
+RELICS_ON.on = false;

@@ -34,6 +34,7 @@
 .ev-tag.dirty { padding: 5px 9px 4px; margin: -4px 0; color: #96221c; border: 0 solid transparent; border-image: url(/game/paper/stamp-rules.webp) 22 40 22 40 / 5px 9px 5px 9px stretch; mix-blend-mode: multiply; rotate: -4deg; }
 .ev-got { display: flex; flex-wrap: wrap; gap: 9px 12px; margin: 4px 0 20px; }
 .ev-got .ev-tag { font-size: 21px; line-height: 26px; padding: 11px 18px 6px 15px; border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); rotate: -1deg; }
+.ev-does { margin: -8px 0 18px; }
 .ev-got .ev-tag:nth-child(2n) { rotate: .8deg; }
 .ev-foot { display: flex; justify-content: flex-end; }
 .ev-shade { position: absolute; inset: 0; background: rgba(0,0,0,.72); z-index: 5; }

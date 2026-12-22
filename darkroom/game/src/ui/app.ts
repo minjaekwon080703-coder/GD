@@ -68,6 +68,8 @@ import { eventHtml } from './screens/event';
 import { EVENT } from '../data/events';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
+import { drawExhibits, pulseExhibit, type ExhibitSpot } from './exhibits';
+import { RELIC } from '../data/relics';
 import { KEEP_ART, rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave, allSaves, saveInfo, saveToSlot, type SaveInfo, type SaveSlot } from './save';
@@ -356,11 +358,14 @@ function wedge(m0: number, mins: number): string {
   }
   return `polygon(${pts.join(', ')})`;
 }
+/** The dead bulb (an exhibit): in a street fight you can't see what they will do next, nor what it will cost. */
+const moveHidden = (f: Fight): boolean => f.kind === 'street' && !!f.relics?.includes('dead-bulb');
 function updateSet(f: Fight, V: View): void {
   const $ = (id: string) => document.getElementById(id)!;
   if (!document.getElementById('clock')) return;
   const ko = FIGHT.knockoutAt, m = V.clock % 60;
-  const hit = V.hold || V.over ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0);
+  const blind = moveHidden(f);
+  const hit = V.hold || V.over || blind ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0);
   $('ck-h').style.transform = `rotate(${V.clock * 0.5}deg)`;
   $('ck-m').style.transform = `rotate(${V.clock * 6}deg)`;
   $('ck-calm').style.opacity = V.calm > 0 ? '0.9' : '0';
@@ -370,8 +375,8 @@ function updateSet(f: Fight, V: View): void {
   $('ck-calmn').style.top = `${(58 - 30 * Math.cos(mid)).toFixed(1)}px`;
   $('ck-calmn').textContent = `[${V.calm}]`;
   $('ck-time').firstElementChild!.textContent = stampTime(V.clock);
-  $('ck-inc').firstElementChild!.textContent = hit ? `[-${hit}]` : '[0]';
-  $('ck-inc').className = `sc dark e3${hit ? '' : ' none'}`;
+  $('ck-inc').firstElementChild!.textContent = blind ? '[?]' : hit ? `[-${hit}]` : '[0]';
+  $('ck-inc').className = `sc dark e3${hit || blind ? '' : ' none'}`;
   $('ck-lost').firstElementChild!.innerHTML = `LOST <b>[${V.minutesLost}]</b> OF ${ko}`;
   $('ck-lost').className = `sc dark${V.minutesLost + hit >= ko || V.minutesLost >= ko * 0.75 ? ' danger' : ''}`;
   syncOpps(f, V, false);
@@ -527,13 +532,14 @@ const STATUS_NOTE = SIMPLE.twoStatuses ? { dazed: 'RATTLED  TAKES HALF AGAIN', w
 
 function oppHtml(s: Session, V: View): string {
   const f = s.fight, base = V.base;
-  const inc = V.hold || V.over ? [] : incoming(base);
+  const blind = moveHidden(f), inc = V.hold || V.over ? [] : incoming(base);
   const target = targetOf(f);
   let h = '';
   const slipFor = (e: Enemy) => {
     const b = base.enemies.find((x) => x.key === e.key);
     if (!b || !b.queue.length || V.over) return null;
     const m = shownMove(b), row = inc.find((r) => r.enemy === e.key), cancelled = V.en[e.key]!.cancelled;
+    if (blind && !cancelled) return { m: { name: 'Dead bulb', text: 'It is too dark to see what they will do next.' }, l1: '<span>TOO DARK</span>', l2: 'TO SEE HIS MOVE', lie: false, cancelled };
     const lie = cancelled ? null : shownLie(base, b) ?? (m.lie ? { tag: m.lie.tag } : null);
     let l1 = `<span>${label(m.name)}</span>`;
     if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
@@ -571,7 +577,7 @@ function oppHtml(s: Session, V: View): string {
     if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
     const b = base.enemies.find((x) => x.key === e.key);
     if (b && !V.hold && !V.over) {
-      for (let a = 1; a < b.seen && a < b.queue.length; a++) {
+      if (!blind) for (let a = 1; a < b.seen && a < b.queue.length; a++) {
         const next = b.moves.find((x) => x.id === b.queue[a]);
         if (next) notes.push([`bt${next.lie ? ' lie' : ''}`, (a === 1 ? 'THEN ' : 'AFTER THAT ') + label(next.name)]);
       }
@@ -875,6 +881,7 @@ const HELP: [string, [string, string][]][] = [
     ['Cut cards', 'with straight edges are interrogation cards. In a street fight they go dark.'],
   ]],
   ['CARDS AND KIT', [
+    ['Exhibits', 'are small things you pick up, tagged A, B, C. They work by themselves, there is no limit, and you keep them all for the whole case. Every third street fight you win drops one, the pawn shop sells one, some things that happen on the street give one, and a boss lays out three to pick from.'],
     ['Strike / Pressure', 'deal damage, in the street / in an interrogation.'],
     ['Echo', 'cards make another card play again by itself, free, at the start of your next turn.'],
     ['Habit', 'cards stay in play for the rest of the fight.'],
@@ -1219,7 +1226,7 @@ function gainsCheck(): void {
   if (!n) { gainsWas = { night: '', lists: {} }; return; }
   const r = n.run, hero = r.ray ?? r.nora ?? r.john ?? r.pruitt;
   const lists: Record<string, string[]> = {
-    deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], memory: [...r.memories],
+    deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], exhibit: [...(n.relics ?? [])], memory: [...r.memories],
     riddle: [...(r.office ?? []), ...(hero?.rooms ?? []).map(String)], matchbook: [...(r.matchbooks ?? [])], favor: [...(r.owed ?? [])], unlocked: [...(r.unlocked ?? [])],
   };
   const key = `${r.hero ?? 'kessler'}:${r.loop}`;   // the night object is replaced on every step; the loop is what matters
@@ -1233,11 +1240,12 @@ function gainsCheck(): void {
     if (!added.length || added.length > 3) continue; // a whole new deck at dawn is not a gain
     for (const x of added) {
       const id = k === 'deck' ? x.split(':')[1]! : x;
-      const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : undefined) ?? '';
-      const head = { deck: 'INTO THE DECK', item: 'INTO A POCKET', keepsake: 'ON THE THREAD', memory: 'A NEW MEMORY', riddle: 'SOLVED', matchbook: 'A MATCHBOOK', favor: 'A FAVOR OWED', unlocked: 'YOURS TO KEEP' }[k]!;
+      const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : k === 'exhibit' ? RELIC[id]?.name : undefined) ?? '';
+      const head = { deck: 'INTO THE DECK', item: 'INTO A POCKET', keepsake: 'ON THE THREAD', exhibit: 'A NEW EXHIBIT', memory: 'A NEW MEMORY', riddle: 'SOLVED', matchbook: 'A MATCHBOOK', favor: 'A FAVOR OWED', unlocked: 'YOURS TO KEEP' }[k]!;
       say.push(name ? `${head}: ${name.toUpperCase()}` : head);
     }
   }
+  if (ui.night?.mode.m === 'event') return; // the event's own page lists what he got
   say.slice(0, 3).forEach((t, i) => tickGain(t, i));
 }
 /** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
@@ -1341,6 +1349,10 @@ function drawScreen(): void {
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
   // the dictionary's fight words (Dec 18): Kessler or the cat says one, once per save, when nothing else is on top
   teachFight(fight ? s.fight : null, ui.night?.run.taught ?? (ui.night ? (ui.night.run.taught = []) : null), !ui.tut && !ui.overlay && !ui.burning && !ui.picking && !ui.choice && !ui.line && !ui.lag, () => render());
+  const spot: ExhibitSpot | null = ui.dawn || ui.screen === 'title' || ui.screen === 'menu' || ui.night?.ending ? null
+    : fight ? (s.fight.outcome && !ui.lag ? null : s.fight.kind === 'street' ? 'fight' : 'grill')
+    : cover?.[0] === 'reward' ? 'reward' : ui.night?.mode.m === 'event' ? 'event' : ui.night?.mode.m === 'stop' ? 'stop' : ui.night && ui.screen === 'night' ? 'map' : null;
+  drawExhibits(stage, ui.night, fight ? s.fight : null, spot, !fight && !!spot);
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
     const scroll = veilEl.querySelector('.body')?.scrollTop ?? 0, same = veilEl.querySelector('.pop h3')?.textContent;
@@ -1982,6 +1994,7 @@ const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'p
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
   if (!before) return false;
+  if (before.relicPick && action.t === 'walk') return false; // the three on the ground come first
   if (ui.nui) ui.nui.endArm = undefined;
   const step = stepNight(before, action);
   if (step.error) { toast(esc(step.error), 2400); return false; }
@@ -2053,6 +2066,7 @@ function record(events: Event[]): number {
   const s = ui.sess!, mark = s.log.length;
   for (const ev of events) {
     const l = describe(ev, s.fight); if (l) s.log.push(l);
+    if (ev.t === 'relic') { const id = ev.id; window.setTimeout(() => pulseExhibit(id), 60); } // once the redraw is done
     // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
     // People remember failure: his changed opener, then their deja vu, as the fight opens.
     if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
@@ -2286,6 +2300,7 @@ function onClick(ev: MouseEvent): void {
       if (ok && d.do === 'relive' && ui.night) { const n = ui.night; flashScene(n.run.hero ?? 'kessler', n.run.nerveBonus, [`[+1 NERVE]`, `[${NIGHT.flashbackMinutes} MIN]`], () => render()); }
       break;
     }
+    case 'exhibit': nightDo({ t: 'relicPick', id: el.dataset.id! }); audio.sfx('pin'); break; // one of the three a boss left
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-hymn': if (s) act({ t: 'hymnal' }, null); break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;
