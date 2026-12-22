@@ -6,6 +6,7 @@ import { plainWords } from '../data/simplify';
 import { resolveInst } from '../engine/cards';
 import type { Enemy, Fight, Move, MoveFx, SigId, Trait } from '../engine/types';
 import { cardView } from './card';
+import { FACES } from '../data/faces';
 import { EFFECTS } from '../data/effects';
 import { RULE, type Sym, type SymId } from './symbols';
 
@@ -30,6 +31,13 @@ export const TRAIT_SYMS: Partial<Record<Trait, [SymId, string, string, string]>>
   shrugItOff: ['steady', 'Shrugs it off', 'Takes half damage while he winds up.', 'Hired muscle, later'],
   bleed: ['wound', 'Opens old wounds', `Each Wound in your hand costs ${FIGHT.bleedMinutes} minutes when you end your turn.`, 'Knife man, late'],
   gangUp: ['gang', 'Gang up', 'If three of them Jab in one turn, you also take a Wound.', 'Corner boys, after 1:00'],
+  bigShoulders: ['shoulders', 'Big shoulders', `No single hit takes more than ${FACES.doorCap} off him. Many small ones work.`, 'The doorman'],
+  asleep: ['asleep', 'Asleep', `Snores behind his Guard for up to ${FACES.sleepTurns} turns. A hit that gets past it wakes him, and he loses a turn finding his feet.`, 'Night watchman'],
+  coat: ['coat', 'Long coat', 'There are two of them in there. Beat him and they both come out.', 'The tall man'],
+  master: ['dog', 'His dog', `Beat the dog first and he gains ${FACES.dogEdge} Edge. Beat him first and the dog runs home.`, 'The dog man'],
+  leaky: ['money', 'Full bag', `He carries $${FACES.purse}. Every ${FACES.spillEvery} damage knocks $${FACES.spillCash} loose, and you keep it even if he gets away.`, 'The bagman'],
+  preacher: ['preacher', 'He hears everything', `Each Dirty card you play gives him ${FACES.sermonEdge} Edge. Beat him without one and ${FACES.cleanGuilt} Guilt comes off you.`, 'Street preacher'],
+  framed: ['framed', 'You put him away', 'He starts with 1 Edge for each step your Guilt has climbed. Dirty cards hit him half again as hard, but cost you double Guilt.', 'A man off Lark’s list'],
   absolution: ['heal', 'Absolution', `Gets back ${FIGHT.absolution} whenever a bodyguard falls.`, 'The Deacon, late'],
 };
 export const TRICK_HELP: [SymId, string, string][] = [...Object.values(TRICKS), ...Object.values(TRAIT_SYMS)].map(([id, name, tip, who]) => [id, name, `(${who}) ${tip}`]);
@@ -65,6 +73,8 @@ export function onThem(b: Enemy): Sym[] {
   const rattled = s.dazed + s.sweating, off = s.winded + s.flustered;
   if (b.sig) { const [id, name, tip] = TRICKS[b.sig]; out.push({ id, name, tip, bad: true, n: b.sig === 'rhythm' ? `${b.sigN ?? 0}/${EFFECTS.rhythmEvery}` : '' }); }
   for (const t of b.traits) { const s0 = TRAIT_SYMS[t]; if (s0) out.push({ id: s0[0], name: s0[1], tip: s0[2], bad: true }); }
+  if (b.swiped?.length) out.push({ id: 'grab', name: `Has your ${plainWords(CARDS[b.swiped[0]!.id]?.name ?? 'card')}`, tip: 'Beat him and it comes back, sharpened for tonight.', bad: true });
+  if (b.purse) out.push({ id: 'money', n: `$${b.purse}`, name: 'Still in the bag', tip: 'What he is carrying.' });
   if (b.cover) out.push({ id: 'guard', n: b.cover, name: 'Guard', bad: true, tip: RULE.guard });
   if (rattled) out.push({ id: 'rattled', n: rattled, name: 'Rattled', tip: `Takes half again as much from every hit, for ${turns(rattled)}.` });
   if (off) out.push({ id: 'off', n: off, name: 'Off balance', tip: `His hits${b.pool === 'composure' ? ', stalls and lies are' : ' are'} a quarter weaker, for ${turns(off)}.` });
@@ -108,6 +118,8 @@ const FX: { [K in MoveFx['k']]?: (x: Extract<MoveFx, { k: K }>, f: Fight) => Sym
   cut: (x) => ({ id: 'bleed', n: x.n, name: 'Bleeding', tip: `${x.n} minutes at the end of your next turn, then 1 less each turn.` }),
   grief: (x) => ({ id: 'grief', n: x.n, name: 'Grief', tip: `For ${turns(x.n)}: ${RULE.grief}` }),
   enrage: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge', tip: `Every hit of his costs ${x.n} more for the rest of the fight.` }),
+  egg: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge for the other one', tip: `Every hit from the man beside him costs ${x.n} more for the rest of the fight.` }),
+  swipe: () => ({ id: 'grab', name: 'Takes your best card', tip: 'Beat him to get it back, sharpened for tonight. If he gets away you lose it until dawn.' }),
   rattle: (x) => ({ id: 'rattled', n: x.n, name: 'Rattled', tip: `You take half again as much, for ${turns(x.n)}.` }),
   unsteady: (x) => ({ id: 'off', n: x.n, name: 'Off balance', tip: `Your cards hit a quarter softer, for ${turns(x.n)}.` }),
 };

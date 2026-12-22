@@ -9,7 +9,8 @@ import { esc } from './util';
 const SHEET = ['edge', 'cool', 'rattled', 'off', 'cracking', 'strikes', 'debt', 'files', 'mouth', 'echo', 'windup', 'feint', 'lie', 'lawyer', 'door', 'run',
   'wound', 'stall', 'cuffs', 'discard', 'money', 'backup', 'heat', 'guard', 'flash', 'fire', 'grab', 'heal', 'counter', 'witness', 'steady', 'eye',
   'bleed', 'gang', 'hunt', 'nocalm', 'junk', 'swing', 'stopped', 'song',
-  'blind', 'grief', 'retainer', 'slippery', 'tithe', 'union', 'partner', 'mirror'] as const;
+  'blind', 'grief', 'retainer', 'slippery', 'tithe', 'union', 'partner', 'mirror',
+  'shoulders', 'asleep', 'coat', 'dog', 'preacher', 'framed'] as const;
 export type SymId = (typeof SHEET)[number];
 
 /** Just the picture, in the ink color of the text around it. */

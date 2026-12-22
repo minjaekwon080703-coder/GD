@@ -8,6 +8,7 @@ import { FIGHT, scale } from '../data/tuning';
 import { stanceOf } from '../data/stances';
 import { SIMPLE, plainWords } from '../data/simplify';
 import { EFFECTS } from '../data/effects';
+import { FACES } from '../data/faces';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
 import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
@@ -146,8 +147,11 @@ export function startFight(s: FightSetup): Step<Fight> {
     // His cards start the fight showing the side for this kind of fight: the street side on the street, the badge across a table.
     for (const c of f.draw) if (CARDS[c.id]?.twin) c.showing = enc.kind === 'street' ? 's' : 'b';
   }
-  for (const id of enc.enemies) {
-    const e = buildEnemy(id, f.nextKey++, hour, (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
+  for (const [i, id] of enc.enemies.entries()) {
+    const e = buildEnemy(id, f.nextKey++, hour, (enc.scale?.[i] ?? 1) - 1 + (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
+    if (e.traits.includes('asleep')) e.cover = FACES.sleepGuard;
+    if (e.traits.includes('leaky')) { e.purse = FACES.purse; f.bagged = true; }
+    if (e.traits.includes('framed') && s.guiltTier) { e.verse += s.guiltTier; events.push({ t: 'enraged', enemy: e.key, n: s.guiltTier, now: e.verse }); } // he knows what you are
     f.enemies.push(e);
   }
   if (s.hero === 'nora') {
@@ -474,6 +478,9 @@ export function sellable(f: Fight, c: CardInst): CardInst[] {
 }
 
 export interface FightResult {
+  /** Cards to sharpen for the night (the Fence gave them back), and whether the cash came out of the bagman's bag. */
+  sharpened?: number[];
+  bagged?: boolean;
   outcome: Outcome;
   /** Minutes the fight took off the clock (3 per turn plus every minute lost). */
   minutes: number;
@@ -525,7 +532,8 @@ export function fightResult(f: Fight): FightResult {
     newCards: piles.filter((c) => c.uid >= f.baseUid && !c.temp).map((c) => ({ uid: c.uid, id: c.id })),
     honestLies: f.paidOff ? [] : [...new Set(f.caught.filter((c) => c.honest && c.lie).map((c) => c.lie!))],
     reward: f.outcome === 'won' && !f.rewardLost && !f.paidOff,
-    removed: [...f.removed],
+    removed: [...f.removed, ...f.enemies.flatMap((e) => (e.swiped ?? []).map((c) => c.uid))],
+    ...(f.sharpened?.length ? { sharpened: [...f.sharpened] } : {}), ...(f.bagged ? { bagged: true } : {}),
     paidOff: f.paidOff,
   };
 }
@@ -1257,6 +1265,8 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
     const n = (r.def.dirty ?? 0) * (ctx.target?.traits.includes('doubleGuilt') || alive(f).some((e) => e.traits.includes('doubleGuilt')) ? 2 : 1);
     f.guilt += n;
     events.push({ t: 'guilt', n, why: r.def.name });
+    f.sinned = true;
+    for (const e of alive(f)) if (e.traits.includes('preacher')) { e.verse += FACES.sermonEdge; events.push({ t: 'enraged', enemy: e.key, n: FACES.sermonEdge, now: e.verse }); }
     fire(f, 'dirty', events);
   }
   if (ctx.type === 'strike' && !ctx.dirty) {
@@ -1778,6 +1788,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     // His strength, the other side of it (playtest round 3): across the table his lines land a quarter harder.
     if (line && f.kind === 'interrogation') n = Math.ceil(n * FIGHT.tableLines);
   }
+  if (ctx.dirty && target.traits.includes('framed')) n = scale(n, FACES.framedMult);
   if (f.me?.off) n = scale(n, FIGHT.windedMult); // Off balance: he hits a quarter softer
   return Math.max(0, n);
 }
@@ -1789,6 +1800,7 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
   if (e.statuses.dazed > 0 || e.statuses.sweating > 0) n = scale(n, FIGHT.dazedMult);
   if (e.traits.includes('shrugItOff') && !e.cancelled && shownMove(e).id === 'wind-up') n = Math.floor(n / 2);
   let blocked = 0;
+  if (e.traits.includes('bigShoulders') && n > FACES.doorCap) { blocked = n - FACES.doorCap; n = FACES.doorCap; }
   // A shown Guard (Shaw's version of your Calm) blocks first.
   const guard = !e.cancelled && e.queue.length ? shownMove(e).fx.find((x) => x.k === 'guard') : undefined;
   if (guard && guard.k === 'guard') {
@@ -1827,6 +1839,7 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
     e.frisked = [];
   }
   events.push({ t: 'dmg', enemy: e.key, n, blocked, hp: Math.max(0, e.hp) });
+  if (n > 0) shaken(f, e, n, events);
   if (e.hp <= 0) beat(f, e, events);
   else secondPhase(f, e, events);
 }
@@ -1843,6 +1856,26 @@ function secondPhase(f: Fight, e: Enemy, events: Event[]): void {
   e.queue = e.queue.slice(0, 1);
   events.push({ t: 'note', text: `${e.name}: ${p2.line}` });
   if (f.effects) { e.verse += EFFECTS.bossEdge; events.push({ t: 'enraged', enemy: e.key, n: EFFECTS.bossEdge, now: e.verse }); }
+}
+
+/** What damage that got through does to some of the Dec 22 faces: the watchman wakes, the bagman spills. */
+function shaken(f: Fight, e: Enemy, n: number, events: Event[]): void {
+  if (e.traits.includes('asleep')) {
+    wake(e);
+    if (e.hp > 0) { e.queue = ['comes-to']; e.cancelled = false; events.push({ t: 'note', text: `${e.name} wakes up. He needs a moment to find his feet.` }); } // he loses this move
+  }
+  if (e.purse) {
+    e.spill = (e.spill ?? 0) + n;
+    let got = 0;
+    while (e.spill >= FACES.spillEvery && e.purse > 0) { e.spill -= FACES.spillEvery; const k = Math.min(FACES.spillCash, e.purse); e.purse -= k; got += k; }
+    if (got) { f.cash += got; events.push({ t: 'cash', n: got, why: 'Out of his bag' }); }
+  }
+}
+/** The watchman is up: his own moves from here, no more snoring. */
+function wake(e: Enemy): void {
+  e.traits = e.traits.filter((t) => t !== 'asleep');
+  e.cycle = (e.cycle ?? []).filter((id) => id !== 'snore'); e.cyclePos = 0;
+  e.queue = e.queue.slice(0, 1);
 }
 
 function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
@@ -1866,6 +1899,28 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
       events.push({ t: 'note', text: `Absolution: ${him.name} gets back ${n} Composure (${him.hp} left).` });
     }
   }
+  if (e.purse) { f.cash += e.purse; events.push({ t: 'cash', n: e.purse, why: 'What was left in his bag' }); e.purse = 0; }
+  if (e.swiped?.length) {
+    for (const c of e.swiped) {
+      if (CARDS[c.id]?.canUpgrade !== false) { c.up = true; (f.sharpened ??= []).push(c.uid); }
+      f.discard.push(c);
+      events.push({ t: 'note', text: `You take back ${CARDS[c.id]?.name ?? 'your card'}, sharper than he found it. It stays sharp tonight.` });
+    }
+    e.swiped = [];
+  }
+  if (e.def === 'dog') for (const m of alive(f)) if (m.traits.includes('master')) { m.verse += FACES.dogEdge; events.push({ t: 'enraged', enemy: m.key, n: FACES.dogEdge, now: m.verse }); }
+  if (e.traits.includes('master')) for (const d of alive(f)) if (d.def === 'dog') { d.gone = 'fled'; events.push({ t: 'fled', enemy: d.key }); }
+  if (e.traits.includes('coat')) {
+    events.push({ t: 'note', text: 'The coat falls open. There are two of them in there.' });
+    for (let i = 0; i < 2; i++) {
+      const b = buildEnemy('coat-half', f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
+      b.name = i ? 'The bottom half' : 'The top half';
+      f.enemies.push(b);
+      events.push({ t: 'joined', enemy: b.key, name: b.name });
+    }
+    rollMoves(f, events);
+  }
+  if (e.traits.includes('preacher') && !f.sinned) { f.guilt -= FACES.cleanGuilt; events.push({ t: 'note', text: `${e.name} puts his hand on your hat. You feel lighter than you have in years.` }); }
   if (e.lifted) {
     f.cash += e.lifted;
     events.push({ t: 'cash', n: e.lifted, why: 'You got your cash back' });
@@ -1903,6 +1958,7 @@ function crackTick(f: Fight, e: Enemy, events: Event[]): void {
   const n = Math.min(e.cracking, e.hp);
   e.hp -= n; e.cracking -= 1;
   events.push({ t: 'dmg', enemy: e.key, n, blocked: 0, hp: e.hp }, { t: 'crack', enemy: e.key, now: e.cracking });
+  shaken(f, e, n, events);
   if (e.hp <= 0) beat(f, e, events);
   else secondPhase(f, e, events);
 }
@@ -2239,6 +2295,13 @@ function endTurn(f: Fight, events: Event[]): void {
   syncFaces(f);
   if (f.hero === 'john' && f.kind === 'interrogation' && (f.stance === 'sit' || f.stance === 'stand')) addDrink(f, f.stance === 'sit' ? 1 : -1, events); // Slump / Straighten up
   fire(f, 'turnEnd', events);
+  for (const c of f.hand.filter((h) => h.id === 'lit-stick')) { // still holding it
+    const stop = Math.min(f.calm, FACES.stickMinutes);
+    f.calm -= stop;
+    lose(f, FACES.stickMinutes - stop, stop, 'Lit stick', events);
+    f.hand.splice(f.hand.indexOf(c), 1); f.burned.push(c);
+    events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'it goes off' });
+  }
   if (f.me?.bleed) { lose(f, f.me.bleed, 0, 'Bleeding', events); f.me.bleed--; }
   if (f.nerve > 0) for (const e of alive(f)) if (e.sig === 'tithe' && e.hp < e.maxHp) { // the Deacon collects what you didn't spend
     const n = Math.min(EFFECTS.tithe * f.nerve, e.maxHp - e.hp);
@@ -2312,6 +2375,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     }
     if (e.def === 'corner-boy' && m.id === 'jab') cornerJabs++;
     doMove(f, e, m, events);
+    if (m.id === 'snore') { e.sigN = (e.sigN ?? 0) + 1; if (e.sigN >= FACES.sleepTurns) { wake(e); events.push({ t: 'note', text: `${e.name} has had his sleep.` }); } }
     f.moveShield = 0; f.moveHalf = false; f.moveReflect = false;
     if (!m.fx.some((x) => x.k === 'repeat')) e.lastDone = m.id;
   }
@@ -2445,7 +2509,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'heal': {
         const n = Math.min(x.n, e.maxHp - e.hp);
         e.hp += n;
-        events.push({ t: 'note', text: `${e.name} gets back ${n} Composure (${e.hp} left).` });
+        events.push({ t: 'note', text: `${e.name} gets back ${n} ${e.pool === 'grit' ? 'Grit' : 'Composure'} (${e.hp} left).` });
         break;
       }
       case 'hurry': if (f.lawyerIn !== null) { f.lawyerIn -= 1; events.push({ t: 'note', text: 'His lawyer is a turn closer.' }); } break;
@@ -2477,6 +2541,8 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         }
         break;
       case 'frisk': f.friskNext = e.key; break;
+      case 'egg': for (const g of alive(f)) if (g !== e) { g.verse += x.n; events.push({ t: 'enraged', enemy: g.key, n: x.n, now: g.verse }); } break;
+      case 'swipe': swipe(f, e, events); break;
       case 'repeat': {
         const prev = e.lastDone ? e.moves.find((mv) => mv.id === e.lastDone) : undefined;
         if (prev && !prev.fx.some((y) => y.k === 'repeat')) { events.push({ t: 'note', text: `${m.name}: ${prev.name} again.` }); doMove(f, e, prev, events); }
@@ -2485,6 +2551,23 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
     }
   }
   if (tried) f.lastMoveMinutes = tried;
+}
+
+/** The Fence takes your best card: the dearest one, then the sharpened one, then the hardest hitter. */
+function swipe(f: Fight, e: Enemy, events: Event[]): void {
+  const worth = (c: CardInst): number => {
+    const r = resolveInst(faceInst(c));
+    return (r.cost === 'X' ? 3 : r.cost) * 100 + (c.up ? 50 : 0) + r.fx.reduce((a, y) => a + (y.k === 'dmg' && typeof y.n === 'number' ? y.n : 0), 0);
+  };
+  let best: CardInst | undefined, from: CardInst[] = [];
+  for (const pile of [f.hand, f.draw, f.discard]) for (const c of pile) {
+    if (c.temp || c.uid >= f.baseUid || ['wound', 'doubt', 'memory'].includes(resolveInst(c).def.type)) continue;
+    if (!best || worth(c) > worth(best)) { best = c; from = pile; }
+  }
+  if (!best) return;
+  from.splice(from.indexOf(best), 1);
+  (e.swiped ??= []).push(best);
+  events.push({ t: 'discard', uids: [best.uid], why: 'Fenced' }, { t: 'note', text: `${e.name} has your ${CARDS[best.id]?.name ?? 'best card'}. Beat him to get it back, sharper.` });
 }
 
 /** Is the fight over? Sets the outcome if so. */

@@ -20,6 +20,8 @@ for (const k of Object.keys(SIMPLE) as (keyof typeof SIMPLE)[]) (SIMPLE as Recor
 // The black cat (Dec 17) is tested in cat.test.ts; the older tests expect the game without it.
 import { CAT } from '../src/data/cat';
 (CAT as { on: boolean }).on = false;
+import { FACES } from '../src/data/faces';
+FACES.on = false; // the Dec 22 street enemies are tested in faces.test.ts
 import { LIFE } from '../src/data/life';
 (LIFE as { on: boolean }).on = false; // the office's new things (Dec 19) are tested in tests/life.test.ts
 // The Dec 18 boss/map rework (second phases, longer walks and stops, thinner talk stops; Dec 19: bosses on their own places) is tested in bosses.test.ts.

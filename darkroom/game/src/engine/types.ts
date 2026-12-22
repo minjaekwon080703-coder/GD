@@ -408,6 +408,8 @@ export type MoveFx =
   | { k: 'cut'; n: number } // on Kessler: Bleeding (n minutes at the end of your turn, then 1 less)
   | { k: 'grief'; n: number } // on Kessler: for n turns, every card past your 2nd costs minutes
   | { k: 'enrage'; n: number } // Dec 22: he gains Edge (every hit and Stall costs n more, all fight)
+  | { k: 'egg'; n: number } // the bookie: every other man standing gains Edge
+  | { k: 'swipe' } // the Fence: takes your best card until you beat him
   | { k: 'frisk' }; // Vice sergeant: takes one card from your next hand until you hurt him hard in one turn
 
 export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
@@ -423,6 +425,8 @@ export interface Move {
   max?: number;
   /** Only when he is the last one standing. */
   onlyWhenAlone?: boolean;
+  /** Only while somebody else is standing with him (the bookie's odds). */
+  onlyWithOthers?: boolean;
   lie?: LieDef;
   fx: MoveFx[];
 }
@@ -440,6 +444,14 @@ export type Trait =
   | 'gangUp' // if three of them Jab in one turn, you also take a Wound
   | 'doubleGuilt' // Dirty cards played against her add double Guilt
   | 'absolution' // whenever a bodyguard falls, he gets back Composure
+  // Dec 22 (more enemies): one trick each
+  | 'bigShoulders' // the doorman: no single hit takes more than FACES.doorCap off him
+  | 'asleep' // the night watchman: snores behind his Guard until a hit gets through or FACES.sleepTurns are up
+  | 'coat' // the tall man: beaten, he falls into two small ones
+  | 'master' // the dog man: loses his dog, gains Edge; falls, and the dog runs
+  | 'leaky' // the bagman: damage knocks cash out of his bag
+  | 'preacher' // the street preacher: every Dirty card gives him Edge; beaten clean, Guilt comes off
+  | 'framed' // the man off Lark's list: Dirty cards hit him half again as hard
   | 'toldBefore'; // from loop 5 he opens with his first lie already told
 
 export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }
@@ -486,6 +498,11 @@ export interface Enemy {
   madeLie: Tag | null;
   /** Cards he took off you (Frisk): back to your hand when you hurt him FIGHT.friskBack in one turn. */
   frisked?: CardInst[];
+  /** Your best card, in the Fence's pocket until he falls. */
+  swiped?: CardInst[];
+  /** The bagman: cash still in the bag, and damage counted toward the next bill. */
+  purse?: number;
+  spill?: number;
   /** Cash he has lifted from you. */
   lifted: number;
   /** Grit or Composure damage he has taken this turn (after told lies). */
@@ -643,6 +660,12 @@ export interface Fight {
   lawyerIn: number | null;
   /** The countdown in lawyerIn is him running, not a lawyer: running out ends as 'escaped'. */
   bolting?: boolean;
+  /** A Dirty card has been played this fight (the preacher counts). */
+  sinned?: boolean;
+  /** Cards the Fence gave back: sharpened for the night. */
+  sharpened?: number[];
+  /** The cash in this fight comes out of the bagman's bag, not their pockets. */
+  bagged?: boolean;
   /** Who frisks your next hand (enemy key). */
   friskNext?: number;
   /** Protect a witness: they have their own minutes; hits at them don't cost yours. Down = no reward. */

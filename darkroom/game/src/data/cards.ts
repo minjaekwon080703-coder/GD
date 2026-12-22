@@ -203,6 +203,8 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'junk', { name: 'Regret', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Costs you 2 minutes each time you draw it" }), canUpgrade: false },
   // The card sharp's Deal you in: only for that fight.
   { ...make('both', 'junk', 'junk', { name: 'Bad hand', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Gone after this fight" }), canUpgrade: false },
+  // The powder man's: throw it before the end of the turn (fight.ts endTurn).
+  { ...make('both', 'junk', 'junk', { name: 'Lit stick', type: 'strike', cost: 1, kw: { burn: true }, fx: [{ k: 'dmg', n: 14, all: true }], text: '14 damage to all of them. Still in your hand at the end of the turn: you lose 10 minutes' }), canUpgrade: false },
   // Whitcomb's bribe. Only ever in your hand while he is across the table.
   { ...make('interrogation', 'junk', 'dirty', { name: 'Envelope', type: 'calm', dirty: 2, cost: 0, kw: { fades: true }, fx: [{ k: 'envelope' }], text: 'Take it: the interrogation ends as a win with $20. No clue, no memory' }), canUpgrade: false },
   { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'motive', n: 15 }], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },

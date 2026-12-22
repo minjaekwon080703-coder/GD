@@ -74,7 +74,7 @@ function pushNext(e: Enemy, rng: Rng, alone: boolean, events: Event[]): Rng {
   }
   const last = e.history.slice(-2);
   const twice = last.length === 2 && last[0] === last[1] ? last[0] : null;
-  let pool = e.moves.filter((m) => (m.odds ?? 0) > 0 && (e.used[m.id] ?? 0) < (m.max ?? Infinity) && (!m.onlyWhenAlone || alone));
+  let pool = e.moves.filter((m) => (m.odds ?? 0) > 0 && (e.used[m.id] ?? 0) < (m.max ?? Infinity) && (!m.onlyWhenAlone || alone) && !(m.onlyWithOthers && alone));
   // Never the same move three turns running (unless it is all he has).
   if (twice && pool.some((m) => m.id !== twice)) pool = pool.filter((m) => m.id !== twice);
   const total = pool.reduce((s, m) => s + (m.odds ?? 0), 0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENCOUNTERS, ENEMIES } from '../src/data/enemies';
+import { ENCOUNTERS, ENEMIES, NEW_FACES, PAIRS } from '../src/data/enemies';
 import { buildEnemy } from '../src/engine/enemies';
 import { fightResult, whyNot } from '../src/engine/fight';
 import { begin, end, hand, hp, inPile, play, shows, tweak } from './helpers';
@@ -8,7 +8,7 @@ const moves = (id: string, late: boolean, loop: number) => buildEnemy(id, 0, { l
 
 describe('street enemies as data', () => {
   it('has the six regular types, the cop with a thug, the Deacon\'s men and Moreau', () => {
-    expect(Object.keys(ENCOUNTERS).sort()).toEqual(['card-sharp', 'catch', 'choirboy', 'cleaner', 'collector', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'shaw-patrol', 'shutterbug', 'the-tail', 'torch', 'vice-sergeant', 'vivian', 'washed-up-boxer', 'whitcomb']);
+    expect(Object.keys(ENCOUNTERS).sort()).toEqual([...NEW_FACES.map((x) => x.id), ...PAIRS, 'list-man', 'card-sharp', 'catch', 'choirboy', 'cleaner', 'collector', 'cop-and-thug', 'corner-boys', 'coyle', 'crooked-cop', 'deacon', 'deacon-back', 'deacons-men', 'dewey', 'dock-thug', 'hired-muscle', 'kessler-f2f', 'knife-man', 'moreau', 'nobody-1', 'nobody-2', 'nobody-3', 'nobody-4', 'nobody-5', 'old-self-anger', 'old-self-denial', 'pickpocket', 'shaw', 'shaw-patrol', 'shutterbug', 'the-tail', 'torch', 'vice-sergeant', 'vivian', 'washed-up-boxer', 'whitcomb'].sort());
     expect(ENCOUNTERS['corner-boys']!.enemies.length).toBe(3);
     expect(ENCOUNTERS['deacons-men']!.enemies.length).toBe(2);
   });

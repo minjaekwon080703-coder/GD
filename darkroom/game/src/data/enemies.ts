@@ -2,6 +2,7 @@
 // changes after 1:00 am and from loops 3 and 5 (Gameplay.md, Street enemy move lists).
 
 import type { Move, Tag, Trait } from '../engine/types';
+import { FACES } from './faces';
 import { FIGHT } from './tuning';
 
 /** When a move or rule applies. Empty means always. */
@@ -33,7 +34,7 @@ export interface EnemyDef {
   phase2?: { cycle: [string, When?][]; line: string };
   /** She, not he (Vivian), for the lines the fight writes about her. */
   she?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector' | 'doorman' | 'watchman' | 'tallman' | 'coathalf' | 'dogman' | 'dog' | 'bookie' | 'bagman' | 'powder' | 'fence' | 'preacher' | 'listman';
 }
 
 export interface EncounterDef {
@@ -41,6 +42,8 @@ export interface EncounterDef {
   name: string;
   kind: 'street' | 'interrogation';
   enemies: string[];
+  /** Each one's share of his usual Grit, in order (the pairs, Dec 22). */
+  scale?: number[];
   /** The Deacon's table: street cards hit the bodyguards, interrogation cards hit him. */
   table?: boolean;
   /** Extra enemies that walk in later: [turn, enemy id, when]. */
@@ -427,6 +430,110 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
     traits: [['vig', {}]],
   },
+  // ---- Dec 22: more enemies, one question each (numbers in faces.ts) ----
+  doorman: {
+    id: 'doorman', name: 'The doorman', pool: 'grit', hp: [48, 62], puppet: 'doorman',
+    moves: [
+      { id: 'not-tonight', name: 'Not tonight', kind: 'swing', odds: 40, fx: [hit(7)], text: '7 minutes' },
+      { id: 'by-the-collar', name: 'By the collar', kind: 'grab', odds: 30, fx: [hit(4), { k: 'discardNext', n: 1 }], text: '4 minutes; discard one random card from your next hand' },
+      { id: 'fold-arms', name: 'Folds his arms', kind: 'other', odds: 30, fx: [{ k: 'cover', n: 8 }], text: 'He gains 8 Guard' },
+    ],
+    traits: [['bigShoulders', {}]],
+  },
+  watchman: {
+    id: 'watchman', name: 'Night watchman', pool: 'grit', hp: [56, 70], puppet: 'watchman',
+    cycle: [['snore'], ['snore'], ['snore'], ['lamp'], ['whistle'], ['lamp'], ['keys']],
+    moves: [
+      { id: 'snore', name: 'Snores', kind: 'other', fx: [{ k: 'cover', n: FACES.sleepGuard }], text: `Asleep. He gains ${FACES.sleepGuard} Guard` },
+      { id: 'comes-to', name: 'Comes to', kind: 'other', fx: [], text: 'Nothing this turn: he is finding his feet' },
+      { id: 'lamp', name: 'Swings the lamp', kind: 'swing', fx: [hit(13)], text: '13 minutes' },
+      { id: 'whistle', name: 'Blows his whistle', kind: 'other', fx: [{ k: 'heat', n: 1 }, hit(4)], text: '4 minutes and +1 Heat' },
+      { id: 'keys', name: 'Ring of keys', kind: 'swing', fx: [hit(5, { times: 2 })], text: '5 minutes, twice' },
+    ],
+    traits: [['asleep', {}]],
+  },
+  'tall-man': {
+    id: 'tall-man', name: 'The tall man', pool: 'grit', hp: [40, 52], puppet: 'tallman',
+    moves: [
+      { id: 'long-arm', name: 'Long arm', kind: 'swing', odds: 45, fx: [hit(7)], text: '7 minutes' },
+      { id: 'lean-over', name: 'Leans right over', kind: 'grab', odds: 30, fx: [hit(3), { k: 'lock', n: 1 }], text: "3 minutes, and one card in your next hand can't be played" },
+      { id: 'four-hands', name: 'Too many hands', kind: 'swing', odds: 25, fx: [hit(3, { times: 3 })], text: '3 minutes, three times' },
+    ],
+    traits: [['coat', {}]],
+  },
+  'coat-half': {
+    id: 'coat-half', name: 'Half of the tall man', pool: 'grit', hp: [14, 18], puppet: 'coathalf',
+    moves: [
+      { id: 'jab', name: 'Jab', kind: 'swing', odds: 65, fx: [hit(4)], text: '4 minutes' },
+      { id: 'trip', name: 'Trip', kind: 'swing', odds: 35, fx: [hit(2), { k: 'lock', n: 1 }], text: "2 minutes, and one card in your next hand can't be played" },
+    ],
+  },
+  'dog-man': {
+    id: 'dog-man', name: 'The dog man', pool: 'grit', hp: [32, 42], puppet: 'dogman',
+    moves: [
+      { id: 'chain', name: 'Short chain', kind: 'swing', odds: 50, fx: [hit(5)], text: '5 minutes' },
+      { id: 'let-him-out', name: 'Lets out the lead', kind: 'other', odds: 30, max: 2, fx: [{ k: 'egg', n: 1 }], text: 'The dog gains 1 Edge', onlyWithOthers: true },
+      { id: 'heel', name: 'Heel', kind: 'other', odds: 20, fx: [{ k: 'cover', n: 4, all: true }], text: 'All of them gain 4 Guard' },
+    ],
+    traits: [['master', {}]],
+  },
+  dog: {
+    id: 'dog', name: 'His dog', pool: 'grit', hp: [16, 22], puppet: 'dog',
+    moves: [{ id: 'bite', name: 'Bites', kind: 'swing', odds: 1, fx: [hit(3, { times: 2 })], text: '3 minutes, twice' }],
+  },
+  bookie: {
+    id: 'bookie', name: 'The bookie', pool: 'grit', hp: [24, 32], puppet: 'bookie',
+    moves: [
+      { id: 'odds-on', name: 'Odds on my boy', kind: 'other', odds: 100, onlyWithOthers: true, fx: [{ k: 'egg', n: 1 }], text: 'His man gains 1 Edge' },
+      { id: 'cash-out', name: 'Cashes out', kind: 'run', odds: 100, onlyWhenAlone: true, fx: [{ k: 'run' }], text: 'He runs with the takings: gone next turn, with the reward' },
+    ],
+  },
+  bagman: {
+    id: 'bagman', name: 'The bagman', pool: 'grit', hp: [34, 44], puppet: 'bagman',
+    moves: [
+      { id: 'the-bag', name: 'Swings the bag', kind: 'swing', odds: 55, fx: [hit(5)], text: '5 minutes' },
+      { id: 'backs-off', name: 'Backs away', kind: 'other', odds: 45, fx: [{ k: 'cover', n: 6 }], text: 'He gains 6 Guard' },
+    ],
+    traits: [['leaky', {}]],
+  },
+  'powder-man': {
+    id: 'powder-man', name: 'The powder man', pool: 'grit', hp: [40, 52], puppet: 'powder',
+    cycle: [['light-it'], ['crowbar'], ['light-it'], ['boot']],
+    moves: [
+      { id: 'light-it', name: 'Hold this', kind: 'other', fx: [{ k: 'give', card: 'lit-stick', to: 'hand', temp: true }], text: 'He puts a Lit stick in your next hand. Throw it, or lose 10 minutes' },
+      { id: 'crowbar', name: 'Crowbar', kind: 'swing', fx: [hit(8)], text: '8 minutes' },
+      { id: 'boot', name: 'Boot', kind: 'swing', fx: [hit(5), { k: 'discardNext', n: 1 }], text: '5 minutes; discard one random card from your next hand' },
+    ],
+  },
+  fence: {
+    id: 'fence', name: 'The fence', pool: 'grit', hp: [34, 44], puppet: 'fence',
+    cycle: [['nice-piece'], ['cane'], ['haggle']],
+    moves: [
+      { id: 'nice-piece', name: 'Nice piece, that', kind: 'grab', max: 1, fx: [{ k: 'swipe' }], text: 'Takes your best card. Beat him and it comes back sharpened for tonight. If he gets away, so does the card' },
+      { id: 'cane', name: 'Cane', kind: 'swing', fx: [hit(6)], text: '6 minutes' },
+      { id: 'haggle', name: 'Haggles', kind: 'other', fx: [{ k: 'cover', n: 5 }, hit(3)], text: '3 minutes, and he gains 5 Guard' },
+    ],
+  },
+  // Kessler only
+  preacher: {
+    id: 'preacher', name: 'Street preacher', pool: 'grit', hp: [42, 54], puppet: 'preacher',
+    moves: [
+      { id: 'good-book', name: 'The good book', kind: 'swing', odds: 50, fx: [hit(6)], text: '6 minutes' },
+      { id: 'repent', name: 'Repent', kind: 'grab', odds: 30, fx: [hit(3), { k: 'lock', n: 1 }], text: "3 minutes, and one card in your next hand can't be played" },
+      { id: 'hymn', name: 'Sings the next verse', kind: 'other', odds: 20, max: 2, fx: [{ k: 'heal', n: 5 }], text: 'He gets back 5 Grit' },
+    ],
+    traits: [['preacher', {}]],
+  },
+  'list-man': {
+    id: 'list-man', name: "A man off Lark's list", pool: 'grit', hp: [50, 64], puppet: 'listman',
+    cycle: [['remember-me'], ['three-years'], ['shiv'], ['three-years']],
+    moves: [
+      { id: 'remember-me', name: 'Remember me?', kind: 'other', fx: [{ k: 'enrage', n: 1 }], text: 'He gains 1 Edge' },
+      { id: 'three-years', name: 'Three years', kind: 'swing', fx: [hit(3, { times: 3 })], text: '3 minutes, three times' },
+      { id: 'shiv', name: 'Shiv', kind: 'swing', fx: [hit(9, { woundIfHurt: true })], text: "9 minutes, plus a Wound if Calm didn't stop all of it" },
+    ],
+    traits: [['framed', {}], ['doubleGuilt', {}]],
+  },
 };
 
 export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
@@ -470,7 +577,32 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   cleaner: { id: 'cleaner', name: 'The Cleaner', kind: 'street', type: 'witness', witness: ['The witness', 26], enemies: ['cleaner'] },
   torch: { id: 'torch', name: 'The Torch', kind: 'street', type: 'timed', turns: 5, enemies: ['torch'] },
   collector: { id: 'collector', name: "Loan shark's collector", kind: 'street', enemies: ['collector'] },
+  // Dec 22: more enemies
+  doorman: { id: 'doorman', name: 'The doorman', kind: 'street', enemies: ['doorman'] },
+  watchman: { id: 'watchman', name: 'Night watchman', kind: 'street', enemies: ['watchman'] },
+  'tall-man': { id: 'tall-man', name: 'The tall man', kind: 'street', enemies: ['tall-man'] },
+  'dog-man': { id: 'dog-man', name: 'The dog man and his dog', kind: 'street', enemies: ['dog', 'dog-man'] },
+  bookie: { id: 'bookie', name: 'The bookie and his muscle', kind: 'street', enemies: ['hired-muscle', 'bookie'], scale: [0.66, 1] },
+  bagman: { id: 'bagman', name: 'The bagman', kind: 'street', type: 'timed', turns: 4, enemies: ['bagman'] },
+  'powder-man': { id: 'powder-man', name: 'The powder man', kind: 'street', enemies: ['powder-man'] },
+  fence: { id: 'fence', name: 'The fence', kind: 'street', type: 'timed', turns: 5, enemies: ['fence'] },
+  preacher: { id: 'preacher', name: 'Street preacher', kind: 'street', enemies: ['preacher'] },
+  'list-man': { id: 'list-man', name: "A man off Lark's list", kind: 'street', enemies: ['list-man'] },
+  // ... and pairs of men the player already knows
+  'pair-knife-pick': { id: 'pair-knife-pick', name: 'Knife man and a pickpocket', kind: 'street', enemies: ['knife-man', 'pickpocket'], scale: [0.65, 0.65] },
+  'pair-boxer-boy': { id: 'pair-boxer-boy', name: 'Washed-up boxer and a corner boy', kind: 'street', enemies: ['washed-up-boxer', 'corner-boy'], scale: [0.65, 0.9] },
+  'pair-sharp-muscle': { id: 'pair-sharp-muscle', name: 'Card sharp and his muscle', kind: 'street', enemies: ['card-sharp', 'hired-muscle'], scale: [0.6, 0.5] },
+  'pair-cop-press': { id: 'pair-cop-press', name: 'Crooked cop and a shutterbug', kind: 'street', enemies: ['crooked-cop', 'shutterbug'], scale: [0.6, 0.7] },
+  'pair-thugs': { id: 'pair-thugs', name: 'Two dock thugs', kind: 'street', enemies: ['dock-thug', 'dock-thug'], scale: [0.6, 0.6] },
 };
+
+/** Dec 22: the new faces, and the loop each one starts turning up on (two more every loop, so every early night has somebody new). */
+export const NEW_FACES: { id: string; from: number; hero?: 'kessler' }[] = [
+  { id: 'doorman', from: 2 }, { id: 'dog-man', from: 2 }, { id: 'watchman', from: 3 }, { id: 'powder-man', from: 3 },
+  { id: 'tall-man', from: 4 }, { id: 'bagman', from: 4 }, { id: 'bookie', from: 5 }, { id: 'fence', from: 5 },
+  { id: 'preacher', from: 3, hero: 'kessler' },
+];
+export const PAIRS = ['pair-knife-pick', 'pair-boxer-boy', 'pair-sharp-muscle', 'pair-cop-press', 'pair-thugs'] as const;
 
 /** New street pool (Dec 13): a share of every street roll goes to one of these, weighted by lane. */
 export const NEW_STREET: Record<string, [string, number][]> = {

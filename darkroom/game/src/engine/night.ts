@@ -4,7 +4,8 @@
 import { CAT_DEALS, LIFE, SCRAP_LINE, type Mark } from '../data/life';
 import { CAT, CAT_CHAPEL, CAT_FOLLOW, CAT_MATCH, CAT_STASH_LINE, CAT_TIP } from '../data/cat';
 import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, kesslerDeck } from '../data/cards';
-import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
+import { ENCOUNTERS, ENEMIES, NEW_FACES, NEW_STREET, PAIRS, STREET_ENCOUNTERS } from '../data/enemies';
+import { FACES } from '../data/faces';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
   ITEMS, FLASHBACK_LOOPS, STOP_WEIGHTS, THIN_TALK, type ItemDef, type Lane, type StopKind, type SuspectId,
@@ -119,6 +120,9 @@ export interface Run {
   stage2Loop?: number;
   /** How many nights he has come for you (he comes back +15 Grit each time). */
   shawFights?: number;
+  /** The last few street crews met (they can't come straight back), and whether the man off Lark's list has come. */
+  recentCrews?: string[];
+  listMan?: boolean;
   /** He remembers: your most-played card of each night, as one of his moves (stacks, one a night). */
   shawMoves?: string[];
   /** Crane died on the night before this one (Kessler's opener on the pier changes). */
@@ -1067,7 +1071,7 @@ function stopTail(n: Night, s: StopState, how: string | undefined): string | Eve
   n.rng = rng;
   say(n, 'roll', `Tailing him: ${Math.round(odds * 100)}% he has friends waiting. Roll ${roll.toFixed(3)}: ${amb ? 'he does' : 'he doesn\u2019t'}.`);
   if (dawnCheck(n)) return [];
-  if (amb) { say(n, 'bad', TAIL_TEXT.ambush); n.stats.ambushes++; return begin(n, streetEncounter(n, n.lane ?? 'street'), 'street'); }
+  if (amb) { say(n, 'bad', TAIL_TEXT.ambush); n.stats.ambushes++; return begin(n, streetCrew(n, n.lane ?? 'street'), 'street'); }
   (n.run.once ??= {}).tailed = true;
   const h = holders(n.run).opp;
   if (n.run.memories.includes(CLUE_MEM.opp)) { n.cash += REPLAY.tailCash; n.stats.cashEarned += REPLAY.tailCash; say(n, 'good', `${TAIL_TEXT.have} +$${REPLAY.tailCash}.`); }
@@ -1401,20 +1405,51 @@ function pickRow(rows: readonly (readonly [string, number])[], at: number): stri
   return rows[rows.length - 1]![0];
 }
 
-function streetEncounter(n: Night, lane: Lane): string {
-  const odds = LANE_ODDS[lane][isLate(n) ? 1 : 0];
+/** Which street crew you meet. Dec 22 (more enemies): never one of the last three, and new faces and pairs join by loop. */
+export function streetCrew(n: Night, lane: Lane): string {
+  const recent = n.run.recentCrews ?? [];
+  const pick = rollCrew(n, lane, recent);
+  n.run.recentCrews = [...recent, pick].slice(-FACES.noRepeat);
+  if (pick === 'list-man') n.run.listMan = true;
+  return pick;
+}
+
+function rollCrew(n: Night, lane: Lane, recent: string[]): string {
+  const fresh = <T extends readonly [string, number]>(rows: readonly T[]): readonly T[] => { const left = rows.filter(([id, w]) => w > 0 && !recent.includes(id)); return left.length ? left : rows; };
+  const odds = LANE_ODDS[lane][isLate(n) ? 1 : 0], loop = n.run.loop, kessler = (n.run.hero ?? 'kessler') === 'kessler';
+  // The man off Lark's list, once a case.
+  if (FACES.on && kessler && !n.run.listMan && loop >= FACES.listFrom) {
+    const [hit, , r] = rollChance(n.rng, FACES.listOdds); n.rng = r;
+    if (hit) { say(n, 'stop', 'He says my name before I see him. I know the face. It was on Lark’s list, third from the bottom. I sold what put him away.'); return 'list-man'; }
+  }
   const [f, rng] = nextFloat(n.rng);
   n.rng = rng;
-  // One roll: the new street pool first, then the old table (tonight's rule crews take an even share of that).
-  const pct = f * 100, newPct = NIGHT.newStreetShare;
+  // One roll: the new faces, the pairs, the Dec 13 pool, then the old table (tonight's rule crews take an even share of that).
+  let pct = f * 100;
+  const faces = fresh(NEW_FACES.filter((x) => loop >= x.from && (!x.hero || kessler)).map((x) => [x.id, 1] as const));
+  const facePct = FACES.on && faces.some(([id]) => !recent.includes(id)) ? FACES.share[Math.min(loop, FACES.share.length - 1)]! : 0;
+  const pairPct = FACES.on && loop >= FACES.pairsFrom ? FACES.pairShare : 0;
+  const newPct = NEW_STREET[lane]!.every(([id]) => recent.includes(id)) ? 0 : FACES.on && loop > 1 ? FACES.dec13Share : NIGHT.newStreetShare;
+  if (pct < facePct) {
+    const pick = pickRow(faces, pct / facePct);
+    say(n, 'roll', `Somebody I haven’t had the pleasure of (${LANE_NAME[lane]}): ${pick}.`);
+    return pick;
+  }
+  pct -= facePct;
+  if (pct < pairPct) {
+    const pick = pickRow(fresh(PAIRS.map((id) => [id, 1] as const)), pct / pairPct);
+    say(n, 'roll', `Two of them on this corner (${LANE_NAME[lane]}): ${pick}.`);
+    return pick;
+  }
+  pct -= pairPct;
   if (pct < newPct) {
-    const pick = pickRow(NEW_STREET[lane]!, pct / newPct);
+    const pick = pickRow(fresh(NEW_STREET[lane]!), pct / newPct);
     say(n, 'roll', `A new face on this corner (${LANE_NAME[lane]}): ${pick}.`);
     return pick;
   }
   const table = STREET_ENCOUNTERS.map((id, i) => [id, odds[i]!] as const);
-  let chosen: string = pickRow(table, (pct - newPct) / (100 - newPct));
-  const extra = ruleEnemies(n.run).filter((id) => ENCOUNTERS[id]);
+  let chosen: string = pickRow(fresh(table), (pct - newPct) / (100 - facePct - pairPct - newPct));
+  const extra = ruleEnemies(n.run).filter((id) => ENCOUNTERS[id] && !recent.includes(id));
   if (extra.length) { // the rules' own crews: an even share with the usual ones
     const [g, r2] = nextFloat(n.rng); n.rng = r2;
     if (g < extra.length / (extra.length + STREET_ENCOUNTERS.length)) chosen = extra[Math.floor(g * (extra.length + STREET_ENCOUNTERS.length)) % extra.length]!;
@@ -1504,7 +1539,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
   if (stop.kind === 'fight') {
     if (n.run.loop <= 1 && row === 1 && NIGHT.guidedFirstNight) say(n, 'stop', 'Every way out of the office runs into trouble tonight. Nobody will count this one against you.');
     else chosenFightHeat(n, 'A street fight');
-    return begin(n, streetEncounter(n, lane), 'street');
+    return begin(n, streetCrew(n, lane), 'street');
   }
   if (stop.kind === 'studio') {
     const stage = moreauAt(n, 'studio');
@@ -1644,9 +1679,10 @@ function endFight(n: Night): Event[] {
   officeAfterFight(n, mode.src, name, r.outcome, f.burned.map((c) => c.id));
   if (f.encounter === 'shaw-patrol' && r.outcome === 'won') n.shawBeat = true; // Dec 18: Mickey on his beat is down for the night
   n.clock += r.minutes;
-  n.run.guilt += r.guilt;
+  n.run.guilt = Math.max(0, n.run.guilt + r.guilt); // the street preacher can take some off
   n.cash = f.cash;
   n.deck = n.deck.filter((c) => !r.removed.includes(c.uid));
+  if (r.sharpened) n.deck = n.deck.map((c) => (r.sharpened!.includes(c.uid) ? { ...c, up: true } : c)); // back from the Fence
   for (const c of r.newCards) {
     if (c.id === 'wound' && owedOnce(n, 'poorbox')) { say(n, 'good', `${OWED.poorbox!.name}: the Wound is struck out.`); continue; }
     n.deck.push({ uid: n.nextUid++, id: c.id });
@@ -1916,10 +1952,10 @@ function endFight(n: Night): Event[] {
   if (r.outcome === 'won') n.stats.fightsWon++; else if (r.outcome !== 'dawn') n.stats.fightsLost++;
   if (r.outcome === 'knockedOut') { const ko = koSleep(n); n.clock += ko; say(n, 'bad', `Knocked out. ${koText(ko)}, with nothing.`); }
   if (r.reward) {
-    const cash = Math.round((mode.src === 'bar' ? NIGHT.barFightCash : int(n, NIGHT.streetCash[0], NIGHT.streetCash[1])) * ruleMul(n.run, 'streetCash'));
+    const cash = r.bagged ? 0 : Math.round((mode.src === 'bar' ? NIGHT.barFightCash : int(n, NIGHT.streetCash[0], NIGHT.streetCash[1])) * ruleMul(n.run, 'streetCash'));
     n.cash += cash;
     n.stats.cashEarned += cash;
-    say(n, 'good', `From their pockets: $${cash}.`);
+    if (!r.bagged) say(n, 'good', `From their pockets: $${cash}.`);
     if ((mode.src === 'street' || mode.src === 'ambush') && unlocked(n.run, 'sides')) { // stray clues come with the side cases (loop 3)
       const [hit, roll, rng] = rollChance(n.rng, NIGHT.strayClueOdds); n.rng = rng;
       say(n, 'roll', `Stray clue: ${NIGHT.strayClueOdds * 100}%. Roll ${roll.toFixed(3)}: ${hit ? 'yes' : 'no'}.`);
