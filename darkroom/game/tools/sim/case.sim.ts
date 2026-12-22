@@ -17,10 +17,16 @@ import { nextFloat, seedRng } from '../../src/engine/rng';
 import type { CardInst } from '../../src/engine/types';
 import { builtDeck, playFight } from './bot';
 import { goalOf } from '../../src/engine/pacing';
+import { RELIC, RELIC_N, RELICS } from '../../src/data/relics';
+import { nextInt } from '../../src/engine/rng';
 import { ruleSum } from '../../src/data/rules';
 // CAP=1 (Dec 13 loop pacing): one suspect interrogation a night, the one the goal line names (a failed one still uses it);
 // the rule ladder's fight changes on (late crews +Grit after 1:00 from loop 3, wary suspects +Composure from loop 4).
 const CAP = process.env.CAP === '1';
+// EX=1 (Dec 22): exhibits. Every third street win drops one, he buys one on about two nights in three from loop 2, and a boss
+// leaves one on loops 3, 5 and 7. All are kept. TOUGH overrides NIGHT.relicTough (how much tougher each later loop is for it).
+const EX = process.env.EX === '1', TOUGH = Number(process.env.TOUGH ?? NIGHT.relicTough);
+const HELD: Record<number, [number, number]> = {};
 const KOS = { n: 0 };
 
 const CASES = Number(process.env.CASES ?? 60);
@@ -54,10 +60,18 @@ const streetFor = (loop: number, seed: number): string[] => {
   return out;
 };
 
-interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number }
+interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number; relics: string[]; streetWins: number }
+function find(c: Case, kind: 'plain' | 'boss', seed: string): void {
+  const left = RELICS.filter((r) => r.kind === kind && !c.relics.includes(r.id));
+  if (!left.length) return;
+  const id = left[nextInt(seedRng(seed), 0, left.length - 1)[0]]!.id;
+  c.relics.push(id);
+  if (id === 'desk-bell') for (let k = 0; k < RELIC_N.bell; k++) find(c, 'plain', `${seed}/${k}`);
+}
 
 function night(c: Case, loop: number, seed: number, rule: string, keep: boolean): void {
   let clock = 0, wins = 0, i = 0, kos = 0;
+  if (EX) { const h = (HELD[loop] ??= [0, 0]); h[0] += c.relics.length; h[1]++; }
   // KO=old: the knockout as the bot had it before round 3 (60 minutes all told); otherwise 30 more than FIGHT.knockoutSleep and a Wound in the deck for the rest of the night
   const koOld = process.env.KO === 'old';
   const accusedAtStart = ['how-i-did-it', 'why-i-did-it', 'when-i-did-it'].every((m) => c.mems.has(m));
@@ -65,6 +79,7 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const [d] = builtDeck(seedRng(`${seed}/${loop}/${wins}`), wins, Math.floor(wins / 3), 'mixed');
     const out = [...d]; let uid = 900;
     for (const id of keep ? c.kept : []) out.push({ uid: uid++, id });
+    for (const id of EX ? c.relics : []) if (RELIC[id]!.curse) out.push({ uid: uid++, id: RELIC[id]!.curse! });
     for (let k = 0; k < kos; k++) out.push({ uid: 980 + k, id: 'wound' });
     return out;
   };
@@ -76,8 +91,8 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const run = { loop, tonight: undefined };
     const late = CAP && !SUS[enc] && enc !== 'shaw' && !enc.startsWith('old-self') && clock >= 180 ? ruleSum(run, 'lateGrit') : 0;
     const wary = CAP && SUS[enc] && [...c.mems].some((m) => m === SUS[enc]!.clue || m.startsWith(`lead-${enc}-`)) ? ruleSum(run, 'waryComposure') : 0;
-    const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop, ...(late + wary ? { extra: { hp: late + wary } } : {}) });
-    clock += r.minutes + (r.outcome === 'knockedOut' ? (koOld ? 60 : 30 + FIGHT.knockoutSleep) : 0);
+    const r = playFight({ encounter: enc, deck: d, seed: seed * 1000 + loop * 50 + i++, loop, ...(EX ? { relics: c.relics, tough: TOUGH * (loop - 1) } : {}), ...(late + wary ? { extra: { hp: late + wary } } : {}) });
+    clock += r.minutes + (r.outcome === 'knockedOut' ? (koOld ? 60 : 30 + FIGHT.knockoutSleep - (EX && c.relics.includes('hotel-key') ? RELIC_N.hotelMinutes : 0)) : 0);
     if (r.outcome === 'knockedOut' && !koOld && FIGHT.knockoutWound) kos++;
     if (r.outcome === 'knockedOut') KOS.n++;
     c.fights++;
@@ -105,6 +120,8 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const r = fight(enc);
     if (!r) return;
     { const k = SUS[enc] ? 'suspects' : 'street'; LW[k] ??= {}; const b = (LW[k]![loop] ??= [0, 0]); b[1]++; if (r.outcome === 'won') b[0]++; }
+    if (EX && !SUS[enc] && r.outcome === 'won' && ++c.streetWins % RELIC_N.dropEvery === 0) find(c, 'plain', `d${seed}/${c.streetWins}`);
+    if (EX && i === 3) { if (loop >= 2 && (seed + loop) % 3) find(c, 'plain', `s${seed}/${loop}`); if (loop === 3 || loop === 5 || loop === 7) find(c, 'boss', `b${seed}/${loop}`); }
     if (SUS[enc]) { WR[enc] ??= [0, 0]; WR[enc]![1]++; if (r.outcome === 'won') WR[enc]![0]++; }
     if (SUS[enc] && r.outcome === 'won') {
       const s = SUS[enc]!, held = s.lies.some((l) => c.mems.has(LIE_MEMORIES[l]!));
@@ -140,7 +157,7 @@ function run(rule: string, keep: boolean) {
   if (process.env.GAP) (NIGHT as { leadGap: number }).leadGap = Number(process.env.GAP);
   let won = 0, loopsWon = 0, fights = 0, pinned = 0, pinLoops = 0, tries = 0, ends = 0; const pinBy = Array(NIGHT.loopLimit + 1).fill(0); const byLoop = Array(NIGHT.loopLimit + 1).fill(0);
   for (let k = 0; k < CASES; k++) {
-    const c: Case = { mems: new Set(), kept: [], loops: 0, won: false, fights: 0, pinned: 0, tries: 0, ends: 0 };
+    const c: Case = { mems: new Set(), kept: [], loops: 0, won: false, fights: 0, pinned: 0, tries: 0, ends: 0, relics: [], streetWins: 0 };
     for (let loop = 1; loop <= NIGHT.loopLimit && !c.won; loop++) { c.loops = loop; night(c, loop, k, rule, keep); }
     fights += c.fights; if (c.pinned) { pinned++; pinLoops += c.pinned; pinBy[c.pinned]++; } tries += c.tries; ends += c.ends;
     if (c.won) { won++; loopsWon += c.loops; byLoop[c.loops]++; }
@@ -156,5 +173,5 @@ test('case report', () => {
   const r = run(rule, keep);
   const line = `PINNED ${(r.pin * 100).toFixed(0)}% by loop 7, on loop ${r.pinLoop.toFixed(2)} on average (pinned on loop 1..7: ${r.pinBy.slice(1).join(' ')}); ending won ${(r.endWin * 100).toFixed(0)}% of tries. ` + `rule ${rule.padEnd(6)} keep ${keep ? 'yes' : 'no '} scales ${FIGHT.gritScale}/${FIGHT.composureScale}/${FIGHT.hitScale}: solved ${(r.win * 100).toFixed(0)}% of ${CASES}, in ${r.loops.toFixed(2)} loops on average, ${r.fights.toFixed(1)} fights a case. Solved on loop 1..7: ${r.byLoop.slice(1).join(' ')}`;
   Object.assign(FIGHT as Record<string, unknown>, orig);
-  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | KO ${process.env.KO ?? 'new'}, knockouts ${(KOS.n / CASES).toFixed(2)} a case | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n` + Object.entries(LW).map(([k, by]) => `  ${k} win % by loop: ${Object.entries(by).map(([l, [w, t]]) => `L${l} ${Math.round((100 * w) / t)}% (${t})`).join(' ')}\n`).join(''), { flag: 'a' });
+  writeFileSync(process.env.OUT ?? '/tmp/case.txt', line + ` | KO ${process.env.KO ?? 'new'}, knockouts ${(KOS.n / CASES).toFixed(2)} a case | suspect wins ${Object.entries(WR).map(([k, [w, t]]) => `${k} ${w}/${t}`).join(', ')}\n` + Object.entries(LW).map(([k, by]) => `  ${k} win % by loop: ${Object.entries(by).map(([l, [w, t]]) => `L${l} ${Math.round((100 * w) / t)}% (${t})`).join(' ')}\n`).join('') + (EX ? `  exhibits held at 10:00 by loop (tough ${TOUGH}): ${Object.entries(HELD).map(([l, [w, t]]) => `L${l} ${(w / t).toFixed(1)}`).join(' ')}\n` : ''), { flag: 'a' });
 });

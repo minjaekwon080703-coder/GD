@@ -6,7 +6,7 @@ import { JOHN_ITEMS, JOHN_KEEPSAKES } from './john-night';
 import { PRUITT_ITEMS, PRUITT_KEEPSAKES } from './pruitt-night';
 
 export type Lane = 'docks' | 'downtown' | 'market' | 'hills' | 'street';
-export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct' | 'beat';
+export type StopKind = 'fight' | 'pawn' | 'diner' | 'chapel' | 'doctor' | 'gym' | 'darkroom' | 'evidence' | 'booth' | 'phone' | 'flashback' | 'studio' | 'pub' | 'hotel' | 'courier' | 'jazz' | 'waterfront' | 'precinct' | 'beat' | 'event';
 
 export const NIGHT = {
   newStreetShare: 20, // % of street rolls that meet one of the 3 new street enemies (Dec 13)
@@ -14,12 +14,12 @@ export const NIGHT = {
   crane: 315, // 3:15 am: Crane dies on the waterfront. A fixed point of every night, like 6:00
   miniBossCash: 15,
   lateAt: 180, // 1:00 am: the tougher street enemies
-  walkLane: 10, // Dec 18 (the person): the shortest walk is 10 minutes (was 5)
+  walkLane: 5, // Dec 22 (the person: longer runs): 5 again (10 from Dec 18)
   farMinutes: 60, // Dec 18: the fourth column (Market street) on the wide rows: 60 minutes to cross into it, whatever lane you're in
   thinKeep: 0.3, // Dec 18: after tonight's sit-down (or a boss fight) only this share of the later rows' suspect places (or boss gyms) stays on the map
   walkCross: 20, // per lane crossed
-  stopMinutes: 15, // Dec 18 (the person: more time used in stops; was 10)
-  secondUpgradeMinutes: 15,
+  stopMinutes: 5, // Dec 22 (the person: longer runs, mainly by cutting the minutes stops take): 5 (15 from Dec 18, 10 before)
+  secondUpgradeMinutes: 5, // Dec 22: was 15
   // The blessing's deals (Dec 19, "deals with a catch"): Blood money cash, Guilt added by Blood money / Wrong crowd,
   // Heat from a Silver print, stops Fast feet makes free, and how much weaker (Wrong crowd) or stronger (Lie low) opponents start.
   boon: { bloodCash: 80, guilt: 10, heat: 2, freeStops: 3, softFights: 3, hardFights: 2, soft: 15 },
@@ -27,7 +27,7 @@ export const NIGHT = {
   flashbackGuilt: 1,
   nerveBonusCap: 3, // +1 per loop from the Flashback, up to 6 Nerve in all
   ambushPerHeat: 0.02,
-  phoneMinutes: 10, // the phone booth: a call takes 10 minutes (Dec 18, was 5)
+  phoneMinutes: 5, // the phone booth: 5 again since Dec 22 (10 from Dec 18)
   phoneFavor: [3, 2] as [number, number], // the voice's favor: Heat -3 for +2 hidden Guilt (DRAFT)
   strayClueOdds: 0.15, // a won street fight: 15% a stray clue falls out of their pockets (DRAFT)
   rainCross: 5, // rain: each lane crossed takes 5 more minutes (DRAFT)
@@ -83,6 +83,9 @@ export const NIGHT = {
   leadGap: 5, // Dec 17 (longer runs): 5, so the killer is pinned around loop 6 (was 4, loop 5). Moreau: the clue comes from a break this many loops after the first. Retuned Dec 13 with the one-interrogation-a-night cap:
   // only the Means holder needs the second break now (Moreau, or Whitcomb in the shuffle's second set-up); the Opportunity comes at once.
   keptMax: 3, // cards remembered from dead nights, in every starting deck after (Dec 13, 2026)
+  // Exhibits stay for the whole case, so the later nights push back harder (Dec 22): this share more Grit and Composure
+  // for each loop past the first, on top of FIGHT.loopScale. Kessler only.
+  relicTough: 0.08,
   loopLimit: 9, // Dec 17: 9 loops (was 7): the ninth night ending with nothing settled is Too many loops (or Erased at the worst Guilt)
   shawGrit: 15, // Shaw comes back with +15 Grit each time
   shawMemories: 7, // the most remembered moves he keeps (one a night)
@@ -141,9 +144,10 @@ export const STOP_NAME: Record<StopKind, string> = {
   fight: 'Street fight', pawn: 'Pawn shop', diner: 'All-night diner', chapel: 'Chapel', doctor: "Doctor's back room", gym: 'Boxing gym',
   darkroom: 'Darkroom', evidence: 'Evidence room', booth: 'Quiet booth', flashback: 'Flashback', studio: 'Photo studio', pub: 'Pub',
   hotel: 'Hotel bar', courier: 'Courier building', jazz: 'Jazz club', waterfront: 'Waterfront', precinct: 'Police precinct',
+  event: 'Chance meeting', // Dec 22: a random event (data/events.ts)
   beat: "Shaw's beat", // Dec 19: Mickey Shaw's own place, on Market street; nothing else happens there
 };
-/** Stops that take 10 minutes once you do something there. */
+/** Stops that take NIGHT.stopMinutes once you do something there. */
 export const SERVICE: StopKind[] = ['pub', 'chapel', 'doctor', 'gym', 'darkroom', 'evidence', 'booth', 'pawn', 'diner'];
 
 /** Street fight odds by lane, in the order of STREET_ENCOUNTERS: [before 1:00, after 1:00]. */

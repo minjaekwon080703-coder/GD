@@ -27,7 +27,7 @@ import { evidenceOptions, guards, fightResult, incoming, johnDrunk, seenAs, sell
 import { RAY_ENDINGS } from '../data/ray-night';
 import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
-import { holders, stampsNow, ENDINGS, boonsFor, guiltTier, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { holders, eventBlocked, eventChoices, stampsNow, ENDINGS, boonsFor, guiltTier, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -65,8 +65,12 @@ import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
 import { boonText, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { eventHtml } from './screens/event';
+import { EVENT } from '../data/events';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
+import { drawExhibits, pulseExhibit, type ExhibitSpot } from './exhibits';
+import { RELIC } from '../data/relics';
 import { KEEP_ART, rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave, allSaves, saveInfo, saveToSlot, type SaveInfo, type SaveSlot } from './save';
@@ -377,11 +381,14 @@ function wedge(m0: number, mins: number): string {
   }
   return `polygon(${pts.join(', ')})`;
 }
+/** The dead bulb (an exhibit): in a street fight you can't see what they will do next, nor what it will cost. */
+const moveHidden = (f: Fight): boolean => f.kind === 'street' && !!f.relics?.includes('dead-bulb');
 function updateSet(f: Fight, V: View): void {
   const $ = (id: string) => document.getElementById(id)!;
   if (!document.getElementById('clock')) return;
   const ko = FIGHT.knockoutAt, m = V.clock % 60;
-  const hit = V.hold || V.over ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0) + (f.me?.bleed ?? 0), blind = !!f.me?.blind && !V.hold && !V.over;
+  const blind = moveHidden(f) || (!!f.me?.blind && !V.hold && !V.over);
+  const hit = V.hold || V.over || moveHidden(f) ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0) + (f.me?.bleed ?? 0);
   $('ck-h').style.transform = `rotate(${V.clock * 0.5}deg)`;
   $('ck-m').style.transform = `rotate(${V.clock * 6}deg)`;
   $('ck-calm').style.opacity = V.calm > 0 ? '0.9' : '0';
@@ -548,7 +555,7 @@ const STATUS_NOTE = SIMPLE.twoStatuses ? { dazed: 'RATTLED  TAKES HALF AGAIN', w
 
 function oppHtml(s: Session, V: View): string {
   const f = s.fight, base = V.base;
-  const inc = V.hold || V.over ? [] : incoming(base);
+  const blind = moveHidden(f), inc = V.hold || V.over ? [] : incoming(base);
   const target = targetOf(f);
   let h = '';
   const slipFor = (e: Enemy) => {
@@ -556,6 +563,7 @@ function oppHtml(s: Session, V: View): string {
     if (!b || !b.queue.length || V.over) return null;
     if (base.me?.blind) return { m: { ...shownMove(b), name: 'You can’t see', text: 'You are Blinded this turn' }, l1: '<span>? ? ?</span>', l2: `<span class="syrow">${inline([{ id: 'blind', name: 'Blinded', tip: 'Whatever he does next, you can not see it.' }])}</span>`, lie: false, cancelled: V.en[e.key]!.cancelled };
     const m = shownMove(b), row = inc.find((r) => r.enemy === e.key), cancelled = V.en[e.key]!.cancelled;
+    if (blind && !cancelled) return { m: { name: 'Dead bulb', text: 'It is too dark to see what they will do next.' }, l1: '<span>TOO DARK</span>', l2: 'TO SEE HIS MOVE', lie: false, cancelled };
     const lie = cancelled ? null : shownLie(base, b) ?? (m.lie ? { tag: m.lie.tag } : null);
     let l1 = `<span>${label(m.name)}</span>`;
     if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
@@ -599,7 +607,7 @@ function oppHtml(s: Session, V: View): string {
       if (b && !V.over && !v.gone) syms.push(...onThem(b));
     }
     if (b && !V.hold && !V.over) {
-      if (!base.me?.blind) for (let a = 1; a < b.seen && a < b.queue.length; a++) {
+      if (!blind && !base.me?.blind) for (let a = 1; a < b.seen && a < b.queue.length; a++) {
         const next = b.moves.find((x) => x.id === b.queue[a]);
         if (next) notes.push([`bt${next.lie ? ' lie' : ''}`, (a === 1 ? 'THEN ' : 'AFTER THAT ') + label(next.name)]);
       }
@@ -610,7 +618,7 @@ function oppHtml(s: Session, V: View): string {
     }
     h += chips(heSyms(f, syms), 'them', at.notes[0], at.notes[1] + 2, 168);
     const under = Math.ceil(syms.length / 3) * 56; // the notes that stay words sit under the symbols
-    notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, at.notes[0] + (i % 2) * 6, at.notes[1] + under + i * 30, i % 2 ? -2 : 3, n[1]); });
+    notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, Math.min(at.notes[0] + (i % 2) * 6, 1252 - n[1].replace(/<[^>]+>/g, '').length * 10), /* a long one starts further left, so its end stays on the page */ at.notes[1] + under + i * 30, i % 2 ? -2 : 3, n[1]); });
     return h;
   }
 
@@ -914,6 +922,7 @@ const HELP: [string, [string, string][]][] = [
     ['Cut cards', 'with straight edges are interrogation cards. In a street fight they go dark.'],
   ]],
   ['CARDS AND KIT', [
+    ['Exhibits', 'are small things you pick up, tagged A, B, C. They work by themselves, there is no limit, and you keep them all for the whole case. Every third street fight you win drops one, the pawn shop sells one, some things that happen on the street give one, and a boss lays out three to pick from.'],
     ['Strike / Pressure', 'deal damage, in the street / in an interrogation.'],
     ['Echo', 'cards make another card play again by itself, free, at the start of your next turn.'],
     ['Habit', 'cards stay in play for the rest of the fight.'],
@@ -1263,7 +1272,7 @@ function gainsCheck(): void {
   if (!n) { gainsWas = { night: '', lists: {} }; return; }
   const r = n.run, hero = r.ray ?? r.nora ?? r.john ?? r.pruitt;
   const lists: Record<string, string[]> = {
-    deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], memory: [...r.memories],
+    deck: n.deck.map((c) => `${c.uid}:${c.id}`), item: [...n.items], keepsake: [...n.keepsakes], exhibit: [...(n.relics ?? [])], memory: [...r.memories],
     riddle: [...(r.office ?? []), ...(hero?.rooms ?? []).map(String)], matchbook: [...(r.matchbooks ?? [])], favor: [...(r.owed ?? [])], unlocked: [...(r.unlocked ?? [])],
   };
   const key = `${r.hero ?? 'kessler'}:${r.loop}`;   // the night object is replaced on every step; the loop is what matters
@@ -1274,15 +1283,16 @@ function gainsCheck(): void {
   for (const [k, now] of Object.entries(lists)) {
     const left = [...(was[k] ?? [])], added: string[] = [];
     for (const x of now) { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); else added.push(x); }
-    if (!added.length || added.length > 3) continue; // a whole new deck at dawn is not a gain
+    if (!added.length || added.length > (k === 'exhibit' ? 4 : 3)) continue; // a whole new deck at dawn is not a gain
     for (const x of added) {
       const id = k === 'deck' ? x.split(':')[1]! : x;
-      const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : undefined) ?? '';
-      const head = { deck: 'INTO THE DECK', item: 'INTO A POCKET', keepsake: 'ON THE THREAD', memory: 'A NEW MEMORY', riddle: 'SOLVED', matchbook: 'A MATCHBOOK', favor: 'A FAVOR OWED', unlocked: 'YOURS TO KEEP' }[k]!;
+      const name = (k === 'deck' || k === 'memory' ? CARDS[id]?.name : k === 'item' ? ITEM[id]?.name : k === 'keepsake' || k === 'unlocked' ? KEEPSAKE[id]?.name : k === 'exhibit' ? RELIC[id]?.name : undefined) ?? '';
+      const head = { deck: 'INTO THE DECK', item: 'INTO A POCKET', keepsake: 'ON THE THREAD', exhibit: 'A NEW EXHIBIT', memory: 'A NEW MEMORY', riddle: 'SOLVED', matchbook: 'A MATCHBOOK', favor: 'A FAVOR OWED', unlocked: 'YOURS TO KEEP' }[k]!;
       say.push(name ? `${head}: ${name.toUpperCase()}` : head);
     }
   }
-  say.slice(0, 3).forEach((t, i) => tickGain(t, i));
+  if (ui.night?.mode.m === 'event') return; // the event's own page lists what he got
+  say.slice(0, 5).forEach((t, i) => tickGain(t, i)); // five: the desk bell, its three exhibits and its bad card
 }
 /** Fights with their own music (by encounter): each suspect, each mini boss, the final fight. Others: street or 'grill'. */
 const FIGHT_MUSIC: Record<string, audio.Track> = {
@@ -1301,6 +1311,7 @@ function soundScene(): audio.Scene {
   if (d) return { music: null, rain: 'off', clock: 0, tick: false, hiss: d.ph === 'call' && d.rec !== 'down' && d.n > 0 }; // the line hisses once the voice starts
   if (ui.screen === 'title' || ui.screen === 'menu') return { music: 'docks', rain: 'out', clock: 0, tick: false, hiss: false };
   const clock = n ? n.clock : 0;
+  if (n?.mode.m === 'event') return { music: HERO_MUSIC[n.run.hero ?? 'kessler'] ?? 'docks', rain: 'out', clock, tick: false, hiss: false }; // out on the street
   if (ui.screen === 'fight' && ui.sess) {
     const over = !!ui.sess.fight.outcome && !ui.lag;
     const enc = ui.sess.fight.encounter, src = n && n.mode.m === 'fight' ? n.mode.src : '';
@@ -1384,6 +1395,10 @@ function drawScreen(): void {
   if (ui.tut && (!fight || s.fight.outcome)) ui.tut = null;
   // the dictionary's fight words (Dec 18): Kessler or the cat says one, once per save, when nothing else is on top
   teachFight(fight ? s.fight : null, ui.night?.run.taught ?? (ui.night ? (ui.night.run.taught = []) : null), !ui.tut && !ui.overlay && !ui.burning && !ui.picking && !ui.choice && !ui.line && !ui.lag, () => render());
+  const spot: ExhibitSpot | null = ui.dawn || ui.screen === 'title' || ui.screen === 'menu' || ui.night?.ending ? null
+    : fight ? (s.fight.outcome && !ui.lag ? null : s.fight.kind === 'street' ? 'fight' : 'grill')
+    : cover?.[0] === 'reward' ? 'reward' : ui.night?.mode.m === 'event' ? 'event' : ui.night?.mode.m === 'stop' ? 'stop' : ui.night && ui.screen === 'night' ? 'map' : null;
+  drawExhibits(stage, ui.night, fight ? s.fight : null, spot, !fight && !!spot);
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
     const scroll = veilEl.querySelector('.body')?.scrollTop ?? 0, same = veilEl.querySelector('.pop h3')?.textContent;
@@ -1705,6 +1720,7 @@ function coverHtml(): [string, string] | null {
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
   if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry, boonPick)];
+  if (n.mode.m === 'event') return [`event-${n.mode.id}${n.mode.done === undefined ? '' : '-done'}`, eventHtml(n, n.mode, ui.nui)]; // its own name for each page, so a line still typing never runs on into the next
   if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
@@ -1734,7 +1750,7 @@ if (import.meta.env.DEV) {
   w.__drDo = (a: NightAction): boolean => { const ok = nightDo(a); render(); return ok; };
   w.__drAudio = (): unknown => audio.state();
   w.__drOpen = (o: string): void => { ui.overlay = o as never; render(); };
-  w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); render(); };
+  w.__drHero = (h: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'): void => { ui.hero = h; ui.overlay = null; startNight(false); dawnStop(); render(); };
   w.__drFight = (enc: string, seed = '7'): void => { dev.encounter = enc as never; beginFight(seed); render(); dealIn(); };
 }
 // Dev builds only: the dawn KEEP screen with two kept cards, to see SHARPEN ONE FOR GOOD (Dec 17).
@@ -1803,9 +1819,9 @@ function settle(): void {
 function beginFight(seed: string | null): void {
   const s = seed && seed.trim() ? seed.trim() : String(Math.floor(Math.random() * 1e9));
   const clock0 = dev.late ? 25 * 60 : 23 * 60; // 1:00 am or 11:00 pm, as minutes since midnight
-  const enc = ENCOUNTERS[dev.encounter]!;
+  const enc = ENCOUNTERS[dev.encounter]!, h = ui.night?.run.hero === 'kessler' ? undefined : ui.night?.run.hero; // another hero's test fight uses his own deck
   const step = startFight({
-    encounter: enc.id, deck: dev.deck.map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), rng: seedRng(s), minutesLeft: 30 * 60 - clock0,
+    encounter: enc.id, deck: h ? ui.night!.deck.map((c) => ({ ...c })) : dev.deck.map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), ...(h ? { hero: h } : {}), rng: seedRng(s), minutesLeft: 30 * 60 - clock0,
     late: dev.late, loop: dev.loop, ambush: dev.ambush && enc.kind === 'street', maxNerve: settings.nerve, drawPerTurn: settings.draw, cash: 20, keepsakes: ['lighter'],
     ...(enc.kind === 'interrogation' ? { warned: dev.warned, gossip: dev.gossip, memories: dev.memories ? ['not-so-small', 'alibi-in-pieces'] : [] } : {}),
   });
@@ -2057,6 +2073,7 @@ const heroOf = (h: string | undefined): 'kessler' | 'ray' | 'nora' | 'john' | 'p
 function nightDo(action: NightAction): boolean {
   const before = ui.night;
   if (!before) return false;
+  if (before.relicPick && action.t === 'walk') return false; // the three on the ground come first
   if (ui.nui) ui.nui.endArm = undefined;
   const step = stepNight(before, action);
   if (step.error) { toast(esc(step.error), 2400); return false; }
@@ -2083,6 +2100,12 @@ function nightDo(action: NightAction): boolean {
     // the sailors' card game: the same screen, at the pub's back table
     ui.after = { place: { kind: 'room', id: 'pub', hour: 1, how: '' }, stamp: '[WON THE HAND]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
       offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
+  }
+  if (n.mode.m === 'reward' && before.mode.m === 'event' && !ui.after) {
+    // a random event that hands over a card: the same screen, on the same street
+    ui.after = { place: placeOf(n), stamp: `[${EVENT[before.mode.id]!.name.toUpperCase()}]`, none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+      offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
+    toast(esc(n.mode.why), 5200);
   }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   if (n.ending && !before.ending) {
@@ -2122,6 +2145,7 @@ function record(events: Event[]): number {
   const s = ui.sess!, mark = s.log.length;
   for (const ev of events) {
     const l = describe(ev, s.fight); if (l) s.log.push(l);
+    if (ev.t === 'relic') { const id = ev.id; window.setTimeout(() => pulseExhibit(id), 60); } // once the redraw is done
     // His old self's voice cuts in on its own torn scrap, longer than a notice, so it can be read.
     // People remember failure: his changed opener, then their deja vu, as the fight opens.
     if (ev.t === 'remember') window.setTimeout(() => toast(`<div class="remember remember-${ev.who}">${esc(ev.who === 'them' ? `“${ev.text}”` : ev.text)}</div>`, 4200), (settings.motion ? 900 : 0) + (ev.who === 'them' ? 2600 : 0));
@@ -2310,6 +2334,25 @@ function onClick(ev: MouseEvent): void {
       nightDo({ t: 'scene', pick });
       break;
     }
+    // a random event's choices; the ones that point at a card open the deck first
+    case 'ev-pick': {
+      const ev = ui.night, i = Number(el.dataset.i);
+      if (ev?.mode.m !== 'event') break;
+      const c = eventChoices(ev.mode)[i], why = c && eventBlocked(ev, c);
+      if (why) toast(esc(`${why}.`), 2000);
+      else if (c?.pick) ui.nui.ev = { i, uids: [] };
+      else nightDo({ t: 'event', i });
+      break;
+    }
+    case 'ev-card': {
+      const ev = ui.nui.ev, uid = Number(el.dataset.uid), m = ui.night?.mode;
+      if (!ev || m?.m !== 'event') break;
+      const count = eventChoices(m)[ev.i]?.pick?.count ?? 1;
+      ev.uids = ev.uids.includes(uid) ? ev.uids.filter((x) => x !== uid) : [...ev.uids, uid].slice(-count);
+      break;
+    }
+    case 'ev-back': ui.nui.ev = undefined; break;
+    case 'ev-go': if (ui.nui.ev) nightDo({ t: 'event', i: ui.nui.ev.i, uids: ui.nui.ev.uids }); break;
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
     case 'n-endfight': nightDo({ t: 'endFight' }); break;
@@ -2336,6 +2379,7 @@ function onClick(ev: MouseEvent): void {
       if (ok && d.do === 'relive' && ui.night) { const n = ui.night; flashScene(n.run.hero ?? 'kessler', n.run.nerveBonus, [`[+1 NERVE]`, `[${NIGHT.flashbackMinutes} MIN]`], () => render()); }
       break;
     }
+    case 'exhibit': nightDo({ t: 'relicPick', id: el.dataset.id! }); audio.sfx('pin'); break; // one of the three a boss left
     case 'f-watch': if (s) { const t = targetOf(s.fight); act({ t: 'watch', ...(t ? { target: t.key } : {}) }, null); } break;
     case 'f-hymn': if (s) act({ t: 'hymnal' }, null); break;
     case 'f-dirt': if (s) { const t = targetOf(s.fight); act({ t: 'notebook', ...(t ? { target: t.key } : {}) }, null); } break;

@@ -3,7 +3,7 @@
 // and keeps the play that leaves the fight in the best shape. Then it ends the turn.
 // Nothing here is used by the game itself.
 
-import { CARDS, COMBO_CARDS, REWARD_POOL, kesslerDeck } from '../../src/data/cards';
+import { CARDS, COMBO_CARDS, RETIRED, REWARD_POOL, SPIRE_CARDS, kesslerDeck } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
 import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
@@ -66,31 +66,37 @@ export function playFight(setup: Parameters<typeof playGreedy>[0]): FightResult 
   // Dec 13: the greedy bot stalls out against some interrogations (Vivian, the old self) that plain play wins every time.
   // A competent player would just play the cards: across a table, take the better of the two (fewer minutes when both win).
   let g: FightResult;
-  try { g = playGreedy(setup); } catch (e) { if (process.env.STUCK) console.error(String(e)); const { appendFileSync } = require('node:fs') as typeof import('node:fs'); appendFileSync('/tmp/stuck.txt', String(e) + '\n'); return playPlain(setup); } // stuck: the greedy bot sat behind its Calm for good
+  try { g = playGreedy(setup); } catch (e) { // the greedy bot sat behind its Calm for good: count the plain play instead
+    const p = playPlain(setup);
+    if (process.env.STUCK) console.error(String(e));
+    if (!p) throw e;
+    return p;
+  }
   if (ENCOUNTERS[setup.encounter]?.kind !== 'interrogation' || setup.hero) return g;
   const p = playPlain(setup);
+  if (!p) return g;
   if (g.outcome !== 'won' && p.outcome === 'won') return p;
   if (g.outcome === 'won' && p.outcome === 'won' && p.minutes < g.minutes) return p;
   return g;
 }
 /** The opening state for whoever is playing. */
 function openFight(setup: Parameters<typeof playGreedy>[0]): Fight {
-  return startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}),
+  return startFight({ encounter: setup.encounter, deck: setup.deck, rng: seedRng(setup.seed), minutesLeft: 480, loop: setup.loop ?? 1, late: !!setup.late, ...(setup.maxNerve ? { maxNerve: setup.maxNerve } : {}), ...(setup.firstTurnNerve ? { firstTurnNerve: setup.firstTurnNerve } : {}), ...(setup.extra ? { extra: setup.extra } : {}), ...(setup.relics ? { relics: setup.relics, relicN: {}, ringUsed: true, tough: setup.tough ?? 0 } : {}),
     ...(setup.hero === 'ray' ? { hero: 'ray' as const, word: setup.word ?? 0, loyaltyTier: 1, medal: true } : {}),
     ...(setup.hero === 'nora' ? { hero: 'nora' as const, undertow: setup.undertow ?? 0, sightings: setup.sightings ?? 0 } : {}),
     ...(setup.hero === 'john' ? { hero: 'john' as const, drink: setup.drink ?? 4, heat: setup.heat ?? 4, haze: 0, notesBefore: 0, notesLanded: 0, noteSlots: 1, stopNotes: [], flaskFull: false, keepsakes: ['old-flask'] } : {}),
     ...(setup.hero === 'pruitt' ? { hero: 'pruitt' as const, facts: setup.facts ?? 0, holds: setup.holds ?? [], heldOnRecord: false, deacon: setup.deacon ?? 0, friend: setup.friend ?? 0, witness: !!setup.witness, pass: false, memories: [] } : {}) }).state;
 }
 /** Play every card in hand order, then end the turn. */
-function playPlain(setup: Parameters<typeof playGreedy>[0]): FightResult {
+function playPlain(setup: Parameters<typeof playGreedy>[0]): FightResult | null {
   let f = openFight(setup);
   for (let t = 0; t < 60 && f.phase === 'player'; t++) {
     for (const c of [...f.hand]) { if (f.phase !== 'player') break; const tgt = alive(f)[0]?.key; const r = stepFight(f, { t: 'play', uid: c.uid, ...(tgt !== undefined ? { target: tgt } : {}) } as FightAction); if (!r.error) f = r.state; }
     if (f.phase === 'player') f = stepFight(f, { t: 'end' }).state;
   }
-  return fightResult(f);
+  return f.phase === 'player' ? null : fightResult(f); // 60 turns without an end: no use as a comparison
 }
-function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number }; stance?: 'lean' | 'sit' | 'stand' }): FightResult {
+function playGreedy(setup: { encounter: string; deck: CardInst[]; seed: number; loop?: number; late?: boolean; maxNerve?: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt'; word?: number; facts?: number; holds?: number[]; deacon?: number; friend?: number; witness?: boolean; undertow?: number; sightings?: number; drink?: number; heat?: number; firstTurnNerve?: number; extra?: { hp?: number }; stance?: 'lean' | 'sit' | 'stand'; relics?: string[]; tough?: number }): FightResult {
   let f = openFight(setup);
   if (setup.stance) { const r = stepFight(f, { t: 'stance', s: setup.stance }); if (!r.error) f = r.state; } // sits one way the whole fight
   let guard = 0;
@@ -143,7 +149,9 @@ export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'stree
   const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : kesslerDeck())];
   const pool0 = (hero === 'ray' ? [...RAY_REWARDS, ...COMBO_CARDS] : hero === 'nora' ? [...NORA_REWARDS, ...COMBO_CARDS] : hero === 'john' ? [...JOHN_REWARDS, ...COMBO_CARDS] : hero === 'pruitt' ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   // NO_COMBO=1 leaves out the combo cards (Dec 11, 2026), to compare ordinary decks before and after.
-  const pool = NO_COMBO() ? pool0.filter((d) => !isCombo(d)) : pool0;
+  // NO_SPIRE=1: the pool before the Slay the Spire style cards (Dec 22, 2026).
+  const pool1 = process.env.NO_SPIRE && hero === 'kessler' ? [...pool0.filter((d) => !SPIRE_CARDS.includes(d)), ...[...RETIRED].map((id) => CARDS[id]!)] : pool0;
+  const pool = NO_COMBO() ? pool1.filter((d) => !isCombo(d)) : pool1;
   for (let i = 0; i < adds; i++) {
     // The bot picks the best of three by a plain rule: the most damage or calm per Nerve.
     const offer: CardDef[] = [];

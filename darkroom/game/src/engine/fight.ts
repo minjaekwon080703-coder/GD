@@ -5,6 +5,7 @@ import { CAT, CAT_OFFER, CAT_PAID, CAT_PAW } from '../data/cat';
 import { CARDS, REWARD_POOL } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
+import { RELIC_N } from '../data/relics';
 import { stanceOf } from '../data/stances';
 import { SIMPLE, effectsFor, plainWords } from '../data/simplify';
 import { EFFECTS } from '../data/effects';
@@ -106,7 +107,47 @@ export interface FightSetup {
   witness?: boolean;
   /** Abrams's visitor's pass is unused tonight. */
   pass?: boolean;
+  // ---- Exhibits (Kessler; data/relics.ts) ----
+  relics?: string[];
+  relicN?: Record<string, number>;
+  /** The wedding ring has already saved him tonight. */
+  ringUsed?: boolean;
+  /** Later nights: every opponent has this share more Grit or Composure. */
+  tough?: number;
 }
+
+/** Does he carry this exhibit? */
+export const hasRelic = (f: Fight, id: string): boolean => !!f.relics?.includes(id);
+const ding = (id: string, events: Event[]): void => { events.push({ t: 'relic', id }); };
+/** A once-a-fight exhibit that hasn't gone off yet. */
+export const relicFresh = (f: Fight, id: string): boolean => hasRelic(f, id) && !f.relicDone?.includes(id);
+function relicUse(f: Fight, id: string, events: Event[]): void { (f.relicDone ??= []).push(id); ding(id, events); }
+/** What a hit on you is worth once the leather belt and the horseshoe have had their say. */
+const relicHit = (f: Fight, n: number): number => Math.max(0, Math.min(n - (hasRelic(f, 'leather-belt') ? RELIC_N.belt : 0), hasRelic(f, 'horseshoe') ? RELIC_N.horseshoe : Infinity));
+/** The rolled newspaper and the corkscrew: the Calm you will have when they act. */
+const paperOn = (f: Fight): boolean => f.calm <= 0 && hasRelic(f, 'rolled-newspaper');
+const corkOn = (f: Fight): boolean => f.nerve <= 0 && hasRelic(f, 'corkscrew');
+const calmAtEnd = (f: Fight): number => (paperOn(f) ? RELIC_N.paperCalm : f.calm) + (corkOn(f) ? RELIC_N.cork : 0);
+/** A counting exhibit goes up by one. True on every `every`th, when it starts again. */
+function relicTick(f: Fight, id: string, every: number): boolean {
+  const n = ((f.relicN ??= {})[id] ?? 0) + 1;
+  f.relicN[id] = n >= every ? 0 : n;
+  return n >= every;
+}
+/** The ashtray: every card burned since the last look hits everyone. */
+function ashtray(f: Fight, events: Event[]): void {
+  const n = f.burned.length - (f.ashSeen ?? 0);
+  f.ashSeen = f.burned.length;
+  if (n <= 0 || !hasRelic(f, 'ashtray') || !alive(f).length) return;
+  ding('ashtray', events);
+  for (let i = 0; i < n; i++) for (const e of alive(f)) hurt(f, e, RELIC_N.ashtray, events);
+}
+/** Calm, Nerve and Edge from an exhibit, with its jump and the slip that says so. */
+function relicCalm(f: Fight, id: string, n: number, events: Event[]): void { f.calm += n; ding(id, events); events.push({ t: 'calm', n, total: f.calm }); }
+function relicBuff(f: Fight, id: string, what: 'nerve' | 'edge', n: number, events: Event[]): void { f[what] += n; ding(id, events); events.push({ t: 'buff', what, n }); }
+function relicAll(f: Fight, id: string, n: number, events: Event[]): void { ding(id, events); for (const e of alive(f)) hurt(f, e, n, events); }
+const fromHand = (f: Fight): Played[] => f.played.filter((p) => p.fromHand);
+const isHit = (t: CardType): boolean => t === 'strike' || t === 'pressure' || t === 'strike/pressure';
 
 export function startFight(s: FightSetup): Step<Fight> {
   const enc = ENCOUNTERS[s.encounter];
@@ -117,8 +158,9 @@ export function startFight(s: FightSetup): Step<Fight> {
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
   // An overprinted holy card (Nora's 'fog') doesn't Fade: it raises her Undertow when played instead.
-  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.free ? { free: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
+  const cards: CardInst[] = s.deck.map((c) => ({ uid: c.uid, id: c.id, ...(c.up ? { up: true } : {}), ...(c.free ? { free: true } : {}), ...(c.finish ? { finish: c.finish } : {}), ...(c.grow ? { grow: c.grow } : {}), ...(c.finish === 'fog' && s.hero !== 'nora' ? { fades: true } : {}) }));
   for (const id of s.memories ?? []) cards.push({ uid: nextUid++, id, temp: true });
+  if (s.relics?.includes('pill-bottle')) cards.push({ uid: nextUid++, id: 'wound', temp: true }); // the bottle of pills' catch
   const [mixed, rng] = shuffle(s.rng, cards);
   // Openers always start in the first hand: they go on top of the draw pile.
   const openers = mixed.filter((c) => resolveInst(c).kw.opener);
@@ -140,9 +182,16 @@ export function startFight(s: FightSetup): Step<Fight> {
     reinforce: (enc.reinforce ?? []).filter(([, , w]) => !w || ((w.loop === undefined || hour.loop >= w.loop) && (w.late === undefined || w.late === hour.late))).map(([turn, id]) => [turn, id]),
     ...(enc.boss ? { boss: true } : {}), ...(enc.every ? { every: enc.every } : {}),
     ...(s.cat ? { cat: true } : {}), ...(s.negative ? { negative: true } : {}),
+    ...(s.relics?.length ? { relics: [...s.relics], relicN: { ...(s.relicN ?? {}) }, ringUsed: !!s.ringUsed } : {}), ...(s.tough ? { tough: s.tough } : {}),
   };
   if (effects) { f.effects = true; f.me = { rattled: 0, off: 0 }; }
+  for (const c of f.draw) if (c.grow) (f.grown ??= {})[`u${c.uid}`] = c.grow; // Notches: what it earned earlier tonight
   if (s.startEdge) f.edge = s.startEdge;
+  if (hasRelic(f, 'wanted-poster')) f.edge += RELIC_N.posterEdge;
+  if (hasRelic(f, 'boxing-gloves')) f.edge += RELIC_N.gloves;
+  if (hasRelic(f, 'dead-mans-shoes')) f.drawPerTurn += RELIC_N.shoesDraw;
+  if (hasRelic(f, 'voodoo-doll')) f.drawPerTurn += RELIC_N.dollDraw;
+  if (hasRelic(f, 'gavel')) f.drawPerTurn += enc.kind === 'interrogation' ? RELIC_N.gavelDraw : -1;
   if (s.hero === 'ray') {
     f.hero = 'ray'; f.chain = f.keepsakes.includes('taped-knuckles') ? 1 : 0; f.chainWas = 0; f.word = 0; f.wordStart = s.word ?? 0;
     f.trail = s.trail ?? 0; f.kesslerHurt = [...(s.kesslerHurt ?? [])]; f.loyaltyTier = s.loyaltyTier ?? 1;
@@ -152,11 +201,14 @@ export function startFight(s: FightSetup): Step<Fight> {
     for (const c of f.draw) if (CARDS[c.id]?.twin) c.showing = enc.kind === 'street' ? 's' : 'b';
   }
   for (const [i, id] of enc.enemies.entries()) {
-    const e = buildEnemy(id, f.nextKey++, hour, (enc.scale?.[i] ?? 1) - 1 + (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0));
+    const e = buildEnemy(id, f.nextKey++, hour, (enc.scale?.[i] ?? 1) - 1 + (s.warned ? FIGHT.warnedScale : 0) + (s.wordSpread ? FIGHT.wordSpreadScale : 0) + (s.tough ?? 0));
     if (e.traits.includes('asleep')) e.cover = FACES.sleepGuard;
     if (e.traits.includes('loud')) e.seen = 2;
     if (e.traits.includes('leaky')) { e.purse = FACES.purse; f.bagged = true; }
     if (e.traits.includes('framed') && s.guiltTier) { e.verse += s.guiltTier; events.push({ t: 'enraged', enemy: e.key, n: s.guiltTier, now: e.verse }); } // he knows what you are
+    if (hasRelic(f, 'red-handkerchief')) e.statuses[e.pool === 'grit' ? 'dazed' : 'sweating'] = RELIC_N.statusTurns;
+    if (hasRelic(f, 'broken-glasses')) e.statuses[e.pool === 'grit' ? 'winded' : 'flustered'] = RELIC_N.statusTurns;
+    if (e.pool === 'composure' && hasRelic(f, 'love-letter')) { e.maxHp = Math.max(1, Math.ceil(e.maxHp * (1 - RELIC_N.letter))); e.hp = Math.min(e.hp, e.maxHp); }
     f.enemies.push(e);
   }
   if (s.hero === 'nora') {
@@ -236,6 +288,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     // Caught cold: they act first and your first hand is half a hand.
     f.drawLess = (f.drawLess ?? 0) + Math.ceil(f.drawPerTurn / 2);
     events.push({ t: 'note', text: 'Ambush: they act first, and you start with half a hand.' });
+    if (hasRelic(f, 'cigar-tin')) { f.calm = RELIC_N.tinCalm; ding('cigar-tin', events); } // it is already in his pocket when they jump him
     enemyPhase(f, events);
   }
   if (!settle(f, events)) beginTurn(f, events);
@@ -261,6 +314,8 @@ const hasFlag = (f: Fight, flag: Flag): boolean => f.standing.some((h) => 'flag'
 const allCards = (f: Fight): CardInst[] => [...f.hand, ...f.draw, ...f.discard];
 export const woundsInDeck = (f: Fight): number => allCards(f).filter((c) => c.id === 'wound').length;
 
+/** Damage a card has gained: every copy of it this fight, plus this one copy. */
+export const grownOf = (f: Fight, id: string, uid: number): number => (f.grown?.[id] ?? 0) + (f.grown?.[`u${uid}`] ?? 0);
 function counter(f: Fight, c: Counter, ctx?: Ctx): number {
   switch (c) {
     case 'otherStrikes': return ctx ? ctx.strikesBefore : f.strikesThisTurn;
@@ -304,6 +359,9 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'friend': return feesNow(f, 'friend');
     case 'fees': return feesNow(f, 'deacon') + feesNow(f, 'friend');
     case 'witness': return f.witness ? 1 : 0;
+    case 'strikesOwned': return allCards(f).filter((c) => typeIn(CARDS[c.id]!, 'street') === 'strike' && c.uid !== ctx?.card.uid).length;
+    case 'pairs': return f.hand.filter((c) => f.hand.some((o) => o !== c && o.id === c.id)).length;
+    case 'grown': return ctx ? grownOf(f, ctx.card.id, ctx.card.uid) : 0;
   }
 }
 
@@ -364,8 +422,24 @@ function addDrink(f: Fight, n: number, events: Event[]): void {
   syncFaces(f);
 }
 
+/** The black glove is still on: the next Dirty card costs no Nerve and no minutes. */
+export const gloveOn = (f: Fight): boolean => hasRelic(f, 'black-glove') && !f.gloveUsed;
 /** What a copy costs to play right now (for Ray, on the side given, or the side that's up). */
 export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
+  return relicCost(f, c0, face)[0];
+}
+/** The price once the exhibits have cut it, and the once-a-fight one that paid (it is spent when the card is played). */
+function relicCost(f: Fight, c0: CardInst, face?: Face): [number | 'X', string?] {
+  let n = costNow(f, c0, face);
+  if (!f.relics || n === 'X' || n <= 0) return [n];
+  if (hasRelic(f, 'briar-pipe') && !fromHand(f).length) n -= RELIC_N.pipe;
+  if (hasRelic(f, 'developing-tray') && f.turn === 1 && c0.up) n -= RELIC_N.tray;
+  if (n <= 0) return [0];
+  if (relicFresh(f, 'case-envelope') && resolveInst(faceInst(c0, face)).def.type === 'evidence') return [0, 'case-envelope'];
+  if (n >= RELIC_N.ace && relicFresh(f, 'marked-ace')) return [0, 'marked-ace'];
+  return [n];
+}
+function costNow(f: Fight, c0: CardInst, face?: Face): number | 'X' {
   const c = faceInst(c0, face);
   const r = resolveInst(c);
   if (c0.turned && r.def.turnedFree) return 0;
@@ -374,6 +448,7 @@ export function cardCost(f: Fight, c0: CardInst, face?: Face): number | 'X' {
   if (f.freeNow?.includes(c0.uid)) return 0; // came back to your hand under Sleight of hand (or Back to the witness)
   if (r.cost === 'X') return 'X';
   if (r.def.dirty && hasFlag(f, 'dirtyFree')) return 0;
+  if (r.def.dirty && gloveOn(f)) return 0; // the black glove
   if (r.def.billable && hasFlag(f, 'handThatFeeds') && !f.billTurn) return 0;
   let n = r.cost;
   if (r.def.costLess) n -= Math.floor(counter(f, r.def.costLess.c) / r.def.costLess.every);
@@ -420,7 +495,7 @@ export function atWitness(f: Fight, e: Enemy): boolean {
   return f.turn % 2 === 0;
 }
 export function incoming(f: Fight): Incoming[] {
-  let calm = f.calm, exposed = !!f.exposed;
+  let calm = calmAtEnd(f), exposed = !!f.exposed;
   const out: Incoming[] = [];
   for (const e of alive(f)) {
     const m = shownMove(e);
@@ -442,7 +517,7 @@ export function incoming(f: Fight): Incoming[] {
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         if (f.me?.rattled && !row.witness) n = scale(n, FIGHT.dazedMult);
-        if (!row.witness) n = taken(f, e, n);
+        if (!row.witness) n = relicHit(f, taken(f, e, n)); // then the belt and the horseshoe
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
         for (let i = 0; i < (x.times ?? 1) * seenAs(f, e); i++) {
@@ -470,6 +545,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   const c = faceInst(c0, face);
   const r = resolveInst(c);
   if (r.def.blank) return 'This side is crossed out';
+  if (r.def.needEmptyDraw && f.draw.length) return 'Your draw pile must be empty';
   if (f.hero === 'john' && r.def.type === 'memory' && johnDrunk(f)) return 'A ring and a smear: he can\u2019t read it drunk';
   if (r.def.needTrail && counter(f, 'trail') < r.def.needTrail) return `Needs Trail ${r.def.needTrail}`;
   if (r.def.needSightings && counter(f, 'sightings') < r.def.needSightings) return `Needs ${r.def.needSightings} Sightings`;
@@ -479,6 +555,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (r.def.type === 'wound') return hasFlag(f, 'scarTissue') && f.kind === 'street' ? null : "A Wound can't be played";
   if (f.table && r.def.side === 'street' && r.def.type !== 'doubt') return guards(f) ? (cardCostOk(f, c) ? null : 'Not enough Nerve') : 'No bodyguard left to hit';
   if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
+  if (hasRelic(f, 'padlock') && fromHand(f).length >= RELIC_N.padlock) return `The padlock: ${RELIC_N.padlock} cards a turn`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
   if (f.kind === 'interrogation' && f.stance === 'stand') {
@@ -522,6 +599,8 @@ export interface FightResult {
   reward: boolean;
   /** Cards (by uid) that left the deck for good during the fight. */
   removed: number[];
+  /** Extra damage a copy earned for the rest of the night, by uid (Notches). */
+  notched?: Record<number, number>;
   /** Whitcomb's envelope ended it: no clue, no memory, no card. */
   paidOff: boolean;
   /** Ray: Word this fight added, and whether the St. Michael medal was spent. */
@@ -560,6 +639,7 @@ export function fightResult(f: Fight): FightResult {
     reward: f.outcome === 'won' && !f.rewardLost && !f.paidOff,
     removed: [...f.removed, ...f.enemies.flatMap((e) => (e.swiped ?? []).map((c) => c.uid))],
     ...(f.sharpened?.length ? { sharpened: [...f.sharpened] } : {}), ...(f.bagged ? { bagged: true } : {}),
+    ...(f.notched ? { notched: { ...f.notched } } : {}),
     paidOff: f.paidOff,
   };
 }
@@ -863,6 +943,9 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     f.hand.splice(i, 1);
     f.burned.push(card);
     events.push({ t: 'keepsake', id: 'lighter' }, { t: 'burn', uid: card.uid, id: card.id, why: 'lighter' });
+    fireBurns(f, events, 0);
+    ashtray(f, events);
+    if (settle(f, events)) return { state: f, events };
     drawCards(f, 1, events); // burn one, draw one (the person, Dec 18: "simple and useful")
     return { state: f, events };
   }
@@ -877,7 +960,18 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
     if (no) return fail(no);
   }
   if (resolveInst(card).kw.sellOut && !sellable(f, card).some((c) => c.uid === action.picks?.[0])) return fail('Pick a real card from your hand to burn');
+  const habits = [...f.standing]; // a habit doesn't answer its own card
+  const blood = f.hand.filter((c) => c.id === 'bad-blood').length; // the curse: every card costs a minute while you hold it
   playFromHand(f, card, action, events);
+  if (alive(f).length && !f.outcome) { fireBurns(f, events, 0); fire(f, 'play', events, undefined, habits); }
+  if (blood && !f.outcome) lose(f, blood * FIGHT.badBlood, 0, 'Bad blood', events);
+  if (f.relics && !f.outcome) {
+    afterPlay(f, events);
+    if (hasRelic(f, 'bent-nail') && relicTick(f, 'bent-nail', RELIC_N.nail)) { f.nerve++; ding('bent-nail', events); events.push({ t: 'buff', what: 'nerve', n: 1 }); }
+    if (hasRelic(f, 'dice') && isHit(f.played.filter((p) => p.fromHand).at(-1)?.type ?? 'calm') && f.played.filter((p) => p.fromHand && isHit(p.type)).length === RELIC_N.dice) { f.edge++; ding('dice', events); events.push({ t: 'buff', what: 'edge', n: 1 }); }
+    if (hasRelic(f, 'handcuffs') && f.played.filter((p) => p.fromHand).at(-1)?.type === 'evidence') { f.calm += RELIC_N.keyCalm; ding('handcuffs', events); events.push({ t: 'calm', n: RELIC_N.keyCalm, total: f.calm }); }
+    ashtray(f, events);
+  }
   if (f.cat && f.catPaw === card.uid && !f.outcome) { // the black cat pays for following its paw
     f.catPaw = undefined; f.nerve += CAT.pawNerve;
     events.push({ t: 'cat', text: CAT_PAID, paid: true }, { t: 'buff', what: 'nerve', n: CAT.pawNerve });
@@ -886,6 +980,18 @@ export function stepFight(fight: Fight, action: FightAction): Step<Fight> {
   if (hasFlag(f, 'momentum') && !f.outcome) { const k = counter(f, 'cardsPlayed'); if (k > 0 && k % 4 === 0) { const n = flagTotal(f, 'momentum'); f.nerve += n; events.push({ t: 'buff', what: 'nerve', n }); } }
   settle(f, events);
   return { state: f, events };
+}
+
+/** The exhibits that watch what you play. */
+function afterPlay(f: Fight, events: Event[]): void {
+  const mine = fromHand(f), last = mine.at(-1);
+  if (!last) return;
+  if (last.cost === 0 && last.type !== 'wound' && hasRelic(f, 'mint-tin')) relicCalm(f, 'mint-tin', RELIC_N.mint, events);
+  if (isHit(last.type) && hasRelic(f, 'revolver-cylinder') && relicTick(f, 'revolver-cylinder', RELIC_N.cylinder)) relicAll(f, 'revolver-cylinder', RELIC_N.cylinderHit, events);
+  if (mine.length % RELIC_N.dominoCards === 0 && hasRelic(f, 'domino')) relicAll(f, 'domino', RELIC_N.domino, events);
+  if (last.type === 'evidence' && hasRelic(f, 'black-ledger')) { f.ledger = true; ding('black-ledger', events); }
+  if (mine.length === RELIC_N.typeCards && hasRelic(f, 'typewriter')) { ding('typewriter', events); drawCards(f, 1, events); }
+  if (hasRelic(f, 'guitar') && !f.guitarDone && new Set(mine.map((p) => p.type)).size >= RELIC_N.kinds) { f.guitarDone = true; ding('guitar', events); drawCards(f, RELIC_N.kindsDraw, events); }
 }
 
 // ---------- playing cards ----------
@@ -911,6 +1017,8 @@ interface Ctx {
   face?: Face;
   turned?: boolean;
   fx?: Effect[];
+  /** The matchbox: this play hits twice as hard. */
+  matchbox?: boolean;
   /** John: this card ignores Nobody believes a drunk. */
   believed?: boolean;
 }
@@ -932,7 +1040,8 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
   const pc = faceInst(card, face);
   const r = resolveInst(pc);
-  const cost = cardCost(f, card, face);
+  const [cost, freeBy] = relicCost(f, card, face);
+  if (freeBy) relicUse(f, freeBy, events);
   const x = cost === 'X' ? Math.max(0, Math.min(action.x ?? f.nerve, f.nerve)) : 0;
   const paid = cost === 'X' ? x : cost;
   f.nerve -= paid;
@@ -988,7 +1097,9 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     return;
   }
 
-  if (r.def.timeCost) { lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events); fire(f, 'selfHurt', events); }
+  const glove = !!r.def.dirty && gloveOn(f);
+  if (glove) { f.gloveUsed = true; ding('black-glove', events); }
+  if (r.def.timeCost && !glove) { lose(f, r.def.timeCost, 0, `${r.def.name}'s cost`, events); fire(f, 'selfHurt', events); }
   // Dirty prices (Dec 18): the shakes cost Nerve next turn; Heat goes on the night's meter (0-5 for Kessler, so it counts double here).
   if (r.def.shakes) { f.nerveNext = (f.nerveNext ?? 0) - r.def.shakes; events.push({ t: 'shakes', n: r.def.shakes, why: r.def.name }); }
   if (r.def.heatCost) { f.heat += r.def.heatCost * (!f.hero || f.hero === 'kessler' ? 2 : 1); events.push({ t: 'heat', n: r.def.heatCost, why: r.def.name }); }
@@ -1005,11 +1116,20 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     const rs = resolveInst(side);
     type = typeIn(rs.def, f.table && rs.def.side === 'street' ? 'street' : f.kind);
     const firstFromHand = !f.played.some((p) => p.fromHand);
+    const matchbox = isHit(type) && hasRelic(f, 'matchbox') && relicTick(f, 'matchbox', RELIC_N.matchbox);
+    if (matchbox) ding('matchbox', events);
+    const bullet = isHit(type) && relicFresh(f, 'spent-bullet') ? RELIC_N.bullet : 0;
+    if (bullet) relicUse(f, 'spent-bullet', events);
+    const ledger = isHit(type) && f.ledger ? RELIC_N.ledger : 0;
+    if (ledger) { f.ledger = false; ding('black-ledger', events); }
+    const spike = isHit(type) && hasRelic(f, 'paper-spike') && paid >= RELIC_N.spikeCost ? RELIC_N.spike : 0;
+    if (spike) ding('paper-spike', events);
     const rec: Played = { uid: card.uid, id: side.id, up: rs.up, cost: paid, x, target: target?.key ?? -1, fromHand: true, type };
     f.played.push(rec);
     const ghost: Ghost = { id: side.id, up: rs.up, x, target: rec.target };
 
     if (firstFromHand && hasFlag(f, 'secondTake')) queueGhost(f, ghost, events);
+    if (isHit(type) && relicFresh(f, 'hand-mirror')) { relicUse(f, 'hand-mirror', events); queueGhost(f, ghost, events); }
     const want = f.echoNextOfType.indexOf(type);
     if (want >= 0) { f.echoNextOfType.splice(want, 1); queueGhost(f, ghost, events); }
 
@@ -1018,7 +1138,7 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     const swapFx = f.swapped?.includes(card.uid) ? swapNumbers(card, rs.def.face!) : undefined;
     const believed = !!rs.kw.believed || (f.hero === 'john' && !!f.believeNext);
     if (f.hero === 'john') f.believeNext = false;
-    const ctx = (ghost: boolean, depth: number): Ctx => ({ card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: ghost ? 0 : boost, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
+    const ctx = (ghost: boolean, depth: number): Ctx => ({ ...(matchbox && !ghost ? { matchbox } : {}), card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: ghost ? 0 : boost + bullet + ledger + spike, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
     runCard(f, ctx(false, 0), events);
     if (dbl && type !== 'habit' && f.doubleNext && !f.outcome) {
       f.doubleNext--;
@@ -1284,6 +1404,7 @@ function replay(f: Fight, g: Ghost, events: Event[], depth = 0): void {
   events.push({ t: 'echo', id: g.id, when: 'replayed' }, { t: 'play', uid: -1, id: g.id, up: g.up, cost: 0, ghost: true });
   f.played.push({ uid: -1, id: g.id, up: g.up, cost: 0, x: g.x, target: target?.key ?? -1, fromHand: false, type });
   fire(f, 'echo', events);
+  if (hasRelic(f, 'film-can')) relicCalm(f, 'film-can', RELIC_N.can, events);
   runCard(f, { card: { id: g.id, up: g.up, uid: -1 }, type, dirty: !!r.def.dirty, ghost: true, x: g.x, target, strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth }, events);
 }
 
@@ -1295,7 +1416,8 @@ function queueGhost(f: Fight, g: Ghost, events: Event[]): void {
 function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
   const r = resolve(ctx.card.id, ctx.card.up);
   if (ctx.dirty) {
-    const n = (r.def.dirty ?? 0) * (ctx.target?.traits.includes('doubleGuilt') || alive(f).some((e) => e.traits.includes('doubleGuilt')) ? 2 : 1);
+    const n = (r.def.dirty ?? 0) * (ctx.target?.traits.includes('doubleGuilt') || alive(f).some((e) => e.traits.includes('doubleGuilt')) ? 2 : 1) - (hasRelic(f, 'chapel-cross') ? RELIC_N.cross : 0);
+    if (hasRelic(f, 'chapel-cross')) ding('chapel-cross', events);
     f.guilt += n;
     events.push({ t: 'guilt', n, why: r.def.name });
     f.sinned = true;
@@ -1381,7 +1503,10 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'calm': {
-        const n = solarize(num(e.n), ctx) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        let n = solarize(num(e.n), ctx) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0) + (ctx.type === 'calm' && ctx.card.uid !== -2 ? f.cool : 0);
+        // The straight razor's catch: his Calm cards give less.
+        if (ctx.type === 'calm' && hasRelic(f, 'straight-razor')) n = Math.max(0, n - RELIC_N.razorCalm);
+        if (ctx.type === 'calm' && !ctx.ghost && relicFresh(f, 'shot-glass')) { relicUse(f, 'shot-glass', events); n += RELIC_N.shot; }
         // In negative (Dec 19): Calm hits instead, the same number, on the target (or the first one standing).
         if (f.negative) { const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]; if (t) hurt(f, t, n, events); break; }
         if (f.noCalmTurn === f.turn) { events.push({ t: 'note', text: 'Chin out: no Calm this turn.' }); break; }
@@ -1577,8 +1702,10 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       }
       case 'status': {
         for (const t of e.all ? alive(f) : ctx.target && !ctx.target.gone ? [ctx.target] : []) {
-          t.statuses[e.s] += num(e.n);
+          t.statuses[e.s] += num(e.n) + (hasRelic(f, 'ether') ? RELIC_N.ether : 0);
+          if (hasRelic(f, 'ether')) ding('ether', events);
           events.push({ t: 'status', enemy: t.key, s: e.s, turns: t.statuses[e.s] });
+          if (hasRelic(f, 'firecracker')) { ding('firecracker', events); hurt(f, t, RELIC_N.cracker, events); }
         }
         break;
       }
@@ -1588,6 +1715,46 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           events.push({ t: 'crack', enemy: t.key, now: t.cracking });
         }
         break;
+      // ---- Slay the Spire style cards (Dec 22) ----
+      case 'copySelf': {
+        const c: CardInst = { uid: f.nextUid++, id: ctx.card.id, temp: true, ...(ctx.card.up ? { up: true } : {}) };
+        f.discard.push(c);
+        events.push({ t: 'add', id: c.id, to: 'discard' });
+        break;
+      }
+      case 'grow': case 'growAll': {
+        const key = e.k === 'growAll' ? ctx.card.id : `u${ctx.card.uid}`;
+        if (e.k === 'grow' && ctx.card.uid < 0) break; // an echo is no copy of its own
+        (f.grown ??= {})[key] = (f.grown[key] ?? 0) + num(e.n);
+        break;
+      }
+      case 'growNight': {
+        if (ctx.card.uid < 0) break;
+        (f.notched ??= {})[ctx.card.uid] = (f.notched[ctx.card.uid] ?? 0) + num(e.n);
+        events.push({ t: 'note', text: `One more notch: ${resolve(ctx.card.id).def.name} deals +${num(e.n)} for the rest of the night.` });
+        break;
+      }
+      case 'doubleCrack':
+        if (ctx.target?.cracking && !ctx.target.gone) { ctx.target.cracking *= 2; events.push({ t: 'crack', enemy: ctx.target.key, now: ctx.target.cracking }); }
+        break;
+      case 'crackNow': if (ctx.target) crackTick(f, ctx.target, events, true); break;
+      case 'burnHand': {
+        const out = f.hand;
+        f.hand = [];
+        for (const c of out) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: resolve(ctx.card.id).def.name }); }
+        run(f, out.map(() => ({ k: 'dmg' as const, n: num(e.n) })), ctx, events);
+        break;
+      }
+      case 'freeRandom': {
+        const can = f.hand.filter((c) => { const k = cardCost(f, c); return k !== 'X' && k > 0; });
+        if (!can.length) break;
+        const [i, rng] = nextInt(f.rng, 0, can.length - 1);
+        f.rng = rng;
+        can[i]!.free = true;
+        events.push({ t: 'note', text: `${resolveInst(can[i]!).def.name} costs 0 for the rest of this fight.` });
+        break;
+      }
+      case 'drip': for (const t of alive(f)) hurt(f, t, num(e.n), events); break;
       case 'edge': {
         const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0);
         if (n > 0) {
@@ -1772,9 +1939,14 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
   }
 }
 
+/** Every card that Burned since `at` in the event list sets off the habits that wait for one (Dec 22). */
+function fireBurns(f: Fight, events: Event[], at: number): void {
+  const n = events.slice(at).filter((e) => e.t === 'burn').length;
+  for (let i = 0; i < n; i++) fire(f, 'burn', events);
+}
 /** Habits that react to something happening. Their Calm gets no Cool: only Calm cards do. */
-function fire(f: Fight, on: Trigger, events: Event[], at?: Enemy): void {
-  for (const h of [...f.standing]) {
+function fire(f: Fight, on: Trigger, events: Event[], at?: Enemy, from: Fight['standing'] = f.standing): void {
+  for (const h of [...from]) {
     if (!('on' in h) || h.on !== on) continue;
     run(f, h.fx, { card: { id: h.from, up: false, uid: -2 }, type: 'habit', dirty: false, ghost: false, x: 0, target: at && !at.gone ? at : alive(f)[0], strikesBefore: f.strikesThisTurn, bonus: 0, picks: [], depth: 0 }, events);
   }
@@ -1834,6 +2006,14 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     // His strength, the other side of it (playtest round 3): across the table his lines land a quarter harder.
     if (line && f.kind === 'interrogation') n = Math.ceil(n * FIGHT.tableLines);
   }
+  if (f.relics) {
+    if (hasRelic(f, 'pipe-wrench') && Object.values(target.statuses).some((x) => x > 0)) n += RELIC_N.crowbar;
+    if (hasRelic(f, 'straight-razor') && isHit(ctx.type)) n += RELIC_N.razorHit;
+    if (hasRelic(f, 'safelight') && isHit(ctx.type) && ctx.card.up) n += RELIC_N.safelight;
+    if (hasRelic(f, 'adding-machine') && isHit(ctx.type)) n += Math.min(RELIC_N.addMax, Math.floor(f.cash / RELIC_N.addPer));
+    if (hasRelic(f, 'dagger') && target.hp >= target.maxHp && isHit(ctx.type)) n += RELIC_N.dagger;
+  }
+  if (ctx.matchbox) n *= 2;
   if (ctx.dirty && target.traits.includes('framed')) n = scale(n, FACES.framedMult);
   if (f.me?.off) n = scale(n, FIGHT.windedMult); // Off balance: he hits a quarter softer
   return Math.max(0, n);
@@ -1960,7 +2140,7 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
   if (e.traits.includes('coat')) {
     events.push({ t: 'note', text: 'The coat falls open. There are two of them in there.' });
     for (let i = 0; i < 2; i++) {
-      const b = buildEnemy('coat-half', f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
+      const b = buildEnemy('coat-half', f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects }, f.tough ?? 0);
       b.name = i ? 'The bottom half' : 'The top half';
       f.enemies.push(b);
       events.push({ t: 'joined', enemy: b.key, name: b.name });
@@ -1969,6 +2149,9 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
   }
   if (e.traits.includes('bounty') && heatNow(f) > 0) { f.heat -= FACES.bountyHeat; events.push({ t: 'heat', n: -FACES.bountyHeat, why: 'One less man looking for you' }); }
   if (e.traits.includes('preacher') && !f.sinned) { f.guilt -= FACES.cleanGuilt; events.push({ t: 'note', text: `${e.name} puts his hand on your hat. You feel lighter than you have in years.` }); }
+  if (hasRelic(f, 'toe-tag') && alive(f).length) relicCalm(f, 'toe-tag', RELIC_N.toeTag, events);
+  if (hasRelic(f, 'empty-bottle') && alive(f).length) { ding('empty-bottle', events); f.nerve++; events.push({ t: 'buff', what: 'nerve', n: 1 }); drawCards(f, 1, events); }
+  if (hasRelic(f, 'eight-ball') && alive(f).length) { ding('eight-ball', events); for (const g of alive(f)) hurt(f, g, RELIC_N.cueBall, events); }
   if (e.lifted) {
     f.cash += e.lifted;
     events.push({ t: 'cash', n: e.lifted, why: 'You got your cash back' });
@@ -2001,10 +2184,10 @@ function rattleCaught(f: Fight, e: Enemy, events: Event[]): void {
   events.push({ t: 'status', enemy: e.key, s: 'sweating', turns: e.statuses.sweating });
 }
 /** Dec 22: Cracking gives before he moves: straight off his Grit or Composure, past lies and Guard, then 1 less. */
-function crackTick(f: Fight, e: Enemy, events: Event[]): void {
-  if (!e.cracking) return;
+function crackTick(f: Fight, e: Enemy, events: Event[], keep = false): void {
+  if (!e.cracking || e.gone) return;
   const n = Math.min(e.cracking, e.hp);
-  e.hp -= n; e.cracking -= 1;
+  e.hp -= n; if (!keep) e.cracking -= 1; // Raw nerve sets it off early and leaves it as it was
   events.push({ t: 'dmg', enemy: e.key, n, blocked: 0, hp: e.hp }, { t: 'crack', enemy: e.key, now: e.cracking });
   shaken(f, e, n, events);
   if (e.hp <= 0) beat(f, e, events);
@@ -2031,6 +2214,9 @@ function catchLie(f: Fight, e: Enemy, tag: Tag, bonus: number, ctx: Ctx, events:
     events.push({ t: 'lie', enemy: e.key, what: 'torn', name: lie!.name, honest });
   }
   fire(f, 'lieCaught', events);
+  if (hasRelic(f, 'guest-book')) relicBuff(f, 'guest-book', 'nerve', RELIC_N.book, events);
+  if (hasRelic(f, 'evil-eye')) { ding('evil-eye', events); hurt(f, e, RELIC_N.eye, events); }
+  if (hasRelic(f, 'magnifying-glass')) { ding('magnifying-glass', events); drawCards(f, 1, events); }
   crack(f, e, events);
 }
 
@@ -2046,8 +2232,10 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
       if (!f.discard.length) break;
       const [mixed, rng] = shuffle(f.rng, f.discard);
       f.rng = rng; f.draw = mixed; f.discard = []; reshuffled = true;
+      if (hasRelic(f, 'film-spool')) { f.nerve++; ding('film-spool', events); events.push({ t: 'buff', what: 'nerve', n: 1 }); }
     }
     const c = f.draw.shift()!;
+    if (c.id === 'wound' && relicFresh(f, 'gauze')) { relicUse(f, 'gauze', events); f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'gauze' }); i--; continue; }
     // Ray: a two-sided card that was played comes back round showing the side for this kind of fight, as it did at the start
     // (round 3 playtest: after a shuffle his street sides were gone, every card came back badge side up on the street)
     if (f.hero === 'ray' && isTwo(c) && !c.turned && !c.showing) c.showing = f.kind === 'street' ? 's' : 'b';
@@ -2055,12 +2243,14 @@ function drawCards(f: Fight, n: number, events: Event[]): void {
     got.push(c.uid);
   }
   if (got.length || skipped) events.push({ t: 'draw', cards: got, ...(reshuffled ? { reshuffled } : {}), ...(skipped ? { skipped } : {}) });
+  for (const uid of got) if (['wound', 'doubt'].includes(CARDS[f.hand.find((c) => c.uid === uid)?.id ?? '']?.type ?? '')) fire(f, 'junk', events); // Used to it
   // A Regret costs minutes every time it is drawn.
   for (const uid of got) if (f.hand.find((c) => c.uid === uid)?.id === 'regret') lose(f, f.loop >= 5 ? FIGHT.regretMinutesLate : FIGHT.regretMinutes, 0, 'Regret', events);
 }
 
 function addWound(f: Fight, why: string, events: Event[], by?: Enemy): void {
   settleAccount(f, by, events);
+  if (relicFresh(f, 'sewing-kit')) { relicUse(f, 'sewing-kit', events); events.push({ t: 'note', text: 'The sewing kit: that Wound is stitched up on the spot.' }); return; }
   if (f.medal && !f.medalUsed) {
     f.medalUsed = true;
     events.push({ t: 'keepsake', id: 'st-michael' }, { t: 'note', text: "St. Michael: the first thing that should put him down doesn't." });
@@ -2072,19 +2262,57 @@ function addWound(f: Fight, why: string, events: Event[], by?: Enemy): void {
 
 /** Lose minutes. `prevented` is only for the log. This is the knockout count. */
 function lose(f: Fight, n: number, prevented: number, why: string, events: Event[], enemy?: number): void {
+  if (n > 0 && enemy !== undefined && hasRelic(f, 'wedding-ring') && !f.ringUsed && f.minutesLost + n >= FIGHT.knockoutAt) { // once a night
+    f.ringUsed = true; ding('wedding-ring', events);
+    events.push({ t: 'note', text: 'The wedding rings: that one should have put you down. It doesn’t.' });
+    prevented += n; n = 0;
+  }
+  if (n > 1 && enemy !== undefined && relicFresh(f, 'teddy-bear')) { relicUse(f, 'teddy-bear', events); const k = Math.ceil(n * RELIC_N.teddy); prevented += n - k; n = k; }
   if (n > 0) { f.minutesLost += n; f.elapsed += n; f.timesHurt = (f.timesHurt ?? 0) + 1; }
   events.push({ t: 'lost', n, prevented, why, ...(enemy === undefined ? {} : { enemy }) });
+  if (n > 0 && enemy !== undefined && hasRelic(f, 'dog-tag') && !f.dogTagUsed && f.minutesLost < FIGHT.knockoutAt) { f.dogTagUsed = true; ding('dog-tag', events); drawCards(f, RELIC_N.dogTagDraw, events); }
+  if (f.minutesLost >= RELIC_N.photoAt && f.minutesLost < FIGHT.knockoutAt && relicFresh(f, 'class-photo')) { (f.relicDone ??= []).push('class-photo'); relicBuff(f, 'class-photo', 'edge', RELIC_N.photoEdge, events); }
+  if (n > 0 && enemy !== undefined && hasRelic(f, 'mousetrap') && f.minutesLost < FIGHT.knockoutAt) { const by = enemyByKey(f, enemy); if (by && !by.gone) { ding('mousetrap', events); hurt(f, by, RELIC_N.trap, events); } }
 }
 
 // ---------- turns ----------
 
 function rollMoves(f: Fight, events: Event[]): void {
   const alone = alive(f).length === 1;
-  for (const e of alive(f)) f.rng = fillQueue(e, Math.max(1, e.seen), f.rng, alone, events);
+  for (const e of alive(f)) {
+    if (hasRelic(f, 'binoculars')) e.seen = Math.max(RELIC_N.seen, e.seen);
+    f.rng = fillQueue(e, Math.max(1, e.seen), f.rng, alone, events);
+  }
+}
+
+/** Nerve the exhibits add at the start of a turn. */
+function relicNerve(f: Fight, events: Event[]): number {
+  if (!f.relics) return 0;
+  let n = 0;
+  for (const id of ['blackthorn', 'dead-bulb', 'pill-bottle', 'gas-mask', 'padlock', 'skull']) if (hasRelic(f, id)) n += RELIC_N.bossNerve;
+  if (f.turn === 1 && hasRelic(f, 'cold-coffee')) { n += RELIC_N.coffee; ding('cold-coffee', events); }
+  if (f.kind === 'interrogation' && hasRelic(f, 'gavel')) n += RELIC_N.gavelNerve;
+  if (f.turn === 1 && hasRelic(f, 'scales')) n -= RELIC_N.scalesNerve;
+  if (f.turn === RELIC_N.potTurn && hasRelic(f, 'coffee-pot')) { n += RELIC_N.potNerve; ding('coffee-pot', events); }
+  if (hasRelic(f, 'hourglass') && relicTick(f, 'hourglass', RELIC_N.hourglass)) { n++; ding('hourglass', events); }
+  if (f.keptNerve) { n += f.keptNerve; ding('key-ring', events); }
+  f.keptNerve = 0;
+  return n;
+}
+/** Cards the exhibits add to the draw at the start of a turn. */
+function relicDraw(f: Fight, events: Event[]): number {
+  let n = 0;
+  if (f.turn === 1 && hasRelic(f, 'bus-ticket')) { n += RELIC_N.ticketDraw; ding('bus-ticket', events); }
+  if (f.emptyHand) { n += RELIC_N.candleDraw; ding('candle-end', events); }
+  if (f.turn % 2 === 0 && hasRelic(f, 'radio')) { n += RELIC_N.radioDraw; ding('radio', events); }
+  if (f.unhurt) { n += RELIC_N.smokes; ding('smokes', events); }
+  if (f.relics) { f.emptyHand = false; f.unhurt = false; }
+  return n;
 }
 
 function beginTurn(f: Fight, events: Event[]): void {
   f.turn++;
+  const calmWas = f.calm;
   // Pruitt's build (Dec 22): half of the Calm he didn't use is still there (all of it with Continuance).
   f.calm = f.hero === 'pruitt' ? (hasFlag(f, 'keepCalm') ? calmReal(f) : scale(calmReal(f), FIGHT.calmKept)) : 0;
   f.calmLoose = 0;
@@ -2094,6 +2322,10 @@ function beginTurn(f: Fight, events: Event[]): void {
   }
   if (f.hero === 'pruitt') f.calmKept = f.calm;
   if (f.hero === 'john') f.edgeTurn = 0;
+  if (f.turn > 1 && hasRelic(f, 'umbrella') && Math.min(RELIC_N.umbrella, calmWas) > f.calm) { f.calm = Math.min(RELIC_N.umbrella, calmWas); ding('umbrella', events); }
+  if (f.turn === 1 && hasRelic(f, 'cigar-tin')) { if (f.ambush) f.calm = calmWas; else { f.calm = RELIC_N.tinCalm; ding('cigar-tin', events); } } // in an ambush it was spent on their first hits
+  if (hasRelic(f, 'scales')) { f.calm += RELIC_N.scalesCalm; ding('scales', events); }
+  if (f.relics) { f.ledger = false; f.guitarDone = false; }
   f.played = [];
   f.strikesThisTurn = 0;
   f.discount = 0;
@@ -2106,7 +2338,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.dug = false;
   f.cluesThisTurn = 0;
   f.returned = {}; f.freeNow = []; f.cheaperNow = {}; f.returnBonus = {}; f.doubleNext = 0; f.strikeBoost = 0;
-  f.nerve = Math.max(0, f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0));
+  f.nerve = Math.max(0, f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0) + relicNerve(f, events));
   f.nerveNext = 0;
   if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
   if (f.hero === 'john') f.soberTurn = 0;
@@ -2119,7 +2351,7 @@ function beginTurn(f: Fight, events: Event[]): void {
 
   for (const [turn, id] of f.reinforce.filter(([t]) => t === f.turn)) {
     void turn;
-    const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
+    const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects }, f.tough ?? 0);
     f.enemies.push(e);
     events.push({ t: 'joined', enemy: e.key, name: e.name });
   }
@@ -2127,7 +2359,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (f.every && f.turn > 1 && f.turn % f.every[0] === 1 && f.enemies[0] && !f.enemies[0].gone) {
     const [, id, cap] = f.every;
     if (alive(f).filter((x) => x.def === id).length < cap) {
-      const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
+      const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects }, f.tough ?? 0);
       f.enemies.push(e);
       events.push({ t: 'joined', enemy: e.key, name: e.name });
     }
@@ -2138,7 +2370,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   // Turnover: last turn's cards come back showing their other side.
   for (const c of f.turnBack ?? []) { f.hand.push(c); events.push({ t: 'turned', uid: c.uid }); fire(f, 'turnover', events); }
   if (f.turnBack) f.turnBack = [];
-  drawCards(f, Math.max(0, f.drawPerTurn - (f.drawLess ?? 0)), events);
+  drawCards(f, Math.max(0, f.drawPerTurn - (f.drawLess ?? 0) + relicDraw(f, events)), events);
   f.drawLess = 0;
   syncFaces(f);
   if (f.hero === 'pruitt') pruittTurn(f, events);
@@ -2194,8 +2426,22 @@ function beginTurn(f: Fight, events: Event[]): void {
   const ghosts = f.ghosts;
   f.ghosts = [];
   for (const g of ghosts) replay(f, g, events);
+  if (f.turn === 1 && f.relics) {
+    if (hasRelic(f, 'dynamite')) { relicAll(f, 'dynamite', RELIC_N.dynamite, events); lose(f, RELIC_N.dynamiteMinutes, 0, 'The dynamite', events); }
+    const top = [...alive(f)].sort((a, b) => b.hp - a.hp)[0];
+    if (top && hasRelic(f, 'brick')) { ding('brick', events); hurt(f, top, RELIC_N.brick, events); }
+  }
+  if (f.turn === RELIC_N.recordTurn && hasRelic(f, 'gramophone')) {
+    ding('gramophone', events);
+    for (const e of alive(f)) { const k = e.pool === 'grit' ? 'winded' : 'flustered'; e.statuses[k] += RELIC_N.recordTurns; events.push({ t: 'status', enemy: e.key, s: k, turns: e.statuses[k] }); }
+  }
+  if (f.turn === RELIC_N.clockTurn && hasRelic(f, 'alarm-clock')) { f.edge += RELIC_N.clockEdge; ding('alarm-clock', events); events.push({ t: 'buff', what: 'edge', n: RELIC_N.clockEdge }); }
+  if (hasRelic(f, 'phone-cord') && relicTurn(f)) { ding('phone-cord', events); for (const e of alive(f)) hurt(f, e, RELIC_N.cordHit, events); }
   settle(f, events);
 }
+
+/** The telephone cord's turn: 3, 6, 9... */
+const relicTurn = (f: Fight): boolean => f.turn % RELIC_N.cordTurns === 0;
 
 /** Pruitt at the start of a turn: the ring's Foundation, a line that comes back, a uniform turning up. */
 function pruittTurn(f: Fight, events: Event[]): void {
@@ -2349,6 +2595,11 @@ function catWalk(f: Fight): void {
 
 function endTurn(f: Fight, events: Event[]): void {
   f.catPaw = undefined; // the paw only counts the turn it was put down
+  if (hasRelic(f, 'key-ring')) f.keptNerve = Math.min(RELIC_N.keys, Math.max(0, f.nerve));
+  if (hasRelic(f, 'candle-end')) f.emptyHand = !f.hand.length;
+  if (hasRelic(f, 'bucket') && f.hand.length) { relicAll(f, 'bucket', RELIC_N.bucket * f.hand.length, events); if (settle(f, events)) return; }
+  const sweat = f.hand.filter((c) => c.id === 'cold-sweat').length;
+  if (sweat) { lose(f, sweat * FIGHT.coldSweat, 0, 'Cold sweat', events); if (settle(f, events)) return; }
   syncFaces(f);
   if (f.hero === 'john' && f.kind === 'interrogation' && (f.stance === 'sit' || f.stance === 'stand')) addDrink(f, f.stance === 'sit' ? 1 : -1, events); // Slump / Straighten up
   fire(f, 'turnEnd', events);
@@ -2397,12 +2648,18 @@ function endTurn(f: Fight, events: Event[]): void {
     const kw = resolveInst(faceInst(c)).kw;
     delete c.locked;
     if (kw.fades || c.fades) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
+    else if (hasRelic(f, 'binder-clip') && resolveInst(faceInst(c)).def.type === 'evidence') keep.push(c);
     else if (kw.hold) { c.held = (c.held ?? 0) + 1; keep.push(c); }
     else { f.discard.push(c); gone.push(c.uid); }
   }
   f.hand = keep;
   if (gone.length) events.push({ t: 'discard', uids: gone, why: 'end of turn' });
 
+  if (f.relics) {
+    ashtray(f, events); // the cards that Faded
+    if (hasRelic(f, 'chess-knight') && !fromHand.some((p) => isHit(p.type))) { f.nerveNext = (f.nerveNext ?? 0) + 1; ding('chess-knight', events); }
+    if (alive(f).length && calmAtEnd(f) > f.calm) { if (paperOn(f)) ding('rolled-newspaper', events); if (corkOn(f)) ding('corkscrew', events); f.calm = calmAtEnd(f); events.push({ t: 'calm', n: f.calm, total: f.calm }); }
+  }
   f.elapsed += FIGHT.turnMinutes; // the clock between turns: not part of the knockout count
   if (settle(f, events)) return;
   const lostBefore = f.minutesLost;
@@ -2418,6 +2675,7 @@ function endTurn(f: Fight, events: Event[]): void {
     events.push({ t: 'sat', enemy: e.key }, { t: 'say', who: e.def, text: 'I don’t even want to hit you any more. Sit down. Nobody ever let me finish.' });
   }
   if (settle(f, events)) return;
+  if (hasRelic(f, 'smokes')) f.unhurt = f.minutesLost === lostBefore;
   beginTurn(f, events);
 }
 
@@ -2507,7 +2765,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         if (f.me?.rattled && !toWard) n = scale(n, FIGHT.dazedMult);
-        if (!toWard) n = taken(f, e, n);
+        if (!toWard) n = relicHit(f, taken(f, e, n)); // then the belt and the horseshoe
         if (f.moveHalf) n = Math.floor(n / 2);
         if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
         const swings = (x.times ?? 1) * seenAs(f, e);
@@ -2570,7 +2828,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'run': e.gone = 'fled'; f.rewardLost = true; events.push({ t: 'fled', enemy: e.key }); break;
       case 'heat': f.heat += x.n; events.push({ t: 'heat', n: x.n, why: m.name }); break;
       case 'backup': {
-        const b = buildEnemy(x.enemy, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
+        const b = buildEnemy(x.enemy, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects }, f.tough ?? 0);
         f.enemies.push(b);
         events.push({ t: 'joined', enemy: b.key, name: b.name });
         break;

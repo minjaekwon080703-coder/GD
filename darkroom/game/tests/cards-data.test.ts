@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_CARDS, CARDS, REWARD_POOL, STARTING_DECK } from '../src/data/cards';
+import { ALL_CARDS, CARDS, RETIRED, REWARD_POOL, SPIRE_CARDS, STARTING_DECK } from '../src/data/cards';
 import { resolve } from '../src/engine/cards';
 
 // Card pool.md's 81; the 12 combo cards (Dec 11, 2026, family 'returns') are checked on their own below.
-const BASE = REWARD_POOL.filter((c) => c.family !== 'returns');
+// So are the Slay the Spire style cards (Dec 22, 2026), which pushed 7 of the 81 out of the pool.
+const BASE = REWARD_POOL.filter((c) => c.family !== 'returns' && !SPIRE_CARDS.includes(c)).concat([...RETIRED].map((id) => CARDS[id]!));
 const count = (fn: (c: (typeof REWARD_POOL)[number]) => boolean) => BASE.filter(fn).length;
 
 describe('the card pool as data', () => {
   it('has 81 reward cards: 33 street, 27 interrogation, 21 both', () => {
     expect(BASE.length).toBe(81);
-    expect(REWARD_POOL.length).toBe(81 + 12);
+    expect(REWARD_POOL.length).toBe(81 + 12 - RETIRED.size + SPIRE_CARDS.length);
+    expect(SPIRE_CARDS.length).toBe(23);
     expect(count((c) => c.side === 'street')).toBe(33);
     expect(count((c) => c.side === 'interrogation')).toBe(27);
     expect(count((c) => c.side === 'both')).toBe(21);

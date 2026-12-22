@@ -216,6 +216,7 @@ button:focus-visible { outline: 2px solid #b4b4b4; outline-offset: 3px; }
 /* a Wound: a flat torn scrap, ripped across, the photo blown out, red scraps stuck on */
 .cd-wound .cd-pic { background: #b3b3b3; }
 .cd-wound .cd-pic::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 40% 45%, rgba(180,180,180,.9), rgba(150,150,150,0) 70%); }
+.cd-wound .cd-pic:has(img.ph)::after { display: none; } /* the bad cards from exhibits have a picture */
 .cd-rip { position: absolute; left: -4px; right: -4px; top: 126px; height: 20px; background: #0d0d0d; transform: rotate(-9deg);
   clip-path: polygon(0 46%, 6% 30%, 11% 52%, 17% 22%, 24% 48%, 30% 28%, 37% 55%, 44% 30%, 51% 50%, 58% 24%, 65% 52%, 72% 32%, 79% 56%, 86% 30%, 93% 50%, 100% 34%, 100% 62%, 94% 78%, 87% 58%, 80% 82%, 73% 60%, 66% 80%, 59% 54%, 52% 78%, 45% 58%, 38% 84%, 31% 56%, 24% 76%, 17% 52%, 11% 80%, 5% 58%, 0 72%); }
 .cd-scr { position: absolute; background: var(--red-deep); box-shadow: 0 1px 1px rgba(0,0,0,.6); clip-path: polygon(8% 10%, 50% 16%, 92% 6%, 96% 50%, 92% 82%, 50% 94%, 8% 90%, 3% 50%); }

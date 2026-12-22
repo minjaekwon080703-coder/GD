@@ -1,6 +1,8 @@
 // Dawn, the loop reset and the voice's 10:00 call (board: Screen-dawn-and-call).
 // One sequence on black card: 6:00, the rewind reel, the loop title card, the call. Then the night map.
 // The voice's words are from Writing.md (Start-of-loop call).
+import { RELIC } from '../../data/relics';
+import { EXHIBIT_ART } from '../exhibits';
 import { lifeOn } from '../../engine/night';
 import { PAPER, PAPER_LOOP } from '../../data/crosslinks';
 import { KEEPSAKE, NIGHT, STOP_NAME } from '../../data/night';
@@ -271,7 +273,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
   // Dec 18: Kessler's keepsakes stay with him, so the lighter no longer burns under LOST; they show under KEPT instead.
   const coat = d.ph === 'title' && keepsKeepsakes(n.run);
   if (coat) html = html.replace('[DECK] [CASH] [KEEPSAKES] [HEAT]', '[DECK] [CASH] [HEAT]').replace(`<div class="ash burn" style="left: 580px;`, `<div class="ash burn" style="display: none; left: 580px;`);
-  return html + more + (d.ph === 'keep' ? keepHtml(n, d.keepSel) : d.ph === 'title' ? keptCardHtml(n) + (coat ? coatHtml(n) : '') : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
+  return html + more + (d.ph === 'keep' ? keepHtml(n, d.keepSel) : d.ph === 'title' ? keptCardHtml(n) + (coat ? coatHtml(n) + exhibitsKeptHtml(n) : '') : d.ph === 'call' && d.boon?.picking ? leaveHtml() : '');
 }
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
@@ -307,6 +309,15 @@ function coatHtml(n: Night): string {
         : `<div style="width:58px;padding:4px 3px;background:#a4a4a4;font-family:'Top Secret',monospace;font-size:10px;line-height:11px;color:#151515;text-align:center">${esc(keepName(k))}</div>`) + '</div>';
   });
   return h + `<div style="position:absolute;left:1092px;top:316px;animation:fadein--dawn .5s .9s both"><span style="font-family:'Top Secret','Courier New',monospace;font-size:16px;color:#e0e0e0;display:inline-block;transform:rotate(-2deg);white-space:nowrap">[${ks.length} KEEPSAKE${ks.length === 1 ? '' : 'S'}]</span></div></div>`;
+}
+
+/** The exhibits stay too (Dec 22): laid out in a row under the rest, all of them, with how many there are. */
+function exhibitsKeptHtml(n: Night): string {
+  const ids = [...(n.relics ?? [])];
+  if (!ids.length) return '';
+  const w = ids.length <= 14 ? 50 : ids.length <= 24 ? 38 : 28;
+  return '<div class="ex-kept">' + ids.map((id, i) => `<img src="${EXHIBIT_ART[id] ?? ''}" alt="${esc(RELIC[id]?.name ?? id)}" style="width:${w}px;height:${w}px;rotate:${[-6, 4, -2, 7, -4][i % 5]}deg;animation-delay:${(0.9 + i * 0.05).toFixed(2)}s">`).join('') +
+    `<b>[${ids.length} EXHIBIT${ids.length === 1 ? '' : 'S'}, ALL KEPT]</b></div>`;
 }
 
 /** Can anything come back from tonight? (The dead night's card: Gameplay.md.) */
