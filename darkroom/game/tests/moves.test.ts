@@ -5,7 +5,7 @@ import { CARDS } from '../src/data/cards';
 import { ENCOUNTERS, ENEMIES } from '../src/data/enemies';
 import { cardHurt, cardMove, habitsOf, oppAnim } from '../src/ui/art';
 import { isMove, MOVES } from '../src/ui/moves';
-import { cardGesture, gestureHurt, gestureLand } from '../src/ui/show';
+import { cardGesture, gestureHands, gestureHurt, gestureLand } from '../src/ui/show';
 import type { Enemy } from '../src/engine/types';
 
 const foe = (id: string): Enemy => ({ def: id, puppet: ENEMIES[id]!.puppet, key: 1, n: 0 }) as unknown as Enemy;
@@ -40,5 +40,9 @@ describe('distinct moves', () => {
       const g = cardGesture(id);
       if (g) expect(gestureLand(g), id).toBeGreaterThan(400);
     }
+  });
+  it('a gesture made with a hand borrows it from the cards, so he never shows three', () => {
+    for (const g of ['point', 'slam', 'grab', 'hold', 'slide', 'show', 'lamp', 'tap', 'smoke', 'grill', 'envelope', 'bills', 'clear'] as const) expect(gestureHands(g), g).toHaveLength(1);
+    for (const g of ['fists', 'caught'] as const) expect(gestureHands(g), g).toEqual(['l', 'r']);
   });
 });

@@ -66,3 +66,5 @@
 .fpg-clear .fpg-print { left: calc(380px + var(--i) * 110px); top: calc(430px + var(--i) * 8px); width: 130px; height: 98px; animation: fpg-clear 1.5s ease-in both; animation-delay: calc(var(--i) * .035s); }
 .fpg-clear .cup { background: none; box-shadow: none; padding: 0; height: 90px; } .fpg-clear .cup img { object-fit: contain; }
 @keyframes fpg-clear { 0% { opacity: 0; } 12%, 30% { opacity: 1; translate: 0 0; rotate: calc(var(--i) * 9deg - 14deg); } 100% { opacity: 1; translate: calc(560px + var(--i) * 60px) calc(-240px + var(--i) * 90px); rotate: calc(380deg + var(--i) * 90deg); } }
+/* the hand that does the gesture lets go of his cards, and takes hold again after */
+.fp:has(.fpg.uses-l) .fp-hand.fp-l, .fp:has(.fpg.uses-r) .fp-hand.fp-r { translate: 0 360px; transition-duration: .22s; }

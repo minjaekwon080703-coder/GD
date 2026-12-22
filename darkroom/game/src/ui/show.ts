@@ -107,6 +107,9 @@ const KEY_CARDS: Record<string, Gesture> = {
   dossier: 'file', 'airtight-case': 'file', 'let-him-talk': 'back',
 };
 export const cardGesture = (id: string): Gesture | null => KEY_CARDS[id] ?? null;
+/** Which of the hands holding his cards does the gesture: it lets go of the fan until it is done, so he never shows three. */
+const USES: Partial<Record<Gesture, 'l' | 'r' | 'l r'>> = { point: 'r', slam: 'r', grab: 'r', hold: 'r', slide: 'r', show: 'r', lamp: 'r', tap: 'r', smoke: 'r', grill: 'r', envelope: 'r', bills: 'r', clear: 'l', fists: 'l r', caught: 'l r' };
+export const gestureHands = (g: Gesture): string[] => USES[g]?.split(' ') ?? [];
 /** When a key gesture's blow lands, in ms from the start of the card's move (the hand comes up 420 ms in). */
 const LAND: Partial<Record<Gesture, number>> = { stare: 1150, lamp: 1000, fists: 900, tap: 950, smoke: 1000, grill: 780, caught: 880, fan: 1050, envelope: 1000, bills: 1000, clear: 1050, stack: 1350, cuffs: 950, matchbook: 1050, file: 920, back: 900, slam: 880, grab: 820 };
 export const gestureLand = (g: Gesture): number | null => LAND[g] ?? null;
@@ -141,7 +144,7 @@ const PRINTS = ['game/cards/photo-pier.webp', 'game/cards/photo-two-men.webp', '
 export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: number, y: number, art: string | null, she: boolean): void {
   const him = she ? 'HER' : 'HIM';
   const el = document.createElement('div');
-  el.className = `fpg fpg-${g}${lessMotion(stage) ? ' still' : ''}`;
+  el.className = `fpg fpg-${g}${lessMotion(stage) ? ' still' : gestureHands(g).map((h) => ` uses-${h}`).join('')}`;
   // the hand starts below the screen's foot, under the cards, and reaches up toward the suspect's face
   const ang = Math.atan2(x - 640, 720 - y) * (180 / Math.PI) * 0.55;
   el.style.cssText = `--tx:${Math.round(x)}px;--ty:${Math.round(y)}px;--ang:${ang.toFixed(1)}deg`;
