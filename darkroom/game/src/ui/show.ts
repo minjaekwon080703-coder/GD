@@ -12,7 +12,7 @@ const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 const lessMotion = (stage: HTMLElement): boolean => stage.classList.contains('less-motion');
 const noShake = (stage: HTMLElement): boolean => stage.classList.contains('no-shake');
 
-function shake(stage: HTMLElement, cls = 'sh-hard'): void {
+export function shake(stage: HTMLElement, cls = 'sh-hard'): void {
   if (noShake(stage) || lessMotion(stage)) return;
   const set = stage.querySelector<HTMLElement>('#set');
   for (const el of [set, stage.querySelector<HTMLElement>('#hud')]) {
@@ -74,7 +74,8 @@ function schedule(stage: HTMLElement, wait: number): void {
 }
 
 // ------------------------------------------------------------ his hand across the table
-export type Gesture = 'point' | 'slam' | 'slide' | 'hold' | 'grab' | 'show';
+export type Gesture = 'point' | 'slam' | 'slide' | 'hold' | 'grab' | 'show'
+  | 'stare' | 'lamp' | 'fists' | 'tap' | 'smoke' | 'grill' | 'caught' | 'fan' | 'envelope' | 'bills' | 'clear' | 'stack' | 'cuffs' | 'matchbook' | 'file' | 'back';
 const CAPTION: Record<Gesture, (him: string) => string> = {
   point: (h) => `POINTS AT ${h}`,
   slam: () => 'SLAMS THE TABLE',
@@ -82,7 +83,48 @@ const CAPTION: Record<Gesture, (him: string) => string> = {
   hold: () => 'HOLDS UP A HAND',
   grab: (h) => `GRABS ${h === 'HER' ? 'HER' : 'HIS'} COLLAR`,
   show: (h) => `PUTS IT IN FRONT OF ${h}`,
+  stare: (h) => `STARES ${h} DOWN`,
+  lamp: (h) => `TURNS THE LAMP ON ${h}`,
+  fists: () => 'BOTH FISTS ON THE TABLE',
+  tap: () => 'TAPS THE TABLE',
+  smoke: (h) => `OFFERS ${h} A SMOKE`,
+  grill: () => 'AGAIN. AND AGAIN. AND AGAIN',
+  caught: (h) => `GOT ${h}`,
+  fan: () => 'LAYS THE PRINTS OUT',
+  envelope: () => 'FINDS SOMETHING IN HIS POCKET',
+  bills: () => 'SLIDES THE MONEY OVER',
+  clear: () => 'CLEARS THE TABLE',
+  stack: () => 'ONE PICTURE AFTER ANOTHER',
+  cuffs: () => 'DROPS THE CUFFS',
+  matchbook: () => 'SPINS THE MATCHES ACROSS',
+  file: () => 'DROPS THE FILE ON THE TABLE',
+  back: () => 'SITS BACK. GOES QUIET',
 };
+/** Kessler's key interrogation cards, each with a gesture of its own (Dec 22). Every other card keeps its kind's gesture. */
+const KEY_CARDS: Record<string, Gesture> = {
+  'cold-stare': 'stare', 'read-him': 'stare', 'bright-lamp': 'lamp', 'press-him': 'fists', 'spot-the-lie': 'tap', 'loose-thread': 'tap', 'off-the-record': 'smoke', 'cross-examine': 'grill',
+  'caught-you': 'caught', 'proof-sheet': 'fan', 'plant-evidence': 'envelope', bribe: 'bills', 'breaking-point': 'clear', 'the-whole-story': 'stack', 'frame-him': 'cuffs', matchbook: 'matchbook',
+  dossier: 'file', 'airtight-case': 'file', 'let-him-talk': 'back',
+};
+export const cardGesture = (id: string): Gesture | null => KEY_CARDS[id] ?? null;
+/** Which of the hands holding his cards does the gesture: it lets go of the fan until it is done, so he never shows three. */
+const USES: Partial<Record<Gesture, 'l' | 'r' | 'l r'>> = { point: 'r', slam: 'r', grab: 'r', hold: 'r', slide: 'r', show: 'r', lamp: 'r', tap: 'r', smoke: 'r', grill: 'r', envelope: 'r', bills: 'r', clear: 'l', fists: 'l r', caught: 'l r' };
+export const gestureHands = (g: Gesture): string[] => USES[g]?.split(' ') ?? [];
+/** When a key gesture's blow lands, in ms from the start of the card's move (the hand comes up 420 ms in). */
+const LAND: Partial<Record<Gesture, number>> = { stare: 1150, lamp: 1000, fists: 900, tap: 950, smoke: 1000, grill: 780, caught: 880, fan: 1050, envelope: 1000, bills: 1000, clear: 1050, stack: 1350, cuffs: 950, matchbook: 1050, file: 920, back: 900, slam: 880, grab: 820 };
+export const gestureLand = (g: Gesture): number | null => LAND[g] ?? null;
+/** How it takes the suspect: he jumps at a noise, turns from the light, or sinks. */
+const jump = { move: 't:hit-jump', ms: 960, land: 0 }, glare = { move: 't:hit-glare', ms: 1560, land: 0 }, sink = { move: 't:hit-sink', ms: 1560, land: 0 };
+const TAKES: Partial<Record<Gesture, typeof jump>> = { lamp: glare, fists: jump, caught: jump, clear: jump, cuffs: sink, file: jump, stack: sink, stare: sink };
+export const gestureHurt = (id: string): typeof jump | null => TAKES[KEY_CARDS[id]!] ?? null;
+/** Lean the whole picture toward the suspect's face, hold, and ease back. */
+function push(stage: HTMLElement, x: number, y: number, by: number, ms: number): void {
+  const set = stage.querySelector<HTMLElement>('#set');
+  if (!set || lessMotion(stage)) return;
+  // grow about his face: the shift keeps that point where it is
+  const to = { scale: String(by), translate: `${((640 - x) * (by - 1)).toFixed(1)}px ${((360 - y) * (by - 1)).toFixed(1)}px` }, rest = { scale: '1', translate: '0px 0px' };
+  set.animate([{ ...rest, offset: 0, easing: 'ease-in-out' }, { ...to, offset: 0.35 }, { ...to, offset: 0.7, easing: 'ease-in-out' }, { ...rest, offset: 1 }], { duration: ms });
+}
 /** Which gesture a played card's kind makes, across a table. */
 export function gestureOf(type: string, dirty: boolean): Gesture | null {
   if (dirty) return 'grab';
@@ -93,6 +135,8 @@ export function gestureOf(type: string, dirty: boolean): Gesture | null {
   if (type === 'calm' || type === 'habit' || type === 'objection') return 'hold';
   return null;
 }
+/** Prints of the case, for the cards that lay down more than one. */
+const PRINTS = ['game/cards/photo-pier.webp', 'game/cards/photo-two-men.webp', 'game/cards/photo-runner.webp', 'game/cards/photo-alley.webp', 'game/cards/photo-turned-away.webp'];
 /**
  * Play a gesture. x, y: the suspect's face on the stage (where the stamps land). art: the card's picture, for a slid photo.
  * she: the suspect is a woman (the caption says her, not him).
@@ -100,7 +144,7 @@ export function gestureOf(type: string, dirty: boolean): Gesture | null {
 export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: number, y: number, art: string | null, she: boolean): void {
   const him = she ? 'HER' : 'HIM';
   const el = document.createElement('div');
-  el.className = `fpg fpg-${g}${lessMotion(stage) ? ' still' : ''}`;
+  el.className = `fpg fpg-${g}${lessMotion(stage) ? ' still' : gestureHands(g).map((h) => ` uses-${h}`).join('')}`;
   // the hand starts below the screen's foot, under the cards, and reaches up toward the suspect's face
   const ang = Math.atan2(x - 640, 720 - y) * (180 / Math.PI) * 0.55;
   el.style.cssText = `--tx:${Math.round(x)}px;--ty:${Math.round(y)}px;--ang:${ang.toFixed(1)}deg`;
@@ -109,6 +153,21 @@ export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: nu
   else if (g === 'slam') h = '<img class="fpg-fist" src="game/kessler/fistF.webp" alt=""><i class="fpg-dust"></i>';
   else if (g === 'grab') h = '<img class="fpg-fist" src="game/kessler/jabF.webp" alt=""><i class="fpg-red"></i>';
   else if (g === 'hold') h = '<img class="fpg-open" src="game/kessler/handOpen.webp" alt="">';
+  else if (g === 'stare') h = '<i class="fpg-lid up"></i><i class="fpg-lid down"></i>';
+  else if (g === 'lamp') h = '<i class="fpg-beam"></i><img class="fpg-reach" src="game/kessler/handOpen.webp" alt="">';
+  else if (g === 'fists') h = '<img class="fpg-fist l" src="game/kessler/fistF.webp" alt=""><img class="fpg-fist r" src="game/kessler/fistF.webp" alt=""><i class="fpg-dust"></i>';
+  else if (g === 'tap') h = '<img class="fpg-finger" src="game/kessler/handPoint.webp" alt="">';
+  else if (g === 'grill') h = '<img class="fpg-hand" src="game/kessler/handPoint.webp" alt="">';
+  else if (g === 'caught') h = '<img class="fpg-fist" src="game/kessler/fistF.webp" alt=""><i class="fpg-dust"></i><img class="fpg-hand" src="game/kessler/handPoint.webp" alt="">';
+  else if (g === 'smoke') h = '<div class="fpg-thing smoke"><img src="game/kit/smokes.webp" alt=""></div><img class="fpg-push" src="game/kessler/handOpen.webp" alt="">';
+  else if (g === 'envelope') h = '<div class="fpg-thing envelope"><img src="game/kit/envelope.webp" alt=""></div><img class="fpg-push" src="game/kessler/handOpen.webp" alt=""><i class="fpg-red"></i>';
+  else if (g === 'bills') h = '<div class="fpg-thing bills"><img src="game/map/bills.webp" alt=""></div><img class="fpg-push" src="game/kessler/handOpen.webp" alt="">';
+  else if (g === 'matchbook') h = '<div class="fpg-thing matchbook"><img src="game/props/matchbox.webp" alt=""></div>';
+  else if (g === 'cuffs') h = '<div class="fpg-thing drop cuffs"><img src="game/props/cuffs.webp" alt=""></div><i class="fpg-dust"></i><i class="fpg-red"></i>';
+  else if (g === 'file') h = '<div class="fpg-thing drop file"><img src="game/kit/envelope.webp" alt=""></div><i class="fpg-dust"></i>';
+  else if (g === 'fan' || g === 'stack') h = PRINTS.slice(0, g === 'fan' ? 3 : 5).map((p, i) => `<div class="fpg-print n${i}"><img src="${p}" alt=""></div>`).join('');
+  else if (g === 'clear') h = '<img class="fpg-arm" src="game/kessler/handPoint.webp" alt="">' + PRINTS.slice(0, 4).map((p, i) => `<div class="fpg-print n${i}"><img src="${p}" alt=""></div>`).join('') + '<div class="fpg-print n4 cup"><img src="game/props/cup.webp" alt=""></div>';
+  else if (g === 'back') h = '';
   else h = `<div class="fpg-print">${art ? `<img src="${esc(art)}" alt="">` : '<img src="game/kit/envelope.webp" alt="">'}</div><img class="fpg-push" src="game/kessler/handOpen.webp" alt="">`;
   h += `<b class="fpg-cap">[${esc(CAPTION[g](him))}]</b>`;
   el.innerHTML = h;
@@ -117,7 +176,21 @@ export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: nu
   if (g === 'grab') window.setTimeout(() => { shake(stage, 'sh-hard'); audio.sfx('tear', { rate: 0.7 }); }, 380);
   if (g === 'slide' || g === 'show') audio.sfx('slide', { at: 0.15, rate: 0.85 });
   if (g === 'point') audio.sfx('steps', { vol: 0.3, rate: 1.6 });
-  window.setTimeout(() => el.remove(), g === 'slide' || g === 'show' ? 2300 : 1700);
+  const later = (ms: number, fn: () => void): void => { window.setTimeout(() => { if (el.isConnected) fn(); }, ms); };
+  const knock = (rate: number, vol: number): void => audio.sfx('stamp', { rate, vol });
+  if (g === 'stare') { push(stage, x, y, 1.13, 1900); audio.sfx('steps', { vol: 0.2, rate: 0.6 }); }
+  if (g === 'lamp') { push(stage, x, y, 1.04, 1700); later(560, () => audio.sfx('lighter', { rate: 0.7 })); }
+  if (g === 'fists') { push(stage, x, y, 1.09, 1700); later(430, () => { shake(stage, 'sh-table'); knock(0.5, 1); }); later(520, () => knock(0.55, 0.8)); }
+  if (g === 'tap') for (const t of [380, 560, 740]) later(t, () => knock(1.5, 0.45));
+  if (g === 'grill') { push(stage, x, y, 1.06, 1700); for (const t of [380, 610, 840]) later(t, () => knock(1.1, 0.5)); }
+  if (g === 'caught') { later(430, () => { shake(stage, 'sh-hard'); knock(0.55, 1); }); push(stage, x, y, 1.08, 1700); }
+  if (g === 'fan') for (const t of [150, 320, 490]) later(t, () => audio.sfx('draw', { rate: 0.9 }));
+  if (g === 'stack') for (const t of [200, 380, 560, 740, 920]) later(t, () => { shake(stage, 'sh-table'); knock(0.7, 0.8); });
+  if (g === 'clear') { push(stage, x, y, 1.07, 1700); later(520, () => { shake(stage, 'sh-hard'); audio.sfx('tear', { rate: 0.7 }); knock(0.5, 1); }); }
+  if (g === 'cuffs' || g === 'file') later(470, () => { shake(stage, 'sh-table'); knock(g === 'cuffs' ? 1.3 : 0.6, 0.9); });
+  if (g === 'smoke' || g === 'bills' || g === 'envelope' || g === 'matchbook') audio.sfx('slide', { at: 0.15, rate: 0.95 });
+  if (g === 'back') push(stage, 640, 360, 1.05, 2100);
+  window.setTimeout(() => el.remove(), ['slide', 'show', 'stare', 'smoke', 'bills', 'envelope', 'fan', 'stack', 'cuffs', 'file', 'matchbook'].includes(g) ? 2300 : 1700);
 }
 
 // ------------------------------------------------------------ the pub's card game

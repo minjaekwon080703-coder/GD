@@ -32,8 +32,9 @@ import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
 import { backHtml, frontHtml, laneNameHtml, placeArt, placeOf, testPlace, type Place } from './backdrops';
-import { ambushBanner, fpGesture, gestureOf, guiltLight, reelsHtml, watchSlip } from './show';
-import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim } from './art';
+import { fidget, isMove, playMove, stopMove, stride } from './moves';
+import { ambushBanner, cardGesture, fpGesture, gestureOf, gestureHurt, gestureLand, guiltLight, reelsHtml, watchSlip } from './show';
+import { backOf, boardOf, FEET, KESSLER, oppAnim, oppHurt, rigOf, slot, SPOT, type Anim, cardHurt, cardMove, habitsOf, KESSLER_BLOCK, KESSLER_HABITS, KESSLER_STAGGER } from './art';
 import { cardHtml, cardView, setCardHero } from './card';
 import { SIMPLE, plainWords } from '../data/simplify';
 import { dossierHtml, selectHtml } from './screens/select';
@@ -271,6 +272,14 @@ const heroNow = (f: Fight): 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' => f.
 /** The people across from you mutter while you take your time (playtest round 3): after 14 s with no input, then every 25-40 s. */
 let idleSince = performance.now(), idleNext = 0;
 for (const t of ['keydown', 'pointerdown', 'wheel'] as const) window.addEventListener(t, () => { idleSince = performance.now(); idleNext = 0; }, { passive: true, capture: true });
+// While you think, someone on stage does something small every few seconds (Dec 22): never during a turn or under a page.
+window.setInterval(() => {
+  const s = ui.sess, f = s?.fight;
+  if (!f || f.outcome || ui.screen !== 'fight' || ui.line || ui.lag || ui.overlay || ui.tut || !settings.motion || document.hidden || stage.classList.contains('less-motion') || Math.random() < 0.35) return;
+  const who = f.enemies.filter((e) => !e.gone).map((e) => ({ pz: setEl.querySelector<HTMLElement>(`.oslot[data-key="${e.key}"] .o-pz`)!, habits: habitsOf(e, f.kind), dir: -1 as const, gap: gapTo(e.key) }));
+  if (f.kind === 'street' && heroNow(f) === 'kessler') who.push({ pz: setEl.querySelector<HTMLElement>('#rig-k .pz')!, habits: KESSLER_HABITS, dir: 1 as never, gap: 0 });
+  fidget(stage, who.filter((w) => w.pz));
+}, 4200);
 window.setInterval(() => {
   const f = ui.screen === 'fight' && ui.sess && !ui.lag && !ui.overlay ? ui.sess.fight : null;
   if (!f || f.outcome) { idleSince = performance.now(); idleNext = 0; return; }
@@ -324,6 +333,7 @@ function syncOpps(f: Fight, V: View | null, walk: boolean): void {
     el.style.transform = `translateX(${p.dx}px) scale(${p.s})`;
     const gone = V ? V.en[e.key]?.gone : e.gone;
     const opp = el.firstElementChild as HTMLElement;
+    if (gone && !opp.classList.contains('down-fall') && !opp.classList.contains('down-walk') && !opp.classList.contains('down-slump')) { const pz = opp.querySelector('.o-pz'); if (pz) stopMove(pz); }
     const want = gone === 'fled' || (V ? V.over : f.outcome) === 'walked' ? 'down-walk' : gone === 'beaten' ? (f.kind === 'street' ? 'down-fall' : 'down-slump') : '';
     for (const c of ['down-walk', 'down-fall', 'down-slump']) opp.classList.toggle(c, c === want);
     opp.classList.toggle('phased', !!e.phased && !gone); // Dec 18: a boss in his second gear glows red
@@ -1376,18 +1386,29 @@ function restart(el: Element, cls: string, ms: number, key: string): void {
   const base = el.className.split(' ')[0]!;
   el.className = base;
   void (el as HTMLElement).offsetWidth; // lets the same move play twice in a row
-  el.className = `${base} ${cls}`;
+  el.className = `${base} ${cls}`.trim();
   moveTimers[key] = window.setTimeout(() => { el.className = base; }, ms);
 }
-function kplay(a: Anim, negative = false): void { // Kessler; negative = an echo, shown as a photo negative
-  const pz = setEl.querySelector('#rig-k .pz');
-  const cls = `${a.move}${negative ? ' neg' : ''}`.trim();
-  if (pz && cls) restart(pz, cls, a.ms, 'k');
+/** The stage pixels between Kessler's reach and one of them, for a move that steps in (0 across a table). */
+const KESSLER_X = 250;
+function gapTo(key: number | undefined): number {
+  const f = ui.sess?.fight;
+  if (!f || f.kind !== 'street') return 0;
+  const i = Math.max(0, f.enemies.findIndex((e) => e.key === key)), p = slot(i, f.enemies.length);
+  return FEET.x + p.dx - KESSLER_X - 115 - 62 * p.s;
+}
+function kplay(a: Anim, negative = false, at?: number): void { // Kessler; negative = an echo, shown as a photo negative; at = who it is for
+  const pz = setEl.querySelector<HTMLElement>('#rig-k .pz'), own = isMove(a.move);
+  const cls = `${own ? '' : a.move}${negative ? ' neg' : ''}`.trim();
+  if (pz && (cls || own)) restart(pz, cls, a.ms, 'k');
+  if (pz && settings.motion) { if (own) playMove(stage, pz, a.move, gapTo(at), 1); else stride(stage, pz, gapTo(at), 1, a.ms, a.land, a.go ?? 0); }
   if (negative) audio.sfx('slide', { reverse: true }); // an echo: the card's sound played backwards
 }
 function oplay(key: number, a: Anim): void { // an opponent
-  const pz = setEl.querySelector(`.oslot[data-key="${key}"] .o-pz`);
-  if (pz && a.move) restart(pz, a.move, a.ms, `o${key}`);
+  const pz = setEl.querySelector<HTMLElement>(`.oslot[data-key="${key}"] .o-pz`), own = isMove(a.move);
+  if (!pz || !a.move) return;
+  restart(pz, own ? '' : a.move, a.ms, `o${key}`);
+  if (own) playMove(stage, pz, a.move, gapTo(key), -1); else stride(stage, pz, gapTo(key), -1, a.ms, a.land, a.go ?? 0);
 }
 // The sweat bead: a lie told, and one paper bead slides down his temple. Nothing on screen names it (Dec 10, 2026).
 function sweat(key: number): void {
@@ -1522,6 +1543,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
   const steps: Step[] = [];
   const start = kind === 'play' ? 260 : 0; // a played card lifts first
   let last = start, actAt = start, landAt = start, hits = 0, kMove: Anim | null = null;
+  let playedId = ''; // the card the coming blows belong to
   let impact = 0, moveEnd = 0, endAt = -1, ghostGap = 0, cursor = start;
   const at = (t: number, fn: () => void) => { steps.push({ t: Math.max(0, Math.round(t)), fn, done: false }); last = Math.max(last, t); };
   const show = (t: number, change: Partial<View>, enemy?: [number, Partial<EnemyV>]) => {
@@ -1540,16 +1562,22 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     if (ev.t === 'echo') { if (ev.when === 'replayed') ghostGap = 450; }
     else if (ev.t === 'play') {
       const def = CARDS[ev.id]!;
-      kMove = def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)];
+      // Kessler's key cards have a move (or, across a table, a gesture) of their own (Dec 22)
+      const mine = heroNow(f) === 'kessler', gest = f.kind !== 'interrogation' ? null : (mine ? cardGesture(ev.id) : null) ?? gestureOf(typeIn(def, f.kind), !!def.dirty);
+      kMove = (mine && f.kind === 'street' ? cardMove(ev.id) : null) ?? (def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)]);
+      if (gest && !ev.ghost) kMove = { ...kMove, land: gestureLand(gest) ?? kMove.land };
+      playedId = mine ? ev.id : '';
       playedDirty = !!def.dirty; hurtSaid = false;
       actAt = ev.ghost ? Math.max(last, cursor) + (ghostGap || 450) : start;
+      if (!ev.ghost && f.kind === 'street' && isMove(kMove.move)) actAt += 360; // the played card is off the stage before he crosses it
       ghostGap = 0; hits = 0;
       landAt = actAt + kMove.land;
       const k = kMove, neg = !!ev.ghost || def.type === 'echo';
-      at(actAt, () => kplay(k, neg));
+      const goal = (targetOf(f) ?? f.enemies.find((e) => !e.gone) ?? f.enemies[0])?.key;
+      at(actAt, () => kplay(k, neg, goal));
       // first person across a table: his own hand shows what the card did (the person, Dec 18)
       if (f.kind === 'interrogation' && !ev.ghost) {
-        const g = gestureOf(typeIn(def, f.kind), !!def.dirty), foeKey = (targetOf(f) ?? f.enemies.find((e) => !e.gone))?.key;
+        const g = gest, foeKey = (targetOf(f) ?? f.enemies.find((e) => !e.gone))?.key;
         if (g && foeKey != null) {
           const [gx, gy] = stampAt(f, foeKey), art = cardView({ uid: 0, id: ev.id }, f).art ?? null, sheId = foe(foeKey)?.def ?? '';
           at(actAt + 420, () => fpGesture(fxEl, stage, g, gx, gy, art, SHE.has(sheId))); // once the played card has lifted away
@@ -1557,8 +1585,9 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       }
     } else if (ev.t === 'dmg') {
       const t = Math.max(landAt, cursor) + hits * 230, n = hits++, [x, y] = stampAt(f, ev.enemy), e = foe(ev.enemy);
+      const hurt = !playedId ? null : f.kind === 'street' ? cardHurt(playedId) : gestureHurt(playedId);
       at(t, () => {
-        if (ev.n > 0) { if (e) oplay(ev.enemy, oppHurt(e)); stamp(x + (n % 4) * 26, y + (n % 4) * 32, `[${ev.n}]`); }
+        if (ev.n > 0) { if (e) oplay(ev.enemy, hurt ?? oppHurt(e)); stamp(x + (n % 4) * 26, y + (n % 4) * 32, `[${ev.n}]`); }
         // his own words when it lands (not every time: about half the cards across a table)
         if (ev.n > 0 && e && !hurtSaid && Math.random() < 0.5) { hurtSaid = true; const l = hurtLine(e.def, playedDirty, heroNow(f)); if (l) at(t + 380, () => showBark(stage, x, y - 130, l)); }
         else stamp(x + (n % 4) * 26, y + (n % 4) * 32, 'BLOCKED', 'word grey');
@@ -1578,7 +1607,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
         show(t, { caught: st.caught + 1 }, [ev.enemy, ev.what === 'cancelled' ? { cancelled: true } : { told: toldNow(ev.enemy) }]);
       } else if (ev.what === 'told') { at(impact + 120, () => sweat(ev.enemy)); show(impact, {}, [ev.enemy, { told: toldNow(ev.enemy) }]); }
       else show(landAt, {}, [ev.enemy, { told: toldNow(ev.enemy) }]);
-    } else if (ev.t === 'calm') show(actAt + (kMove?.move === 'keep' ? 700 : 150), { calm: ev.total });
+    } else if (ev.t === 'calm') show(actAt + (kMove?.move === 'keep' ? 700 : kMove && isMove(kMove.move) ? kMove.land : 150), { calm: ev.total });
     else if (ev.t === 'lost') {
       let t: number;
       if (ev.enemy === undefined) { // your own costs: Pay in blood, Borrowed time, a habit
@@ -1587,8 +1616,9 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       } else {
         t = impact;
         at(t, () => {
-          if (ev.n > 0) { kplay(KESSLER.hurt); kstamp(`[-${ev.n}]`); }
-          else kstamp('CALM HOLDS', 'word grey');
+          const mine = heroNow(f) === 'kessler';
+          if (ev.n > 0) { kplay(mine && ev.n >= 10 ? KESSLER_STAGGER : KESSLER.hurt); kstamp(`[-${ev.n}]`); }
+          else { if (mine) kplay(KESSLER_BLOCK); kstamp('CALM HOLDS', 'word grey'); }
         });
       }
       show(t, { clock: st.clock + ev.n, minutesLost: st.minutesLost + ev.n, calm: Math.max(0, st.calm - ev.prevented) });

@@ -19,6 +19,7 @@ import './ui/simplify.css';
 import './ui/rewind.css';
 import './ui/bosses.css';
 import './ui/show.css';
+import './ui/moves.css';
 import './ui/dec18.css';
 import './ui/life.css';
 import './ui/mirror.css';
