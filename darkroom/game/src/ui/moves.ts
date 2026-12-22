@@ -346,6 +346,107 @@ const E: Record<string, Move> = {
   // his hand under your chin: look at me
   lookatme: { ms: 1650, land: 800, hand: ['open', 0.1, 0.86], go: [[0.3, 0.9], [0.8, 0.96]], fx: [[0.5, 'thud']],
     f: [[0.28, { torso: -8, head: -16, nu: 80, nf: 30 }], [[0.5, 0.74], { root: [0, 0, 2], torso: -12, head: 12, nu: 100, nf: 30, fu: 24, ff: 70 }]] },
+  // ---- Ray's own (Dec 22)
+  // Patrolman Russo: straight off the academy wall, overhead and square
+  stick: { ms: 1150, land: 560, go: [[0.24, 0.5], [0.48, 1], [0.62, 1]], fx: [[0.4, 'swish'], [0.49, 'thud']],
+    f: [[0.12, { torso: 3, head: 0, nu: 20, nf: 90 }], [0.3, { root: [0, 0, -8], torso: 9, head: -4, nu: 168, nf: 34, fu: 60, ff: 40 }], [[0.49, 0.58], { root: [0, 0, 6], torso: -14, head: 4, legF: -14, legN: 14, nu: 72, nf: 2, fu: -20, ff: 60 }]] },
+  // one flat hand on your chest, the other one waiting for your number
+  number: { ms: 1650, land: 760, hand: ['open', 0.1, 0.88], go: [[0.26, 0.86], [0.8, 0.86]], fx: [[0.46, 'thud'], [0.62, 'write']],
+    f: [[0.26, { torso: 2, head: -6, nu: 80, nf: 40 }], [[0.46, 0.56], { torso: -8, head: -8, nu: 86, nf: 4, fu: 16, ff: 60 }], [[0.68, 0.8], { torso: -4, head: 4, nu: 84, nf: 6, fu: 52, ff: 64 }]] },
+  // three taps, all exactly alike
+  drill: { ms: 1500, land: 420, go: [[0.2, 0.9], [0.82, 0.98]], fx: [[0.28, 'thud'], [0.48, 'thud'], [0.68, 'thud']],
+    f: [[0.18, { torso: 2, nu: 112, nf: 40 }], [0.28, { torso: -8, nu: 74, nf: 6 }], [0.38, { torso: 2, nu: 112, nf: 40 }], [0.48, { torso: -8, nu: 74, nf: 6 }], [0.58, { torso: 2, nu: 112, nf: 40 }], [[0.68, 0.78], { torso: -8, head: -4, nu: 74, nf: 6 }]] },
+  // the bogus cop: the tin comes out, held a little too high and a little too long
+  tin: { ms: 1600, land: 800, hand: ['open', 0.08, 0.88], go: [[0.3, 0.4], [0.52, 0.74], [0.8, 0.7]], fx: [[0.42, 'flash'], [0.54, 'thud']],
+    f: [[0.2, { torso: -4, head: 10, nu: -10, nf: 70 }], [[0.38, 0.62], { torso: 8, head: -12, nu: 112, nf: 16, fu: -16, ff: 60 }], [0.72, { torso: -4, head: 14, nu: 96, nf: 30 }]] },
+  // looks both ways, drops the hat brim, and hits you from the pocket
+  dropact: { ms: 1500, land: 940, hand: ['swing', 0.4, 0.86], go: [[0.34, 0.14], [0.62, 1.04], [0.76, 1.04]], fx: [[0.52, 'swish'], [0.63, 'thud']],
+    f: [[0.16, { torso: 3, head: 18 }], [0.32, { torso: -3, head: -14 }], [0.46, { root: [0, 0, 12], torso: 12, head: -6, nu: -58, nf: 74 }], [[0.63, 0.72], { root: [0, 0, -4], torso: -20, head: -8, legF: -20, legN: 22, nu: 112, nf: 42, fu: -40, ff: 60 }]] },
+  // Internal Affairs: licks the pencil, writes, underlines it
+  notes: { ms: 1950, land: 1000, fx: [[0.3, 'write'], [0.5, 'write'], [0.72, 'write']],
+    f: [[0.16, { torso: 4, head: -6, nu: 60, nf: 116, fu: 38, ff: 98 }], [0.3, { torso: -6, head: 14, nu: 46, nf: 88, fu: 46, ff: 96 }], [0.4, { nu: 40, nf: 98 }], [0.5, { nu: 50, nf: 86 }], [[0.62, 0.68], { head: -10, torso: 2 }], [0.76, { torso: -6, head: 16, nu: 54, nf: 80, fu: 46, ff: 96 }]] },
+  // steps in close and holds up the one finger
+  question: { ms: 1600, land: 860, hand: ['open', 0.2, 0.86], go: [[0.36, 0.8], [0.8, 0.8]], fx: [[0.14, 'steps'], [0.54, 'dark']],
+    f: [[0.3, { root: [0, 0, 0], torso: 2, head: 4, fu: -24, ff: 60 }], [[0.52, 0.62], { torso: -12, head: 10, nu: 74, nf: 66, fu: -30, ff: 70 }], [0.76, { torso: -14, head: 4, nu: 72, nf: 48 }]] },
+  // a hand on your shoulder that turns out to weigh a lot
+  sitson: { ms: 1450, land: 780, hand: ['open', 0.12, 0.84], go: [[0.3, 0.9], [0.76, 1.06]], fx: [[0.36, 'steps'], [0.55, 'thud'], [0.56, 'dust']],
+    f: [[0.34, { torso: -2, head: 10, nu: 124, nf: -6 }], [[0.55, 0.7], { root: [0, 0, 12], torso: -20, head: 12, legF: -10, shinF: 10, legN: 12, nu: 70, nf: 10, fu: 20, ff: 50 }]] },
+  // the sergeant: no windup at all, thirty years of practice
+  oldschool: { ms: 980, land: 420, hand: ['swing', 0.1, 0.78], go: [[0.2, 0.7], [0.41, 1.08], [0.56, 1.08]], fx: [[0.42, 'thud'], [0.43, 'shake']],
+    f: [[0.24, { torso: 6, head: -4, nu: 30, nf: 96 }], [[0.42, 0.54], { root: [-3, 0, 4], torso: -16, head: -4, legF: -16, legN: 14, nu: 60, nf: 62, fu: 30, ff: 60 }]] },
+  // hits you, looks round at the kid, hits you again
+  watchkid: { ms: 1700, land: 460, hand: ['swing', 0.08, 0.9], go: [[0.2, 0.9], [0.84, 1]], fx: [[0.27, 'thud'], [0.7, 'thud']],
+    f: [[0.16, { torso: 8, nu: 120, nf: 50 }], [0.28, { torso: -14, head: 2, nu: 76, nf: 8 }], [[0.42, 0.52], { torso: 8, head: 20, nu: 10, nf: 40, fu: -46, ff: 10 }], [0.6, { torso: 10, head: -4, nu: 128, nf: 46, fu: 0, ff: 30 }], [[0.7, 0.8], { torso: -18, head: -6, legF: -12, legN: 14, nu: 70, nf: 6 }]] },
+  // both hands on it, from behind his ear
+  bigstick: { ms: 1650, land: 960, hand: ['swing', 0.12, 0.86], go: [[0.36, 0.4], [0.58, 1.04], [0.74, 1.04]], fx: [[0.5, 'swish'], [0.59, 'thud'], [0.6, 'shake'], [0.61, 'dust']],
+    f: [[[0.3, 0.44], { root: [5, 0, 0], torso: 22, head: -8, legN: -14, legF: 10, nu: 148, nf: 78, fu: 122, ff: 86 }], [[0.59, 0.7], { root: [-5, 0, 10], torso: -28, head: 2, legF: -22, shinF: 12, legN: 26, nu: 64, nf: 6, fu: 54, ff: 22 }]] },
+  // the rookie: starts forward, thinks better of it, fixes his cap
+  firstweek: { ms: 1900, land: 900, fx: [[0.2, 'steps']], go: [[0.24, 0.1], [0.44, -0.02], [0.9, 0]],
+    f: [[0.24, { torso: -8, head: -4, nu: 40, nf: 40, legF: -8, legN: 8 }], [0.42, { torso: 8, head: 10, nu: 10, nf: 60, legF: 4, legN: -4 }], [[0.62, 0.76], { torso: 2, head: 6, nu: 122, nf: 62 }]] },
+  // the palooka: one foot. Then the other foot
+  setsfeet: { ms: 2100, land: 1200, fx: [[0.3, 'thud'], [0.31, 'dust'], [0.62, 'thud'], [0.63, 'shake']],
+    f: [[0.2, { torso: 6, legF: -26, shinF: 20, nu: 14, nf: 40, fu: 14, ff: 40 }], [0.3, { root: [0, 0, 6], torso: -4, legF: -14, shinF: 4 }], [0.5, { torso: -8, legF: -14, legN: 26, shinN: -30 }], [[0.62, 0.8], { root: [0, 0, 14], torso: -6, head: 6, legF: -16, shinF: 8, legN: 18, shinN: -4, nu: 40, nf: 84, fu: 44, ff: 80 }]] },
+  // the arm goes back, and back, and you have time to think about it
+  wayback: { ms: 2300, land: 1400, fx: [[0.3, 'swish'], [0.7, 'dark']],
+    f: [[0.24, { torso: 8, head: -4, nu: -40, nf: 40, fu: 60, ff: 30 }], [0.5, { root: [4, 0, 4], torso: 20, head: -8, nu: -104, nf: 40, fu: 86, ff: 6, legN: -12, legF: 10 }], [[0.7, 0.86], { root: [7, 0, 6], torso: 29, head: -14, nu: -138, nf: 34, fu: 96, ff: 0, legN: -18, legF: 14 }]] },
+  // and here it is
+  lightsout: { ms: 1500, land: 820, hand: ['swing', 0, 0.86], go: [[0.36, 0.2], [0.54, 0.96], [0.74, 0.96]], fx: [[0.44, 'swish'], [0.55, 'thud'], [0.55, 'flash'], [0.56, 'shake'], [0.58, 'dust']],
+    f: [[[0.06, 0.34], { root: [8, 0, 6], torso: 31, head: -14, nu: -142, nf: 30, fu: 98, ff: 0, legN: -20, legF: 14 }], [[0.55, 0.7], { root: [-8, 0, 12], torso: -36, head: 14, legF: -30, shinF: 18, legN: 34, nu: 126, nf: 16, fu: -70, ff: 30 }]] },
+  // ---- Nora's own (Dec 22)
+  // the deadbeat: waves it off with one hand and jabs with the other
+  nextweek: { ms: 1250, land: 700, hand: ['swing', 0.4, 0.82], go: [[0.3, 0.3], [0.56, 1], [0.7, 1]], fx: [[0.2, 'swish'], [0.57, 'thud']],
+    f: [[0.16, { torso: 6, head: 10, fu: 84, ff: 60 }], [0.3, { torso: 8, head: -8, fu: 70, ff: 20, nu: 10, nf: 80 }], [[0.57, 0.66], { torso: -14, head: 4, legF: -12, legN: 12, nu: 88, nf: 4, fu: 20, ff: 70 }]] },
+  // both pockets inside out: see?
+  pockets: { ms: 1800, land: 900, go: [[0.4, 0.2], [0.6, 0.66], [0.76, 0.2]], fx: [[0.3, 'tear'], [0.6, 'thud']],
+    f: [[0.2, { torso: -8, head: 14, nu: 6, nf: 40, fu: 4, ff: 40 }], [[0.34, 0.46], { torso: 8, head: -10, nu: 62, nf: -20, fu: -62, ff: 20 }], [0.6, { torso: -16, head: -6, legN: 30, nu: 40, nf: 20, fu: -40, ff: 20 }], [0.76, { torso: 6, head: -8, nu: 60, nf: -18, fu: -60, ff: 20 }]] },
+  // ducks his own punches
+  bothfists: { ms: 1350, land: 440, hand: ['swing', 0.08, 0.86], go: [[0.2, 0.86], [0.78, 1]], fx: [[0.33, 'thud'], [0.62, 'thud']],
+    f: [[0.2, { root: [0, 0, 12], torso: -10, head: 18, nu: 40, nf: 90, fu: 50, ff: 90 }], [0.33, { root: [0, 0, 6], torso: -20, head: 20, nu: 92, nf: 8 }], [0.48, { torso: -12, head: 18, nu: 40, nf: 90, fu: 44, ff: 84 }], [[0.62, 0.7], { torso: -22, head: 22, fu: 92, ff: 8, nu: 30, nf: 90 }]] },
+  // old money: a short sharp rap with the silver end, as if you were a door
+  owncane: { ms: 1100, land: 520, go: [[0.24, 0.6], [0.47, 0.94], [0.6, 0.94]], fx: [[0.36, 'swish'], [0.47, 'thud']],
+    f: [[0.28, { torso: 8, head: -14, nu: 96, nf: 66 }], [[0.47, 0.56], { torso: -4, head: -10, legF: -6, legN: 6, nu: 78, nf: 10, fu: -28, ff: 60 }]] },
+  // snaps his fingers over his shoulder, and paper happens to you
+  lawyers: { ms: 1700, land: 960, fx: [[0.3, 'thud'], [0.5, 'card'], [0.62, 'card'], [0.72, 'write']],
+    f: [[0.18, { torso: 6, head: -10, nu: 70, nf: 90 }], [0.3, { torso: 8, head: 14, nu: 130, nf: 60 }], [[0.54, 0.76], { torso: 4, head: -16, nu: 84, nf: 6, fu: -34, ff: 60 }]] },
+  // walks right up under your chin, and then the cane, twice the arc
+  whoiam: { ms: 1700, land: 1020, go: [[0.3, 0.86], [0.46, 0.7], [0.61, 1.04], [0.74, 1.04]], fx: [[0.1, 'steps'], [0.54, 'swish'], [0.61, 'thud'], [0.62, 'shake']],
+    f: [[0.28, { torso: -10, head: -18, nu: 10, nf: 10 }], [0.46, { torso: 18, head: -8, nu: 170, nf: 50, fu: 40, ff: 30 }], [[0.61, 0.7], { root: [0, 0, 6], torso: -20, head: 0, legF: -16, legN: 18, nu: 72, nf: 0, fu: -40, ff: 40 }]] },
+  // the dealer: five cards off the deck, straight at your face
+  dealout: { ms: 1300, land: 560, go: [[0.2, 0.1], [0.7, 0.2]], fx: [[0.3, 'card'], [0.44, 'card'], [0.58, 'card']],
+    f: [[0.18, { torso: 4, head: 6, nu: 46, nf: 96, fu: 44, ff: 90 }], [0.3, { torso: -6, nu: 92, nf: -4 }], [0.37, { nu: 56, nf: 80 }], [0.44, { torso: -8, nu: 86, nf: -4 }], [0.51, { nu: 56, nf: 80 }], [[0.58, 0.68], { torso: -10, head: -4, nu: 98, nf: -6 }]] },
+  // slips one from under, looks the other way while he does it
+  bottomcard: { ms: 1600, land: 900, go: [[0.4, 0.3], [0.6, 0.6], [0.76, 0.3]], fx: [[0.36, 'swish'], [0.56, 'card']],
+    f: [[0.24, { torso: 2, head: 18, nu: 44, nf: 92, fu: 48, ff: 88 }], [0.4, { head: 20, nu: 30, nf: 100, fu: 54, ff: 88 }], [[0.56, 0.68], { torso: -12, head: -8, nu: 56, nf: 18, fu: 48, ff: 88 }]] },
+  // the bank: rakes it all in, and you with it
+  rakes: { ms: 1450, land: 760, hand: ['open', 0.1, 0.86], go: [[0.36, 0.86], [0.54, 0.92], [0.76, 0.6]], fx: [[0.52, 'thud'], [0.56, 'card'], [0.64, 'card']],
+    f: [[0.32, { torso: -12, head: 4, nu: 110, nf: -10, fu: 104, ff: -8 }], [0.52, { torso: -16, nu: 78, nf: 10, fu: 74, ff: 10 }], [[0.66, 0.78], { root: [3, 0, 0], torso: 12, head: -10, nu: 20, nf: 90, fu: 24, ff: 86 }]] },
+  // both arms round the pot
+  pot: { ms: 1750, land: 860, fx: [[0.36, 'thud'], [0.5, 'card']],
+    f: [[0.24, { torso: 6, head: 8, nu: 90, nf: -10, fu: 86, ff: -10 }], [[0.42, 0.74], { root: [0, 0, 12], torso: -24, head: 20, nu: 66, nf: 62, fu: 70, ff: 58, legF: -8, shinF: 10 }]] },
+  // the lookout: turns the collar into you and keeps walking
+  barge: { ms: 1150, land: 560, go: [[0.24, 0.3], [0.49, 1.16], [0.64, 1.06]], fx: [[0.2, 'steps'], [0.49, 'thud'], [0.5, 'shake']],
+    f: [[0.24, { torso: -8, head: 14, nu: -20, nf: 60, fu: -30, ff: 50, legF: -14, legN: 14 }], [[0.49, 0.6], { root: [-6, 0, 4], torso: -32, head: 22, legF: -26, shinF: 10, legN: 24, nu: -30, nf: 70, fu: -36, ff: 60 }]] },
+  // one hand up for quiet, and a long look down the street
+  doorcheck: { ms: 1950, land: 900, fx: [[0.3, 'steps'], [0.7, 'dark']],
+    f: [[0.2, { torso: 6, head: 20, nu: 10, nf: 20 }], [[0.38, 0.56], { torso: 13, head: 14, fu: 90, ff: 70, nu: -8, nf: 30 }], [[0.7, 0.84], { torso: -4, head: -10, nu: 44, nf: 96, fu: 30, ff: 60 }]] },
+  // the rival bookkeeper: the flat of the ledger, then a line in it
+  column: { ms: 1500, land: 560, go: [[0.2, 0.8], [0.37, 1], [0.48, 1], [0.64, 0.4]], fx: [[0.3, 'swish'], [0.38, 'thud'], [0.7, 'write']],
+    f: [[0.22, { torso: 12, head: -4, nu: -50, nf: 10 }], [[0.38, 0.46], { torso: -14, head: 2, legF: -12, legN: 12, nu: 92, nf: 6, fu: -20, ff: 50 }], [[0.66, 0.8], { torso: -4, head: 16, nu: 52, nf: 74, fu: 56, ff: 84 }]] },
+  // three little ones, counting
+  carry: { ms: 1500, land: 420, go: [[0.18, 0.86], [0.84, 0.96]], fx: [[0.28, 'card'], [0.46, 'card'], [0.64, 'card'], [0.65, 'thud']],
+    f: [[0.18, { torso: 4, head: 6, nu: 20, nf: 80 }], [0.28, { torso: -6, nu: 64, nf: 20 }], [0.37, { torso: 2, nu: 60, nf: 80 }], [0.46, { torso: -8, nu: 88, nf: 16 }], [0.55, { torso: 4, nu: 100, nf: 70 }], [[0.64, 0.76], { torso: -14, head: -4, nu: 118, nf: 4 }]] },
+  // opens it at your page, runs a finger down, and slams it shut on you
+  callsin: { ms: 1950, land: 1300, go: [[0.44, 0.2], [0.66, 1.02], [0.8, 1.02]], fx: [[0.16, 'card'], [0.3, 'write'], [0.4, 'write'], [0.67, 'thud'], [0.67, 'shake'], [0.68, 'card']],
+    f: [[0.16, { torso: -4, head: 16, nu: 54, nf: 76, fu: 60, ff: 92 }], [0.36, { torso: -8, head: 20, nu: 50, nf: 76, fu: 44, ff: 82 }], [0.52, { torso: 14, head: -10, nu: 152, nf: 40, fu: 60, ff: 60 }], [[0.67, 0.78], { root: [0, 0, 6], torso: -26, head: -4, legF: -18, legN: 20, nu: 78, nf: 4, fu: 66, ff: 16 }]] },
+  // the man in the wet coat: one slow hand, all the way up to your collar
+  coldhands: { ms: 1900, land: 1050, hand: ['open', 0.1, 0.9], go: [[0.3, 0.4], [0.55, 0.94], [0.8, 0.94]], fx: [[0.2, 'fog'], [0.56, 'fog']],
+    f: [[0.3, { root: [0, 0, 0], torso: -4, head: 8, nu: 40, nf: 0 }], [[0.55, 0.76], { torso: -14, head: 16, nu: 98, nf: 10, fu: 88, ff: 0 }]] },
+  // stands there and lets it run off him
+  drips: { ms: 2200, land: 1000, fx: [[0.12, 'fog'], [0.34, 'tear'], [0.6, 'fog']],
+    f: [[[0.3, 0.5], { root: [0, 0, 8], torso: -10, head: 24, nu: -4, nf: 4, fu: 4, ff: 4 }], [0.68, { root: [0, 0, 8], torso: -8, head: 18, nu: 4, nf: 2 }], [0.84, { torso: -4, head: -6 }]] },
+  // gets hold of you and walks backward, toward the water
+  pullsin: { ms: 1800, land: 1040, hand: ['open', 0.12, 0.88], go: [[0.32, 1.06], [0.48, 1.06], [0.8, 0.2]], fx: [[0.34, 'thud'], [0.5, 'steps'], [0.58, 'fog'], [0.7, 'steps']],
+    f: [[0.32, { torso: -20, head: 8, nu: 92, nf: 0, fu: 88, ff: 2, legF: -16, legN: 16 }], [0.46, { torso: -8, nu: 78, nf: 50, fu: 74, ff: 52 }], [[0.62, 0.8], { root: [6, 0, 6], torso: 20, head: 10, nu: 68, nf: 66, fu: 64, ff: 66, legN: -18, legF: 12 }]] },
   // ---- how a card's blow takes them (instead of the one flinch)
   'hit-snap': { ms: 950, land: 0, go: [[0.2, -0.1], [0.6, -0.04]], f: [[0.14, { root: [6, 0, -22], torso: 15, head: 34, legF: 10, legN: -14, nu: -50, nf: 20, fu: -54, ff: 20 }], [0.46, { root: [0, 0, 6], torso: 5, head: 8 }]] },
   'hit-fold': { ms: 1050, land: 0, go: [[0.18, -0.06], [0.6, -0.04]], f: [[[0.16, 0.42], { root: [0, 0, 30], torso: -30, head: -20, legF: -14, shinF: 24, legN: 12, shinN: 16, nu: 46, nf: 62, fu: 44, ff: 62 }], [0.7, { torso: -10, head: -4 }]] },

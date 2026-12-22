@@ -407,7 +407,7 @@ export type Finish = 'double' | 'solar' | 'fog' | 'ruined';
 // ---------- opponents ----------
 
 export type MoveFx =
-  | { k: 'hit'; n: number; times?: number; noCalm?: boolean; halfCalm?: boolean; wound?: boolean; woundIfHurt?: boolean; perWound?: number }
+  | { k: 'hit'; n: number; times?: number; noCalm?: boolean; halfCalm?: boolean; wound?: boolean; woundIfHurt?: boolean; perWound?: number; perTab?: number }
   | { k: 'stall'; n: number }
   | { k: 'lock'; n: number } // n cards in your next hand can't be played
   | { k: 'discardNext'; n: number } // discard n random cards from your next hand
@@ -495,6 +495,17 @@ export type Trait =
   | 'swinger' // the windmill: a hit Calm stops whole costs him Grit
   | 'loud' // the loudmouth: you always see two moves; an Objection that catches one costs him the next
   | 'patient' // the old client: after FACES.clientTurns turns he sits down and it counts as a win
+  // Ray's and Nora's own (Dec 22)
+  | 'byTheBook' // Patrolman Russo: every badge side Ray plays gives him Guard
+  | 'bogus' // the bogus cop: while his badge is out Ray's badge sides do half; while it's away, the street sides do
+  | 'writesUp' // the Internal Affairs man: writes down every street side, and leaves with the report
+  | 'covered' // the sergeant: his rookie takes every second hit meant for him
+  | 'watched' // the rookie: if he goes down, Word gets round
+  | 'skips' // the deadbeat: some of his marks drop off every turn
+  | 'rich' // old money: Guard every turn, until he owes enough
+  | 'sameTable' // the card table: a mark on one is a mark on all; each one who falls gives the others Edge
+  | 'keepsBooks' // the rival bookkeeper: each hit of his that lands puts a mark on her, and he calls them in
+  | 'tide' // the man in the wet coat: Edge for the Undertow; beaten, it drops
   | 'toldBefore'; // from loop 5 he opens with his first lie already told
 
 export interface ToldLie { id: string | null; name: string; tag: Tag; block: number }

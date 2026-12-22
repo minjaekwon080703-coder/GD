@@ -1,0 +1,18 @@
+{
+ "bg_skyline": "a1efd82e218c833993d8088336631227",
+ "bg_lamp": "b1b9b92c5233f1a2b790dcc788faee1c",
+ "thighF": "c291e0b9a1c1594bc9cc5e291dc8a193",
+ "shinF": "da01ac7dc828ee1ed8c0c1e5470d881f",
+ "thighN": "923f602b34dd2d4fd9f4b69de7889333",
+ "shinN": "6fdced19011d27e73a92cbff11419a0a",
+ "upperF": "62bc6dd0dd0d213e38b232c49143f151",
+ "foreF": "d8b8db78fa7b8ac3a0adaa878d897a78",
+ "fistF": "98f8af1df640a3cb2a36facd461ac9b2",
+ "torso": "15b0d4739e54ba584c4a14a69806f0cc",
+ "head": "1e0cf0ee4222802dc1a924cec525ee52",
+ "upperN": "54b1b5285073bf7f24d33fea65f1bbd6",
+ "foreN": "0adc5a1b64634a4b7513b9455d21d922",
+ "fistN": "d18b07b182be7957293e51e482cf574c",
+ "swingN": "633fab22f406682c0e4951af0ba3c672",
+ "openN": "33a96e7caa63f73f50621c0d1bac549e"
+}

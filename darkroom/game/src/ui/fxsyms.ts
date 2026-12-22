@@ -44,6 +44,16 @@ export const TRAIT_SYMS: Partial<Record<Trait, [SymId, string, string, string]>>
   swinger: ['windmill', 'Swings at anything', `Each swing your Calm stops whole costs him ${FACES.swingCost} Grit.`, 'Pruitt: the windmill'],
   loud: ['mouth', 'Says it out loud', 'You always see his next two moves. An Objection that catches one costs him the next one too.', 'Pruitt: the loudmouth'],
   patient: ['bench', 'He just wants to be heard', `Still on your feet after ${FACES.clientTurns} turns? He sits down, and it counts as a win.`, 'Pruitt: an old client'],
+  byTheBook: ['badge', 'By the book', `Every badge side you play gives him ${FACES.bookGuard} Guard.`, 'Ray: Patrolman Russo'],
+  bogus: ['act', 'Bogus badge', 'While his badge is out, your badge sides do half. When he drops the act, your street sides do half.', 'Ray: the bogus cop'],
+  writesUp: ['notes', 'Writes it all down', `Counts every street side you play. At ${FACES.reportAt} he leaves with his report: ${FACES.reportHeat} Heat and no reward.`, 'Ray: the Internal Affairs man'],
+  covered: ['rookie', 'The kid is watching', 'The rookie takes every second hit you aim at him.', 'Ray: the sergeant'],
+  watched: ['mouth', 'Everybody likes him', `If he goes down, your Word goes up ${FACES.rookieWord}. Beat the sergeant and he runs home.`, 'Ray: the rookie'],
+  skips: ['forgets', 'Never heard of it', `${FACES.skipsMarks} of his Owed marks drop off at the end of each of his turns.`, 'Nora: the deadbeat'],
+  rich: ['tophat', 'Old money', `He gains ${FACES.richGuard} Guard every turn, unless he has ${FACES.richStop} Owed marks or more.`, 'Nora: old money'],
+  sameTable: ['cards', 'One table', `An Owed mark on one of them goes on all of them. Each one who falls gives the others ${FACES.tableEdge} Edge.`, 'Nora: the card table'],
+  keepsBooks: ['book', 'Keeps books too', `Every hit of his that gets through puts a mark on you. Every fifth turn he calls them in for ${FACES.tabMinutes} minutes each.`, 'Nora: the rival bookkeeper'],
+  tide: ['wave', 'Out of the bay', `Every hit of his costs 1 more for each ${FACES.tideEvery} Undertow you have. Beat him and it drops by ${FACES.tideDrop}.`, 'Nora: the man in the wet coat'],
   absolution: ['heal', 'Absolution', `Gets back ${FIGHT.absolution} whenever a bodyguard falls.`, 'The Deacon, late'],
 };
 export const TRICK_HELP: [SymId, string, string][] = [...Object.values(TRICKS), ...Object.values(TRAIT_SYMS)].map(([id, name, tip, who]) => [id, name, `(${who}) ${tip}`]);
@@ -84,7 +94,7 @@ export function onThem(b: Enemy): Sym[] {
   const out: Sym[] = [], s = b.statuses;
   const rattled = s.dazed + s.sweating, off = s.winded + s.flustered;
   if (b.sig) { const [id, name, tip] = TRICKS[b.sig]; out.push({ id, name, tip, bad: true, n: b.sig === 'rhythm' ? `${b.sigN ?? 0}/${EFFECTS.rhythmEvery}` : '' }); }
-  for (const t of b.traits) { const s0 = TRAIT_SYMS[t]; if (s0) out.push({ id: s0[0], name: s0[1], tip: s0[2], bad: true }); }
+  for (const t of b.traits) { const s0 = TRAIT_SYMS[t]; if (s0) out.push({ id: s0[0], name: s0[1], tip: s0[2], bad: true, ...(t === 'writesUp' ? { n: `${b.sigN ?? 0}/${FACES.reportAt}` } : t === 'keepsBooks' ? { n: b.sigN ?? 0 } : {}) }); }
   if (b.swiped?.length) out.push({ id: 'grab', name: `Has your ${plainWords(CARDS[b.swiped[0]!.id]?.name ?? 'card')}`, tip: 'Beat him and it comes back, sharpened for tonight.', bad: true });
   if (b.purse) out.push({ id: 'money', n: `$${b.purse}`, name: 'Still in the bag', tip: 'What he is carrying.' });
   if (b.cover) out.push({ id: 'guard', n: b.cover, name: 'Guard', bad: true, tip: RULE.guard });

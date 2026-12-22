@@ -62,6 +62,12 @@ PUPPETS = {
     'Puppet-bottle-thrower': ('bottles', ['']), 'Puppet-man-you-see-twice': ('twice', ['']),
     'Puppet-heckler': ('heckler', ['']), 'Puppet-windmill': ('windmill', ['']), 'Puppet-loudmouth': ('loudmouth', ['']),
     'Puppet-process-server': ('server', ['']), 'Puppet-old-client': ('client', ['']),
+    # ... and Ray's and Nora's
+    'Puppet-patrolman-russo': ('russo', ['']), 'Puppet-bogus-cop': ('bogus', ['']), 'Puppet-internal-affairs-man': ('iaman', ['']),
+    'Puppet-sergeant': ('sergeant', ['']), 'Puppet-rookie': ('rookie', ['']), 'Puppet-palooka': ('palooka', ['']),
+    'Puppet-deadbeat': ('deadbeat', ['']), 'Puppet-old-money': ('oldmoney', ['']), 'Puppet-card-dealer': ('dealer', ['']),
+    'Puppet-card-banker': ('banker', ['']), 'Puppet-card-lookout': ('lookout', ['']), 'Puppet-rival-bookkeeper': ('rivalbook', ['']),
+    'Puppet-man-in-the-wet-coat': ('wetcoat', ['']),
 }
 SCALE = 0.44          # the same scale as the dock heavy on the fight screen
 SCALES = {}  # per-puppet size, when one stands too tall for the move slip

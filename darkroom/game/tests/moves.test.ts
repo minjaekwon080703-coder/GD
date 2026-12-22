@@ -20,7 +20,7 @@ describe('distinct moves', () => {
     }
   });
   it('the enemies with moves of their own never stand still for a blow', () => {
-    for (const id of ['doorman', 'watchman', 'tall-man', 'coat-half', 'dog-man', 'dog', 'bookie', 'bagman', 'powder-man', 'fence', 'preacher', 'list-man', 'temperance', 'big-spender', 'bounty-man', 'bottle-man', 'seen-twice', 'heckler', 'windmill', 'loudmouth', 'process-server', 'old-client', 'washed-up-boxer', 'dock-thug', 'shutterbug', 'card-sharp', 'the-tail', 'vice-sergeant', 'cleaner', 'torch', 'collector', 'shaw', 'shaw-beat', 'coyle', 'hired-muscle', 'moreau', 'vivian', 'whitcomb', 'deacon', 'nobody-1', 'nobody-5']) {
+    for (const id of ['doorman', 'watchman', 'tall-man', 'coat-half', 'dog-man', 'dog', 'bookie', 'bagman', 'powder-man', 'fence', 'preacher', 'list-man', 'temperance', 'big-spender', 'bounty-man', 'bottle-man', 'seen-twice', 'heckler', 'windmill', 'loudmouth', 'process-server', 'old-client', 'russo', 'bogus-cop', 'ia-man', 'sergeant', 'rookie', 'palooka', 'deadbeat', 'old-money', 'card-dealer', 'card-banker', 'card-lookout', 'rival-books', 'wet-coat', 'washed-up-boxer', 'dock-thug', 'shutterbug', 'card-sharp', 'the-tail', 'vice-sergeant', 'cleaner', 'torch', 'collector', 'shaw', 'shaw-beat', 'coyle', 'hired-muscle', 'moreau', 'vivian', 'whitcomb', 'deacon', 'nobody-1', 'nobody-5']) {
       for (const mv of ENEMIES[id]!.moves) {
         const a = oppAnim(foe(id), mv);
         expect(a.move, `${id} ${mv.id}`).not.toBe('');

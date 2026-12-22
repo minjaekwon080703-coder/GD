@@ -34,7 +34,7 @@ export interface EnemyDef {
   phase2?: { cycle: [string, When?][]; line: string };
   /** She, not he (Vivian), for the lines the fight writes about her. */
   she?: boolean;
-  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector' | 'doorman' | 'watchman' | 'tallman' | 'coathalf' | 'dogman' | 'dog' | 'bookie' | 'bagman' | 'powder' | 'fence' | 'preacher' | 'listman' | 'temperance' | 'spender' | 'bounty' | 'bottles' | 'twice' | 'heckler' | 'windmill' | 'loudmouth' | 'server' | 'client';
+  puppet: 'dock-heavy' | 'coyle' | 'dockhand' | 'shaw' | 'old-self' | 'old-self-t' | 'walt-t' | 'moreau' | 'moreau-t' | 'placeholder' | 'muscle' | 'pick' | 'knife' | 'cop' | 'boys' | 'men' | 'choir' | 'vivian' | 'whitcomb' | 'deacon' | 'nob1' | 'nob2' | 'nob3' | 'nob4' | 'nob5' | 'dewey' | 'uniform' | 'guard' | 'boxer' | 'shutter' | 'sharp' | 'tail' | 'vice' | 'cleaner' | 'torch' | 'collector' | 'doorman' | 'watchman' | 'tallman' | 'coathalf' | 'dogman' | 'dog' | 'bookie' | 'bagman' | 'powder' | 'fence' | 'preacher' | 'listman' | 'temperance' | 'spender' | 'bounty' | 'bottles' | 'twice' | 'heckler' | 'windmill' | 'loudmouth' | 'server' | 'russo' | 'bogus' | 'iaman' | 'sergeant' | 'rookie' | 'palooka' | 'deadbeat' | 'oldmoney' | 'dealer' | 'banker' | 'lookout' | 'rivalbook' | 'wetcoat' | 'client';
 }
 
 export interface EncounterDef {
@@ -627,6 +627,126 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
     ],
     traits: [['patient', {}]],
   },
+  // ---- Ray's own (Dec 22): five questions for a man who has to keep switching sides
+  russo: {
+    id: 'russo', name: 'Patrolman Russo', pool: 'grit', hp: [48, 60], puppet: 'russo',
+    cycle: [['nightstick'], ['your-number'], ['nightstick'], ['by-the-book']],
+    moves: [
+      { id: 'nightstick', name: 'Nightstick', kind: 'swing', fx: [hit(8)], text: '8 minutes' },
+      { id: 'your-number', name: 'Badge number?', kind: 'grab', fx: [hit(4), { k: 'lock', n: 1 }], text: "4 minutes, and one card in your next hand can't be played" },
+      { id: 'by-the-book', name: 'By the book', kind: 'swing', fx: [hit(3, { times: 3 })], text: '3 minutes, three times' },
+    ],
+    traits: [['byTheBook', {}]],
+  },
+  'bogus-cop': {
+    id: 'bogus-cop', name: 'The bogus cop', pool: 'grit', hp: [42, 54], puppet: 'bogus',
+    cycle: [['flashes-tin'], ['drops-act']],
+    moves: [
+      { id: 'flashes-tin', name: 'Flashes tin', kind: 'grab', fx: [hit(5), { k: 'discardNext', n: 1 }], text: '5 minutes; discard one random card from your next hand. While this shows, your badge sides do half' },
+      { id: 'drops-act', name: 'Drops the act', kind: 'swing', fx: [hit(9)], text: '9 minutes. While this shows, your street sides do half' },
+    ],
+    traits: [['bogus', {}]],
+  },
+  'ia-man': {
+    id: 'ia-man', name: 'Internal Affairs man', pool: 'grit', hp: [36, 46], puppet: 'iaman',
+    cycle: [['takes-a-note'], ['one-question'], ['sit-down-son']],
+    moves: [
+      { id: 'takes-a-note', name: 'Takes a note', kind: 'other', fx: [hit(5)], text: '5 minutes' },
+      { id: 'one-question', name: 'One question', kind: 'grab', fx: [hit(3), { k: 'lock', n: 1 }], text: "3 minutes, and one card in your next hand can't be played" },
+      { id: 'sit-down-son', name: 'Sit down, son', kind: 'swing', fx: [hit(7)], text: '7 minutes' },
+    ],
+    traits: [['writesUp', {}]],
+  },
+  sergeant: {
+    id: 'sergeant', name: 'The sergeant', pool: 'grit', hp: [44, 56], puppet: 'sergeant',
+    cycle: [['old-school'], ['watch-this'], ['big-stick']],
+    moves: [
+      { id: 'old-school', name: 'Old school', kind: 'swing', fx: [hit(8)], text: '8 minutes' },
+      { id: 'watch-this', name: 'Watch this, kid', kind: 'swing', fx: [hit(5, { times: 2 })], text: '5 minutes, twice' },
+      { id: 'big-stick', name: 'The big stick', kind: 'swing', fx: [hit(11)], text: '11 minutes' },
+    ],
+    traits: [['covered', {}]],
+  },
+  rookie: {
+    id: 'rookie', name: 'The rookie', pool: 'grit', hp: [20, 26], puppet: 'rookie',
+    cycle: [['first-week']],
+    moves: [{ id: 'first-week', name: 'First week', kind: 'other', fx: [], text: 'He never hits. He gets in the way' }],
+    traits: [['watched', {}]],
+  },
+  palooka: {
+    id: 'palooka', name: 'The palooka', pool: 'grit', hp: [90, 115], puppet: 'palooka',
+    cycle: [['sets-feet'], ['winds-way-up'], ['lights-out']],
+    moves: [
+      { id: 'sets-feet', name: 'Sets his feet', kind: 'other', fx: [], text: 'Nothing yet. The big one is two turns away' },
+      { id: 'winds-way-up', name: 'Way, way back', kind: 'other', fx: [], text: 'Nothing yet. The big one comes next turn' },
+      { id: 'lights-out', name: 'Lights out', kind: 'swing', fx: [hit(22)], text: '22 minutes' },
+    ],
+  },
+  // ---- Nora's own (Dec 22): five ways to be bad for a slow debt
+  deadbeat: {
+    id: 'deadbeat', name: 'The deadbeat', pool: 'grit', hp: [40, 52], puppet: 'deadbeat',
+    cycle: [['next-week'], ['turns-pockets'], ['loose-fists']],
+    moves: [
+      { id: 'next-week', name: 'Next week', kind: 'swing', fx: [hit(6)], text: '6 minutes' },
+      { id: 'turns-pockets', name: 'Empty pockets', kind: 'other', fx: [hit(3), { k: 'cover', n: 5 }], text: '3 minutes, and he gains 5 Guard' },
+      { id: 'loose-fists', name: 'Both fists', kind: 'swing', fx: [hit(4, { times: 2 })], text: '4 minutes, twice' },
+    ],
+    traits: [['skips', {}]],
+  },
+  'old-money': {
+    id: 'old-money', name: 'Old money', pool: 'grit', hp: [44, 56], puppet: 'oldmoney',
+    cycle: [['silver-cane'], ['my-lawyers'], ['silver-cane'], ['do-you-know']],
+    moves: [
+      { id: 'silver-cane', name: 'Silver cane', kind: 'swing', fx: [hit(7)], text: '7 minutes' },
+      { id: 'my-lawyers', name: 'My lawyers', kind: 'grab', fx: [hit(3), { k: 'discardNext', n: 1 }], text: '3 minutes; discard one random card from your next hand' },
+      { id: 'do-you-know', name: 'Know who I am?', kind: 'swing', fx: [hit(10)], text: '10 minutes' },
+    ],
+    traits: [['rich', {}]],
+  },
+  'card-dealer': {
+    id: 'card-dealer', name: 'The dealer', pool: 'grit', hp: [18, 24], puppet: 'dealer',
+    moves: [
+      { id: 'deals-you-out', name: 'Deals you out', kind: 'swing', odds: 60, fx: [hit(3)], text: '3 minutes' },
+      { id: 'bottom-card', name: 'Bottom card', kind: 'grab', odds: 40, max: 2, fx: [hit(1), { k: 'discardNext', n: 1 }], text: '1 minute; discard one random card from your next hand' },
+    ],
+    traits: [['sameTable', {}]],
+  },
+  'card-banker': {
+    id: 'card-banker', name: 'The bank', pool: 'grit', hp: [18, 24], puppet: 'banker',
+    moves: [
+      { id: 'house-wins', name: 'The house wins', kind: 'swing', odds: 60, fx: [hit(3)], text: '3 minutes' },
+      { id: 'covers-pot', name: 'Covers the pot', kind: 'other', odds: 40, fx: [{ k: 'cover', n: 4, all: true }], text: 'All of them gain 4 Guard' },
+    ],
+    traits: [['sameTable', {}]],
+  },
+  'card-lookout': {
+    id: 'card-lookout', name: 'The lookout', pool: 'grit', hp: [18, 24], puppet: 'lookout',
+    moves: [
+      { id: 'shoulder', name: 'Shoulder', kind: 'swing', odds: 65, fx: [hit(4)], text: '4 minutes' },
+      { id: 'door-check', name: 'Checks the door', kind: 'other', odds: 35, fx: [{ k: 'cover', n: 6 }], text: 'He gains 6 Guard' },
+    ],
+    traits: [['sameTable', {}]],
+  },
+  'rival-books': {
+    id: 'rival-books', name: 'Rival bookkeeper', pool: 'grit', hp: [38, 50], puppet: 'rivalbook',
+    cycle: [['your-column'], ['carry-the-one'], ['your-column'], ['carry-the-one'], ['calls-you-in']],
+    moves: [
+      { id: 'your-column', name: 'Your column', kind: 'swing', fx: [hit(5)], text: '5 minutes. If it costs you anything, a mark goes on you' },
+      { id: 'carry-the-one', name: 'Carry the one', kind: 'swing', fx: [hit(2, { times: 3 })], text: '2 minutes, three times. Each one that lands puts a mark on you' },
+      { id: 'calls-you-in', name: 'Calls you in', kind: 'swing', fx: [hit(0, { perTab: FACES.tabMinutes })], text: `${FACES.tabMinutes} minutes for every mark on you. Then your page is clean` },
+    ],
+    traits: [['keepsBooks', {}]],
+  },
+  'wet-coat': {
+    id: 'wet-coat', name: 'Man in the wet coat', pool: 'grit', hp: [46, 58], puppet: 'wetcoat',
+    cycle: [['cold-hands'], ['drips'], ['pulls-you-in']],
+    moves: [
+      { id: 'cold-hands', name: 'Cold hands', kind: 'grab', fx: [hit(4), { k: 'lock', n: 1 }], text: "4 minutes, and one card in your next hand can't be played" },
+      { id: 'drips', name: 'He only drips', kind: 'other', fx: [{ k: 'cover', n: 8 }], text: 'He gains 8 Guard' },
+      { id: 'pulls-you-in', name: 'Pulls you in', kind: 'swing', fx: [hit(8)], text: '8 minutes' },
+    ],
+    traits: [['tide', {}]],
+  },
 };
 
 export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
@@ -682,6 +802,16 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   'loudmouth': { id: 'loudmouth', name: 'The loudmouth', kind: 'street', enemies: ['loudmouth'] },
   'process-server': { id: 'process-server', name: 'Process server', kind: 'street', enemies: ['process-server'] },
   'old-client': { id: 'old-client', name: 'An old client', kind: 'street', enemies: ['old-client'] },
+  russo: { id: 'russo', name: 'Patrolman Russo', kind: 'street', enemies: ['russo'] },
+  'bogus-cop': { id: 'bogus-cop', name: 'The bogus cop', kind: 'street', enemies: ['bogus-cop'] },
+  'ia-man': { id: 'ia-man', name: 'Internal Affairs man', kind: 'street', enemies: ['ia-man'] },
+  sergeant: { id: 'sergeant', name: 'The sergeant and his rookie', kind: 'street', enemies: ['rookie', 'sergeant'] },
+  palooka: { id: 'palooka', name: 'The palooka', kind: 'street', enemies: ['palooka'] },
+  deadbeat: { id: 'deadbeat', name: 'The deadbeat', kind: 'street', enemies: ['deadbeat'] },
+  'old-money': { id: 'old-money', name: 'Old money', kind: 'street', enemies: ['old-money'] },
+  'card-table': { id: 'card-table', name: 'The card table', kind: 'street', enemies: ['card-dealer', 'card-banker', 'card-lookout'] },
+  'rival-books': { id: 'rival-books', name: 'Rival bookkeeper', kind: 'street', enemies: ['rival-books'] },
+  'wet-coat': { id: 'wet-coat', name: 'Man in the wet coat', kind: 'street', enemies: ['wet-coat'] },
   watchman: { id: 'watchman', name: 'Night watchman', kind: 'street', enemies: ['watchman'] },
   'tall-man': { id: 'tall-man', name: 'The tall man', kind: 'street', enemies: ['tall-man'] },
   'dog-man': { id: 'dog-man', name: 'The dog man and his dog', kind: 'street', enemies: ['dog', 'dog-man'] },
@@ -700,12 +830,14 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
 };
 
 /** Dec 22: the new faces, and the loop each one starts turning up on (two more every loop, so every early night has somebody new). */
-export const NEW_FACES: { id: string; from: number; hero?: 'kessler' | 'john' | 'pruitt' }[] = [
+export const NEW_FACES: { id: string; from: number; hero?: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' }[] = [
   { id: 'doorman', from: 2 }, { id: 'dog-man', from: 2 }, { id: 'watchman', from: 3 }, { id: 'powder-man', from: 3 },
   { id: 'tall-man', from: 4 }, { id: 'bagman', from: 4 }, { id: 'bookie', from: 5 }, { id: 'fence', from: 5 },
   { id: 'preacher', from: 3, hero: 'kessler' },
   { id: 'temperance', from: 2, hero: 'john' }, { id: 'big-spender', from: 2, hero: 'john' }, { id: 'bounty-man', from: 3, hero: 'john' }, { id: 'bottle-man', from: 3, hero: 'john' }, { id: 'seen-twice', from: 4, hero: 'john' },
   { id: 'heckler', from: 2, hero: 'pruitt' }, { id: 'process-server', from: 2, hero: 'pruitt' }, { id: 'windmill', from: 3, hero: 'pruitt' }, { id: 'loudmouth', from: 3, hero: 'pruitt' }, { id: 'old-client', from: 4, hero: 'pruitt' },
+  { id: 'russo', from: 2, hero: 'ray' }, { id: 'palooka', from: 2, hero: 'ray' }, { id: 'bogus-cop', from: 3, hero: 'ray' }, { id: 'ia-man', from: 3, hero: 'ray' }, { id: 'sergeant', from: 4, hero: 'ray' },
+  { id: 'deadbeat', from: 2, hero: 'nora' }, { id: 'old-money', from: 2, hero: 'nora' }, { id: 'card-table', from: 3, hero: 'nora' }, { id: 'rival-books', from: 3, hero: 'nora' }, { id: 'wet-coat', from: 4, hero: 'nora' },
 ];
 export const PAIRS = ['pair-knife-pick', 'pair-boxer-boy', 'pair-sharp-thug', 'pair-cop-press', 'pair-thugs'] as const;
 
