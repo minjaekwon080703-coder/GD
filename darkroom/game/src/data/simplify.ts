@@ -41,6 +41,12 @@ export const SIMPLE = {
   ladder: true,
   /** Dec 22: the fuller set of fight effects (data/effects.ts): Kessler, and John and Pruitt with their new builds. */
   effects: true,
+  /** Dec 22 (John, Pruitt): loop 1 is only their own rule; the second half of their meter comes on loop 2, the story chase on loop 3. */
+  slowStart: true,
+  /** Dec 22 (John, Pruitt): one keepsake of their choice comes through the dawn with them (Kessler keeps them all). */
+  oneKeepsake: true,
+  /** Dec 22: one fight a case that breaks their own rules (John: The lost night. Pruitt: The hearing). */
+  surprise: true,
 };
 
 /** Part 5: the loop each thing first turns up on (Kessler). */
@@ -64,10 +70,10 @@ export const rebuilt = (hero: Hero | undefined): boolean => hero === 'john' || h
 /** Effect symbols and the enemy effects behind them. */
 export const effectsFor = (hero: Hero | undefined): boolean => SIMPLE.effects && ((hero ?? 'kessler') === 'kessler' || rebuilt(hero));
 
-/** Heat (#19) and the stop merges (#22) are Kessler's: John's cards and the other heroes' trails are built on the
- *  0-10 meter and on the diner and the quiet booth, so they keep them until their own pass. */
-export const heat5For = (hero: Hero | undefined): boolean => SIMPLE.heat5 && (hero ?? 'kessler') === 'kessler';
-export const mergedStopsFor = (hero: Hero | undefined): boolean => (SIMPLE.dinerInPawn || SIMPLE.boothInPhone) && (hero ?? 'kessler') === 'kessler';
+/** Heat 0 to 5 (#19): Kessler and Pruitt. John's cards count Heat up to 10, so he keeps the long meter; Nora and Ray wait. */
+export const heat5For = (hero: Hero | undefined): boolean => SIMPLE.heat5 && ((hero ?? 'kessler') === 'kessler' || hero === 'pruitt');
+/** The stop merges (#22): Kessler, John and Pruitt. Ray's and Nora's trails are still built on the diner and the quiet booth. */
+export const mergedStopsFor = (hero: Hero | undefined): boolean => (SIMPLE.dinerInPawn || SIMPLE.boothInPhone) && ((hero ?? 'kessler') === 'kessler' || rebuilt(hero));
 /** Is the unlock ladder on for this hero? */
 export const laddered = (hero: Hero | undefined): boolean => SIMPLE.ladder && (hero ?? 'kessler') === 'kessler';
 /** Has this thing turned up yet on this loop? Always yes for the other heroes or with the ladder off. */
@@ -103,3 +109,11 @@ export const FAVORS_KEPT = ['camera', 'watch', 'ferry', 'badge', 'letters', 'sto
 
 /** #47: the four tutorial lines kept. */
 export const TUTOR_KEPT = ['clock', 'goal', 'lens', 'memory', 'keep'] as const;
+
+/** The bosses keep their own places (the Choirboy at the gym) and can be tried again: Kessler, John and Pruitt. */
+export const bossPlaces = (hero: Hero | undefined): boolean => laddered(hero) || (SIMPLE.ladder && rebuilt(hero));
+
+/** John's and Pruitt's slow start: 'second' is the other half of their meter (blackouts, patrols and Heat cards; the Fees
+ *  columns and the five o'clock judge), 'chase' their story (notes for Kessler; walking a witness to the pier). */
+export const SLOW = { second: 2, chase: 3 } as const;
+export const opened = (run: { loop: number; hero?: Hero }, what: keyof typeof SLOW): boolean => !SIMPLE.slowStart || !rebuilt(run.hero) || run.loop >= SLOW[what];

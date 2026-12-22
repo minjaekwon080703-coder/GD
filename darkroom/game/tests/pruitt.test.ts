@@ -14,7 +14,7 @@ describe("Pruitt's cards as data", () => {
   it('has 12 starters and 80 reward cards on the agreed papers', () => {
     expect(PRUITT_STARTING_DECK.length).toBe(12);
     expect(PRUITT_REWARDS.length).toBe(82); // Dec 22: 8 swapped for his survivor build
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([32, 32, 13, 5]);
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => PRUITT_REWARDS.filter((c) => c.paper === p).length)).toEqual([30, 34, 13, 5]);
     expect(new Set(PRUITT_REWARDS.map((c) => c.id)).size).toBe(82);
     expect(PRUITT_REWARDS.every((c) => c.hero === 'pruitt' && !c.dirty)).toBe(true);
   });

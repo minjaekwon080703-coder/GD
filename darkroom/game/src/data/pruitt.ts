@@ -125,9 +125,7 @@ const OBJECTIONS = fam('objections', [
 const BILLABLE = fam('billable', [
   { name: 'Retainer', p: 'C', cost: 0, type: 'calm', bill: 'deacon', fx: [fees(2, 0), { k: 'nerve', n: U(1) }], text: '+2 Deacon. +{1|2} Nerve' },
   { name: 'Envelope at the counter', p: 'C', cost: 0, type: 'calm', bill: 'friend', fx: [fees(0, 2), calm(3)], text: `+2 Friend. Prevent ${T(3)} minutes` },
-  { name: 'Expense account', p: 'C', cost: 1, type: SP, bill: 'deacon', fx: [dmg(7), fees(1, 0)], text: `${T(7)} damage. +1 Deacon` },
   { name: 'Filed late', p: 'C', cost: 1, type: 'calm', bill: 'friend', fx: [calm(7), fees(0, 1)], text: `Prevent ${T(7)} minutes. +1 Friend` },
-  { name: 'Overtime', p: 'C', cost: 1, type: SP, bill: 'friend', fx: [dmg(5), fees(0, 1), draw(1)], text: `${T(5)} damage. +1 Friend. Draw 1` },
   { name: 'Docket fee', p: 'C', cost: 1, type: 'calm', bill: 'friend', fx: [calm(5), fees(0, 2)], text: `Prevent ${T(5)} minutes. +2 Friend` },
   { name: 'Cash on the table', p: 'O', cost: 1, type: SP, bill: 'deacon', fx: [dmg(3, { per: per('deacon', U(2), 10, 12) })], text: `${T(3)} damage, +{2|3} per 10 Deacon (up to +12)` },
   { name: 'Motion for a stay', p: 'O', cost: 2, type: 'calm', bill: 'friend', fx: [calm(10), fees(0, 3)], text: `Prevent ${T(10)} minutes. +3 Friend` },
@@ -183,11 +181,16 @@ const OUTLAST = fam('depth', [
   { name: 'Countersuit', p: 'O', cost: 1, type: 'habit', fx: [habit('stopped', [dmg(5)])], text: `Habit: whenever you prevent all of a hit, he takes ${T(5)}` },
   { name: 'War of attrition', p: 'O', cost: 2, type: 'habit', fx: [habit('heldFirm', [dmg(8)])], text: `Habit: if their moves cost you no minutes, ${T(8)} damage at the end of their turn` },
   { name: 'Double jeopardy', p: 'O', cost: [2, 1], type: 'calm', fx: [{ k: 'doubleCalm' }], text: 'Double your Calm' },
+  // From Slay the Spire's Juggernaut and Monster Train's Living Armor.
+  { name: 'Death by paperwork', p: 'O', cost: 2, type: 'habit', fx: [habit('calmUp', [dmg(3)])], text: `Habit: whenever you gain Calm, ${T(3)} damage` },
+  { name: 'Thicker skin', p: 'O', cost: [1, 0], type: 'habit', fx: [habit('hurt', [{ k: 'cool', n: 1 }])], text: 'Habit: whenever a hit costs you minutes, your Calm cards prevent 1 more for the rest of the fight' },
   { name: 'Gag order', p: 'S', cost: [2, 1], type: 'calm', kw: { burn: true }, fx: [{ k: 'gag', n: 2 }], text: 'For 2 turns no hit costs more than 1 minute. Then 1 less Nerve for a turn. Burn' },
   { name: 'Continuance', p: 'E', cost: [3, 2], type: 'habit', fx: [flag('keepCalm')], text: 'Habit: all of your unused Calm carries over, not half' },
 ]);
 // Cards he no longer finds (Dec 22). Old saves may still hold one, so the rules keep them.
 const RETIRED = fam('depth', [
+  { name: 'Expense account', p: 'C', cost: 1, type: SP, bill: 'deacon', fx: [dmg(7), fees(1, 0)], text: `${T(7)} damage. +1 Deacon` },
+  { name: 'Overtime', p: 'C', cost: 1, type: SP, bill: 'friend', fx: [dmg(5), fees(0, 1), draw(1)], text: `${T(5)} damage. +1 Friend. Draw 1` },
   { name: 'Walk me through it', p: 'C', cost: 1, type: SP, line: 'foundation', fx: [open(), dmg(3)], text: `Open a line. ${T(3)} damage` },
   { name: 'Hush fee', p: 'C', cost: 1, type: 'strike', bill: 'deacon', fx: [dmg(8), fees(2, 0)], text: `${T(8)} damage (street only). +2 Deacon` },
   { name: 'Itemized', p: 'O', cost: 1, type: SP, fx: [dmg(0, { per: per('billFight', U(3)) })], text: '{3|4} damage per Billable card played this fight' },

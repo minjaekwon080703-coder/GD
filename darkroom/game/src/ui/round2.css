@@ -110,3 +110,12 @@
 .keepdead .kd-sharpen span { white-space: nowrap; }
 .keepdead .kd-sharpen button { white-space: nowrap; padding: 6px 12px 3px; border: 0; cursor: pointer; background: #e8e2d4; color: #151515; font: inherit; rotate: -1deg; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
 .keepdead .kd-sharpen button:hover { background: #fff; }
+
+/* Dec 22: John and Pruitt also keep one keepsake (top right of the dawn page). */
+.keepdead.two .voice { width: 600px !important; top: 118px !important; }
+.keepdead .kd-ks { position: absolute; left: 790px; top: 132px; width: 440px; height: 130px; }
+.keepdead .kd-ks span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 20px/24px 'Top Secret', 'Courier New', monospace; color: #f2ecdd; letter-spacing: 1px; }
+.keepdead .kd-ks button { position: absolute; top: 34px; width: 70px; height: 86px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .62; transition: opacity .15s, translate .15s; }
+.keepdead .kd-ks button:hover { opacity: 1; translate: 0 -4px; z-index: 2; }
+.keepdead .kd-ks button.on { opacity: 1; translate: 0 -6px; filter: drop-shadow(0 0 10px rgba(255,240,205,.85)); }
+.keepdead .kd-ks img { width: 100%; height: 100%; object-fit: contain; }

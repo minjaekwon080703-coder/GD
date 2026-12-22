@@ -22,6 +22,8 @@ export interface FightSetup {
   encounter: string;
   /** Dec 19: the once-a-run fight "in negative" (Kessler): hits give Calm and Calm hits. */
   negative?: boolean;
+  /** Dec 22: The hearing (Pruitt) and The lost night (John), once a run each. */
+  special?: 'hearing' | 'lostNight';
   deck: CardInst[];
   rng: Rng;
   /** Minutes on the clock before 6:00. */
@@ -79,6 +81,8 @@ export interface FightSetup {
   /** His Drink (0 to 10), tonight's Heat, blackouts tonight (Haze). */
   drink?: number;
   heat?: number;
+  /** John's loop 1: Drink 10 is only Drink 10, he doesn't go under after the fight. */
+  noBlackout?: boolean;
   haze?: number;
   /** Notes left tonight before this fight, and notes from last loop that changed Kessler's route. */
   notesBefore?: number;
@@ -165,7 +169,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     if (head && f.keepsakes.includes('red-pen')) { head.owed = (head.owed ?? 0) + 1; events.push({ t: 'owed', enemy: head.key, n: head.owed }); }
   }
   if (s.hero === 'john') {
-    f.hero = 'john'; f.drink = Math.max(0, Math.min(FIGHT.drinkMax - 1, s.drink ?? 0)); f.heatBase = s.heat ?? 0; f.haze = s.haze ?? 0;
+    f.hero = 'john'; f.drink = Math.max(0, Math.min(FIGHT.drinkMax - 1, s.drink ?? 0)); f.heatBase = s.heat ?? 0; f.haze = s.haze ?? 0; if (s.noBlackout) f.noBlackout = true;
     f.notesBefore = s.notesBefore ?? 0; f.notesLanded = s.notesLanded ?? 0; f.notes = []; f.noteSlots = s.noteSlots ?? 1;
     f.stopNotes = [...(s.stopNotes ?? [])]; f.takenBack = []; f.soberFight = 0; f.soberTurn = 0; f.flaskFull = !!s.flaskFull;
     syncFaces(f);
@@ -210,6 +214,15 @@ export function startFight(s: FightSetup): Step<Fight> {
     f.ward = { name: enc.witness[0], hp: enc.witness[1], max: enc.witness[1] };
     events.push({ t: 'note', text: `Keep ${f.ward.name} standing: some of their hits go at the witness. Your Calm covers them too.` });
   }
+  if (s.special === 'hearing') {
+    f.hearing = FIGHT.hearingTurns;
+    events.push({ t: 'note', text: `The hearing: nothing you do hurts ${f.enemies[0]!.name}. Last ${FIGHT.hearingTurns} turns and you win.` });
+  }
+  if (s.special === 'lostNight') {
+    f.lostNight = true;
+    for (const e of f.enemies) { e.hp = Math.ceil(e.hp * FIGHT.lostNightHp); e.verse += FIGHT.lostNightEdge; }
+    events.push({ t: 'note', text: `The lost night: ${f.enemies[0]!.name} is already hurt, and hits ${FIGHT.lostNightEdge} harder for it.` });
+  }
   if (f.negative) events.push({ t: 'note', text: 'In negative: everything is the other way round. Cards that hit give you Calm. Calm cards hit him.' });
   rollMoves(f, events);
   for (const id of s.extraHand ?? []) f.hand.push({ uid: f.nextUid++, id, temp: true });
@@ -247,6 +260,7 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
   switch (c) {
     case 'otherStrikes': return ctx ? ctx.strikesBefore : f.strikesThisTurn;
     case 'minutesLost': return f.minutesLost;
+    case 'timesHurt': return f.timesHurt ?? 0;
     case 'liesCaught': return f.caught.length;
     case 'lastMoveMinutes': return f.lastMoveMinutes;
     case 'composureLost': { const e = ctx?.target ?? alive(f)[0]; return e ? e.maxHp - Math.max(0, e.hp) : 0; }
@@ -333,9 +347,10 @@ function addDrink(f: Fight, n: number, events: Event[]): void {
   f.drink = Math.max(0, Math.min(FIGHT.drinkMax, was + n));
   if (f.drink === was) return;
   if (f.drink > was && hasFlag(f, 'bottomsUp')) f.strikeBoost = (f.strikeBoost ?? 0) + flagTotal(f, 'bottomsUp');
+  if (f.drink > was) fire(f, 'drinkUp', events);
   const now = johnDrunk(f);
   events.push({ t: 'drink', n: f.drink - was, now: f.drink, ...(now !== drunk ? { flipped: now ? 'drunk' as const : 'sober' as const } : {}) });
-  if (f.drink >= FIGHT.drinkMax && !f.blackoutAfter) {
+  if (f.drink >= FIGHT.drinkMax && !f.blackoutAfter && !f.noBlackout) {
     f.blackoutAfter = true;
     events.push({ t: 'note', text: 'The room goes soft at the edges. He fights on, but when this is over, he\u2019s going under.' });
   }
@@ -466,7 +481,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (r.def.type === 'objection' && (f.set?.length ?? 0) >= objectionsMax(f)) return `${objectionsMax(f)} Objections set already`;
   if (r.fx.some((e) => e.k === 'withdraw') && !f.set?.length) return 'No Objection set to take back';
   if (r.fx.some((e) => e.k === 'reopen') && (f.rephrased || !f.lineWas || f.line?.open)) return f.rephrased ? 'Once a fight' : f.line?.open ? 'A line is open' : 'No broken line to reopen';
-  if (r.fx.some((e) => e.k === 'slip' || e.k === 'uniformIn') && (f.boss || f.encounter === 'shaw' || f.encounter === 'choirboy')) return 'Not against him';
+  if (r.fx.some((e) => e.k === 'slip' || e.k === 'uniformIn') && (f.boss || !!f.hearing || f.encounter === 'shaw' || f.encounter === 'choirboy')) return 'Not against him';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
     const ok = alive(f).some((e) => shownLie(f, e)?.id === mem.lie || e.told.some((t) => t.id === mem.lie));
@@ -1358,6 +1373,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         f.calm += n;
         if (e.loose) f.calmLoose = (f.calmLoose ?? 0) + n;
         events.push({ t: 'calm', n, total: f.calm });
+        if (n > 0) fire(f, 'calmUp', events);
         for (const t of alive(f)) if (t.sig === 'mirror' && t.pool === 'composure') giveCover(t, Math.floor(n / 2), events); // his old self keeps his head when you do
         break;
       }
@@ -1398,7 +1414,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       case 'fees': addFees(f, e.deacon, e.friend); break;
       case 'reopen': if (f.lineWas && !f.line?.open) { f.rephrased = true; openLine(f, f.lineWas, events); } break;
       case 'oath': f.oath = true; break;
-      case 'doubleCalm': { const n = calmReal(f); f.calm += n; events.push({ t: 'calm', n, total: f.calm }); break; }
+      case 'doubleCalm': { const n = calmReal(f); f.calm += n; events.push({ t: 'calm', n, total: f.calm }); if (n > 0) fire(f, 'calmUp', events); break; }
       case 'wear': {
         const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0];
         if (t) { t.worn = (t.worn ?? 0) + num(e.n); events.push({ t: 'note', text: `${t.name} is worn down: his hits cost ${t.worn} fewer for the rest of the fight.` }); }
@@ -1579,6 +1595,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           (toHand ? f.hand : f.discard).push(c);
           events.push({ t: 'add', id: c.id, to: toHand ? 'hand' : 'discard' });
         }
+        syncFaces(f);
         break;
       }
       case 'if': run(f, test(f, e.cond, ctx) ? e.then : e.else ?? [], ctx, events); break;
@@ -1651,7 +1668,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       }
       case 'loseHalf': {
         const t = ctx.target;
-        if (!t) break;
+        if (!t || f.hearing) break;
         const n = Math.floor(t.hp / 2);
         t.hp -= n;
         events.push({ t: 'dmg', enemy: t.key, n, blocked: 0, hp: t.hp });
@@ -1809,6 +1826,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
 /** Damage lands on a target: statuses, told lies in the way, then Grit or Composure. */
 function hurt(f: Fight, e: Enemy, raw: number, events: Event[], pastLies = false): void {
   if (e.gone) return;
+  if (f.hearing) { events.push({ t: 'dmg', enemy: e.key, n: 0, blocked: raw, hp: e.hp }); return; } // The hearing: hitting him is no use
   let n = raw;
   if (e.statuses.dazed > 0 || e.statuses.sweating > 0) n = scale(n, FIGHT.dazedMult);
   if (e.traits.includes('shrugItOff') && !e.cancelled && shownMove(e).id === 'wind-up') n = Math.floor(n / 2);
@@ -1992,7 +2010,7 @@ function addWound(f: Fight, why: string, events: Event[], by?: Enemy): void {
 
 /** Lose minutes. `prevented` is only for the log. This is the knockout count. */
 function lose(f: Fight, n: number, prevented: number, why: string, events: Event[], enemy?: number): void {
-  if (n > 0) { f.minutesLost += n; f.elapsed += n; }
+  if (n > 0) { f.minutesLost += n; f.elapsed += n; f.timesHurt = (f.timesHurt ?? 0) + 1; }
   events.push({ t: 'lost', n, prevented, why, ...(enemy === undefined ? {} : { enemy }) });
 }
 
@@ -2311,6 +2329,10 @@ function endTurn(f: Fight, events: Event[]): void {
   enemyPhase(f, events);
   if (settle(f, events)) return;
   if (f.minutesLost === lostBefore) fire(f, 'heldFirm', events);
+  if (f.hearing && --f.hearing === 0) { // The hearing: he outlasted them
+    events.push({ t: 'note', text: 'Time. He is out of breath before I am out of words.' });
+    for (const e of alive(f)) beat(f, e, events);
+  }
   if (settle(f, events)) return;
   beginTurn(f, events);
 }
@@ -2428,6 +2450,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
           if (lost > 0 && !f.chainKeep && !f.keepsakes.includes('coyle-brass')) breakChain(f, `${m.name} landed`, events);
           if (lost > 0) breakLine(f, `${m.name} lands`, events);
           if (lost >= 10) fire(f, 'bigHit', events);
+          if (lost > 0) fire(f, 'hurt', events);
           if (n > 0 && lost <= 0) fire(f, 'stopped', events, e);
           if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events, e);
         }
@@ -2442,6 +2465,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         f.calm -= stop;
         lose(f, n - stop, stop, m.name, events, e.key);
         if (n - stop >= 10) fire(f, 'bigHit', events);
+        if (n - stop > 0) fire(f, 'hurt', events);
         if (tried > 0 && n - stop <= 0) fire(f, 'stopped', events, e);
         break;
       }

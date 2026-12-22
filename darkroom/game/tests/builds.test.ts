@@ -77,7 +77,40 @@ describe('John, all in', () => {
   });
 });
 
+describe('John: ideas from other deckbuilders', () => {
+  it('The empties: every time Drink goes up, a free bottle to hit with, gone once thrown', () => {
+    let f = play(john([J('The empties'), J('Swig')], { drink: 0 }), J('The empties'));
+    f = play(f, J('Swig'));
+    expect(f.hand.filter((c) => c.id === J('Empty')).length).toBe(1);
+    f = play(f, J('Empty'));
+    expect(dealt(f)).toBe(5);
+    expect(f.burned.some((c) => c.id === J('Empty'))).toBe(true);
+  });
+  it('Splash of cold water: 2 more Drink sober; drunk, he sobers up for 2 Nerve and a card', () => {
+    expect(play(john([J('Splash of cold water')], { drink: 1 }), J('Splash of cold water')).drink).toBe(3);
+    const f = play(john([J('Splash of cold water')], { drink: 7 }), J('Splash of cold water'));
+    expect([f.drink, johnDrunk(f), f.nerve, f.hand.length]).toEqual([2, false, 11, 1]);
+  });
+  it('Getting even costs 1 less each time he lost minutes, to a hit or his own card', () => {
+    let f = john([J('Bleed for it')], { drink: 0 });
+    f = swing(play(f, J('Bleed for it'))).after;
+    f = tweak(hand(f, J('Getting even')), (g) => { g.nerve = 3; });
+    f = play(f, J('Getting even'));
+    expect(f.nerve).toBe(1); // 4 less 2
+  });
+});
+
 describe('Pruitt, the survivor', () => {
+  it('Death by paperwork: every Calm he gains hurts; what carries over does not count again', () => {
+    let f = play(pruitt([P('Death by paperwork'), P('Duck')]), P('Death by paperwork'));
+    f = play(f, P('Duck'));
+    expect(dealt(f)).toBe(3);
+    expect(dealt(end(shows(tweak(f, (g) => { g.calm = 30; }), 'swing')))).toBe(3);
+  });
+  it('Thicker skin: a hit that gets through makes his Calm cards stronger', () => {
+    const f = swing(play(pruitt([P('Thicker skin')]), P('Thicker skin'))).after;
+    expect(f.cool).toBe(1);
+  });
   it('half of the Calm he did not use is there next turn; all of it with Continuance', () => {
     const f = tweak(pruitt([]), (g) => { g.calm = 16; });
     expect(swing(f).after.calm).toBe(5); // (16 - 6) / 2

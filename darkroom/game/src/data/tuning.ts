@@ -69,6 +69,9 @@ export const FIGHT = {
   objectionsTable: 3,
   // Each hero's strength, the other side of their weakness (playtest round 3, DRAFT numbers)
   rayStreet: 2, // Ray: his street-side Strikes deal this much more in street fights
+  hearingTurns: 8, // Dec 22, The hearing (Pruitt, once a run): damage does nothing, last this many turns
+  lostNightHp: 0.55, // Dec 22, The lost night (John, once a run): the share of his health the man still has ...
+  lostNightEdge: 3, // ... and how much harder each of his hits lands
   calmKept: 0.5, // Pruitt (Dec 22, his build): the share of the Calm he didn't use that is still there next turn (all of it with Continuance)
   tableLines: 1.25, // Pruitt: his line cards deal this much across the table
   noraPrice: 0.75, // Nora: stop prices (she knows what everything is worth), rounded down, never under $1

@@ -616,6 +616,8 @@ function oppHtml(s: Session, V: View): string {
 function meHtml(s: Session): string {
   const f = s.fight, notes: [string, string, string][] = [];
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
+  if (f.hearing) notes.push(['bt lie', `HEARING: LAST <b>[${f.hearing}]</b> MORE`, 'The hearing: nothing you do hurts him. Last this many more turns and you win.']);
+  if (f.lostNight) notes.push(['bt lie', 'THE LOST NIGHT', `He is already hurt, and every hit of his lands ${FIGHT.lostNightEdge} harder for it.`]);
   if (f.kind === 'street') notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
   if (!f.effects) {
     if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
@@ -2476,6 +2478,7 @@ function onClick(ev: MouseEvent): void {
     case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') { ui.boonLeave = true; ui.overlay = 'boon' as never; } else boonRoom(b); break; }
     case 'dead-sel': { if (ui.dawn?.ph === 'keep') { const u = Number(el.dataset.uid); ui.dawn.keepSel = ui.dawn.keepSel === u ? undefined : u; audio.sfx('stamp'); } break; }
     case 'kept-sharpen': { if (ui.dawn?.ph === 'keep' && nightDo({ t: 'sharpenKept', i: Number(el.dataset.i) })) audio.sfx('stamp'); break; }
+    case 'keep-one': { if (ui.dawn?.ph === 'keep' && ui.night) { const k = el.dataset.k!; if (nightDo({ t: 'keepOne', id: ui.night.run.oneKept === k ? null : k })) audio.sfx('stamp'); } break; }
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

@@ -36,6 +36,7 @@ export type N = number | [number, number];
 /** Things the cards count. */
 export type Counter =
   | 'otherStrikes' // Strikes already played this turn (Dirty and echoed Strikes count)
+  | 'timesHurt' // how many times you lost minutes this fight, to a hit or to your own card (Getting even)
   | 'minutesLost' // minutes lost this fight (hits, Stalls, your own costs; not the 3-minute ticks)
   | 'liesCaught' // lies cancelled or torn down this fight
   | 'lastMoveMinutes' // what the opponent's last move tried to cost you, before Calm
@@ -94,6 +95,9 @@ export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' 
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
   | 'bayTakes' | 'callIn' // Nora
   | 'note' // John: whenever he leaves a Note
+  | 'drinkUp' // John: whenever his Drink goes up (The empties)
+  | 'calmUp' // Pruitt: whenever a card gives him Calm (Death by paperwork)
+  | 'hurt' // Pruitt: whenever a hit costs you minutes (Thicker skin)
   | 'selfHurt' // John: whenever one of your own cards costs you minutes (Every bruise)
   | 'objection' // Pruitt: whenever an Objection springs
   | 'stopped' // Pruitt: whenever a hit on you is prevented to the last minute; the one who threw it is the target (Countersuit)
@@ -558,6 +562,10 @@ export type Outcome = 'won' | 'knockedOut' | 'escaped' | 'walked' | 'dawn';
 export interface Fight {
   /** Dec 19: this fight plays in negative (Kessler, once a run): card hits give Calm, card Calm hits. */
   negative?: boolean;
+  /** Dec 22, The hearing (Pruitt, once a run): turns still to last. Nothing he does hurts them; last them all and he wins. */
+  hearing?: number;
+  /** Dec 22, The lost night (John, once a run): this one is already hurt, and hits harder for it. */
+  lostNight?: boolean;
   /** Double-exposed copies already repeated this fight (by uid). */
   doubled?: number[];
   /** The run's Guilt tier (0 low to 3 worst), for his old self's voice. */
@@ -622,6 +630,8 @@ export interface Fight {
 
   /** Minutes lost this fight: hits, Stalls and your own costs. The knockout count. */
   minutesLost: number;
+  /** How many times minutes were lost, whatever took them (Getting even). */
+  timesHurt?: number;
   /** Minutes this fight has taken off the clock: minutesLost plus 3 per turn. */
   elapsed: number;
   /** Minutes on the clock before 6:00 when the fight began. */
@@ -780,6 +790,7 @@ export interface Fight {
   takenBack?: number[];
   /** Drink reached 10, or a card says so: he blacks out when the fight ends. */
   blackoutAfter?: boolean;
+  noBlackout?: boolean;
   /** Sober-text cards played this fight / this turn. */
   soberFight?: number; soberTurn?: number;
   /** The hand reads sober text this turn (Lucid moment, the peppermints). */

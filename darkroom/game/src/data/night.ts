@@ -67,6 +67,14 @@ export const NIGHT = {
   negativeFrom: 3, // Dec 19: the once-a-run fight in negative can come from this loop (Kessler, ordinary street fights)
   negativeOdds: 0.25, // ... the chance each such fight is the one
   negativeSure: 6, // ... and from this loop the next one surely is
+  // Dec 22: the once-a-run fights of John (The lost night, on the first walk of a night) and Pruitt (The hearing, an ordinary street fight)
+  surpriseFrom: 4, // can come from this loop
+  surpriseOdds: 0.3, // the chance each time
+  surpriseSure: 6, // and from this loop the next one surely is
+  lostNightTo: 180, // The lost night: he wakes at 1:00 ...
+  lostNightRow: 5, // ... this many rows on ...
+  lostNightCards: 3, // ... with this many cards he didn't pick ...
+  lostNightDrink: 6, // ... and this much Drink in him
   mirrorTier: 2, // Dec 19: from this Guilt tier (high) the old self in the office mirror swaps a card in tonight's deck, once a night
   highGuilt: 45, // from here the voice's 10:00 call adds its postscript
   worstGuilt: 75,

@@ -113,8 +113,6 @@ const DRY_SPELL = fam('dryspell', [
   { name: 'Honest face', stock: 'B', cost: 1, b: { type: 'pressure', fx: [dmg(7, per('soberTurn', 2))], text: `${T(7)} damage, +2 per sober card played this turn` }, s: { type: 'pressure', fx: [dmg(4)], text: `${T(4)} damage` } },
   { name: 'Sober as a judge', stock: 'B', cost: 2, b: { type: 'pressure', fx: [iff(below('drink', 1), [dmg(12)], [dmg(6)])], text: `${T(12)} damage if Drink is 0, else ${T(6)}` }, s: { type: 'calm', fx: [drink(-3)], text: '-3 Drink' } },
   { name: 'Cold shower', stock: 'B', cost: 1, kw: { burn: true }, b: { type: 'calm', fx: [drinkTo(2), draw(2)], text: 'Drink goes to 2. Draw 2. Burn' }, s: { type: 'calm', fx: [drinkTo(2), draw(1)], text: 'Drink goes to 2. Draw 1. Burn' } },
-  { name: 'Plain speaking', stock: 'B', cost: 1, b: { type: 'habit', fx: [flag('plainSpeak', 2)], text: 'Habit: sober Pressure deals +2' }, s: { type: 'habit', fx: [habit('turnStart', [drink(-1)])], text: 'Habit: -1 Drink at the start of each turn' } },
-  { name: 'Dry run', stock: 'B', cost: 1, b: { type: 'calm', side: 'interrogation', fx: [peek(2)], text: "See the suspect's next 2 moves" }, s: { type: 'calm', side: 'interrogation', fx: [peek(1)], text: "See the suspect's next move" } },
   { name: "Nobody's fool", stock: 'B', cost: 1, b: { type: 'pressure', fx: [dmg(8), st('flustered', 1)], text: `${T(8)} damage. Flustered 1` }, s: { type: 'pressure', fx: [dmg(4)], text: `${T(4)} damage` } },
   { name: 'Lucid moment', stock: 'L', cost: 1, b: { type: 'habit', fx: [flag('lucid')], text: 'Habit: once a turn, the first card you play reads its sober text' }, s: { type: 'calm', fx: [{ k: 'soberTurn' }, draw(1)], text: 'This turn the hand reads sober text. Draw 1' } },
   { name: 'Clean slate', stock: 'L', cost: 2, kw: { burn: true }, b: { type: 'evidence', tag: 'any', fx: [ev('any', 0)], text: 'Cancel any shown lie. Burn' }, s: { type: 'evidence', tag: 'any', fx: [dmg(4)], text: `${T(4)} damage. Burn` } },
@@ -174,7 +172,6 @@ const PLAIN = fam('plain', [
   { name: 'Elbow', stock: 'P', cost: 1, b: { type: 'strike', fx: [dmg(6)], text: `${T(6)} damage` }, s: { type: 'strike', fx: [dmg(7)], text: `${T(7)} damage` } },
   { name: 'Bummed smoke', stock: 'P', cost: 1, b: { type: 'pressure', fx: [dmg(8)], text: `${T(8)} damage` }, s: { type: 'pressure', fx: [dmg(7)], text: `${T(7)} damage` } },
   { name: 'Pocket lint', stock: 'P', cost: 0, b: { type: 'calm', fx: [draw(1)], text: 'Draw 1' }, s: { type: 'calm', kw: { fades: true }, fx: [draw(1)], text: 'Draw 1. Fades' } },
-  { name: 'Gut feeling', stock: 'B', cost: 1, b: { type: 'calm', fx: [peek(2), draw(1)], text: "See the opponent's next 2 moves. Draw 1" }, s: { type: 'strike', fx: [dmg(5), draw(1)], text: `${T(5)} damage. Draw 1` } },
 ]);
 
 // ---------- Combo cards (Dec 11, 2026): drink up, then pour it all into one swing ----------
@@ -192,12 +189,25 @@ const ALL_IN = fam('lastround', [
   { name: 'Glass jaw', stock: 'B', cost: [1, 0], b: { type: 'habit', fx: [flag('nerveUp'), flag('glassJaw', 2)], text: 'Habit: +1 Nerve every turn. Every hit costs you 2 more minutes' }, s: { type: 'habit', fx: [flag('nerveUp'), flag('glassJaw', 2)], text: 'Habit: +1 Nerve every turn. Every hit costs you 2 more minutes' } },
   { name: 'Throw everything', stock: 'B', cost: 'X', b: { type: SP, fx: [dmg(9, { times: 'X' }), { k: 'exposed' }], text: `${T(9)} damage X times. The next hit you take is doubled` }, s: { type: SP, fx: [dmg(9, { times: 'X' }), { k: 'exposed' }], text: `${T(9)} damage X times. The next hit you take is doubled` } },
   { name: 'See red', stock: 'L', cost: [1, 0], kw: { burn: true }, b: { type: 'calm', fx: [{ k: 'doubleEdge' }], text: 'Double your Edge. Burn' }, s: { type: 'calm', fx: [{ k: 'doubleEdge' }], text: 'Double your Edge. Burn' } },
+  // Three ideas from other deckbuilders: bottles as weapons (Smith in Griftlands), a reward for sobering up on purpose
+  // (the Watcher leaving Calm), a card that gets cheaper each time you are hurt (Blood for Blood).
+  { name: 'The empties', stock: 'B', cost: 1, b: { type: 'habit', fx: [habit('drinkUp', [{ k: 'addCard', card: 'j-empty', n: 1 }])], text: 'Habit: whenever Drink goes up, an Empty goes to your hand: 0 cost, 5 damage' }, s: { type: 'habit', fx: [habit('drinkUp', [{ k: 'addCard', card: 'j-empty', n: 1 }]), drink(1)], text: 'Habit: whenever Drink goes up, an Empty goes to your hand: 0 cost, 5 damage. +1 Drink' } },
+  { name: 'Splash of cold water', stock: 'B', cost: 0, b: { type: 'calm', fx: [drink(2)], text: '+2 Drink' }, s: { type: 'calm', fx: [drinkTo(2), { k: 'nerve', n: 2 }, { k: 'draw', n: [1, 2] }], text: 'Drink goes to 2. +2 Nerve. Draw {1|2}' } },
+  { name: 'Getting even', stock: 'B', cost: 4, costLess: { c: 'timesHurt', every: 1 }, b: { type: SP, fx: [dmg(18)], text: `${T(18)} damage. Costs 1 less each time you lost minutes this fight` }, s: { type: SP, fx: [dmg(18)], text: `${T(18)} damage. Costs 1 less each time you lost minutes this fight` } },
   { name: 'Last man standing', stock: 'L', cost: [3, 2], kw: { burn: true }, b: { type: SP, fx: [dmg(0, per('minutesLost', 1))], text: 'Damage equal to the minutes you have lost this fight. Burn' }, s: { type: SP, fx: [dmg(0, per('minutesLost', 1))], text: 'Damage equal to the minutes you have lost this fight. Burn' } },
+]);
+
+/** Not a card he finds: The empties puts it in his hand. */
+const EMPTY = fam('lastround', [
+  { name: 'Empty', stock: 'P', cost: 0, kw: { burn: true }, b: { type: SP, fx: [dmg(5)], text: `${T(5)} damage. Burn` }, s: { type: SP, fx: [dmg(5)], text: `${T(5)} damage. Burn` } },
 ]);
 
 // Cards he no longer finds (Dec 22: they kept him safe, and he is not the safe one). Old saves may still hold one, so
 // the rules keep them.
 const RETIRED = fam('plain', [
+  { name: 'Plain speaking', stock: 'B', cost: 1, b: { type: 'habit', fx: [flag('plainSpeak', 2)], text: 'Habit: sober Pressure deals +2' }, s: { type: 'habit', fx: [habit('turnStart', [drink(-1)])], text: 'Habit: -1 Drink at the start of each turn' } },
+  { name: 'Dry run', stock: 'B', cost: 1, b: { type: 'calm', side: 'interrogation', fx: [peek(2)], text: "See the suspect's next 2 moves" }, s: { type: 'calm', side: 'interrogation', fx: [peek(1)], text: "See the suspect's next move" } },
+  { name: 'Gut feeling', stock: 'B', cost: 1, b: { type: 'calm', fx: [peek(2), draw(1)], text: "See the opponent's next 2 moves. Draw 1" }, s: { type: 'strike', fx: [dmg(5), draw(1)], text: `${T(5)} damage. Draw 1` } },
   { name: 'Stagger', stock: 'P', cost: 1, b: { type: 'calm', fx: [calm(4)], text: `Prevent ${T(4)} minutes` }, s: { type: 'calm', fx: [calm(6), st('dazed', 1)], text: `Prevent ${T(6)} minutes. Dazed 1` } },
   { name: 'Punch drunk', stock: 'B', cost: 1, b: { type: 'calm', fx: [calm(6)], text: `Prevent ${T(6)} minutes` }, s: { type: 'habit', fx: [flag('punchDrunk')], text: 'Habit: hits against you cost 1 less minute per 3 Drink' } },
   { name: 'Came to', stock: 'P', cost: 1, b: { type: 'calm', fx: [iff(at('haze', 1), [calm(7)], [calm(4)])], text: `Prevent ${T(4)} minutes, +3 if you blacked out tonight` }, s: { type: 'calm', fx: [iff(at('haze', 1), [calm(9)], [calm(6)])], text: `Prevent ${T(6)} minutes, +3 if you blacked out tonight` } },
@@ -210,7 +220,7 @@ const RETIRED = fam('plain', [
 const PRINTINGS: readonly CardDef[] = [...LAST_ROUND, ...DRY_SPELL, ...ON_THE_RUN, ...NAPKIN_FAM, ...BLACKOUT, ...PLAIN, ...JOHN_COMBO, ...ALL_IN];
 /** John's 83 reward cards (sober ids: the deck holds the sober printing). */
 export const JOHN_REWARDS: readonly CardDef[] = PRINTINGS.filter((d) => d.face === 'b');
-export const JOHN_ALL: readonly CardDef[] = [...START, ...PRINTINGS, ...RETIRED];
+export const JOHN_ALL: readonly CardDef[] = [...START, ...PRINTINGS, ...RETIRED, ...EMPTY];
 
 /** John's 12-card starting deck (sober ids). */
 export const JOHN_STARTING_DECK: readonly string[] = [
