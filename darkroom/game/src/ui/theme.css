@@ -14,13 +14,13 @@
 
 /* The voice on the line: its words taken down on a phone-message slip torn off the pad (the index card scan, toned) */
 .tutor-scrap.phone { padding: 34px 40px 22px 40px; rotate: -1.2deg; }
-.tutor-scrap.phone::before { border-image: none; background: url(/game/paper/phone-slip.webp) center / 100% 100% no-repeat; }
+.tutor-scrap.phone::before { border-image-source: none; background: url(/game/paper/phone-slip.webp) center / 100% 100% no-repeat; }
 .tutor-scrap.phone h4 { display: inline-block; margin: 0 0 10px; padding: 2px 8px 1px; border: 2px solid #8a1a14; font: 17px/20px 'Top Secret', monospace; letter-spacing: 3px; color: #8a1a14; }
 .tutor-scrap.phone p { color: #1a150d; }
 
 /* The black cat: its words on a scrap with burned edges (the case-file paper scan, scorched), not a painted-black tag */
 .tutor-scrap.catsay { padding: 34px 48px 26px 200px; color: #1a150d; }
-.tutor-scrap.catsay::before { border-image: none; background: url(/game/paper/scorch.webp) center / 100% 100% no-repeat; }
+.tutor-scrap.catsay::before { border-image-source: none; background: url(/game/paper/scorch.webp) center / 100% 100% no-repeat; }
 .tutor-scrap.catsay p { color: #1a150d; }
 .tutor-scrap.catsay p.narr { color: #3a3226; }
 .tutor-scrap.catsay span { color: #7a1d18; }

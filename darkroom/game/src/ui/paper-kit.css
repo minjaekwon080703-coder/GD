@@ -61,7 +61,7 @@ html #tip span { color: #141210; }
   border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch;
   filter: drop-shadow(0 4px 6px rgba(0,0,0,.75)); }
 .night .n-goal b { padding-top: 11px; }
-.night .n-goal.open { border: 0; border-image: none; clip-path: none;
+.night .n-goal.open { border: 0; border-image-source: none; clip-path: none;
   background: url(/game/paper/index-card.webp) center / 100% 100% !important; }
 .night .n-goal.open b { padding-top: 14px; }
 
