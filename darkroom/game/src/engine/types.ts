@@ -94,7 +94,10 @@ export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' 
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
   | 'bayTakes' | 'callIn' // Nora
   | 'note' // John: whenever he leaves a Note
-  | 'objection'; // Pruitt: whenever an Objection springs
+  | 'selfHurt' // John: whenever one of your own cards costs you minutes (Every bruise)
+  | 'objection' // Pruitt: whenever an Objection springs
+  | 'stopped' // Pruitt: whenever a hit on you is prevented to the last minute; the one who threw it is the target (Countersuit)
+  | 'heldFirm'; // Pruitt: their turn is over and no move of theirs cost you a minute (War of attrition)
 
 export type Flag =
   | 'rhythm' // the third Strike each turn deals double
@@ -155,12 +158,14 @@ export type Flag =
   | 'quickDraw' // ... and you draw n
   | 'interest' // Nora: at the start of each turn, each opponent's Owed doubles (up to +n)
   | 'bottomsUp' // John: whenever Drink goes up, the next Strike this turn deals +n
+  | 'glassJaw' // John: every hit on you costs n more
+  | 'keepCalm' // Pruitt: all of your unused Calm carries over, not half
   | 'longCross'; // Pruitt: Leading cards add 1 more step; once a turn, a Question doesn't close the line
 
 /** The small reusable pieces that card effects are built from. */
 export type Effect =
   | { k: 'dmg'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; per2?: { c: Counter; n: N; every?: number }; times?: N | 'X'; timesPer?: Counter; all?: boolean; upTo?: number; random?: boolean }
-  | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
+  | { k: 'calm'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number }; loose?: boolean } // loose: only for this turn, never carried over or counted (Play dead)
   | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
@@ -231,6 +236,10 @@ export type Effect =
   | { k: 'heatTo'; n: number } // Heat goes to n
   | { k: 'blackoutAfter' } // he blacks out when this fight ends
   | { k: 'discardRandom'; n: number } // discard n random cards from your hand
+  | { k: 'edgeTurn'; n: N } // +n Edge until the turn ends (Lead with the chin)
+  | { k: 'doubleEdge' } // your Edge doubles (See red)
+  | { k: 'noCalm' } // no Calm at all this turn
+  | { k: 'exposed' } // the next hit you take is doubled (Throw everything)
   | { k: 'soberTurn' } // this turn the hand reads sober text (Lucid moment, drunk)
   | { k: 'deadLetter' } // take back a Note left at this stop earlier tonight: it costs 0 this fight
   // Pruitt:
@@ -241,6 +250,9 @@ export type Effect =
   | { k: 'reopen' } // once a fight: a broken line opens again with its old steps (Rephrase)
   | { k: 'oath' } // the next lie they tell doesn't break the line (Under oath)
   | { k: 'withdraw' } // take a set Objection back into your hand
+  | { k: 'doubleCalm' } // your Calm doubles (Double jeopardy)
+  | { k: 'wear'; n: N } // their hits and stalls cost n fewer for the rest of the fight (Wear him down)
+  | { k: 'gag'; n: number } // for n turns no hit costs more than 1 minute; then 1 less Nerve for a turn (Gag order)
   // what an Objection does when it springs (on the move being made):
   | { k: 'shield'; n: N } // prevent up to n of this move's minutes
   | { k: 'halveMove' } // this move's numbers are halved
@@ -467,6 +479,8 @@ export interface Enemy {
   cracking?: number;
   told: ToldLie[];
   traits: Trait[];
+  /** Worn down (Pruitt): his hits and stalls cost this much less, all fight. */
+  worn?: number;
   /** Guard (Dec 22): damage he still blocks, until his next move. */
   cover?: number;
   /** The effect only he has (data/effects.ts), the last turn it fired, and its count. */
@@ -581,7 +595,15 @@ export interface Fight {
   /** The next card played this turn costs this much less (Get mean). */
   discount?: number;
   cool: number;
-  /** Dec 22, Kessler: the fuller set of effects is on (data/effects.ts), and the turns of each on him. */
+  /** John (Dec 22): Edge that goes when the turn ends, the turn he can't gain Calm in, and the doubled hit he has coming. */
+  edgeTurn?: number;
+  noCalmTurn?: number;
+  exposed?: boolean;
+  /** Pruitt (Dec 22): Calm that isn't carried over (Play dead), what was carried into this turn, and turns of Gag order left. */
+  calmLoose?: number;
+  calmKept?: number;
+  gag?: number;
+  /** Dec 22, Kessler, John and Pruitt: the fuller set of effects is on (data/effects.ts), and the turns of each on him. */
   effects?: boolean;
   me?: { rattled: number; off: number; blind?: number; bleed?: number; grief?: number };
 
@@ -821,7 +843,7 @@ export type Event =
   | { t: 'play'; uid: number; id: string; up: boolean; cost: number; ghost?: boolean }
   | { t: 'dmg'; enemy: number; n: number; blocked: number; hp: number }
   | { t: 'beaten'; enemy: number; cracked?: boolean }
-  | { t: 'calm'; n: number; total: number }
+  | { t: 'calm'; n: number; total: number; kept?: boolean }
   | { t: 'status'; enemy: number; s: Status; turns: number }
   | { t: 'crack'; enemy: number; now: number } // Cracking on him changed
   | { t: 'guard'; enemy: number; n: number; now: number } // he gained Guard

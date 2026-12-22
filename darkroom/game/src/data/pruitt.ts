@@ -75,13 +75,13 @@ const START = fam('plain', [
   { name: 'Hat in hand', p: 'start', cost: 1, type: 'calm', fx: [calm(6)], text: `Prevent ${T(6)} minutes` },
   { name: 'Objection!', id: 'p-objection-start', p: 'start', cost: 1, type: 'objection', ob: 'attack', fx: [shield(8)], text: `Set. Springs on an attack: prevent up to ${T(8)} of it` },
   { name: "The friend's envelope", p: 'start', cost: 0, type: 'calm', bill: 'friend', fx: [fees(0, 2), draw(1)], text: '+2 Friend. Draw 1' },
+  { name: 'The defense rests', p: 'start', cost: 1, type: SP, fx: [dmg(0, { per: per('calmNow', 1) }), { k: 'draw', n: [0, 1] }], text: 'Damage equal to your Calm. You keep the Calm{|. Draw 1}' },
 ]);
 
-// ---------- Lines (20) ----------
+// ---------- Lines (19) ----------
 const LINES = fam('lines', [
   { name: 'Establish the hour', p: 'C', cost: 1, type: 'calm', line: 'foundation', fx: [open(), calm(4)], text: `Open a line. Prevent ${T(4)} minutes` },
   { name: 'For the record', p: 'C', cost: [1, 0], type: 'calm', line: 'foundation', fx: [open(), draw(1)], text: 'Open a line. Draw 1' },
-  { name: 'Walk me through it', p: 'C', cost: 1, type: SP, line: 'foundation', fx: [open(), dmg(3)], text: `Open a line. ${T(3)} damage` },
   { name: "You'd agree", p: 'C', cost: 1, type: SP, line: 'leading', fx: [step(), dmg(3)], text: `+1 step. ${T(3)} damage` },
   { name: 'And then?', p: 'C', cost: 0, type: 'calm', line: 'leading', fx: [step()], text: '+1 step', kw: {}, canUpgrade: false },
   { name: "Let's be clear", p: 'C', cost: 1, type: 'calm', line: 'leading', fx: [step(), calm(4)], text: `+1 step. Prevent ${T(4)} minutes` },
@@ -121,21 +121,19 @@ const OBJECTIONS = fam('objections', [
   { name: 'Mistrial', p: 'E', cost: [3, 2], type: 'objection', ob: 'any', kw: { burn: true }, fx: [{ k: 'cancelMove' }, { k: 'skipNext' }], text: "Set. Springs on any move: it doesn't happen, and none of their moves next turn either. Burn" },
 ]);
 
-// ---------- Billable (16) ----------
+// ---------- Billable (14) ----------
 const BILLABLE = fam('billable', [
   { name: 'Retainer', p: 'C', cost: 0, type: 'calm', bill: 'deacon', fx: [fees(2, 0), { k: 'nerve', n: U(1) }], text: '+2 Deacon. +{1|2} Nerve' },
   { name: 'Envelope at the counter', p: 'C', cost: 0, type: 'calm', bill: 'friend', fx: [fees(0, 2), calm(3)], text: `+2 Friend. Prevent ${T(3)} minutes` },
   { name: 'Expense account', p: 'C', cost: 1, type: SP, bill: 'deacon', fx: [dmg(7), fees(1, 0)], text: `${T(7)} damage. +1 Deacon` },
   { name: 'Filed late', p: 'C', cost: 1, type: 'calm', bill: 'friend', fx: [calm(7), fees(0, 1)], text: `Prevent ${T(7)} minutes. +1 Friend` },
   { name: 'Overtime', p: 'C', cost: 1, type: SP, bill: 'friend', fx: [dmg(5), fees(0, 1), draw(1)], text: `${T(5)} damage. +1 Friend. Draw 1` },
-  { name: 'Hush fee', p: 'C', cost: 1, type: 'strike', bill: 'deacon', fx: [dmg(8), fees(2, 0)], text: `${T(8)} damage (street only). +2 Deacon` },
   { name: 'Docket fee', p: 'C', cost: 1, type: 'calm', bill: 'friend', fx: [calm(5), fees(0, 2)], text: `Prevent ${T(5)} minutes. +2 Friend` },
   { name: 'Cash on the table', p: 'O', cost: 1, type: SP, bill: 'deacon', fx: [dmg(3, { per: per('deacon', U(2), 10, 12) })], text: `${T(3)} damage, +{2|3} per 10 Deacon (up to +12)` },
   { name: 'Motion for a stay', p: 'O', cost: 2, type: 'calm', bill: 'friend', fx: [calm(10), fees(0, 3)], text: `Prevent ${T(10)} minutes. +3 Friend` },
   { name: "The Deacon's men", p: 'O', cost: 1, type: 'habit', side: 'street', bill: 'deacon', fx: [habit('turnStart', [dmg(4, { random: true })]), fees(3, 0)], text: `Habit (street): a Deacon man fights beside him, ${T(4)} damage each turn. +3 Deacon` },
   { name: 'Paid in advance', p: 'O', cost: 1, type: 'calm', bill: 'deacon', fx: [{ k: 'discountNext', n: 9 }, fees(2, 0)], text: 'Your next card this turn costs 0. +2 Deacon', kw: {} },
   { name: 'Blind trust', p: 'O', cost: 1, type: 'calm', bill: 'friend', fx: [iff(at('friend', 30), [draw(3)], [draw(2)]), fees(0, 2)], text: 'Draw 2, or 3 with Friend 30 or more. +2 Friend', canUpgrade: true },
-  { name: 'Itemized', p: 'O', cost: 1, type: SP, fx: [dmg(0, { per: per('billFight', U(3)) })], text: '{3|4} damage per Billable card played this fight' },
   { name: 'Both ends', p: 'S', cost: [2, 1], type: 'calm', bill: 'both', fx: [fees(3, 3), { k: 'nerve', n: 2 }, draw(2)], text: '+3 Deacon and +3 Friend. +2 Nerve. Draw 2' },
   { name: 'Hand that feeds', p: 'S', cost: [1, 0], type: 'habit', fx: [flag('handThatFeeds')], text: 'Habit: your first Billable card each turn costs 0' },
   { name: 'Paid in full', p: 'E', cost: [3, 2], type: SP, kw: { burn: true }, fx: [dmg(0, { per: per('fees', 1, 1, 40) })], text: 'Damage equal to both columns added together (up to 40). Burn' },
@@ -159,36 +157,53 @@ const RECORD = fam('record', [
   { name: 'The whole record', p: 'E', cost: 4, type: SP, costLess: { c: 'facts', every: 2 }, fx: [dmg(0, { per: per('facts', U(6)) })], text: '{6|8} damage per fact on the record. Costs 1 less per 2 facts' },
 ]);
 
-// ---------- Out of his depth (14): never cut down in a street fight ----------
+// ---------- Out of his depth (9): never cut down in a street fight ----------
 const DEPTH = fam('depth', [
   { name: 'Duck', p: 'C', cost: 1, type: 'calm', side: 'street', fx: [calm(7)], text: `Prevent ${T(7)} minutes (street only)` },
-  { name: 'Briefcase', p: 'C', cost: 1, type: 'strike', fx: [dmg(5)], text: `${T(5)} damage` },
   { name: 'Run for it', p: 'C', cost: 1, type: 'calm', side: 'street', fx: [calm(5), draw(1)], text: `Prevent ${T(5)} minutes. Draw 1 (street only)` },
   { name: 'Behind the witness', p: 'C', cost: 1, type: 'calm', fx: [iff(at('witness', 1), [calm(10)], [calm(4)])], text: `Prevent ${T(10)} minutes with a witness walking with him, else ${T(4)}` },
-  { name: 'Talk him down', p: 'C', cost: 1, type: 'strike', fx: [dmg(6)], text: `He talks to a tough like a witness: ${T(6)} damage (street only)` },
   { name: 'Fumble for change', p: 'O', cost: 0, type: 'calm', side: 'street', fx: [{ k: 'cash', n: -2 }, { k: 'cancelMove' }], text: 'Pay $2: their shown move doesn’t happen (street only)', canUpgrade: false },
-  { name: 'Rolled newspaper', p: 'O', cost: 1, type: 'strike', fx: [dmg(7), st('dazed', 1)], text: `${T(7)} damage. Dazed 1` },
-  { name: 'Lucky swing', p: 'O', cost: 1, type: 'strike', fx: [{ k: 'lucky', n: U(3), big: U(15) }], text: `${T(3)} damage, or ${T(15)} one time in three` },
   { name: 'Know your rights', p: 'O', cost: [1, 0], type: 'calm', side: 'street', fx: [{ k: 'uniformIn', n: 3 }], text: 'A uniform turns up in 3 turns and ends the street fight (no card, no cash). Not against bosses' },
-  { name: 'Play dead', p: 'O', cost: 0, type: 'calm', fx: [{ k: 'calm', n: 99 }, { k: 'drawLess', n: 1 }], text: 'Prevent every minute this turn. Draw 1 fewer next turn', canUpgrade: false },
+  { name: 'Play dead', p: 'O', cost: 0, type: 'calm', fx: [{ k: 'calm', n: 99, loose: true }, { k: 'drawLess', n: 1 }], text: 'Prevent every minute this turn. Draw 1 fewer next turn', canUpgrade: false },
   { name: 'Slip out the back', p: 'O', cost: [2, 1], type: 'calm', side: 'street', fx: [{ k: 'slip' }], text: 'End a street fight now: no card, no cash, +1 Heat. Not against bosses' },
   { name: 'Nobody hits a lawyer', p: 'O', cost: [1, 0], type: 'habit', side: 'street', fx: [flag('lawyerShield', 3)], text: 'Habit (street): the first hit each turn costs 3 fewer minutes' },
   { name: 'Second wind', p: 'S', cost: 1, type: 'calm', side: 'street', fx: [{ k: 'nerve', n: 2 }, calm(4)], text: `+2 Nerve. Prevent ${T(4)} minutes (street only)` },
-  { name: 'Hit him with the law', p: 'E', cost: 3, type: 'strike', kw: { burn: true }, fx: [dmg(0, { per: per('facts', U(4)) })], text: '{4|6} damage per fact on the record. Burn' },
 ]);
 
-/** Pruitt's 80 reward cards. */
 // ---------- Combo cards (Dec 11, 2026): keep the line going, then one closing argument ----------
 const PRUITT_COMBO = fam('lines', [
   { name: 'Long cross', p: 'S', cost: [2, 1], type: 'habit', fx: [flag('longCross')], text: "Habit: Leading cards add 1 more step. Once a turn, a Question doesn't close the line: the steps stay" },
   { name: 'Closing argument', p: 'S', cost: [3, 2], type: SP, line: 'question', kw: { burn: true }, fx: [close(0, 12, { per: per("billFight", 5) })], text: `Close the line: ${T(12)} damage per step, +5 per Billable card played this fight` },
   { name: 'Back to the witness', p: 'O', cost: 0, type: 'calm', kw: { returns: true }, fx: [{ k: 'returnLast', only: 'leading', free: true }], text: 'Return the last Leading card you played to your hand. It costs 0 this turn' },
 ]);
-export const PRUITT_REWARDS: readonly CardDef[] = [...LINES, ...OBJECTIONS, ...BILLABLE, ...RECORD, ...DEPTH, ...PRUITT_COMBO];
-export const PRUITT_ALL: readonly CardDef[] = [...START, ...PRUITT_REWARDS];
+// ---------- His build (Dec 22, 2026; MJ: "focused on surviving, like giving damage nerfs and a lot of protection") ----------
+const OUTLAST = fam('depth', [
+  { name: 'Cease and desist', p: 'C', cost: 1, type: 'calm', fx: [calm(4), iff(INTERROGATION, [st('flustered', 2)], [st('winded', 2)])], text: `Prevent ${T(4)} minutes. Off balance 2` },
+  { name: 'Wear him down', p: 'C', cost: 1, type: 'calm', kw: { burn: true }, fx: [{ k: 'wear', n: [2, 3] }], text: 'His hits cost {2|3} fewer minutes for the rest of the fight. Burn' },
+  { name: 'Countersuit', p: 'O', cost: 1, type: 'habit', fx: [habit('stopped', [dmg(5)])], text: `Habit: whenever you prevent all of a hit, he takes ${T(5)}` },
+  { name: 'War of attrition', p: 'O', cost: 2, type: 'habit', fx: [habit('heldFirm', [dmg(8)])], text: `Habit: if their moves cost you no minutes, ${T(8)} damage at the end of their turn` },
+  { name: 'Double jeopardy', p: 'O', cost: [2, 1], type: 'calm', fx: [{ k: 'doubleCalm' }], text: 'Double your Calm' },
+  { name: 'Gag order', p: 'S', cost: [2, 1], type: 'calm', kw: { burn: true }, fx: [{ k: 'gag', n: 2 }], text: 'For 2 turns no hit costs more than 1 minute. Then 1 less Nerve for a turn. Burn' },
+  { name: 'Continuance', p: 'E', cost: [3, 2], type: 'habit', fx: [flag('keepCalm')], text: 'Habit: all of your unused Calm carries over, not half' },
+]);
+// Cards he no longer finds (Dec 22). Old saves may still hold one, so the rules keep them.
+const RETIRED = fam('depth', [
+  { name: 'Walk me through it', p: 'C', cost: 1, type: SP, line: 'foundation', fx: [open(), dmg(3)], text: `Open a line. ${T(3)} damage` },
+  { name: 'Hush fee', p: 'C', cost: 1, type: 'strike', bill: 'deacon', fx: [dmg(8), fees(2, 0)], text: `${T(8)} damage (street only). +2 Deacon` },
+  { name: 'Itemized', p: 'O', cost: 1, type: SP, fx: [dmg(0, { per: per('billFight', U(3)) })], text: '{3|4} damage per Billable card played this fight' },
+  { name: 'Briefcase', p: 'C', cost: 1, type: 'strike', fx: [dmg(5)], text: `${T(5)} damage` },
+  { name: 'Talk him down', p: 'C', cost: 1, type: 'strike', fx: [dmg(6)], text: `He talks to a tough like a witness: ${T(6)} damage (street only)` },
+  { name: 'Rolled newspaper', p: 'O', cost: 1, type: 'strike', fx: [dmg(7), st('dazed', 1)], text: `${T(7)} damage. Dazed 1` },
+  { name: 'Lucky swing', p: 'O', cost: 1, type: 'strike', fx: [{ k: 'lucky', n: U(3), big: U(15) }], text: `${T(3)} damage, or ${T(15)} one time in three` },
+  { name: 'Hit him with the law', p: 'E', cost: 3, type: 'strike', kw: { burn: true }, fx: [dmg(0, { per: per('facts', U(4)) })], text: '{4|6} damage per fact on the record. Burn' },
+]);
+
+/** Pruitt's 82 reward cards. */
+export const PRUITT_REWARDS: readonly CardDef[] = [...LINES, ...OBJECTIONS, ...BILLABLE, ...RECORD, ...DEPTH, ...PRUITT_COMBO, ...OUTLAST];
+export const PRUITT_ALL: readonly CardDef[] = [...START, ...PRUITT_REWARDS, ...RETIRED];
 
 /** Pruitt's 12-card starting deck. */
 export const PRUITT_STARTING_DECK: readonly string[] = [
-  ...Array(3).fill(pruittId('Where were you?')), ...Array(3).fill(pruittId("Isn't it true")), ...Array(2).fill(pruittId('Yes or no?')),
-  pruittId('Hat in hand'), pruittId('Duck'), 'p-objection-start', pruittId("The friend's envelope"),
+  ...Array(2).fill(pruittId('Where were you?')), ...Array(2).fill(pruittId("Isn't it true")), ...Array(2).fill(pruittId('Yes or no?')),
+  pruittId('Hat in hand'), pruittId('Hat in hand'), pruittId('The defense rests'), pruittId('Duck'), 'p-objection-start', pruittId("The friend's envelope"),
 ];

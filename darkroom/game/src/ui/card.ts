@@ -9,7 +9,7 @@ import { dice, esc, plain } from './util';
 declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
 import { stanceOf } from '../data/stances';
-import { plainWords } from '../data/simplify';
+import { effectsFor, plainWords } from '../data/simplify';
 import { withSymbols } from './symbols';
 import type { Hero } from '../engine/types';
 import { HERO_FIT } from '../data/card-fit.gen';
@@ -75,7 +75,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
   const price = dirtyPrice(def), text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
-  const marked = !def.hero || def.hero === 'kessler' ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's cards print the symbol by the word
+  const marked = effectsFor(def.hero) || !def.hero ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's, John's and Pruitt's cards print the symbol by the word
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {

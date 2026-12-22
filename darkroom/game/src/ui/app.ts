@@ -628,8 +628,11 @@ function meHtml(s: Session): string {
     for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
     if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
   }
-  // John: across a table, a sober man is believed and a drunk isn't.
-  if (f.hero === 'john' && f.kind === 'interrogation') notes.push(johnDrunk(f) ? ['bt neg', 'LIT  NOBODY BELIEVES YOU', `Drunk Pressure deals ${FIGHT.drunkPressure} less (Believed cards don’t).`] : ['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more.`]);
+  // John: drunk, everything he does lands half again as hard, and so does everything done to him.
+  if (f.hero === 'john') {
+    if (johnDrunk(f)) notes.push(['bt neg', 'DRUNK  HIT HARD, GET HIT HARD', 'Your damage is half again as much. So are the minutes their hits cost you. Your Evidence cancels nothing.']);
+    else if (f.kind === 'interrogation') notes.push(['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more, and your Evidence cancels lies.`]);
+  }
   // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
   // Pruitt: the open line and its steps, the objections lying face-down, the record.
   if (f.hero === 'pruitt') {
@@ -936,13 +939,13 @@ const NERVE_STEP: Record<Other, string> = {
 const HAND_STEP: Record<Other, [string, string]> = {
   ray: ['TWO SIDES', 'Every card has a badge side (typed) and a street side (pencil). The side that is up is the one you play. Click TURN on a card, or right-click it, to turn it over.'],
   nora: ['WHAT THEY OWE', 'Entry cards put Owed marks on him, like lines in a ledger. Call in cards hit once for every mark. If his hit wounds you, he wipes the slate: call in before a big swing lands.'],
-  john: ['SOBER OR NOT', 'Your cards are bar napkins. You do not pick how they read: the drink does. Past a point the whole hand turns to its drunk scrawl, wilder, with a catch.'],
-  pruitt: ['A LINE OF QUESTIONING', 'A Foundation card opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
+  john: ['SOBER OR NOT', 'At 5 Drink the whole hand turns to its drunk scrawl. Drunk, your damage is half again as much, and so is every hit you take. You win by ending it first.'],
+  pruitt: ['OUTLAST HIM', 'Half of the Calm you did not use stays for your next turn, and some cards hit as hard as the Calm you hold. A Foundation card also opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
 };
 const TABLE_STEP: Record<Other, [string, string]> = {
   ray: ['TURN IT OVER', 'Strikes do nothing across a table. If the side that is up has gone dark, turn the card over: the other side may still work here.'],
   nora: ['CALL IT IN', 'Calling in works here too: it counts as Pressure. Marks you leave on a suspect stay in the books for the next loop.'],
-  john: ['NOBODY BELIEVES A DRUNK', 'While the napkins read drunk, your Pressure deals less and Evidence cancels a lie without its bonus. Cards marked Believed do not care.'],
+  john: ['NOBODY BELIEVES A DRUNK', 'Drunk, you hit half again as hard but your Evidence cancels nothing, and their stalls cost you more. Believed cards go straight past the lies he told.'],
   pruitt: ['ON THE RECORD', 'Close a line with at least one step and he says a sealed fact he holds. It goes on the record and stays there, loop after loop.'],
 };
 function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): TutStep[] {
@@ -950,7 +953,7 @@ function heroTut(f: Fight, kind: 'street' | 'interrogation', steps: TutStep[]): 
   if (kind === 'street') {
     out[2] = [out[2]![0], out[2]![1], 'NERVE', NERVE_STEP[h]];
     out.splice(4, 0, [out[3]![0], [400, 150], HAND_STEP[h][0], HAND_STEP[h][1]]);
-    const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft: Out of my depth cards do not. Calm cards stop the minutes of his next move.' : out[5]![3];
+    const win = h === 'pruitt' ? 'Bring his Grit to 0. Out here your lines hit soft, so let him wear himself out: Calm stops his minutes, and half of what is left carries over.' : out[5]![3];
     out[5] = [out[5]![0], out[5]![1], out[5]![2], win];
     // no lighter: the last step points at the buttons for what you carry
     out[out.length - 1] = [[8, 0, 560, 142], [300, 170], 'POCKETS', 'What you carry shows up here: each works once a fight. HELP has more.'];

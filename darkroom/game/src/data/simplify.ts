@@ -39,7 +39,7 @@ export const SIMPLE = {
   shortTutor: true,
   /** Part 5: the unlock ladder (Kessler's game; the other heroes keep their own story beats). */
   ladder: true,
-  /** Dec 22: the fuller set of fight effects (data/effects.ts), Kessler only. */
+  /** Dec 22: the fuller set of fight effects (data/effects.ts): Kessler, and John and Pruitt with their new builds. */
   effects: true,
 };
 
@@ -57,6 +57,12 @@ export const UNLOCK = {
 /** Heat on the 0-5 scale: gains and drops are halved, rounding away from zero (+3 is +2, -2 is -1). */
 export const HEAT5 = { max: 5, perPip: 0.04 } as const;
 export const heatStep = (d: number, on = SIMPLE.heat5): number => (on ? Math.sign(d) * Math.ceil(Math.abs(d) / 2) : d);
+
+/** The heroes on the Dec 22 build (thread "Give each character a different build"): their own way to fight, plus the parts of
+ *  Kessler's newer game that suit them. Nora and Ray wait until these two have been played. */
+export const rebuilt = (hero: Hero | undefined): boolean => hero === 'john' || hero === 'pruitt';
+/** Effect symbols and the enemy effects behind them. */
+export const effectsFor = (hero: Hero | undefined): boolean => SIMPLE.effects && ((hero ?? 'kessler') === 'kessler' || rebuilt(hero));
 
 /** Heat (#19) and the stop merges (#22) are Kessler's: John's cards and the other heroes' trails are built on the
  *  0-10 meter and on the diner and the quiet booth, so they keep them until their own pass. */

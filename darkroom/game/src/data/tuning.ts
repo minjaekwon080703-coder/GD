@@ -59,10 +59,8 @@ export const FIGHT = {
   drunkAt: 5, // the hand reads drunk text from this Drink (3 with Pickled)
   pickledAt: 3,
   drinkMax: 10, // a blackout at this Drink
-  drunkPressure: 3, // Nobody believes a drunk: drunk-text Pressure deals this much less (minimum 1)
-  drunkTable: 0.7, // round 3: while the hand reads drunk, everything he deals across a table is cut to this share (nobody takes a drunk seriously)
-  drunkStreet: 2, // ... and on the street a drunk swings without caring: +2 to every Strike while the hand reads drunk
-  soberPressure: 2, // ... and a sober John is believed: sober-text Pressure deals this much more (balance bot, Dec 11)
+  drunkDeal: 1.5, drunkTake: 1.5, // Dec 22, his build: while the hand reads drunk, everything he deals and everything he takes is this much, street and table alike
+  soberPressure: 2, // a sober John is believed: sober-text Pressure deals this much more (balance bot, Dec 11)
   flaskDrink: 2, // a swig from the flask: +2 Drink, draw 1
   coffeeDrink: 3, // black coffee: -3 Drink
   ryeDrink: 3, // a pint of rye: +3 Drink
@@ -71,7 +69,7 @@ export const FIGHT = {
   objectionsTable: 3,
   // Each hero's strength, the other side of their weakness (playtest round 3, DRAFT numbers)
   rayStreet: 2, // Ray: his street-side Strikes deal this much more in street fights
-  johnTough: 1, johnToughDrunk: 2, // John: street hits on him land this much lighter (drunk: the second number)
+  calmKept: 0.5, // Pruitt (Dec 22, his build): the share of the Calm he didn't use that is still there next turn (all of it with Continuance)
   tableLines: 1.25, // Pruitt: his line cards deal this much across the table
   noraPrice: 0.75, // Nora: stop prices (she knows what everything is worth), rounded down, never under $1
   streetLines: 2 / 3, // No good in a street fight: line cards deal this much there (was 1/2; balance bot, Dec 11)

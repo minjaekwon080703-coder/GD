@@ -33,7 +33,7 @@ export const STANCES: Record<Hero, Record<Stance, StanceDef>> = {
   },
   // John: how the drink sits with him.
   john: {
-    lean: { name: 'IN HIS FACE', does: ['DRUNK TALK BELIEVED', 'HURT +1'], hurt: 1, tip: 'In his face: drunk-text Pressure isn’t marked down, his words cost you 1 more minute.' },
+    lean: { name: 'IN HIS FACE', does: ['DRUNK EVIDENCE WORKS', 'HURT +1'], hurt: 1, tip: 'In his face: your Evidence cancels lies even when you are drunk, his words cost you 1 more minute.' },
     sit: { name: 'SLUMP', does: ['HURT −1', 'DRINK +1 A TURN'], hurt: -1, tip: 'Slump: his words cost you 1 minute less, but Drink goes up 1 at the end of each turn.' },
     stand: { name: 'STRAIGHTEN UP', does: ['DRINK −1 A TURN', 'NO CALM'], hurt: 0, tip: 'Straighten up: Drink goes down 1 at the end of each turn, no Calm cards.' },
   },
