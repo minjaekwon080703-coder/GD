@@ -1681,7 +1681,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
     else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
     else if (ev.t === 'shakes') at(impact + 120, () => kstamp(`SHAKES -${ev.n} NERVE`, 'word', 1));
-    else if (ev.t === 'sat') { const [x, y] = stampAt(f, ev.enemy), t = Math.max(impact, last) + 300; at(t, () => stamp(x, y - 30, 'SITS DOWN', 'word clue')); show(t, {}, [ev.enemy, { gone: 'fled' }]); last = t + 500; }
+    else if (ev.t === 'sat') { const [x, y] = stampAt(f, ev.enemy), t = Math.max(impact, last) + 300; at(t, () => stamp(x, y - 84, 'SITS DOWN', 'word clue')); show(t, {}, [ev.enemy, { gone: 'fled' }]); at(t + 1100, () => showBark(stage, x, y - 60, 'Sit down with me. Nobody ever let me finish.')); last = t + 3000; }
     else if (ev.t === 'fled') show(impact, {}, [ev.enemy, { gone: 'fled' }]);
     else if (ev.t === 'joined') {
       const e = foe(ev.enemy);

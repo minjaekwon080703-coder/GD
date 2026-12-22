@@ -66,11 +66,11 @@ img { -webkit-user-drag: none; user-select: none; }
 .opp.down-fall .o-pz { transform-origin: 430px 930px; transform: rotate(86deg) translate(-10px, 30px); filter: brightness(.55); }
 .opp.down-walk .o-pz { transform: translateX(560px); opacity: 0; transition: transform 1.2s ease-in, opacity 1.2s ease-in; }
 .opp.down-sit .o-pz { transform: translateY(6px); filter: brightness(.8); }
-.opp.down-sit .o-pz [class*="o-g-"] { animation: none; transition: rotate .9s ease-in-out, translate .9s ease-in-out; }
-.opp.down-sit .o-g-root { translate: 0 170px; }
-.opp.down-sit .o-g-torso { rotate: -12deg; } .opp.down-sit .o-g-head { rotate: -20deg; }
-.opp.down-sit .o-g-legF { rotate: 84deg; } .opp.down-sit .o-g-shinF { rotate: -78deg; }
-.opp.down-sit .o-g-legN { rotate: 78deg; } .opp.down-sit .o-g-shinN { rotate: -74deg; }
+.opp.down-sit .o-pz .g { animation: none; transition: rotate .9s ease-in-out, translate .9s ease-in-out; }
+.opp.down-sit .g.g-root { translate: 0 172px; }
+.opp.down-sit .g.g-torso { rotate: -10deg; } .opp.down-sit .g.g-head { rotate: -18deg; }
+.opp.down-sit .g.g-legF { rotate: 82deg; } .opp.down-sit .g.g-shinF { rotate: -80deg; }
+.opp.down-sit .g.g-legN { rotate: 72deg; } .opp.down-sit .g.g-shinN { rotate: -66deg; }
 /* the man you see twice, the second of him */
 .opp.twin { position: absolute; inset: 0; translate: 118px -10px; opacity: .58; filter: blur(1.4px); animation: twin-sway 3.4s ease-in-out infinite; }
 @keyframes twin-sway { 0%, 100% { translate: 104px -10px; } 50% { translate: 136px -4px; } }
