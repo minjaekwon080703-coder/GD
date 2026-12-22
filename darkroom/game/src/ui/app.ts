@@ -618,7 +618,7 @@ function meHtml(s: Session): string {
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
   if (f.hearing) notes.push(['bt lie', `HEARING: LAST <b>[${f.hearing}]</b> MORE`, 'The hearing: nothing you do hurts him. Last this many more turns and you win.']);
   if (f.lostNight) notes.push(['bt lie', 'THE LOST NIGHT', `He is already hurt, and every hit of his lands ${FIGHT.lostNightEdge} harder for it.`]);
-  if (f.kind === 'street') notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
+  if (f.kind === 'street' && !f.lostNight) notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
   if (!f.effects) {
     if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
     if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
@@ -687,10 +687,11 @@ function votiveHtml(f: Fight): string {
 // At Drink 8 or more they tremble: the only place his Drink shows.
 function shotsHtml(f: Fight): string {
   const total = Math.max(f.maxNerve, f.nerve), was = ui.nerveShown === null ? f.nerve : ui.nerveShown;
-  let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
-  for (let i = 0; i < Math.min(total, 8); i++) {
-    const full = i < f.nerve, drained = !full && i < was, row = i < 4 ? 0 : 1;
-    h += `<img class="shot${drained ? ' drain' : ''}" src="${full ? 'game/john/shot-full.webp' : 'game/john/shot-empty.webp'}" alt="" style="left:${(i % 4) * 54 + row * 18}px;top:${row ? 70 : 0}px">`;
+  let h = `<button class="pile shotrow${(f.drink ?? 0) >= 8 ? ' shake' : ''}${f.effects && onMe(f).length ? ' low' : ''}" data-act="matches" aria-label="Nerve: ${f.nerve} of ${total} full" title="Your Nerve. Each full glass pays for 1 point of a card's cost. They're poured again next turn.">`;
+  const shown = Math.min(total, 8), step = shown <= 4 ? 54 : Math.floor(200 / (shown - 1)); // one row: they stand closer when there are more
+  for (let i = 0; i < shown; i++) {
+    const full = i < f.nerve, drained = !full && i < was;
+    h += `<img class="shot${drained ? ' drain' : ''}" src="${full ? 'game/john/shot-full.webp' : 'game/john/shot-empty.webp'}" alt="" style="left:${i * step}px;top:0">`;
   }
   ui.nerveShown = f.nerve;
   return h + '</button>';
