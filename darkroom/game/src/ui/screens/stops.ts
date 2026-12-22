@@ -61,7 +61,7 @@ const EDITH_SECOND = 'Edith can make a page two ways twice as strong: a certifie
 const DARK_SECOND = 'A second print. Got two copies of the same card? I lay both negatives on one sheet: they become ONE card, double-exposed. The first time I play it in each fight, it works twice.';
 const LEAN_ON = 'I leave something on the rail by the candles. It isn’t worth anything. I’ve carried it a long time. Walking out, my hands feel like somebody else’s. I mind that less than I’d have thought.';
 const B = (id: string): string => `blobs/${id}.webp`;
-const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
+export const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
   'cab-fare': { src: B('0fcd47c80716b982721e53085f6fcd16'), w: 70, h: 35, css: '' },
   'late-edition': { src: B('270051ea1c9a38672023e47228d9051e'), w: 74, h: 54, css: 'filter: grayscale(1) brightness(1.1)' },
   bandage: { src: B('a6e51dee0159fac93eaa8d6f340e8654'), w: 64, h: 48, css: '' },
@@ -87,7 +87,7 @@ const ITEM_ART: Record<string, { src: string; w: number; h: number; css: string 
 };
 // The things on the diner and pub counters: real cut-out photos, standing (game/props, game/kit, game/map).
 const PROP = (f: string, w: number, h: number): { src: string; w: number; h: number; css: string } => ({ src: `game/${f}.webp`, w, h, css: 'object-fit: contain' });
-const STAND_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
+export const STAND_ART: Record<string, { src: string; w: number; h: number; css: string }> = {
   coffee: PROP('props/cup', 132, 90), 'black-coffee': PROP('props/cup', 132, 90), notepaper: PROP('kit/envelope', 110, 80),
   'aspirin': { src: 'game/items/aspirin.webp', w: 120, h: 84, css: 'object-fit: contain' }, 'aspirin-bottle': { src: 'game/items/aspirin-bottle.webp', w: 44, h: 110, css: 'object-fit: contain' }, 'borrowed-hat': { src: 'game/items/borrowed-hat.webp', w: 120, h: 75, css: 'object-fit: contain' }, 'candle-stub': { src: 'game/items/candle-stub.webp', w: 21, h: 110, css: 'object-fit: contain' }, 'handcuffs': { src: 'game/items/handcuffs.webp', w: 120, h: 80, css: 'object-fit: contain' }, 'holy-water': { src: 'game/items/holy-water.webp', w: 92, h: 110, css: 'object-fit: contain' }, 'hush-money': { src: 'game/items/hush-money.webp', w: 120, h: 98, css: 'object-fit: contain' }, 'iodine': { src: 'game/items/iodine.webp', w: 120, h: 81, css: 'object-fit: contain' }, 'lost-found': { src: 'game/items/lost-found.webp', w: 120, h: 63, css: 'object-fit: contain' }, 'patrol-lift': { src: 'game/items/patrol-lift.webp', w: 120, h: 41, css: 'object-fit: contain' }, 'pint-of-rye': { src: 'game/items/pint-of-rye.webp', w: 50, h: 110, css: 'object-fit: contain' }, 'sealed-envelope': { src: 'game/items/sealed-envelope.webp', w: 120, h: 87, css: 'object-fit: contain' }, 'smelling-salts': { src: 'game/items/smelling-salts.webp', w: 57, h: 110, css: 'object-fit: contain' }, 'speed-loader': { src: 'game/items/speed-loader.webp', w: 120, h: 70, css: 'object-fit: contain' }, 'subpoena': { src: 'game/items/subpoena.webp', w: 107, h: 110, css: 'object-fit: contain' }, 'taxi-fare': { src: 'game/items/taxi-fare.webp', w: 109, h: 110, css: 'object-fit: contain' }, 'teletype': { src: 'game/items/teletype.webp', w: 120, h: 88, css: 'object-fit: contain' },
   gossip: PROP('props/mug', 88, 104), cards: PROP('map/bills', 130, 78), barfight: PROP('props/bottle', 50, 126), moreau: PROP('props/ashtray', 120, 72), drink: PROP('props/bottle', 44, 110),

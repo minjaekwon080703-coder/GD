@@ -71,6 +71,7 @@ import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { drawExhibits, pulseExhibit, type ExhibitSpot } from './exhibits';
 import { RELIC } from '../data/relics';
+import { collectionAct, collectionHtml, framePeople, noteFound, openCollection } from './screens/collection';
 import { KEEP_ART, rewardHtml, type After } from './screens/reward';
 import { hasStopBoard, stopsHtml, tailOff, turnSpread } from './screens/stops';
 import { hasSave, loadNight, saveNight, clearSave, allSaves, saveInfo, saveToSlot, type SaveInfo, type SaveSlot } from './save';
@@ -1060,6 +1061,9 @@ function titleHtml(): string {
   // the drying line of the five heroes goes in under the title stamp (the layer that drifts -18px), over the wall
   const dr = titleLine(othersOpen()), at = html.indexOf('<div class="plx" style="position: absolute; inset: 0; pointer-events: none; transform: translate(calc(var(--mx) * -18px)');
   if (at > 0) html = html.slice(0, at) + dr.html + html.slice(at);
+  // COLLECTION goes in over STAMPS (Dec 22)
+  const col = how.replace('data-what="help"', 'data-what="collection"').replace('HOW TO PLAY', 'COLLECTION'), st = html.lastIndexOf('<button', html.indexOf('>STAMPS<'));
+  if (st > 0) html = html.slice(0, st) + col + html.slice(st);
   return `<div class="screen ttl${settings.motion ? '' : ' still'}${at > 0 ? dr.cls : ''}" id="ttl">${html.replace('</nav>', `${how}${DEV ? test : ''}</nav>`)}</div>`;
 }
 // The layers drift a little with the mouse, as in the mockup.
@@ -1197,6 +1201,7 @@ function overlayHtml(): string {
   if (o === 'saves') return savesHtml(false);
   if (o === 'save-run') return savesHtml(true);
   if (o === 'stamps') return stampsHtml();
+  if (o === 'collection') return collectionHtml(othersOpen());
   if (o === 'pause' || o === 'panel' || o === 'endings') return pauseOverlay(o === 'panel' ? 'settings' : o);
   if (o === 'case' && ui.night?.run.hero === 'pruitt') return pruittCaseHtml(ui.night) + caseNotesHtml(ui.night, '');
   if (o === 'case') {
@@ -1402,10 +1407,15 @@ function drawScreen(): void {
     : fight ? (s.fight.outcome && !ui.lag ? null : s.fight.kind === 'street' ? 'fight' : 'grill')
     : cover?.[0] === 'reward' ? 'reward' : ui.night?.mode.m === 'event' ? 'event' : ui.night?.mode.m === 'stop' ? 'stop' : ui.night && ui.screen === 'night' ? 'map' : null;
   drawExhibits(stage, ui.night, fight ? s.fight : null, spot, !fight && !!spot);
+  noteFound(ui.night);
   const over = ui.overlay ? overlayHtml() : ui.tut && fight ? tutHtml(s.fight) : '';
   if (over !== veilHtml) {
+    const page = veilEl.querySelector<HTMLElement>('.col-list'), pageAt = page?.scrollTop ?? 0;
     const scroll = veilEl.querySelector('.body')?.scrollTop ?? 0, same = veilEl.querySelector('.pop h3')?.textContent;
     veilEl.innerHTML = veilHtml = over;
+    const list = veilEl.querySelector<HTMLElement>('.col-list'); // picking something leaves the collection where it was scrolled
+    if (list) framePeople(veilEl);
+    if (page && list && page.dataset.page === list.dataset.page) list.scrollTop = pageAt;
     const book = document.getElementById('logbook');
     if (book) book.scrollTop = book.scrollHeight;
     else if (same && same === veilEl.querySelector('.pop h3')?.textContent) { const b = veilEl.querySelector('.body'); if (b) b.scrollTop = scroll; }
@@ -2553,7 +2563,8 @@ function onClick(ev: MouseEvent): void {
       audio.sfx('pin'); keepNight();
       break;
     }
-    case 'open': ui.riddle = newRiddleUi(); ui.life = newLifeUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
+    case 'col': collectionAct(el.dataset.what!, el.dataset.v ?? ''); break; // the title's COLLECTION: a page, or one thing on it
+    case 'open': if (el.dataset.what === 'collection') openCollection(); ui.riddle = newRiddleUi(); ui.life = newLifeUi(); ui.overlay = el.dataset.what!; ui.deckTab = 'all'; ui.pauseBack = false; ui.lift = null; ui.burning = false; ui.picking = null; break;
     case 'close': ui.overlay = null; ui.choice = null; ui.boonLeave = false; break;
     case 'target': ui.target = Number(el.dataset.key); break;
     case 'card': clickCard(Number(el.dataset.uid)); break;

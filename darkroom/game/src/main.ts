@@ -33,3 +33,4 @@ if (new URLSearchParams(window.location.search).get('light') === 'off') document
 
 import './ui/theme.css';
 import './ui/exhibits.css';
+import './ui/collection.css';
