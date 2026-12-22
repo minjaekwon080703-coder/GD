@@ -74,10 +74,14 @@ html #tip span { color: #141210; }
 .f-stance-h::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
   border-image: url(/game/paper/tab-red.webp) 26 44 6 30 fill / 6px 10px 2px 8px stretch; }
 
-/* The first-night notes: the big manila tag */
-.tutor-scrap { background: none !important; clip-path: none !important; box-shadow: none; border: 0 solid transparent;
+/* The first-night notes: the big manila tag. The paper is its own layer behind the words (Dec 22): the shadow filter and
+   the fade-in are on the paper only, so the words are painted plainly on top. One width for every note. */
+.tutor-scrap { position: relative; isolation: isolate; box-sizing: border-box; width: 820px; background: none; clip-path: none; box-shadow: none; animation: none; padding-left: 66px; }
+.tutor-scrap::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent;
   border-image: url(/game/paper/cash-tag.webp) 14 12 14 72 fill / 10px 10px 10px 52px stretch;
-  padding-left: 66px; filter: drop-shadow(0 14px 18px rgba(0,0,0,.85)); }
+  filter: drop-shadow(0 14px 18px rgba(0,0,0,.85)); animation: tutor-in .25s ease-out; }
+.tutor-scrap .tutor-rest { visibility: hidden; font-style: inherit; }
+@keyframes tutor-in { from { opacity: 0; } to { opacity: 1; } }
 .tutor-scrap span { color: #8a1a14; }
 
 /* Clippings on the desk: a real newsprint scan */

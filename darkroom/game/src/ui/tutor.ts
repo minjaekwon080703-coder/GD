@@ -109,13 +109,20 @@ function typeIn(el: HTMLElement): { done: () => boolean; finish: () => void } {
   let at = 0, n = 0, over = !ps.length;
   const finish = (): void => { window.clearTimeout(typeT); ps.forEach((p, i) => { p.textContent = fulls[i]!; }); over = true; go?.classList.remove('wait'); };
   if (over) return { done: () => true, finish };
-  for (const p of ps) { p.style.minHeight = `${p.offsetHeight}px`; p.textContent = ''; }
+  // Dec 22: the whole line is laid out from the start and the letters still to come are only hidden, so the paper
+  // is its full size at once: it never grows, and words never jump to the next line as they are typed.
+  const parts = ps.map((p, i) => {
+    const said = document.createTextNode(''), rest = document.createElement('i'), left = document.createTextNode(fulls[i]!);
+    rest.className = 'tutor-rest'; rest.appendChild(left);
+    p.replaceChildren(said, rest);
+    return { said, left };
+  });
   go?.classList.add('wait');
   const tick = (): void => {
     if (!el.isConnected) return;
-    const full = fulls[at]!;
+    const full = fulls[at]!, part = parts[at]!;
     n = Math.min(full.length, n + 1);
-    ps[at]!.textContent = full.slice(0, n);
+    part.said.data = full.slice(0, n); part.left.data = full.slice(n);
     if (n >= full.length) {
       if (at + 1 >= ps.length) { finish(); return; }
       at++; n = 0; typeT = window.setTimeout(tick, 420); return;

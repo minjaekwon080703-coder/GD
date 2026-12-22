@@ -61,7 +61,8 @@ function pass(): void {
   const seen = new Set<HTMLElement>();
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.textContent || !n.textContent.trim()) continue;
-    const el = n.parentElement;
+    // a line still typing out: size it by its own element from the first letter, or it grows when the typing starts
+    const el = n.parentElement?.closest<HTMLElement>('.ty-rest')?.parentElement ?? n.parentElement;
     if (!el || seen.has(el)) continue;
     seen.add(el);
     const was = doneAt.get(el);
