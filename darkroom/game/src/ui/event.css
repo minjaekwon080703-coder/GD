@@ -12,19 +12,29 @@
 .scr-event .ev-sheet { left: 610px; top: 104px; width: 610px; padding: 26px 30px 24px; rotate: .4deg; }
 .scr-event .ev-story { margin: 0 0 18px; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 22px; line-height: 31px; color: #0f0e0c; }
 .ev-word { font-family: var(--label); font-weight: normal; font-size: 23px; line-height: 27px; letter-spacing: 1px; color: #14120f; }
-.ev-pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; width: 100%; margin: 0 0 12px; padding: 13px 16px 12px; border: 2px solid #1c1a16; background: rgba(255,252,242,.42); text-align: left; cursor: pointer; transition: translate .13s ease-out, background-color .13s; }
-.ev-pick:hover, .ev-pick:focus-visible { translate: 6px 0; background: rgba(255,252,242,.85); }
+/* each choice is a strip of the same worn manila the game's buttons are cut from (paper-kit.css), laid down by hand: no two at the same angle */
+.ev-pick { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; width: calc(100% + 14px); margin: 0 0 11px -7px; padding: 17px 20px 13px 22px; background: none; text-align: left; cursor: pointer;
+  border: 0; filter: drop-shadow(0 3px 3px rgba(0,0,0,.5)); rotate: -.7deg; transition: translate .13s ease-out, filter .13s; }
+.ev-pick::before { content: ''; position: absolute; inset: 0; z-index: -1; border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 15px 25px 4px 17px stretch; }
+/* turned over and turned round, so the same creases never sit under each other */
+.ev-pick:nth-of-type(2n)::before { scale: -1 1; }
+.ev-pick:nth-of-type(3n)::before { scale: -1 -1; }
+.ev-pick:nth-of-type(2n) { rotate: .5deg; width: calc(100% + 4px); margin-left: 3px; }
+.ev-pick:nth-of-type(3n) { rotate: -.3deg; width: calc(100% + 9px); margin-left: -10px; }
+.ev-pick:hover, .ev-pick:focus-visible { translate: 7px -2px; filter: brightness(1.1) drop-shadow(0 7px 6px rgba(0,0,0,.55)); }
 .ev-pick:focus-visible, .ev-card:focus-visible { outline: 3px solid #8a1a14; outline-offset: 2px; }
 .ev-text { grid-column: 1 / -1; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 18px; line-height: 23px; color: #1d1a16; }
-.ev-text i { font-style: normal; color: #8a1a14; }
-.ev-pick.off { cursor: default; background: rgba(0,0,0,.16); border-style: dashed; }
+.ev-text i { font-style: normal; color: #7d1610; }
+.ev-pick.off { cursor: default; filter: brightness(.74) drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 .ev-pick.off:hover { translate: 0 0; }
-.ev-tags { display: flex; gap: 6px; align-items: flex-start; }
-.ev-tag { padding: 4px 8px 2px; background: #1c1a16; color: #f0ebdd; font-family: var(--stamp); font-weight: normal; font-size: 16px; line-height: 20px; white-space: nowrap; text-transform: uppercase; }
-.ev-tag.dirty { background: #8a1a14; color: #fff3e6; }
-.ev-tag.cost { background: #f0ebdd; color: #14120f; box-shadow: inset 0 0 0 2px #14120f; }
-.ev-got { display: flex; flex-wrap: wrap; gap: 9px; margin: 4px 0 20px; }
-.ev-got .ev-tag { font-size: 20px; line-height: 25px; padding: 6px 12px 3px; }
+.ev-tags { display: flex; gap: 12px; align-items: center; }
+/* the minutes: ink straight on the paper. The price: a manila tag. Dirty: a red rubber stamp between its real inked rules */
+.ev-tag { font-family: var(--stamp); font-weight: normal; font-size: 19px; line-height: 24px; white-space: nowrap; text-transform: uppercase; color: #1c1a16; }
+.ev-tag.cost { padding: 5px 11px 3px 28px; margin: -5px 0; background: url(/game/paper/cash-tag.webp) left center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); rotate: 2deg; }
+.ev-tag.dirty { padding: 5px 9px 4px; margin: -4px 0; color: #96221c; border: 0 solid transparent; border-image: url(/game/paper/stamp-rules.webp) 22 40 22 40 / 5px 9px 5px 9px stretch; mix-blend-mode: multiply; rotate: -4deg; }
+.ev-got { display: flex; flex-wrap: wrap; gap: 9px 12px; margin: 4px 0 20px; }
+.ev-got .ev-tag { font-size: 21px; line-height: 26px; padding: 11px 18px 6px 15px; border: 0 solid transparent; border-image: url(/game/paper/tab.webp) 26 44 6 30 fill / 10px 16px 3px 12px stretch; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); rotate: -1deg; }
+.ev-got .ev-tag:nth-child(2n) { rotate: .8deg; }
 .ev-foot { display: flex; justify-content: flex-end; }
 .ev-shade { position: absolute; inset: 0; background: rgba(0,0,0,.72); z-index: 5; }
 .scr-event .ev-cards { left: 90px; top: 50px; width: 1060px; height: 620px; padding: 22px 26px; display: flex; flex-direction: column; z-index: 6; }
