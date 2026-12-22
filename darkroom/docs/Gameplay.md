@@ -52,7 +52,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes**: a keepsake is one of four you choose to carry and mostly use by hand, once a fight. An exhibit works by itself, there is **no limit** on how many he carries, and he **keeps every one across dawns** (the person's pick). They are tagged Exhibit A, B, C... in the order found, in a row on screen in fights, on the map and at the stops; the ones that count show a red number, and one that goes off jumps and glows.
 
 - **Where from:** every **third street fight won** over the whole case drops one; the **pawn shop** has one for $25 each visit from loop 2; and the first time in a case that **Coyle, the Choirboy or Shaw** goes down, he lays out **three to pick one from** (boss exhibits: strong, with a catch).
-- **To match, later nights are tougher:** every opponent has 12% more Grit or Composure per loop after the first, on top of the usual growth (`NIGHT.relicTough`).
+- **To match, later nights are tougher:** every opponent has 8% more Grit or Composure per loop after the first, on top of the usual growth (`NIGHT.relicTough`).
 - If 6:00 comes before he has picked a boss's exhibit, the first of the three is his.
 - **100 in all:** 84 ordinary and 16 from bosses. 91 are **shared** (they suit any hero) and 9 are Kessler's own, because they lean on his Dirty cards, his echoes or his darkroom. Only Kessler has exhibits for now; `EXHIBIT_HEROES` in `data/relics.ts` opens them to another hero.
 - Rules in `engine/fight.ts` and `engine/night.ts`, numbers in `data/relics.ts`, pictures in `art/game/exhibits`.
