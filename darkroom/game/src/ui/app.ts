@@ -1549,6 +1549,7 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       playedId = mine ? ev.id : '';
       playedDirty = !!def.dirty; hurtSaid = false;
       actAt = ev.ghost ? Math.max(last, cursor) + (ghostGap || 450) : start;
+      if (!ev.ghost && f.kind === 'street' && isMove(kMove.move)) actAt += 360; // the played card is off the stage before he crosses it
       ghostGap = 0; hits = 0;
       landAt = actAt + kMove.land;
       const k = kMove, neg = !!ev.ghost || def.type === 'echo';

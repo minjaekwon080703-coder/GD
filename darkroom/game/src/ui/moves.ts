@@ -131,8 +131,8 @@ const E: Record<string, Move> = {
   palm: { ms: 1250, land: 560, hand: ['open', 0.2, 0.8], go: [[0.36, 1.1], [0.52, 1.1], [0.72, 0.3]], fx: [[0.42, 'card']],
     f: [[0.34, { torso: -14, head: 6, nu: 56, nf: 10, fu: 12 }], [0.46, { torso: -17, head: 10, nu: 48, nf: 30, nh: 24 }], [[0.66, 0.8], { torso: 6, head: -4, nu: 40, nf: 128 }]] },
   // gone; then he is right on you with the knife; then gone again
-  ambushknife: { ms: 1500, land: 760, hand: ['swing', 0.3, 0.74], go: [[0.24, 0.2], [0.42, 1.04], [0.62, 1.04], [0.8, 0.3]], fx: [[0.1, 'dark'], [0.48, 'swish'], [0.5, 'tear']], fade: [[0.2, 0.06], [0.4, 0.06], [0.47, 1], [0.64, 1], [0.76, 0.12]],
-    f: [[0.4, { torso: 4, nu: -150, nf: 20, fu: 40, ff: 60 }], [[0.51, 0.62], { torso: -20, head: -8, legF: -20, legN: 24, nu: 66, nf: 14, fu: 60, ff: 40 }]] },
+  ambushknife: { ms: 1750, land: 860, hand: ['swing', 0.3, 0.8], go: [[0.24, 0.2], [0.42, 1.04], [0.7, 1.04], [0.86, 0.3]], fx: [[0.06, 'dark'], [0.46, 'swish'], [0.49, 'tear']], fade: [[0.18, 0.06], [0.36, 0.06], [0.42, 1], [0.72, 1], [0.84, 0.12]],
+    f: [[0.4, { torso: 4, nu: -150, nf: 20, fu: 40, ff: 60 }], [[0.5, 0.7], { torso: -20, head: -8, legF: -20, legN: 24, nu: 66, nf: 14, fu: 60, ff: 40 }]] },
   melt: { ms: 1600, land: 600, go: [[0.4, -0.3], [0.7, -0.3]], fx: [[0.1, 'dark'], [0.2, 'steps']], fade: [[0.38, 0.08], [0.68, 0.08]],
     f: [[[0.3, 0.7], { torso: 8, head: 10, legF: 10, legN: -8, nu: 30, nf: 90, fu: 24, ff: 90 }]] },
   // no hurry at all: step, step, until he fills the view
