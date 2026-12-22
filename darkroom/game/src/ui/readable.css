@@ -29,7 +29,8 @@
 .pop .body, .pop .body p { color: #141414; }
 
 /* their next move: the slip grows down instead of running under the pocket watch */
-#h-opp .slip > i { height: auto; min-height: 52px; max-width: 290px; }
+#h-opp .slip > i { height: auto; min-height: 52px; width: max-content; max-width: 300px; }
+#h-opp .slip .l1, #h-opp .slip .l1 span { white-space: normal; line-height: 1.1; }
 #h-opp .slip .l2 { white-space: normal; line-height: 1.15; }
 
 /* How to play: the tabs wrap to a second row instead of running off the page */

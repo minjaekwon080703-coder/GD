@@ -2052,7 +2052,7 @@ export function installRoom(stage: HTMLElement): void {
     'ALL NIGHT DINER': ['marble', 'steel', 0x7e8482, 0x7e8a8c, 0x23777b],
     'PAWN SHOP': ['scratched', 'grunge', 0x8e8662, 0x5a5034, 0x866e0e],
     CHAPEL: ['whitewood', 'whitewood', 0x9c9888, 0x5a5850, 0x3a3a96],
-    'DOCTORS BACK ROOM': ['steel', 'whitewood', 0x8a968a, 0x6a7a6c, 0x46924e],
+    'DOCTOR’S BACK ROOM': ['steel', 'whitewood', 0x8a968a, 0x6a7a6c, 0x46924e],
     'BOXING GYM': ['vintage', 'felt', 0xa08a62, 0x6a5840, 0xa86c18],
     DARKROOM: ['felt', 'grunge', 0x5a3030, 0x3e2424, 0xb11105],
     'EVIDENCE ROOM': ['grunge', 'steel', 0x8e928a, 0x5c625c, 0x5c7044],
@@ -2148,7 +2148,7 @@ export function installRoom(stage: HTMLElement): void {
       cut('box', 0.6, S[3], 0, 'stand', 'The poor box', 'It rattles. Not much.', 'hop'),
       [K + 'matches.webp', 0.34, 0.74, S[2], 0, 'stand', 'Matches', 'For the candles. A dime in the box, on your honour.', 'tip'],
     ],
-    'DOCTORS BACK ROOM': [
+    'DOCTOR’S BACK ROOM': [
       cut('bag', 1.05, S[0], 0, 'stand', 'His bag', 'Packed. He could leave town in the time it takes to say so.', 'hop'),
       cut('medicine', 0.8, S[2], 0, 'stand', 'A brown bottle', 'No label. He knows which is which. I hope.', 'tip'),
       cut('medicine', 0.68, S[3], 0, 'stand', 'A brown bottle', 'This one he keeps for himself.', 'tip'),
@@ -2263,7 +2263,7 @@ export function installRoom(stage: HTMLElement): void {
     }
     dirty = true;
   }
-  const STOP_NAMES = ['ALL NIGHT DINER', 'PAWN SHOP', 'CHAPEL', 'DOCTORS BACK ROOM', 'BOXING GYM', 'DARKROOM', 'EVIDENCE ROOM', 'QUIET BOOTH', 'PUB'];
+  const STOP_NAMES = ['ALL NIGHT DINER', 'PAWN SHOP', 'CHAPEL', 'DOCTOR’S BACK ROOM', 'BOXING GYM', 'DARKROOM', 'EVIDENCE ROOM', 'QUIET BOOTH', 'PUB'];
   // a counter stop's own screen, or the night screen while it shows a sheet (a sheet stop or a story scene) instead of the map
   const stopScr = (): HTMLElement | null => stage.querySelector<HTMLElement>('.scr-stops') ?? (stage.querySelector('.night .n-stop') ? stage.querySelector<HTMLElement>('.night') : null);
   const stopCur = { x: 0, y: 0 };

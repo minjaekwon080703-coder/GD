@@ -25,7 +25,7 @@ const BOARD_OF: Partial<Record<StopState['kind'], Board>> = { pawn: 'pawn', dine
 export const hasStopBoard = (s: StopState): boolean => !!BOARD_OF[s.kind];
 
 const FLAG: Record<Board, string> = { pawn: 'isPawn', diner: 'isDiner', chapel: 'isChapel', doctor: 'isDoctor', gym: 'isGym', dark: 'isDark', evid: 'isEvid', booth: 'isBooth', pub: 'isPub' };
-const FULL: Record<Board, string> = { pawn: 'PAWN SHOP', diner: 'ALL NIGHT DINER', chapel: 'CHAPEL', doctor: 'DOCTORS BACK ROOM', gym: 'BOXING GYM', dark: 'DARKROOM', evid: 'EVIDENCE ROOM', booth: 'QUIET BOOTH', pub: 'PUB' };
+const FULL: Record<Board, string> = { pawn: 'PAWN SHOP', diner: 'ALL NIGHT DINER', chapel: 'CHAPEL', doctor: 'DOCTOR’S BACK ROOM', gym: 'BOXING GYM', dark: 'DARKROOM', evid: 'EVIDENCE ROOM', booth: 'QUIET BOOTH', pub: 'PUB' };
 const LINES: Record<Board, string> = {
   pawn: 'Everything in the window belonged to somebody who needed the money more. The man in the cage sells what he hears the same way.',
   diner: 'Java that’s been on since noon and a counterman who doesn’t talk. Close to perfect.',

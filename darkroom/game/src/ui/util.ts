@@ -5,7 +5,7 @@ export const esc = (s: unknown): string =>
 
 /** The headline font only has letters and digits; the label font has no accents. */
 export const plain = (s: string): string =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim();
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/’/g, "'").replace(/[^A-Za-z0-9' ]/g, ' ').replace(/ +/g, ' ').trim();
 
 export const label = (s: string): string => esc(plain(s).toUpperCase());
 

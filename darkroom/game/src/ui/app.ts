@@ -64,7 +64,7 @@ import { PRUITT_SET } from './pruitt-set';
 import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
-import { boonText, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { boonText, callFor, canKeepAny, leaveHtml, wordRest, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
 import { eventHtml } from './screens/event';
 import { EVENT } from '../data/events';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
@@ -424,7 +424,7 @@ function topHtml(s: Session): string {
     '<div class="btnwrap" style="position:absolute;left:498px;top:12px;rotate:-2deg"><button class="pbtn tiny" data-act="open" data-what="help">HELP</button></div>' +
     (ui.night ? pocketHtml(f, ui.night) : DEV ? '<div class="btnwrap" style="position:absolute;left:412px;top:44px;rotate:-1deg"><button class="pbtn tiny off" data-act="menu">TEST MENU</button></div>' : '') +
     (settings.showGuilt ? sc('note lie', 412, 78, -2, `GUILT [${f.guilt}] HEAT [${f.heat}]`, ' title="Hidden from players. Shown because the test panel says so."') : '') +
-    sc('f-28', 1280 - 104 - Math.max(248, place.length * 17 + 30), 14, 1.5, `<span style="font-size:22px;line-height:26px">${label(place)}</span>`);
+    sc('f-28', Math.min(928, 1140 - Math.round(place.length * 14.2)), 14, 1.5, `<span style="font-size:22px;line-height:26px">${label(place)}</span>`);
 }
 
 /** The other four heroes' starting keepsakes hang where Kessler's lighter does, on the same thread (playtest round 2):
@@ -1248,7 +1248,7 @@ function render(): void {
   tickScan(stage, settings.motion);  // every number that changed moves (tick.ts)
   gainsCheck();
   syncHeld(ui.screen === 'fight' && ui.burning, settings.motion); // the lighter in his hand (held.ts)
-  document.querySelectorAll<HTMLElement>('.scr-dawn .voice').forEach((v) => { if (v.dataset.up !== '1') v.scrollTop = v.scrollHeight; }); // a long call keeps its newest line in view (Dec 13), unless you scrolled back up to read (round 3)
+  keepNewest();
   typeNew(stage, settings.motion ? [1.7, 1, 0.45, 0][settings.form.text] ?? 1 : 0); // story and dialogue type out
   audio.setScene(soundScene());
 }
@@ -1904,6 +1904,10 @@ function dawnNext(): void {
   if (ui.dawn && ui.dawn.ph === 'reel' && settings.form.motion === 1) { ui.dawn.fast = true; window.clearTimeout(dawnT); dawnT = window.setTimeout(dawnReady, 900); }
   render();
 }
+/** A long call keeps its newest line in view (Dec 13), unless you scrolled back up to read (round 3). */
+function keepNewest(): void {
+  document.querySelectorAll<HTMLElement>('.scr-dawn .voice').forEach((v) => { if (v.dataset.up !== '1') v.scrollTop = v.scrollHeight; });
+}
 /** The voice, a letter at a time. Only the line of text is touched, so nothing else on the screen flickers. */
 function dawnType(): void {
   const d = ui.dawn;
@@ -1914,8 +1918,8 @@ function dawnType(): void {
   d.n++;
   if (ch.trim() && performance.now() - lastKey > 45) { lastKey = performance.now(); audio.typeKey(1.18); } // the voice's own key
   if (d.n === 1) audio.setScene(soundScene());
-  const line = document.querySelector('.scr-dawn .voice')?.firstChild;
-  if (line && line.nodeType === 3) line.textContent = d.text.slice(0, d.n); else render();
+  const line = document.querySelector('.scr-dawn .vin')?.firstChild, rest = document.querySelector('.scr-dawn .vin .wordrest');
+  if (line && line.nodeType === 3 && rest) { line.textContent = d.text.slice(0, d.n); rest.textContent = wordRest(d.text, d.n); keepNewest(); } else render();
   typeT = window.setTimeout(dawnType, (beat(ch, d.text[d.n]) + 4) * pace);
 }
 function dawnTyped(): void {

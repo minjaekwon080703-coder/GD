@@ -248,6 +248,9 @@ const CALL_HAND: Record<string, string> = {
   john: 'game/john/call-hand.webp', pruitt: 'game/pruitt/call-hand.webp',
 };
 
+/** The rest of the word being typed: it is there unseen, so a word never starts on one line and jumps to the next. */
+export const wordRest = (text: string, n: number): string => (n > 0 && /\S/.test(text[n - 1]!) ? /^\S*/.exec(text.slice(n))![0] : '');
+
 export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon) => void = () => {}): string {
   const art = placeArt(d.place), street = d.place.kind !== 'room';
   const fr = d.ph === 'reel' ? frames(n) : { html: '', count: 0 }, w = Math.round(40 + fr.count * FRAME);
@@ -269,7 +272,8 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
   // once the last word is typed the cursor turns into the continue mark: Enter or a click hangs up
   const waiting = d.ph === 'call' && d.n >= d.text.length && d.rec !== 'down';
   const more = d.ready && d.ph !== 'call' && d.ph !== 'keep' ? '<i class="dawn-more" aria-hidden="true"></i>' : '';
-  let html = fill('dawn', BOARD.dawn!, v).replace('class="cur"', waiting ? 'class="cur more"' : 'class="cur"');
+  let html = fill('dawn', BOARD.dawn!, v)
+    .replace('<span class="cur"></span>', `<span class="cur${waiting ? ' more' : ''}"></span><i class="wordrest">${esc(wordRest(d.text, d.n))}</i>`);
   // Dec 18: Kessler's keepsakes stay with him, so the lighter no longer burns under LOST; they show under KEPT instead.
   const coat = d.ph === 'title' && keepsKeepsakes(n.run);
   if (coat) html = html.replace('[DECK] [CASH] [KEEPSAKES] [HEAT]', '[DECK] [CASH] [HEAT]').replace(`<div class="ash burn" style="left: 580px;`, `<div class="ash burn" style="display: none; left: 580px;`);
