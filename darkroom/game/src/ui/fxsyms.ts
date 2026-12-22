@@ -53,7 +53,7 @@ export const TRAIT_SYMS: Partial<Record<Trait, [SymId, string, string, string]>>
   skips: ['forgets', 'Never heard of it', `${FACES.skipsMarks} of his Owed marks drop off at the end of each of his turns.`, 'Nora: the deadbeat'],
   rich: ['tophat', 'Old money', `He gains ${FACES.richGuard} Guard every turn, unless he has ${FACES.richStop} Owed marks or more.`, 'Nora: old money'],
   sameTable: ['cards', 'One table', `An Owed mark on one of them goes on all of them. Each one who falls gives the others ${FACES.tableEdge} Edge.`, 'Nora: the card table'],
-  keepsBooks: ['book', 'Keeps books too', `Every hit of his that gets through puts a mark on you. Every fifth turn he calls them in for ${FACES.tabMinutes} minutes each.`, 'Nora: the rival bookkeeper'],
+  keepsBooks: ['book', 'Keeps books too', `Every hit of his that gets through puts a mark on you. Every fourth turn he calls them in for ${FACES.tabMinutes} minutes each.`, 'Nora: the rival bookkeeper'],
   tide: ['wave', 'Out of the bay', `Every hit of his costs 1 more for each ${FACES.tideEvery} Undertow you have. Beat him and it drops by ${FACES.tideDrop}.`, 'Nora: the man in the wet coat'],
   absolution: ['heal', 'Absolution', `Gets back ${FIGHT.absolution} whenever a bodyguard falls.`, 'The Deacon, late'],
 };

@@ -492,6 +492,34 @@ Built on branch `claude/project-thread-nfitnt`. Numbers are in `game/src/data/fa
 
 - **Bot check** (60 cases, RULE=gap2 CAP=1 WALK=20): the killer is pinned on loop 6.07 on average with the new mix, 6.08 with the old one; street wins at loops 7 to 9 go from 64-68% to 69-72%.
 
+### The other four heroes' own enemies (December 22, 2026)
+Each of the other four meets five enemies nobody else meets: 22% of their street rolls from loop 2 (about one a night). Each one pushes on that hero's build. Numbers: `game/src/data/faces.ts` and `game/src/data/enemies.ts`; tests: `game/tests/own-faces.test.ts`.
+
+| Enemy | From loop | Grit (before / after 1:00) | Trick |
+|---|---|---|---|
+| **Ray: Patrolman Russo** | 2 | 48 / 60 | Every badge side played gives him 4 Guard |
+| **Ray: The palooka** | 2 | 90 / 115 | Swings only every third turn, for 22 |
+| **Ray: The bogus cop** | 3 | 42 / 54 | While his badge is out, badge sides do half; when he drops the act, street sides do half (damage and prevented minutes) |
+| **Ray: Internal Affairs man** | 3 | 36 / 46 | Writes down every street side; at the 10th he leaves: +2 Heat and no reward |
+| **Ray: The sergeant and his rookie** | 4 | 44 / 56, 20 / 26 | The rookie never hits and takes every second hit meant for the sergeant; if he falls, Word +2 |
+| **Nora: The deadbeat** | 2 | 40 / 52 | 2 of his Owed marks drop off every turn |
+| **Nora: Old money** | 2 | 44 / 56 | 10 Guard every turn, unless he has 4 or more marks |
+| **Nora: The card table** (three men) | 3 | 21 / 27 each | A mark on one goes on all three; each one who falls gives the others 2 Edge |
+| **Nora: Rival bookkeeper** | 3 | 44 / 56 | Each hit that gets through puts a mark on her; every fourth turn he calls them in for 4 minutes each |
+| **Nora: Man in the wet coat** | 4 | 50 / 62 | His hits cost 1 more for each 10 Undertow; beating him drops it by 5 |
+| **John: Temperance man** | 2 | 42 / 54 | Pours out 2 Drink |
+| **John: Big spender** | 2 | 46 / 58 | Buys John 2 Drink at a time |
+| **John: Bounty man** | 3 | 40 / 52 | Hits cost 1 more for each Heat; beaten, Heat drops by 1 |
+| **John: Bottle thrower** | 3 | 36 / 46 | Puts a Loose bottle in his hand: throw it for 10, or it is 3 Drink |
+| **John: Man you see twice** | 4 | 50 / 64 | While John is drunk there are two of him, for hits both ways |
+| **Pruitt: The heckler** | 2 | 34 / 44 | Half the Calm he saved is gone each turn |
+| **Pruitt: Process server** | 2 | 30 / 40 | Papers cost 3 minutes every turn until they are signed |
+| **Pruitt: The windmill** | 3 | 44 / 56 | Six swings of 2; each one Calm stops whole costs him 2 Grit |
+| **Pruitt: The loudmouth** | 3 | 46 / 58 | Always shows two moves; an Objection that catches one costs him the next |
+| **Pruitt: An old client** | 4 | 70 / 88 | Still standing after 7 turns: he sits down, and it counts as a win |
+
+- **Bot check** (`tools/sim/faces.sim.ts`, HERO=ray or nora): their own five cost about as many minutes as the older crews, and nearly every fight is won; the Internal Affairs man gets away in about a quarter of fights at loop 8.
+
 ### Street enemy move lists
 Decided on December 6, 2026: the hit sizes, how each enemy picks its moves, and the rules under each list. The numbers are sized to the time budget (about 9 net minutes lost per fight) and get tuned after Prototype 1. They're **loop 1 numbers**: Grit goes up 10% a loop (see Enemies get stronger every loop). **Odds** means the enemy picks its shown move at random with those odds and never shows the same move three turns running. **Cycle** means a fixed order you can learn.
 

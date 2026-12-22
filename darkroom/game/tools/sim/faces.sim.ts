@@ -1,4 +1,4 @@
-// The Dec 22 street enemies next to the older crews: wins, minutes and turns per fight, by deck size and loop (HERO=john or pruitt for their own).
+// The Dec 22 street enemies next to the older crews: wins, minutes and turns per fight, by deck size and loop (HERO=ray, nora, john or pruitt for their own).
 // Run: N=24 OUT=/tmp/faces.txt npx vitest run --config tools/sim/sim.config.ts tools/sim/faces.sim.ts
 import { writeFileSync } from 'node:fs';
 import { test } from 'vitest';
@@ -6,7 +6,7 @@ import { NEW_FACES, PAIRS } from '../../src/data/enemies';
 import { seedRng } from '../../src/engine/rng';
 import { builtDeck, playFight } from './bot';
 
-const N = Number(process.env.N ?? 24), ONLY = process.env.ONLY?.split(','), HERO = process.env.HERO as 'john' | 'pruitt' | undefined;
+const N = Number(process.env.N ?? 24), ONLY = process.env.ONLY?.split(','), HERO = process.env.HERO as 'ray' | 'nora' | 'john' | 'pruitt' | undefined;
 const OLD = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'washed-up-boxer', 'shutterbug', 'card-sharp', 'vice-sergeant'];
 const AT: [wins: number, loop: number][] = [[1, 2], [3, 3], [5, 5], [7, 8]]; // cards won so far that night, and the loop
 

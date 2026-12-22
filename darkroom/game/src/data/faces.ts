@@ -16,10 +16,10 @@ export const FACES = {
   heckle: 0.5, swingCost: 2, papersMinutes: 3, clientTurns: 7,
   // Ray's own: Guard Russo gets for each badge side; what the wrong side does to the bogus cop; how many street sides
   // the Internal Affairs man writes down before he goes, and the Heat; Word if the rookie goes down
-  bookGuard: 4, bogusMult: 0.5, reportAt: 8, reportHeat: 2, rookieWord: 2,
+  bookGuard: 4, bogusMult: 0.5, reportAt: 10, reportHeat: 2, rookieWord: 2,
   // Nora's own: marks the deadbeat forgets each turn; old money's Guard, and the marks that stop it; Edge for each
   // friend lost at the card table; what the rival's marks on her cost each; Undertow per 1 Edge, and what beating him drops
-  skipsMarks: 2, richGuard: 10, richStop: 4, tableEdge: 1, tabMinutes: 4, tideEvery: 10, tideDrop: 5,
+  skipsMarks: 2, richGuard: 10, richStop: 4, tableEdge: 2, tabMinutes: 4, tideEvery: 10, tideDrop: 5,
   // % of the other four heroes' street rolls (from loop 2) that meet one of their own: about one a night
   ownShare: 22,
   // who is out there: % of street rolls that meet a new face, by loop (index = loop, the last one holds), and the pairs' share

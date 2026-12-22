@@ -105,3 +105,10 @@ Free Adobe Stock photos, cropped, greyed and darkened by game/tools/art/events.p
 hearse 660896951, shells 520811430, wallet 1244569974, photographer 692474447, doctors-bag 116805293, burning-car 142532995, wedding 303788568, put-away 404044371,
 flood 474864578, barber 245333568, runner 240441892, newsman 603391786, laundry 1665024760, police-car 123621014, soup 314028987, same-man 537218668.
 The map pin, art/game/map/print-event.webp: 478173158.
+
+## The other four heroes' own street enemies (Dec 22, 2026)
+No new photos: 23 collages from pictures already credited in this file, cut and mixed anew by puppets/opponents/own_heads.py (heads, hats, props) and own_faces_specs.py (which photo each limb comes from). Eyes are covered by the brim's shadow.
+- John's: temperance man, big spender, bounty man, bottle thrower, man you see twice. Pruitt's: heckler, windmill, loudmouth, process server, old client.
+- Ray's: Patrolman Russo (sh_top face, x_cop cap), bogus cop (x_boater, x_cop2 cap), Internal Affairs man (x_bowler2), sergeant (x_cop2), rookie (n_sold_l, x_cop cap), palooka (n_miner, x_flatcap).
+- Nora's: deadbeat (n_tophat face, n_noir hat), old money (x_bowlerhead face, n_tophat hat), card dealer (x_profile), card banker (x_cop face, x_boater hat), card lookout (x_flatcap face, sh_top hat), rival bookkeeper (m_glasses), man in the wet coat (x_overcoat).
+- The two junk cards (Loose bottle, Papers): card pictures from existing props, tools/card-art-heroes/own_junk.py.

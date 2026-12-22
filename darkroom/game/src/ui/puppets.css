@@ -720,9 +720,9 @@
 .rig-russo .g-root{transform:scale(1, 1);filter:brightness(1.12)}
 .rig-bogus .g-root{transform:scale(.96, .97);filter:brightness(1.1)}
 .rig-iaman .g-root{transform:scale(.92, 1.04);filter:brightness(1.12)}
-.rig-sergeant .g-root{transform:scale(1.14, 1.02);filter:brightness(1.1)}
-.rig-rookie .g-root{transform:scale(.8, .84);filter:brightness(1.12)}
-.rig-palooka .g-root{transform:scale(1.24, 1.12);filter:brightness(1.1)}
+.rig-sergeant .g-root{transform:scale(1.12, .94);filter:brightness(1.1)}
+.rig-rookie .g-root{transform:scale(.8, .8);filter:brightness(1.12)}
+.rig-palooka .g-root{transform:scale(1.2, 1.01);filter:brightness(1.1)}
 .rig-deadbeat .g-root{transform:scale(.94, .98);filter:brightness(1.12)}
 .rig-oldmoney .g-root{transform:scale(1, 1);filter:brightness(1.12)}
 .rig-dealer .g-root{transform:scale(.94, .9);filter:brightness(1.12)}
