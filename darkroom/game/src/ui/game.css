@@ -1005,7 +1005,7 @@ table.tally td { padding: 4px 10px 3px 0; border-bottom: 1px dashed rgba(30,30,3
 .jn-cost.less { color: #2e6b2e; border-color: #2e6b2e; }
 .jn-nm { position: absolute; left: 50px; right: 8px; top: 10px; font-size: 30px; line-height: .95; color: #2e2c2a; }
 .jn-nm.long { font-size: 23px; }
-.jn-nm.xl { right: 22px; font-size: 24px; line-height: .92; white-space: normal; top: 8px; }
+.jn-nm.xl { padding-right: 58px; font-size: 24px; line-height: .92; white-space: normal; top: 8px; }
 .jn-ty { position: absolute; left: 18px; top: 58px; font-size: 19px; color: #5b5752; text-decoration: underline; }
 .jn-band ~ .jn-sober .jn-cost { top: 42px; }
 .jn-band ~ .jn-sober .jn-nm { top: 40px; }
