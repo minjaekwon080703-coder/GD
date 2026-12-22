@@ -242,3 +242,47 @@ Kessler's own Motive, Means and Opportunity. On the case board **all three are n
 ## Open
 - **More cards that work in both fights as Strike or Pressure** (like Rough him up): idea to add some, not drafted yet.
 - **Rarity split:** keep 36 / 28 / 13 / 4 for Prototype 1, and rebalance after playtests if rewards feel flat.
+
+## New cards from other deck builders (December 22, 2026)
+
+23 cards added for Kessler (code: `SPIRE` in game/src/data/cards.ts). Upgraded numbers in brackets.
+
+### Street fights only
+
+| Card | Nerve | Effect | Inspired by |
+|---|---|---|---|
+| Every punch I know | 1 | 5 damage, +1 (2) for every other Strike in your deck | Perfected Strike |
+| Smash the glass | 1 | 3 (4) damage. Adds 2 (3) Shards to your hand: 0 Nerve, 4 damage, gone after use | Blade Dance and its Shivs |
+| Empty his pockets | 2 | 15 (20) damage. If it beats him, you get $10 | Hand of Greed |
+
+### Interrogations only
+
+| Card | Nerve | Effect | Inspired by |
+|---|---|---|---|
+| Needle him | 0 | 3 (4) damage. Every Needle him deals +2 (3) for the rest of the fight | Claw |
+| Raw nerve | 1 | Cracking 3 (5). Then damage equal to his Cracking, straight past lies | Bane and the poison cards |
+
+### Both kinds of fight
+
+| Card | Nerve | Effect | Inspired by |
+|---|---|---|---|
+| Bad temper | 0 | 5 (7) damage. Puts a copy of itself in your discard pile (copies are gone after the fight) | Anger |
+| Slow leak | 1 | Cracking 4 (6) | Deadly Poison |
+| Take it on the chin | 1 | Prevents 15 (20) minutes. Adds 2 Wounds to your hand, gone after the fight | Power Through |
+| Sore spot | 1 | 6 (8) damage. This card deals +4 (6) for the rest of the fight | Rampage |
+| Notches | 1 | 9 (12) damage, Burn. If it beats him, it deals +4 (6) for the rest of the night | Ritual Dagger |
+| Full house | 1 | 3 damage, +4 (5) for each card in your hand that you hold two or more of | Our own: pays off copies |
+| Twist the knife | 1 | Doubles his Cracking. Burn (upgraded: no longer Burns) | Catalyst |
+| Poison pen | 1 | Habit: Cracking 2 (3) on every opponent each turn | Noxious Fumes |
+| Ashtray | 1 | Habit: whenever a card Burns on your turn, prevent 3 (4) minutes | Feel No Pain |
+| Used to it | 1 (0) | Habit: drawing a card that can never be played, like a Wound, draws 1 more | Evolve |
+| Small favor | 1 (0) | A random card in your hand costs 0 for the rest of the fight. Burn | Madness |
+| Burn after reading | 2 (1) | Habit: whenever a card Burns on your turn, draw 1 | Dark Embrace |
+| Burn the file | 2 | Burns the rest of your hand. 6 (8) damage for each. Burn | Fiend Fire |
+| Midnight oil | 0 | Costs 6 minutes. Gain 2 Nerve, draw 2 (3). Burn | Offering |
+| Last page | 0 | Only when your draw pile is empty: 28 (36) damage to every opponent | Grand Finale |
+| Keep moving | 2 (1) | Habit: every card you play prevents 1 minute | After Image |
+| Dripping tap | 2 (1) | Habit: every card you play deals 1 damage to every opponent | A Thousand Cuts |
+| Short fuse | 2 | Habit: gain 1 (2) Edge at the start of each turn | Demon Form |
+
+**Retired from rewards** (still real cards): Press pass, Say that again, Last call, Last round, Corner man, Memory lane, Same old song.

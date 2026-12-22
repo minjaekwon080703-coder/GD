@@ -185,7 +185,7 @@ describe('street fights in a night', () => {
       for (const id of ids.slice(0, 2)) expect(['street', 'both']).toContain(CARDS_SIDE(id));
       for (const id of ids) { total++; if (CARDS_SIDE(id) === 'street') street++; if (PAPER(id) === 'silver') silver++; }
     }
-    expect(street / total).toBeGreaterThan(0.4);
+    expect(street / total).toBeGreaterThan(0.35); // the Dec 22 cards are mostly for both sides
     expect(silver / total).toBeLessThan(0.04);
     const four = win(visit(night(), 'fight', 'docks', (n) => n.keepsakes.push('silver-dollar')));
     expect(four.mode.m === 'reward' && four.mode.cards.length).toBe(4);
