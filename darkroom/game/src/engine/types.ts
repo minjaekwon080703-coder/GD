@@ -73,6 +73,10 @@ export type Counter =
   | 'steps' // steps in the open line
   | 'billFight' // Billable cards played this fight
   | 'deacon' | 'friend' | 'fees' // the Fees columns (fees is both added together)
+  // Slay the Spire style cards (Dec 22, 2026):
+  | 'strikesOwned' // Strikes in your hand, draw pile and discard pile (not the card being played)
+  | 'pairs' // cards in your hand that share a name with another one there
+  | 'grown' // what this card has gained from grow, growAll and growNight
   | 'witness'; // 1 while a witness walks with him
 
 export type MoveKind = 'swing' | 'grab' | 'run' | 'backup' | 'lie' | 'stall' | 'other';
@@ -90,7 +94,8 @@ export type Cond =
   | { seenDewey: true } // the target has seen Dewey tonight (Nora's Asked after him)
   | { broke: true }; // the target is beaten (John's Flophouse alibi: if this breaks the suspect)
 
-export type Trigger = 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
+export type Trigger = 'play' | 'burn' | 'junk' // Dec 22: a card played from the hand, a card Burned on your turn, an unplayable card drawn
+  | 'strike' | 'turnStart' | 'turnEnd' | 'lieCaught' | 'echo' | 'bigHit' | 'dirty' | 'calm'
   | 'chainBreak' | 'chain5' | 'turnover' | 'street' // Ray
   | 'bayTakes' | 'callIn' // Nora
   | 'note' // John: whenever he leaves a Note
@@ -164,6 +169,16 @@ export type Effect =
   | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
+  // Slay the Spire style cards (Dec 22, 2026):
+  | { k: 'copySelf' } // a copy of this card goes to your discard pile, for this fight
+  | { k: 'grow'; n: N } // this copy deals +n for the rest of the fight (read by the counter 'grown')
+  | { k: 'growAll'; n: N } // ... every copy of this card does
+  | { k: 'growNight'; n: N } // ... this copy, for the rest of the night
+  | { k: 'doubleCrack' } // double the target's Cracking
+  | { k: 'crackNow' } // the target takes damage equal to its Cracking now, past lies and Guard; Cracking stays
+  | { k: 'burnHand'; n: N } // burn every other card in your hand, n damage for each
+  | { k: 'freeRandom' } // a random card in your hand costs 0 for the rest of the fight
+  | { k: 'drip'; n: N } // n damage to every opponent, not raised by Edge
   | { k: 'crack'; n: N; all?: boolean } // Cracking (Dec 22): hurts by itself at the start of his move, then drops by 1
   | { k: 'edge'; n: N; per?: { c: Counter; n: N; every?: number } }
   | { k: 'discountNext'; n: N } // the next card you play this turn costs n less
@@ -313,6 +328,8 @@ export interface CardDef {
   noClam?: boolean;
   /** A crossed-out side that can't be played (No badge tonight). */
   blank?: boolean;
+  /** Only playable while the draw pile is empty (Last page). */
+  needEmptyDraw?: boolean;
   /** Only playable with this much Trail (Cigarette ash). */
   needTrail?: number;
   /** Turnover extras: the turned-over side costs 0 (Flip side) / plays twice (Coin toss). */
@@ -351,6 +368,8 @@ export interface CardInst {
   locked?: boolean;
   /** A darkroom finish (Gameplay.md, Darkroom finishes). Gone at dawn with the deck. */
   finish?: Finish;
+  /** Extra damage this copy has earned tonight (Notches). */
+  grow?: number;
   /** Costs 0 Nerve (his old self's offer). */
   free?: boolean;
   /** A ruined print: the card it was before it went black (it is a Wound now). */
@@ -684,6 +703,9 @@ export interface Fight {
   cluesThisTurn?: number;
   /** Every card played from the hand this fight, by id (Shaw remembers your most-played card). */
   playedAll?: Record<string, number>;
+  /** Damage cards have gained this fight, by card id (every copy) or 'u' + uid (one copy); and what a copy keeps for the night, by uid. */
+  grown?: Record<string, number>;
+  notched?: Record<number, number>;
   // ---- Ray Doyle (Card pool - Ray Doyle.md) ----
   hero?: Hero;
   /** His held Strike chain: carries between turns. */

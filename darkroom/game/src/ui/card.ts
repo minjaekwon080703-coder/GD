@@ -2,7 +2,7 @@
 // (art/cards/card-<card id>.webp). A card without art shows an empty window.
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
-import { cardCost, faceInst, whyNot } from '../engine/fight';
+import { cardCost, faceInst, grownOf, whyNot } from '../engine/fight';
 import type { CardDef, CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
@@ -73,7 +73,8 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
-  const price = dirtyPrice(def), text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
+  // Dec 22: a card that grows says by how much (Sore spot, Needle him, Notches).
+  const grown = f ? grownOf(f, c.id, c.uid) : c.grow ?? 0, price = [...dirtyPrice(def), ...(grown ? [`Now +${grown}`] : [])], text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
   const marked = !def.hero || def.hero === 'kessler' ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's cards print the symbol by the word
   const debt = r.fx.find((e) => e.k === 'debt');

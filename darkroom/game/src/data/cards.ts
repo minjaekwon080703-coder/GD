@@ -23,7 +23,7 @@ const shown = (...kinds: MoveKind[]) => ({ shown: kinds });
 interface Row {
   name: string; type: CardType; cost: N | 'X'; fx: Effect[]; text: string;
   dirty?: number; tag?: Tag; timeCost?: number; shakes?: number; heatCost?: number; tick?: number; kw?: Keywords; up?: CardDef['up'];
-  costLess?: CardDef['costLess']; pick?: CardDef['pick']; family?: Family;
+  costLess?: CardDef['costLess']; pick?: CardDef['pick']; family?: Family; needEmptyDraw?: boolean;
 }
 const idOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 const make = (side: Side, paper: Paper, family: Family, r: Row): CardDef => ({ id: idOf(r.name), side, paper, ...r, family: r.family ?? family });
@@ -179,6 +179,50 @@ const COMBO: CardDef[] = [
   ]),
   make('both', 'silver', 'returns', { name: 'Sleight of hand', type: 'habit', cost: [2, 1], kw: RET, fx: [{ k: 'flag', flag: 'sleight' }], text: 'A card that goes back to your hand costs 0 the next time you play it this turn' }),
 ];
+// ---- Slay the Spire style cards (Dec 22, 2026; MJ: "get more inspiration from slay the spire or other games like this"): Kessler's ----
+// Copies that pile up, cards that grow, Cracking, payoffs for Burning cards, and habits that answer every card played.
+const SPIRE: CardDef[] = [
+  ...group('street', 'newsprint', 'onetwo', [
+    { name: 'Every punch I know', type: 'strike', cost: 1, fx: [dmg(5, per('strikesOwned', [1, 2]))], text: '5 damage, +{1|2} for every other Strike in your hand, draw pile and discard pile' },
+  ]),
+  ...group('street', 'casefile', 'onetwo', [
+    { name: 'Smash the glass', type: 'strike', cost: 1, fx: [dmg([3, 4]), { k: 'addCard', card: 'shard', n: [2, 3] }], text: '{3|4} damage. Add {2|3} Shards to your hand (0 Nerve, 4 damage, Burn)' },
+    { name: 'Empty his pockets', type: 'strike', cost: 2, family: 'plain', fx: [dmg([15, 20]), when({ broke: true }, [{ k: 'cash', n: 10 }])], text: '{15|20} damage. If this beats him, get $10' },
+  ]),
+  ...group('interrogation', 'newsprint', 'plain', [
+    { name: 'Needle him', type: 'pressure', cost: 0, fx: [dmg([3, 4], per('grown', 1)), { k: 'growAll', n: [2, 3] }], text: '{3|4} damage. Every Needle him deals +{2|3} for the rest of this fight' },
+  ]),
+  ...group('interrogation', 'casefile', 'plain', [
+    { name: 'Raw nerve', type: 'pressure', cost: 1, fx: [crack([3, 5]), { k: 'crackNow' }], text: 'Cracking {3|5}. Then he takes damage equal to his Cracking, straight past lies' },
+  ]),
+  ...group('both', 'newsprint', 'plain', [
+    { name: 'Bad temper', type: 'strike/pressure', cost: 0, family: 'onetwo', fx: [dmg([5, 7]), { k: 'copySelf' }], text: '{5|7} damage. Put a copy of this card in your discard pile (gone after the fight)' },
+    { name: 'Slow leak', type: 'strike/pressure', cost: 1, fx: [crack([4, 6])], text: 'Cracking {4|6}' },
+    { name: 'Take it on the chin', type: 'calm', cost: 1, family: 'clock', fx: [calm([15, 20]), { k: 'addCard', card: 'wound', n: 2 }], text: 'Prevent {15|20} minutes. Add 2 Wounds to your hand (gone after the fight)' },
+  ]),
+  ...group('both', 'casefile', 'plain', [
+    { name: 'Sore spot', type: 'strike/pressure', cost: 1, fx: [dmg([6, 8], per('grown', 1)), { k: 'grow', n: [4, 6] }], text: '{6|8} damage. This card deals +{4|6} for the rest of this fight' },
+    { name: 'Notches', type: 'strike/pressure', cost: 1, kw: { burn: true }, fx: [dmg([9, 12], per('grown', 1)), when({ broke: true }, [{ k: 'growNight', n: [4, 6] }])], text: '{9|12} damage. If this beats him, it deals +{4|6} for the rest of the night' },
+    { name: 'Full house', type: 'strike/pressure', cost: 1, fx: [dmg(3, per('pairs', [4, 5]))], text: '3 damage, +{4|5} for each card in your hand that you hold two or more of' },
+    { name: 'Twist the knife', type: 'strike/pressure', cost: 1, kw: { burn: true }, up: { kw: { burn: false } }, fx: [{ k: 'doubleCrack' }], text: 'Double his Cracking' },
+    { name: 'Poison pen', type: 'habit', cost: 1, fx: [{ k: 'habit', on: 'turnStart', fx: [{ k: 'crack', n: [2, 3], all: true }] }], text: 'At the start of each turn, Cracking {2|3} on every opponent' },
+    { name: 'Ashtray', type: 'habit', cost: 1, fx: [{ k: 'habit', on: 'burn', fx: [calm([3, 4])] }], text: 'Whenever a card Burns on your turn, prevent {3|4} minutes' },
+    { name: 'Used to it', type: 'habit', cost: [1, 0], family: 'clock', fx: [{ k: 'habit', on: 'junk', fx: [draw(1)] }], text: "Whenever you draw a card that can never be played, like a Wound or a Doubt, draw 1" },
+    { name: 'Small favor', type: 'echo', cost: [1, 0], kw: { burn: true }, fx: [{ k: 'freeRandom' }], text: 'A random card in your hand costs 0 for the rest of this fight' },
+  ]),
+  ...group('both', 'photo', 'plain', [
+    { name: 'Burn after reading', type: 'habit', cost: [2, 1], fx: [{ k: 'habit', on: 'burn', fx: [draw(1)] }], text: 'Whenever a card Burns on your turn, draw 1' },
+    { name: 'Burn the file', type: 'strike/pressure', cost: 2, kw: { burn: true }, fx: [{ k: 'burnHand', n: [6, 8] }], text: 'Burn every other card in your hand. {6|8} damage for each' },
+    { name: 'Midnight oil', type: 'calm', cost: 0, timeCost: 6, family: 'clock', kw: { burn: true }, fx: [{ k: 'nerve', n: 2 }, draw([2, 3])], text: 'Gain 2 Nerve. Draw {2|3}' },
+    { name: 'Last page', type: 'strike/pressure', cost: 0, needEmptyDraw: true, fx: [dmg([28, 36], { all: true })], text: 'Can only be played when your draw pile is empty. {28|36} damage to every opponent' },
+    { name: 'Keep moving', type: 'habit', cost: [2, 1], fx: [{ k: 'habit', on: 'play', fx: [calm(1)] }], text: 'Whenever you play a card, prevent 1 minute' },
+    { name: 'Dripping tap', type: 'habit', cost: [2, 1], fx: [{ k: 'habit', on: 'play', fx: [{ k: 'drip', n: 1 }] }], text: 'Whenever you play a card, deal 1 damage to every opponent' },
+    { name: 'Short fuse', type: 'habit', cost: 2, fx: [{ k: 'habit', on: 'turnStart', fx: [{ k: 'edge', n: [1, 2] }] }], text: 'At the start of each turn, gain {1|2} Edge' },
+  ]),
+];
+export const SPIRE_CARDS: readonly CardDef[] = SPIRE;
+/** Out of the reward pool since Dec 22 (each did what another card does better). Still real cards: an older save or a kept card keeps working. */
+export const RETIRED: ReadonlySet<string> = new Set(['press-pass', 'say-that-again', 'last-call', 'last-round', 'corner-man', 'memory-lane', 'same-old-song']);
 /** The combo cards, in every hero's reward pool. */
 export const COMBO_CARDS: readonly CardDef[] = COMBO;
 
@@ -191,6 +235,7 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'junk', { name: 'Wound', type: 'wound', cost: 0, fx: [], text: "Can't be played" }), canUpgrade: false },
   { ...make('both', 'junk', 'junk', { name: 'Doubt', type: 'doubt', cost: 0, fx: [], text: "Can't be played" }), canUpgrade: false },
   { ...make('both', 'junk', 'plain', { name: 'Smoke', type: 'calm', cost: 0, kw: { fades: true }, fx: [calm(4)], text: 'Prevent 4 minutes' }), canUpgrade: false },
+  { ...make('street', 'junk', 'onetwo', { name: 'Shard', type: 'strike', cost: 0, kw: { burn: true }, fx: [dmg(4)], text: '4 damage' }), canUpgrade: false }, // Smash the glass
   lieMemory('Not so small', 'small-lie', 'Small lie'),
   lieMemory('Alibi in pieces', 'fake-alibi', 'Fake alibi'),
   lieMemory('Not a good man', 'good-man', 'He was a good man', 'her'),
@@ -218,8 +263,8 @@ export const STANCE_CARDS: readonly CardDef[] = (['lean', 'sit', 'stand'] as con
   ...make('interrogation', 'casefile', 'plain', { name: st === 'lean' ? 'Lean in close' : st === 'sit' ? 'Sit back' : 'Stand up', type: 'habit', cost: 0, fx: [{ k: 'stance', s: st }], text: 'How you sit for the rest of the interrogation' }),
   id: STANCE_CARD[st], canUpgrade: false, sit: st,
 }));
-export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH, ...COMBO];
-export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...REWARD_POOL, ...OTHER, ...STANCE_CARDS, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL, ...PRUITT_ALL];
+export const REWARD_POOL: readonly CardDef[] = [...STREET, ...TABLE, ...BOTH, ...COMBO, ...SPIRE].filter((c) => !RETIRED.has(c.id));
+export const ALL_CARDS: readonly CardDef[] = [...STARTERS, ...STREET, ...TABLE, ...BOTH, ...COMBO, ...SPIRE, ...OTHER, ...STANCE_CARDS, ...RAY_ALL, ...NORA_ALL, ...JOHN_ALL, ...PRUITT_ALL];
 export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(ALL_CARDS.map((c) => [c.id, c]));
 
 /** Kessler's 12-card starting deck. */
