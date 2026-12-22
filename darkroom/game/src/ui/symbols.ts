@@ -5,8 +5,6 @@
 import { STAGE_W } from './stage';
 import { esc } from './util';
 
-if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('sym') === 'b') document.documentElement.classList.add('sym-b'); // look B, to compare
-
 /** The sheet's cells, 8 across, in the order of tools/art/symbols/list.json. */
 const SHEET = ['edge', 'cool', 'rattled', 'off', 'cracking', 'strikes', 'debt', 'files', 'mouth', 'echo', 'windup', 'feint', 'lie', 'lawyer', 'door', 'run',
   'wound', 'stall', 'cuffs', 'discard', 'money', 'backup', 'heat', 'guard', 'flash', 'fire', 'grab', 'heal', 'counter', 'witness', 'steady', 'eye',

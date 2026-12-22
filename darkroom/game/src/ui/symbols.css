@@ -40,8 +40,3 @@
 .symhelp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 18px; }
 .symhelp p { display: flex; gap: 9px; align-items: center; margin: 0; } .symhelp .sym { font-size: 32px; }
 @media (prefers-reduced-motion: reduce) { .chip.new, .symname { animation-duration: .01s; } .symname { opacity: 1; } }
-
-/* look B, for the comparison: no paper, pale ink straight on the picture (?sym=b) */
-.sym-b .chip::before { display: none; } .sym-b .chip { color: #f1ece0; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000); } .sym-b .chip.bad { color: #ff6a5c; }
-.sym-b .chip > .sym { font-size: 42px; } .sym-b .chip > b { background: none; color: #fff; } .sym-b .chip.bad > b { background: none; }
-.sym-b .symname { background: none; color: #fff; text-shadow: 0 0 4px #000, 0 0 6px #000; }
