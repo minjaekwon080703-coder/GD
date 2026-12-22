@@ -1,4 +1,5 @@
 // The notebook: every event of a fight written out as a line, odds rolls included.
+import { TRICKS } from './fxsyms';
 import { CARDS } from '../data/cards';
 import { SEALED_FACTS } from '../data/pruitt-night';
 import { plainWords } from '../data/simplify';
@@ -19,7 +20,9 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'calm': return { kind: 'you', text: `Calm +${ev.n} (${ev.total} in all)` };
     case 'status': return { kind: 'good', text: `${who(ev.enemy)} is ${plainWords(ev.s[0]!.toUpperCase() + ev.s.slice(1))} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
     case 'crack': return ev.now > 0 ? { kind: 'good', text: `${who(ev.enemy)}: Cracking ${ev.now}` } : null;
-    case 'onMe': return { kind: 'bad', text: `You are ${ev.s === 'off' ? 'Off balance' : 'Rattled'} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'onMe': return { kind: 'bad', text: ev.s === 'bleed' ? `You are Bleeding: ${ev.turns}` : `${{ rattled: 'You are Rattled', off: 'You are Off balance', blind: 'You are Blinded', grief: 'Grief' }[ev.s]} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'guard': return { kind: 'bad', text: `${who(ev.enemy)}: Guard +${ev.n} (${ev.now} in all)` };
+    case 'sig': return { kind: 'bad', text: `${who(ev.enemy)}, ${TRICKS[ev.id][1]}: ${ev.id === 'tithe' ? `gets back ${ev.n}` : ev.id === 'rhythm' ? `jabs back for ${ev.n}` : `stops ${ev.n}`}` };
     case 'enraged': return { kind: 'bad', text: `${who(ev.enemy)}: Edge +${ev.n} (${ev.now} in all)` };
     case 'buff': return { kind: 'you', text: `${ev.what === 'edge' ? 'Edge' : ev.what === 'cool' ? 'Cool' : 'Nerve'} +${ev.n}` };
     case 'lost': return ev.n > 0

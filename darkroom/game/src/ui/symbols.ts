@@ -8,7 +8,8 @@ import { esc } from './util';
 /** The sheet's cells, 8 across, in the order of tools/art/symbols/list.json. */
 const SHEET = ['edge', 'cool', 'rattled', 'off', 'cracking', 'strikes', 'debt', 'files', 'mouth', 'echo', 'windup', 'feint', 'lie', 'lawyer', 'door', 'run',
   'wound', 'stall', 'cuffs', 'discard', 'money', 'backup', 'heat', 'guard', 'flash', 'fire', 'grab', 'heal', 'counter', 'witness', 'steady', 'eye',
-  'bleed', 'gang', 'hunt', 'nocalm', 'junk', 'swing', 'stopped', 'song'] as const;
+  'bleed', 'gang', 'hunt', 'nocalm', 'junk', 'swing', 'stopped', 'song',
+  'blind', 'grief', 'retainer', 'slippery', 'tithe', 'union', 'partner', 'mirror'] as const;
 export type SymId = (typeof SHEET)[number];
 
 /** Just the picture, in the ink color of the text around it. */
@@ -55,11 +56,15 @@ export const RULE = {
   off: 'Hits a quarter softer. One turn less each turn.',
   edge: 'Every hit lands this much harder, all fight.',
   cool: 'Every Calm card prevents this much more, all fight.',
+  guard: 'Blocks that much damage. What is left is gone when he makes his next move. Cracking goes past it.',
+  blind: 'You can not see what they will do next, or what it will cost.',
+  bleed: 'Costs that many minutes when you end your turn. Then it drops by 1. Calm does not stop it.',
+  grief: 'Every card you play past your 2nd in a turn costs 2 minutes.',
   cracking: 'Loses this much at the start of his move, straight past any lie. Then it drops by 1.',
 } as const;
 
 /** The words on a card that have a symbol: the symbol is printed in front of the word. */
-const WORDS: [RegExp, SymId][] = [[/\b(Rattled)\b/g, 'rattled'], [/\b(Off balance)\b/g, 'off'], [/\b(Cracking)\b/g, 'cracking'], [/\b(Edge)\b/g, 'edge'], [/\b(Cool)\b/g, 'cool']];
+const WORDS: [RegExp, SymId][] = [[/\b(Rattled)\b/g, 'rattled'], [/\b(Off balance)\b/g, 'off'], [/\b(Cracking)\b/g, 'cracking'], [/\b(Guard)\b/g, 'guard'], [/\b(Edge)\b/g, 'edge'], [/\b(Cool)\b/g, 'cool']];
 export function withSymbols(html: string): string {
   let t = html;
   for (const [re, id] of WORDS) t = t.replace(re, `<span class="kw">${glyph(id)}$1</span>`);
@@ -73,22 +78,23 @@ export const SYMBOL_HELP: [SymId, string, string][] = [
   ['cracking', 'Cracking', RULE.cracking],
   ['edge', 'Edge', RULE.edge],
   ['cool', 'Cool', RULE.cool],
-  ['swing', 'A hit', 'Costs you that many minutes.'],
   ['stall', 'A stall', 'Runs the clock. Calm stops it like a hit.'],
   ['nocalm', 'Past your Calm', 'Calm does nothing against it, or stops only half.'],
   ['wound', 'A Wound', 'A junk card for your deck.'],
   ['cuffs', 'Held down', 'That many cards in your next hand can not be played.'],
   ['discard', 'Lost cards', 'Your next hand is that much smaller.'],
   ['lie', 'A lie', 'Once told, it blocks that much damage. Evidence with its tag stops it.'],
-  ['guard', 'Guarded', 'Blocks that much damage this turn.'],
+  ['guard', 'Guard', RULE.guard],
+  ['blind', 'Blinded', RULE.blind],
+  ['bleed', 'Bleeding', RULE.bleed],
+  ['grief', 'Grief', RULE.grief],
   ['windup', 'Wound up', 'The next Swing hits double.'],
   ['feint', 'Feinted', 'The next Cut ignores Calm.'],
   ['lawyer', 'A lawyer', 'Turns until he walks out.'],
-  ['door', 'The door', 'Turns until he is gone.'],
-  ['heat', 'Heat', 'The city gets hotter.'],
 ];
-export const symbolHelpHtml = (): string =>
-  `<div class="symhelp">${SYMBOL_HELP.map(([id, name, tip]) => `<p>${glyph(id)}<span><b>${esc(name)}</b> ${esc(tip)}</span></p>`).join('')}</div>`;
+/** HELP > THEIR TRICKS: the effects only one of them has. */
+export const symbolHelpHtml = (list = SYMBOL_HELP): string =>
+  `<div class="symhelp">${list.map(([id, name, tip]) => `<p>${glyph(id)}<span><b>${esc(name)}</b> ${esc(tip)}</span></p>`).join('')}</div>`;
 
 // A new effect says its name once as it lands: a paper slip beside the chip, gone after a moment.
 let seen = new Set<string>(), scope = '';
@@ -97,8 +103,8 @@ export function symScan(stage: HTMLElement, fight: string, motion: boolean): voi
   const first = scope !== fight;
   scope = fight;
   let i = 0;
-  // a habit or an echo is the card you just played, so it only pops; three names at once is as many as anyone reads
-  if (!first) for (const [key, el] of now) if (!seen.has(key)) sayName(stage, el, motion, i, !el.classList.contains('pic') && i++ < 3);
+  // a habit or an echo is the card you just played, so it only pops; three names at once is as many as anyone reads; on a crowd's tags the stamp says it
+  if (!first) for (const [key, el] of now) if (!seen.has(key)) sayName(stage, el, motion, i, el.classList.contains('chip') && !el.classList.contains('pic') && i++ < 3);
   seen = new Set(now.keys());
 }
 function sayName(stage: HTMLElement, el: HTMLElement, motion: boolean, i: number, say: boolean): void {
@@ -110,7 +116,7 @@ function sayName(stage: HTMLElement, el: HTMLElement, motion: boolean, i: number
   slip.className = `symname${el.classList.contains('bad') ? ' bad' : ''}`;
   slip.textContent = (el.dataset.name ?? '').toUpperCase();
   slip.style.left = `${Math.min(1160, Math.max(70, (r.left + r.width / 2 - sr.left) / k))}px`;
-  slip.style.top = `${(r.top - sr.top) / k - 10}px`;
+  slip.style.top = `${(r.top - sr.top) / k - 10 - i * 28}px`;
   slip.style.animationDelay = `${i * 260}ms`;
   stage.appendChild(slip);
   window.setTimeout(() => slip.remove(), 2100 + i * 260);

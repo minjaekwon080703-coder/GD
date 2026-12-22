@@ -59,6 +59,8 @@ export const TEACH_FIGHT: TeachLine[] = [
   T('knockout', 'Knockout', 'kessler', 'Careful. Lose sixty minutes in one fight and I go down: three quarters of an hour on the pavement, and a Wound in my deck to remember it by.'),
   T('edge', 'Edge and Cool', 'cat', 'Feel that, Walter? That’s Edge. Every hit lands that much harder till this fight is over. They can have it too. Cool is the same for keeping your head: every Calm card covers more.'),
   T('rattled', 'Rattled and Off balance', 'kessler', 'Got him rattled: he takes half again from everything I hit him with. Off balance is the other one: his moves land softer and his lies hold less. The number is how many turns it lasts. It cuts both ways: when I’m the one rattled, I pay half again.'),
+  T('guard', 'Guard', 'kessler', 'He’s got his guard up. That eats the first of whatever I throw. It’s gone once he makes his move, so either I break it now or I save the big one.'),
+  T('tricks', 'Their tricks', 'cat', 'See the red mark with no number, Walter? That one’s all his. Nobody else in town does it. Hold still over it and I’ll tell you what it is.'),
   T('cracking', 'Cracking', 'kessler', 'That’s a crack in him. It hurts him by itself every time he goes to move, right past his lies. A little less each time, so keep it topped up.'),
   T('wound', 'Wound', 'kessler', 'A Wound. Dead weight in my hand. The chapel takes all of them out for five dollars at the poor box. A bandage takes one. The lighter burns one.'),
   T('regret', 'Deep wound', 'kessler', 'That one costs me every time I draw it. Minutes, gone, just for looking at it. The chapel takes it out with the rest.'),

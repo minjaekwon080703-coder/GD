@@ -403,6 +403,10 @@ export type MoveFx =
   | { k: 'burnDraw'; n: number } // the Torch: the top n cards of your draw pile burn for this fight
   | { k: 'rattle'; n: number } // Dec 22, on Kessler: hits and Stalls cost him half again for n turns
   | { k: 'unsteady'; n: number } // Dec 22, on Kessler: his cards hit a quarter softer for n turns
+  | { k: 'cover'; n: number; all?: boolean } // Dec 22: he (or all of them) gains Guard: blocks the next n damage, until his next move
+  | { k: 'blind'; n: number } // on Kessler: for n turns you can't see what they will do next
+  | { k: 'cut'; n: number } // on Kessler: Bleeding (n minutes at the end of your turn, then 1 less)
+  | { k: 'grief'; n: number } // on Kessler: for n turns, every card past your 2nd costs minutes
   | { k: 'enrage'; n: number } // Dec 22: he gains Edge (every hit and Stall costs n more, all fight)
   | { k: 'frisk' }; // Vice sergeant: takes one card from your next hand until you hurt him hard in one turn
 
@@ -422,6 +426,9 @@ export interface Move {
   lie?: LieDef;
   fx: MoveFx[];
 }
+
+/** Dec 22: effects that belong to one enemy each (SIGNATURES in data/effects.ts). */
+export type SigId = 'retainer' | 'slippery' | 'tithe' | 'union' | 'partner' | 'mirror' | 'rhythm';
 
 export type Trait =
   | 'counterpunch' // every Strike past your 2nd in a turn costs you minutes (FIGHT.counterpunch)
@@ -460,6 +467,12 @@ export interface Enemy {
   cracking?: number;
   told: ToldLie[];
   traits: Trait[];
+  /** Guard (Dec 22): damage he still blocks, until his next move. */
+  cover?: number;
+  /** The effect only he has (data/effects.ts), the last turn it fired, and its count. */
+  sig?: SigId;
+  sigTurn?: number;
+  sigN?: number;
   usualTag: Tag | null;
   /** Breaks on the spot after this many caught lies. */
   crackAt: number | null;
@@ -570,7 +583,7 @@ export interface Fight {
   cool: number;
   /** Dec 22, Kessler: the fuller set of effects is on (data/effects.ts), and the turns of each on him. */
   effects?: boolean;
-  me?: { rattled: number; off: number };
+  me?: { rattled: number; off: number; blind?: number; bleed?: number; grief?: number };
 
   hand: CardInst[];
   draw: CardInst[];
@@ -811,7 +824,9 @@ export type Event =
   | { t: 'calm'; n: number; total: number }
   | { t: 'status'; enemy: number; s: Status; turns: number }
   | { t: 'crack'; enemy: number; now: number } // Cracking on him changed
-  | { t: 'onMe'; s: 'rattled' | 'off'; turns: number } // an effect landed on Kessler
+  | { t: 'guard'; enemy: number; n: number; now: number } // he gained Guard
+  | { t: 'sig'; enemy: number; id: SigId; n: number; hp?: number } // his own effect fired
+  | { t: 'onMe'; s: 'rattled' | 'off' | 'blind' | 'bleed' | 'grief'; turns: number } // an effect landed on Kessler
   | { t: 'enraged'; enemy: number; n: number; now: number } // he gained Edge
   | { t: 'buff'; what: 'edge' | 'cool' | 'nerve'; n: number }
   | { t: 'lost'; n: number; prevented: number; why: string; enemy?: number }

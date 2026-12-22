@@ -2,7 +2,7 @@
 // and the loop, Grit or Composure grown for the loop, and picking each shown move.
 
 import { ENEMIES, type When } from '../data/enemies';
-import { MORE, TOUGHER } from '../data/effects';
+import { MORE, SIGNATURES, TOUGHER } from '../data/effects';
 import { FIGHT, grow } from '../data/tuning';
 import { nextFloat, type Rng } from './rng';
 import type { Enemy, Event, Move } from './types';
@@ -30,6 +30,7 @@ export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0):
     told: [], traits: (def.traits ?? []).filter(([, w]) => applies(w, h)).map(([t]) => t),
     usualTag: def.usualTag ?? null, crackAt: def.crackAt ?? null,
     windup: false, feint: false, cancelled: false, verse: 0, madeLie: null, lifted: 0, gone: null, puppet: def.puppet,
+    ...(h.effects && SIGNATURES[defId] ? { sig: SIGNATURES[defId] } : {}),
   };
 }
 

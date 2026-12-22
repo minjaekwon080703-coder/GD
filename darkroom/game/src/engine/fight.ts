@@ -910,6 +910,16 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   (f.playedAll ??= {})[card.id] = (f.playedAll[card.id] ?? 0) + 1;
   const target = tableTarget(f, pc, enemyByKey(f, action.target));
   events.push({ t: 'play', uid: card.uid, id: pc.id, up: r.up, cost: paid });
+  if (f.me?.grief && f.played.filter((p) => p.fromHand).length >= EFFECTS.griefAfter) lose(f, EFFECTS.griefMinutes, 0, 'Grief', events);
+  for (const e of alive(f)) if (e.sig === 'rhythm') { // the Choirboy answers every fourth card
+    e.sigN = (e.sigN ?? 0) + 1;
+    if (e.sigN < EFFECTS.rhythmEvery) continue;
+    e.sigN = 0;
+    const stop = Math.min(f.calm, EFFECTS.rhythmMinutes);
+    f.calm -= stop;
+    events.push({ t: 'sig', enemy: e.key, id: 'rhythm', n: EFFECTS.rhythmMinutes });
+    lose(f, EFFECTS.rhythmMinutes - stop, stop, 'In time', events, e.key);
+  }
   if (f.hero === 'nora') {
     // Standing order: the first card each turn puts 1 Owed.
     if (hasFlag(f, 'firstOwes') && f.played.filter((p) => p.fromHand).length === 0) { const t = target ?? alive(f)[0]; if (t) oweMarks(f, t, flagTotal(f, 'firstOwes'), events); }
@@ -1333,6 +1343,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         if (f.negative) { const t = ctx.target && !ctx.target.gone ? ctx.target : alive(f)[0]; if (t) hurt(f, t, n, events); break; }
         f.calm += n;
         events.push({ t: 'calm', n, total: f.calm });
+        for (const t of alive(f)) if (t.sig === 'mirror' && t.pool === 'composure') giveCover(t, Math.floor(n / 2), events); // his old self keeps his head when you do
         break;
       }
       case 'draw': drawCards(f, num(e.n) + (e.per ? Math.min(e.per.cap ?? 999, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0), events); break;
@@ -1517,7 +1528,10 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       case 'edge': {
         const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0);
-        if (n > 0) { f.edge += n; events.push({ t: 'buff', what: 'edge', n }); }
+        if (n > 0) {
+          f.edge += n; events.push({ t: 'buff', what: 'edge', n });
+          for (const t of alive(f)) if (t.sig === 'mirror' && t.pool === 'grit') { t.verse += 1; events.push({ t: 'enraged', enemy: t.key, n: 1, now: t.verse }); }
+        }
         break;
       }
       case 'discountNext': f.discount = (f.discount ?? 0) + num(e.n); events.push({ t: 'note', text: `Your next card this turn costs ${num(e.n)} less.` }); break;
@@ -1734,6 +1748,8 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     if (hasFlag(f, 'rhythm') && ctx.strikesBefore === 2) n *= 2;
     if (target.traits.includes('knowsYourHook') && ctx.strikesBefore === 0) n = Math.floor(n / 2);
   }
+  // Dec 22: Shaw walked a beat with you. The same card twice in a turn hits him for half.
+  if (target.sig === 'partner' && f.played.filter((p) => p.id === ctx.card.id).length > 1) n = Math.floor(n / 2);
   if (f.hero === 'john') {
     const drunk = ctx.face === 's', d = f.drink ?? 0, h = heatNow(f);
     if (ctx.type === 'strike') {
@@ -1779,6 +1795,13 @@ function hurt(f: Fight, e: Enemy, raw: number, events: Event[]): void {
     const take = Math.min(Math.max(0, guard.n - (e.guarded ?? 0)), n);
     e.guarded = (e.guarded ?? 0) + take; n -= take; blocked += take;
   }
+  // Dec 22: his own effect, then his Guard.
+  if (n > 0 && e.sigTurn !== f.turn && (e.sig === 'retainer' || e.sig === 'slippery')) {
+    const take = e.sig === 'retainer' ? Math.min(EFFECTS.retainer, n) : Math.ceil(n / 2);
+    e.sigTurn = f.turn; n -= take; blocked += take;
+    events.push({ t: 'sig', enemy: e.key, id: e.sig, n: take });
+  }
+  if (e.cover) { const take = Math.min(e.cover, n); e.cover -= take; n -= take; blocked += take; }
   // Told lies soak up damage, oldest first.
   while (n > 0 && e.told.length) {
     const lie = e.told[0]!;
@@ -1857,6 +1880,17 @@ function crack(f: Fight, e: Enemy, events: Event[]): boolean {
   return true;
 }
 
+/** Dec 22: Guard on an enemy: it blocks until it's used up or he makes his next move. */
+function giveCover(e: Enemy, n: number, events: Event[]): void {
+  if (n <= 0) return;
+  e.cover = (e.cover ?? 0) + n;
+  events.push({ t: 'guard', enemy: e.key, n, now: e.cover });
+}
+function onMe(f: Fight, s: 'blind' | 'bleed' | 'grief', n: number, events: Event[]): void {
+  if (!f.me) return;
+  f.me[s] = (f.me[s] ?? 0) + n;
+  events.push({ t: 'onMe', s, turns: f.me[s]! });
+}
 /** Dec 22: caught in a lie, he's Rattled (Kessler only). */
 function rattleCaught(f: Fight, e: Enemy, events: Event[]): void {
   if (!f.effects || e.gone) return;
@@ -2205,6 +2239,12 @@ function endTurn(f: Fight, events: Event[]): void {
   syncFaces(f);
   if (f.hero === 'john' && f.kind === 'interrogation' && (f.stance === 'sit' || f.stance === 'stand')) addDrink(f, f.stance === 'sit' ? 1 : -1, events); // Slump / Straighten up
   fire(f, 'turnEnd', events);
+  if (f.me?.bleed) { lose(f, f.me.bleed, 0, 'Bleeding', events); f.me.bleed--; }
+  if (f.nerve > 0) for (const e of alive(f)) if (e.sig === 'tithe' && e.hp < e.maxHp) { // the Deacon collects what you didn't spend
+    const n = Math.min(EFFECTS.tithe * f.nerve, e.maxHp - e.hp);
+    e.hp += n;
+    events.push({ t: 'sig', enemy: e.key, id: 'tithe', n, hp: e.hp });
+  }
   if (f.hero === 'ray' && f.strikesThisTurn === 0 && !f.chainKeep && !hasFlag(f, 'idleKeep') && f.kind === 'street') breakChain(f, 'a turn without a Strike', events);
   if (alive(f).some((e) => e.traits.includes('bleed'))) {
     const wounds = f.hand.filter((c) => c.id === 'wound').length;
@@ -2248,10 +2288,12 @@ function enemyPhase(f: Fight, events: Event[]): void {
   f.lastMoveMinutes = 0;
   f.rally = 0;
   const lawyerWas = f.lawyerIn, meWas = { ...f.me };
+  for (const e of alive(f)) e.cover = 0; // last turn's Guard is spent
   for (const e of [...alive(f)]) {
     if (f.minutesLost >= FIGHT.knockoutAt) break;
     crackTick(f, e, events);
     if (e.gone) continue;
+    if (e.sig === 'union' && alive(f).some((g) => g.def === 'dockhand')) giveCover(e, EFFECTS.union, events);
     const m = shownMove(e);
     if (e.skipNext && !e.cancelled) { e.cancelled = true; e.skipNext = false; events.push({ t: 'note', text: `Mistrial: ${e.name} does nothing this turn.` }); }
     if (e.rewind) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
@@ -2288,7 +2330,12 @@ function enemyPhase(f: Fight, events: Event[]): void {
     e.guarded = 0;
   }
   // What was already on you wears off by a turn; what landed just now lasts through your next turn and theirs.
-  if (f.me) { if (meWas.rattled) f.me.rattled--; if (meWas.off) f.me.off--; }
+  if (f.me) {
+    if (meWas.rattled) f.me.rattled--;
+    if (meWas.off) f.me.off--;
+    if (meWas.blind) f.me.blind!--;
+    if (meWas.grief) f.me.grief!--;
+  }
   if (lawyerWas !== null && f.lawyerIn !== null) f.lawyerIn -= 1;
   rollMoves(f, events);
 }
@@ -2414,6 +2461,10 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'verse': e.verse += x.n; events.push({ t: 'note', text: `${e.name} sings a verse: his punches cost ${e.verse} more.` }); break;
       case 'rattle': if (f.me) { f.me.rattled += x.n; events.push({ t: 'onMe', s: 'rattled', turns: f.me.rattled }); } break;
       case 'unsteady': if (f.me) { f.me.off += x.n; events.push({ t: 'onMe', s: 'off', turns: f.me.off }); } break;
+      case 'cover': for (const g of x.all ? alive(f) : [e]) giveCover(g, x.n, events); break;
+      case 'blind': onMe(f, 'blind', x.n, events); break;
+      case 'cut': onMe(f, 'bleed', x.n, events); break;
+      case 'grief': onMe(f, 'grief', x.n, events); break;
       case 'enrage': e.verse += x.n; events.push({ t: 'enraged', enemy: e.key, n: x.n, now: e.verse }); break;
       case 'rally': f.rally = (f.rally ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: every dockhand hits for ${x.n} more this turn.` }); break;
       case 'guard': break; // it blocks while it is shown

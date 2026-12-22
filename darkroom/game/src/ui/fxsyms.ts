@@ -4,17 +4,44 @@ import { CARDS } from '../data/cards';
 import { FIGHT } from '../data/tuning';
 import { plainWords } from '../data/simplify';
 import { resolveInst } from '../engine/cards';
-import type { Enemy, Fight, Move, MoveFx } from '../engine/types';
+import type { Enemy, Fight, Move, MoveFx, SigId, Trait } from '../engine/types';
 import { cardView } from './card';
-import { RULE, type Sym } from './symbols';
+import { EFFECTS } from '../data/effects';
+import { RULE, type Sym, type SymId } from './symbols';
 
 const turns = (n: number): string => `${n} turn${n === 1 ? '' : 's'}`;
+
+/** The effects that belong to one enemy: [symbol, name, rule, whose]. Resting the pointer on the chip says the rule. */
+export const TRICKS: Record<SigId, [SymId, string, string, string]> = {
+  retainer: ['retainer', 'On retainer', `His lawyer stops up to ${EFFECTS.retainer} damage from the first hit each turn.`, 'Whitcomb'],
+  slippery: ['slippery', 'Slippery', 'The first hit each turn does half.', 'Pickpocket'],
+  tithe: ['tithe', 'Tithe', `When you end your turn, he gets back ${EFFECTS.tithe} for each Nerve you did not spend.`, 'The Deacon'],
+  union: ['union', 'Union man', `Gains ${EFFECTS.union} Guard every turn while a dockhand stands with him.`, 'Coyle'],
+  partner: ['partner', 'Old partner', 'He knows your moves. The same card a second time in one turn hits him for half.', 'Shaw'],
+  mirror: ['mirror', 'Same hands', 'What helps you helps him: Edge you gain gives him 1 Edge, and Calm gives him half as much Guard.', 'His old self'],
+  rhythm: ['song', 'In time', `Every ${EFFECTS.rhythmEvery}th card you play, he jabs back for ${EFFECTS.rhythmMinutes} minutes. Calm stops it.`, 'The Choirboy'],
+};
+/** Older habits of theirs that nothing on screen used to say. (Vivian's rule and the retold lie stay unsaid on purpose.) */
+export const TRAIT_SYMS: Partial<Record<Trait, [SymId, string, string, string]>> = {
+  counterpunch: ['counter', 'Counterpunch', `Every Strike past your 2nd in a turn costs you ${FIGHT.counterpunch} minutes.`, 'Washed-up boxer'],
+  vig: ['money', 'The vig', `His hits cost ${FIGHT.vigPerTurn} more for every turn this runs.`, 'Collector'],
+  hunter: ['hunt', 'Hunter', 'Goes for the witness when they have fewer minutes left than you.', 'The Cleaner'],
+  knowsYourHook: ['eye', 'Knows your hook', 'Your first Strike each turn does half.', 'Dock thug, late'],
+  shrugItOff: ['steady', 'Shrugs it off', 'Takes half damage while he winds up.', 'Hired muscle, later'],
+  bleed: ['wound', 'Opens old wounds', `Each Wound in your hand costs ${FIGHT.bleedMinutes} minutes when you end your turn.`, 'Knife man, late'],
+  gangUp: ['gang', 'Gang up', 'If three of them Jab in one turn, you also take a Wound.', 'Corner boys, after 1:00'],
+  absolution: ['heal', 'Absolution', `Gets back ${FIGHT.absolution} whenever a bodyguard falls.`, 'The Deacon, late'],
+};
+export const TRICK_HELP: [SymId, string, string][] = [...Object.values(TRICKS), ...Object.values(TRAIT_SYMS)].map(([id, name, tip, who]) => [id, name, `(${who}) ${tip}`]);
 
 /** On you: under the TURN and CASH notes. */
 export function onMe(f: Fight): Sym[] {
   const out: Sym[] = [];
   if (f.me?.rattled) out.push({ id: 'rattled', n: f.me.rattled, name: 'Rattled', bad: true, tip: `Their hits and stalls cost you half again as much, for ${turns(f.me.rattled)}.` });
   if (f.me?.off) out.push({ id: 'off', n: f.me.off, name: 'Off balance', bad: true, tip: `Your cards hit a quarter softer, for ${turns(f.me.off)}.` });
+  if (f.me?.blind) out.push({ id: 'blind', n: f.me.blind, name: 'Blinded', bad: true, tip: `${RULE.blind} ${turns(f.me.blind)} left.` });
+  if (f.me?.bleed) out.push({ id: 'bleed', n: f.me.bleed, name: 'Bleeding', bad: true, tip: RULE.bleed });
+  if (f.me?.grief) out.push({ id: 'grief', n: f.me.grief, name: 'Grief', bad: true, tip: `${RULE.grief} ${turns(f.me.grief)} left.` });
   if (f.debt) out.push({ id: 'debt', n: f.debt, name: 'You owe', bad: true, tip: `Borrowed time: ${f.debt} minutes come due at the start of your next turn.` });
   if (f.evidenceTax) out.push({ id: 'files', n: `+${f.evidenceTax}`, name: 'Evidence costs more', bad: true, tip: `Evidence cards cost ${f.evidenceTax} more Nerve, this turn only.` });
   if (f.mouthOff) out.push({ id: 'mouth', n: `+${FIGHT.mouthOffMinutes}`, name: 'Mouthed off', bad: true, tip: `The corner boys’ Jabs cost ${FIGHT.mouthOffMinutes} minutes more this turn.` });
@@ -36,6 +63,9 @@ export function onMe(f: Fight): Sym[] {
 export function onThem(b: Enemy): Sym[] {
   const out: Sym[] = [], s = b.statuses;
   const rattled = s.dazed + s.sweating, off = s.winded + s.flustered;
+  if (b.sig) { const [id, name, tip] = TRICKS[b.sig]; out.push({ id, name, tip, bad: true, n: b.sig === 'rhythm' ? `${b.sigN ?? 0}/${EFFECTS.rhythmEvery}` : '' }); }
+  for (const t of b.traits) { const s0 = TRAIT_SYMS[t]; if (s0) out.push({ id: s0[0], name: s0[1], tip: s0[2], bad: true }); }
+  if (b.cover) out.push({ id: 'guard', n: b.cover, name: 'Guard', bad: true, tip: RULE.guard });
   if (rattled) out.push({ id: 'rattled', n: rattled, name: 'Rattled', tip: `Takes half again as much from every hit, for ${turns(rattled)}.` });
   if (off) out.push({ id: 'off', n: off, name: 'Off balance', tip: `His hits${b.pool === 'composure' ? ', stalls and lies are' : ' are'} a quarter weaker, for ${turns(off)}.` });
   if (b.cracking) out.push({ id: 'cracking', n: b.cracking, name: 'Cracking', tip: RULE.cracking });
@@ -73,6 +103,10 @@ const FX: { [K in MoveFx['k']]?: (x: Extract<MoveFx, { k: K }>, f: Fight) => Sym
   guard: (x) => ({ id: 'guard', n: x.n, name: 'Guarded', tip: `Blocks the next ${x.n} damage this turn.` }),
   repeat: () => ({ id: 'echo', name: 'Again', tip: 'He does his last move again.' }),
   verse: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge', tip: `His punches cost ${x.n} more for the rest of the fight.` }),
+  cover: (x) => ({ id: 'guard', n: `+${x.n}`, name: x.all ? 'Guard for all of them' : 'Guard', tip: `${x.all ? 'Each of them blocks' : 'He blocks'} the next ${x.n} damage on your next turn.` }),
+  blind: (x) => ({ id: 'blind', n: x.n, name: 'Blinded', tip: `${RULE.blind} For ${turns(x.n)}.` }),
+  cut: (x) => ({ id: 'bleed', n: x.n, name: 'Bleeding', tip: `${x.n} minutes at the end of your next turn, then 1 less each turn.` }),
+  grief: (x) => ({ id: 'grief', n: x.n, name: 'Grief', tip: `For ${turns(x.n)}: ${RULE.grief}` }),
   enrage: (x) => ({ id: 'edge', n: `+${x.n}`, name: 'Edge', tip: `Every hit of his costs ${x.n} more for the rest of the fight.` }),
   rattle: (x) => ({ id: 'rattled', n: x.n, name: 'Rattled', tip: `You take half again as much, for ${turns(x.n)}.` }),
   unsteady: (x) => ({ id: 'off', n: x.n, name: 'Off balance', tip: `Your cards hit a quarter softer, for ${turns(x.n)}.` }),

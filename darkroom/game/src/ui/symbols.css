@@ -1,8 +1,8 @@
 /* Fight effects as symbols (Dec 22, 2026): ui/symbols.ts. The sheet is a mask, so the ink is whatever color the text is. */
 :root { --symsheet: url(/game/symbols/sheet.webp); }
 .sym { display: inline-block; width: 1em; height: 1em; font-size: 34px; background: currentColor; vertical-align: middle; flex: none;
-  -webkit-mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 5em no-repeat;
-  mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 5em no-repeat; }
+  -webkit-mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 6em no-repeat;
+  mask: var(--symsheet) calc(var(--sx) * -1em) calc(var(--sy) * -1em) / 8em 6em no-repeat; }
 
 .chips { position: absolute; display: flex; flex-wrap: wrap; gap: 6px; z-index: 6; }
 .chip { position: relative; width: 48px; height: 48px; display: grid; place-items: center; color: #141414; filter: drop-shadow(0 4px 4px rgba(0,0,0,.7)); transition: scale .13s ease-out; }
@@ -37,6 +37,6 @@
 
 /* inside a card's words, and the HELP page */
 .kw { white-space: nowrap; } .kw .sym { font-size: 1.35em; margin: -.25em .12em -.1em 0; vertical-align: -.12em; }
-.symhelp { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 18px; }
-.symhelp p { display: flex; gap: 9px; align-items: center; margin: 0; } .symhelp .sym { font-size: 32px; }
+.symhelp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px 16px; }
+.symhelp p { line-height: 1.35; display: flex; gap: 9px; align-items: center; margin: 0; } .symhelp .sym { font-size: 32px; }
 @media (prefers-reduced-motion: reduce) { .chip.new, .symname { animation-duration: .01s; } .symname { opacity: 1; } }

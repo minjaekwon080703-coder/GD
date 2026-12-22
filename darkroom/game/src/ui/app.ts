@@ -73,7 +73,7 @@ import { installTips } from './tip';
 import { installLens } from './lens';
 import { stanceOf } from '../data/stances';
 import * as audio from './audio';
-import { moveSyms, onMe, onThem } from './fxsyms';
+import { moveSyms, onMe, onThem, TRICK_HELP } from './fxsyms';
 import { chipRow, chips, inline, symbolHelpHtml, symScan, type Sym } from './symbols';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
@@ -360,7 +360,7 @@ function updateSet(f: Fight, V: View): void {
   const $ = (id: string) => document.getElementById(id)!;
   if (!document.getElementById('clock')) return;
   const ko = FIGHT.knockoutAt, m = V.clock % 60;
-  const hit = V.hold || V.over ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0);
+  const hit = V.hold || V.over ? 0 : incoming(f).reduce((s, r) => s + r.lost, 0) + (f.me?.bleed ?? 0), blind = !!f.me?.blind && !V.hold && !V.over;
   $('ck-h').style.transform = `rotate(${V.clock * 0.5}deg)`;
   $('ck-m').style.transform = `rotate(${V.clock * 6}deg)`;
   $('ck-calm').style.opacity = V.calm > 0 ? '0.9' : '0';
@@ -370,10 +370,10 @@ function updateSet(f: Fight, V: View): void {
   $('ck-calmn').style.top = `${(58 - 30 * Math.cos(mid)).toFixed(1)}px`;
   $('ck-calmn').textContent = `[${V.calm}]`;
   $('ck-time').firstElementChild!.textContent = stampTime(V.clock);
-  $('ck-inc').firstElementChild!.textContent = hit ? `[-${hit}]` : '[0]';
-  $('ck-inc').className = `sc dark e3${hit ? '' : ' none'}`;
+  $('ck-inc').firstElementChild!.textContent = blind ? '[?]' : hit ? `[-${hit}]` : '[0]';
+  $('ck-inc').className = `sc dark e3${hit || blind ? '' : ' none'}`;
   $('ck-lost').firstElementChild!.innerHTML = `LOST <b>[${V.minutesLost}]</b> OF ${ko}`;
-  $('ck-lost').className = `sc dark${V.minutesLost + hit >= ko || V.minutesLost >= ko * 0.75 ? ' danger' : ''}`;
+  $('ck-lost').className = `sc dark${(!blind && V.minutesLost + hit >= ko) || V.minutesLost >= ko * 0.75 ? ' danger' : ''}`;
   syncOpps(f, V, false);
 }
 
@@ -533,6 +533,7 @@ function oppHtml(s: Session, V: View): string {
   const slipFor = (e: Enemy) => {
     const b = base.enemies.find((x) => x.key === e.key);
     if (!b || !b.queue.length || V.over) return null;
+    if (base.me?.blind) return { m: { ...shownMove(b), name: 'You can’t see', text: 'You are Blinded this turn' }, l1: '<span>? ? ?</span>', l2: `<span class="syrow">${inline([{ id: 'blind', name: 'Blinded', tip: 'Whatever he does next, you can not see it.' }])}</span>`, lie: false, cancelled: V.en[e.key]!.cancelled };
     const m = shownMove(b), row = inc.find((r) => r.enemy === e.key), cancelled = V.en[e.key]!.cancelled;
     const lie = cancelled ? null : shownLie(base, b) ?? (m.lie ? { tag: m.lie.tag } : null);
     let l1 = `<span>${label(m.name)}</span>`;
@@ -577,7 +578,7 @@ function oppHtml(s: Session, V: View): string {
       if (b && !V.over && !v.gone) syms.push(...onThem(b));
     }
     if (b && !V.hold && !V.over) {
-      for (let a = 1; a < b.seen && a < b.queue.length; a++) {
+      if (!base.me?.blind) for (let a = 1; a < b.seen && a < b.queue.length; a++) {
         const next = b.moves.find((x) => x.id === b.queue[a]);
         if (next) notes.push([`bt${next.lie ? ' lie' : ''}`, (a === 1 ? 'THEN ' : 'AFTER THAT ') + label(next.name)]);
       }
@@ -897,6 +898,7 @@ const HELP: [string, [string, string][]][] = [
     ['Skip.', 'Click anywhere to skip an animation.'],
   ]],
   ['SYMBOLS', []], // drawn by symbolHelpHtml
+  ['THEIR TRICKS', []],
   ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall", "Peaceful Desolation", "Dark Fog", "Dances and Dames", "Interloper", "Investigations", "Unanswered Questions" and "Volatile Reaction" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
@@ -910,9 +912,9 @@ const HELP: [string, [string, string][]][] = [
 ];
 function helpHtml(): string {
   const page = HELP[ui.helpTab] ?? HELP[0]!;
-  return `<div class="pop" style="width:${page[0] === 'SYMBOLS' ? 1010 : 640}px"><h3>HOW TO PLAY</h3>` +
+  return `<div class="pop" style="width:${!page[1].length ? 1040 : 640}px"><h3>HOW TO PLAY</h3>` +
     `<div class="tabs">${HELP.map((p, i) => `<span class="btnwrap"><button class="pbtn tiny ${i === ui.helpTab ? 'on' : 'off'}" data-act="help-tab" data-n="${i}">${p[0]}</button></span>`).join('')}</div>` +
-    `<div class="body helppage">${page[0] === 'SYMBOLS' ? symbolHelpHtml() : page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
+    `<div class="body helppage">${page[0] === 'SYMBOLS' ? symbolHelpHtml() : page[0] === 'THEIR TRICKS' ? symbolHelpHtml(TRICK_HELP) : page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
     `<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span><span class="what">Tutorial tips</span>${onOff('set-tips', settings.tips)}${closeButton()}</div></div>`;
 }
 
@@ -1603,7 +1605,14 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       last = Math.max(last, impact);
     } else if (ev.t === 'wound') at(Math.max(impact, cursor) + 200, () => kstamp('WOUND', 'word', 1));
     // Dec 22: effects that land on you, and Edge or Cracking on them, say so as they land
-    else if (ev.t === 'onMe') at(Math.max(impact, cursor) + 260, () => kstamp(ev.s === 'rattled' ? 'RATTLED' : 'OFF BALANCE', 'word', 2));
+    else if (ev.t === 'onMe') at(Math.max(impact, cursor) + 260, () => kstamp({ rattled: 'RATTLED', off: 'OFF BALANCE', blind: 'BLINDED', bleed: 'BLEEDING', grief: 'GRIEF' }[ev.s], 'word', 2));
+    else if (ev.t === 'guard') { const [x, y] = stampAt(f, ev.enemy); at(Math.max(impact, landAt) + 120, () => stamp(x, y + 6, `GUARD +${ev.n}`, 'word grey')); }
+    else if (ev.t === 'sig') {
+      const [x, y] = stampAt(f, ev.enemy), t = Math.max(actAt, landAt - 120);
+      const word = { retainer: 'OBJECTION', slippery: 'SLIPS IT', tithe: `TITHE +${ev.n}`, rhythm: 'IN TIME', union: '', partner: '', mirror: '' }[ev.id];
+      if (word) at(t, () => stamp(x, y - 84, word, 'word'));
+      if (ev.hp !== undefined) show(t, {}, [ev.enemy, { hp: ev.hp }]);
+    }
     else if (ev.t === 'enraged') { const [x, y] = stampAt(f, ev.enemy); at(Math.max(impact, landAt) + 200, () => stamp(x, y - 50, `EDGE +${ev.n}`, 'word')); }
     else if (ev.t === 'locked') at(Math.max(last, cursor), () => kstamp('HELD DOWN', 'word grey'));
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
