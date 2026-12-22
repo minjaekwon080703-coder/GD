@@ -645,6 +645,8 @@ export interface Fight {
   /** The counting ones (matchbox, bent nail): how far along, carried from fight to fight. */
   relicN?: Record<string, number>;
   /** The black glove, the dog tag and tonight's wedding ring have done their one thing. */
+  /** The black ledger is open (the next hit this turn is worth more), the guitar has played this turn, their last turn cost him nothing. */
+  ledger?: boolean; guitarDone?: boolean; unhurt?: boolean;
   gloveUsed?: boolean; dogTagUsed?: boolean; ringUsed?: boolean;
   /** Exhibits that do one thing a fight and have done it (spent bullet, marked ace, sewing kit). */
   relicDone?: string[];

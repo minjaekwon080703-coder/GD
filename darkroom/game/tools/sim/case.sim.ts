@@ -15,7 +15,7 @@ import { seedRng } from '../../src/engine/rng';
 import type { CardInst } from '../../src/engine/types';
 import { builtDeck, playFight } from './bot';
 import { goalOf } from '../../src/engine/pacing';
-import { RELIC_N, RELICS } from '../../src/data/relics';
+import { RELIC, RELIC_N, RELICS } from '../../src/data/relics';
 import { nextInt } from '../../src/engine/rng';
 import { ruleSum } from '../../src/data/rules';
 // CAP=1 (Dec 13 loop pacing): one suspect interrogation a night, the one the goal line names (a failed one still uses it);
@@ -49,7 +49,10 @@ const streetFor = (loop: number, seed: number): string[] => !NEWFOES ? OLD_STREE
 interface Case { mems: Set<string>; kept: string[]; loops: number; won: boolean; fights: number; pinned: number; tries: number; ends: number; relics: string[]; streetWins: number }
 function find(c: Case, kind: 'plain' | 'boss', seed: string): void {
   const left = RELICS.filter((r) => r.kind === kind && !c.relics.includes(r.id));
-  if (left.length) c.relics.push(left[nextInt(seedRng(seed), 0, left.length - 1)[0]]!.id);
+  if (!left.length) return;
+  const id = left[nextInt(seedRng(seed), 0, left.length - 1)[0]]!.id;
+  c.relics.push(id);
+  if (id === 'desk-bell') for (let k = 0; k < RELIC_N.bell; k++) find(c, 'plain', `${seed}/${k}`);
 }
 
 function night(c: Case, loop: number, seed: number, rule: string, keep: boolean): void {
@@ -62,6 +65,7 @@ function night(c: Case, loop: number, seed: number, rule: string, keep: boolean)
     const [d] = builtDeck(seedRng(`${seed}/${loop}/${wins}`), wins, Math.floor(wins / 3), 'mixed');
     const out = [...d]; let uid = 900;
     for (const id of keep ? c.kept : []) out.push({ uid: uid++, id });
+    for (const id of EX ? c.relics : []) if (RELIC[id]!.curse) out.push({ uid: uid++, id: RELIC[id]!.curse! });
     for (let k = 0; k < kos; k++) out.push({ uid: 980 + k, id: 'wound' });
     return out;
   };

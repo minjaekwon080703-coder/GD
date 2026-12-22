@@ -202,6 +202,10 @@ const OTHER: CardDef[] = [
   { ...make('both', 'junk', 'junk', { name: 'Regret', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Costs you 2 minutes each time you draw it" }), canUpgrade: false },
   // The card sharp's Deal you in: only for that fight.
   { ...make('both', 'junk', 'junk', { name: 'Bad hand', type: 'doubt', cost: 0, fx: [], text: "Can't be played. Gone after this fight" }), canUpgrade: false },
+  // Curses (Dec 22): they come with a boss's exhibit (data/relics.ts) and no stop or deal can take them out.
+  { ...make('both', 'junk', 'junk', { name: 'Dead weight', type: 'doubt', cost: 0, fx: [], text: "Can't be played or removed" }), canUpgrade: false },
+  { ...make('both', 'junk', 'junk', { name: 'Bad blood', type: 'doubt', cost: 0, fx: [], text: "Can't be played or removed. While you hold it, every card you play costs you 1 minute" }), canUpgrade: false },
+  { ...make('both', 'junk', 'junk', { name: 'Cold sweat', type: 'doubt', cost: 0, fx: [], text: "Can't be played or removed. End a turn holding it and it costs you 2 minutes" }), canUpgrade: false },
   // Whitcomb's bribe. Only ever in your hand while he is across the table.
   { ...make('interrogation', 'junk', 'dirty', { name: 'Envelope', type: 'calm', dirty: 2, cost: 0, kw: { fades: true }, fx: [{ k: 'envelope' }], text: 'Take it: the interrogation ends as a win with $20. No clue, no memory' }), canUpgrade: false },
   { ...make('interrogation', 'bone', 'memory', { name: 'Why I did it', type: 'memory', cost: 0, kw: { hold: true, burn: true }, fx: [{ k: 'denial', tag: 'motive', n: 15 }], text: 'Cancel or tear down one of his Motive denials. 15 damage' }), canUpgrade: false },
@@ -231,3 +235,7 @@ export const LIE_MEMORIES: Readonly<Record<string, string>> = {
   'small-lie': 'not-so-small', 'fake-alibi': 'alibi-in-pieces', 'good-man': 'not-a-good-man', 'smooth-lie': 'too-smooth',
   'sermon-motive': 'sermon-on-motive', 'sermon-means': 'sermon-on-means', 'sermon-opportunity': 'sermon-on-opportunity', 'home-all-night': 'nobody-home',
 };
+
+/** The curses: bad cards no stop, deal or stranger can take out of the deck. */
+export const CURSES: readonly string[] = ['dead-weight', 'bad-blood', 'cold-sweat'];
+export const isCurse = (id: string): boolean => CURSES.includes(id);

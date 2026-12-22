@@ -54,54 +54,122 @@ Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes
 - **Where from:** every **third street fight won** over the whole case drops one; the **pawn shop** has one for $25 each visit from loop 2; and the first time in a case that **Coyle, the Choirboy or Shaw** goes down, he lays out **three to pick one from** (boss exhibits: strong, with a catch).
 - **To match, later nights are tougher:** every opponent has 12% more Grit or Composure per loop after the first, on top of the usual growth (`NIGHT.relicTough`).
 - If 6:00 comes before he has picked a boss's exhibit, the first of the three is his.
+- **100 in all:** 84 ordinary and 16 from bosses. 91 are **shared** (they suit any hero) and 9 are Kessler's own, because they lean on his Dirty cards, his echoes or his darkroom. Only Kessler has exhibits for now; `EXHIBIT_HEROES` in `data/relics.ts` opens them to another hero.
 - Rules in `engine/fight.ts` and `engine/night.ts`, numbers in `data/relics.ts`, pictures in `art/game/exhibits`.
 
-| Exhibit | Effect |
-|---|---|
-| **Matchbox** | Every 8th Strike or Pressure you play hits twice as hard. |
-| **Bent nail** | Every 10th card you play gives 1 Nerve. |
-| **Loaded die** | Play 3 Strikes or Pressures in one turn: +1 Edge for the rest of the fight. |
-| **Telephone receiver** | Every 3rd turn, deal 8 damage to everyone. |
-| **Red handkerchief** | Everyone starts the fight Rattled for 2 turns. |
-| **Broken glasses** | Everyone starts the fight Off balance for 2 turns. |
-| **Cigar tin** | Start every fight with 8 Calm. |
-| **Umbrella** | Up to 6 unused Calm stays for your next turn. |
-| **Bus ticket** | Draw 2 more cards on your first turn. |
-| **Cold coffee** | +1 Nerve on your first turn. |
-| **Ring of keys** | 1 unspent Nerve carries over to your next turn. |
-| **Candle** | End a turn with an empty hand: draw 2 more next turn. |
-| **Dog tag** | The first time a hit costs you minutes in a fight, draw 2. |
-| **Empty bottle** | When someone goes down and others are still standing, gain 1 Nerve and draw 1. |
-| **Ashtray** | Whenever one of your cards burns or Fades, deal 4 damage to everyone. |
-| **Magnifying glass** | Whenever you catch a lie, draw 1. |
-| **Black gloves** | The first Dirty card you play each fight costs no Nerve and no minutes. Its Guilt still counts. |
-| **Empty wallet** | Win a fight without losing a minute: +$6. |
-| **Pawn ticket** | Everything at the pawn shop costs $3 less. |
-| **Wedding rings** | Once a night, the blow that would knock you out costs you nothing. |
-| **Handcuffs** | Every Evidence card you play also gives 3 Calm. |
-| **Spare bullets** | Your first Strike or Pressure each fight deals 8 more damage. |
-| **Pipe wrench** | Your cards deal 3 more damage to anyone Rattled or Off balance. |
-| **Marked aces** | The first card you play each fight that costs 2 Nerve or more is free. |
-| **Sewing kit** | The first Wound you would take each fight is stitched up on the spot. |
-| **Alarm clock** | On turn 4 of every fight, gain 2 Edge. |
-| **Rolled newspaper** | End a turn with no Calm: you get 5 Calm before they act. |
-| **Eight ball** | When someone goes down, everyone else takes 8 damage. |
-| **Love letters** | Suspects start every interrogation with 10% less Composure. |
-| **Brass compass** | Crossing to another lane takes 5 minutes less. |
-| **Hotel key** | When you are knocked out, you wake up 30 minutes sooner. |
-| **Film spool** | Whenever your discard pile is shuffled back into your draw pile, gain 1 Nerve. |
-| **Leather belt** | Every hit on you costs 1 minute less. |
-| **Chess knight** | End a turn without playing a Strike or a Pressure: +1 Nerve next turn. |
-| **Firecrackers** | Whenever you leave someone Rattled or Off balance, they also take 4 damage. |
-
-| Boss exhibit | Effect | Catch |
+| Exhibit | Effect | Whose |
 |---|---|---|
-| **Blackthorn stick** | +1 Nerve every turn. | Street fights pay no cash. |
-| **Dead bulb** | +1 Nerve every turn. | In street fights you can’t see what they will do next. |
-| **Dead man’s shoes** | Draw 1 more card every turn. | Every walk takes 5 more minutes. |
-| **Wanted poster** | +2 Edge in every fight. | Heat can’t drop below 2. |
-| **Bottle of pills** | +1 Nerve every turn. | Every fight starts with a Wound in your draw pile. |
-| **Straight razor** | Your Strikes and Pressures deal 3 more damage. | Your Calm cards give 2 less Calm. |
+| **Matchbox** | Every 8th Strike or Pressure you play hits twice as hard. | Shared |
+| **Bent nail** | Every 10th card you play gives 1 Nerve. | Shared |
+| **Loaded die** | Play 3 Strikes or Pressures in one turn: +1 Edge for the rest of the fight. | Shared |
+| **Telephone receiver** | Every 3rd turn, deal 8 damage to everyone. | Shared |
+| **Red handkerchief** | Everyone starts the fight Rattled for 2 turns. | Shared |
+| **Broken glasses** | Everyone starts the fight Off balance for 2 turns. | Shared |
+| **Cigar tin** | Start every fight with 8 Calm. | Shared |
+| **Umbrella** | Up to 6 unused Calm stays for your next turn. | Shared |
+| **Bus ticket** | Draw 2 more cards on your first turn. | Shared |
+| **Cold coffee** | +1 Nerve on your first turn. | Shared |
+| **Ring of keys** | 1 unspent Nerve carries over to your next turn. | Shared |
+| **Candle** | End a turn with an empty hand: draw 2 more next turn. | Shared |
+| **Dog tag** | The first time a hit costs you minutes in a fight, draw 2. | Shared |
+| **Empty bottle** | When someone goes down and others are still standing, gain 1 Nerve and draw 1. | Shared |
+| **Ashtray** | Whenever one of your cards burns or Fades, deal 4 damage to everyone. | Shared |
+| **Magnifying glass** | Whenever you catch a lie, draw 1. | Shared |
+| **Black gloves** | The first Dirty card you play each fight costs no Nerve and no minutes. Its Guilt still counts. | Kessler |
+| **Empty wallet** | Win a fight without losing a minute: +$6. | Shared |
+| **Pawn ticket** | Everything at the pawn shop costs $3 less. | Shared |
+| **Wedding rings** | Once a night, the blow that would knock you out costs you nothing. | Shared |
+| **Handcuffs** | Every Evidence card you play also gives 3 Calm. | Shared |
+| **Spare bullets** | Your first Strike or Pressure each fight deals 8 more damage. | Shared |
+| **Pipe wrench** | Your cards deal 3 more damage to anyone Rattled or Off balance. | Shared |
+| **Marked aces** | The first card you play each fight that costs 2 Nerve or more is free. | Shared |
+| **Sewing kit** | The first Wound you would take each fight is stitched up on the spot. | Shared |
+| **Alarm clock** | On turn 4 of every fight, gain 2 Edge. | Shared |
+| **Rolled newspaper** | End a turn with no Calm: you get 5 Calm before they act. | Shared |
+| **Eight ball** | When someone goes down, everyone else takes 8 damage. | Shared |
+| **Love letters** | Suspects start every interrogation with 10% less Composure. | Shared |
+| **Brass compass** | Crossing to another lane takes 5 minutes less. | Shared |
+| **Hotel key** | When you are knocked out, you wake up 30 minutes sooner. | Shared |
+| **Film spool** | Whenever your discard pile is shuffled back into your draw pile, gain 1 Nerve. | Kessler |
+| **Leather belt** | Every hit on you costs 1 minute less. | Shared |
+| **Chess knight** | End a turn without playing a Strike or a Pressure: +1 Nerve next turn. | Shared |
+| **Firecrackers** | Whenever you leave someone Rattled or Off balance, they also take 4 damage. | Shared |
+| **Roll of gauze** | The first Wound you draw each fight burns, and you draw another card. | Shared |
+| **Boxing gloves** | Start every fight with 1 Edge. | Shared |
+| **Loose brick** | At the start of every fight, whoever has the most Grit or Composure takes 10 damage. | Shared |
+| **Toy car** | Your first 2 walks every night take no time. | Shared |
+| **Old radio** | Draw 1 more card on every second turn. | Shared |
+| **Typewriter** | The 4th card you play in a turn draws 1. | Shared |
+| **Adding machine** | Your Strikes and Pressures deal 1 more damage for every $15 you carry, up to 3. | Shared |
+| **Beer mug** | Win a fight: you get back up to 5 of the minutes it cost you. | Shared |
+| **Coffee pot** | +2 Nerve on turn 3 of every fight. | Shared |
+| **Shot glass** | Your first Calm card each fight gives 6 more Calm. | Shared |
+| **Tin of mints** | Every card you play for 0 Nerve gives 2 Calm. | Shared |
+| **Toe tag** | When someone goes down, gain 6 Calm. | Shared |
+| **Buffalo nickel** | Street fights you win pay $5 more. | Shared |
+| **Roll of bills** | Start every night with $15 more. | Shared |
+| **Raffle ticket** | Every 3rd street fight you win in a night pays triple. | Shared |
+| **Black ledger** | After you play an Evidence card, your next Strike or Pressure that turn deals 5 more damage. | Shared |
+| **Dented bucket** | End your turn: everyone takes 2 damage for each card left in your hand. | Shared |
+| **Locker trunk** | You have one more pocket for items. | Shared |
+| **Class photo** | Once a fight has cost you 20 minutes, gain 2 Edge. | Shared |
+| **Case envelope** | The first Evidence card you play each fight costs no Nerve. | Shared |
+| **Safelight** | Your upgraded Strikes and Pressures deal 2 more damage. | Kessler |
+| **Developing tray** | On the first turn of every fight, your upgraded cards cost 1 less Nerve. | Kessler |
+| **Film can** | Every time a card echoes, gain 3 Calm. | Kessler |
+| **Paper spike** | Strikes and Pressures that cost 2 Nerve or more deal 5 more damage. | Shared |
+| **Binder clip** | Evidence cards you don’t play stay in your hand for the next turn. | Shared |
+| **Revolver cylinder** | Every 6th Strike or Pressure you play also deals 6 damage to everyone. | Shared |
+| **Chapel cross** | Every Dirty card you play adds 1 less Guilt. | Kessler |
+| **Busker’s guitar** | Play 3 different kinds of card in one turn: draw 2. | Shared |
+| **Little safe** | Up to $15 you haven’t spent is still yours after dawn. | Shared |
+| **Grey fedora** | Heat brings half as many ambushes. | Shared |
+| **Last two cigarettes** | When their turn costs you no minutes, draw 1 more on yours. | Shared |
+| **Jar of ether** | When you leave someone Rattled or Off balance, it lasts 1 turn longer. | Shared |
+| **Guest book** | Whenever you catch a lie, gain 1 Nerve. | Shared |
+| **Sealed letter** | Your first fight every night starts with 2 Edge. | Shared |
+| **Doctor’s bag** | Win a fight: one Wound comes out of your deck. | Shared |
+| **Binoculars** | You always see one move further ahead. | Shared |
+| **Old dagger** | The first hit on anyone who hasn’t been hurt yet deals 6 more damage. | Shared |
+| **Hourglass** | Every 3rd turn, gain 1 Nerve. The count carries over between fights. | Shared |
+| **Rusty horseshoe** | No single hit on you is worth more than 12 minutes. | Shared |
+| **Gramophone** | On turn 2 of every fight, everyone is Off balance for 2 turns. | Shared |
+| **Double six** | Every 3rd card you play in a turn deals 4 damage to everyone. | Shared |
+| **Teddy bear** | The first hit that gets through each fight costs you half as much. | Shared |
+| **Pearl necklace** | Win a fight without playing a Dirty card: 2 less Guilt. | Kessler |
+| **Mousetrap** | Whoever costs you minutes with a hit takes 5 damage. | Shared |
+| **Street lamp** | The pins in the next 2 rows are always face up. | Shared |
+| **Perfume bottle** | The first time your Heat would go up each night, it doesn’t. | Shared |
+| **Hand mirror** | The first Strike or Pressure you play each fight echoes on your next turn. | Kessler |
+| **Corkscrew** | End your turn with no Nerve left: gain 3 Calm before they act. | Shared |
+| **Glass eye charm** | Whenever you catch a lie, the liar takes 6 damage. | Shared |
+
+| Boss exhibit | Effect | Catch | Whose |
+|---|---|---|---|
+| **Blackthorn stick** | +1 Nerve every turn. | Street fights pay no cash. | Shared |
+| **Dead bulb** | +1 Nerve every turn. | In street fights you can’t see what they will do next. | Kessler |
+| **Dead man’s shoes** | Draw 1 more card every turn. | Every walk takes 5 more minutes. | Shared |
+| **Wanted poster** | +2 Edge in every fight. | Heat can’t drop below 2. | Shared |
+| **Bottle of pills** | +1 Nerve every turn. | Every fight starts with a Wound in your draw pile. | Shared |
+| **Straight razor** | Your Strikes and Pressures deal 3 more damage. | Your Calm cards give 2 less Calm. | Shared |
+| **Gas mask** | +1 Nerve every turn. | After a fight you pick from one card less. | Shared |
+| **Rusty padlock** | +1 Nerve every turn. | You can’t play more than 6 cards in a turn. | Shared |
+| **Brass scales** | Start every turn with 5 Calm. | 1 less Nerve on your first turn. | Shared |
+| **Briar pipe** | The first card you play every turn costs 2 less Nerve. | Every fight brings Heat. | Shared |
+| **Judge’s gavel** | In interrogations, +1 Nerve and draw 1 more every turn. | In street fights you draw 1 less every turn. | Shared |
+| **Stick of dynamite** | Every fight starts with 12 damage to everyone. | It costs you 4 minutes too. | Shared |
+| **Night desk bell** | Take it and you get 3 more exhibits on the spot. | A Dead weight joins your deck: it does nothing, and it can’t be removed. | Shared |
+| **Pin doll** | Draw 2 more cards every turn. | Bad blood joins your deck: while you hold it, every card you play costs you 1 minute. It can’t be removed. | Shared |
+| **Old skull** | +1 Nerve every turn. | A Cold sweat joins your deck: it costs you 2 minutes whenever you end a turn holding it. It can’t be removed. | Shared |
+| **Two old suitcases** | Every card you start the night with becomes a random better one. | You don’t choose them, and they are different every night. | Shared |
+
+**Bad cards (curses):** they come with a boss exhibit, are back in the deck every night, and nothing takes them out: not the chapel, a deal or the stranger (`CURSES` in `data/cards.ts`). They leave only if the exhibit does.
+
+| Bad card | Effect | Comes with |
+|---|---|---|
+| **Dead weight** | Can't be played or removed | Night desk bell |
+| **Bad blood** | Can't be played or removed. While you hold it, every card you play costs you 1 minute | Pin doll |
+| **Cold sweat** | Can't be played or removed. End a turn holding it and it costs you 2 minutes | Old skull |
 
 ### Reward card pool
 Cards you win or buy during a night, on top of the starting deck. **The card list is in Card pool.md.**

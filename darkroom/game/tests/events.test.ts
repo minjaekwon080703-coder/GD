@@ -1,7 +1,7 @@
 // Random events (Dec 22): where they turn up, every choice, coming back, and what they leave behind for the next walk or fight.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { CARDS } from '../src/data/cards';
+import { CARDS, CURSES } from '../src/data/cards';
 import { ENCOUNTERS } from '../src/data/enemies';
 import { EVENT, EVENTS, EVENT_LIST } from '../src/data/events';
 import { ITEM, NIGHT } from '../src/data/night';
@@ -117,6 +117,18 @@ describe('every choice', () => {
         expect(all.cash - n.cash).toBe((c.cash ?? 0) + EVENTS.relicCash - (c.cost ?? 0));
       }
     } finally { RELICS_ON.on = false; }
+  });
+  it('no event can take out, copy, trade or change a bad card from an exhibit', () => {
+    for (const id of CURSES) {
+      const n = at('wallet', (x) => { x.deck = [{ uid: x.nextUid++, id }]; });
+      for (const what of ['remove', 'upgrade', 'copy', 'trade'] as const) expect(eventCards(n, what), `${id} ${what}`).toEqual([]);
+    }
+    const shells = EVENT_LIST.flatMap((e) => e.choices.filter((c) => c.ruin).map((c) => ({ e, c })));
+    for (const { e, c } of shells) {
+      const n = at(e.id, (x) => { x.deck = CURSES.map((id) => ({ uid: x.nextUid++, id })); }, !c.first);
+      const d = go(n, { t: 'event', i: eventChoices(mode(n)).indexOf(c) });
+      expect(d.deck.filter((x) => CURSES.includes(x.id)).length).toBe(CURSES.length);
+    }
   });
   it('each has two or three choices, one of them always open to a man with nothing', () => {
     for (const e of EVENT_LIST) {

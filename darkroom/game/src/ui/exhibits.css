@@ -6,7 +6,7 @@
 .ex-row.at-fight, .ex-row.at-grill { left: 340px; top: 108px; width: 240px; }
 .ex-row.at-grill { left: 316px; }
 .ex-row.at-map, .ex-row.at-stop { left: 300px; top: 8px; width: 800px; }
-.ex-row.at-event { left: 62px; top: 552px; width: 500px; }
+.ex-row.at-event { left: 62px; top: 606px; width: 1170px; }
 #stage:has(.ev-cards) #exhibits { display: none; } /* not over the cards while he picks one */
 .ex-row.at-reward { left: 24px; top: 118px; width: 250px; }
 .ex { position: relative; width: var(--ex); height: calc(var(--ex) + 8px); pointer-events: auto; }

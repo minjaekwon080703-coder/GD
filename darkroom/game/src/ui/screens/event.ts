@@ -2,7 +2,7 @@
 // show what they cost and give before you pick. The rules are in engine/night.ts (takeEvent), the lines in data/events.ts.
 import { CARDS } from '../../data/cards';
 import { EVENT, EVENTS, type EventChoice } from '../../data/events';
-import { RELIC } from '../../data/relics';
+import { RELICS } from '../../data/relics';
 import { HEAT5 } from '../../data/simplify';
 import { eventBlocked, eventCards, eventChoices, relicsToFind, wounds, type Mode, type Night } from '../../engine/night';
 import { placeArt, placeOf } from '../backdrops';
@@ -17,8 +17,8 @@ const PICK_TITLE = { remove: 'TAKE OUT', upgrade: 'UPGRADE', copy: 'COPY', trade
 /** What a choice with an exhibit gives: cash instead once he has found them all. */
 const relicText = (n: Night): string => (relicsToFind(n) ? 'A random exhibit' : `+$${EVENTS.relicCash}`);
 /** What the exhibit he just got does, and its catch. */
-function exhibitLine(n: Night, m: EventMode): string {
-  const r = m.got?.some((g) => g.startsWith('EXHIBIT: ')) ? RELIC[n.relics?.[n.relics.length - 1] ?? ''] : undefined;
+function exhibitLine(m: EventMode): string {
+  const r = RELICS.find((x) => m.got?.includes(`EXHIBIT: ${x.name.toUpperCase()}`));
   return r ? `<p class="ev-text ev-does">${esc(r.text)}</p>` : '';
 }
 const stamp = (text: string, cls = ''): string => `<b class="ev-tag ${cls}">${esc(text)}</b>`;
@@ -52,7 +52,7 @@ export function eventHtml(n: Night, m: EventMode, u: NightUi): string {
     `<div class="ev-photo"><img src="game/events/${e.id}.webp" alt=""><span class="pin"></span></div>` +
     '<div class="sheet ev-sheet">' +
     (done
-      ? `<p class="ev-story">${typedHtml(m.done!)}</p>${m.got?.length ? `<div class="ev-got">${m.got.map((g) => stamp(g)).join('')}</div>` : ''}${exhibitLine(n, m)}<div class="ev-foot">${btn('n-leave', 'WALK ON', '', 'big')}</div>`
+      ? `<p class="ev-story">${typedHtml(m.done!)}</p>${m.got?.length ? `<div class="ev-got">${m.got.map((g) => stamp(g)).join('')}</div>` : ''}${exhibitLine(m)}<div class="ev-foot">${btn('n-leave', 'WALK ON', '', 'big')}</div>`
       : `<p class="ev-story">${typedHtml(m.back ? e.back! : e.text)}</p>${choices.map((c, i) => choiceHtml(n, c, i)).join('')}`) +
     '</div>' + (open?.pick ? pickHtml(n, open, u.ev!.uids) : '') + '</div>';
 }
