@@ -1,0 +1,36 @@
+/* Random events (Dec 22): the photograph on the left, the lines and the choices on the right, the lane's street behind. */
+.scr-event { overflow: hidden; background: #050505; }
+.scr-event > img { position: absolute; left: -20px; width: 1320px; object-fit: cover; filter: grayscale(1); }
+.scr-event > .ev-sky { top: -10px; height: 300px; }
+.scr-event > .ev-place { top: 110px; height: 440px; }
+.scr-event > .ev-ground { top: 520px; height: 220px; }
+.scr-event .headline.long > i { font-size: 32px; line-height: 38px; }
+.ev-dark { position: absolute; inset: 0; background: rgba(4,4,5,.62); }
+.ev-photo { position: absolute; left: 52px; top: 142px; width: 500px; height: 375px; padding: 13px 13px 44px; background: #b9b5aa url(/game/cards/paper-casefile.webp) center / cover; rotate: -2.2deg; filter: drop-shadow(0 16px 18px rgba(0,0,0,.85)); }
+.ev-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ev-photo .pin { left: 256px; top: -6px; }
+.scr-event .ev-sheet { left: 610px; top: 104px; width: 610px; padding: 26px 30px 24px; rotate: .4deg; }
+.scr-event .ev-story { margin: 0 0 18px; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 22px; line-height: 31px; color: #0f0e0c; }
+.ev-word { font-family: var(--label); font-weight: normal; font-size: 23px; line-height: 27px; letter-spacing: 1px; color: #14120f; }
+.ev-pick { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; width: 100%; margin: 0 0 12px; padding: 13px 16px 12px; border: 2px solid #1c1a16; background: rgba(255,252,242,.42); text-align: left; cursor: pointer; transition: translate .13s ease-out, background-color .13s; }
+.ev-pick:hover, .ev-pick:focus-visible { translate: 6px 0; background: rgba(255,252,242,.85); }
+.ev-pick:focus-visible, .ev-card:focus-visible { outline: 3px solid #8a1a14; outline-offset: 2px; }
+.ev-text { grid-column: 1 / -1; font-family: 'Courier Prime', monospace; font-weight: bold; font-size: 18px; line-height: 23px; color: #1d1a16; }
+.ev-text i { font-style: normal; color: #8a1a14; }
+.ev-pick.off { cursor: default; background: rgba(0,0,0,.16); border-style: dashed; }
+.ev-pick.off:hover { translate: 0 0; }
+.ev-tags { display: flex; gap: 6px; align-items: flex-start; }
+.ev-tag { padding: 4px 8px 2px; background: #1c1a16; color: #f0ebdd; font-family: var(--stamp); font-weight: normal; font-size: 16px; line-height: 20px; white-space: nowrap; text-transform: uppercase; }
+.ev-tag.dirty { background: #8a1a14; color: #fff3e6; }
+.ev-tag.cost { background: #f0ebdd; color: #14120f; box-shadow: inset 0 0 0 2px #14120f; }
+.ev-got { display: flex; flex-wrap: wrap; gap: 9px; margin: 4px 0 20px; }
+.ev-got .ev-tag { font-size: 20px; line-height: 25px; padding: 6px 12px 3px; }
+.ev-foot { display: flex; justify-content: flex-end; }
+.ev-shade { position: absolute; inset: 0; background: rgba(0,0,0,.72); z-index: 5; }
+.scr-event .ev-cards { left: 90px; top: 50px; width: 1060px; height: 620px; padding: 22px 26px; display: flex; flex-direction: column; z-index: 6; }
+.ev-cardhead { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .ev-cardhead .ev-word { flex: 1; }
+.ev-cards .body { overflow: auto; flex: 1; align-content: flex-start; justify-content: center; padding: 14px 10px; }
+.ev-card { position: relative; width: 200px; height: 300px; padding: 0; border: 0; background: none; text-align: inherit; cursor: pointer; }
+.ev-card.on { outline: 6px solid #8a1a14; outline-offset: -5px; }
+/* the map pin: a real corner, and a question mark you can read across the room */
+.n-pin .q.ev { color: #f4eedd; font-size: 60px; text-shadow: 0 0 7px #000, 0 2px 4px #000, 0 0 2px #000; }

@@ -37,11 +37,11 @@ describe('Coyle', () => {
 });
 
 describe('the Dec 18 map and clock', () => {
-  it('slower walks and stops, an hour-long flashback, on loops 2/4/6/8', () => {
-    expect(REAL_NIGHT.walkLane).toBe(10);
+  it('an hour-long flashback, on loops 2/4/6/8; short walks and stops again since Dec 22', () => {
+    expect(REAL_NIGHT.walkLane).toBe(5);
     expect(NIGHT.farMinutes).toBe(60);
     expect(REAL_NIGHT.flashbackMinutes).toBe(60);
-    expect(REAL_NIGHT.stopMinutes).toBe(15);
+    expect(REAL_NIGHT.stopMinutes).toBe(5);
     expect(FLASHBACK_LOOPS).toEqual([2, 4, 6, 8]);
   });
 });

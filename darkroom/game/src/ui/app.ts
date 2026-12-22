@@ -27,7 +27,7 @@ import { evidenceOptions, guards, fightResult, incoming, johnDrunk, sellable, sh
 import { RAY_ENDINGS } from '../data/ray-night';
 import { STAMPS } from '../data/replay';
 import { NORA_ENDINGS } from '../data/nora-night';
-import { holders, stampsNow, ENDINGS, boonsFor, guiltTier, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
+import { holders, eventBlocked, eventChoices, stampsNow, ENDINGS, boonsFor, guiltTier, newNight, newRun, nextNight, stepNight, type Boon, type Night, type NightAction, type Run } from '../engine/night';
 import { seedRng } from '../engine/rng';
 import type { Enemy, Event, Fight, FightAction, Hero, Outcome, Stance, ToldLie } from '../engine/types';
 import { type DevSetup, devMenuHtml, deckBuilderHtml, newDevSetup } from '../dev/menu';
@@ -64,6 +64,8 @@ import { boardClick, morph } from './tpl';
 import { caseHtml, newCaseUi } from './screens/case';
 import { endingHtml, endingLength } from './screens/ending';
 import { boonText, callFor, canKeepAny, leaveHtml, dawnHtml as dawnBoard, type Dawn, type DawnPhase } from './screens/dawn';
+import { eventHtml } from './screens/event';
+import { EVENT } from '../data/events';
 import { deckHtml, type DeckShow, type DeckTab } from './screens/deck';
 import { FORM_DEFAULT, pauseHtml, type FormSet, type PauseView, type EndTab } from './screens/pause';
 import { KEEP_ART, rewardHtml, type After } from './screens/reward';
@@ -1255,6 +1257,7 @@ function soundScene(): audio.Scene {
   if (d) return { music: null, rain: 'off', clock: 0, tick: false, hiss: d.ph === 'call' && d.rec !== 'down' && d.n > 0 }; // the line hisses once the voice starts
   if (ui.screen === 'title' || ui.screen === 'menu') return { music: 'docks', rain: 'out', clock: 0, tick: false, hiss: false };
   const clock = n ? n.clock : 0;
+  if (n?.mode.m === 'event') return { music: HERO_MUSIC[n.run.hero ?? 'kessler'] ?? 'docks', rain: 'out', clock, tick: false, hiss: false }; // out on the street
   if (ui.screen === 'fight' && ui.sess) {
     const over = !!ui.sess.fight.outcome && !ui.lag;
     const enc = ui.sess.fight.encounter, src = n && n.mode.m === 'fight' ? n.mode.src : '';
@@ -1626,6 +1629,7 @@ function coverHtml(): [string, string] | null {
   if (!n) return null;
   if (ui.after) return ['reward', rewardHtml(n, ui.after, REWARD_DO)];
   if (ui.dawn) return ['dawn', dawnBoard(n, ui.dawn, dawnHurry, boonPick)];
+  if (n.mode.m === 'event') return [`event-${n.mode.id}${n.mode.done === undefined ? '' : '-done'}`, eventHtml(n, n.mode, ui.nui)]; // its own name for each page, so a line still typing never runs on into the next
   if (n.mode.m === 'stop' && hasStopBoard(n.mode.s)) return ['stops', stopsHtml(n, n.mode.s, `${n.seed}:${n.row}:${n.lane}:${n.mode.s.kind}`, (a) => (nightDo(a) ? ui.night : null))];
   return null;
 }
@@ -2005,6 +2009,12 @@ function nightDo(action: NightAction): boolean {
     ui.after = { place: { kind: 'room', id: 'pub', hour: 1, how: '' }, stamp: '[WON THE HAND]', none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
       offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
   }
+  if (n.mode.m === 'reward' && before.mode.m === 'event' && !ui.after) {
+    // a random event that hands over a card: the same screen, on the same street
+    ui.after = { place: placeOf(n), stamp: `[${EVENT[before.mode.id]!.name.toUpperCase()}]`, none: false, stand: false, cashGain: 0, heat: 0, clue: null, mems: [], drop: null,
+      offer: n.mode.cards.map((o) => ({ ...o })), sel: null, taken: false, cont: false, cut: [] };
+    toast(esc(n.mode.why), 5200);
+  }
   if (n.mode.m !== 'stop') ui.nui = newNightUi(ui.nui.test);
   if (n.ending && !before.ending) {
     // the case is over: the ending's print goes up in the endings string, and CONTINUE has nothing to go back to
@@ -2231,6 +2241,25 @@ function onClick(ev: MouseEvent): void {
       nightDo({ t: 'scene', pick });
       break;
     }
+    // a random event's choices; the ones that point at a card open the deck first
+    case 'ev-pick': {
+      const ev = ui.night, i = Number(el.dataset.i);
+      if (ev?.mode.m !== 'event') break;
+      const c = eventChoices(ev.mode)[i], why = c && eventBlocked(ev, c);
+      if (why) toast(esc(`${why}.`), 2000);
+      else if (c?.pick) ui.nui.ev = { i, uids: [] };
+      else nightDo({ t: 'event', i });
+      break;
+    }
+    case 'ev-card': {
+      const ev = ui.nui.ev, uid = Number(el.dataset.uid), m = ui.night?.mode;
+      if (!ev || m?.m !== 'event') break;
+      const count = eventChoices(m)[ev.i]?.pick?.count ?? 1;
+      ev.uids = ev.uids.includes(uid) ? ev.uids.filter((x) => x !== uid) : [...ev.uids, uid].slice(-count);
+      break;
+    }
+    case 'ev-back': ui.nui.ev = undefined; break;
+    case 'ev-go': if (ui.nui.ev) nightDo({ t: 'event', i: ui.nui.ev.i, uids: ui.nui.ev.uids }); break;
     case 'n-take': nightDo({ t: 'take', i: Number(el.dataset.i) }); break;
     case 'n-item': nightDo({ t: 'item', id: el.dataset.id! }); break;
     case 'n-endfight': nightDo({ t: 'endFight' }); break;

@@ -29,3 +29,6 @@ Object.assign(NIGHT as Record<string, unknown>, { walkLane: 5, stopMinutes: 10, 
 // The once-a-run fight in negative (Dec 19) is tested in mirror-negative.test.ts; the older tests expect plain fights.
 export const REAL_NEGATIVE_FROM = NIGHT.negativeFrom;
 Object.assign(NIGHT as Record<string, unknown>, { negativeFrom: 99 });
+// Random events (Dec 22) are tested in events.test.ts; the older tests expect a map without them.
+import { EVENTS } from '../src/data/events';
+EVENTS.on = false;

@@ -4,7 +4,7 @@
 
 import { SIMPLE } from '../data/simplify';
 import { FAR_WEIGHTS, LANE_ORDER, MAP, PLACES, PLACE_SHIFT, RESERVED, STOP_WEIGHTS, type Lane, type PlaceKind, type StopKind } from '../data/night';
-import { nextInt, pickWeighted, type Rng } from './rng';
+import { nextFloat, nextInt, pickWeighted, type Rng } from './rng';
 
 export interface Stop {
   row: number;
@@ -210,5 +210,16 @@ export function noFlashback(m: NightMap): NightMap {
   const s = stopAt(m, m.flashback, 'street');
   if (s && s.kind === 'flashback') { s.kind = 'fight'; s.up = true; }
   m.flashback = -1;
+  return m;
+}
+
+/** Dec 22: random events take a share of the ordinary face-down stops, face-up as a question mark pin. */
+export function placeEvents(m: NightMap, rng0: Rng, share: number, fromRow: number): NightMap {
+  let rng = rng0;
+  for (const row of m.rows) for (const s of row) {
+    if (s.up || s.row < fromRow || s.reserved) continue;
+    const [f, r] = nextFloat(rng); rng = r;
+    if (f < share) { s.kind = 'event'; s.up = true; }
+  }
   return m;
 }
