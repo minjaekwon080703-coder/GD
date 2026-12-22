@@ -7,7 +7,7 @@ import { NIGHT, STOP_NAME } from '../../data/night';
 import { stopAt } from '../../engine/map';
 import { boonsFor, canKeepDead, keepsKeepsakes, johnRunAfter, johnTank, maxNerve, pruittRoom, type Boon, type Night } from '../../engine/night';
 import { PRUITT_OPENING } from '../../data/pruitt-lines';
-import { CARDS, STARTING_DECK } from '../../data/cards';
+import { CARDS, kesslerDeck } from '../../data/cards';
 import { RAY_BEDROOM, RAY_WAKE, SHAW_TABLE, SHAW_WARNINGS_TEXT } from '../../data/ray-lines';
 import { loyaltyTier } from '../../data/ray-night';
 import { COUNTING_ROOM, DEACON_DAWN, LEDGER_LINES, PRAYER } from '../../data/nora-lines';
@@ -276,7 +276,7 @@ export function dawnHtml(n: Night, d: Dawn, hurry: () => void, boonGo: (b: Boon)
 
 /** The chapel tip: pick one card of tomorrow's starting deck to leave behind. */
 export function leaveHtml(): string {
-  const ids = [...new Set(STARTING_DECK)];
+  const ids = [...new Set(kesslerDeck())];
   let h = '<div style="position:absolute;inset:0;z-index:20;background:rgba(10,10,10,.96)">' +
     `<div style="position:absolute;left:320px;top:150px;width:860px;font-family:'Courier Prime',monospace;font-size:17px;line-height:25px;color:#c9c1b0">${esc(BOON_TIP.remove.line)}</div>`;
   ids.forEach((id, i) => {

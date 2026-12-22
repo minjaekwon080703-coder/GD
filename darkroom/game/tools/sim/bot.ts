@@ -3,7 +3,7 @@
 // and keeps the play that leaves the fight in the best shape. Then it ends the turn.
 // Nothing here is used by the game itself.
 
-import { CARDS, COMBO_CARDS, REWARD_POOL, STARTING_DECK } from '../../src/data/cards';
+import { CARDS, COMBO_CARDS, REWARD_POOL, kesslerDeck } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
 import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
@@ -24,13 +24,15 @@ function score(f: Fight): number {
   const lost = incoming(f).reduce((s, r) => s + r.lost, 0);
   // Lasting things are worth a little up front: habits in play, Edge and Cool.
   const lasting = f.habitsPlayed.length * 6 + f.edge * 3 + f.cool * 3;
+  // Cracking is damage on its way: n + (n - 1) + ... as long as he lasts.
+  const cracking = foes.reduce((s, e) => s + Math.min(e.hp, (e.cracking ?? 0) * ((e.cracking ?? 0) + 1) / 2) * 0.8, 0);
   // Nora's Owed marks are damage in the bank (Blackmail calls them in at about 4 a mark); Undertow costs her later.
   const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + (e.owed ?? 0), 0) * 3 - (f.undertow ?? 0) * 0.3 : 0;
   // John: a blackout ends the fight's usefulness and costs half an hour after; stay under 10.
   const drunk = f.hero === 'john' ? -Math.max(0, (f.drink ?? 0) - 8) * 6 - (f.kind === 'interrogation' && (f.drink ?? 0) >= 5 ? 8 : 0) : 0; // and across a table, nobody believes a drunk
   // Pruitt: an open line's steps are damage waiting for a Question (about 3 a step); a set Objection is a shield waiting.
   const line = f.hero === 'pruitt' ? (f.line?.open ? 2 + f.line.steps * 2.5 : 0) + (f.set?.length ?? 0) * 4 : 0;
-  return -hpLeft * 1.0 - lost * 1.3 + lasting + owed + drunk + line + f.hand.length * 0.5;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + cracking + owed + drunk + line + f.hand.length * 0.5;
 }
 
 export function candidates(f: Fight): FightAction[] {
@@ -109,7 +111,7 @@ export const deckOf = (ids: readonly string[], upgraded = 0): CardInst[] =>
  * it cuts a Jab when it holds 3+ of them, upgrades its best new card every third reward, and takes a card otherwise.
  */
 export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgrades = 0): [CardInst[], Rng] {
-  const deck: CardInst[] = STARTING_DECK.map((id, i) => ({ uid: i + 1, id }));
+  const deck: CardInst[] = kesslerDeck().map((id, i) => ({ uid: i + 1, id }));
   let uid = deck.length + 1;
   const pool = REWARD_POOL.filter((d) => d.paper !== 'silver' && !(NO_COMBO() && isCombo(d)));
   for (let i = 0; i < rewards; i++) {
@@ -130,7 +132,7 @@ export function nightDeck(rng: Rng, rewards: number, choices: boolean, stopUpgra
 /** A rough night's deck: the starting twelve plus `adds` reward cards, drawn like the night's rewards would be. */
 export function builtDeck(rng: Rng, adds: number, upgrades: number, lean: 'street' | 'interrogation' | 'mixed', hero: 'kessler' | 'ray' | 'nora' | 'john' | 'pruitt' = 'kessler', copies = 0, copyFor: 'street' | 'interrogation' | 'mixed' = lean): [CardInst[], Rng] {
   // The pawn shop's A COPY (once a visit): the bot buys another of its best copyable card each time.
-  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : STARTING_DECK)];
+  const ids = [...(hero === 'ray' ? RAY_STARTING_DECK : hero === 'nora' ? NORA_STARTING_DECK : hero === 'john' ? JOHN_STARTING_DECK : hero === 'pruitt' ? PRUITT_STARTING_DECK : kesslerDeck())];
   const pool0 = (hero === 'ray' ? [...RAY_REWARDS, ...COMBO_CARDS] : hero === 'nora' ? [...NORA_REWARDS, ...COMBO_CARDS] : hero === 'john' ? [...JOHN_REWARDS, ...COMBO_CARDS] : hero === 'pruitt' ? [...PRUITT_REWARDS, ...COMBO_CARDS] : REWARD_POOL).filter((d) => d.paper !== 'silver' && (lean === 'mixed' || d.side === lean || d.side === 'both'));
   // NO_COMBO=1 leaves out the combo cards (Dec 11, 2026), to compare ordinary decks before and after.
   const pool = NO_COMBO() ? pool0.filter((d) => !isCombo(d)) : pool0;

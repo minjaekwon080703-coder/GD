@@ -29,8 +29,9 @@ function due(f: Fight, key: string): boolean {
     case 'd-ward': return !!f.ward;
     case 'd-ambushed': return f.ambush;
     case 'd-knockout': return f.kind === 'street' && f.minutesLost >= FIGHT.knockoutAt / 2;
-    case 'd-edge': return f.edge > 0 || f.cool > 0;
-    case 'd-rattled': return foes.some((e) => Object.values(e.statuses).some((v) => v > 0));
+    case 'd-edge': return f.edge > 0 || f.cool > 0 || (!!f.effects && foes.some((e) => e.verse > 0));
+    case 'd-rattled': return foes.some((e) => Object.values(e.statuses).some((v) => v > 0)) || !!f.me?.rattled || !!f.me?.off;
+    case 'd-cracking': return foes.some((e) => !!e.cracking);
     case 'd-wound': return f.hand.some((c) => c.id === 'wound');
     case 'd-regret': return f.hand.some((c) => c.id === 'regret');
     case 'd-dirty': return f.hand.some((c) => !!resolveInst(c).def.dirty);

@@ -3,7 +3,7 @@
 
 import { CAT_DEALS, LIFE, SCRAP_LINE, type Mark } from '../data/life';
 import { CAT, CAT_CHAPEL, CAT_FOLLOW, CAT_MATCH, CAT_STASH_LINE, CAT_TIP } from '../data/cat';
-import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, STARTING_DECK } from '../data/cards';
+import { CARDS, COMBO_CARDS, LIE_MEMORIES, REWARD_POOL, STANCE_CARDS, kesslerDeck } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, NEW_STREET, STREET_ENCOUNTERS } from '../data/enemies';
 import {
   AMBUSHERS, CARD_PRICE, COPY_PRICE, CARGO_HOOK, ITEM, KEEPSAKE, KEEPSAKES, LANE_NAME, LANE_ODDS, MOREAU_SCHEDULE, NIGHT, PAPER_ODDS, PRICE, SERVICE, STOP_NAME, HYMNAL, SUSPECTS, SUSPECT_IDS,
@@ -485,7 +485,7 @@ export const startDeck = (run: Run): readonly string[] => {
   if (run.hero === 'ray') return RAY_STARTING_DECK;
   if (run.hero === 'john') return JOHN_STARTING_DECK;
   if (run.hero === 'pruitt') return PRUITT_STARTING_DECK;
-  if (run.hero !== 'nora') return STARTING_DECK;
+  if (run.hero !== 'nora') return kesslerDeck();
   // The bay keeps what it takes past 60: those copies are gone from her starting deck for good.
   const out = [...NORA_STARTING_DECK];
   for (const id of run.nora?.kept ?? []) { const i = out.indexOf(id); if (i >= 0) out.splice(i, 1); }

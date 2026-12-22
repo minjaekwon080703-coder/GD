@@ -10,6 +10,7 @@ declare const __CARD_ART__: string[];
 import { HERO_ART } from '../data/card-art.gen';
 import { stanceOf } from '../data/stances';
 import { plainWords } from '../data/simplify';
+import { withSymbols } from './symbols';
 import type { Hero } from '../engine/types';
 import { HERO_FIT } from '../data/card-fit.gen';
 import { COMBO_ART } from '../data/combo-art.gen';
@@ -74,13 +75,14 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : plainWords(def.text);
   const price = dirtyPrice(def), text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));
+  const marked = !def.hero || def.hero === 'kessler' ? withSymbols(textHtml) : textHtml; // Dec 22: Kessler's cards print the symbol by the word
   const debt = r.fx.find((e) => e.k === 'debt');
   const paper = def.paper === 'casefile' ? 'file' : def.paper === 'photo' ? 'photo' : def.paper === 'silver' ? 'silver' : def.paper === 'bone' ? 'bone' : 'news';
   return {
     id: def.id, uid: c.uid, name: sit ? sit.name.charAt(0) + sit.name.slice(1).toLowerCase() : plainWords(def.name), cost: junk ? '' : String(cost), less: typeof cost === 'number' && typeof r.cost === 'number' && cost < r.cost,
     type: plainWords(negType(TYPE_NAME[f ? typeIn(def, f.kind) : def.type], !!f?.negative)), paper,
     mode: junk ? 'torn' : def.side === 'interrogation' ? 'cut' : def.side === 'both' ? 'half' : 'torn',
-    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
+    tag: def.tag && def.tag !== 'none' ? def.tag : null, keywords: [...(c.finish ? [FINISH_NAME[c.finish]!] : []), ...keywordsOf(c)], textHtml: marked, long: (sit ? text0 : r.text + (price.length ? '. ' + price.join('. ') : '')).length > 78,
     dirty: !!def.dirty, time: def.dirty ? 0 : def.timeCost ?? 0, price, borrowed: debt && debt.k === 'debt' ? Number(debt.n) : 0, up: r.up, locked: !!c.locked, junk,
     usable: f ? worksIn(def, f.kind) : true, playable: why === null, why,
     art: def.sit ? pic(SIT_ART[def.sit]) : HAS_ART.has(def.id) ? pic(def.id) : COMBO_ART[def.id] ?? null,

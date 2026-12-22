@@ -5,7 +5,7 @@ import { RAY_ALL } from './ray';
 import { NORA_ALL } from './nora';
 import { JOHN_ALL } from './john';
 import { PRUITT_ALL } from './pruitt';
-import { STANCE_CARD } from './simplify';
+import { SIMPLE, STANCE_CARD } from './simplify';
 import type { CardDef, CardType, Effect, Family, Keywords, N, Paper, Side, Status, Tag, Counter, MoveKind } from '../engine/types';
 
 // ---- short ways to write the effect pieces ----
@@ -13,6 +13,7 @@ const dmg = (n: N, o: Partial<Extract<Effect, { k: 'dmg' }>> = {}): Effect => ({
 const calm = (n: N): Effect => ({ k: 'calm', n });
 const draw = (n: N): Effect => ({ k: 'draw', n });
 const st = (s: Status, n: N, all?: boolean): Effect => ({ k: 'status', s, n, ...(all ? { all } : {}) });
+const crack = (n: N): Effect => ({ k: 'crack', n });
 const when = (cond: Extract<Effect, { k: 'if' }>['cond'], then: Effect[], otherwise?: Effect[]): Effect =>
   ({ k: 'if', cond, then, ...(otherwise ? { else: otherwise } : {}) });
 const ev = (tag: Tag, bonus: N): Effect => ({ k: 'evidence', tag, bonus });
@@ -41,36 +42,36 @@ const STARTERS: CardDef[] = [
 // ---- street cards (33) ----
 const STREET: CardDef[] = [
   ...group('street', 'newsprint', 'plain', [
-    { name: 'Hook', type: 'strike', cost: 1, fx: [when({ targetHas: 'dazed' }, [dmg([9, 13])], [dmg([5, 7])]), st('dazed', [1, 2])], text: "{5|7} damage ({9|13} if he's already Dazed). Dazed {1|2}" },
-    { name: 'Body shot', type: 'strike', cost: 1, fx: [dmg([6, 8]), when({ targetHas: 'winded' }, [draw(1)]), st('winded', [1, 2])], text: "{6|8} damage. If he's already Winded, draw 1. Winded {1|2}" },
+    { name: 'Hook', type: 'strike', cost: 1, fx: [when({ targetHas: 'dazed' }, [dmg([9, 13])], [dmg([5, 7])]), st('dazed', [2, 3])], text: "{5|7} damage ({9|13} if he's already Dazed). Dazed {2|3}" },
+    { name: 'Body shot', type: 'strike', cost: 1, fx: [dmg([6, 8]), when({ targetHas: 'winded' }, [draw(1)]), st('winded', [2, 3])], text: "{6|8} damage. If he's already Winded, draw 1. Winded {2|3}" },
     { name: 'Uppercut', type: 'strike', cost: [2, 3], costLess: { c: 'dazed', every: 1 }, fx: [dmg([14, 26])], text: '{14|26} damage. Costs 1 less for each turn of Dazed on him' },
     { name: 'Bar brawl', type: 'strike', cost: 1, fx: [dmg([5, 7], { all: true, per: { c: 'dazed', n: 2 } })], text: '{5|7} damage to every enemy, +2 to each for every turn of Dazed on them' },
-    { name: 'Chase him down', type: 'strike', cost: 1, fx: [{ k: 'cancelMove', only: ['run'] }, dmg([7, 10])], text: '{7|10} damage. If the shown move is Run, cancel it' },
-    { name: 'Slip the punch', type: 'calm', cost: 1, fx: [calm([8, 11]), when(shown('swing'), [st('winded', 1)])], text: 'Prevent {8|11} minutes. If the shown move is a Swing, Winded 1' },
+    { name: 'Chase him down', type: 'strike', cost: 1, fx: [{ k: 'cancelMove', only: ['run'] }, dmg([7, 10]), st('winded', 2)], text: '{7|10} damage. Winded 2. If the shown move is Run, cancel it' },
+    { name: 'Slip the punch', type: 'calm', cost: 1, fx: [calm([8, 11]), when(shown('swing'), [st('winded', 2)])], text: 'Prevent {8|11} minutes. If the shown move is a Swing, Winded 2' },
     { name: 'Clinch', type: 'calm', cost: 1, fx: [calm([6, 9]), { k: 'cancelMove', only: ['run', 'backup'] }, dmg(0, per('calmNow', 1, 3))], text: 'Prevent {6|9} minutes. If the shown move is Run or Call backup, cancel it. Then deal damage equal to a third of your Calm' },
     { name: 'Trench coat', type: 'calm', cost: 1, kw: { hold: true }, fx: [{ k: 'calm', n: [6, 9], per: { c: 'held', n: 3 } }], text: "Prevent {6|9} minutes, +3 for each turn you've held it" },
   ]),
   ...group('street', 'newsprint', 'onetwo', [
     { name: 'One two', type: 'strike', cost: 1, fx: [dmg([4, 5], { times: 2 }), { k: 'extraStrike', n: 1 }], text: '{4|5} damage twice. Counts as two Strikes' },
-    { name: 'Combination', type: 'strike', cost: 1, fx: [dmg(3, per('otherStrikes', [3, 4]))], text: "3 damage, +{3|4} for each other Strike you've played this turn" },
+    { name: 'Combination', type: 'strike', cost: 1, fx: [dmg(3, per('otherStrikes', [3, 4])), when({ atLeast: ['otherStrikes', 2] }, [st('dazed', 2)])], text: "3 damage, +{3|4} for each other Strike you've played this turn. If that's 2 or more, Dazed 2" },
     { name: 'Double up', type: 'strike', cost: 1, fx: [dmg(4), { k: 'addCard', card: 'jab', n: [1, 2], fades: true }], text: '4 damage. Add {a Jab|2 Jabs} to your hand; {it Fades|they Fade}' },
     { name: 'Flurry', type: 'strike', cost: 0, fx: [dmg([3, 5]), when({ atLeast: ['otherStrikes', 2] }, [draw(1)])], text: "{3|5} damage. If you've played 2 or more other Strikes this turn, draw 1" },
     { name: 'Follow through', type: 'strike', cost: 1, family: 'echoes', fx: [dmg([5, 7]), { k: 'echoSelf' }], text: '{5|7} damage. It echoes next turn' },
     { name: 'Last call', type: 'strike', cost: 1, family: 'clock', fx: [dmg([4, 6], per('minutesLost', 1, 5))], text: '{4|6} damage, +1 for every 5 minutes lost this fight' },
     { name: 'Pay in blood', type: 'strike', cost: 0, timeCost: 6, family: 'clock', fx: [when({ atLeast: ['minutesLost', 30] }, [dmg([16, 22])], [dmg([12, 16])])], text: "{12|16} damage ({16|22} once you've lost 30 minutes this fight)" },
     { name: 'Cheap shot', type: 'strike', dirty: 1, shakes: 1, cost: 0, family: 'dirty', fx: [dmg([6, 9]), draw(1)], text: '{6|9} damage. Draw 1' },
-    { name: 'Broken bottle', type: 'strike', dirty: 1, timeCost: 8, cost: 1, family: 'dirty', kw: { burn: true }, fx: [dmg([12, 16]), st('dazed', [2, 3])], text: '{12|16} damage. Dazed {2|3}' },
+    { name: 'Broken bottle', type: 'strike', dirty: 1, timeCost: 8, cost: 1, family: 'dirty', kw: { burn: true }, fx: [dmg([12, 16]), crack([3, 5])], text: '{12|16} damage. Cracking {3|5}' },
   ]),
   ...group('street', 'casefile', 'onetwo', [
     { name: 'Guard up', type: 'habit', cost: 1, fx: [{ k: 'habit', on: 'strike', fx: [calm([2, 3])] }], text: 'Whenever you play a Strike, prevent {2|3} minutes this turn' },
     { name: 'Pound away', type: 'strike', cost: 'X', fx: [dmg([6, 8], { times: 'X' })], text: '{6|8} damage, X times (X is the Nerve you spend)' },
-    { name: 'Clear the room', type: 'strike', cost: [2, 3], family: 'plain', fx: [dmg([9, 16], { all: true }), st('dazed', [1, 2], true)], text: '{9|16} damage to every enemy. Dazed {1|2} to all' },
+    { name: 'Clear the room', type: 'strike', cost: [2, 3], family: 'plain', fx: [dmg([9, 16], { all: true }), st('dazed', [2, 3], true)], text: '{9|16} damage to every enemy. Dazed {2|3} to all' },
     { name: 'Spite', type: 'strike', cost: 1, family: 'clock', kw: { hold: true }, fx: [dmg([0, 5], per('lastMoveMinutes', 1))], text: "Damage equal to the minutes the opponent's last move tried to cost you (before Calm){|, +5}" },
     { name: 'Grudge', type: 'strike', cost: 4, family: 'clock', kw: { hold: true }, costLess: { c: 'minutesLost', every: 15 }, fx: [dmg([22, 28])], text: '{22|28} damage. Costs 1 less for every 15 minutes lost this fight' },
     { name: 'Play possum', type: 'calm', cost: 2, family: 'clock', fx: [calm([12, 15]), { k: 'nextStrike', n: [10, 14] }], text: 'Prevent {12|15} minutes. Next turn, your first Strike deals +{10|14}' },
     { name: 'Corner man', type: 'habit', cost: 1, family: 'plain', fx: [{ k: 'habit', on: 'turnStart', fx: [calm([3, 4])] }], text: 'At the start of each turn, prevent {3|4} minutes that turn' },
     { name: 'Brass knuckles', type: 'habit', dirty: 1, tick: 3, cost: [1, 0], family: 'dirty', fx: [{ k: 'flag', flag: 'strikePlus', n: 3 }], text: 'Your Strikes deal +3 damage' },
-    { name: 'Boot to the ribs', type: 'strike', dirty: 1, timeCost: 6, cost: 0, family: 'dirty', fx: [when({ targetHas: 'dazed' }, [dmg([16, 22])], [dmg([8, 11])])], text: '{8|11} damage, doubled if the opponent is Dazed' },
+    { name: 'Boot to the ribs', type: 'strike', dirty: 1, timeCost: 6, cost: 0, family: 'dirty', fx: [when({ targetHas: 'dazed' }, [dmg([16, 22])], [dmg([8, 11])]), crack([2, 3])], text: '{8|11} damage, doubled if the opponent is Dazed. Cracking {2|3}' },
     { name: 'Lights out', type: 'strike', cost: 4, family: 'plain', costLess: { c: 'cardsPlayed', every: 2 }, fx: [dmg([28, 36])], text: "{28|36} damage. Costs 1 less for every 2 cards you've played this turn" },
   ]),
   ...group('street', 'photo', 'onetwo', [
@@ -91,20 +92,20 @@ const TABLE: CardDef[] = [
     evidenceCard('Old photo', 'means'),
     evidenceCard('Hotel register', 'opportunity'),
     evidenceCard('Love letter', 'motive'),
-    { name: 'Bright lamp', type: 'pressure', cost: 1, fx: [dmg([4, 6], per('sweating', 2)), st('sweating', [1, 2])], text: '{4|6} damage, +2 for each turn of Sweating on him. Sweating {1|2}' },
+    { name: 'Bright lamp', type: 'pressure', cost: 1, fx: [dmg([4, 6], per('sweating', 2)), st('sweating', [2, 3])], text: '{4|6} damage, +2 for each turn of Sweating on him. Sweating {2|3}' },
     { name: 'Press him', type: 'pressure', cost: [2, 3], costLess: { c: 'sweating', every: 1 }, fx: [dmg([13, 24])], text: '{13|24} damage. Costs 1 less for each turn of Sweating on him' },
     { name: 'Read him', type: 'pressure', cost: 0, family: 'contradictions', fx: [{ k: 'peek', n: 1 }, draw([1, 2])], text: "See the suspect's move after the shown one. Draw {1|2}" },
-    { name: 'Spot the lie', type: 'pressure', cost: 1, family: 'contradictions', fx: [when({ shownLie: true }, [dmg([10, 14])], [dmg([5, 7])])], text: '{5|7} damage, +{5|7} if the shown move is a lie' },
+    { name: 'Spot the lie', type: 'pressure', cost: 1, family: 'contradictions', fx: [when({ shownLie: true }, [dmg([10, 14])], [dmg([5, 7])]), when({ shownLie: true }, [st('sweating', 2)])], text: '{5|7} damage. If the shown move is a lie, +{5|7} and Sweating 2' },
     { name: 'Loose thread', type: 'evidence', tag: 'none', cost: 0, family: 'contradictions', fx: [dmg([3, 5]), when({ shownLie: true }, [{ k: 'drawEvidence', n: 1, shownTag: true }])], text: '{3|5} damage. If the shown move is a lie, draw an Evidence card with its tag from your draw pile' },
-    { name: 'Let it sink in', type: 'pressure', cost: 1, family: 'echoes', fx: [dmg([4, 6]), { k: 'echoSelf' }], text: '{4|6} damage. It echoes next turn' },
-    { name: 'Off the record', type: 'calm', cost: 1, fx: [calm([7, 10]), when({ targetHas: 'flustered' }, [dmg(0, per('calmNow', 1, 2))]), st('flustered', [1, 2])], text: "Prevent {7|10} minutes. If he's already Flustered, he loses Composure equal to half your Calm. Flustered {1|2}" },
-    { name: 'Threaten', type: 'pressure', dirty: 1, shakes: 1, cost: 0, family: 'dirty', fx: [dmg([9, 12]), st('sweating', [1, 2])], text: '{9|12} damage. Sweating {1|2}' },
+    { name: 'Let it sink in', type: 'pressure', cost: 1, family: 'echoes', fx: [dmg([4, 6]), crack([2, 3]), { k: 'echoSelf' }], text: '{4|6} damage. Cracking {2|3}. It echoes next turn' },
+    { name: 'Off the record', type: 'calm', cost: 1, fx: [calm([7, 10]), when({ targetHas: 'flustered' }, [dmg(0, per('calmNow', 1, 2))]), st('flustered', [2, 3])], text: "Prevent {7|10} minutes. If he's already Flustered, he loses Composure equal to half your Calm. Flustered {2|3}" },
+    { name: 'Threaten', type: 'pressure', dirty: 1, shakes: 1, cost: 0, family: 'dirty', fx: [dmg([9, 12]), st('sweating', [2, 3])], text: '{9|12} damage. Sweating {2|3}' },
   ]),
   ...group('interrogation', 'casefile', 'contradictions', [
     { name: 'Let him talk', type: 'pressure', cost: 1, fx: [{ k: 'makeLie' }, draw([0, 1])], text: "The shown move becomes a lie with the suspect's usual clue tag{|. Draw 1}" },
     { name: 'Plant evidence', type: 'evidence', tag: 'any', dirty: 1, heatCost: 1, cost: [1, 0], family: 'dirty', kw: { burn: true }, fx: [ev('any', 0), dmg(8)], text: 'Cancel the shown lie, whatever its tag. 8 damage' },
     { name: 'Caught you', type: 'pressure', cost: 2, fx: [dmg(8, per('liesCaught', [4, 6]))], text: "8 damage, +{4|6} for each lie you've cancelled this fight" },
-    { name: 'Cross examine', type: 'pressure', cost: 1, family: 'plain', fx: [dmg([3, 4], { times: 3, timesPer: 'liesCaught' })], text: "{3|4} damage, 3 times, and once more for each lie you've cancelled this fight" },
+    { name: 'Cross examine', type: 'pressure', cost: 1, family: 'plain', fx: [dmg([3, 4], { times: 3, timesPer: 'liesCaught' }), crack([2, 3])], text: "{3|4} damage, 3 times, and once more for each lie you've cancelled this fight. Cracking {2|3}" },
     { name: 'Bribe', type: 'calm', dirty: 1, timeCost: 10, cost: [1, 0], family: 'dirty', kw: { fades: true, burn: true }, fx: [{ k: 'cancelMove' }], text: "The shown move doesn't happen" },
     { name: 'Proof sheet', type: 'evidence', tag: 'any', cost: 2, kw: { burn: true }, fx: [ev('any', 0), dmg([8, 12])], text: 'Cancel the shown lie, whatever its tag. {8|12} damage' },
     { name: 'Dossier', type: 'habit', cost: 2, fx: [{ k: 'habit', on: 'turnStart', fx: [{ k: 'drawEvidence', n: 1 }] }], up: { kw: { opener: true } }, text: 'At the start of each turn, draw an Evidence card from your draw pile (if there is one)' },
@@ -132,7 +133,7 @@ const BOTH: CardDef[] = [
     { name: 'Wrong crowd', type: 'calm', cost: 1, pick: 'dead', fx: [calm([6, 9]), { k: 'burnDead' }, draw(2)], text: "Prevent {6|9} minutes. Burn a card in your hand that can't be played in this fight (a Wound or Doubt counts), then draw 2" },
     { name: 'Old news', type: 'echo', cost: 1, family: 'echoes', fx: [calm([5, 8]), { k: 'echoMostExpensive' }], text: 'Prevent {5|8} minutes. At the start of next turn, replay the most expensive card you played this turn' },
     { name: 'Borrowed time', type: 'calm', cost: 0, family: 'clock', fx: [calm([12, 15]), { k: 'debt', n: 4 }], text: 'Prevent {12|15} minutes now. Lose 4 minutes next turn' },
-    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, timeCost: 10, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([18, 24])], text: '{18|24} damage' },
+    { name: 'Rough him up', type: 'strike/pressure', dirty: 1, timeCost: 10, cost: 0, family: 'dirty', kw: { sellOut: true }, pick: 'sell', fx: [dmg([18, 24]), crack([3, 4])], text: '{18|24} damage. Cracking {3|4}' },
   ]),
   ...group('both', 'casefile', 'echoes', [
     { name: 'Twice told', type: 'echo', cost: 0, kw: { burn: true }, fx: [{ k: 'replayLast' }, draw([0, 1])], text: 'Replay the last card you played this turn{|. Draw 1}' },
@@ -225,6 +226,13 @@ export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(ALL_C
 export const STARTING_DECK: readonly string[] = [
   'jab', 'jab', 'jab', 'jab', 'lean-in', 'lean-in', 'keep-cool', 'keep-cool', 'keep-cool', 'matchbook', 'deja-vu', 'lean-on-him',
 ];
+
+/** ... with one Jab a Hook and one Lean in a Bright lamp (Dec 22, 2026): the two cards that make a man Rattled. */
+export const KESSLER_DECK: readonly string[] = [
+  'jab', 'jab', 'jab', 'hook', 'lean-in', 'bright-lamp', 'keep-cool', 'keep-cool', 'keep-cool', 'matchbook', 'deja-vu', 'lean-on-him',
+];
+/** What Kessler starts a night with. */
+export const kesslerDeck = (): readonly string[] => (SIMPLE.effects ? KESSLER_DECK : STARTING_DECK);
 
 /** Which memory card each of a suspect's lies turns into. */
 export const LIE_MEMORIES: Readonly<Record<string, string>> = {

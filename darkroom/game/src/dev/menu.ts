@@ -1,6 +1,6 @@
 // The fight test menu: pick any opponent, the hour, the loop and your deck, then fight.
 // It only draws buttons; the screen code (src/ui/app.ts) acts on the clicks.
-import { ALL_CARDS, CARDS, STARTING_DECK } from '../data/cards';
+import { ALL_CARDS, CARDS, kesslerDeck } from '../data/cards';
 import { ENCOUNTERS, ENEMIES, NOBODIES } from '../data/enemies';
 import { looseCardHtml } from '../ui/card';
 import { esc, label, sc } from '../ui/util';
@@ -14,7 +14,7 @@ export interface DevSetup {
 }
 export const newDevSetup = (): DevSetup => ({
   encounter: 'dock-thug', late: false, loop: 1, ambush: false, warned: false, gossip: false, memories: false,
-  deck: STARTING_DECK.map((id) => ({ id })), addUp: false,
+  deck: kesslerDeck().map((id) => ({ id })), addUp: false,
 });
 
 export const ENCOUNTER_ORDER = ['dock-thug', 'hired-muscle', 'pickpocket', 'knife-man', 'crooked-cop', 'corner-boys', 'cop-and-thug', 'deacons-men', 'moreau', 'vivian', 'whitcomb', 'deacon', 'deacon-back', 'nobody-1', 'choirboy', 'washed-up-boxer', 'shutterbug', 'card-sharp', 'the-tail', 'vice-sergeant', 'cleaner', 'torch', 'collector'];

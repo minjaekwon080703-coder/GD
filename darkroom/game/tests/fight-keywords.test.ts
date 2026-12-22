@@ -74,11 +74,13 @@ describe('Edge, Cool and statuses', () => {
 
   it('Dazed: 50% more Grit damage, counting down after the opponent acts', () => {
     let f = shows(hand(begin(), 'hook', 'jab'), 'grab');
-    f = play(f, 'hook'); // 5, then Dazed 1
-    expect(f.enemies[0]!.statuses.dazed).toBe(1);
+    f = play(f, 'hook'); // 5, then Dazed 2 (Dec 22: this turn and the next)
+    expect(f.enemies[0]!.statuses.dazed).toBe(2);
     const before = hp(f);
     f = play(f, 'jab');
     expect(before - hp(f)).toBe(9); // 6 x 1.5
+    f = end(f);
+    expect(f.enemies[0]!.statuses.dazed).toBe(1);
     f = end(f);
     expect(f.enemies[0]!.statuses.dazed).toBe(0);
   });
@@ -86,7 +88,7 @@ describe('Edge, Cool and statuses', () => {
   it('adding more of a status adds turns', () => {
     let f = hand(begin(), 'hook', 'hook');
     f = play(play(f, 'hook'), 'hook');
-    expect(f.enemies[0]!.statuses.dazed).toBe(2);
+    expect(f.enemies[0]!.statuses.dazed).toBe(4);
   });
 
   it('Winded: his Swings cost 25% fewer minutes', () => {

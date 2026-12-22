@@ -1,6 +1,7 @@
 // The notebook: every event of a fight written out as a line, odds rolls included.
 import { CARDS } from '../data/cards';
 import { SEALED_FACTS } from '../data/pruitt-night';
+import { plainWords } from '../data/simplify';
 import type { Event, Fight } from '../engine/types';
 
 export interface Line { kind: 'seed' | 'head' | 'roll' | 'you' | 'hit' | 'good' | 'bad' | 'lie' | 'them' | 'echo'; text: string }
@@ -16,7 +17,10 @@ export function describe(ev: Event, f: Fight): Line | null {
     case 'dmg': return { kind: 'hit', text: `${who(ev.enemy)} takes ${ev.n}${ev.blocked ? ` (${ev.blocked} blocked by a lie)` : ''}: ${ev.hp} left` };
     case 'beaten': return { kind: 'good', text: ev.cracked ? `${who(ev.enemy)} cracks: caught lying too many times` : `${who(ev.enemy)} is beaten` };
     case 'calm': return { kind: 'you', text: `Calm +${ev.n} (${ev.total} in all)` };
-    case 'status': return { kind: 'good', text: `${who(ev.enemy)} is ${ev.s} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'status': return { kind: 'good', text: `${who(ev.enemy)} is ${plainWords(ev.s[0]!.toUpperCase() + ev.s.slice(1))} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'crack': return ev.now > 0 ? { kind: 'good', text: `${who(ev.enemy)}: Cracking ${ev.now}` } : null;
+    case 'onMe': return { kind: 'bad', text: `You are ${ev.s === 'off' ? 'Off balance' : 'Rattled'} for ${ev.turns} turn${ev.turns === 1 ? '' : 's'}` };
+    case 'enraged': return { kind: 'bad', text: `${who(ev.enemy)}: Edge +${ev.n} (${ev.now} in all)` };
     case 'buff': return { kind: 'you', text: `${ev.what === 'edge' ? 'Edge' : ev.what === 'cool' ? 'Cool' : 'Nerve'} +${ev.n}` };
     case 'lost': return ev.n > 0
       ? { kind: 'bad', text: `${ev.why}: you lose ${ev.n} minute${ev.n === 1 ? '' : 's'}${ev.prevented ? ` (Calm stopped ${ev.prevented})` : ''}` }

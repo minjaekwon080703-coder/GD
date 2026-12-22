@@ -2,11 +2,12 @@
 // and the loop, Grit or Composure grown for the loop, and picking each shown move.
 
 import { ENEMIES, type When } from '../data/enemies';
+import { MORE, TOUGHER } from '../data/effects';
 import { FIGHT, grow } from '../data/tuning';
 import { nextFloat, type Rng } from './rng';
 import type { Enemy, Event, Move } from './types';
 
-export interface Hour { late: boolean; loop: number }
+export interface Hour { late: boolean; loop: number; /** Kessler's fuller effects are on (data/effects.ts). */ effects?: boolean }
 
 const applies = (w: When | undefined, h: Hour): boolean =>
   !w ||
@@ -18,10 +19,10 @@ const applies = (w: When | undefined, h: Hour): boolean =>
 export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0): Enemy {
   const def = ENEMIES[defId];
   if (!def) throw new Error(`Unknown enemy "${defId}"`);
-  const moves: Move[] = def.moves.filter((m) => applies(m.when, h)).map(({ when: _when, ...m }) => harder(m));
+  const moves: Move[] = def.moves.filter((m) => applies(m.when, h)).map(({ when: _when, ...m }) => (h.effects ? withMore(defId, harder(m)) : harder(m)));
   const cycle = def.cycle ? def.cycle.filter(([, w]) => applies(w, h)).map(([id]) => id) : null;
   const base = def.hp[h.late ? 1 : 0];
-  const hp = grow(base, (def.pool === 'grit' ? FIGHT.gritScale : FIGHT.composureScale) * (1 + (def.noLoop ? 0 : FIGHT.loopScale * (h.loop - 1))) * (1 + extraScale));
+  const hp = grow(base, (def.pool === 'grit' ? FIGHT.gritScale : FIGHT.composureScale) * (1 + (def.noLoop ? 0 : FIGHT.loopScale * (h.loop - 1))) * (1 + extraScale + (h.effects ? TOUGHER[defId] ?? 0 : 0)));
   return {
     key, def: def.id, name: def.name, pool: def.pool, hp, maxHp: hp, moves, cycle, cyclePos: 0,
     queue: [], seen: 1, history: [], used: {},
@@ -30,6 +31,12 @@ export function buildEnemy(defId: string, key: number, h: Hour, extraScale = 0):
     usualTag: def.usualTag ?? null, crackAt: def.crackAt ?? null,
     windup: false, feint: false, cancelled: false, verse: 0, madeLie: null, lifted: 0, gone: null, puppet: def.puppet,
   };
+}
+
+/** A move with what it also does to Kessler (data/effects.ts). */
+function withMore(defId: string, m: Move): Move {
+  const x = MORE[defId]?.[m.id];
+  return x ? { ...m, fx: [...m.fx, ...x.fx], text: `${m.text}. ${x.text}` } : m;
 }
 
 /** A move with its hits and Stalls scaled by FIGHT.hitScale, and its text's minutes to match. */

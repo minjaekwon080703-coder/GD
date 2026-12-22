@@ -7,6 +7,7 @@ import { ENCOUNTERS, ENEMIES, MOREAU_OPENING_LIE } from '../data/enemies';
 import { FIGHT, scale } from '../data/tuning';
 import { stanceOf } from '../data/stances';
 import { SIMPLE, plainWords } from '../data/simplify';
+import { EFFECTS } from '../data/effects';
 import { resolve, resolveInst, typeIn, worksIn } from './cards';
 import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
@@ -105,7 +106,8 @@ export interface FightSetup {
 export function startFight(s: FightSetup): Step<Fight> {
   const enc = ENCOUNTERS[s.encounter];
   if (!enc) throw new Error(`Unknown encounter "${s.encounter}"`);
-  const hour: Hour = { late: !!s.late, loop: s.loop ?? 1 };
+  const effects = SIMPLE.effects && (s.hero ?? 'kessler') === 'kessler';
+  const hour: Hour = { late: !!s.late, loop: s.loop ?? 1, ...(effects ? { effects } : {}) };
   const events: Event[] = [];
   const baseUid = s.deck.reduce((m, c) => Math.max(m, c.uid), 0) + 1;
   let nextUid = baseUid;
@@ -134,6 +136,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     ...(enc.boss ? { boss: true } : {}), ...(enc.every ? { every: enc.every } : {}),
     ...(s.cat ? { cat: true } : {}), ...(s.negative ? { negative: true } : {}),
   };
+  if (effects) { f.effects = true; f.me = { rattled: 0, off: 0 }; }
   if (s.startEdge) f.edge = s.startEdge;
   if (s.hero === 'ray') {
     f.hero = 'ray'; f.chain = f.keepsakes.includes('taped-knuckles') ? 1 : 0; f.chainWas = 0; f.word = 0; f.wordStart = s.word ?? 0;
@@ -375,6 +378,12 @@ export function evidenceOptions(f: Fight, e: Enemy, tag: Tag): { cancel: boolean
 /** What each opponent's shown move will cost you if you end the turn now, in the order they act. */
 /** Coyle's shown Rally, for the preview of what is coming. */
 const rallyShown = (f: Fight): number => alive(f).reduce((s, e) => s + (e.cancelled ? 0 : shownMove(e).fx.reduce((t, x) => t + (x.k === 'rally' ? x.n : 0), 0)), 0);
+/** What a Stall costs: his Edge on top (only enrage gives a suspect any), softer if he's Off balance, half again if you're Rattled. */
+function stallOf(f: Fight, e: Enemy, base: number): number {
+  let n = base + (f.effects ? e.verse : 0);
+  if (e.statuses.flustered > 0) n = scale(n, FIGHT.windedMult);
+  return f.me?.rattled ? scale(n, FIGHT.dazedMult) : n;
+}
 export interface Incoming { enemy: number; minutes: number; lost: number; wound: boolean; noCalm: boolean; witness?: boolean }
 /** Protect a witness: does this enemy's hit go at the witness? Hunters go for a witness with fewer minutes left than you; the rest on even turns. */
 export function atWitness(f: Fight, e: Enemy): boolean {
@@ -390,7 +399,7 @@ export function incoming(f: Fight): Incoming[] {
     const m = shownMove(e);
     const row: Incoming = { enemy: e.key, minutes: 0, lost: 0, wound: false, noCalm: false };
     out.push(row);
-    if (e.cancelled || e.rewind) continue;
+    if (e.cancelled || e.rewind || (e.cracking ?? 0) >= e.hp) continue; // Cracking finishes him before he moves
     if (atWitness(f, e)) row.witness = true;
     for (const x of m.fx) {
       if (x.k === 'hit') {
@@ -405,6 +414,7 @@ export function incoming(f: Fight): Incoming[] {
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         n = Math.max(0, n - johnTough(f)); // John's strength: used to taking a punch on the street
+        if (f.me?.rattled && !row.witness) n = scale(n, FIGHT.dazedMult);
         if (x.wound) row.wound = true;
         if (noCalm) row.noCalm = true;
         for (let i = 0; i < (x.times ?? 1); i++) {
@@ -412,7 +422,7 @@ export function incoming(f: Fight): Incoming[] {
           calm -= stop; row.minutes += n; row.lost += n - stop;
         }
       } else if (x.k === 'stall') {
-        const n = e.statuses.flustered > 0 ? scale(x.n, FIGHT.windedMult) : x.n;
+        const n = stallOf(f, e, x.n);
         const stop = Math.min(calm, n);
         calm -= stop; row.minutes += n; row.lost += n - stop;
       } else if (x.k === 'wound') row.wound = true;
@@ -1499,6 +1509,12 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         }
         break;
       }
+      case 'crack':
+        for (const t of e.all ? alive(f) : ctx.target && !ctx.target.gone ? [ctx.target] : []) {
+          t.cracking = (t.cracking ?? 0) + num(e.n);
+          events.push({ t: 'crack', enemy: t.key, now: t.cracking });
+        }
+        break;
       case 'edge': {
         const n = num(e.n) + (e.per ? num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1)) : 0);
         if (n > 0) { f.edge += n; events.push({ t: 'buff', what: 'edge', n }); }
@@ -1528,7 +1544,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         if (!t) break;
         const showing = shownLie(f, t)?.id === e.lie;
         const cancel = showing && ctx.mode !== 'tear' ? true : !t.told.some((l) => l.id === e.lie);
-        if (cancel) { t.cancelled = true; events.push({ t: 'lie', enemy: t.key, what: 'cancelled', name: shownMove(t).name, honest: true }); }
+        if (cancel) { t.cancelled = true; events.push({ t: 'lie', enemy: t.key, what: 'cancelled', name: shownMove(t).name, honest: true }); rattleCaught(f, t, events); }
         else {
           const [gone] = t.told.splice(t.told.findIndex((l) => l.id === e.lie), 1);
           events.push({ t: 'lie', enemy: t.key, what: 'torn', name: gone!.name, honest: true });
@@ -1548,6 +1564,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
           t.cancelled = true;
           f.caught.push({ lie: sl.id, honest: true, how: 'cancel' });
           events.push({ t: 'lie', enemy: t.key, what: 'cancelled', name: shownMove(t).name, honest: true });
+          rattleCaught(f, t, events);
         } else {
           const i = t.told.findIndex((l) => l.tag === e.tag);
           if (i >= 0) {
@@ -1745,6 +1762,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     // His strength, the other side of it (playtest round 3): across the table his lines land a quarter harder.
     if (line && f.kind === 'interrogation') n = Math.ceil(n * FIGHT.tableLines);
   }
+  if (f.me?.off) n = scale(n, FIGHT.windedMult); // Off balance: he hits a quarter softer
   return Math.max(0, n);
 }
 
@@ -1801,6 +1819,7 @@ function secondPhase(f: Fight, e: Enemy, events: Event[]): void {
   e.phased = true; e.cycle = cycle; e.cyclePos = 0;
   e.queue = e.queue.slice(0, 1);
   events.push({ t: 'note', text: `${e.name}: ${p2.line}` });
+  if (f.effects) { e.verse += EFFECTS.bossEdge; events.push({ t: 'enraged', enemy: e.key, n: EFFECTS.bossEdge, now: e.verse }); }
 }
 
 function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
@@ -1838,6 +1857,22 @@ function crack(f: Fight, e: Enemy, events: Event[]): boolean {
   return true;
 }
 
+/** Dec 22: caught in a lie, he's Rattled (Kessler only). */
+function rattleCaught(f: Fight, e: Enemy, events: Event[]): void {
+  if (!f.effects || e.gone) return;
+  e.statuses.sweating += EFFECTS.caughtRattles;
+  events.push({ t: 'status', enemy: e.key, s: 'sweating', turns: e.statuses.sweating });
+}
+/** Dec 22: Cracking gives before he moves: straight off his Grit or Composure, past lies and Guard, then 1 less. */
+function crackTick(f: Fight, e: Enemy, events: Event[]): void {
+  if (!e.cracking) return;
+  const n = Math.min(e.cracking, e.hp);
+  e.hp -= n; e.cracking -= 1;
+  events.push({ t: 'dmg', enemy: e.key, n, blocked: 0, hp: e.hp }, { t: 'crack', enemy: e.key, now: e.cracking });
+  if (e.hp <= 0) beat(f, e, events);
+  else secondPhase(f, e, events);
+}
+
 /** An Evidence card (or anything like one) against a suspect's lies. */
 function catchLie(f: Fight, e: Enemy, tag: Tag, bonus: number, ctx: Ctx, events: Event[]): void {
   const opts = evidenceOptions(f, e, tag);
@@ -1850,6 +1885,7 @@ function catchLie(f: Fight, e: Enemy, tag: Tag, bonus: number, ctx: Ctx, events:
     f.caught.push({ lie: lie.id, honest, how: 'cancel' });
     ctx.bonus += bonus;
     events.push({ t: 'lie', enemy: e.key, what: 'cancelled', name: lie.name, honest });
+    rattleCaught(f, e, events);
   } else {
     const [lie] = e.told.splice(opts.tear, 1);
     f.caught.push({ lie: lie!.id, honest, how: 'tear' });
@@ -1937,7 +1973,7 @@ function beginTurn(f: Fight, events: Event[]): void {
 
   for (const [turn, id] of f.reinforce.filter(([t]) => t === f.turn)) {
     void turn;
-    const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop });
+    const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
     f.enemies.push(e);
     events.push({ t: 'joined', enemy: e.key, name: e.name });
   }
@@ -1945,7 +1981,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   if (f.every && f.turn > 1 && f.turn % f.every[0] === 1 && f.enemies[0] && !f.enemies[0].gone) {
     const [, id, cap] = f.every;
     if (alive(f).filter((x) => x.def === id).length < cap) {
-      const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop });
+      const e = buildEnemy(id, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
       f.enemies.push(e);
       events.push({ t: 'joined', enemy: e.key, name: e.name });
     }
@@ -2211,9 +2247,11 @@ function enemyPhase(f: Fight, events: Event[]): void {
   let cornerJabs = 0;
   f.lastMoveMinutes = 0;
   f.rally = 0;
-  const lawyerWas = f.lawyerIn;
+  const lawyerWas = f.lawyerIn, meWas = { ...f.me };
   for (const e of [...alive(f)]) {
     if (f.minutesLost >= FIGHT.knockoutAt) break;
+    crackTick(f, e, events);
+    if (e.gone) continue;
     const m = shownMove(e);
     if (e.skipNext && !e.cancelled) { e.cancelled = true; e.skipNext = false; events.push({ t: 'note', text: `Mistrial: ${e.name} does nothing this turn.` }); }
     if (e.rewind) { events.push({ t: 'move', enemy: e.key, move: m.id, name: m.name, cancelled: true }); continue; }
@@ -2249,6 +2287,8 @@ function enemyPhase(f: Fight, events: Event[]): void {
     e.madeLie = null;
     e.guarded = 0;
   }
+  // What was already on you wears off by a turn; what landed just now lasts through your next turn and theirs.
+  if (f.me) { if (meWas.rattled) f.me.rattled--; if (meWas.off) f.me.off--; }
   if (lawyerWas !== null && f.lawyerIn !== null) f.lawyerIn -= 1;
   rollMoves(f, events);
 }
@@ -2278,6 +2318,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         if (f.kind === 'interrogation' && f.stance) n = Math.max(0, n + stanceOf(f.hero, f.stance).hurt); // how you sit: his words land harder or softer (data/stances.ts)
         if (f.hero === 'john' && hasFlag(f, 'punchDrunk')) n = Math.max(0, n - flagTotal(f, 'punchDrunk') * Math.floor((f.drink ?? 0) / 3));
         n = Math.max(0, n - johnTough(f)); // John's strength: used to taking a punch on the street
+        if (f.me?.rattled && !toWard) n = scale(n, FIGHT.dazedMult);
         if (f.moveHalf) n = Math.floor(n / 2);
         if (f.moveReflect && n > 0) { const back = Math.floor(n / 2); n -= back; if (back) { events.push({ t: 'note', text: `Out of order: ${e.name} takes ${back} of it himself.` }); hurt(f, e, back, events); } }
         for (let i = 0; i < (x.times ?? 1); i++) {
@@ -2309,7 +2350,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         break;
       }
       case 'stall': {
-        let n = e.statuses.flustered > 0 ? scale(x.n, FIGHT.windedMult) : x.n;
+        let n = stallOf(f, e, x.n);
         if (f.moveHalf) n = Math.floor(n / 2);
         tried += n;
         if (f.moveShield) { const sh = Math.min(f.moveShield, n); f.moveShield -= sh; n -= sh; }
@@ -2332,7 +2373,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       case 'run': e.gone = 'fled'; f.rewardLost = true; events.push({ t: 'fled', enemy: e.key }); break;
       case 'heat': f.heat += x.n; events.push({ t: 'heat', n: x.n, why: m.name }); break;
       case 'backup': {
-        const b = buildEnemy(x.enemy, f.nextKey++, { late: f.late, loop: f.loop });
+        const b = buildEnemy(x.enemy, f.nextKey++, { late: f.late, loop: f.loop, effects: f.effects });
         f.enemies.push(b);
         events.push({ t: 'joined', enemy: b.key, name: b.name });
         break;
@@ -2371,6 +2412,9 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
       }
       case 'counter': break; // it answers your Strikes while it is shown
       case 'verse': e.verse += x.n; events.push({ t: 'note', text: `${e.name} sings a verse: his punches cost ${e.verse} more.` }); break;
+      case 'rattle': if (f.me) { f.me.rattled += x.n; events.push({ t: 'onMe', s: 'rattled', turns: f.me.rattled }); } break;
+      case 'unsteady': if (f.me) { f.me.off += x.n; events.push({ t: 'onMe', s: 'off', turns: f.me.off }); } break;
+      case 'enrage': e.verse += x.n; events.push({ t: 'enraged', enemy: e.key, n: x.n, now: e.verse }); break;
       case 'rally': f.rally = (f.rally ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: every dockhand hits for ${x.n} more this turn.` }); break;
       case 'guard': break; // it blocks while it is shown
       case 'flash': f.drawLess = (f.drawLess ?? 0) + x.n; events.push({ t: 'note', text: `${m.name}: your next hand is ${x.n} card${x.n === 1 ? '' : 's'} short.` }); break;

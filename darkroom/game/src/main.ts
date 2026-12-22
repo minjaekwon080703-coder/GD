@@ -22,6 +22,7 @@ import './ui/show.css';
 import './ui/dec18.css';
 import './ui/life.css';
 import './ui/mirror.css';
+import './ui/symbols.css';
 import { startApp } from './ui/app';
 startApp();
 

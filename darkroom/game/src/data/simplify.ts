@@ -39,6 +39,8 @@ export const SIMPLE = {
   shortTutor: true,
   /** Part 5: the unlock ladder (Kessler's game; the other heroes keep their own story beats). */
   ladder: true,
+  /** Dec 22: the fuller set of fight effects (data/effects.ts), Kessler only. */
+  effects: true,
 };
 
 /** Part 5: the loop each thing first turns up on (Kessler). */

@@ -18,7 +18,7 @@ import { fightTurn } from './murmur';
 import { barkFor, caughtLine, hurtLine, murmurFor, showBark } from './barks';
 import { titleLine } from './title-line';
 import { ITEM, KEEPSAKE, NIGHT } from '../data/night';
-import { CARDS, REWARD_POOL, STARTING_DECK } from '../data/cards';
+import { CARDS, REWARD_POOL, kesslerDeck } from '../data/cards';
 import { ENCOUNTERS } from '../data/enemies';
 import { FIGHT } from '../data/tuning';
 import { resolveInst, typeIn, worksIn } from '../engine/cards';
@@ -73,6 +73,8 @@ import { installTips } from './tip';
 import { installLens } from './lens';
 import { stanceOf } from '../data/stances';
 import * as audio from './audio';
+import { moveSyms, onMe, onThem } from './fxsyms';
+import { chipRow, chips, inline, symbolHelpHtml, symScan, type Sym } from './symbols';
 import { tickGain, tickReset, tickScan } from './tick';
 import { heldBurn, syncHeld } from './held';
 import { DEFEAT_KEYS, playCrane, playDefeat, playFlashback, playReel, reelName } from './cut';
@@ -536,7 +538,8 @@ function oppHtml(s: Session, V: View): string {
     let l1 = `<span>${label(m.name)}</span>`;
     if (lie) l1 += `<b class="clue">[${lie.tag.toUpperCase()}]</b>`;
     else if (row?.minutes) l1 += `<b>[${row.minutes}]</b>`;
-    const l2 = cancelled ? (f.kind === 'interrogation' ? HE(f, 'CAUGHT  HE STAYS QUIET') : 'STOPPED') : plainWords(slipLine(base, b, row));
+    const block = m.lie ? m.lie.block + (m.lie.perGuard ?? 0) * guards(base) : null;
+    const l2 = cancelled ? (f.kind === 'interrogation' ? HE(f, 'CAUGHT  HE STAYS QUIET') : 'STOPPED') : base.effects ? `<span class="syrow">${inline(heSyms(f, moveSyms(base, m, block, row)))}</span>` : plainWords(slipLine(base, b, row));
     return { m, l1, l2, lie: !!lie, cancelled };
   };
 
@@ -565,20 +568,27 @@ function oppHtml(s: Session, V: View): string {
     const notes: [string, string][] = [];
     if (v.told.length > spots.length) notes.push(['bt', `AND <b>[${v.told.length - spots.length}]</b> MORE LIES`]);
     if (V.base.ward && e.key === base.enemies[0]!.key) notes.push([`bt${V.base.ward.down ? ' neg' : ''}`, V.base.ward.down ? 'WITNESS DOWN' : `WITNESS <b>[${V.base.ward.hp}]</b>`]);
-    if (V.lawyerIn !== null) notes.push(['bt lie', `${V.base.bolting ? 'GONE IN' : 'LAWYER IN'} <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
-    if (e.crackAt) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
-    const b = base.enemies.find((x) => x.key === e.key);
+    if (V.lawyerIn !== null && !base.effects) notes.push(['bt lie', `${V.base.bolting ? 'GONE IN' : 'LAWYER IN'} <b>[${V.lawyerIn}]</b> ${V.lawyerIn === 1 ? 'TURN' : 'TURNS'}`]);
+    if (e.crackAt && !base.effects) notes.push(['bt', `LIES CAUGHT <b>[${V.caught}]</b> OF ${e.crackAt}`]);
+    const b = base.enemies.find((x) => x.key === e.key), syms: Sym[] = [];
+    if (base.effects) { // Dec 22: Kessler's fights stamp the effects as symbols (ui/symbols.ts)
+      if (V.lawyerIn !== null) syms.push(base.bolting ? { id: 'door', n: V.lawyerIn, name: 'Gone in', bad: true, tip: `He is out the door in ${V.lawyerIn} turn${V.lawyerIn === 1 ? '' : 's'}.` } : { id: 'lawyer', n: V.lawyerIn, name: 'Lawyer in', bad: true, tip: `His lawyer walks him out in ${V.lawyerIn} turn${V.lawyerIn === 1 ? '' : 's'}.` });
+      if (e.crackAt) syms.push({ id: 'lie', n: `${V.caught}/${e.crackAt}`, name: 'Lies caught', tip: `Catch ${e.crackAt} and he breaks on the spot.` });
+      if (b && !V.over && !v.gone) syms.push(...onThem(b));
+    }
     if (b && !V.hold && !V.over) {
       for (let a = 1; a < b.seen && a < b.queue.length; a++) {
         const next = b.moves.find((x) => x.id === b.queue[a]);
         if (next) notes.push([`bt${next.lie ? ' lie' : ''}`, (a === 1 ? 'THEN ' : 'AFTER THAT ') + label(next.name)]);
       }
-      for (const st of Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]) if (b.statuses[st] > 0) notes.push(['bt neg', `${STATUS_NOTE[st]} <b>[${b.statuses[st]}]</b>`]);
-      if (b.windup) notes.push(['bt lie', 'WOUND UP']);
-      if (b.feint) notes.push(['bt lie', 'FEINTED']);
+      if (!base.effects) for (const st of Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]) if (b.statuses[st] > 0) notes.push(['bt neg', `${STATUS_NOTE[st]} <b>[${b.statuses[st]}]</b>`]);
+      if (b.windup && !base.effects) notes.push(['bt lie', 'WOUND UP']);
+      if (b.feint && !base.effects) notes.push(['bt lie', 'FEINTED']);
       if (b.owed) notes.push(['bt owed', `OWES <b>[${b.owed}]</b> ${b.owed === 1 ? 'LINE' : 'LINES'}`]);
     }
-    notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, at.notes[0] + (i % 2) * 6, at.notes[1] + i * 30, i % 2 ? -2 : 3, n[1]); });
+    h += chips(heSyms(f, syms), 'them', at.notes[0], at.notes[1] + 2, 168);
+    const under = Math.ceil(syms.length / 3) * 56; // the notes that stay words sit under the symbols
+    notes.forEach((n, i) => { h += sc(`note ${n[0]}${i % 2 ? ' e2' : ' e3'}`, at.notes[0] + (i % 2) * 6, at.notes[1] + under + i * 30, i % 2 ? -2 : 3, n[1]); });
     return h;
   }
 
@@ -595,7 +605,7 @@ function oppHtml(s: Session, V: View): string {
     h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(plainWords(`${sl.m.name}: ${sl.m.text}`)) : ''}">` +
       `<span class="who">${label(e.name)}<b>[${v.hp}]</b></span>` +
       (sl ? `<span class="does">${sl.l1}</span><span class="more">${sl.l2}</span>` : '') +
-      (marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
+      (base.effects ? (b && onThem(b).length ? `<span class="syrow on">${chipRow(onThem(b), `e${e.key}`)}</span>` : '') : marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
       (aimed ? '<span class="aimed">YOUR TARGET</span>' : '') + '</button>' +
       `<button class="ehit" data-act="target" data-key="${e.key}" aria-label="Aim at ${esc(e.name)}" style="left:${Math.round(FEET.x + p.dx - 62 * p.s)}px;top:${Math.round(FEET.y - 310 * p.s)}px;width:${Math.round(140 * p.s)}px;height:${Math.round(310 * p.s)}px"></button>`;
   });
@@ -606,15 +616,17 @@ function meHtml(s: Session): string {
   const f = s.fight, notes: [string, string, string][] = [];
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
   if (f.kind === 'street') notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
-  if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
-  if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
-  if (f.strikesThisTurn) notes.push(['bt', `STRIKES <b>[${f.strikesThisTurn}]</b>`, 'Strikes played this turn.']);
-  if (f.debt) notes.push(['bt lie', `OWE <b>[${f.debt}]</b> MIN NEXT TURN`, 'Borrowed time comes due at the start of your next turn.']);
-  if (f.evidenceTax) notes.push(['bt lie', `EVIDENCE COSTS <b>[+${f.evidenceTax}]</b>`, 'This turn only.']);
-  if (f.mouthOff) notes.push(['bt lie', `JABS HIT <b>[+${FIGHT.mouthOffMinutes}]</b>`, 'The corner boys mouthed off: their Jabs cost more this turn.']);
-  for (const id of [...new Set(f.standing.map((h) => h.from))]) notes.push(['bt', `HABIT ${label(CARDS[id]?.name ?? id)}`, CARDS[id] ? resolveInst({ uid: 0, id }).text : '']);
-  for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
-  if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
+  if (!f.effects) {
+    if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
+    if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
+    if (f.strikesThisTurn) notes.push(['bt', `STRIKES <b>[${f.strikesThisTurn}]</b>`, 'Strikes played this turn.']);
+    if (f.debt) notes.push(['bt lie', `OWE <b>[${f.debt}]</b> MIN NEXT TURN`, 'Borrowed time comes due at the start of your next turn.']);
+    if (f.evidenceTax) notes.push(['bt lie', `EVIDENCE COSTS <b>[+${f.evidenceTax}]</b>`, 'This turn only.']);
+    if (f.mouthOff) notes.push(['bt lie', `JABS HIT <b>[+${FIGHT.mouthOffMinutes}]</b>`, 'The corner boys mouthed off: their Jabs cost more this turn.']);
+    for (const id of [...new Set(f.standing.map((h) => h.from))]) notes.push(['bt', `HABIT ${label(CARDS[id]?.name ?? id)}`, CARDS[id] ? resolveInst({ uid: 0, id }).text : '']);
+    for (const g of f.ghosts) notes.push(['bt neg', `ECHO ${label(CARDS[g.id]?.name ?? g.id)}`, 'Replays for free at the start of your next turn.']);
+    if (f.marks.length) notes.push(['bt neg', 'ECHO SET', 'At the end of the turn, an Echo card picks what to replay next turn.']);
+  }
   // John: across a table, a sober man is believed and a drunk isn't.
   if (f.hero === 'john' && f.kind === 'interrogation') notes.push(johnDrunk(f) ? ['bt neg', 'LIT  NOBODY BELIEVES YOU', `Drunk Pressure deals ${FIGHT.drunkPressure} less (Believed cards don’t).`] : ['bt', 'SOBER  THEY BELIEVE YOU', `Sober Pressure deals ${FIGHT.soberPressure} more.`]);
   // Nora's Undertow stays hidden until the hymn board shows her the water line on the chapel window.
@@ -628,6 +640,7 @@ function meHtml(s: Session): string {
   }
   if (f.hero === 'nora' && f.undertow !== undefined && ui.night?.run.nora?.rooms.includes('hymns')) notes.push(['bt owed', `THE WATER <b>[${f.undertow}]</b>`, 'The Undertow. Past 30 the bay takes a card from your hand each turn; past 60 it keeps one for good at dawn.']);
   let h = notes.slice(0, 8).map((n, i) => sc(`note ${n[0]}${i % 2 ? ' e2' : ''}`, 16 + (i % 2) * 5, 172 + i * 29, i % 2 ? 2 : -2, n[1], n[2] ? ` title="${esc(n[2])}"` : '')).join('');
+  if (f.effects) h += chips(onMe(f), 'me', 18, 172 + notes.length * 29 + 8, 180);
   if (ui.burning) h += sc('e3', 498, 376, -1.5, '<span class="f-bt" style="font-size:15px">PICK THE CARD TO BURN</span>');
   if (ui.picking) {
     const up = (ui.sess?.fight.hand.length ?? 0) > 5 ? 140 : 0; // two rows of cards (round 3): the slip and its buttons sit above them
@@ -810,6 +823,7 @@ function renderFight(s: Session): void {
   put('piles', pilesHtml(s.fight));
   put('hand', handHtml(s.fight, V)).className = ui.burning || ui.picking ? 'burning' : '';
   put('amb', s.fight.ambush && s.fight.turn <= 1 && !V.over ? '<div class="amb-tag">AMBUSHED<small>THEY MOVE FIRST</small></div>' : '');
+  symScan(stage, `fight${s.no}`, settings.motion); // a new effect lands with its name
   tickReset(`fight${s.no}`); tickScan(stage, settings.motion); // the numbers move as the turn plays out, not only at its end
 }
 // The hand slides in from the envelope.
@@ -882,6 +896,7 @@ const HELP: [string, [string, string][]][] = [
     ['The notebook', '(top left) keeps everything that happened, every dice roll included. The envelope is your draw pile, the spike your discard pile.'],
     ['Skip.', 'Click anywhere to skip an animation.'],
   ]],
+  ['SYMBOLS', []], // drawn by symbolHelpHtml
   ['CONTENT NOTE', CONTENT_NOTE],
   ['CREDITS', [ // the music's license asks for this line where players can see it (art/audio/CREDITS.md has it all)
     ['Music:', '"Night on the Docks - Trumpet", "Deadly Roulette", "Bass Walker", "Spy Glass", "Fig Leaf Rag - distressed", "Night in Venice", "Hard Boiled", "Sad Trio", "As I Figure", "Covert Affair", "Vanishing", "I Knew a Guy", "Evening Fall - Piano", "Intractable", "Oppressive Gloom", "Night Vigil", "Mystery Sax", "Smoking Gun", "Lightless Dawn", "Amazing Grace 2011", "Cool Vibes", "Long Stroll", "Rains Will Fall", "Peaceful Desolation", "Dark Fog", "Dances and Dames", "Interloper", "Investigations", "Unanswered Questions" and "Volatile Reaction" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0, creativecommons.org/licenses/by/4.0/'],
@@ -890,13 +905,14 @@ const HELP: [string, [string, string][]][] = [
     ['Flashback photos:', '"Sinop Prison visitors boxes" by Dosseman, CC BY-SA 4.0; "Morgue" by P.J.L Laurens, CC BY-SA 3.0; "Park bench and street light on a fresh snowy night" by Nenad Stojkovic, CC BY 2.0; the rest public domain or no known restrictions. All via Wikimedia Commons, cropped and toned for the game.'],
     ['Paper:', 'The cash tag: "荷札 - paper tags" by karitsu, CC BY-SA 2.0. The button tabs: "Manila folder" by allispossible.org.uk, CC BY 2.0. The END TURN stamp: "Censored stamp" by Piotr VaGla Waglowski, public domain. The stance cards and THE CASE notes: "3x5 Notecard", public domain. The red header and price chips are the same folder tab, toned red. All via Wikimedia Commons; cut out, toned and stretched for the game.'],
     ['Card pictures:', CARD_ART_CREDIT],
+    ['Effect symbols:', 'from game-icons.net, CC BY 3.0, by Lorc, Delapouite and its other contributors; roughened and printed as ink for the game.'],
   ]],
 ];
 function helpHtml(): string {
   const page = HELP[ui.helpTab] ?? HELP[0]!;
-  return '<div class="pop" style="width:640px"><h3>HOW TO PLAY</h3>' +
+  return `<div class="pop" style="width:${page[0] === 'SYMBOLS' ? 1010 : 640}px"><h3>HOW TO PLAY</h3>` +
     `<div class="tabs">${HELP.map((p, i) => `<span class="btnwrap"><button class="pbtn tiny ${i === ui.helpTab ? 'on' : 'off'}" data-act="help-tab" data-n="${i}">${p[0]}</button></span>`).join('')}</div>` +
-    `<div class="body helppage">${page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
+    `<div class="body helppage">${page[0] === 'SYMBOLS' ? symbolHelpHtml() : page[1].map((l) => `<p><b>${esc(l[0])}</b> ${esc(l[1])}</p>`).join('')}</div>` +
     `<div class="foot"><span class="btnwrap"><button class="pbtn tiny" data-act="tut-again">SHOW THE TUTORIAL AGAIN</button></span><span class="what">Tutorial tips</span>${onOff('set-tips', settings.tips)}${closeButton()}</div></div>`;
 }
 
@@ -1019,6 +1035,8 @@ function titleDrift(ev: MouseEvent | null): void {
 
 /** Who is across the table: Vivian Lark is the one woman (Dec 18 playtest: her lines said HE). */
 const SHE = new Set<string>(['vivian']);
+/** A symbol's hover words, for him or for her. */
+const heSyms = (f: Fight, l: Sym[]): Sym[] => (sheIn(f) ? l.map((x) => ({ ...x, name: HE(f, x.name), tip: HE(f, x.tip) })) : l);
 const sheIn = (f: Fight): boolean => SHE.has(f.enemies[0]?.def ?? '');
 const HE = (f: Fight, w: string): string => (sheIn(f) ? w.replace(/\bHE\b/g, 'SHE').replace(/\bHIS\b/g, 'HER').replace(/\bHe\b/g, 'She').replace(/\bhe\b/g, 'she').replace(/\bHis\b/g, 'Her').replace(/\bhis\b/g, 'her').replace(/\bhim\b/g, 'her') : w);
 const HEADLINE: Record<Outcome, [string, boolean]> = {
@@ -1584,6 +1602,9 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
       moveEnd = t0 + a.ms;
       last = Math.max(last, impact);
     } else if (ev.t === 'wound') at(Math.max(impact, cursor) + 200, () => kstamp('WOUND', 'word', 1));
+    // Dec 22: effects that land on you, and Edge or Cracking on them, say so as they land
+    else if (ev.t === 'onMe') at(Math.max(impact, cursor) + 260, () => kstamp(ev.s === 'rattled' ? 'RATTLED' : 'OFF BALANCE', 'word', 2));
+    else if (ev.t === 'enraged') { const [x, y] = stampAt(f, ev.enemy); at(Math.max(impact, landAt) + 200, () => stamp(x, y - 50, `EDGE +${ev.n}`, 'word')); }
     else if (ev.t === 'locked') at(Math.max(last, cursor), () => kstamp('HELD DOWN', 'word grey'));
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
     else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
@@ -2279,8 +2300,8 @@ function onClick(ev: MouseEvent): void {
     case 'dev-up': dev.addUp = n === 1; break;
     case 'dev-add': dev.deck.push({ id: el.dataset.id!, ...(dev.addUp && CARDS[el.dataset.id!]?.canUpgrade !== false ? { up: true } : {}) }); break;
     case 'dev-drop': { const i = dev.deck.map((c) => c.id).lastIndexOf(el.dataset.id!); if (i >= 0) dev.deck.splice(i, 1); break; }
-    case 'dev-reset': dev.deck = STARTING_DECK.map((id) => ({ id })); break;
-    case 'dev-art': dev.deck = REWARD_POOL.filter((c) => cardView({ uid: 0, id: c.id }, null).art).map((c) => ({ id: c.id })).concat(STARTING_DECK.map((id) => ({ id }))); break;
+    case 'dev-reset': dev.deck = kesslerDeck().map((id) => ({ id })); break;
+    case 'dev-art': dev.deck = REWARD_POOL.filter((c) => cardView({ uid: 0, id: c.id }, null).art).map((c) => ({ id: c.id })).concat(kesslerDeck().map((id) => ({ id }))); break;
     // settings
     case 'set-nerve': settings.nerve = n; saveSettings(); break;
     case 'set-draw': settings.draw = n; saveSettings(); break;

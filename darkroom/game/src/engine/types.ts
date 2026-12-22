@@ -164,6 +164,7 @@ export type Effect =
   | { k: 'draw'; n: N; per?: { c: Counter; n: N; every?: number; cap?: number } }
   | { k: 'drawEvidence'; n: N; shownTag?: boolean }
   | { k: 'status'; s: Status; n: N; all?: boolean }
+  | { k: 'crack'; n: N; all?: boolean } // Cracking (Dec 22): hurts by itself at the start of his move, then drops by 1
   | { k: 'edge'; n: N; per?: { c: Counter; n: N; every?: number } }
   | { k: 'discountNext'; n: N } // the next card you play this turn costs n less
   | { k: 'extraStrike'; n: N } // counts as n more Strikes played this turn (for Strike chains)
@@ -400,6 +401,9 @@ export type MoveFx =
   | { k: 'word'; n: number } // Kessler turns it round on Ray: Word +n
   | { k: 'flash'; n: number } // Shutterbug's flashbulb: your next hand is n cards short
   | { k: 'burnDraw'; n: number } // the Torch: the top n cards of your draw pile burn for this fight
+  | { k: 'rattle'; n: number } // Dec 22, on Kessler: hits and Stalls cost him half again for n turns
+  | { k: 'unsteady'; n: number } // Dec 22, on Kessler: his cards hit a quarter softer for n turns
+  | { k: 'enrage'; n: number } // Dec 22: he gains Edge (every hit and Stall costs n more, all fight)
   | { k: 'frisk' }; // Vice sergeant: takes one card from your next hand until you hurt him hard in one turn
 
 export interface LieDef { id: string; tag: Tag; block: number; perGuard?: number }
@@ -452,6 +456,8 @@ export interface Enemy {
   history: string[];
   used: Record<string, number>;
   statuses: Record<Status, number>;
+  /** Cracking (Dec 22): what he loses at the start of his next move. */
+  cracking?: number;
   told: ToldLie[];
   traits: Trait[];
   usualTag: Tag | null;
@@ -461,7 +467,7 @@ export interface Enemy {
   feint: boolean;
   /** The shown move won't happen this turn. */
   cancelled: boolean;
-  /** Minutes added to every punch (the Choirboy's verses). */
+  /** His Edge: minutes added to every punch (the Choirboy's verses) and Stall (enrage). */
   verse: number;
   /** The shown move was turned into a lie with this tag. */
   madeLie: Tag | null;
@@ -562,6 +568,9 @@ export interface Fight {
   /** The next card played this turn costs this much less (Get mean). */
   discount?: number;
   cool: number;
+  /** Dec 22, Kessler: the fuller set of effects is on (data/effects.ts), and the turns of each on him. */
+  effects?: boolean;
+  me?: { rattled: number; off: number };
 
   hand: CardInst[];
   draw: CardInst[];
@@ -801,6 +810,9 @@ export type Event =
   | { t: 'beaten'; enemy: number; cracked?: boolean }
   | { t: 'calm'; n: number; total: number }
   | { t: 'status'; enemy: number; s: Status; turns: number }
+  | { t: 'crack'; enemy: number; now: number } // Cracking on him changed
+  | { t: 'onMe'; s: 'rattled' | 'off'; turns: number } // an effect landed on Kessler
+  | { t: 'enraged'; enemy: number; n: number; now: number } // he gained Edge
   | { t: 'buff'; what: 'edge' | 'cool' | 'nerve'; n: number }
   | { t: 'lost'; n: number; prevented: number; why: string; enemy?: number }
   | { t: 'wound'; why: string }
