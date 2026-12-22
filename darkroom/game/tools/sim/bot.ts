@@ -5,7 +5,7 @@
 
 import { CARDS, COMBO_CARDS, RETIRED, REWARD_POOL, SPIRE_CARDS, kesslerDeck } from '../../src/data/cards';
 import { ENCOUNTERS } from '../../src/data/enemies';
-import { alive, faceInst, fightResult, incoming, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
+import { alive, faceInst, fightResult, incoming, owedWorth, startFight, stepFight, whyNot, type FightResult } from '../../src/engine/fight';
 import { RAY_REWARDS, RAY_STARTING_DECK } from '../../src/data/ray';
 import { NORA_REWARDS, NORA_STARTING_DECK } from '../../src/data/nora';
 import { FIGHT } from '../../src/data/tuning';
@@ -28,14 +28,16 @@ function score(f: Fight): number {
   // Cracking is damage on its way: n + (n - 1) + ... as long as he lasts.
   const cracking = foes.reduce((s, e) => s + Math.min(e.hp, (e.cracking ?? 0) * ((e.cracking ?? 0) + 1) / 2) * 0.8, 0);
   // Nora's Owed marks are damage in the bank (Blackmail calls them in at about 4 a mark); Undertow costs her later.
-  const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + (e.owed ?? 0), 0) * 3 - (f.undertow ?? 0) * 0.3 : 0;
+  const owed = f.hero === 'nora' ? foes.reduce((s, e) => s + Math.min(Math.max(0, e.hp), (e.owed ?? 0) * (owedWorth(f) || 3)), 0) * (FIGHT.owedWorth ? 0.9 : 1) - (f.undertow ?? 0) * 0.3 : 0;
+  // Ray's Chain is half a point on every hit to come.
+  const chain = f.hero === 'ray' && FIGHT.chainSwitch ? Math.min(20, f.chain ?? 0) * 2 : 0;
   // John: a blackout costs half an hour after, so stay under 10; in the street being drunk is half again the damage every turn to come.
   const dr = f.drink ?? 0, drunk = f.hero === 'john' ? -Math.max(0, dr - 8) * 6 + (f.kind === 'street' ? (dr >= 5 ? 5 : dr) : dr >= 5 ? -4 : 0) : 0;
   // Pruitt: an open line's steps are damage waiting for a Question (about 3 a step); a set Objection is a shield waiting.
   const line = f.hero === 'pruitt' ? (f.line?.open ? 2 + f.line.steps * 2.5 : 0) + (f.set?.length ?? 0) * 4 : 0;
   // ... and the Calm he won't need this turn is partly there the next.
   const spare = f.hero === 'pruitt' && f.kind === 'street' ? Math.min(20, Math.max(0, f.calm - incoming(f).reduce((s, r) => s + r.minutes, 0))) * FIGHT.calmKept * 0.8 : 0;
-  return -hpLeft * 1.0 - lost * 1.3 + lasting + cracking + owed + drunk + line + spare + f.hand.length * 0.5;
+  return -hpLeft * 1.0 - lost * 1.3 + lasting + cracking + owed + drunk + line + spare + chain + f.hand.length * 0.5;
 }
 
 export function candidates(f: Fight): FightAction[] {

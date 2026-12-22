@@ -69,7 +69,13 @@ export const FIGHT = {
   objectionsSet: 2, // Objections set at once (3 with Counsel's table)
   objectionsTable: 3,
   // Each hero's strength, the other side of their weakness (playtest round 3, DRAFT numbers)
-  rayStreet: 2, // Ray: his street-side Strikes deal this much more in street fights
+  rayStreet: 0, // Ray: his street-side Strikes deal this much more in street fights (2 until Dec 22, when Chain by changing sides took its place)
+  owedWorth: 3, // Dec 22, Nora's build: an Owed mark is worth this much of the health they have left; when the marks cover it, they fold (0 = off)
+  chainSwitch: true as boolean, // Dec 22, Ray's build: Chain grows by changing sides (off: by Strikes, as before)
+  chainPer: 3 as number, // ... every this much Chain is 1 more damage on each hit
+  flash: 3, // ... and a side that doesn't work here prevents (street) or deals (table) this much
+  highTideHp: 1.8, highTideNerve: 2, // High tide (Nora, once a run): a man this much tougher, ten cards a turn, this much more Nerve
+  lessonHit: 9, // His father's lesson (Ray, once a run): minutes for a side played twice or a turn without a switch
   hearingTurns: 8, // Dec 22, The hearing (Pruitt, once a run): damage does nothing, last this many turns
   lostNightHp: 0.55, // Dec 22, The lost night (John, once a run): the share of his health the man still has ...
   lostNightEdge: 3, // ... and how much harder each of his hits lands

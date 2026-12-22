@@ -499,7 +499,11 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
         ['close', 'CLOSE THE DRAWER', 'Leave the key where it is. Take what he told you instead.'],
       ] };
     case 'nora-stranger': {
-      const cash = n.cash >= 10;
+      const cash = n.cash >= 10, lay = canLayLow(n) ? [['lay', 'LAY LOW IN THE BOOTH', `-${NIGHT.boothHeat} Heat. It takes ${NIGHT.stopMinutes} minutes.`] as [string, string, string]] : [];
+      // the trade is done (or she holds the press card already): only the booth is left
+      if (n.nora!.stranger || n.keepsakes.includes('press-card') || (n.run.unlocked ?? []).includes('press-card')) return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
+        [N, 'The phone booth. It doesn’t ring. Nobody calls me. But the door shuts, and the light in it is out.'],
+      ], picks: [...lay, ['no', 'WALK ON', 'Leave it.']] };
       return { head: 'THE TELEPHONE BOOTH', print: 'phone', lines: [
         [N, 'The booth’s door is folded open. A man in it with the receiver against his chest, as if he’s been waiting for me to pass.'],
         ['The stranger', 'Miss Malone. I’ve something of your brother’s. It isn’t free.'],
@@ -508,7 +512,7 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
         ['card', 'A CARD FROM YOUR DECK', 'He picks one, sight unseen, and keeps it. You get the press card.'],
         ...(cash ? [['cash', 'TEN DOLLARS', 'Out of your purse. You get the press card.'] as [string, string, string]] : []),
         ['heat', 'LET HIM TALK ABOUT YOU', '+2 Heat: he’ll tell the wrong people where you are. You get the press card.'],
-        ['no', 'NO', 'Walk on.'],
+        ...lay, ['no', 'NO', 'Walk on.'],
       ] };
     }
     // ---- John Doe (Script - John Doe) ----
@@ -577,6 +581,13 @@ function sceneOf(n: Night, k: SceneKind, at: 'scene' | 'steps' | undefined, u?: 
         ['let', 'LET HIM FINISH HIS DRINK', 'Walk on.'],
       ] };
     }
+    case 'ray-phone':
+      return { head: 'THE POLICE CALL BOX', print: 'phone', lines: [
+        [N, 'The box on the corner. The desk is one crank away. So is anyone who wants to know where I am.'],
+      ], picks: [
+        ['desk', 'CALL THE DESK', n.run.loop >= 2 ? 'They tell you where Kessler is headed.' : 'Ask what the night looks like.'],
+        ['lay', 'LAY LOW BEHIND IT', `-${NIGHT.boothHeat} Heat. It takes ${NIGHT.stopMinutes} minutes.`],
+      ] };
     case 'pruitt-phone': {
       const picks: [string, string, string][] = [];
       if (n.cash >= PRUITT.strangerCash) picks.push(['cash', 'FIVE DOLLARS', 'The stranger leaves a steno pencil on the shelf.']);

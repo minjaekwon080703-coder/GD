@@ -24,14 +24,14 @@ export const DOSSIER: Record<Hero['id'], { good: string; bad: string; plays: str
     plays: 'Photograph cards. Matches pay for them. Develop prints in his own darkroom.',
   },
   ray: {
-    good: 'The street. His street side hits 2 harder in a street fight.',
-    bad: 'The badge. Show it and suspects clam up; every badge flashed tonight makes the next one harder.',
-    plays: 'Every card has two sides, badge and street. Pick one when you play it. Strikes chain.',
+    good: 'Never stopping. Badge, street, badge: every change of sides makes the next hit harder.',
+    bad: 'Being hit. It cuts his Chain in half. And suspects clam up when they see the badge.',
+    plays: 'Every card has two sides, badge and street. Play the other side from the last one to build Chain, and never the same side twice.',
   },
   nora: {
-    good: 'Money. She keeps the books, so stops charge her a quarter less.',
+    good: 'Waiting. Once somebody owes more than he has left, he folds, whatever he is hiding behind.',
     bad: 'One Wound landing wipes every Owed mark she has written.',
-    plays: 'Mark what people owe, then call it in. Cards that sink go to the bay. Dewey is one stop ahead.',
+    plays: 'Slow debt. Mark what people owe and stay on your feet, or call it in early. Stops charge her a quarter less.',
   },
   john: {
     good: 'Ending it fast. Drunk, everything he does lands half again as hard.',

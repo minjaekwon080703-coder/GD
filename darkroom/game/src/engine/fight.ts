@@ -14,7 +14,7 @@ import { resolve, resolveInst, typeIn, worksIn } from './cards';
 import { buildEnemy, fillQueue, moveOf, shownMove, whenApplies, type Hour } from './enemies';
 import { nextInt, shuffle, type Rng } from './rng';
 import type {
-  CardInst, CardType, Cond, Counter, Effect, Enemy, Event, Face, Fight, FightAction, FightKind, Flag, Ghost, Hero, Move,
+  CardDef, CardInst, CardType, Cond, Counter, Effect, Enemy, Event, Face, Fight, FightAction, FightKind, Flag, Ghost, Hero, Move,
   Outcome, Played, Step, Tag, Trigger,
 } from './types';
 
@@ -25,7 +25,13 @@ export interface FightSetup {
   /** Dec 19: the once-a-run fight "in negative" (Kessler): hits give Calm and Calm hits. */
   negative?: boolean;
   /** Dec 22: The hearing (Pruitt) and The lost night (John), once a run each. */
-  special?: 'hearing' | 'lostNight';
+  special?: 'hearing' | 'lostNight' | 'highTide' | 'lesson';
+  /** Nora, High tide: the cards the bay had kept, back in her first hand. */
+  tideCards?: string[];
+  /** Nora, loop 1: the bay doesn't take cards yet. */
+  noBay?: boolean;
+  /** Ray, loop 1: badges don't clam anyone up or spread the word yet. */
+  noWord?: boolean;
   deck: CardInst[];
   rng: Rng;
   /** Minutes on the clock before 6:00. */
@@ -195,7 +201,8 @@ export function startFight(s: FightSetup): Step<Fight> {
   if (s.hero === 'ray') {
     f.hero = 'ray'; f.chain = f.keepsakes.includes('taped-knuckles') ? 1 : 0; f.chainWas = 0; f.word = 0; f.wordStart = s.word ?? 0;
     f.trail = s.trail ?? 0; f.kesslerHurt = [...(s.kesslerHurt ?? [])]; f.loyaltyTier = s.loyaltyTier ?? 1;
-    f.badgeFight = 0; f.streetFight = 0; f.badgeTurn = 0; f.streetTurn = 0; f.turnBack = [];
+    f.badgeFight = 0; f.streetFight = 0; f.badgeTurn = 0; f.streetTurn = 0; f.turnBack = []; f.switchTurn = 0;
+    if (s.noWord) f.noWord = true;
     if (s.medal && f.keepsakes.includes('st-michael')) f.medal = true;
     // His cards start the fight showing the side for this kind of fight: the street side on the street, the badge across a table.
     for (const c of f.draw) if (CARDS[c.id]?.twin) c.showing = enc.kind === 'street' ? 's' : 'b';
@@ -214,6 +221,7 @@ export function startFight(s: FightSetup): Step<Fight> {
     f.hero = 'nora'; f.undertow = s.undertow ?? 0; f.undertowStart = f.undertow; f.under = []; f.pressBack = [];
     f.bayAt = f.keepsakes.includes('tide-chart') ? FIGHT.bayAtChart : FIGHT.bayAt;
     f.sightings = s.sightings ?? 0; f.blackmailFight = 0; f.entryMore = 0;
+    if (s.noBay) f.noBay = true;
     for (const e of f.enemies) {
       // Old debts: the books remember who she broke in an earlier loop.
       const owed = (s.debts?.[e.def] ?? 0);
@@ -279,6 +287,17 @@ export function startFight(s: FightSetup): Step<Fight> {
     for (const e of f.enemies) { e.hp = Math.ceil(e.hp * FIGHT.lostNightHp); e.verse += FIGHT.lostNightEdge; }
     events.push({ t: 'note', text: `The lost night: ${f.enemies[0]!.name} is already hurt, and hits ${FIGHT.lostNightEdge} harder for it.` });
   }
+  if (s.special === 'highTide') {
+    f.highTide = true;
+    for (const e of f.enemies) { e.maxHp = Math.ceil(e.maxHp * FIGHT.highTideHp); e.hp = e.maxHp; }
+    f.maxNerve += FIGHT.highTideNerve; f.drawPerTurn = FIGHT.handLimit;
+    for (const id of s.tideCards ?? []) if (f.hand.length < FIGHT.handLimit) f.hand.push({ uid: f.nextUid++, id, temp: true, free: true });
+    events.push({ t: 'note', text: `High tide: ten cards every turn and ${FIGHT.highTideNerve} more Nerve. Whatever is still in your hand when the turn ends, the bay keeps for the fight.` });
+  }
+  if (s.special === 'lesson') {
+    f.lesson = true;
+    events.push({ t: 'note', text: `His father\u2019s lesson: Shaw only hits when you play the same side twice, or let a turn go by without changing sides. ${FIGHT.lessonHit} minutes each time.` });
+  }
   if (f.negative) events.push({ t: 'note', text: 'In negative: everything is the other way round. Cards that hit give you Calm. Calm cards hit him.' });
   rollMoves(f, events);
   for (const id of s.extraHand ?? []) f.hand.push({ uid: f.nextUid++, id, temp: true });
@@ -336,6 +355,7 @@ function counter(f: Fight, c: Counter, ctx?: Ctx): number {
     case 'badgeTurn': return f.badgeTurn ?? 0;
     case 'streetTurn': return f.streetTurn ?? 0;
     case 'preventedTurn': return f.calm;
+    case 'switchTurn': return f.switchTurn ?? 0;
     case 'enemies': return alive(f).length;
     case 'owed': { const e = ctx?.target && !ctx.target.gone ? ctx.target : alive(f)[0]; return e?.owed ?? 0; }
     case 'undertow': return f.undertow ?? 0;
@@ -550,7 +570,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (c.locked) return "Held down: can't be played this turn";
   if (r.def.type === 'wound') return hasFlag(f, 'scarTissue') && f.kind === 'street' ? null : "A Wound can't be played";
   if (f.table && r.def.side === 'street' && r.def.type !== 'doubt') return guards(f) ? (cardCostOk(f, c) ? null : 'Not enough Nerve') : 'No bodyguard left to hit';
-  if (!worksIn(r.def, f.kind)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
+  if (!worksIn(r.def, f.kind) && !flashes(f, r.def)) return r.def.type === 'doubt' ? "A Doubt can't be played" : `Doesn't work in ${f.kind === 'street' ? 'a street fight' : 'an interrogation'}`;
   if (hasRelic(f, 'padlock') && fromHand(f).length >= RELIC_N.padlock) return `The padlock: ${RELIC_N.padlock} cards a turn`;
   const cost = cardCost(f, c);
   if (cost !== 'X' && cost > f.nerve) return 'Not enough Nerve';
@@ -562,7 +582,7 @@ export function whyNot(f: Fight, c0: CardInst, face?: Face): string | null {
   if (r.def.type === 'objection' && (f.set?.length ?? 0) >= objectionsMax(f)) return `${objectionsMax(f)} Objections set already`;
   if (r.fx.some((e) => e.k === 'withdraw') && !f.set?.length) return 'No Objection set to take back';
   if (r.fx.some((e) => e.k === 'reopen') && (f.rephrased || !f.lineWas || f.line?.open)) return f.rephrased ? 'Once a fight' : f.line?.open ? 'A line is open' : 'No broken line to reopen';
-  if (r.fx.some((e) => e.k === 'slip' || e.k === 'uniformIn') && (f.boss || !!f.hearing || f.encounter === 'shaw' || f.encounter === 'choirboy')) return 'Not against him';
+  if (r.fx.some((e) => e.k === 'slip' || e.k === 'uniformIn') && (f.boss || !!f.hearing || !!f.highTide || !!f.lesson || f.encounter === 'shaw' || f.encounter === 'choirboy')) return 'Not against him';
   const mem = r.fx.find((e) => e.k === 'memory');
   if (mem && mem.k === 'memory') {
     const ok = alive(f).some((e) => shownLie(f, e)?.id === mem.lie || e.told.some((t) => t.id === mem.lie));
@@ -1021,7 +1041,9 @@ interface Ctx {
 
 function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t: 'play' }>, events: Event[]): void {
   // Ray's cards: play the side asked for (or the side that's up). The pitch pipe plays both, for one cost.
-  const both = action.face === 'both' && f.hero !== 'john';
+  const court = f.hero === 'ray' && !!f.bothNext && !!CARDS[card.id]?.twin && CARDS[card.id]!.type !== 'habit' && !CARDS[card.id]!.blank && !CARDS[CARDS[card.id]!.twin!]!.blank;
+  if (court) f.bothNext = false;
+  const both = (action.face === 'both' || court) && f.hero !== 'john';
   let face: Face | undefined = both ? 'b' : (action.face as Face | undefined);
   if (f.hero === 'john') {
     // John doesn't pick a side: Drink does. Lucid: once a turn, the first card reads sober.
@@ -1106,11 +1128,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
   }
   const turned = !!card.turned;
   const sides = both ? [pc, faceInst(card, 's')].filter((c) => !whyNot({ ...f, nerve: 99 }, c)) : [pc];
-  if (both) { f.usedKeepsakes.push('pitch-pipe'); events.push({ t: 'keepsake', id: 'pitch-pipe' }); }
+  if (court) events.push({ t: 'note', text: `Night court: both sides of ${r.def.name}.` });
+  else if (both) { f.usedKeepsakes.push('pitch-pipe'); events.push({ t: 'keepsake', id: 'pitch-pipe' }); }
   let type: CardType = 'calm';
   for (const side of sides) {
     const rs = resolveInst(side);
-    type = typeIn(rs.def, f.table && rs.def.side === 'street' ? 'street' : f.kind);
+    const flash = flashes(f, rs.def);
+    type = flash ? (f.kind === 'street' ? 'calm' : 'pressure') : typeIn(rs.def, f.table && rs.def.side === 'street' ? 'street' : f.kind);
     const firstFromHand = !f.played.some((p) => p.fromHand);
     const matchbox = isHit(type) && hasRelic(f, 'matchbox') && relicTick(f, 'matchbox', RELIC_N.matchbox);
     if (matchbox) ding('matchbox', events);
@@ -1129,12 +1153,13 @@ function playFromHand(f: Fight, card: CardInst, action: Extract<FightAction, { t
     const want = f.echoNextOfType.indexOf(type);
     if (want >= 0) { f.echoNextOfType.splice(want, 1); queueGhost(f, ghost, events); }
 
-    if (f.hero === 'ray' && rs.def.face) raySide(f, rs.def.face, rs.def, target, events);
+    if (f.hero === 'ray' && rs.def.face) { sideStep(f, rs.def.face, !!rs.def.anySide, events); raySide(f, rs.def.face, rs.def, target, events); }
     const solar = card.finish === 'solar' && f.minutesLost >= FIGHT.solarizedAfter;
     const swapFx = f.swapped?.includes(card.uid) ? swapNumbers(card, rs.def.face!) : undefined;
     const believed = !!rs.kw.believed || (f.hero === 'john' && !!f.believeNext);
     if (f.hero === 'john') f.believeNext = false;
-    const ctx = (ghost: boolean, depth: number): Ctx => ({ ...(matchbox && !ghost ? { matchbox } : {}), card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: ghost ? 0 : boost + bullet + ledger + spike, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}) });
+    const ctx = (ghost: boolean, depth: number): Ctx => ({ ...(matchbox && !ghost ? { matchbox } : {}), card: { id: side.id, up: rs.up, uid: card.uid }, type, dirty: !ghost && !!rs.def.dirty, ghost, x, target: ghost ? tableTarget(f, side, enemyByKey(f, action.target)) : target, strikesBefore: f.strikesThisTurn, bonus: ghost ? 0 : boost + bullet + ledger + spike, mode: action.mode, picks: ghost ? [] : action.picks ?? [], depth, solar: solar && f.hero !== 'john', held, face: rs.def.face, turned, believed, ...(swapFx ? { fx: swapFx } : {}), ...(flash ? { fx: [f.kind === 'street' ? { k: 'calm', n: FIGHT.flash } : { k: 'dmg', n: FIGHT.flash }] as Effect[] } : {}) });
+    if (flash) events.push({ t: 'flash', face: rs.def.face!, n: FIGHT.flash });
     runCard(f, ctx(false, 0), events);
     if (dbl && type !== 'habit' && f.doubleNext && !f.outcome) {
       f.doubleNext--;
@@ -1230,7 +1255,7 @@ function raySide(f: Fight, face: Face, def: { noWord?: boolean; noClam?: boolean
   }
   f.badgeFight = (f.badgeFight ?? 0) + 1; f.badgeTurn = (f.badgeTurn ?? 0) + 1;
   if (hasFlag(f, 'chainOnBadge') && f.badgeTurn === 1) addChain(f, 1, events);
-  if (f.kind !== 'interrogation' || def.noClam) return;
+  if (f.kind !== 'interrogation' || def.noClam || f.noWord) return;
   // Flash it: the badge he shouldn't carry. Once a fight the tin works and nobody talks about it.
   if (f.keepsakes.includes('badge') && !f.usedKeepsakes.includes('badge')) {
     f.usedKeepsakes.push('badge');
@@ -1259,6 +1284,35 @@ function swapNumbers(card: CardInst, face: Face): Effect[] {
   });
 }
 
+/** Dec 22, Ray's build: a side that doesn't work in this kind of fight can still be shown to keep the two-step going. On the
+ *  street it prevents FIGHT.flash minutes, across a table it deals that much. */
+export const flashes = (f: Fight, d: CardDef): boolean => FIGHT.chainSwitch && f.hero === 'ray' && !!d.twin && !d.blank && !worksIn(d, f.kind) && !(f.table && d.side === 'street');
+/** The two-step: playing the other side from the card before adds 1 Chain and sets off whatever waits for a switch. */
+function sideStep(f: Fight, face: Face, any: boolean, events: Event[]): void {
+  if (!FIGHT.chainSwitch) return;
+  const was = f.lastSide;
+  f.switched = !!was && (any || was === 'any' || was !== face);
+  f.lastSide = any ? 'any' : face;
+  if (f.switched) {
+    f.switchTurn = (f.switchTurn ?? 0) + 1;
+    events.push({ t: 'switch', to: face });
+    addChain(f, 1, events);
+    fire(f, 'switch', events);
+    if (f.switchTurn === 1) fire(f, 'switch1', events);
+    if (f.switchTurn === 3) fire(f, 'switch3', events);
+    for (const c of [...f.discard]) if (CARDS[c.id]?.kw?.follows && !(f.returned?.[c.uid])) returnToHand(f, c, events);
+  } else if (was) shawHits(f, 'The same side twice', events);
+}
+/** His father's lesson: Shaw's stick, for a side played twice or a turn without a switch. Calm stops it. */
+function shawHits(f: Fight, why: string, events: Event[]): void {
+  const him = f.lesson ? alive(f)[0] : undefined;
+  if (!him) return;
+  const stop = Math.min(f.calm, FIGHT.lessonHit);
+  f.calm -= stop;
+  lose(f, FIGHT.lessonHit - stop, stop, why, events, him.key);
+  if (stop < FIGHT.lessonHit) breakChain(f, why, events);
+}
+
 function addChain(f: Fight, n: number, events: Event[]): void {
   if (f.hero !== 'ray' || n <= 0) return;
   const was = f.chain ?? 0;
@@ -1268,8 +1322,10 @@ function addChain(f: Fight, n: number, events: Event[]): void {
 }
 function breakChain(f: Fight, why: string, events: Event[]): void {
   if (f.hero !== 'ray' || !f.chain) return;
-  f.chainWas = f.chain; f.chain = 0;
-  events.push({ t: 'chain', n: 0, broke: true }, { t: 'note', text: `Chain broken: ${why}.` });
+  f.chainWas = f.chain;
+  // Dec 22: a hit halves it (Roadwork: only 1 comes off).
+  f.chain = !FIGHT.chainSwitch ? 0 : hasFlag(f, 'idleKeep') ? f.chain - 1 : Math.floor(f.chain / 2);
+  events.push({ t: 'chain', n: f.chain, broke: true }, { t: 'note', text: FIGHT.chainSwitch ? `${why}: Chain drops from ${f.chainWas} to ${f.chain}.` : `Chain broken: ${why}.` });
   fire(f, 'chainBreak', events);
 }
 
@@ -1334,6 +1390,27 @@ function oweMarks(f: Fight, e: Enemy, n: number, events: Event[]): void {
   if (n <= 0 || e.gone) return;
   e.owed = (e.owed ?? 0) + n;
   events.push({ t: 'owed', enemy: e.key, n: e.owed });
+  if (hasFlag(f, 'veil')) { const v = flagTotal(f, 'veil'); f.calm += v; events.push({ t: 'calm', n: v, total: f.calm }); }
+}
+/** Dec 22, Nora's build: what one mark is worth against the health they have left (Judgement: 1 more). */
+export const owedWorth = (f: Fight): number => (f.hero === 'nora' && FIGHT.owedWorth ? FIGHT.owedWorth + flagTotal(f, 'judgement') : 0);
+/** Do his marks cover what he has left? */
+export const covered = (f: Fight, e: Enemy): boolean => !e.gone && !!e.owed && owedWorth(f) > 0 && e.owed * owedWorth(f) >= e.hp;
+/** Slow debt: when their turn is over, whoever owes more than he has left folds, past lies and Guard. A boss drops into his second phase the first time. */
+function foldDebts(f: Fight, events: Event[]): void {
+  if (f.minutesLost >= FIGHT.knockoutAt) return;
+  for (const e of alive(f)) {
+    if (!covered(f, e)) continue;
+    const half = Math.floor(e.maxHp / 2);
+    if (FIGHT.phases && ENEMIES[e.def]?.phase2 && !e.phased && e.hp > 0) {
+      e.owed = 0; e.hp = Math.min(e.hp, half);
+      events.push({ t: 'fold', enemy: e.key, half: true }, { t: 'owed', enemy: e.key, n: 0 }, { t: 'note', text: `${e.name} can’t cover what is owed. ${ENEMIES[e.def]?.she ? 'She' : 'He'} pays with half of everything and goes on.` });
+      secondPhase(f, e, events);
+      continue;
+    }
+    events.push({ t: 'fold', enemy: e.key }, { t: 'note', text: `${e.name} owes ${e.owed! * owedWorth(f)} and has ${e.hp} left. ${ENEMIES[e.def]?.she ? 'She' : 'He'} folds.` });
+    beat(f, e, events);
+  }
 }
 /** Call in: n damage per Owed mark (+plus once), as a Strike on the street and Pressure across the table; then the marks go. */
 function callIn(f: Fight, t: Enemy, perMark: number, plus: number, ctx: Ctx, events: Event[], keep?: number | 'all', cash?: number): void {
@@ -1358,6 +1435,7 @@ function addUndertow(f: Fight, n: number, events: Event[]): void {
 /** A hit that wounds her settles the account: that opponent's Owed marks are wiped. */
 function settleAccount(f: Fight, e: Enemy | undefined, events: Event[]): void {
   if (f.hero !== 'nora' || !e || !e.owed) return;
+  if ((f.frozen ?? 0) >= f.turn) { events.push({ t: 'note', text: 'The account is frozen: the marks stay.' }); return; }
   let left = 0;
   if (f.keepsakes.includes('hatpin') && !f.usedKeepsakes.includes('hatpin')) { f.usedKeepsakes.push('hatpin'); left = Math.ceil(e.owed / 2); events.push({ t: 'keepsake', id: 'hatpin' }); }
   if (hasFlag(f, 'owedFloor')) left = Math.max(left, Math.min(e.owed, 2));
@@ -1371,7 +1449,7 @@ function bayTakes(f: Fight, events: Event[]): void {
   // The fake press card: the first thing the bay took comes back.
   for (const c of f.pressBack ?? []) { f.hand.push(c); events.push({ t: 'bay', uid: c.uid, back: true }); }
   if (f.pressBack) f.pressBack = [];
-  if ((f.undertow ?? 0) < (f.bayAt ?? FIGHT.bayAt) || !f.hand.length) return;
+  if (f.noBay || f.highTide || (f.undertow ?? 0) < (f.bayAt ?? FIGHT.bayAt) || !f.hand.length) return;
   if (hasFlag(f, 'stillWater') && f.bayTurn === f.turn - 1) return;
   // Dewey across the table: the water is slower (it takes a card every second turn).
   if (f.bayTurn === f.turn - 1 && alive(f).some((e) => e.def === 'dewey')) return;
@@ -1436,7 +1514,7 @@ function runCard(f: Fight, ctx: Ctx, events: Event[]): void {
       f.calm -= stop;
       lose(f, n - stop, stop, 'Counterpunch', events, e.key);
     }
-    addChain(f, 1, events);
+    if (!FIGHT.chainSwitch) addChain(f, 1, events);
     if (ctx.strikesBefore === 0 && f.firstStrikeBonus) { ctx.bonus += f.firstStrikeBonus; f.firstStrikeBonus = 0; }
     if (f.strikeBoost) { ctx.bonus += f.strikeBoost; f.strikeBoost = 0; } // Bottoms up
     fire(f, 'strike', events);
@@ -1453,6 +1531,7 @@ function test(f: Fight, cond: Cond, ctx: Ctx): boolean {
   if ('targetHas' in cond) return !!e && e.statuses[cond.targetHas] > 0;
   if ('clammed' in cond) return !!e?.clammed;
   if ('turned' in cond) return !!ctx.turned;
+  if ('switched' in cond) return !!f.switched;
   if ('kind' in cond) return f.kind === cond.kind;
   if ('kesslerHurt' in cond) return !!e && !!f.kesslerHurt?.includes(e.def);
   if ('below' in cond) return counter(f, cond.below[0], ctx) < cond.below[1];
@@ -1633,7 +1712,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
       }
       // ---- Nora ----
       case 'owe': {
-        const n = num(e.n) + (e.per ? Math.min(e.per.cap ?? 99, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0);
+        const n = num(e.n) * (e.times === 'X' ? ctx.x : 1) + (e.per ? Math.min(e.per.cap ?? 99, num(e.per.n) * Math.floor(counter(f, e.per.c, ctx) / (e.per.every ?? 1))) : 0);
         const entry = !!resolve(ctx.card.id).def.kw?.entry && !ctx.ghost;
         let more = entry && n > 0 ? f.entryMore ?? 0 : 0;
         if (more) f.entryMore = 0;
@@ -1759,7 +1838,7 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         break;
       }
       case 'discountNext': f.discount = (f.discount ?? 0) + num(e.n); events.push({ t: 'note', text: `Your next card this turn costs ${num(e.n)} less.` }); break;
-      case 'extraStrike': f.strikesThisTurn += num(e.n); addChain(f, num(e.n), events); break;
+      case 'extraStrike': f.strikesThisTurn += num(e.n); if (!FIGHT.chainSwitch) addChain(f, num(e.n), events); break;
       case 'cool': f.cool += num(e.n); events.push({ t: 'buff', what: 'cool', n: num(e.n) }); break;
       case 'nerve': f.nerve += num(e.n); events.push({ t: 'buff', what: 'nerve', n: num(e.n) }); break;
       case 'stance': if (f.kind === 'interrogation') { f.stance = e.s; f.stanceTurn = f.turn; events.push({ t: 'stance', s: e.s }); } break;
@@ -1926,6 +2005,8 @@ function run(f: Fight, fx: Effect[], ctx: Ctx, events: Event[]): void {
         }
         break;
       }
+      case 'bothNext': f.bothNext = true; events.push({ t: 'note', text: 'Night court is in session: the next card you play this turn plays both of its sides.' }); break;
+      case 'freeze': f.frozen = Math.max(f.frozen ?? 0, f.turn + num(e.n) - 1); events.push({ t: 'note', text: `Frozen: nobody’s marks can be wiped for ${num(e.n)} turns.` }); break;
       case 'doubleNext': f.doubleNext = (f.doubleNext ?? 0) + 1; events.push({ t: 'note', text: 'Double down: the next card you play this turn plays twice.' }); break;
       case 'chainSpend': if (f.hero === 'ray' && f.chain) { f.chain = 0; events.push({ t: 'chain', n: 0 }); } break;
       case 'habit': f.standing.push({ on: e.on, fx: e.fx, from: ctx.card.id }); break;
@@ -1970,7 +2051,7 @@ function cardDamage(f: Fight, base: number, ctx: Ctx, target: Enemy): number {
     if (ctx.face === 's' && f.kind === 'street' && ctx.type === 'strike') n += FIGHT.rayStreet;
     if (ctx.turned) n += flagTotal(f, ctx.face === 'b' ? 'turnedBadgePlus' : 'turnedStreetPlus');
     // Held chains: Strikes deal +1 for every 2 Chain (every 1 with Title fight).
-    if (ctx.type === 'strike') n += hasFlag(f, 'chainPer1') ? f.chain ?? 0 : Math.floor((f.chain ?? 0) / 2);
+    if (ctx.type === 'strike' || (FIGHT.chainSwitch && isHit(ctx.type))) n += hasFlag(f, 'chainPer1') ? f.chain ?? 0 : Math.floor((f.chain ?? 0) / FIGHT.chainPer);
   }
   if (ctx.type === 'strike') {
     n += flagTotal(f, 'strikePlus') + flagTotal(f, 'killerInstinct') * ctx.strikesBefore;
@@ -2143,6 +2224,8 @@ function beat(f: Fight, e: Enemy, events: Event[], cracked = false): void {
     rollMoves(f, events);
   }
   if (e.traits.includes('preacher') && !f.sinned) { f.guilt -= FACES.cleanGuilt; events.push({ t: 'note', text: `${e.name} puts his hand on your hat. You feel lighter than you have in years.` }); }
+  // Next of kin: half of what he owed is somebody else's now.
+  if (e.owed && hasFlag(f, 'nextOfKin')) { const heir = alive(f)[0]; if (heir) oweMarks(f, heir, Math.ceil(e.owed / 2), events); }
   if (hasRelic(f, 'toe-tag') && alive(f).length) relicCalm(f, 'toe-tag', RELIC_N.toeTag, events);
   if (hasRelic(f, 'empty-bottle') && alive(f).length) { ding('empty-bottle', events); f.nerve++; events.push({ t: 'buff', what: 'nerve', n: 1 }); drawCards(f, 1, events); }
   if (hasRelic(f, 'eight-ball') && alive(f).length) { ding('eight-ball', events); for (const g of alive(f)) hurt(f, g, RELIC_N.cueBall, events); }
@@ -2330,7 +2413,7 @@ function beginTurn(f: Fight, events: Event[]): void {
   f.returned = {}; f.freeNow = []; f.cheaperNow = {}; f.returnBonus = {}; f.doubleNext = 0; f.strikeBoost = 0;
   f.nerve = Math.max(0, f.maxNerve + flagTotal(f, 'nerveUp') + (f.turn === 1 ? f.firstTurnNerve : 0) + (f.nerveNext ?? 0) + relicNerve(f, events));
   f.nerveNext = 0;
-  if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; }
+  if (f.hero === 'ray') { f.badgeTurn = 0; f.streetTurn = 0; f.chainKeep = false; f.switchTurn = 0; f.bothNext = false; }
   if (f.hero === 'john') f.soberTurn = 0;
   if (f.hero === 'pruitt') { f.billTurn = 0; f.leadingTurn = 0; }
   if (f.hero === 'nora') {
@@ -2606,7 +2689,8 @@ function endTurn(f: Fight, events: Event[]): void {
     e.hp += n;
     events.push({ t: 'sig', enemy: e.key, id: 'tithe', n, hp: e.hp });
   }
-  if (f.hero === 'ray' && f.strikesThisTurn === 0 && !f.chainKeep && !hasFlag(f, 'idleKeep') && f.kind === 'street') breakChain(f, 'a turn without a Strike', events);
+  if (f.lesson && !f.switchTurn) shawHits(f, 'A turn without changing sides', events);
+  if (!FIGHT.chainSwitch && f.hero === 'ray' && f.strikesThisTurn === 0 && !f.chainKeep && !hasFlag(f, 'idleKeep') && f.kind === 'street') breakChain(f, 'a turn without a Strike', events);
   if (alive(f).some((e) => e.traits.includes('bleed'))) {
     const wounds = f.hand.filter((c) => c.id === 'wound').length;
     if (wounds) lose(f, wounds * FIGHT.bleedMinutes, 0, 'Bleed', events);
@@ -2632,6 +2716,7 @@ function endTurn(f: Fight, events: Event[]): void {
     delete c.locked;
     if (kw.fades || c.fades) { f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
     else if (hasRelic(f, 'binder-clip') && resolveInst(faceInst(c)).def.type === 'evidence') keep.push(c);
+    else if (f.highTide && !c.temp) { (f.under ??= []).push(c); events.push({ t: 'bay', uid: c.uid }); }
     else if (kw.hold) { c.held = (c.held ?? 0) + 1; keep.push(c); }
     else { f.discard.push(c); gone.push(c.uid); }
   }
@@ -2691,6 +2776,7 @@ function enemyPhase(f: Fight, events: Event[]): void {
     f.moveShield = 0; f.moveHalf = false; f.moveReflect = false;
     if (!m.fx.some((x) => x.k === 'repeat')) e.lastDone = m.id;
   }
+  foldDebts(f, events);
   // A set Objection that Fades goes if it hasn't sprung by the end of their turn.
   if (f.set?.length) for (const c of [...f.set]) if (resolveInst(c).kw.fades) { f.set.splice(f.set.indexOf(c), 1); f.burned.push(c); events.push({ t: 'burn', uid: c.uid, id: c.id, why: 'fades' }); }
   if (cornerJabs >= 3 && alive(f).some((e) => e.traits.includes('gangUp'))) addWound(f, 'Gang up', events);
@@ -2772,7 +2858,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
           if (lost > 0 && !f.chainKeep && !f.keepsakes.includes('coyle-brass')) breakChain(f, `${m.name} landed`, events);
           if (lost > 0) breakLine(f, `${m.name} lands`, events);
           if (lost >= 10) fire(f, 'bigHit', events);
-          if (lost > 0) fire(f, 'hurt', events);
+          if (lost > 0) fire(f, 'hurt', events, e);
           if (n > 0 && lost <= 0) fire(f, 'stopped', events, e);
           if (wound || (x.woundIfHurt && lost > 0)) addWound(f, m.name, events, e);
         }
@@ -2787,7 +2873,7 @@ function doMove(f: Fight, e: Enemy, m: Move, events: Event[]): void {
         f.calm -= stop;
         lose(f, n - stop, stop, m.name, events, e.key);
         if (n - stop >= 10) fire(f, 'bigHit', events);
-        if (n - stop > 0) fire(f, 'hurt', events);
+        if (n - stop > 0) fire(f, 'hurt', events, e);
         if (tried > 0 && n - stop <= 0) fire(f, 'stopped', events, e);
         break;
       }

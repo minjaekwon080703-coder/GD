@@ -15,7 +15,7 @@ describe("Nora's cards as data", () => {
   it('has 12 starters and 80 reward cards in the agreed printings', () => {
     expect(NORA_STARTING_DECK.length).toBe(12);
     expect(NORA_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => NORA_REWARDS.filter((c) => c.paper === p).length)).toEqual([34, 31 + 1, 10 + 2, 5]);
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => NORA_REWARDS.filter((c) => c.paper === p).length)).toEqual([30, 34, 13, 6]);
     expect(NORA_REWARDS.every((c) => c.hero === 'nora')).toBe(true);
   });
   it('upgrades numbers by about a third but not Owed counts', () => {

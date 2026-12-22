@@ -321,6 +321,12 @@ export const ENEMIES: Readonly<Record<string, EnemyDef>> = {
       { id: 'call-it-in', name: 'Call it in', kind: 'other', fx: [{ k: 'heat', n: 1 }, { k: 'guard', n: 8 }], text: '+1 Heat, and he blocks the next 8 damage this turn' },
     ],
   },
+  // Dec 22, His father's lesson (Ray, once a run): a spar. He never swings first; he answers mistakes (fight.ts, shawHits).
+  'shaw-lesson': {
+    id: 'shaw-lesson', name: 'Mickey Shaw', pool: 'grit', hp: [58, 66], puppet: 'shaw',
+    cycle: [['stick']],
+    moves: [{ id: 'stick', name: 'Watching your feet', kind: 'other', fx: [], text: 'He only answers a side played twice' }],
+  },
   // His old self, phase 1 (Denial): his moves are the twelve lies Kessler told all game (Story.md, The lies he tells).
   // DRAFT (invented): Composure 80, every denial blocks 10, a Lean in Stall after every two.
   'old-self-denial': {
@@ -566,6 +572,7 @@ export const ENCOUNTERS: Readonly<Record<string, EncounterDef>> = {
   coyle: { id: 'coyle', name: 'Iron Mike Coyle', kind: 'street', boss: true, every: [3, 'dockhand', 2], enemies: ['coyle', 'dockhand'] },
   shaw: { id: 'shaw', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw'] },
   'shaw-patrol': { id: 'shaw-patrol', name: 'Mickey Shaw', kind: 'street', enemies: ['shaw-beat'] },
+  'fathers-lesson': { id: 'fathers-lesson', name: 'A lesson from his father', kind: 'street', enemies: ['shaw-lesson'] },
   'old-self-denial': { id: 'old-self-denial', name: 'His old self: Denial', kind: 'interrogation', enemies: ['old-self-denial'] },
   'old-self-anger': { id: 'old-self-anger', name: 'His old self: Anger', kind: 'street', enemies: ['old-self-anger'] },
   // Dec 13: new street pool, and the ones the rule ladder / tonight cards bring (ENEMY_HOOKS)

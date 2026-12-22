@@ -10,7 +10,7 @@ const SHEET = ['edge', 'cool', 'rattled', 'off', 'cracking', 'strikes', 'debt', 
   'wound', 'stall', 'cuffs', 'discard', 'money', 'backup', 'heat', 'guard', 'flash', 'fire', 'grab', 'heal', 'counter', 'witness', 'steady', 'eye',
   'bleed', 'gang', 'hunt', 'nocalm', 'junk', 'swing', 'stopped', 'song',
   'blind', 'grief', 'retainer', 'slippery', 'tithe', 'union', 'partner', 'mirror',
-  'shoulders', 'asleep', 'coat', 'dog', 'preacher', 'framed'] as const;
+  'shoulders', 'asleep', 'coat', 'dog', 'preacher', 'framed', 'owed', 'chain'] as const;
 export type SymId = (typeof SHEET)[number];
 
 /** Just the picture, in the ink color of the text around it. */
@@ -65,7 +65,7 @@ export const RULE = {
 } as const;
 
 /** The words on a card that have a symbol: the symbol is printed in front of the word. */
-const WORDS: [RegExp, SymId][] = [[/\b(Rattled)\b/g, 'rattled'], [/\b(Off balance)\b/g, 'off'], [/\b(Cracking)\b/g, 'cracking'], [/\b(Guard)\b/g, 'guard'], [/\b(Edge)\b/g, 'edge'], [/\b(Cool)\b/g, 'cool']];
+const WORDS: [RegExp, SymId][] = [[/\b(Rattled)\b/g, 'rattled'], [/\b(Off balance)\b/g, 'off'], [/\b(Cracking)\b/g, 'cracking'], [/\b(Guard)\b/g, 'guard'], [/\b(Edge)\b/g, 'edge'], [/\b(Cool)\b/g, 'cool'], [/\b(Owed)\b/g, 'owed'], [/\b(Chain)\b/g, 'chain']];
 export function withSymbols(html: string): string {
   let t = html;
   for (const [re, id] of WORDS) t = t.replace(re, `<span class="kw">${glyph(id)}$1</span>`);
@@ -92,6 +92,8 @@ export const SYMBOL_HELP: [SymId, string, string][] = [
   ['windup', 'Wound up', 'The next Swing hits double.'],
   ['feint', 'Feinted', 'The next Cut ignores Calm.'],
   ['lawyer', 'A lawyer', 'Turns until he walks out.'],
+  ['owed', 'Owed (Nora)', 'Marks in her ledger. When they are worth as much as he has left, he folds at the end of his turn. A Wound from him wipes them.'],
+  ['chain', 'Chain (Ray)', 'Grows by 1 each time you change between badge and street sides. The more of it, the harder every hit lands. A hit that costs you minutes cuts it in half.'],
 ];
 /** HELP > THEIR TRICKS: the effects only one of them has. */
 export const symbolHelpHtml = (list = SYMBOL_HELP): string =>

@@ -593,7 +593,7 @@ function oppHtml(s: Session, V: View): string {
     if (base.effects) { // Dec 22: Kessler's fights stamp the effects as symbols (ui/symbols.ts)
       if (V.lawyerIn !== null) syms.push(base.bolting ? { id: 'door', n: V.lawyerIn, name: 'Gone in', bad: true, tip: `He is out the door in ${V.lawyerIn} turn${V.lawyerIn === 1 ? '' : 's'}.` } : { id: 'lawyer', n: V.lawyerIn, name: 'Lawyer in', bad: true, tip: `His lawyer walks him out in ${V.lawyerIn} turn${V.lawyerIn === 1 ? '' : 's'}.` });
       if (e.crackAt) syms.push({ id: 'lie', n: `${V.caught}/${e.crackAt}`, name: 'Lies caught', tip: `Catch ${e.crackAt} and he breaks on the spot.` });
-      if (b && !V.over && !v.gone) syms.push(...onThem(b));
+      if (b && !V.over && !v.gone) syms.push(...onThem(b, f));
     }
     if (b && !V.hold && !V.over) {
       if (!blind && !base.me?.blind) for (let a = 1; a < b.seen && a < b.queue.length; a++) {
@@ -603,7 +603,7 @@ function oppHtml(s: Session, V: View): string {
       if (!base.effects) for (const st of Object.keys(STATUS_NOTE) as (keyof typeof STATUS_NOTE)[]) if (b.statuses[st] > 0) notes.push(['bt neg', `${STATUS_NOTE[st]} <b>[${b.statuses[st]}]</b>`]);
       if (b.windup && !base.effects) notes.push(['bt lie', 'WOUND UP']);
       if (b.feint && !base.effects) notes.push(['bt lie', 'FEINTED']);
-      if (b.owed) notes.push(['bt owed', `OWES <b>[${b.owed}]</b> ${b.owed === 1 ? 'LINE' : 'LINES'}`]);
+      if (b.owed && !base.effects) notes.push(['bt owed', `OWES <b>[${b.owed}]</b> ${b.owed === 1 ? 'LINE' : 'LINES'}`]);
     }
     h += chips(heSyms(f, syms), 'them', at.notes[0], at.notes[1] + 2, 168);
     const under = Math.ceil(syms.length / 3) * 56; // the notes that stay words sit under the symbols
@@ -624,7 +624,7 @@ function oppHtml(s: Session, V: View): string {
     h += `<button class="etag${aimed ? ' aim' : ''}${sl?.cancelled ? ' caught' : ''}" data-act="target" data-key="${e.key}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${[-2, 1.5, -1, 2][i % 4]}deg" title="${sl ? esc(plainWords(`${sl.m.name}: ${sl.m.text}`)) : ''}">` +
       `<span class="who">${label(e.name)}<b>[${v.hp}]</b></span>` +
       (sl ? `<span class="does">${sl.l1}</span><span class="more">${sl.l2}</span>` : '') +
-      (base.effects ? (b && onThem(b).length ? `<span class="syrow on">${chipRow(onThem(b), `e${e.key}`)}</span>` : '') : marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
+      (base.effects ? (b && onThem(b, f).length ? `<span class="syrow on">${chipRow(onThem(b, f), `e${e.key}`)}</span>` : '') : marks.length ? `<span class="more">${marks.join('  ')}</span>` : '') +
       (aimed ? '<span class="aimed">YOUR TARGET</span>' : '') + '</button>' +
       `<button class="ehit" data-act="target" data-key="${e.key}" aria-label="Aim at ${esc(e.name)}" style="left:${Math.round(FEET.x + p.dx - 62 * p.s)}px;top:${Math.round(FEET.y - 310 * p.s)}px;width:${Math.round(140 * p.s)}px;height:${Math.round(310 * p.s)}px"></button>`;
   });
@@ -636,7 +636,10 @@ function meHtml(s: Session): string {
   notes.push(['bt', `TURN <b>[${f.turn}]</b>`, '']);
   if (f.hearing) notes.push(['bt lie', `HEARING: LAST <b>[${f.hearing}]</b> MORE`, 'The hearing: nothing you do hurts him. Last this many more turns and you win.']);
   if (f.lostNight) notes.push(['bt lie', 'THE LOST NIGHT', `He is already hurt, and every hit of his lands ${FIGHT.lostNightEdge} harder for it.`]);
-  if (f.kind === 'street' && !f.lostNight) notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
+  if (f.highTide) notes.push(['bt owed', 'HIGH TIDE', `Ten cards every turn and ${FIGHT.highTideNerve} more Nerve. What is still in your hand when you end the turn, the bay keeps for this fight.`]);
+  if (f.lesson) notes.push(['bt lie', 'NEVER THE SAME SIDE TWICE', `His father’s lesson: ${FIGHT.lessonHit} minutes each time you play the same side twice, and for a turn without changing sides. Calm stops it.`]);
+  if (f.hero === 'ray' && f.lastSide && FIGHT.chainSwitch) notes.push(['bt', f.lastSide === 'any' ? 'EITHER SIDE CHAINS' : `NEXT: <b>${f.lastSide === 'b' ? 'STREET' : 'BADGE'}</b>`, 'Playing the other side from your last card adds 1 Chain. A side that has no use here still counts: it is a flash.']);
+  if (f.kind === 'street' && !f.lostNight && !f.highTide && !f.lesson) notes.push(['bt cash', `CASH <b>[$${f.cash}]</b>`, 'What is in your pocket.']);
   if (!f.effects) {
     if (f.edge) notes.push(['bt', `EDGE <b>[+${f.edge}]</b>`, 'Every hit deals this much more.']);
     if (f.cool) notes.push(['bt', `COOL <b>[+${f.cool}]</b>`, 'Every Calm card prevents this much more.']);
@@ -958,14 +961,14 @@ const NERVE_STEP: Record<Other, string> = {
   pruitt: 'Each tablet out of the tin is 1 Nerve. Playing a card uses as many tablets as the number in its top corner. They all come out again next turn.',
 };
 const HAND_STEP: Record<Other, [string, string]> = {
-  ray: ['TWO SIDES', 'Every card has a badge side (typed) and a street side (pencil). The side that is up is the one you play. Click TURN on a card, or right-click it, to turn it over.'],
-  nora: ['WHAT THEY OWE', 'Entry cards put Owed marks on him, like lines in a ledger. Call in cards hit once for every mark. If his hit wounds you, he wipes the slate: call in before a big swing lands.'],
+  ray: ['TWO SIDES', 'Every card has a badge side (typed) and a street side (pencil). The side that is up is the one you play. Click TURN on a card, or right-click it, to turn it over. Change sides from card to card: badge, street, badge. Each change adds 1 Chain, and Chain makes every hit harder. If he hits you, half of it goes.'],
+  nora: ['WHAT THEY OWE', 'Entry cards put Owed marks on him, like lines in a ledger. Each mark is worth 3 of what he has left. When they cover all of it, he folds at the end of his turn, so stay standing and let the debt grow. Call in cards take the marks and hit now. If his hit wounds you, he wipes the slate.'],
   john: ['SOBER OR NOT', 'At 5 Drink the whole hand turns to its drunk scrawl. Drunk, your damage is half again as much, and so is every hit you take. You win by ending it first.'],
   pruitt: ['OUTLAST HIM', 'Half of the Calm you did not use stays for your next turn, and some cards hit as hard as the Calm you hold. A Foundation card also opens a line. Leading cards add steps to it. A Question closes it and hits harder for every step. If his hit gets through, the line breaks.'],
 };
 const TABLE_STEP: Record<Other, [string, string]> = {
-  ray: ['TURN IT OVER', 'Strikes do nothing across a table. If the side that is up has gone dark, turn the card over: the other side may still work here.'],
-  nora: ['CALL IT IN', 'Calling in works here too: it counts as Pressure. Marks you leave on a suspect stay in the books for the next loop.'],
+  ray: ['TURN IT OVER', 'Strikes do nothing across a table. A street side that has no use here still lands a small flash and keeps the Chain going. Badge, street, badge.'],
+  nora: ['CALL IT IN', 'Calling in works here too: it counts as Pressure. But if the marks cover all he has left, you need not: he folds by himself. Marks you leave on a suspect stay in the books for the next loop.'],
   john: ['NOBODY BELIEVES A DRUNK', 'Drunk, you hit half again as hard but your Evidence cancels nothing, and their stalls cost you more. Believed cards go straight past the lies he told.'],
   pruitt: ['ON THE RECORD', 'Close a line with at least one step and he says a sealed fact he holds. It goes on the record and stays there, loop after loop.'],
 };
@@ -1668,6 +1671,8 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     else if (ev.t === 'cash') { if (ev.n < 0) at(impact, () => kstamp(`[-$${-ev.n}]`, '', 1)); }
     else if (ev.t === 'heat') at(impact, () => kstamp(`HEAT +${ev.n}`, 'word', 1));
     else if (ev.t === 'shakes') at(impact + 120, () => kstamp(`SHAKES -${ev.n} NERVE`, 'word', 1));
+    else if (ev.t === 'fold') { const [x, y] = stampAt(f, ev.enemy); at(Math.max(impact, cursor) + 80, () => stamp(x, y - 84, ev.half ? 'PAYS HALF' : HE(f, 'HE FOLDS'), 'word')); }
+    else if (ev.t === 'chain' && ev.broke && f.effects) at(Math.max(impact, landAt) + 320, () => kstamp(`CHAIN ${ev.n}`, 'word grey', 1));
     else if (ev.t === 'fled') show(impact, {}, [ev.enemy, { gone: 'fled' }]);
     else if (ev.t === 'joined') {
       const e = foe(ev.enemy);

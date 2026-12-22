@@ -20,7 +20,7 @@ const calm = (n: number, o: Partial<Extract<Effect, { k: 'calm' }>> = {}): Effec
 const draw = (n: number): Effect => ({ k: 'draw', n });
 const st = (s: Status, n: number): Effect => ({ k: 'status', s, n });
 const ev = (tag: Tag, bonus: number): Effect => ({ k: 'evidence', tag, bonus: U(bonus) });
-const owe = (n: number, o: Partial<Extract<Effect, { k: 'owe' }>> = {}): Effect => ({ k: 'owe', n, ...o });
+const owe = (n: N, o: Partial<Extract<Effect, { k: 'owe' }>> = {}): Effect => ({ k: 'owe', n, ...o });
 const call = (n: number, o: Partial<Extract<Effect, { k: 'callIn' }>> = {}): Effect => ({ k: 'callIn', n: U(n), ...o });
 const tow = (n: number): Effect => ({ k: 'undertow', n });
 const at = (c: Counter, n: number) => ({ atLeast: [c, n] as [Counter, number] });
@@ -29,9 +29,11 @@ const iff = (cond: Extract<Effect, { k: 'if' }>['cond'], then: Effect[], otherwi
 const per = (c: Counter, n: N, every?: number, cap?: number) => ({ per: { c, n, ...(every ? { every } : {}), ...(cap ? { cap } : {}) } });
 const flag = (f: Extract<Effect, { k: 'flag' }>['flag'], n?: N): Effect => ({ k: 'flag', flag: f, ...(n === undefined ? {} : { n }) });
 
+const habit = (on: Extract<Effect, { k: 'habit' }>['on'], fx: Effect[]): Effect => ({ k: 'habit', on, fx });
+
 type Print = 'S' | 'T' | 'G' | 'L' | 'start';
 interface R {
-  name: string; print: Print; cost: N; type: CardType; fx: Effect[]; text: string;
+  name: string; print: Print; cost: N | 'X'; type: CardType; fx: Effect[]; text: string;
   tag?: Tag; kw?: Keywords; costLess?: CardDef['costLess']; side?: Side; only?: FightKind;
   /** A Blackmail card: Undertow it adds (3 unless the card says). */
   bm?: number; entry?: boolean; pick?: CardDef['pick']; needSightings?: number;
@@ -82,7 +84,6 @@ const ENTRIES = fam('entries', [
   { name: 'Small favour', print: 'S', cost: 1, type: 'calm', entry: true, fx: [calm(5), owe(1)], text: `Prevent ${T(5)} minutes. 1 Owed` },
   { name: 'Running tab', print: 'S', cost: 0, type: 'calm', entry: true, fx: [iff(at('owed', 3), [draw(1)]), owe(1)], text: '1 Owed. If they already owe 3 or more, draw 1' },
   { name: 'IOU', print: 'S', cost: 1, type: 'calm', entry: true, fx: [owe(2), calm(2)], text: `2 Owed. Prevent ${T(2)} minutes` },
-  { name: 'Carbon receipt', print: 'S', cost: 1, type: SP, entry: true, fx: [dmg(4), owe(1, { ifShown: ['swing', 'grab'] })], text: `${T(4)} damage. 1 Owed if their shown move is an attack` },
   { name: 'Double entry', print: 'S', cost: 1, type: 'calm', entry: true, fx: [owe(1), flag('doubleEntry')], text: '1 Owed. Your next Entry this turn puts 1 more' },
   { name: 'Note in the margin', print: 'S', cost: 1, type: 'pressure', entry: true, fx: [dmg(5), owe(1)], text: `${T(5)} damage. 1 Owed` },
   { name: 'Collection plate', print: 'S', cost: 1, type: 'strike', entry: true, fx: [dmg(5), owe(1)], text: `${T(5)} damage. 1 Owed` },
@@ -101,7 +102,6 @@ const ENTRIES = fam('entries', [
 // ---------- Calling in (16) ----------
 const CALLING = fam('callin', [
   { name: 'Call it in', print: 'S', cost: 1, type: SP, bm: 3, fx: [call(3)], text: `Blackmail: call in ${T(3)} per mark` },
-  { name: 'Quiet word', print: 'S', cost: 1, type: SP, bm: 3, fx: [call(2, { keep: 1 })], text: `Blackmail: call in ${T(2)} per mark. Keep 1 mark` },
   { name: 'Pay up', print: 'S', cost: 1, type: SP, bm: 3, fx: [call(2, { cash: 1 })], text: `Blackmail: call in ${T(2)} per mark. +$1 per mark` },
   { name: 'Name the price', print: 'S', cost: 0, type: SP, bm: 3, fx: [call(1), draw(1)], text: `Blackmail: call in ${T(1)} per mark. Draw 1` },
   { name: 'Pressure point', print: 'S', cost: 1, type: 'pressure', bm: 3, fx: [call(4), st('sweating', 1)], text: `Blackmail: call in ${T(4)} per mark. Sweating 1` },
@@ -122,7 +122,6 @@ const CALLING = fam('callin', [
 const PENANCE = fam('penance', [
   { name: 'Hail Mary', print: 'S', cost: 1, type: 'calm', fx: [calm(5), tow(-2)], text: `Prevent ${T(5)} minutes. Undertow -2` },
   { name: 'Let it go', print: 'S', cost: 0, type: 'calm', fx: [{ k: 'unowe', n: 'all', undertowPer: 1 }, draw(1)], text: 'Remove all their Owed: Undertow -1 per mark. Draw 1' },
-  { name: 'Clean hands', print: 'S', cost: 1, type: SP, fx: [iff(at('blackmailFight', 1), [dmg(3)], [dmg(6)])], text: `${T(6)} damage, or ${T(3)} if you've played Blackmail this fight` },
   { name: 'Confession', print: 'S', cost: 1, type: 'calm', kw: { fades: true }, fx: [calm(4), tow(-3)], text: `Prevent ${T(4)} minutes. Undertow -3` },
   { name: 'Forgive the debt', print: 'S', cost: 1, type: 'pressure', fx: [dmg(4), { k: 'unowe', n: 1 }, tow(-3)], text: `${T(4)} damage. Remove 1 Owed. Undertow -3` },
   { name: 'Lenten', print: 'S', cost: 1, type: 'calm', fx: [iff(below('undertow', 30), [calm(8)], [calm(6)])], text: `Prevent ${T(6)} minutes, +2 if the Undertow is under 30` },
@@ -138,13 +137,10 @@ const PENANCE = fam('penance', [
 
 // ---------- Deep water (14) ----------
 const DEEP = fam('deep', [
-  { name: 'Riptide', print: 'S', cost: 1, type: SP, fx: [dmg(4, per('under', 1))], text: `${T(4)} damage, +1 per card under` },
   { name: 'Cold water', print: 'S', cost: 1, type: 'calm', fx: [calm(4, per('under', 1))], text: `Prevent ${T(4)} minutes, +1 per card under` },
   { name: 'Going under', print: 'S', cost: 0, type: 'calm', pick: 'any', fx: [{ k: 'goUnder' }, draw(2)], text: 'Put a card from your hand under. Draw 2' },
-  { name: 'Sink or swim', print: 'S', cost: 1, type: SP, fx: [iff(at('undertow', 30), [dmg(7)], [dmg(4)])], text: `${T(7)} damage if the Undertow is 30 or more, else ${T(4)}` },
   { name: 'Ballast', print: 'S', cost: 1, type: 'calm', kw: { hold: true }, fx: [calm(5)], text: `Prevent ${T(5)} minutes` },
   { name: 'Drag', print: 'S', cost: 1, type: 'pressure', fx: [dmg(5), iff(at('undertow', 60), [{ k: 'nextLieLess', n: 3 }])], text: `${T(5)} damage. With the Undertow at 60 or more, their next lie blocks 3 less` },
-  { name: 'Dead weight', print: 'T', cost: 2, type: SP, fx: [dmg(0, per('under', U(3)))], text: `${T(3)} damage per card under` },
   { name: 'Salvage', print: 'T', cost: 1, type: 'calm', fx: [{ k: 'bringBack', n: 1 }, tow(2)], text: 'Bring back 1 card from under. Undertow +2' },
   { name: 'Low tide', print: 'T', cost: 1, type: 'habit', fx: [flag('lowTide')], text: 'Whenever the bay takes a card, prevent 3 minutes' },
   { name: 'Bottom feeder', print: 'T', cost: 1, type: 'habit', fx: [flag('bottomFeeder')], text: 'Whenever the bay takes a card, 1 Owed' },
@@ -170,11 +166,8 @@ const SEARCH = fam('search', [
 
 // ---------- Plain (8) ----------
 const PLAIN = fam('plain', [
-  { name: 'Umbrella', print: 'S', cost: 1, type: 'strike', fx: [dmg(6)], text: `${T(6)} damage` },
-  { name: 'Stern look', print: 'S', cost: 1, type: 'pressure', fx: [dmg(7)], text: `${T(7)} damage` },
   { name: 'Shawl', print: 'S', cost: 1, type: 'calm', fx: [calm(6)], text: `Prevent ${T(6)} minutes` },
   { name: 'The ledger', print: 'S', cost: 1, type: 'evidence', tag: 'none', fx: [ev('none', 0), dmg(3), draw(1)], text: `${T(3)} damage. Draw 1` },
-  { name: 'Handbag swing', print: 'T', cost: 1, type: 'strike', fx: [dmg(7), st('dazed', 1)], text: `${T(7)} damage. Dazed 1` },
   { name: 'Cup of tea', print: 'T', cost: 1, type: 'calm', fx: [calm(5), { k: 'nerveNext', n: 1 }], text: `Prevent ${T(5)} minutes. +1 Nerve next turn` },
   { name: 'Church bulletin', print: 'T', cost: 1, type: 'calm', fx: [{ k: 'peek', n: 2 }, draw(1)], text: "See their next 2 moves. Draw 1" },
   { name: 'Night bus', print: 'T', cost: 1, type: 'calm', side: 'street', fx: [calm(8)], text: `Prevent ${T(8)} minutes (street only)` },
@@ -191,11 +184,49 @@ const NORA_COMBO = [
     { name: 'Call in the whole debt', print: 'G', cost: 2, type: SP, bm: 3, fx: [call(10, { all: true })], text: `Blackmail: call in ${T(10)} per mark on every opponent` },
   ]),
 ];
-export const NORA_REWARDS: readonly CardDef[] = [...ENTRIES, ...CALLING, ...PENANCE, ...DEEP, ...SEARCH, ...PLAIN, ...NORA_COMBO];
-export const NORA_ALL: readonly CardDef[] = [...START, ...NORA_REWARDS];
+// ---------- Slow debt (Dec 22, 2026): the marks do the work. Once they cover what someone has left, he folds ----------
+const DEBT = [
+  ...fam('entries', [
+    { name: 'Pass the plate', print: 'S', cost: 0, type: 'calm', entry: true, fx: [owe(1), { k: 'copySelf' }], text: '1 Owed. Put a copy of this card in your discard pile' },
+    { name: 'Final notice', print: 'T', cost: 'X', type: 'calm', entry: true, fx: [owe([2, 3], { times: 'X' })], text: '{2|3} Owed for every Nerve you spend' },
+    { name: 'Wages of sin', print: 'T', cost: [1, 0], type: 'habit', fx: [habit('hurt', [owe(2)])], text: 'Whenever someone costs you minutes, he owes 2' },
+    { name: 'Next of kin', print: 'T', cost: 1, type: 'habit', fx: [flag('nextOfKin'), owe([0, 2])], text: 'When someone goes down, half of what he owed moves to the next one{|. 2 Owed now}' },
+    { name: 'Word gets round', print: 'S', cost: 1, type: 'calm', entry: true, fx: [owe([2, 3], { all: true })], text: 'Every opponent: {2|3} Owed' },
+    { name: 'Judgement', print: 'L', cost: [3, 2], type: 'habit', fx: [flag('judgement')], text: 'Every Owed mark counts for 1 more against what they have left' },
+  ]),
+  ...fam('plain', [
+    { name: 'Hand in his pocket', print: 'S', cost: 1, type: 'calm', fx: [calm(4, per('owed', 1))], text: `Prevent ${T(4)} minutes, +1 per Owed mark on them` },
+    { name: 'Black veil', print: 'G', cost: 1, type: 'habit', fx: [flag('veil', [2, 3])], text: 'Whenever you put Owed on someone, prevent {2|3} minutes' },
+    { name: 'Frozen account', print: 'T', cost: 2, type: 'calm', fx: [{ k: 'freeze', n: 2 }, calm(6), st('winded', 1)], text: `Prevent ${T(6)} minutes. Nobody can wipe their marks for 2 turns. Winded 1` },
+  ]),
+];
+// Cards she no longer finds (Dec 22). Old saves may still hold one, so the rules keep them.
+const RETIRED: readonly CardDef[] = [
+  ...fam('entries', [
+    { name: 'Carbon receipt', print: 'S', cost: 1, type: SP, entry: true, fx: [dmg(4), owe(1, { ifShown: ['swing', 'grab'] })], text: `${T(4)} damage. 1 Owed if their shown move is an attack` },
+  ]),
+  ...fam('callin', [
+    { name: 'Quiet word', print: 'S', cost: 1, type: SP, bm: 3, fx: [call(2, { keep: 1 })], text: `Blackmail: call in ${T(2)} per mark. Keep 1 mark` },
+  ]),
+  ...fam('penance', [
+    { name: 'Clean hands', print: 'S', cost: 1, type: SP, fx: [iff(at('blackmailFight', 1), [dmg(3)], [dmg(6)])], text: `${T(6)} damage, or ${T(3)} if you've played Blackmail this fight` },
+  ]),
+  ...fam('deep', [
+    { name: 'Riptide', print: 'S', cost: 1, type: SP, fx: [dmg(4, per('under', 1))], text: `${T(4)} damage, +1 per card under` },
+    { name: 'Sink or swim', print: 'S', cost: 1, type: SP, fx: [iff(at('undertow', 30), [dmg(7)], [dmg(4)])], text: `${T(7)} damage if the Undertow is 30 or more, else ${T(4)}` },
+    { name: 'Dead weight', print: 'T', cost: 2, type: SP, fx: [dmg(0, per('under', U(3)))], text: `${T(3)} damage per card under` },
+  ]),
+  ...fam('plain', [
+    { name: 'Umbrella', print: 'S', cost: 1, type: 'strike', fx: [dmg(6)], text: `${T(6)} damage` },
+    { name: 'Stern look', print: 'S', cost: 1, type: 'pressure', fx: [dmg(7)], text: `${T(7)} damage` },
+    { name: 'Handbag swing', print: 'T', cost: 1, type: 'strike', fx: [dmg(7), st('dazed', 1)], text: `${T(7)} damage. Dazed 1` },
+  ]),
+];
+export const NORA_REWARDS: readonly CardDef[] = [...ENTRIES, ...CALLING, ...PENANCE, ...DEEP, ...SEARCH, ...PLAIN, ...NORA_COMBO, ...DEBT];
+export const NORA_ALL: readonly CardDef[] = [...START, ...NORA_REWARDS, ...RETIRED];
 
 /** Nora's 12-card starting deck. */
 export const NORA_STARTING_DECK: readonly string[] = [
-  ...Array(4).fill(noraId('Prayer card')), ...Array(3).fill(noraId('Make a note')),
+  ...Array(3).fill(noraId('Prayer card')), noraId('Pass the plate'), ...Array(3).fill(noraId('Make a note')),
   ...Array(3).fill(noraId('Keep your peace')), noraId("Dewey's dirt"), noraId('Funeral notice'),
 ];

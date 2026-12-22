@@ -15,7 +15,7 @@ describe("Ray's cards as data", () => {
     expect(RAY_STARTING_DECK.length).toBe(12);
     expect(RAY_REWARDS.length).toBe(80 + 3); // + 3 combo cards (Dec 11, 2026)
     for (const d of RAY_REWARDS) { expect(d.face).toBe('b'); expect(CARDS[d.twin!]!.face).toBe('s'); }
-    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => RAY_REWARDS.filter((c) => c.paper === p).length)).toEqual([34, 31 + 1, 10 + 2, 5]);
+    expect(['newsprint', 'casefile', 'photo', 'silver'].map((p) => RAY_REWARDS.filter((c) => c.paper === p).length)).toEqual([28, 36, 13, 6]);
   });
   it('upgrades both sides by about a third', () => {
     expect(resolve(R('Nightstick'), true).text).toBe('7 damage');
