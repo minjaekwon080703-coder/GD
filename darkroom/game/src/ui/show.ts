@@ -6,6 +6,7 @@
 //  - cardGameShow: the pub's card game is dealt, turned and won or lost on the cloth before its result.
 // Only pictures already in the game are used (his hand photos, the card art, the cuffs); see each art's SOURCES.md.
 import * as audio from './audio';
+import { propPic } from './props';
 import { esc } from './util';
 
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
@@ -75,7 +76,9 @@ function schedule(stage: HTMLElement, wait: number): void {
 
 // ------------------------------------------------------------ his hand across the table
 export type Gesture = 'point' | 'slam' | 'slide' | 'hold' | 'grab' | 'show'
-  | 'stare' | 'lamp' | 'fists' | 'tap' | 'smoke' | 'grill' | 'caught' | 'fan' | 'envelope' | 'bills' | 'clear' | 'stack' | 'cuffs' | 'matchbook' | 'file' | 'back';
+  | 'stare' | 'lamp' | 'fists' | 'tap' | 'smoke' | 'grill' | 'caught' | 'fan' | 'envelope' | 'bills' | 'clear' | 'stack' | 'cuffs' | 'matchbook' | 'file' | 'back' | HeroGesture;
+/** The other four's signature cards across a table (Dec 23). They are made with things, not hands: the hand photos are Kessler's. */
+type HeroGesture = 'badge' | 'flip' | 'bothsides' | 'gloves' | 'ledger' | 'notice' | 'pocket' | 'beads' | 'tide' | 'swig' | 'empties' | 'bleed' | 'chin' | 'everything' | 'laststand' | 'rests' | 'closing' | 'gag' | 'serve' | 'dead';
 const CAPTION: Record<Gesture, (him: string) => string> = {
   point: (h) => `POINTS AT ${h}`,
   slam: () => 'SLAMS THE TABLE',
@@ -99,24 +102,71 @@ const CAPTION: Record<Gesture, (him: string) => string> = {
   matchbook: () => 'SPINS THE MATCHES ACROSS',
   file: () => 'DROPS THE FILE ON THE TABLE',
   back: () => 'SITS BACK. GOES QUIET',
+  badge: () => 'PUTS THE BADGE ON THE TABLE',
+  flip: () => 'TURNS THE BADGE OVER',
+  bothsides: () => 'BADGE. STREET. BADGE',
+  gloves: () => 'PUTS THE GLOVES ON THE TABLE',
+  ledger: () => 'PUTS THE LEDGER ON THE TABLE',
+  notice: () => 'FINAL NOTICE',
+  pocket: (h) => `TAKES IT OUT OF ${h === 'HER' ? 'HER' : 'HIS'} POCKET`,
+  beads: () => 'LAYS DOWN THE BEADS',
+  tide: () => 'THE BAY COMES UP',
+  swig: () => 'TAKES A DRINK',
+  empties: () => 'LINES UP THE EMPTIES',
+  bleed: () => 'TAKES ONE TO GIVE ONE',
+  chin: () => 'STICKS OUT HIS CHIN',
+  everything: () => 'THROWS EVERYTHING',
+  laststand: () => 'GETS BACK UP',
+  rests: () => 'THE DEFENSE RESTS',
+  closing: () => 'LAYS OUT THE WHOLE CASE',
+  gag: () => 'NOT ANOTHER WORD',
+  serve: (h) => `SERVES ${h} PAPERS`,
+  dead: () => 'PLAYS DEAD',
 };
 /** Kessler's key interrogation cards, each with a gesture of its own (Dec 22). Every other card keeps its kind's gesture. */
 const KEY_CARDS: Record<string, Gesture> = {
   'cold-stare': 'stare', 'read-him': 'stare', 'bright-lamp': 'lamp', 'press-him': 'fists', 'spot-the-lie': 'tap', 'loose-thread': 'tap', 'off-the-record': 'smoke', 'cross-examine': 'grill',
   'caught-you': 'caught', 'proof-sheet': 'fan', 'plant-evidence': 'envelope', bribe: 'bills', 'breaking-point': 'clear', 'the-whole-story': 'stack', 'frame-him': 'cuffs', matchbook: 'matchbook',
   dossier: 'file', 'airtight-case': 'file', 'let-him-talk': 'back',
+  // the other four (a card that only works on the street needs none)
+  'r-protect-and-serve': 'badge', 'r-book-him': 'cuffs', 'r-switch-hitter': 'flip', 'r-long-arm-of-the-law': 'bothsides', 'r-knockout': 'gloves',
+  'n-call-in-the-whole-debt': 'ledger', 'n-final-notice': 'notice', 'n-hand-in-his-pocket': 'pocket', 'n-judgement': 'beads', 'n-full-fathom-five': 'tide',
+  'j-swig': 'swig', 'j-last-orders': 'empties', 'j-bleed-for-it': 'bleed', 'j-lead-with-the-chin': 'chin', 'j-throw-everything': 'everything', 'j-last-man-standing': 'laststand',
+  'p-the-defense-rests': 'rests', 'p-closing-argument': 'closing', 'p-gag-order': 'gag', 'p-countersuit': 'serve', 'p-play-dead': 'dead',
 };
-export const cardGesture = (id: string): Gesture | null => KEY_CARDS[id] ?? null;
+export const cardGesture = (id: string): Gesture | null => KEY_CARDS[id.replace(/\.d$/, '')] ?? null;
+/** What each hero gesture puts on the table: picture, how it arrives, width, and where (from the suspect's face), after how many ms. */
+type Thing = [src: string, how: 'drop' | 'slide' | 'toss' | 'take' | 'flip' | 'tip' | 'cover', w: number, x: number, y: number, after: number];
+const ledgerPic = 'game/exhibits/black-ledger.webp', badgePic = propPic('badge'), glassPic = 'game/exhibits/shot-glass.webp';
+const THINGS: Partial<Record<Gesture, Thing[]>> = {
+  badge: [[badgePic, 'drop', 130, 0, 160, 0]],
+  flip: [[badgePic, 'flip', 130, 0, 160, 0]],
+  bothsides: [[badgePic, 'drop', 110, -150, 160, 0], [propPic('cuffs'), 'drop', 150, 0, 166, 220], [badgePic, 'drop', 110, 150, 160, 440]],
+  gloves: [['game/exhibits/boxing-gloves.webp', 'drop', 140, 0, 60, 0]],
+  ledger: [[ledgerPic, 'drop', 140, 0, 125, 0]],
+  notice: [[propPic('letter'), 'slide', 180, 0, 160, 0]],
+  pocket: [[propPic('bills'), 'take', 130, 30, 170, 0]],
+  beads: [[propPic('rosary'), 'drop', 180, 0, 140, 0]],
+  swig: [[propPic('rye'), 'tip', 190, 230, 60, 0]],
+  empties: [0, 1, 2, 3, 4].map((i): Thing => [glassPic, 'drop', 84, (i - 2) * 104, 160 + (i % 2) * 10, i * 130]),
+  everything: [[propPic('rye'), 'toss', 90, -20, 10, 0], [propPic('mug'), 'toss', 120, 40, 30, 200], [propPic('shoes'), 'toss', 150, -40, 40, 400], [propPic('stool'), 'toss', 230, 0, 10, 620]],
+  rests: [[propPic('folder'), 'drop', 145, 0, 120, 0]],
+  closing: [[propPic('folder'), 'drop', 120, -210, 130, 0], [propPic('subpoena'), 'drop', 140, -70, 164, 170], [propPic('letter'), 'drop', 150, 75, 160, 340], ['game/exhibits/gavel.webp', 'drop', 190, 215, 150, 700]],
+  gag: [[propPic('subpoena'), 'cover', 170, 0, 62, 0]],
+  serve: [[propPic('subpoena'), 'slide', 160, 0, 140, 0]],
+};
 /** Which of the hands holding his cards does the gesture: it lets go of the fan until it is done, so he never shows three. */
 const USES: Partial<Record<Gesture, 'l' | 'r' | 'l r'>> = { point: 'r', slam: 'r', grab: 'r', hold: 'r', slide: 'r', show: 'r', lamp: 'r', tap: 'r', smoke: 'r', grill: 'r', envelope: 'r', bills: 'r', clear: 'l', fists: 'l r', caught: 'l r' };
 export const gestureHands = (g: Gesture): string[] => USES[g]?.split(' ') ?? [];
 /** When a key gesture's blow lands, in ms from the start of the card's move (the hand comes up 420 ms in). */
-const LAND: Partial<Record<Gesture, number>> = { stare: 1150, lamp: 1000, fists: 900, tap: 950, smoke: 1000, grill: 780, caught: 880, fan: 1050, envelope: 1000, bills: 1000, clear: 1050, stack: 1350, cuffs: 950, matchbook: 1050, file: 920, back: 900, slam: 880, grab: 820 };
+const LAND: Partial<Record<Gesture, number>> = { stare: 1150, lamp: 1000, fists: 900, tap: 950, smoke: 1000, grill: 780, caught: 880, fan: 1050, envelope: 1000, bills: 1000, clear: 1050, stack: 1350, cuffs: 950, matchbook: 1050, file: 920, back: 900, slam: 880, grab: 820,
+  badge: 900, flip: 1000, bothsides: 1340, gloves: 950, ledger: 950, notice: 1000, pocket: 1050, beads: 950, tide: 1450, swig: 1000, empties: 1420, bleed: 960, chin: 850, everything: 900, laststand: 1550, rests: 920, closing: 1600, gag: 950, serve: 1000, dead: 900 };
 export const gestureLand = (g: Gesture): number | null => LAND[g] ?? null;
 /** How it takes the suspect: he jumps at a noise, turns from the light, or sinks. */
 const jump = { move: 't:hit-jump', ms: 960, land: 0 }, glare = { move: 't:hit-glare', ms: 1560, land: 0 }, sink = { move: 't:hit-sink', ms: 1560, land: 0 };
-const TAKES: Partial<Record<Gesture, typeof jump>> = { lamp: glare, fists: jump, caught: jump, clear: jump, cuffs: sink, file: jump, stack: sink, stare: sink };
-export const gestureHurt = (id: string): typeof jump | null => TAKES[KEY_CARDS[id]!] ?? null;
+const TAKES: Partial<Record<Gesture, typeof jump>> = { lamp: glare, fists: jump, caught: jump, clear: jump, cuffs: sink, file: jump, stack: sink, stare: sink,
+  badge: sink, bothsides: jump, gloves: jump, ledger: sink, beads: sink, tide: glare, empties: jump, bleed: jump, everything: jump, laststand: jump, rests: jump, closing: sink };
+export const gestureHurt = (id: string): typeof jump | null => TAKES[cardGesture(id)!] ?? null;
 /** Lean the whole picture toward the suspect's face, hold, and ease back. */
 function push(stage: HTMLElement, x: number, y: number, by: number, ms: number): void {
   const set = stage.querySelector<HTMLElement>('#set');
@@ -124,6 +174,12 @@ function push(stage: HTMLElement, x: number, y: number, by: number, ms: number):
   // grow about his face: the shift keeps that point where it is
   const to = { scale: String(by), translate: `${((640 - x) * (by - 1)).toFixed(1)}px ${((360 - y) * (by - 1)).toFixed(1)}px` }, rest = { scale: '1', translate: '0px 0px' };
   set.animate([{ ...rest, offset: 0, easing: 'ease-in-out' }, { ...to, offset: 0.35 }, { ...to, offset: 0.7, easing: 'ease-in-out' }, { ...rest, offset: 1 }], { duration: ms });
+}
+/** The view goes down to the edge of the table, stays there a moment, and comes up again. */
+function fall(stage: HTMLElement): void {
+  if (lessMotion(stage)) return;
+  const down = { translate: '0px -110px', rotate: '3deg', scale: '1.14' }, rest = { translate: '0px 0px', rotate: '0deg', scale: '1' };
+  stage.querySelector<HTMLElement>('#set')?.animate([{ ...rest, offset: 0, easing: 'ease-in' }, { ...down, offset: 0.14 }, { ...down, offset: 0.45, easing: 'ease-in-out' }, { ...rest, scale: '1.1', offset: 0.7 }, { ...rest, offset: 1 }], { duration: 2300 });
 }
 /** Which gesture a played card's kind makes, across a table. */
 export function gestureOf(type: string, dirty: boolean): Gesture | null {
@@ -167,7 +223,11 @@ export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: nu
   else if (g === 'file') h = '<div class="fpg-thing drop file"><img src="game/kit/envelope.webp" alt=""></div><i class="fpg-dust"></i>';
   else if (g === 'fan' || g === 'stack') h = PRINTS.slice(0, g === 'fan' ? 3 : 5).map((p, i) => `<div class="fpg-print n${i}"><img src="${p}" alt=""></div>`).join('');
   else if (g === 'clear') h = '<img class="fpg-arm" src="game/kessler/handPoint.webp" alt="">' + PRINTS.slice(0, 4).map((p, i) => `<div class="fpg-print n${i}"><img src="${p}" alt=""></div>`).join('') + '<div class="fpg-print n4 cup"><img src="game/props/cup.webp" alt=""></div>';
-  else if (g === 'back') h = '';
+  else if (g === 'back' || g === 'chin' || g === 'laststand') h = '';
+  else if (g === 'bleed') h = '<i class="fpg-red"></i>';
+  else if (g === 'dead') h = '<i class="fpg-lid up shut"></i><i class="fpg-lid down shut"></i>';
+  else if (g === 'tide') h = '<i class="fpg-tide"></i><i class="fpg-tide two"></i>';
+  else if (THINGS[g]) h = THINGS[g].map(([src, how, w, dx, dy, after]) => `<div class="fpg-ob ${how}" style="--w:${w}px;--x:${dx}px;--y:${dy}px;--after:${after}ms"><img src="${src}" alt=""></div>`).join('');
   else h = `<div class="fpg-print">${art ? `<img src="${esc(art)}" alt="">` : '<img src="game/kit/envelope.webp" alt="">'}</div><img class="fpg-push" src="game/kessler/handOpen.webp" alt="">`;
   h += `<b class="fpg-cap">[${esc(CAPTION[g](him))}]</b>`;
   el.innerHTML = h;
@@ -190,6 +250,19 @@ export function fpGesture(fx: HTMLElement, stage: HTMLElement, g: Gesture, x: nu
   if (g === 'cuffs' || g === 'file') later(470, () => { shake(stage, 'sh-table'); knock(g === 'cuffs' ? 1.3 : 0.6, 0.9); });
   if (g === 'smoke' || g === 'bills' || g === 'envelope' || g === 'matchbook') audio.sfx('slide', { at: 0.15, rate: 0.95 });
   if (g === 'back') push(stage, 640, 360, 1.05, 2100);
+  const things = THINGS[g];
+  for (const [, how, , , , after] of things ?? []) {
+    if (how === 'drop' || how === 'flip' || how === 'cover') later(after + 430, () => { shake(stage, 'sh-table'); knock(g === 'empties' ? 1.5 : 0.75, 0.7); });
+    else if (how === 'toss') later(after + 460, () => { shake(stage, 'sh-hard'); audio.sfx(after ? 'stamp' : 'tear', { rate: 0.8, vol: 0.9 }); });
+    else audio.sfx('slide', { at: 0.1 + after / 1000, rate: 0.9 });
+  }
+  if (g === 'gloves' || g === 'rests' || g === 'ledger' || g === 'beads' || g === 'closing') push(stage, x, y, 1.07, 2200);
+  if (g === 'chin') { push(stage, x, y, 1.16, 1800); audio.sfx('steps', { vol: 0.3, rate: 1.2 }); }
+  if (g === 'bleed') { later(60, () => { shake(stage, 'sh-hard'); knock(0.6, 0.9); }); later(420, () => push(stage, x, y, 1.18, 1000)); later(560, () => { shake(stage, 'sh-hard'); knock(0.45, 1); }); }
+  if (g === 'laststand') { fall(stage); later(120, () => knock(0.45, 0.8)); later(1130, () => { shake(stage, 'sh-hard'); knock(0.45, 1); }); }
+  if (g === 'dead') { fall(stage); later(120, () => knock(0.45, 0.6)); }
+  if (g === 'tide') { audio.sfx('slide', { rate: 0.45, vol: 0.7 }); later(1030, () => { shake(stage, 'sh-hard'); knock(0.4, 0.8); }); }
+  if (things || g === 'tide' || g === 'dead' || g === 'laststand') { window.setTimeout(() => el.remove(), 2400); return; }
   window.setTimeout(() => el.remove(), ['slide', 'show', 'stare', 'smoke', 'bills', 'envelope', 'fan', 'stack', 'cuffs', 'file', 'matchbook'].includes(g) ? 2300 : 1700);
 }
 

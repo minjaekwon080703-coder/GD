@@ -7,7 +7,11 @@
 //  - go is how much of the gap to the other man he crosses (0 = stands where he is, 1 = right up to him).
 //  - Joints a puppet doesn't have are left out. A move always starts from, and ends in, his own resting pose.
 import * as audio from './audio';
+import { propPic, PROPS, type Prop } from './props';
 import { shake } from './show';
+
+/** The middle of the front fist on the heroes' rig. */
+const FIST = [418, 566] as const;
 
 type Joint = 'root' | 'torso' | 'torsoBack' | 'head' | 'hat' | 'legF' | 'shinF' | 'legN' | 'shinN' | 'legB' | 'shinB'
   | 'fu' | 'ff' | 'fh' | 'nu' | 'nf' | 'nh' | 'bu' | 'bf' | 'bh' | 'tK1' | 'tL1' | 'tR1' | 'arms'
@@ -17,7 +21,7 @@ type Turn = number | [turn: number, x: number, y: number, size?: number];
 type Pose = Partial<Record<Joint, Turn>>;
 /** When (0 to 1 of the move), or from when to when he holds it. */
 type At = number | [from: number, to: number];
-type Fx = 'shake' | 'thud' | 'flash' | 'dust' | 'card' | 'bottle' | 'fire' | 'fog' | 'swish' | 'steps' | 'tear' | 'dark' | 'write';
+type Fx = 'shake' | 'thud' | 'flash' | 'dust' | 'card' | 'bottle' | 'fire' | 'fog' | 'swish' | 'steps' | 'tear' | 'dark' | 'write' | 'papers' | 'red' | `toss:${Prop}`;
 export interface Move {
   ms: number;
   /** When the blow lands, in ms. */
@@ -27,6 +31,8 @@ export interface Move {
   /** Which hand picture shows, and between when: an open hand, a pointed finger, the punching fist. */
   hand?: ['open' | 'point' | 'swing', number, number];
   fx?: [number, Fx][];
+  /** A thing in his front hand, and between when. */
+  hold?: [Prop, number, number];
   /** Fade into the dark and back (the Tail): [when, how much of him shows]. */
   fade?: [number, number][];
 }
@@ -101,6 +107,99 @@ const K: Record<string, Move> = {
   'fidget-hat': { ms: 1700, land: 0, f: [[[0.3, 0.62], { torso: -1, head: 9, bu: -112, bf: -106, bh: -10 }]] },
   'fidget-roll': { ms: 1400, land: 0, f: [[0.3, { torso: -3, head: 0, fu: 8, ff: -14, bu: 10, bf: -14 }], [0.6, { torso: 3, head: 9, fu: -6, bu: -6 }]] },
   'fidget-watch': { ms: 1900, land: 0, f: [[[0.26, 0.7], { torso: 2, head: 17, bu: -34, bf: -84, bh: -8 }]] },
+};
+
+// ------------------------------------------------------------ the other four heroes' signature cards (street; they face right on Kessler's joints)
+// Ray, the two-step: the badge in one hand, the street in the other
+const R: Record<string, Move> = {
+  // plants himself between them and everyone else, badge up
+  tin: { ms: 1350, land: 460, hold: ['badge', 0.08, 0.9], go: [[0.28, 0.3], [0.74, 0.3]], fx: [[0.3, 'thud']],
+    f: [[0.16, { torso: 4, fu: 20, ff: -70 }], [[0.32, 0.72], { root: [0, 0, -6], torso: -3, head: 2, legF: -14, legB: 14, fu: -86, ff: -10, bu: 34, bf: -24 }]] },
+  // one hand moves him back, the other makes sure
+  serve: { ms: 1150, land: 560, hand: ['swing', 0.34, 0.78], go: [[0.22, 0.72], [0.4, 0.8], [0.5, 0.96], [0.66, 0.96]], fx: [[0.27, 'thud'], [0.42, 'swish']],
+    f: [[0.14, { torso: -4, bu: -40, bf: -100, fu: 10, ff: -80 }], [[0.27, 0.33], { torso: 11, torsoBack: 5, bu: -94, bf: 0, fu: 16, ff: -90 }], [[0.49, 0.62], { torso: 15, torsoBack: 6, head: 6, legF: -22, legB: 24, fu: -98, ff: 0, bu: -24, bf: -90 }]] },
+  // hold still. Turn around. One, two
+  cuff: { ms: 1600, land: 900, hold: ['cuffs', 0.06, 0.88], go: [[0.3, 0.84], [0.76, 0.86]], fx: [[0.06, 'steps'], [0.32, 'thud'], [0.56, 'shake'], [0.68, 'thud']],
+    f: [[0.16, { torso: 6, fu: 24, ff: -60, bu: -40, bf: -60 }], [[0.32, 0.42], { torso: 13, torsoBack: 5, bu: -92, bf: -4, fu: -128, ff: -20 }], [[0.56, 0.64], { torso: 20, torsoBack: 8, head: 10, bu: -70, bf: -30, fu: -84, ff: 6 }], [0.74, { torso: 16, head: 14, bu: -82, bf: -14, fu: -66, ff: -30 }]] },
+  // badge, fist, badge: then the arm goes further than an arm should
+  longarm: { ms: 1550, land: 920, hold: ['badge', 0.04, 0.42], hand: ['swing', 0.44, 0.82], go: [[0.14, 0.2], [0.3, 0.42], [0.46, 0.42], [0.59, 0.86], [0.75, 0.86]], fx: [[0.12, 'thud'], [0.3, 'swish'], [0.52, 'steps'], [0.59, 'shake']],
+    f: [[[0.12, 0.18], { torso: -2, fu: -86, ff: -8, bu: 20, bf: -50 }], [[0.3, 0.35], { torso: 10, fu: 10, ff: -80, bu: -94, bf: 0 }], [0.46, { root: [-3, 0, 10], torso: -12, torsoBack: -5, fu: 60, ff: -70, bu: -60, bf: -50, legF: -8, legB: 14 }],
+      [[0.59, 0.73], { root: [3, 0, 54], torso: 21, torsoBack: 8, head: -8, legF: -46, shinF: 40, legB: 44, shinB: 4, fu: [-108, 0, 0, 1.14], ff: 0, bu: 60, bf: -20 }]] },
+  // hop: the other foot, the other hand
+  switch: { ms: 1000, land: 480, go: [[0.24, 0.3], [0.47, 0.9], [0.62, 0.9]], fx: [[0.3, 'steps'], [0.4, 'swish']],
+    f: [[0.14, { root: [0, 0, 18], legF: -24, shinF: 26, legB: 16, shinB: 14, fu: -50, ff: -96, bu: -34, bf: -92 }], [0.28, { root: [0, 0, -30], legF: 10, legB: -10, torso: -4 }], [[0.47, 0.6], { root: [0, 0, 6], torso: 17, torsoBack: 7, head: 8, legF: 26, shinF: 6, legB: -28, shinB: 12, fu: -30, ff: -108, bu: -104, bf: 2 }]] },
+  // the badge goes over in his fingers: one face, the other face
+  flip: { ms: 1150, land: 520, hold: ['badge', 0.04, 0.92], go: [[0.44, 0.4], [0.7, 0.4]], fx: [[0.22, 'swish'], [0.45, 'thud']],
+    f: [[0.18, { torso: -3, head: 14, fu: -30, ff: -100, fh: 0 }], [0.36, { fu: -36, ff: -104, fh: -350, head: 12 }], [[0.46, 0.68], { torso: 9, head: 2, fu: -98, ff: -4, fh: -360 }], [0.98, { fh: -360 }]] },
+  // bob, weave, and then the one from the title fight
+  knockout: { ms: 1950, land: 1230, hand: ['swing', 0.4, 0.86], go: [[0.16, 0.4], [0.32, 0.52], [0.52, 0.6], [0.63, 1], [0.8, 1]], fx: [[0.1, 'steps'], [0.26, 'steps'], [0.42, 'dark'], [0.57, 'swish'], [0.63, 'shake'], [0.64, 'dust']],
+    f: [[0.14, { root: [-6, -14, 44], torso: -8, legF: -26, shinF: 34, legB: 14, shinB: 20, fu: -46, ff: -100, bu: -44, bf: -100 }], [0.28, { root: [6, 14, 50], torso: 13, legF: -28, shinF: 36, legB: 18, shinB: 20, fu: -46, ff: -100, bu: -44, bf: -100 }],
+      [[0.42, 0.52], { root: [-4, 0, 34], torso: -17, torsoBack: -7, head: -6, legF: -8, shinF: 20, legB: 18, shinB: 20, fu: 104, ff: -56, bu: -56, bf: -80 }], [[0.63, 0.76], { root: [5, 20, -20], torso: 24, torsoBack: 10, head: 12, legF: -32, shinF: 14, legB: 42, shinB: 10, fu: -120, ff: -6, bu: 54, bf: -20 }]] },
+};
+// Nora, the slow debt: she hardly raises a hand
+const N: Record<string, Move> = {
+  // finds the page, runs down the column, and calls all of it in
+  callin: { ms: 1950, land: 1180, hold: ['ledger', 0.04, 0.92], go: [[0.5, 0], [0.61, 0.4], [0.8, 0.4]], fx: [[0.16, 'write'], [0.3, 'write'], [0.6, 'papers'], [0.61, 'shake']],
+    f: [[0.14, { torso: 3, head: 16, fu: -46, ff: -78, bu: -44, bf: -96 }], [0.24, { bu: -38, bf: -74, head: 14 }], [0.36, { bu: -30, bf: -62, head: 18 }], [0.48, { torso: -9, torsoBack: -4, head: -6, fu: -136, ff: -22, bu: 10, bf: -30 }], [[0.61, 0.76], { torso: 13, torsoBack: 5, head: 5, fu: -88, ff: 2, bu: 26, bf: -20 }]] },
+  // signs it, folds it, and lets it go across the street
+  notice: { ms: 1450, land: 760, hold: ['letter', 0.06, 0.47], go: [[0.3, 0.08], [0.8, 0.08]], fx: [[0.1, 'write'], [0.22, 'write'], [0.47, 'toss:letter']],
+    f: [[0.12, { torso: 2, head: 16, fu: -40, ff: -84, bu: -46, bf: -88 }], [0.18, { bu: -40, bf: -80 }], [0.24, { bu: -46, bf: -88 }], [0.36, { torso: -6, head: 2, fu: 10, ff: -128 }], [[0.48, 0.66], { torso: 8, head: 2, fu: -98, ff: 6, bu: -4, bf: -14 }]] },
+  // close enough to be polite; when she steps back she has something of his
+  pocket: { ms: 1650, land: 700, hold: ['bills', 0.5, 0.94], go: [[0.32, 1.06], [0.5, 1.06], [0.68, 0.12], [0.86, 0.06]], fx: [[0.04, 'steps'], [0.42, 'write'], [0.54, 'steps']],
+    f: [[0.24, { torso: 4, head: -4, fu: -20, ff: -20 }], [[0.36, 0.48], { torso: 11, torsoBack: 4, head: -8, fu: -56, ff: -10, bu: -86, bf: -20 }], [[0.7, 0.86], { torso: -2, head: 14, fu: -34, ff: -106, bu: -6, bf: -10 }]] },
+  // twenty pounds of church receipts on a leather strap
+  handbag: { ms: 1300, land: 630, hold: ['handbag', 0.03, 0.95], go: [[0.28, 0.3], [0.48, 0.7], [0.64, 0.7]], fx: [[0.36, 'swish'], [0.48, 'shake'], [0.49, 'papers']],
+    f: [[0.3, { root: [-2, 0, 8], torso: -14, torsoBack: -6, head: -2, fu: 100, ff: -14, bu: -40, bf: -40 }], [0.4, { torso: 4, fu: -10, ff: -4 }], [[0.48, 0.6], { root: [2, 0, 8], torso: 17, torsoBack: 7, head: 8, fu: -106, ff: -6, bu: 34, bf: -20 }], [0.76, { torso: 4, fu: -14, ff: -4 }]] },
+  // the beads go up, the street goes dark, and she names him
+  judgement: { ms: 2100, land: 1250, hold: ['rosary', 0.05, 0.94], fx: [[0.14, 'dark'], [0.6, 'shake']],
+    f: [[0.12, { torso: 5, head: 20, fu: -40, ff: -96, bu: -44, bf: -96 }], [[0.32, 0.5], { root: [0, 0, -12], torso: -6, torsoBack: -2, head: -12, fu: -124, ff: -14, bu: -18, bf: -30 }], [[0.6, 0.8], { root: [0, 0, 0], torso: 9, torsoBack: 4, head: 6, fu: -94, ff: 2, bu: 10, bf: -10 }]] },
+  // her arms come up and the bay comes up with them
+  tide: { ms: 2350, land: 1500, go: [[0.52, 0], [0.64, 0.3], [0.8, 0.3]], fx: [[0.12, 'fog'], [0.62, 'swish'], [0.64, 'shake']],
+    f: [[0.14, { torso: 9, torsoBack: 4, head: 20, fu: 20, ff: -6, bu: 24, bf: -6 }], [[0.44, 0.52], { root: [0, 0, -20], torso: -9, torsoBack: -4, head: -14, fu: -158, ff: -14, bu: -150, bf: -14 }], [[0.64, 0.8], { root: [2, 0, 8], torso: 16, torsoBack: 6, head: 8, fu: -88, ff: 4, bu: -82, bf: 4 }]] },
+};
+// John, all in: he drinks, he leads with his face, and then he throws whatever is left
+const J: Record<string, Move> = {
+  swig: { ms: 1350, land: 560, hold: ['rye', 0.04, 0.95], f: [[0.14, { torso: 2, head: 4, fu: -20, ff: -60 }], [[0.32, 0.62], { root: [-3, 0, 0], torso: -9, torsoBack: -4, head: -24, fu: -66, ff: -112, fh: -112, bu: 14, bf: -20 }], [0.8, { torso: 5, head: 12, fu: -10, ff: -40, fh: 0 }]] },
+  // finishes the bottle, then finishes him with it
+  lastorders: { ms: 1950, land: 1210, hold: ['rye', 0.02, 0.62], go: [[0.3, 0.05], [0.44, 0.2], [0.62, 0.94], [0.78, 0.94]], fx: [[0.4, 'steps'], [0.56, 'swish'], [0.62, 'tear'], [0.62, 'shake'], [0.63, 'dust']],
+    f: [[[0.12, 0.28], { root: [-3, 0, 0], torso: -10, torsoBack: -4, head: -26, fu: -66, ff: -112, fh: -112 }], [0.38, { torso: 9, head: 16, fu: -10, ff: -30, fh: 0, bu: -60, bf: -80 }], [[0.48, 0.52], { root: [-4, 0, 6], torso: -13, torsoBack: -6, head: -6, legF: -16, legB: 10, fu: -196, ff: -34, bu: 30, bf: -50 }],
+      [[0.62, 0.74], { root: [6, 0, 34], torso: 25, torsoBack: 10, head: 14, legF: -32, shinF: 28, legB: 32, fu: -78, ff: 4, bu: 50, bf: -20 }]] },
+  // lets one land so he can be close enough to answer it
+  bleed: { ms: 1400, land: 740, hand: ['swing', 0.3, 0.8], go: [[0.14, -0.1], [0.28, -0.08], [0.53, 1.04], [0.7, 1.04]], fx: [[0.06, 'thud'], [0.06, 'red'], [0.42, 'swish'], [0.53, 'shake']],
+    f: [[[0.1, 0.16], { root: [-8, 0, 6], torso: -17, torsoBack: -7, head: -24, hat: -6, legB: 12, fu: 20, ff: -20, bu: 26, bf: -16 }], [0.32, { root: [0, 0, 22], torso: 6, head: 22, fu: 62, ff: -84, bu: -30, bf: -70 }], [[0.53, 0.66], { root: [4, 0, 20], torso: 22, torsoBack: 9, head: 24, legF: -30, shinF: 20, legB: 34, fu: -104, ff: -8, bu: 40, bf: -30 }]] },
+  // arms out, chin out: go on, then
+  chin: { ms: 1800, land: 560, go: [[0.24, 0.24], [0.8, 0.24]], fx: [[0.08, 'steps'], [0.32, 'thud']],
+    f: [[[0.26, 0.76], { root: [3, 0, 6], torso: 9, torsoBack: 4, head: -20, legF: -16, legB: 16, fu: 42, ff: -34, bu: 50, bf: -34 }], [0.44, { ff: -80, bf: -80 }], [0.54, { ff: -34, bf: -34 }], [0.64, { ff: -84, bf: -84 }]] },
+  // the bottle, the mug, the shoes, the stool
+  everything: { ms: 2100, land: 640, go: [[0.2, 0.06], [0.6, 0.2], [0.84, 0.12]], fx: [[0.09, 'toss:rye'], [0.2, 'toss:mug'], [0.31, 'toss:shoes'], [0.33, 'tear'], [0.44, 'toss:stool'], [0.66, 'shake'], [0.68, 'dust']],
+    f: [[0.05, { torso: -10, fu: -190, ff: -30 }], [0.11, { torso: 14, torsoBack: 5, head: 6, fu: -80, ff: 0 }], [0.16, { torso: -4, bu: -186, bf: -30, fu: 10 }], [0.22, { torso: 16, bu: -80, bf: 0 }], [0.27, { torso: -8, fu: -190, ff: -30, bu: 20 }], [0.33, { torso: 16, fu: -78, ff: 0 }],
+      [0.4, { root: [-4, 0, 10], torso: -15, torsoBack: -6, fu: -186, ff: -30, bu: -180, bf: -34 }], [0.47, { root: [6, 0, 20], torso: 25, torsoBack: 10, head: 12, legF: -30, shinF: 20, legB: 30, fu: -70, ff: 6, bu: -66, bf: 6 }], [0.64, { root: [-3, 0, 20], torso: 10, head: 20, legF: -6, legB: 8, fu: -6, ff: -16, bu: -10, bf: -20 }]] },
+  // goes down. Doesn't stay down
+  laststand: { ms: 2500, land: 1660, hand: ['swing', 0.5, 0.86], go: [[0.5, 0.05], [0.6, 0.3], [0.665, 1.02], [0.8, 1.02]], fx: [[0.12, 'thud'], [0.12, 'dust'], [0.12, 'red'], [0.4, 'steps'], [0.6, 'swish'], [0.665, 'shake'], [0.67, 'dust']],
+    f: [[[0.13, 0.32], { root: [4, 0, 130], torso: 25, torsoBack: 10, head: 26, legF: -78, shinF: 88, legB: 20, shinB: 78, fu: -24, ff: -6, bu: -30, bf: -10 }], [0.42, { root: [2, 0, 70], torso: 18, head: 6, legF: -50, shinF: 56, legB: 16, shinB: 44, fu: -40, ff: -20 }],
+      [[0.52, 0.57], { root: [-4, 0, 14], torso: -14, torsoBack: -6, head: -4, legF: -10, shinF: 12, legB: 12, shinB: 6, fu: 116, ff: -46, bu: -50, bf: -60 }], [[0.665, 0.78], { root: [5, 0, 18], torso: 24, torsoBack: 10, head: 14, legF: -32, shinF: 20, legB: 36, shinB: 6, fu: -112, ff: -6, bu: 50, bf: -20 }]] },
+};
+// Pruitt, the survivor: a lawyer in a street fight, and it is the other man who gets tired
+const P: Record<string, Move> = {
+  // squares his papers, straightens up, and puts the whole case flat on the man's chest
+  rests: { ms: 1600, land: 900, hold: ['folder', 0.04, 0.94], go: [[0.4, 0.04], [0.56, 0.74], [0.74, 0.74]], fx: [[0.16, 'thud'], [0.28, 'thud'], [0.44, 'steps'], [0.565, 'shake'], [0.57, 'papers']],
+    f: [[0.12, { head: 16, fu: -36, ff: -84, bu: -40, bf: -92 }], [0.17, { fu: -30, ff: -80 }], [0.23, { fu: -36, ff: -88 }], [0.29, { fu: -30, ff: -80 }], [0.4, { root: [0, 0, -8], torso: -7, torsoBack: -3, head: -8, fu: -10, ff: -110, bu: 10, bf: -20 }], [[0.565, 0.72], { torso: 11, torsoBack: 5, head: 2, legF: -18, legB: 18, fu: -88, ff: 0, bu: 16, bf: -20 }]] },
+  // walks it up, walks it back, turns, and points
+  closing: { ms: 2500, land: 1660, hand: ['point', 0.58, 0.88], go: [[0.14, 0.22], [0.2, 0.22], [0.36, -0.12], [0.44, -0.12], [0.66, 0.62], [0.84, 0.62]], fx: [[0.02, 'steps'], [0.22, 'steps'], [0.48, 'steps'], [0.66, 'papers'], [0.665, 'shake']],
+    f: [[0.07, { legF: -18, legB: 18, torso: 3, bu: 26, bf: -50 }], [[0.15, 0.2], { legF: 0, legB: 0, torso: -2, head: -6, fu: -60, ff: -40, bu: 30, bf: -60 }], [0.28, { legF: 16, legB: -16, torso: -3, head: 14, fu: 20, ff: -60 }], [[0.37, 0.44], { legF: 0, legB: 0, torso: -4, head: -4, fu: -50, ff: -70, bu: -56, bf: -60 }],
+      [0.55, { legF: -22, legB: 22, torso: 2, fu: -170, ff: -10, bu: 20, bf: -40 }], [[0.665, 0.82], { torso: 15, torsoBack: 6, head: 6, legF: -20, legB: 22, fu: -94, ff: 2, bu: 34, bf: -50 }]] },
+  // a finger to his lips. Then the order, over the other man's mouth
+  gag: { ms: 1650, land: 930, hold: ['subpoena', 0.42, 0.6], go: [[0.4, 0.2], [0.56, 0.76], [0.72, 0.76]], fx: [[0.4, 'write'], [0.565, 'thud'], [0.58, 'tear']],
+    f: [[[0.16, 0.34], { torso: 3, head: 6, fu: -46, ff: -142, bu: 6, bf: -16 }], [0.46, { torso: -8, fu: 20, ff: -90 }], [[0.565, 0.7], { torso: 13, torsoBack: 5, head: 4, legF: -20, legB: 20, fu: -108, ff: -6, bu: -20, bf: -40 }]] },
+  // out of the inside pocket and into his hand before he knows what it is
+  countersuit: { ms: 1500, land: 760, hold: ['subpoena', 0.24, 0.56], go: [[0.3, 0.1], [0.5, 0.82], [0.62, 0.82], [0.82, 0.02]], fx: [[0.2, 'write'], [0.36, 'steps'], [0.52, 'thud'], [0.66, 'steps']],
+    f: [[0.2, { torso: -2, head: 12, fu: -20, ff: -124 }], [0.32, { torso: -4, head: 2, fu: 6, ff: -96 }], [[0.51, 0.6], { torso: 12, torsoBack: 5, head: 2, legF: -18, legB: 18, fu: -76, ff: -6 }], [[0.76, 0.86], { torso: -4, head: -6, fu: -4, ff: -14, bu: -60, bf: -114 }]] },
+  // bad dog. Bad dog. Bad dog
+  newspaper: { ms: 1450, land: 880, hold: ['newspaper', 0.03, 0.95], go: [[0.2, 0.62], [0.76, 0.76]], fx: [[0.22, 'swish'], [0.27, 'thud'], [0.41, 'swish'], [0.45, 'thud'], [0.57, 'swish'], [0.61, 'shake']],
+    f: [[0.17, { torso: -5, fu: -150, ff: -40, bu: 14, bf: -40 }], [0.27, { torso: 11, head: 6, fu: -84, ff: 6 }], [0.36, { torso: -2, fu: -146, ff: -40 }], [0.45, { torso: 13, head: 8, fu: -78, ff: 6 }], [0.53, { torso: -9, torsoBack: -4, head: -4, fu: -172, ff: -40 }], [[0.61, 0.74], { torso: 19, torsoBack: 8, head: 12, legF: -20, legB: 22, fu: -72, ff: 8, bu: 30, bf: -40 }]] },
+  // a hand to his heart, and flat on his face; one look up to see if it is working
+  dead: { ms: 2600, land: 760, fx: [[0.06, 'thud'], [0.29, 'thud'], [0.29, 'dust']],
+    f: [[0.12, { root: [-4, 0, 0], torso: -6, head: -18, fu: -30, ff: -122, bu: -150, bf: -20 }], [[0.3, 0.74], { root: [84, -70, -10], torso: 2, head: 4, legF: -4, shinF: 6, legB: 6, shinB: 4, fu: -160, ff: -20, bu: 12, bf: -10 }], [0.5, { head: -16 }], [0.58, { head: 4 }]] },
 };
 
 // ------------------------------------------------------------ on the street (they face left)
@@ -499,6 +598,7 @@ const T: Record<string, Move> = {
 };
 export const MOVES: Readonly<Record<string, Move>> = {
   ...Object.fromEntries(Object.entries(K).map(([k, m]) => [`k:${k}`, m])),
+  ...Object.fromEntries(Object.entries({ r: R, n: N, j: J, p: P }).flatMap(([h, t]) => Object.entries(t).map(([k, m]) => [`${h}:${k}`, m]))),
   ...Object.fromEntries(Object.entries(E).map(([k, m]) => [`e:${k}`, m])),
   ...Object.fromEntries(Object.entries(T).map(([k, m]) => [`t:${k}`, m])),
 };
@@ -507,12 +607,13 @@ export const isMove = (name: string): boolean => name in MOVES;
 // ------------------------------------------------------------ playing them
 const EASE = 'cubic-bezier(.35,.05,.3,1)';
 /** What is playing on each puppet, so the next move can take over cleanly. */
-const live = new WeakMap<Element, { anims: Animation[]; timers: number[]; held: HTMLElement[] }>();
+const live = new WeakMap<Element, { anims: Animation[]; timers: number[]; held: HTMLElement[]; prop?: HTMLElement }>();
 export function stopMove(pz: Element): void {
   const l = live.get(pz);
   if (!l) return;
   l.anims.forEach((a) => a.cancel()); l.timers.forEach((t) => clearTimeout(t));
   l.held.forEach((e) => { e.style.animation = ''; });
+  l.prop?.remove();
   live.delete(pz);
 }
 // 'g g-shaw-fu', 'o-g o-g-fu' and 'g g-fu' are all his far arm; the same joint for every puppet
@@ -579,8 +680,20 @@ export function playMove(stage: HTMLElement, pz: HTMLElement, name: string, gap:
       });
     }
   }
+  let prop: HTMLElement | undefined;
+  const fist = m.hold && joint(pz, 'fh');
+  if (m.hold && fist) {
+    // it hangs on the hand's own joint, so it turns and travels with the arm
+    const [p, a, b] = m.hold, [src, w, turn, x, y] = PROPS[p];
+    const pic = document.createElement('img');
+    pic.className = 'mv-held'; pic.src = src; pic.alt = '';
+    pic.style.cssText = `left:${FIST[0] + x}px;top:${FIST[1] + y}px;width:${w}px;rotate:${turn}deg`;
+    fist.prepend(pic); // behind his fingers
+    run(pic, [{ offset: 0, opacity: 0 }, { offset: a, opacity: 0 }, { offset: a, opacity: 1 }, { offset: b, opacity: 1 }, { offset: b, opacity: 0 }, { offset: 1, opacity: 0 }]);
+    prop = pic;
+  }
   for (const [t, f] of m.fx ?? []) timers.push(window.setTimeout(() => effect(stage, pz, f, dir), t * m.ms));
-  live.set(pz, { anims, timers, held });
+  live.set(pz, { anims, timers, held, ...(prop ? { prop } : {}) });
   timers.push(window.setTimeout(() => { if (live.get(pz)?.timers === timers) stopMove(pz); }, m.ms + 10));
 }
 
@@ -635,7 +748,16 @@ function effect(stage: HTMLElement, pz: HTMLElement, f: Fx, dir: 1 | -1): void {
   else if (f === 'dust') add(stage, 'mvx-dust', '', `left:${x + dir * 60 - 130}px;top:440px`, 900);
   else if (f === 'fog') { add(stage, 'mvx-fog', '', '', 2400); audio.sfx('slide', { vol: 0.5, rate: 0.5 }); }
   else if (f === 'fire') { add(stage, 'mvx-fire', [1, 2, 4, 1].map((n, i) => `<img src="game/fx/flame-${n}.webp" alt="" style="left:${i * 84}px;animation-delay:${i * 60}ms">`).join(''), `left:${Math.max(300, x + dir * 170 - 170)}px;top:${stage.classList.contains('fp') ? 330 : 300}px`, 1500); audio.sfx('burn', { vol: 0.6 }); }
-  else if (f === 'card' || f === 'bottle') {
+  else if (f === 'red') add(stage, 'mvx-red', '', '', 900);
+  else if (f === 'papers') {
+    const px = x + dir * 150;
+    add(stage, 'mvx-papers', Array.from({ length: 9 }, (_, i) => `<i style="--dx:${dir * (60 + i * 46)}px;--dy:${-150 + ((i * 67) % 210)}px;--r:${200 + i * 95}deg;animation-delay:${(i % 4) * 35}ms"></i>`).join(''), `left:${px}px;top:${y - 30}px`, 1500);
+    audio.sfx('tear', { rate: 1.3, vol: 0.5 });
+  } else if (f.startsWith('toss:')) {
+    const p = f.slice(5) as Prop, to = dir < 0 ? 264 : 965, from = x + dir * 70, w = Math.round(PROPS[p][1] * 0.5);
+    add(stage, 'mvx-throw thing', `<img src="${propPic(p)}" alt="" style="width:${w}px">`, `left:${from - w / 2}px;top:${y - 50}px;--dx:${to - from}px;--dy:20px`, 520);
+    audio.sfx('draw', { rate: 1.1 });
+  } else if (f === 'card' || f === 'bottle') {
     // thrown from his hand to the other man
     const to = dir < 0 ? 264 : 965, from = x + dir * 70;
     add(stage, `mvx-throw ${f}`, `<img src="${f === 'card' ? 'game/cards/paper-newsprint.webp' : 'game/props/bottle.webp'}" alt="">`, `left:${from}px;top:${y - 40}px;--dx:${to - from}px;--dy:${f === 'card' ? 60 : 10}px`, 520);

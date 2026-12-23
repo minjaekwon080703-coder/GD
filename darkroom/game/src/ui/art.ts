@@ -36,8 +36,24 @@ const KEY_CARDS: Record<string, [move: string, hurt?: string]> = {
   'chase-him-down': ['k:chase', 'e:hit-spin'], clinch: ['k:clinch', 'e:hit-fold'], 'slip-the-punch': ['k:slip'], brace: ['k:guard'], 'guard-up': ['k:guard'], 'corner-man': ['k:guard'], 'play-possum': ['k:possum'],
   'get-mean': ['k:mean'], 'brass-knuckles': ['k:mean'], 'killer-instinct': ['k:mean'],
 };
-export const cardMove = (id: string): Anim | null => (KEY_CARDS[id] ? own(KEY_CARDS[id]![0]) : null);
-export const cardHurt = (id: string): Anim | null => (KEY_CARDS[id]?.[1] ? own(KEY_CARDS[id]![1]!) : null);
+/** The other four's signature cards, five or six each, picked to show off each one's build (Dec 23, the person). Ray's street sides
+ *  are `<id>.s`; John's drunk text (`<id>.d`) moves like the sober one. */
+const HERO_CARDS: Record<string, [move: string, hurt?: string]> = {
+  // Ray, the two-step: on the street a badge side is only ever a flash of the badge (no damage), a street side is a blow
+  'r-protect-and-serve': ['r:tin'], 'r-protect-and-serve.s': ['r:serve', 'e:hit-snap'], 'r-book-him': ['r:tin'], 'r-book-him.s': ['r:cuff', 'e:hit-fold'],
+  'r-long-arm-of-the-law': ['r:tin'], 'r-long-arm-of-the-law.s': ['r:longarm', 'e:hit-snap'], 'r-switch-hitter': ['r:flip'], 'r-switch-hitter.s': ['r:switch', 'e:hit-spin'],
+  'r-knockout': ['r:tin'], 'r-knockout.s': ['r:knockout', 'e:hit-fly'],
+  // Nora, the slow debt
+  'n-call-in-the-whole-debt': ['n:callin', 'e:hit-fold'], 'n-final-notice': ['n:notice'], 'n-hand-in-his-pocket': ['n:pocket'], 'n-handbag-swing': ['n:handbag', 'e:hit-spin'], 'n-judgement': ['n:judgement'], 'n-full-fathom-five': ['n:tide', 'e:hit-fly'],
+  // John, all in
+  'j-swig': ['j:swig'], 'j-last-orders': ['j:lastorders', 'e:hit-fly'], 'j-bleed-for-it': ['j:bleed', 'e:hit-snap'], 'j-lead-with-the-chin': ['j:chin'], 'j-throw-everything': ['j:everything', 'e:hit-snap'], 'j-last-man-standing': ['j:laststand', 'e:hit-fly'],
+  // Pruitt, the survivor
+  'p-the-defense-rests': ['p:rests', 'e:hit-fold'], 'p-closing-argument': ['p:closing', 'e:hit-fly'], 'p-gag-order': ['p:gag'], 'p-countersuit': ['p:countersuit'], 'p-rolled-newspaper': ['p:newspaper', 'e:hit-spin'], 'p-play-dead': ['p:dead'],
+};
+export const SIGNATURE: readonly string[] = Object.keys(HERO_CARDS);
+const keyCard = (id: string): [move: string, hurt?: string] | undefined => KEY_CARDS[id] ?? HERO_CARDS[id.replace(/\.d$/, '')];
+export const cardMove = (id: string): Anim | null => { const k = keyCard(id); return k ? own(k[0]) : null; };
+export const cardHurt = (id: string): Anim | null => { const k = keyCard(id); return k?.[1] ? own(k[1]) : null; };
 /** What the clock's answer looks like on him: Calm took it all, or it was a bad one (10 minutes or more). */
 export const KESSLER_BLOCK: Anim = own('k:block');
 export const KESSLER_STAGGER: Anim = own('k:stagger');

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
 import { ENCOUNTERS, ENEMIES } from '../src/data/enemies';
-import { cardHurt, cardMove, habitsOf, oppAnim } from '../src/ui/art';
+import { cardHurt, cardMove, habitsOf, oppAnim, SIGNATURE } from '../src/ui/art';
 import { isMove, MOVES } from '../src/ui/moves';
 import { cardGesture, gestureHands, gestureHurt, gestureLand } from '../src/ui/show';
 import type { Enemy } from '../src/engine/types';
@@ -40,6 +40,19 @@ describe('distinct moves', () => {
       const g = cardGesture(id);
       if (g) expect(gestureLand(g), id).toBeGreaterThan(400);
     }
+  });
+  it('the other four each have five or six signature cards, with a street move no other card shares', () => {
+    for (const id of SIGNATURE) expect(CARDS[id], id).toBeDefined();
+    for (const [h, pre] of [['ray', 'r'], ['nora', 'n'], ['john', 'j'], ['pruitt', 'p']] as const) {
+      const cards = new Set(SIGNATURE.filter((id) => CARDS[id]!.hero === h).map((id) => id.replace(/\.s$/, '')));
+      expect([5, 6], h).toContain(cards.size);
+      const moves = [...cards].map((id) => cardMove(h === 'ray' ? `${id}.s` : id)!.move); // Ray: the side that hits
+      expect(new Set(moves).size, h).toBe(moves.length);
+      expect(moves.every((m) => m.startsWith(`${pre}:`)), h).toBe(true);
+      // and a gesture for each that can be played across a table
+      for (const id of cards) if (CARDS[id]!.type !== 'strike') expect(cardGesture(id), id).not.toBeNull();
+    }
+    expect(cardMove('j-swig.d')).toEqual(cardMove('j-swig'));
   });
   it('a gesture made with a hand borrows it from the cards, so he never shows three', () => {
     for (const g of ['point', 'slam', 'grab', 'hold', 'slide', 'show', 'lamp', 'tap', 'smoke', 'grill', 'envelope', 'bills', 'clear'] as const) expect(gestureHands(g), g).toHaveLength(1);

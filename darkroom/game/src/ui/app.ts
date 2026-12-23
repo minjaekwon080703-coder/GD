@@ -1609,11 +1609,11 @@ function animate(s: Session, events: Event[], before: View, kind: 'play' | 'end'
     if (ev.t === 'echo') { if (ev.when === 'replayed') ghostGap = 450; }
     else if (ev.t === 'play') {
       const def = CARDS[ev.id]!;
-      // Kessler's key cards have a move (or, across a table, a gesture) of their own (Dec 22)
-      const mine = heroNow(f) === 'kessler', gest = f.kind !== 'interrogation' ? null : (mine ? cardGesture(ev.id) : null) ?? gestureOf(typeIn(def, f.kind), !!def.dirty);
-      kMove = (mine && f.kind === 'street' ? cardMove(ev.id) : null) ?? (def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)]);
+      // each hero's key cards have a move (or, across a table, a gesture) of their own (Dec 22-23)
+      const gest = f.kind !== 'interrogation' ? null : cardGesture(ev.id) ?? gestureOf(typeIn(def, f.kind), !!def.dirty);
+      kMove = (f.kind === 'street' ? cardMove(ev.id) : null) ?? (def.dirty ? KESSLER.dirty : KESSLER[typeIn(def, f.kind)]);
       if (gest && !ev.ghost) kMove = { ...kMove, land: gestureLand(gest) ?? kMove.land };
-      playedId = mine ? ev.id : '';
+      playedId = ev.id;
       playedDirty = !!def.dirty; hurtSaid = false;
       actAt = ev.ghost ? Math.max(last, cursor) + (ghostGap || 450) : start;
       if (!ev.ghost && f.kind === 'street' && isMove(kMove.move)) actAt += 360; // the played card is off the stage before he crosses it
