@@ -99,7 +99,7 @@
 .n-scene .row.armed .ends-warn { display: block; margin: 6px 0 0; }
 
 /* DRAW ONE: the matchbox, grey printed paper with red stripes and heads (Dec 13). The words sit on the box cover. */
-.f-dig .pbtn { position: relative; width: 176px !important; min-width: 0 !important; height: 102px !important; padding: 0 !important; background: url(game/props/matchbox.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.7)); display: block !important; }
+.f-dig .pbtn { position: relative; width: 176px !important; min-width: 0 !important; height: 102px !important; padding: 0 !important; background: url(/game/props/matchbox.webp) center / 100% 100% no-repeat !important; border: 0 !important; box-shadow: none !important; filter: drop-shadow(3px 5px 3px rgba(0,0,0,.7)); display: block !important; }
 .f-dig .pbtn b { position: absolute; left: 20px; width: 96px; top: 22px; text-align: center; font: 900 17px/22px 'Courier Prime', monospace; color: #141414; letter-spacing: 1px; }
 .f-dig .pbtn i { position: absolute; left: 36px; width: 76px; top: 56px; padding: 3px 0; text-align: center; background: #a3191a; color: #fff; font: 800 15px/18px 'Courier Prime', monospace; letter-spacing: 1px; }
 .f-dig .pbtn.off { filter: grayscale(1) brightness(.7) drop-shadow(3px 5px 3px rgba(0,0,0,.7)); }
