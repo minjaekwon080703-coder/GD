@@ -106,6 +106,14 @@ hearse 660896951, shells 520811430, wallet 1244569974, photographer 692474447, d
 flood 474864578, barber 245333568, runner 240441892, newsman 603391786, laundry 1665024760, police-car 123621014, soup 314028987, same-man 537218668.
 The map pin, art/game/map/print-event.webp: 478173158.
 - Dec 23: collection-plate 334584912 (also on two of Nora's cards)
+- Dec 23, the other events of the other four heroes, cropped and toned (faces left out of the frame):
+  - locker: "Lockers" by Paris on Ponce & Le Maison Rouge, CC BY 2.0, https://www.flickr.com/photos/parisonponce/7711193768 (Open Images file 00c4da254151ea38)
+  - kitchen-light: "foggy night with a christmas tree" by Susan Sermoneta, CC BY 2.0, https://www.flickr.com/photos/en321/3150637110 (Open Images file 9d1c6186f573beab)
+  - last-ferry: "Steamboat Turning on the Mississippi River" by Chad Kainz, CC BY 2.0, https://www.flickr.com/photos/smaedli/4120708067 (Open Images file e1753b64a3d6628e)
+  - bar-tab: "Untitled" by Thomas Leuthard, CC BY 2.0, https://www.flickr.com/photos/thomasleuthard/14682087454 (Open Images file 7bdf186459030262)
+  - bench: "Napping on the Coffin Bench" by Travis Wise, CC BY 2.0, https://www.flickr.com/photos/photographingtravis/15049219700 (Open Images file b8ff648000a7e7b6)
+  - affidavit: "Savannah Courthouse" by Paul Luffel, CC BY 2.0, https://www.flickr.com/photos/pakaloeff/260682259 (Open Images file 56bb10465d68c889)
+  - juror-nine: "Foggy Night" by Pratap Sankar, CC BY 2.0, https://www.flickr.com/photos/gugugagaa/5513842838 (Open Images file 8d99291d62f2ab58)
 
 ## The other four heroes' own street enemies (Dec 22, 2026)
 No new photos: 23 collages from pictures already credited in this file, cut and mixed anew by puppets/opponents/own_heads.py (heads, hats, props) and own_faces_specs.py (which photo each limb comes from). Eyes are covered by the brim's shadow.

@@ -58,8 +58,8 @@ describe('the lists', () => {
 const OPEN = RAY_STARTING_DECK[0]!;
 describe('Ray', () => {
   const both = (f: Fight, n: number): Fight => { let g = f; for (let i = 0; i < n; i++) g = play(hand(g, OPEN), OPEN, { face: i % 2 ? 'b' : 's' }); return g; };
-  it('metronome: the 4th change of side gives 1 Nerve', () => {
-    const f = both(fight('ray', ['metronome']), 5); expect(rang('metronome')).toBe(true);
+  it('ringside bell: the 4th change of side gives 1 Nerve', () => {
+    const f = both(fight('ray', ['ring-bell']), 5); expect(rang('ring-bell')).toBe(true);
     expect(f.nerve - both(fight('ray', []), 5).nerve).toBe(1);
   });
   it('gym whistle: Chain 5, damage to everyone, once a fight', () => {

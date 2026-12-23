@@ -109,7 +109,7 @@ export const EXHIBIT_ART: Record<string, string> = {
   'skull': 'game/exhibits/skull.webp',
   'suitcase': 'game/exhibits/suitcase.webp',
   // Dec 23, the other four heroes' own
-  'metronome': 'game/exhibits/metronome.webp',
+  'ring-bell': 'game/exhibits/ring-bell.webp',
   'jump-rope': 'game/exhibits/jump-rope.webp',
   'police-cap': 'game/exhibits/police-cap.webp',
   'gym-whistle': 'game/exhibits/gym-whistle.webp',

@@ -163,11 +163,11 @@ Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes
 | **Old skull** | +1 Nerve every turn. | A Cold sweat joins your deck: it costs you 2 minutes whenever you end a turn holding it. It can’t be removed. | Shared |
 | **Two old suitcases** | Every card you start the night with becomes a random better one. | You don’t choose them, and they are different every night. | Shared |
 
-**Their own exhibits (December 23, 2026).** The ones still waiting for a photograph are listed in `RELICS_WAITING` and can't be found until it is in.
+**Their own exhibits (December 23, 2026).** All have their photographs; an exhibit listed in `RELICS_WAITING` would stay hidden until its picture is in.
 
 | Exhibit | Whose | Effect | Catch |
 |---|---|---|---|
-| **Metronome** | Ray | Every 4th time you change sides, gain 1 Nerve. |  |
+| **Ringside bell** | Ray | Every 4th time you change sides, gain 1 Nerve. |  |
 | **Jump rope** | Ray | The first time in a fight that your Chain would be cut in half, it isn’t. |  |
 | **Police cap** | Ray | A side you only play to keep the Chain going is worth 2 more. |  |
 | **Gym whistle** | Ray | The first time your Chain reaches 5 in a fight, deal 10 damage to everyone. |  |
@@ -188,7 +188,7 @@ Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes
 | **Wall clock** | Pruitt | From turn 6 of a fight, your cards deal 4 more damage. |  |
 | **Leather briefcase** (boss) | Pruitt | All of your unused Calm stays for your next turn, not half. | You draw 1 card less every turn. |
 
-**Random events for the other four (December 23, 2026):** the shared ones in their own words (not The man you put away or The same man; no barber for Nora) and two of their own each. A Dirty choice costs them on their own meter, since only Kessler has Guilt: Ray 3 Loyalty and Nora 2 Undertow and Pruitt 2 Deacon for each point, John 1 Drink. An event never puts John under. The ones still waiting for a photograph are in `EVENTS_WAITING` (`data/events.ts`).
+**Random events for the other four (December 23, 2026):** the shared ones in their own words (not The man you put away or The same man; no barber for Nora) and two of their own each. A Dirty choice costs them on their own meter, since only Kessler has Guilt: Ray 3 Loyalty and Nora 2 Undertow and Pruitt 2 Deacon for each point, John 1 Drink. An event never puts John under. Any still without a photograph would go in `EVENTS_WAITING` (`data/events.ts`).
 
 | Event | Whose | Choices |
 |---|---|---|

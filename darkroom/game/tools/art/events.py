@@ -1,5 +1,5 @@
 """The random events' photographs (Dec 22): crops of free Adobe Stock photos, grey, night-dark, with a print dot.
-Usage: python3 events.py RAW_DIR ART_GAME_DIR [only these ids]. RAW_DIR holds <stock id>.jpg (1600 px licences; ids in kit/SOURCES.md)."""
+Usage: python3 events.py RAW_DIR ART_GAME_DIR [only these ids]. RAW_DIR holds <stock id or file id>.jpg (1600 px licences; ids in kit/SOURCES.md)."""
 import sys
 from PIL import Image, ImageEnhance, ImageOps, ImageChops, ImageDraw, ImageFilter
 
@@ -14,6 +14,14 @@ SHOTS = {
     'laundry': (1665024760, 180, 0, 1490, 1.0, 1.1, 0), 'police-car': (123621014, 0, 0, 1490, .6, 1.15, .6),
     'soup': (314028987, 420, 330, 1050, .75, 1.2, .3), 'same-man': (537218668, 40, 40, 1050, 1.35, 1.05, 0),
     'collection-plate': (334584912, 150, 60, 1400, .62, 1.3, .35),
+    # Google's Open Images (CC BY 2.0, credits in kit/SOURCES.md), 1024 px
+    'locker': ('00c4da254151ea38', 60, 130, 880, 0.9, 1.2, 0.2),
+    'kitchen-light': ('9d1c6186f573beab', 190, 20, 640, 1.25, 1.15, 0),
+    'last-ferry': ('e1753b64a3d6628e', 70, 150, 640, 1.15, 1.15, 0),
+    'bar-tab': ('7bdf186459030262', 0, 100, 590, 1.05, 1.1, 0),
+    'bench': ('b8ff648000a7e7b6', 190, 60, 820, 0.5, 1.2, 0.3),
+    'affidavit': ('56bb10465d68c889', 0, 0, 1024, 1.25, 1.15, 0),
+    'juror-nine': ('8d99291d62f2ab58', 40, 20, 560, 1.15, 1.1, 0),
 }
 CORNER = (478173158, 100, 0, 1490, 1.15, 1.1, 0)
 

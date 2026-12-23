@@ -200,7 +200,7 @@ export const OWN_EVENTS: EventDef[] = [
     { label: 'PUT SOMETHING IN', text: '-8 Undertow.', cost: 10, undertow: -8, done: 'Ten dollars and no name. For a minute I can feel the stone under my shoes.' },
     { label: 'READ THE ENVELOPES', text: 'Pick 1 of 3 cards.', minutes: 10, offer: { paper: 'any' }, done: 'They write their names on them. Half of them gave more than they earn. I make a note of who.' },
   ] },
-  { id: 'last-ferry', only: 'nora', name: 'The last ferry', text: 'The last ferry is tied up with its lamps on and nobody aboard. There’s a wet coat over the rail, Dewey. It’s your size.', choices: [
+  { id: 'last-ferry', only: 'nora', name: 'The last ferry', text: 'The last ferry comes in with its lamps on and nobody aboard. There’s a wet coat over the rail, Dewey. It’s your size.', choices: [
     { label: 'TRY THE POCKETS', text: '[RELIC]. +6 Undertow.', relic: true, undertow: 6, done: 'River water, a ticket stub, and something that was never yours. I take it anyway.' },
     { label: 'SIT DOWN ON THE DECK', text: '-4 Undertow, and +1 Nerve on turn 1 of your next 2 fights.', minutes: 15, undertow: -4, nerve: 2, done: 'I tell you about my day. You always were a good listener when you weren’t there.' },
     { label: 'FOLD IT', text: 'Nothing happens.', done: 'I fold it over the rail and go. You never folded anything in your life.' },
@@ -227,7 +227,7 @@ export const OWN_EVENTS: EventDef[] = [
   ] },
 ];
 /** Written, but still without a photograph: left off the map until theirs is in art/game/events (then take the id out). */
-export const EVENTS_WAITING = new Set<string>(['locker', 'kitchen-light', 'last-ferry', 'bar-tab', 'bench', 'affidavit', 'juror-nine']);
+export const EVENTS_WAITING = new Set<string>();
 const ALL_EVENTS = [...EVENT_LIST, ...OWN_EVENTS];
 export const EVENT: Record<string, EventDef> = Object.fromEntries(ALL_EVENTS.map((e) => [e.id, e]));
 

@@ -39,7 +39,7 @@ export const RELIC_N = {
   horseshoe: 12, recordTurn: 2, recordTurns: 2, dominoCards: 3, domino: 4, teddy: 0.5, pearls: 2, trap: 5, lampRows: 2, cork: 3, eye: 6,
   gavelNerve: 1, gavelDraw: 1, scalesCalm: 5, scalesNerve: 1, padlock: 6, pipe: 2, pipeHeat: 2, dynamite: 12, dynamiteMinutes: 4, dollDraw: 2, bell: 3, maskCards: 1,
   // Dec 23, the other four heroes' own
-  metronome: 4, capFlash: 2, whistleAt: 5, whistle: 10, coinChain: 2, coinMinutes: 1,
+  ringBell: 4, capFlash: 2, whistleAt: 5, whistle: 10, coinChain: 2, coinMinutes: 1,
   ink: 2, abacus: 6, ring: 5, shipsBell: 2, boxOwed: 3, boxUndertow: 2,
   ice: 2, shaker: 1, pledge: 9, wineCork: 3, shineTurns: 2, shineDrink: 1,
   book2: 1, rubber: 3, pitcherAt: 8, pitcher: 1, wallTurn: 6, wall: 4, caseDraw: 1,
@@ -159,7 +159,7 @@ export const RELICS: RelicDef[] = [
 // ---- Dec 23, the other four heroes' own: four ordinary ones and one from a boss each ----
 RELICS.push(
   // Ray: the two-step
-  { id: 'metronome', name: 'Metronome', kind: 'plain', only: 'ray', every: N.metronome, text: `Every ${N.metronome}th time you change sides, gain 1 Nerve.` },
+  { id: 'ring-bell', name: 'Ringside bell', kind: 'plain', only: 'ray', every: N.ringBell, text: `Every ${N.ringBell}th time you change sides, gain 1 Nerve.` },
   { id: 'jump-rope', name: 'Jump rope', kind: 'plain', only: 'ray', text: 'The first time in a fight that your Chain would be cut in half, it isn’t.' },
   { id: 'police-cap', name: 'Police cap', kind: 'plain', only: 'ray', text: `A side you only play to keep the Chain going is worth ${N.capFlash} more.` },
   { id: 'gym-whistle', name: 'Gym whistle', kind: 'plain', only: 'ray', text: `The first time your Chain reaches ${N.whistleAt} in a fight, deal ${N.whistle} damage to everyone.` },
@@ -186,7 +186,7 @@ RELICS.push(
 export const RELIC: Record<string, RelicDef> = Object.fromEntries(RELICS.map((r) => [r.id, r]));
 /** What this hero can find: everything shared, and the hero's own. */
 /** Finished, but still without a photograph: nobody finds these until theirs is in art/game/exhibits (then take the id out). */
-export const RELICS_WAITING = new Set<string>(['metronome', 'jump-rope', 'gym-whistle', 'two-headed-coin', 'inkwell', 'abacus', 'life-ring', 'ships-bell', 'poor-box', 'ice-bucket', 'cocktail-shaker', 'pledge', 'wine-cork', 'moonshine', 'law-book', 'rubber-stamp', 'water-pitcher', 'wall-clock', 'briefcase']);
+export const RELICS_WAITING = new Set<string>();
 export const relicPool = (hero: Hero | undefined): RelicDef[] => RELICS.filter((r) => !RELICS_WAITING.has(r.id) && (!r.only || r.only === (hero ?? 'kessler')) && !r.not?.includes(hero ?? 'kessler'));
 /** A, B ... Z, then AA, BB. */
 export const exhibitLetter = (i: number): string => String.fromCharCode(65 + (i % 26)).repeat(1 + Math.floor(i / 26));

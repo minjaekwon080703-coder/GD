@@ -105,7 +105,26 @@ One cut-out per exhibit (`game/src/data/relics.ts`), 160 px, made by `game/tools
 | Old skull (`skull.webp`) | Adobe Stock 502500516, free tier |
 | Two old suitcases (`suitcase.webp`) | Adobe Stock 528926452, free tier |
 | Police cap (`police-cap.webp`) | Adobe Stock 192802151, free tier (also on two of Ray's cards) |
+| Ringside bell (`ring-bell.webp`) | "Electric bell used by the Pullman Company", National Museum of African American History and Culture, Smithsonian Open Access, CC0, https://nmaahc.si.edu/object/nmaahc_2014.63.63.19 (file NMAAHC-2014_63_63_19_001) |
+| Jump rope (`jump-rope.webp`) | "IMG_4996.jpg" by Sara Apps, CC BY 2.0, https://www.flickr.com/photos/saraapps/7366790048/ (Open Images file 03c38ab45e569005) |
+| Gym whistle (`gym-whistle.webp`) | "Whistle" by Kate Ter Haar, CC BY 2.0, https://www.flickr.com/photos/katerha/4474670666 (Open Images file 0b7e13161d11dd31) |
+| Two headed coin (`two-headed-coin.webp`) | "1883 Siver Dollar" by Bill Jacobus, CC BY 2.0, https://www.flickr.com/photos/billjacobus1/125071894 (Open Images file bcda70b3ea88fe42) |
+| Inkwell (`inkwell.webp`) | "Ink well and lid", Cooper Hewitt, Smithsonian Open Access, CC0, https://collection.cooperhewitt.org/view/objects/asitem/id/202263 (file CHSDM-1997-11-7abEllenMcDermott) |
+| Abacus (`abacus.webp`) | "Time is money: Abacus with wood beads and clock at 2:00 pm, on the counter of CPA's office, Seattle, Washington, USA" by Wonderlane, CC BY 2.0, https://www.flickr.com/photos/wonderlane/6330120407 (Open Images file 80cc8207a45b3a39) |
+| Life ring (`life-ring.webp`) | "Life belt , Leigh on Sea" by Brian Snelson, CC BY 2.0, https://www.flickr.com/photos/exfordy/414054206 (Open Images file fd72fa86dd34786a) |
+| Ship’s bell (`ships-bell.webp`) | "Ghanta" by Ishan Manjrekar, CC BY 2.0, https://www.flickr.com/photos/ishanmanjrekar/6897476453 (Open Images file d7760d06b1872f1e) |
+| Poor box (`poor-box.webp`) | "Strong box and key", Cooper Hewitt, Smithsonian Open Access, CC0, https://collection.cooperhewitt.org/view/objects/asitem/id/139046 (file CHSDM-D06258F6B2AB2-000001) |
+| Ice bucket (`ice-bucket.webp`) | "Wine Bucket" by Didriks, CC BY 2.0, https://www.flickr.com/photos/dinnerseries/15818733520 (Open Images file 21ec51382c29af01) |
+| Cocktail shaker (`cocktail-shaker.webp`) | "Oriental-Themed Cocktail Set" by FDR Presidential Library & Museum, CC BY 2.0, https://www.flickr.com/photos/fdrlibrary/5856560901 (Open Images file 27c1d0868af0b6a6) |
+| Temperance medal (`pledge.webp`) | "Medal commemorating a visit of the Prince of Wales to Canada / Médaille commémorant une visite du prince de Galles au Canada" by Library and Archives Canada, CC BY 2.0, https://www.flickr.com/photos/lac-bac/14626344033 (Open Images file 2099c632d11f0756) |
+| Champagne cork (`wine-cork.webp`) | "Oude Gueuze" by Smabs Sputzer, CC BY 2.0, https://www.flickr.com/photos/10413717@N08/14182598756 (Open Images file 51b9af66a29f7baa) |
+| Jug of moonshine (`moonshine.webp`) | "jug", National Museum of American History, Smithsonian Open Access, CC0, https://n2t.net/ark:/65665/ng49ca746a6-4189-704b-e053-15f76fa0b4fa (file NMAH-AHB2016q056188) |
+| Law book (`law-book.webp`) | "Old Book" by Karen Neoh, CC BY 2.0, https://www.flickr.com/photos/kneoh/14931423362 (Open Images file 391e87d800882686) |
+| Rubber stamp (`rubber-stamp.webp`) | "Auxiliary handstamp", National Postal Museum, Smithsonian Open Access, CC0, https://postalmuseum.si.edu/object/npm_1992.2002.874 (file NPM-1992_2002_874a) |
+| Water pitcher (`water-pitcher.webp`) | "transparent 293/365" by Eric.Ray, CC BY 2.0, https://www.flickr.com/photos/12707238@N00/17909017672 (Open Images file 3bd3c8b72bbf15ca) |
+| Wall clock (`wall-clock.webp`) | "Pointeuse Lambert" by Musée de l'horlogerie, CC BY 2.0, https://www.flickr.com/photos/49531439@N02/7440070684 (Open Images file 1b77a8c8a3a93788) |
+| Leather briefcase (`briefcase.webp`) | "IMG_7924" by Debbie Harris, CC BY 2.0, https://www.flickr.com/photos/47214674@N03/12971147934 (Open Images file 96a32304b7bd8e89) |
 
-Approved Dec 23 (free tier) but refused by Stock that day, probably a quota. To license when it opens: metronome 211466836, jump-rope 164231907, two-headed-coin 133592344, inkwell 129913574, abacus 89964498, life-ring 376365457, ships-bell 552401949, poor-box 337850247, ice-bucket 469480548, cocktail-shaker 410914067, pledge 984515978, wine-cork 531321018, moonshine 363007828, law-book 109899238, rubber-stamp 181697324, water-pitcher 335321225, wall-clock 536255387, briefcase 1835518094; events: locker 439411642, kitchen-light 352030687, last-ferry 547302521, bar-tab 476932425, bench 384877114, affidavit 131573821, juror-nine 1653897557. The gym whistle needs a new photo: 66998067 is already his father's whistle.
+The CC BY photos were cut out and toned; they are credited in the game under HELP, CREDITS. The files come from the Smithsonian's open bucket (smithsonian-open-access on Amazon S3, media/<museum>/<file>.jpg) and Google's Open Images (open-images-dataset on Amazon S3, train/<file>.jpg).
 
 The bad cards' pictures (`art/cards/card-dead-weight.webp`, `card-bad-blood.webp`, `card-cold-sweat.webp`) are the brick, the doll and the skull laid on the game's own `cards/photo-*.webp`, made by the same script.

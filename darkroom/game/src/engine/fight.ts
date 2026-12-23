@@ -1314,7 +1314,7 @@ function sideStep(f: Fight, face: Face, any: boolean, events: Event[]): void {
     f.switchTurn = (f.switchTurn ?? 0) + 1;
     events.push({ t: 'switch', to: face });
     addChain(f, 1, events);
-    if (hasRelic(f, 'metronome') && relicTick(f, 'metronome', RELIC_N.metronome)) relicBuff(f, 'metronome', 'nerve', 1, events);
+    if (hasRelic(f, 'ring-bell') && relicTick(f, 'ring-bell', RELIC_N.ringBell)) relicBuff(f, 'ring-bell', 'nerve', 1, events);
     fire(f, 'switch', events);
     if (f.switchTurn === 1) fire(f, 'switch1', events);
     if (f.switchTurn === 3) fire(f, 'switch3', events);
