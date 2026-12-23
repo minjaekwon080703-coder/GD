@@ -1,4 +1,4 @@
-// The four other heroes' nights with their new builds (Dec 22, 2026): the merged stops, the slow start, the one kept keepsake
+// The four other heroes' nights with their new builds (Dec 22, 2026): the merged stops, the slow start, the keepsakes kept
 // and the fight that breaks their rules. Run with the simplify switches on (tests/setup.ts turns them off).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CARDS } from '../src/data/cards';
@@ -7,7 +7,7 @@ import { pruittId } from '../src/data/pruitt';
 import { NIGHT, type StopKind } from '../src/data/night';
 import { FIGHT } from '../src/data/tuning';
 import { SIMPLE, bossPlaces, heat5For, mergedStopsFor } from '../src/data/simplify';
-import { canLayLow, heroItems, itemAt, johnTank, keepOneFrom, laterCard, newNight, newRun, nextNight, stepNight, walkOptions, type Night, type NightAction } from '../src/engine/night';
+import { canLayLow, heroItems, itemAt, johnTank, laterCard, newNight, newRun, nextNight, stepNight, walkOptions, type Night, type NightAction } from '../src/engine/night';
 import { stepFight, whyNot } from '../src/engine/fight';
 import { nextInt, seedRng } from '../src/engine/rng';
 import type { Hero } from '../src/engine/types';
@@ -73,17 +73,21 @@ describe('a slow start', () => {
   });
 });
 
-describe('one keepsake through the dawn', () => {
-  it('the one picked is there every night after; the rest go back; Kessler has no such pick', () => {
-    let n = at('john', 2); n.keepsakes.push('dime', 'loupe'); n = go(n, { t: 'wait' });
-    expect(n.mode.m).toBe('over');
-    expect(keepOneFrom(n)).toEqual(['dime', 'loupe']);
-    expect(bad(n, { t: 'keepOne', id: 'old-flask' })).not.toBe('');
-    n = nextNight(go(n, { t: 'keepOne', id: 'loupe' }), 'x');
+describe('keepsakes through the dawn', () => {
+  it('everybody keeps all of them; one traded away stays gone', () => {
+    for (const hero of [...both, 'kessler'] as Hero[]) {
+      let n = at(hero, 2); const own = n.keepsakes[0]!; n.keepsakes.push('dime', 'loupe'); n = go(n, { t: 'wait' });
+      expect(n.mode.m).toBe('over');
+      n = nextNight(n, 'x');
+      expect(n.keepsakes, hero).toEqual([own, 'dime', 'loupe']);
+      n.keepsakes = n.keepsakes.filter((k) => k !== 'dime');
+      expect(nextNight(go(n, { t: 'wait' }), 'y').keepsakes, hero).toEqual([own, 'loupe']);
+    }
+  });
+  it('a game saved when only one was kept still gets that one back', () => {
+    const r = { ...newRun('john'), loop: 3, oneKept: 'loupe' }, n = newNight(r, 's', SET);
     expect(n.keepsakes).toEqual(['old-flask', 'loupe']);
-    n = nextNight(go(n, { t: 'wait' }), 'y');
-    expect(n.keepsakes).toContain('loupe');
-    expect(keepOneFrom(at('kessler', 3))).toEqual([]);
+    expect(nextNight(go(n, { t: 'wait' }), 'x').run.oneKept).toBeUndefined();
   });
 });
 

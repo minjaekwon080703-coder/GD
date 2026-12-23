@@ -2357,7 +2357,7 @@ function onClick(ev: MouseEvent): void {
     case 'ev-pick': {
       const ev = ui.night, i = Number(el.dataset.i);
       if (ev?.mode.m !== 'event') break;
-      const c = eventChoices(ev.mode)[i], why = c && eventBlocked(ev, c);
+      const c = eventChoices(ev, ev.mode)[i], why = c && eventBlocked(ev, c);
       if (why) toast(esc(`${why}.`), 2000);
       else if (c?.pick) ui.nui.ev = { i, uids: [] };
       else nightDo({ t: 'event', i });
@@ -2366,7 +2366,7 @@ function onClick(ev: MouseEvent): void {
     case 'ev-card': {
       const ev = ui.nui.ev, uid = Number(el.dataset.uid), m = ui.night?.mode;
       if (!ev || m?.m !== 'event') break;
-      const count = eventChoices(m)[ev.i]?.pick?.count ?? 1;
+      const count = eventChoices(ui.night!, m)[ev.i]?.pick?.count ?? 1;
       ev.uids = ev.uids.includes(uid) ? ev.uids.filter((x) => x !== uid) : [...ev.uids, uid].slice(-count);
       break;
     }
@@ -2586,7 +2586,6 @@ function onClick(ev: MouseEvent): void {
     case 'boon-room': { const b = el.dataset.b as Boon; if (b === 'remove') { ui.boonLeave = true; ui.overlay = 'boon' as never; } else boonRoom(b); break; }
     case 'dead-sel': { if (ui.dawn?.ph === 'keep') { const u = Number(el.dataset.uid); ui.dawn.keepSel = ui.dawn.keepSel === u ? undefined : u; audio.sfx('stamp'); } break; }
     case 'kept-sharpen': { if (ui.dawn?.ph === 'keep' && nightDo({ t: 'sharpenKept', i: Number(el.dataset.i) })) audio.sfx('stamp'); break; }
-    case 'keep-one': { if (ui.dawn?.ph === 'keep' && ui.night) { const k = el.dataset.k!; if (nightDo({ t: 'keepOne', id: ui.night.run.oneKept === k ? null : k })) audio.sfx('stamp'); } break; }
     case 'dead-keep': {
       // A card from a dead night: it comes round again in tomorrow's first reward.
       if (ui.dawn?.ph !== 'keep') break;

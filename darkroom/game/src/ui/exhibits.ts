@@ -1,4 +1,4 @@
-// Exhibits on screen (Dec 22, 2026; data/relics.ts): the row of small objects Kessler carries, each with its letter tag and,
+// Exhibits on screen (Dec 22, 2026; data/relics.ts): the row of small objects the hero carries, each with its letter tag and,
 // for the counting ones, a red counter. It is a layer of its own over the room and the HTML screens, so it is there in fights,
 // on the map and at the stops alike. Also the three a boss leaves on the ground, of which he takes one.
 import { exhibitLetter, RELIC } from '../data/relics';
@@ -108,6 +108,27 @@ export const EXHIBIT_ART: Record<string, string> = {
   'voodoo-doll': 'game/exhibits/voodoo-doll.webp',
   'skull': 'game/exhibits/skull.webp',
   'suitcase': 'game/exhibits/suitcase.webp',
+  // Dec 23, the other four heroes' own
+  'metronome': 'game/exhibits/metronome.webp',
+  'jump-rope': 'game/exhibits/jump-rope.webp',
+  'police-cap': 'game/exhibits/police-cap.webp',
+  'gym-whistle': 'game/exhibits/gym-whistle.webp',
+  'two-headed-coin': 'game/exhibits/two-headed-coin.webp',
+  'inkwell': 'game/exhibits/inkwell.webp',
+  'abacus': 'game/exhibits/abacus.webp',
+  'life-ring': 'game/exhibits/life-ring.webp',
+  'ships-bell': 'game/exhibits/ships-bell.webp',
+  'poor-box': 'game/exhibits/poor-box.webp',
+  'ice-bucket': 'game/exhibits/ice-bucket.webp',
+  'cocktail-shaker': 'game/exhibits/cocktail-shaker.webp',
+  'pledge': 'game/exhibits/pledge.webp',
+  'wine-cork': 'game/exhibits/wine-cork.webp',
+  'moonshine': 'game/exhibits/moonshine.webp',
+  'law-book': 'game/exhibits/law-book.webp',
+  'rubber-stamp': 'game/exhibits/rubber-stamp.webp',
+  'water-pitcher': 'game/exhibits/water-pitcher.webp',
+  'wall-clock': 'game/exhibits/wall-clock.webp',
+  'briefcase': 'game/exhibits/briefcase.webp',
 };
 const plainName = (id: string): string => (RELIC[id]?.name ?? id).toUpperCase();
 /** The hover note: its letter and name, what it does, the catch, and how far along the count is. */

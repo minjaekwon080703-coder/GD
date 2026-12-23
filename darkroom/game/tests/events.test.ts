@@ -24,12 +24,12 @@ function at(id: string, edit?: (n: Night) => void, back = false): Night {
   return n;
 }
 const mode = (n: Night): EventMode => { if (n.mode.m !== 'event') throw new Error(n.mode.m); return n.mode; };
-const pickOf = (n: Night, word: string): number => { const i = eventChoices(mode(n)).findIndex((c) => c.label.startsWith(word)); if (i < 0) throw new Error(word); return i; };
+const pickOf = (n: Night, word: string): number => { const i = eventChoices(n, mode(n)).findIndex((c) => c.label.startsWith(word)); if (i < 0) throw new Error(word); return i; };
 const take = (n: Night, word: string, uids?: number[]): Night => go(n, { t: 'event', i: pickOf(n, word), uids });
 const wound = (n: Night, k = 1): void => { for (let i = 0; i < k; i++) n.deck.push({ uid: n.nextUid++, id: 'wound' }); };
 
 describe('the pins', () => {
-  it('about two a night for Kessler, face-up, never before row 3; none for the others', () => {
+  it('about two a night for Kessler, face-up, never before row 3; the others have them too', () => {
     let count = 0; const N = 60;
     for (let i = 0; i < N; i++) {
       const r = newRun(); r.loop = 2 + (i % 7);
@@ -38,7 +38,7 @@ describe('the pins', () => {
     }
     expect(count / N).toBeGreaterThan(3); // on the whole map; he walks past about half of them
     const ray = newRun(); (ray as { hero?: string }).hero = 'ray';
-    expect(newNight(ray, 'p1', SET).map.rows.flat().some((s) => s.kind === 'event')).toBe(false);
+    expect(newNight(ray, 'p1', SET).map.rows.flat().some((s) => s.kind === 'event')).toBe(true);
   });
   it('the same seed gives the same night', () => {
     expect(newNight(newRun(), 'same', SET).map).toEqual(newNight(newRun(), 'same', SET).map);
@@ -64,7 +64,7 @@ describe('meeting one', () => {
     r.events = Object.fromEntries(EVENT_LIST.map((e) => [e.id, 2]));
     let n = walkOn({ ...newNight(r, 'back', SET), row: 3 });
     expect(mode(n).back).toBe(true);
-    expect(eventChoices(mode(n)).some((c) => c.again)).toBe(true);
+    expect(eventChoices(n, mode(n)).some((c) => c.again)).toBe(true);
     const seen = [mode(n).id];
     for (let i = 0; i < 2; i++) { n = walkOn({ ...n, row: 3, mode: { m: 'map' }, clock: 30 }); expect(mode(n).back).toBe(true); seen.push(mode(n).id); }
     expect(seen.sort()).toEqual(['burning-car', 'newsman', 'shells']);
@@ -84,7 +84,7 @@ describe('every choice', () => {
   for (const e of EVENT_LIST) for (const c of e.choices) {
     it(`${e.name}: ${c.label.toLowerCase()}`, () => {
       const n = at(e.id, (x) => { wound(x, 2); x.items = []; x.heat = 1; for (const id of ['jab', 'left-hook', 'evidence-bag']) if (CARDS[id]) x.deck.push({ uid: x.nextUid++, id }); }, !c.first);
-      const i = eventChoices(mode(n)).indexOf(c), uids = c.pick ? eventCards(n, c.pick.what).slice(0, c.pick.count).map((x) => x.uid) : [];
+      const i = eventChoices(n, mode(n)).indexOf(c), uids = c.pick ? eventCards(n, c.pick.what).slice(0, c.pick.count).map((x) => x.uid) : [];
       if (c.pick && !uids.length) { expect(eventBlocked(n, c)).toBeTruthy(); n.deck.push({ uid: n.nextUid++, id: Object.values(CARDS).find((d) => d.type === 'strike' && d.paper === 'newsprint')!.id }); uids.push(eventCards(n, c.pick.what)[0]!.uid); }
       const d = go(n, { t: 'event', i, uids });
       expect(d.clock - n.clock).toBe(c.minutes ?? EVENTS.minutes);
@@ -107,7 +107,7 @@ describe('every choice', () => {
     try {
       const plain = RELICS.filter((r) => r.kind === 'plain').map((r) => r.id);
       for (const e of EVENT_LIST) for (const c of e.choices.filter((x) => x.relic)) {
-        const n = at(e.id, undefined, !c.first), i = eventChoices(mode(n)).indexOf(c);
+        const n = at(e.id, undefined, !c.first), i = eventChoices(n, mode(n)).indexOf(c);
         const d = go(n, { t: 'event', i });
         expect(d.relics?.length).toBe(1); expect(plain).toContain(d.relics![0]);
         expect(d.cash - n.cash).toBe((c.cash ?? 0) - (c.cost ?? 0));
@@ -126,15 +126,15 @@ describe('every choice', () => {
     const shells = EVENT_LIST.flatMap((e) => e.choices.filter((c) => c.ruin).map((c) => ({ e, c })));
     for (const { e, c } of shells) {
       const n = at(e.id, (x) => { x.deck = CURSES.map((id) => ({ uid: x.nextUid++, id })); }, !c.first);
-      const d = go(n, { t: 'event', i: eventChoices(mode(n)).indexOf(c) });
+      const d = go(n, { t: 'event', i: eventChoices(n, mode(n)).indexOf(c) });
       expect(d.deck.filter((x) => CURSES.includes(x.id)).length).toBe(CURSES.length);
     }
   });
   it('each has two or three choices, one of them always open to a man with nothing', () => {
     for (const e of EVENT_LIST) {
       const n = at(e.id, (x) => { x.cash = 0; x.items = ['bandage', 'bandage', 'bandage', 'bandage']; });
-      const open = eventChoices(mode(n));
-      expect(open.length).toBeGreaterThanOrEqual(2); expect(eventChoices({ ...mode(n), back: true }).length).toBeLessThanOrEqual(3);
+      const open = eventChoices(n, mode(n));
+      expect(open.length).toBeGreaterThanOrEqual(2); expect(eventChoices(n, { ...mode(n), back: true }).length).toBeLessThanOrEqual(3);
       expect(open.some((c) => !eventBlocked(n, c)), e.id).toBe(true);
     }
   });

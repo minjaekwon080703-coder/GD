@@ -3,7 +3,7 @@
 import { FIGHT } from '../data/tuning';
 import { CARDS } from '../data/cards';
 import { keywordsOf, resolveInst, typeIn, worksIn } from '../engine/cards';
-import { cardCost, faceInst, flashes, grownOf, whyNot } from '../engine/fight';
+import { cardCost, faceInst, flashes, flashWorth, grownOf, whyNot } from '../engine/fight';
 import type { CardDef, CardInst, CardType, Fight } from '../engine/types';
 import { dice, esc, plain } from './util';
 
@@ -75,7 +75,7 @@ export function cardView(c0: CardInst, f: Fight | null): CardV {
   const flash = !!f && flashes(f, def);
   // "{12|16} damage": an upgraded copy strikes the old number through and stamps the new one beside it.
   const sit = def.sit ? stanceOf(cardHero, def.sit) : null; // simplify #14: the hero's own way to sit, as a card
-  const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : flash ? (f!.kind === 'street' ? `Flash the badge: prevent ${FIGHT.flash} minutes. It keeps the Chain going` : `A look at the other side: ${FIGHT.flash} damage. It keeps the Chain going`) : plainWords(def.text);
+  const text0 = sit ? `${sit.tip.replace(/^[^:]*:\s*/, '').replace(/^./, (x) => x.toUpperCase())} Lasts the interrogation` : flash ? (f!.kind === 'street' ? `Flash the badge: prevent ${flashWorth(f!)} minutes. It keeps the Chain going` : `A look at the other side: ${flashWorth(f!)} damage. It keeps the Chain going`) : plainWords(def.text);
   // Dec 22: a card that grows says by how much (Sore spot, Needle him, Notches).
   const grown = f ? grownOf(f, c.id, c.uid) : c.grow ?? 0, price = [...dirtyPrice(def), ...(grown ? [`Now +${grown}`] : [])], text1 = negText(price.length ? `${text0}. ${price.join('. ')}` : text0, !!f?.negative);
   const textHtml = esc(text1).replace(/\{([^|}]*)\|([^}]*)\}/g, (_m, a: string, b: string) => (r.up ? `<s>${a}</s> <b>${b}</b>` : a));

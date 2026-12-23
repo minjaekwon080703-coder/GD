@@ -1,5 +1,5 @@
 """The random events' photographs (Dec 22): crops of free Adobe Stock photos, grey, night-dark, with a print dot.
-Usage: python3 events.py RAW_DIR ART_GAME_DIR. RAW_DIR holds <stock id>.jpg (1600 px licences; ids in kit/SOURCES.md)."""
+Usage: python3 events.py RAW_DIR ART_GAME_DIR [only these ids]. RAW_DIR holds <stock id>.jpg (1600 px licences; ids in kit/SOURCES.md)."""
 import sys
 from PIL import Image, ImageEnhance, ImageOps, ImageChops, ImageDraw, ImageFilter
 
@@ -13,6 +13,7 @@ SHOTS = {
     'runner': (240441892, 200, 0, 1200, 1.0, 1.05, 0), 'newsman': (603391786, 90, 140, 1300, .95, 1.1, 0),
     'laundry': (1665024760, 180, 0, 1490, 1.0, 1.1, 0), 'police-car': (123621014, 0, 0, 1490, .6, 1.15, .6),
     'soup': (314028987, 420, 330, 1050, .75, 1.2, .3), 'same-man': (537218668, 40, 40, 1050, 1.35, 1.05, 0),
+    'collection-plate': (334584912, 150, 60, 1400, .62, 1.3, .35),
 }
 CORNER = (478173158, 100, 0, 1490, 1.15, 1.1, 0)
 
@@ -38,5 +39,7 @@ def shot(raw, spec, w, h):
 
 if __name__ == '__main__':
     raw, out = sys.argv[1:3]
-    for k, s in SHOTS.items(): shot(raw, s, 720, 540).save(f'{out}/events/{k}.webp', quality=72)
-    shot(raw, CORNER, 168, 124).save(f'{out}/map/print-event.webp', quality=80)
+    only = sys.argv[3:]
+    for k, s in SHOTS.items():
+        if not only or k in only: shot(raw, s, 720, 540).save(f'{out}/events/{k}.webp', quality=72)
+    if not only: shot(raw, CORNER, 168, 124).save(f'{out}/map/print-event.webp', quality=80)

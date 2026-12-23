@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_CARDS, CARDS, RETIRED } from '../src/data/cards';
 import { ENEMIES } from '../src/data/enemies';
 import { addFound, FOUND_KINDS, foundCount, foundId, noFound, seenIn, shelves } from '../src/data/found';
-import { RELICS } from '../src/data/relics';
+import { RELICS, RELICS_WAITING } from '../src/data/relics';
 import { newNight, newRun, type Night } from '../src/engine/night';
 import type { Hero } from '../src/engine/types';
 
@@ -14,7 +14,8 @@ describe('the collection', () => {
     for (const k of FOUND_KINDS) for (const h of HEROES) { const ids = shelves(k, h, false).flatMap((s) => s.ids); expect(new Set(ids).size).toBe(ids.length); }
     const cards = new Set(HEROES.flatMap((h) => shelves('cards', h, false).flatMap((s) => s.ids)));
     for (const c of ALL_CARDS) if (!RETIRED.has(c.id)) expect(cards.has(foundId('cards', c.id)), c.id).toBe(true);
-    expect(shelves('exhibits', 'kessler', true).flatMap((s) => s.ids)).toHaveLength(RELICS.length);
+    expect(shelves('exhibits', 'kessler', false).flatMap((s) => s.ids)).toHaveLength(RELICS.length - RELICS_WAITING.size);
+    expect(shelves('exhibits', 'kessler', true).flatMap((s) => s.ids)).toHaveLength(100);
     const people = new Set(shelves('people', 'kessler', false).flatMap((s) => s.ids));
     for (const id of Object.keys(ENEMIES)) expect(people.has(foundId('people', id)), id).toBe(true);
   });

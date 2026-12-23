@@ -47,7 +47,7 @@ export const NIGHT = {
   pockets: 3,
   streetMapRows: 6, // the office's street map: rows of pins face-up at the start of every night
   keepsakeSlots: 4,
-  keepKeepsakes: true, // Dec 18: Kessler's keepsakes stay with him across loops (the other heroes' still reset at dawn)
+  keepKeepsakes: true, // Dec 18: keepsakes stay across loops: Kessler's first, all five heroes' since Dec 23
   startCash: 20, // decided: every night starts with $20
   tipRows: 3,
   lateEditionRows: 5,

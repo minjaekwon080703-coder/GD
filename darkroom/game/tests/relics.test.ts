@@ -1,6 +1,6 @@
 // Exhibits (data/relics.ts): what each one does in a fight, where they come from, and that they last the whole case.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { RELIC, RELIC_N as N, RELICS, RELICS_ON, exhibitLetter, relicPool } from '../src/data/relics';
+import { RELIC, RELIC_N as N, RELICS, RELICS_ON, RELICS_WAITING, exhibitLetter, relicPool } from '../src/data/relics';
 import { CARDS, CURSES } from '../src/data/cards';
 import { FIGHT } from '../src/data/tuning';
 import { NIGHT } from '../src/data/night';
@@ -11,6 +11,7 @@ import { EXHIBIT_ART, exhibitPickHtml, exhibitsHtml } from '../src/ui/exhibits';
 import { act, begin, end, hand, hp, inPile, lastEvents, play, shows, tweak } from './helpers';
 import { bad, go, lose, night, SET, visit, win } from './night-helpers';
 
+RELICS_WAITING.clear(); // the ones still waiting for a photograph count here too
 beforeAll(() => { RELICS_ON.on = true; });
 afterAll(() => { RELICS_ON.on = false; });
 const big = (f: ReturnType<typeof begin>) => tweak(f, (g) => { for (const e of g.enemies) { e.hp = e.maxHp = 300; } g.nerve = 20; });
@@ -19,12 +20,12 @@ const rang = (id: string): boolean => lastEvents.some((e) => e.t === 'relic' && 
 const jab = 6;
 
 describe('the list', () => {
-  it('has 84 ordinary exhibits and 16 boss ones, each with its own picture and every boss one with a catch', () => {
-    expect(RELICS.filter((r) => r.kind === 'plain').length).toBe(84);
+  it('has 100 ordinary exhibits and 20 boss ones, each with its own picture and every boss one with a catch', () => {
+    expect(RELICS.filter((r) => r.kind === 'plain').length).toBe(100);
     expect(RELICS.filter((r) => r.kind === 'boss').every((r) => r.catch)).toBe(true);
-    expect(RELICS.filter((r) => r.kind === 'boss').length).toBe(16);
-    expect(new Set(RELICS.map((r) => EXHIBIT_ART[r.id])).size).toBe(100);
-    expect(relicPool('ray').length).toBe(91); expect(relicPool('kessler').length).toBe(100);
+    expect(RELICS.filter((r) => r.kind === 'boss').length).toBe(20);
+    expect(new Set(RELICS.map((r) => EXHIBIT_ART[r.id])).size).toBe(120);
+    expect((['kessler', 'ray', 'nora', 'john', 'pruitt'] as const).map((h) => relicPool(h).length)).toEqual([100, 95, 96, 94, 89]);
     expect([0, 25, 26].map(exhibitLetter)).toEqual(['A', 'Z', 'AA']);
   });
   it('the row shows letters, counters and what each does', () => {
@@ -189,10 +190,10 @@ describe('the night', () => {
     const at = (loop: number): number => { const n = with_(); n.run.loop = loop; return visit(n, 'fight').fight!.tough ?? 0; };
     expect(at(1)).toBe(0); expect(at(6)).toBeCloseTo(NIGHT.relicTough * 5);
   });
-  it('giveRelic and takeRelic: no doubles, nothing for the other heroes', () => {
+  it('giveRelic and takeRelic: no doubles, and the other heroes get theirs', () => {
     const n = with_(); expect(giveRelic(n, 'dice')).toBe('dice'); expect(giveRelic(n, 'dice')).toBeNull(); expect(takeRelic(n, 'dice')).toBe(true); expect(takeRelic(n, 'dice')).toBe(false);
-    const ids = new Set(Array.from({ length: 90 }, () => giveRelic(n)).filter(Boolean)); expect(ids.size).toBe(84); expect([...ids].every((x) => RELIC[x!]!.kind === 'plain')).toBe(true);
-    for (const h of ['ray', 'nora', 'john', 'pruitt'] as const) expect(giveRelic(newNight(newRun(h), 'x', SET))).toBeNull();
+    const ids = new Set(Array.from({ length: 120 }, () => giveRelic(n)).filter(Boolean)); expect(ids.size).toBe(84); expect([...ids].every((x) => RELIC[x!]!.kind === 'plain')).toBe(true);
+    for (const h of ['ray', 'nora', 'john', 'pruitt'] as const) expect(relicPool(h).map((r) => r.id)).toContain(giveRelic(newNight(newRun(h), 'x', SET)));
   });
 });
 

@@ -104,5 +104,8 @@ One cut-out per exhibit (`game/src/data/relics.ts`), 160 px, made by `game/tools
 | Pin doll (`voodoo-doll.webp`) | Adobe Stock 1746223678, free tier |
 | Old skull (`skull.webp`) | Adobe Stock 502500516, free tier |
 | Two old suitcases (`suitcase.webp`) | Adobe Stock 528926452, free tier |
+| Police cap (`police-cap.webp`) | Adobe Stock 192802151, free tier (also on two of Ray's cards) |
+
+Approved Dec 23 (free tier) but refused by Stock that day, probably a quota. To license when it opens: metronome 211466836, jump-rope 164231907, two-headed-coin 133592344, inkwell 129913574, abacus 89964498, life-ring 376365457, ships-bell 552401949, poor-box 337850247, ice-bucket 469480548, cocktail-shaker 410914067, pledge 984515978, wine-cork 531321018, moonshine 363007828, law-book 109899238, rubber-stamp 181697324, water-pitcher 335321225, wall-clock 536255387, briefcase 1835518094; events: locker 439411642, kitchen-light 352030687, last-ferry 547302521, bar-tab 476932425, bench 384877114, affidavit 131573821, juror-nine 1653897557. The gym whistle needs a new photo: 66998067 is already his father's whistle.
 
 The bad cards' pictures (`art/cards/card-dead-weight.webp`, `card-bad-blood.webp`, `card-cold-sweat.webp`) are the brick, the doll and the skull laid on the game's own `cards/photo-*.webp`, made by the same script.

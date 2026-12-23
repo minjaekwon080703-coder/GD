@@ -14,7 +14,7 @@ import {
 import { FIGHT } from '../data/tuning';
 import { fightResult, startFight, stepFight, type FightSetup } from './fight';
 import { placeEvents, earlyFlashback, guideFirstNight, noFlashback, lanesCrossed, lanesOf, mergeStops, rollMap, stopAt, type NightMap, type Stop, noBeat } from './map';
-import { EVENT, EVENTS, EVENT_LIST, type EventChoice, type EventDef, type EventPick } from '../data/events';
+import { DIRTY_COST, EVENT, EVENTS, eventOf, eventsOf, type EventChoice, type EventDef, type EventPick } from '../data/events';
 import { GLIMPSE, LINKS_FROM_LOOP, POCKET, POCKET_ODDS, glimpseWho, nextPocket, steadyRoll } from '../data/crosslinks';
 import { nextFloat, nextInt, pickWeighted, rollChance, seedRng, shuffle, type Rng } from './rng';
 import { activeRules, ruleEnemies, ruleMul, ruleSum, TONIGHT, TONIGHT_FROM, TWO_TONIGHT_FROM } from '../data/rules';
@@ -149,9 +149,9 @@ export interface Run {
   relicBosses?: string[];
   /** The little safe: what he hadn't spent at dawn. */
   safeCash?: number;
-  /** Kessler's keepsakes at 6:00: all back in his coat at 10:00 the next night (Dec 18, NIGHT.keepKeepsakes). */
+  /** The keepsakes at 6:00: all back in the coat at 10:00 the next night (Dec 18, NIGHT.keepKeepsakes). */
   coat?: string[];
-  /** John and Pruitt (Dec 22): the one keepsake picked at dawn. */
+  /** Games saved on Dec 22, when the other four kept only one: it still comes back once, then the coat takes over. */
   oneKept?: string;
   /** Story bits that play once a game: the lighter-and-matchbook question, Lean on him left at the chapel. */
   once?: { askedLighter?: boolean; leanLeft?: boolean; leanAnswered?: boolean; tailed?: boolean; remembered?: boolean };
@@ -348,11 +348,9 @@ function owedOnce(n: Night, id: string): boolean {
   (n.owedUsed ??= []).push(id); return true;
 }
 const OWED_SLOTS = 1, OWED_CASH = 20, OWED_ROWS = 4, OWED_GRIT = 10, OWED_COMPOSURE = 12;
-/** Does this hero keep his keepsakes across loops? Kessler only (Dec 18); the others still reset at dawn. */
-/** John and Pruitt (Dec 22): the keepsakes tonight that could come through the dawn with them, one of them, their pick. */
-export const keepOneFrom = (n: Night): string[] => (SIMPLE.oneKeepsake && rebuilt(n.run.hero) ? n.keepsakes.filter((id) => id !== startKeepsake(n.run)) : []);
 const startKeepsake = (run: Run): string => (run.hero === 'ray' ? 'badge' : run.hero === 'nora' ? 'funeral-card' : run.hero === 'john' ? 'old-flask' : run.hero === 'pruitt' ? 'cigarette-case' : 'lighter');
-export const keepsKeepsakes = (run: Run): boolean => NIGHT.keepKeepsakes && (run.hero ?? 'kessler') === 'kessler';
+/** Keepsakes stay across loops: Kessler's since Dec 18, the other four's since Dec 23 (the person: "also keeping keepsakes"). */
+export const keepsKeepsakes = (): boolean => NIGHT.keepKeepsakes;
 /** How many keepsakes you can carry: 4, or 5 once Dot owes you. */
 export const keepsakeSlots = (n: Night): number => NIGHT.keepsakeSlots + (owes(n.run, 'sister') ? OWED_SLOTS : 0);
 /** Knocked out: the minutes it costs (none the first time tonight once Mrs. Feld's nephew keeps an eye out). */
@@ -756,8 +754,6 @@ export type NightAction =
   | { t: 'wait' }
   | { t: 'keepDead'; uid: number | null }
   | { t: 'sharpenKept'; i: number }
-  /** John and Pruitt at dawn: the keepsake that stays (null puts it back). */
-  | { t: 'keepOne'; id: string | null }
   | { t: 'riddle'; which: Riddle; answer?: string }
   /** The office (Dec 19): the desk drawer's lock and its prints, the bench's print, the cat's deal (null walks away). */
   | { t: 'drawer'; answer: string }
@@ -816,7 +812,7 @@ export const holds = (n: Night, id: string): boolean => !!n.relics?.includes(id)
 /** The exhibits he hasn't found yet. */
 const relicsLeft = (n: Night, kind: RelicKind): string[] => relicPool(n.run.hero).filter((r) => r.kind === kind && !holds(n, r.id)).map((r) => r.id);
 /** Hand him an exhibit: this one, or a random ordinary one he hasn't found (rolled from the night). Returns the id, or null
- *  when there is none to give (he has it already, he has them all, or it isn't Kessler). */
+ *  when there is none to give (he has it already, or he has them all). */
 export function giveRelic(n: Night, id?: string): string | null {
   if (!relicsFor(n.run.hero)) return null;
   const left = id === undefined ? relicsLeft(n, 'plain') : [];
@@ -883,6 +879,9 @@ function relicBoss(n: Night, boss: string): void {
   (n.run.relicBosses ??= []).push(boss);
   let ids: string[];
   [ids, n.rng] = shuffle(n.rng, relicsLeft(n, 'boss'));
+  // the other four: the first boss of the case always has the one that is theirs alone
+  const own = n.run.relicBosses!.length === 1 ? ids.findIndex((id) => RELIC[id]!.only && n.run.hero !== undefined && n.run.hero !== 'kessler') : -1;
+  if (own >= RELIC_N.bossChoice) ids.splice(int(n, 0, RELIC_N.bossChoice - 1), 0, ids.splice(own, 1)[0]!);
   if (ids.length < RELIC_N.bossChoice) { const [more, rng] = shuffle(n.rng, relicsLeft(n, 'plain')); n.rng = rng; ids.push(...more); }
   if (ids.length) n.relicPick = { boss, ids: ids.slice(0, RELIC_N.bossChoice) };
 }
@@ -983,13 +982,13 @@ export function newNight(run: Run, seed: string, settings: NightSettings): Night
   if (laddered(run.hero) && !FLASHBACK_LOOPS.includes(run.loop)) noFlashback(map); // Dec 18: Kessler's Flashbacks on loops 2, 4, 6 and 8 only
   else if (run.loop <= 2) earlyFlashback(map); // a Flashback within reach on the first two nights (round 3)
   mergeStops(map, mergedStopsFor(run.hero), unlocked(run, 'evidence')); // simplify #22, part 5
-  if (EVENTS.on && (run.hero ?? 'kessler') === 'kessler') placeEvents(map, seedRng(`${seed}/events${run.loop}`), EVENTS.share, EVENTS.fromRow); // Dec 22: Kessler only for now
+  if (EVENTS.on) placeEvents(map, seedRng(`${seed}/events${run.loop}`), EVENTS.share, EVENTS.fromRow); // Dec 23: all five
   const n: Night = {
     seed, rng, run: structuredClone(run), settings: { ...settings },
     weather: run.loop <= 1 || SIMPLE.noWeather ? 'clear' : pickWeighted(seedRng(`${seed}/weather${run.loop}`), WEATHER_ODDS)[0],
     clock: 0, heat: 0, cash: NIGHT.startCash,
     deck: [...startDeck(run).map((id) => ({ id, up: false })), ...(run.kept ?? []).map((id, k) => ({ id, up: !!run.keptUp?.[k] })), ...(run.drawer?.card ? [{ id: run.drawer.card, up: false }] : [])].map((c, i) => ({ uid: i + 1, id: c.id, ...(c.up ? { up: true } : {}) })), nextUid: startDeck(run).length + (run.kept?.length ?? 0) + (run.drawer?.card ? 1 : 0) + 1,
-    keepsakes: keepsKeepsakes(run) && run.coat ? [...run.coat] : [startKeepsake(run), ...(run.oneKept ? [run.oneKept] : [])], items: [],
+    keepsakes: keepsKeepsakes() && run.coat ? [...run.coat] : [startKeepsake(run), ...(run.oneKept ? [run.oneKept] : [])], items: [],
     ...(relicsFor(run.hero) && run.relics?.length ? { relics: [...run.relics] } : {}),
     map, row: 0, lane: null, path: [], mode: { m: 'map' }, fight: null, pending: null,
     moreau: { minStage: 0, warned: false, broken: false, gossip: false },
@@ -1091,7 +1090,8 @@ export function nextNight(n: Night, seed: string): Night {
   run.relics = [...(n.relics ?? [])]; // exhibits stay for the whole case (the person, Dec 22)
   if (n.relics?.includes('little-safe')) run.safeCash = Math.min(RELIC_N.safe, n.cash); else delete run.safeCash;
   if (!run.relics.length) delete run.relics;
-  if (keepsKeepsakes(run)) run.coat = [...n.keepsakes]; // what he has at 6:00 is in his coat at 10:00 (a traded-away lighter stays gone)
+  delete run.oneKept;
+  if (keepsKeepsakes()) run.coat = [...n.keepsakes]; // what he has at 6:00 is in his coat at 10:00 (a traded-away lighter stays gone)
   // Shaw remembers: tonight's most-played card becomes one of his moves (one a night, stacking).
   const best = mostPlayed(n);
   if (best) run.shawMoves = [...(n.run.shawMoves ?? []), best].slice(-NIGHT.shawMemories);
@@ -1801,7 +1801,7 @@ function arrive(n: Night, row: number, lane: Lane): Event[] {
     const [mixed, rng] = shuffle(n.rng, forSale.filter((id) => !n.keepsakes.includes(id)));
     n.rng = rng;
     s.keepsakes = unlocked(n.run, 'keepsakeShop') ? mixed.slice(0, NIGHT.pawnKeepsakes) : []; // simplify part 5: keepsakes for sale from loop 2
-    if (relicsFor(n.run.hero) && unlocked(n.run, 'keepsakeShop')) { const left = relicsLeft(n, 'plain'); if (left.length) s.relic = left[int(n, 0, left.length - 1)]!; }
+    if (relicsFor(n.run.hero) && unlocked(n.run, 'keepsakeShop') && n.run.loop > 1) { const left = relicsLeft(n, 'plain'); if (left.length) s.relic = left[int(n, 0, left.length - 1)]!; }
   }
   n.mode = { m: 'stop', s };
   rememberYou(n, s);
@@ -3432,7 +3432,7 @@ function stopAction(n: Night, s: StopState, a: Extract<NightAction, { t: 'stop' 
 /** Which event is on this corner: one not met yet this case, or one that comes back because he remembers it. */
 function eventArrive(n: Night): void {
   const tier = guiltTier(n.run.guilt), loop = n.run.loop;
-  const fits = EVENT_LIST.filter((e) => tier >= (e.guilt ?? 0));
+  const fits = eventsOf(n.run.hero).filter((e) => tier >= (e.guilt ?? 0));
   let seen = (n.run.events ??= {});
   const comesBack = (e: EventDef): boolean => !!e.back && seen[e.id] !== undefined && seen[e.id]! < loop && !n.run.eventsBack?.includes(e.id);
   let pool = fits.filter((e) => seen[e.id] === undefined || comesBack(e));
@@ -3466,17 +3466,40 @@ export function eventBlocked(n: Night, c: EventChoice): string | null {
   if (c.pick && eventCards(n, c.pick.what).length < c.pick.count) return 'No card for that';
   if (c.pick?.what === 'remove' && n.deck.length - c.pick.count < EVENT_DECK_FLOOR) return 'The deck is thin enough';
   if (c.items && n.items.length >= pocketsOf(n)) return 'Your pockets are full';
-  if (c.heal && !c.nerve && !wounds(n).length) return 'You have no Wound';
+  if (c.heal && !c.nerve && !c.drink && !wounds(n).length) return 'You have no Wound';
   return null;
 }
 /** The choices on offer: the ones that need a memory only when it came back, the ones for a first meeting only then. */
-export const eventChoices = (m: Extract<Mode, { m: 'event' }>): EventChoice[] => EVENT[m.id]!.choices.filter((c) => (m.back ? !c.first : !c.again));
+export const eventChoices = (n: Night, m: Extract<Mode, { m: 'event' }>): EventChoice[] => eventOf(m.id, n.run.hero).choices.filter((c) => (m.back ? !c.first : !c.again));
 
 /** An event never thins the deck below this. */
 const EVENT_DECK_FLOOR = 8;
 const PAPER_UP: Partial<Record<string, 'newsprint' | 'casefile' | 'photo'>> = { starter: 'newsprint', newsprint: 'casefile', casefile: 'photo' };
+/** What a choice does to the hero's own meter. Dirty is Guilt for Kessler (hidden, so it isn't listed), and theirs for the others. */
+function eventMeters(n: Night, c: EventChoice, name: string, got: string[]): void {
+  const h = n.run.hero, dirty = c.dirty ?? 0;
+  if (n.run.ray) {
+    const d = (c.loyalty ?? 0) - dirty * DIRTY_COST.ray, was = n.run.ray.loyalty;
+    if (d) moveLoyalty(n, d);
+    if (n.run.ray.loyalty !== was) got.push(`LOYALTY ${d > 0 ? 'UP' : 'DOWN'}`);
+  } else if (n.run.nora) {
+    const was = n.run.nora.undertow;
+    noraUndertow(n, (c.undertow ?? 0) + dirty * DIRTY_COST.nora, name);
+    if (n.run.nora.undertow !== was) got.push(`UNDERTOW ${n.run.nora.undertow > was ? '+' : ''}${n.run.nora.undertow - was}`);
+  } else if (n.john) {
+    const was = n.john.drink, d = (c.drink ?? 0) + (dirty ? DIRTY_COST.john : 0);
+    johnDrink(n, d > 0 ? Math.max(0, Math.min(d, FIGHT.drinkMax - 1 - was)) : d, name); // an event never puts him under by itself
+    if (n.john.drink !== was) got.push(`DRINK ${n.john.drink > was ? '+' : ''}${n.john.drink - was}`);
+  } else if (n.run.pruitt) {
+    const was = { ...n.run.pruitt };
+    const deacon = (c.deacon ?? 0) + dirty * DIRTY_COST.pruitt;
+    if (deacon || c.friend) pruittFees(n, deacon, c.friend ?? 0, name);
+    if (n.run.pruitt.deacon !== was.deacon) got.push(`DEACON +${n.run.pruitt.deacon - was.deacon}`);
+    if (n.run.pruitt.friend !== was.friend) got.push(`FRIEND +${n.run.pruitt.friend - was.friend}`);
+  } else if ((h ?? 'kessler') === 'kessler') n.run.guilt += dirty;
+}
 function takeEvent(n: Night, m: Extract<Mode, { m: 'event' }>, i: number, uids: number[]): string | Event[] {
-  const c = eventChoices(m)[i];
+  const c = eventChoices(n, m)[i];
   if (m.done !== undefined) return 'That is done';
   if (!c) return 'Pick one';
   const why = eventBlocked(n, c);
@@ -3490,7 +3513,7 @@ function takeEvent(n: Night, m: Extract<Mode, { m: 'event' }>, i: number, uids: 
   const cardOf = (id: string): string => CARDS[id]!.name;
   n.clock += c.minutes ?? EVENTS.minutes;
   if (c.cost) n.cash -= c.cost;
-  if (c.dirty) n.run.guilt += c.dirty;
+  eventMeters(n, c, name, got);
   const paid = (cash: number): void => { n.cash += cash; n.stats.cashEarned += cash; got.push(`+$${cash}`); };
   if (c.cash) paid(c.cash);
   if (c.bet) {
@@ -4054,11 +4077,6 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         say(n, 'good', `Sharpened for good: ${CARDS[n.run.kept![action.i]!]!.name}.`);
         return done();
       }
-      if (action.t === 'keepOne') {
-        if (action.id !== null && !keepOneFrom(n).includes(action.id)) return fail('That one goes back with the rest');
-        if (action.id) n.run.oneKept = action.id; else delete n.run.oneKept;
-        return done();
-      }
       if (action.t !== 'keepDead') return fail('The night is over');
       // A card from a dead night: one card of tonight's deck comes round again tomorrow.
       if (action.uid === null) return done();
@@ -4238,10 +4256,13 @@ export function stepNight(night: Night, action: NightAction): NightStep {
       n.clock += minutes;
       say(n, 'walk', cab ? `A cab to the ${LANE_NAME[opt.lane]}: no walking time.` : `You walk ${opt.crossed ? `across ${opt.crossed} lane${opt.crossed === 1 ? '' : 's'}` : 'on'}: ${minutes} minutes.`);
       if (dawnCheck(n)) return done();
+      const jumped = !!n.jumped; delete n.jumped; // the runner's bag (a random event): they are waiting, cab or no cab
       if (n.john) {
         if (n.path.length === 0 && surpriseNow(n, 'The lost night')) return done(lostNight(n)); // the first walk of the night
         johnDry(n);
         if (n.mode.m !== 'map' || dawnCheck(n)) return done();
+      }
+      if (n.john && !jumped) {
         // John: the patrols are looking for him. 4% per Heat on every walk; a catch fight costs an hour.
         if (!cab && n.heat > 0 && n.row > 0) {
           const chance = Math.min(0.9, n.heat * JOHN.catchOdds * (n.weather === 'rain' ? NIGHT.rainAmbush : 1) * (owes(n.run, 'badge') ? 0.5 : 1));
@@ -4260,7 +4281,6 @@ export function stepNight(night: Night, action: NightAction): NightStep {
         return done(arrive(n, opt.stop.row, opt.lane));
       }
       // Ambush: 2% per Heat point on every walk; a lane crossing rolls twice. A cab rolls nothing.
-      const jumped = !!n.jumped; delete n.jumped; // the runner's bag (a random event): they are waiting, cab or no cab
       if (jumped || (!cab && n.heat > 0 && n.row > 0)) {
         // Ray: at high Loyalty the patrols are called off (half the odds); at low, Shaw's men are out looking (DRAFT x1.5).
         const loyal = n.ray ? [1.5, 1, 0.5][rayTier(n)]! : 1;

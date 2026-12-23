@@ -7,7 +7,7 @@ import { maxNerve, newNight, newRun, nextNight, stepNight, walkOptions, type Nig
 import { bad, go, night, SET, visit, win } from './night-helpers';
 
 describe('dawn and the next loop', () => {
-  it('Kessler keeps his keepsakes night to night (a traded-away lighter stays gone); the other heroes still start fresh', () => {
+  it('keepsakes stay night to night (a traded-away lighter stays gone), for the other heroes too', () => {
     const n = night('coat');
     n.keepsakes = ['old-badge', 'clipping', 'silver-dollar'];
     const next = nextNight(go(n, { t: 'dev', do: 'dawn' }), n.seed);
@@ -15,7 +15,7 @@ describe('dawn and the next loop', () => {
     expect(nextNight(go(next, { t: 'dev', do: 'dawn' }), n.seed).keepsakes).toEqual(['old-badge', 'clipping', 'silver-dollar']);
     const ray = newNight(newRun('ray'), 'coat-ray', SET);
     ray.keepsakes.push('whistle');
-    expect(nextNight(go(ray, { t: 'dev', do: 'dawn' }), 'coat-ray').keepsakes).toEqual(['badge']);
+    expect(nextNight(go(ray, { t: 'dev', do: 'dawn' }), 'coat-ray').keepsakes).toEqual(['badge', 'whistle']);
   });
 
   it('takes cash, cards, items, Wounds, Heat and coffee; leaves memories, Nerve, sightings, Guilt and Kessler\'s keepsakes', () => {

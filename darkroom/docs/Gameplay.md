@@ -24,7 +24,7 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 - **Kessler also starts every night with the lighter** (see Keepsakes).
 
 ### Keepsakes
-**Kessler keeps his keepsakes from loop to loop (December 18, 2026): what he carries at 6:00 is back in his coat at 10:00** (the other heroes' still reset at dawn). **Kessler starts his first night with the lighter** (trade it away and it stays gone). The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
+**Everybody keeps their keepsakes from loop to loop: what you carry at 6:00 is back in your coat at 10:00** (Kessler since December 18, 2026; Ray, Nora, John and Pruitt since December 23). **Kessler starts his first night with the lighter** (trade it away and it stays gone). The **pawn shop has 2 for sale each visit, $30 each**, and **each mini boss drops its own signature keepsake**. You carry **up to 4 at a time, the lighter included**, so you can even trade the lighter away. **At the pawn shop, trading one of yours in takes $15 off a new one.** If a mini boss drops a keepsake when you're full, you **leave one of yours behind** for the night. **12 keepsakes in all.**
 
 | Keepsake | Name of the effect | Effect |
 |---|---|---|
@@ -48,13 +48,13 @@ Card numbers are carried over from the test deck and will be tuned after the pro
 
 - The pocket watch and the notebook are sold at the pawn shop too.
 
-### Exhibits (December 22, 2026; Kessler)
+### Exhibits (December 22, 2026; all five heroes since December 23)
 Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes**: a keepsake is one of four you choose to carry and mostly use by hand, once a fight. An exhibit works by itself, there is **no limit** on how many he carries, and he **keeps every one across dawns** (the person's pick). They are tagged Exhibit A, B, C... in the order found, in a row on screen in fights, on the map and at the stops; the ones that count show a red number, and one that goes off jumps and glows.
 
 - **Where from:** every **third street fight won** over the whole case drops one; the **pawn shop** has one for $25 each visit from loop 2; and the first time in a case that **Coyle, the Choirboy or Shaw** goes down, he lays out **three to pick one from** (boss exhibits: strong, with a catch).
 - **To match, later nights are tougher:** every opponent has 8% more Grit or Composure per loop after the first, on top of the usual growth (`NIGHT.relicTough`).
 - If 6:00 comes before he has picked a boss's exhibit, the first of the three is his.
-- **100 in all:** 84 ordinary and 16 from bosses. 91 are **shared** (they suit any hero) and 9 are Kessler's own, because they lean on his Dirty cards, his echoes or his darkroom. Only Kessler has exhibits for now; `EXHIBIT_HEROES` in `data/relics.ts` opens them to another hero.
+- **100 in all:** 84 ordinary and 16 from bosses. 91 are **shared** (they suit any hero) and 9 are Kessler's own, because they lean on his Dirty cards, his echoes or his darkroom. **Since December 23 the other four have them too:** the shared ones that suit them (Ray 90, Nora 91, John 89, Pruitt 84; the ones left out are marked `not` in `data/relics.ts`) and five of their own each, one of the five from a boss. The first boss they beat always offers the one that is theirs. Kessler's list has not changed.
 - Rules in `engine/fight.ts` and `engine/night.ts`, numbers in `data/relics.ts`, pictures in `art/game/exhibits`.
 
 | Exhibit | Effect | Whose |
@@ -162,6 +162,44 @@ Exhibits are Darkroom's version of Spire's relics, **separate from the keepsakes
 | **Pin doll** | Draw 2 more cards every turn. | Bad blood joins your deck: while you hold it, every card you play costs you 1 minute. It can’t be removed. | Shared |
 | **Old skull** | +1 Nerve every turn. | A Cold sweat joins your deck: it costs you 2 minutes whenever you end a turn holding it. It can’t be removed. | Shared |
 | **Two old suitcases** | Every card you start the night with becomes a random better one. | You don’t choose them, and they are different every night. | Shared |
+
+**Their own exhibits (December 23, 2026).** The ones still waiting for a photograph are listed in `RELICS_WAITING` and can't be found until it is in.
+
+| Exhibit | Whose | Effect | Catch |
+|---|---|---|---|
+| **Metronome** | Ray | Every 4th time you change sides, gain 1 Nerve. |  |
+| **Jump rope** | Ray | The first time in a fight that your Chain would be cut in half, it isn’t. |  |
+| **Police cap** | Ray | A side you only play to keep the Chain going is worth 2 more. |  |
+| **Gym whistle** | Ray | The first time your Chain reaches 5 in a fight, deal 10 damage to everyone. |  |
+| **Two headed coin** (boss) | Ray | +2 Chain every turn. | Playing the same side twice in a row costs you 1 minute. |
+| **Inkwell** | Nora | The first time you write an Owed mark each fight, you write 2 more. |  |
+| **Abacus** | Nora | Every 6th Owed mark you write counts twice. |  |
+| **Life ring** | Nora | Whenever the bay takes a card, gain 5 Calm. |  |
+| **Ship’s bell** | Nora | When someone folds under what they owe, everyone else owes 2 more. |  |
+| **Poor box** (boss) | Nora | Everyone starts the fight owing you 3. | Every fight raises your Undertow by 2. |
+| **Ice bucket** | John | While you are drunk, every hit on you costs 2 minutes less. |  |
+| **Cocktail shaker** | John | The first time each turn that you turn drunk or sober, draw 1. |  |
+| **Temperance medal** | John | Once a fight, a drink that would put you under stops at Drink 9. |  |
+| **Champagne cork** | John | Whenever your Drink goes up in a fight, gain 3 Calm. |  |
+| **Jug of moonshine** (boss) | John | +1 Nerve every turn. | Every second turn of a fight, your Drink goes up by 1. |
+| **Law book** | Pruitt | Whenever an Objection springs, draw 1 more next turn. |  |
+| **Rubber stamp** | Pruitt | 3 more of your unused Calm stays for your next turn. |  |
+| **Water pitcher** | Pruitt | Start a turn with 8 or more Calm kept from the last one: +1 Nerve. |  |
+| **Wall clock** | Pruitt | From turn 6 of a fight, your cards deal 4 more damage. |  |
+| **Leather briefcase** (boss) | Pruitt | All of your unused Calm stays for your next turn, not half. | You draw 1 card less every turn. |
+
+**Random events for the other four (December 23, 2026):** the shared ones in their own words (not The man you put away or The same man; no barber for Nora) and two of their own each. A Dirty choice costs them on their own meter, since only Kessler has Guilt: Ray 3 Loyalty and Nora 2 Undertow and Pruitt 2 Deacon for each point, John 1 Drink. An event never puts John under. The ones still waiting for a photograph are in `EVENTS_WAITING` (`data/events.ts`).
+
+| Event | Whose | Choices |
+|---|---|---|
+| **The locker** | Ray | OPEN IT: Upgrade one card. / TAKE THE PHOTO: Loyalty goes up. Take one card out of your deck. / SELL IT FOR SCRAP: +$25. Loyalty goes down. |
+| **The kitchen light** | Ray | GO IN: An exhibit. Loyalty goes up. / GO THROUGH HIS COAT: The next 6 rows turn face-up. Loyalty goes down. / WALK PAST: Nothing happens. |
+| **The collection plate** | Nora | TAKE IT: +$40. +8 Undertow. / PUT SOMETHING IN: -8 Undertow. / READ THE ENVELOPES: Pick 1 of 3 cards. |
+| **The last ferry** | Nora | TRY THE POCKETS: An exhibit. +6 Undertow. / SIT DOWN ON THE DECK: -4 Undertow, and +1 Nerve on turn 1 of your next 2 fights. / FOLD IT: Nothing happens. |
+| **The bar tab** | John | PAY IT: -3 Drink. Take one card out of your deck. / ADD ONE MORE: +2 Drink. Upgrade one card. / TURN THE SLATE OVER: The next 5 rows turn face-up. |
+| **The bench** | John | SIT WITH HIM: -2 Drink, and one Wound gone. / SWAP HATS: Heat goes down by 3. / LOOK UNDER THE SPORTS PAGE: An exhibit. +1 Drink. |
+| **The unsigned affidavit** | Pruitt | SIGN IT: A rare card joins your deck. +8 Deacon. / FILE IT UNSIGNED: Pick 1 of 3 cards. +5 Friend. / BURN IT: Take one card out of your deck. |
+| **Juror number nine** | Pruitt | HEAR HIM OUT: Upgrade one card. / ASK WHO TOLD HIM: You take a Wound. An exhibit. / PAY THE MAN: +1 Nerve on turn 1 of your next 3 fights. |
 
 **Bad cards (curses):** they come with a boss exhibit, are back in the deck every night, and nothing takes them out: not the chapel, a deal or the stranger (`CURSES` in `data/cards.ts`). They leave only if the exhibit does.
 

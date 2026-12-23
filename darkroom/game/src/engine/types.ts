@@ -776,6 +776,8 @@ export interface Fight {
   gloveUsed?: boolean; dogTagUsed?: boolean; ringUsed?: boolean;
   /** Exhibits that do one thing a fight and have done it (spent bullet, marked ace, sewing kit). */
   relicDone?: string[];
+  /** The cocktail shaker (John): the turn it last poured a card. */
+  shakerTurn?: number;
   /** Nerve the key ring keeps, and an empty hand for the candle end. */
   keptNerve?: number; emptyHand?: boolean;
   /** Burned cards the ashtray has already answered. */

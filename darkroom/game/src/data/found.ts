@@ -5,13 +5,13 @@ import type { Hero } from '../engine/types';
 import type { Night } from '../engine/night';
 import { ALL_CARDS, CARDS, RETIRED } from './cards';
 import { ENCOUNTERS, ENEMIES, NEW_FACES } from './enemies';
-import { EVENT_LIST } from './events';
+import { EVENTS_WAITING, EVENT_LIST, OWN_EVENTS } from './events';
 import { JOHN_ITEMS, JOHN_KEEPSAKES } from './john-night';
 import { CARGO_HOOK, HYMNAL, ITEMS, KEEPSAKE, KEEPSAKES } from './night';
 import { NORA_ITEMS, NORA_KEEPSAKES } from './nora-night';
 import { PRUITT_ITEMS, PRUITT_KEEPSAKES } from './pruitt-night';
 import { RAY_ITEMS, RAY_KEEPSAKES } from './ray-night';
-import { RELICS } from './relics';
+import { RELICS, RELICS_WAITING } from './relics';
 
 export type FoundKind = 'cards' | 'exhibits' | 'keepsakes' | 'people' | 'events';
 export const FOUND_KINDS: FoundKind[] = ['cards', 'exhibits', 'keepsakes', 'people', 'events'];
@@ -63,6 +63,8 @@ const OTHERS_ONLY = new Set(['kessler-f2f', 'dewey']);
 const FACE_OF: Record<string, Hero> = Object.fromEntries(NEW_FACES.flatMap((f) => (f.hero ? (ENCOUNTERS[f.id]?.enemies ?? []).map((e) => [foundId('people', e), f.hero!]) : [])));
 const CASE_OF: [Hero, string][] = [['ray', 'THE DOYLE CASE'], ['nora', 'THE MALONE CASE'], ['john', 'THE DOE CASE'], ['pruitt', 'THE PRUITT CASE']];
 
+/** One shelf for each of the other four, for what only they can come across (left out of the Kessler-only game). */
+const caseShelves = (kesslerOnly: boolean, ids: (h: Hero) => string[]): Shelf[] => (kesslerOnly ? [] : CASE_OF.map(([h, title]) => ({ title, ids: ids(h) })));
 /** The shelves of one kind, in order. Cards and keepsakes are the hero's own; people, exhibits and events are shared. */
 export function shelves(kind: FoundKind, hero: Hero, kesslerOnly: boolean): Shelf[] {
   let out: Shelf[];
@@ -80,7 +82,9 @@ export function shelves(kind: FoundKind, hero: Hero, kesslerOnly: boolean): Shel
       { title: 'BAD CARDS', ids: from((c) => bad(c.type)) },
     ];
   } else if (kind === 'exhibits') {
-    out = [{ title: 'EXHIBITS', ids: RELICS.filter((r) => r.kind === 'plain').map((r) => r.id) }, { title: 'TAKEN OFF A BOSS', ids: RELICS.filter((r) => r.kind === 'boss').map((r) => r.id) }];
+    const shared = RELICS.filter((r) => (r.only ?? 'kessler') === 'kessler');
+    out = [{ title: 'EXHIBITS', ids: shared.filter((r) => r.kind === 'plain').map((r) => r.id) }, { title: 'TAKEN OFF A BOSS', ids: shared.filter((r) => r.kind === 'boss').map((r) => r.id) },
+      ...caseShelves(kesslerOnly, (h) => RELICS.filter((r) => r.only === h && !RELICS_WAITING.has(r.id)).map((r) => r.id))];
   } else if (kind === 'keepsakes') {
     out = [{ title: 'KEEPSAKES', ids: HERO_KEEP[hero].filter((id) => KEEPSAKE[id]) }, { title: 'POCKET ITEMS', ids: HERO_ITEMS[hero] }];
   } else if (kind === 'people') {
@@ -91,9 +95,9 @@ export function shelves(kind: FoundKind, hero: Hero, kesslerOnly: boolean): Shel
       { title: 'ON THE STREET', ids: all.filter((e) => e.pool === 'grit' && !boss.has(e.id) && !other(e.id)).map((e) => e.id) },
       { title: 'ACROSS THE TABLE', ids: all.filter((e) => e.pool === 'composure').map((e) => e.id) },
       { title: 'BOSSES', ids: all.filter((e) => boss.has(e.id)).map((e) => e.id) },
-      ...(kesslerOnly ? [] : CASE_OF.map(([h, title]) => ({ title, ids: all.filter((e) => FACE_OF[e.id] === h).map((e) => e.id) }))),
+      ...caseShelves(kesslerOnly, (h) => all.filter((e) => FACE_OF[e.id] === h).map((e) => e.id)),
     ];
-  } else out = [{ title: 'THINGS THAT HAPPEN ON THE WAY', ids: EVENT_LIST.map((e) => e.id) }];
+  } else out = [{ title: 'THINGS THAT HAPPEN ON THE WAY', ids: EVENT_LIST.map((e) => e.id) }, ...caseShelves(kesslerOnly, (h) => OWN_EVENTS.filter((e) => e.only === h && !EVENTS_WAITING.has(e.id)).map((e) => e.id))];
   return out.filter((s) => s.ids.length);
 }
 export const foundCount = (list: Shelf[], have: readonly string[]): [number, number] => {

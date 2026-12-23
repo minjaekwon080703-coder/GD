@@ -43,8 +43,6 @@ export const SIMPLE = {
   effects: true,
   /** Dec 22 (the four others): loop 1 is only their own rule; the second half of their meter comes on loop 2, the story chase on loop 3. */
   slowStart: true,
-  /** Dec 22 (the four others): one keepsake of their choice comes through the dawn with them (Kessler keeps them all). */
-  oneKeepsake: true,
   /** Dec 22: one fight a case that breaks their own rules (John: The lost night. Pruitt: The hearing. Nora: High tide. Ray: His father's lesson). */
   surprise: true,
 };

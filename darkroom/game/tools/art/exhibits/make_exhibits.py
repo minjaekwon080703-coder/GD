@@ -68,6 +68,8 @@ STOCK = {
     'briar-pipe': (418759597, dict(red=1, dark=0.8)),
     'gavel': (291852394, dict(dark=0.75)),
     'dynamite': (1516941547, dict(red=1, dark=0.8)),
+    # Dec 23, the other four heroes' own (the rest of the list with their Stock numbers is in SOURCES.md, not licensed yet)
+    'police-cap': (192802151, dict(dark=0.6)),
 }
 # id: a cut-out the game already has
 OWN = {
